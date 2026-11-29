@@ -10,6 +10,7 @@
 
 ## 2. 사람 몫 / 막힌 것
 
+- **0353·0354 대기 (11-28, Capital Clash 날짜·Frankie 표).** 주인 몫: `db push` → ① Capital Clash 페이지에서 11-28이 사라졌는지 ② Alarms에 11-29 14:00 UTC Capital Clash 항목이 5분 안에 생기는지(`alarms-calendar` cron) ③ Frankie 페이지에 11-28 열. pgTAP 353·354는 이 PC에서 못 돌림(미확인) — CI `db`를 읽을 것. 629 계정의 Frankie 보드가 580으로 라벨되는 것은 안 고침. `log/2026-11.md` 11-28.
 - **대시보드 리뷰 후속 — 실사이트 확인 남음 (11-25).** #672–#684 머지(확인함). 주인 보고(11-25, 미확인): `db push` 0347–0352, #677 `translate` 정리,
   Supabase 백업 확인 끝. 남은 것: 로그인 상태로 메뉴 편집·캘린더 카테고리·Site values 저장·Change history Undo·댓글 제한(0352)·CSP(지도·이미지·실시간), 데스크톱 Chrome 번역, 폰 사이드바 — 주인이 실사이트 확인을 건너뜀. `log/2026-11.md` 11-24·25.
 - **메인 PC Ingest — 키 들어감, 경계 손실 고침 (11-24, 확인함).** 11-20부터 이 PC의 `.env`에 `DW_APS_ZSTD_KEY_FILE`이

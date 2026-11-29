@@ -5,6 +5,7 @@
 // they did not hit the boss or were not on the board -- and for Frankie that
 // is an absence, the one event where a blank counts against somebody.
 
+import type { Json } from '@dw/shared-types';
 import { supabase } from '../../lib/supabase';
 
 /** One member on one event, as `boss_damage_by_event` returns it. */
@@ -20,21 +21,73 @@ export interface BossCell {
   source: 'captured' | 'typed' | null;
 }
 
+/** One member as `boss_damage_grid` returns them (0354): their events folded
+ * into one object keyed by game day. */
+export interface BossGridRow {
+  player_id: string;
+  game_uid: number;
+  current_name: string;
+  member_rank: number | null;
+  events: Json;
+}
+
+/** Unfold the grid back into cells. A key is a cell; anything that is not the
+ * `{damage, rank, source}` the function writes is read as a cell with nothing
+ * in it rather than dropped, so a member on the roster still counts as held. */
+export function cellsOfGrid(rows: readonly BossGridRow[]): BossCell[] {
+  const cells: BossCell[] = [];
+  for (const row of rows) {
+    const events =
+      row.events !== null && typeof row.events === 'object' && !Array.isArray(row.events)
+        ? row.events
+        : {};
+    for (const [day, value] of Object.entries(events)) {
+      const cell =
+        value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {};
+      const source = cell.source;
+      cells.push({
+        event_day: day,
+        player_id: row.player_id,
+        game_uid: Number(row.game_uid),
+        current_name: row.current_name,
+        member_rank: row.member_rank,
+        damage: typeof cell.damage === 'number' ? cell.damage : null,
+        rank: typeof cell.rank === 'number' ? cell.rank : null,
+        source: source === 'captured' || source === 'typed' ? source : null,
+      });
+    }
+  }
+  return cells;
+}
+
+/** ONE ROW PER MEMBER, not per member per event. `boss_damage_by_event` is the
+ * second and passed PostgREST's 1,000-row cap in November 2026: it is ordered
+ * by day, so the rows that fell off were the newest event's, and the 11-28
+ * Frankie never reached the page. A larger limit does nothing. */
 export async function fetchBossDamage(): Promise<BossCell[]> {
-  const { data, error } = await supabase.rpc('boss_damage_by_event');
+  const { data, error } = await supabase.rpc('boss_damage_grid');
+  // The page ships on merge and 0354 on the owner's `db push`. Until then the
+  // function is not there (PGRST202) and the old, capped read is what there is.
+  if (error?.code === 'PGRST202') {
+    const old = await supabase.rpc('boss_damage_by_event');
+    if (old.error) {
+      throw new Error(`boss damage query failed: ${old.error.message}`);
+    }
+    return (old.data ?? []).map((row) => ({
+      event_day: row.event_day,
+      player_id: row.player_id,
+      game_uid: Number(row.game_uid),
+      current_name: row.current_name,
+      member_rank: row.member_rank,
+      damage: row.damage === null ? null : Number(row.damage),
+      rank: row.rank,
+      source: row.source === 'captured' || row.source === 'typed' ? row.source : null,
+    }));
+  }
   if (error) {
     throw new Error(`boss damage query failed: ${error.message}`);
   }
-  return (data ?? []).map((row) => ({
-    event_day: row.event_day,
-    player_id: row.player_id,
-    game_uid: Number(row.game_uid),
-    current_name: row.current_name,
-    member_rank: row.member_rank,
-    damage: row.damage === null ? null : Number(row.damage),
-    rank: row.rank,
-    source: row.source === 'captured' || row.source === 'typed' ? row.source : null,
-  }));
+  return cellsOfGrid(data ?? []);
 }
 
 /** One member across the events, oldest first, to match `days`. */
