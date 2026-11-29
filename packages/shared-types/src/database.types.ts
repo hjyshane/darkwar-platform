@@ -11280,6 +11280,16 @@ export type Database = {
           source: string
         }[]
       }
+      boss_damage_grid: {
+        Args: { p_from?: string; p_to?: string }
+        Returns: {
+          current_name: string
+          events: Json
+          game_uid: number
+          member_rank: number
+          player_id: string
+        }[]
+      }
       build_rank_period: { Args: { p_period_start: string }; Returns: number }
       can_enter_account: { Args: { p_player_id: string }; Returns: boolean }
       cancel_gift_claims: { Args: { p_code_id: string }; Returns: number }

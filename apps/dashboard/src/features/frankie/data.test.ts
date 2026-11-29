@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { type BossCell, compactDamage, foldBossDamage, sortMembers } from './data';
+import {
+  type BossCell,
+  type BossGridRow,
+  cellsOfGrid,
+  compactDamage,
+  foldBossDamage,
+  sortMembers,
+} from './data';
 
 function cell(day: string, id: string, damage: number | null, name = id): BossCell {
   return {
@@ -101,5 +108,42 @@ describe('compactDamage', () => {
     expect(compactDamage(2_500_000)).toBe('2.5M');
     expect(compactDamage(1_500)).toBe('1.5K');
     expect(compactDamage(12)).toBe('12');
+  });
+});
+
+describe('cellsOfGrid', () => {
+  const base = { player_id: 'c', game_uid: 3, current_name: 'Charlie', member_rank: 3 };
+  const rows: BossGridRow[] = [
+    {
+      player_id: 'a',
+      game_uid: 1,
+      current_name: 'Alpha',
+      member_rank: 3,
+      events: {
+        '2026-10-05': { damage: 100, rank: 1, source: 'captured' },
+        '2026-10-11': { damage: null, rank: null, source: null },
+      },
+    },
+    { player_id: 'b', game_uid: 2, current_name: 'Bravo', member_rank: null, events: {} },
+  ];
+
+  it('unfolds one row per member into one cell per event key', () => {
+    const cells = cellsOfGrid(rows);
+    expect(cells.map((c) => [c.player_id, c.event_day, c.damage, c.source])).toEqual([
+      ['a', '2026-10-05', 100, 'captured'],
+      ['a', '2026-10-11', null, null],
+    ]);
+  });
+
+  it('keeps a key with no damage as an event the member was held to', () => {
+    const [alpha] = foldBossDamage(cellsOfGrid(rows)).members;
+    expect([alpha?.attended, alpha?.held]).toEqual([1, 2]);
+  });
+
+  it('reads a malformed events value as no cells instead of throwing', () => {
+    expect(cellsOfGrid([{ ...base, events: null }])).toEqual([]);
+    expect(cellsOfGrid([{ ...base, events: { '2026-10-05': 7 } }])).toEqual([
+      expect.objectContaining({ event_day: '2026-10-05', damage: null, source: null }),
+    ]);
   });
 });
