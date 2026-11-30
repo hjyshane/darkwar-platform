@@ -84,6 +84,13 @@
   fill: var(--fg-muted);
 }
 
+.bp-caption {
+  fill: var(--fg);
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}
+
 .bp-side {
   display: grid;
   gap: var(--space-3);
@@ -137,6 +144,38 @@
 .bp-add {
   align-items: end;
   grid-template-columns: 1fr 1fr auto;
+}
+
+.bp-next {
+  grid-column: 1 / -1;
+}
+
+.bp-bases {
+  display: grid;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bp-base-row {
+  align-items: center;
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: 1.5rem 5.5rem minmax(0, 1fr) auto;
+}
+
+.bp-base-no {
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-align: right;
+}
+
+.bp-base-at {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: nowrap;
 }
 
 .bp-refused {

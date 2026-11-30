@@ -25,6 +25,13 @@ export interface Cell {
   y: number;
 }
 
+/** A placed base: its centre and who, or what, stands on it. The label is
+ * free text — a member picked from the roster or a word typed in — and `''`
+ * is a base nobody has been given yet. */
+export interface Base extends Cell {
+  label: string;
+}
+
 export interface Structure {
   id: string;
   name: string;
@@ -156,11 +163,32 @@ export function ringFor(s: Structure): Cell[] | null {
   return TRADE_SHOP_RING.map((o) => ({ x: s.x + o.x, y: s.y + o.y }));
 }
 
+/** Bases top to bottom, then left to right: the order the list reads them in
+ * and the order an unnamed base is numbered in, so the "3" on the grid is the
+ * third line of the list. */
+export function sortBases<T extends Cell>(bases: readonly T[]): T[] {
+  return [...bases].sort((a, b) => a.y - b.y || a.x - b.x);
+}
+
+/** What is written on a base: its label, or its number in reading order while
+ * it has none — the hive plan does the same for an unfilled slot. */
+export function baseCaption(base: Base, bases: readonly Base[]): string {
+  if (base.label.trim() !== '') return base.label.trim();
+  const index = sortBases(bases).findIndex((b) => sameCell(b, base));
+  return String(index + 1);
+}
+
 /** One base per line in the game's share form, `#580[X:372 Y:431]`, for
- * pasting into chat: the server in front is what makes each line tappable. */
-export function coordinateList(serverId: number, bases: readonly Cell[]): string {
-  return [...bases]
-    .sort((a, b) => a.y - b.y || a.x - b.x)
-    .map((b) => shareCoordinate(serverId, b))
+ * pasting into chat: the server in front is what makes each line tappable. A
+ * named base carries its name after the coordinate; the link is the prefix,
+ * so the name does not break it. */
+export function coordinateList(serverId: number, bases: readonly Base[]): string {
+  return sortBases(bases)
+    .map((b) => {
+      const label = b.label.trim();
+      return label === ''
+        ? shareCoordinate(serverId, b)
+        : `${shareCoordinate(serverId, b)} ${label}`;
+    })
     .join('\n');
 }
