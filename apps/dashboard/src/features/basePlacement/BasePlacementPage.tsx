@@ -1,13 +1,15 @@
 // Base placement tester: put 3x3 bases around a structure and see whether the
 // territory it claims is left with room for another one.
 //
-// Nothing here is read from or written to the database. The state is local to
-// the browser (a per-viewer convenience, kept in localStorage when it works),
-// and the rules are in placement.ts.
+// Nothing here is read from or written to the database except the roster the
+// name boxes offer. The layout is local to the browser (a per-viewer
+// convenience, kept in localStorage when it works; see state.ts), and the
+// rules are in placement.ts.
 
 import { useMemo, useState } from 'react';
 import { useTrackedServers } from '../../lib/trackedServers';
-import { DEFAULT_SERVER } from '../migration/boards';
+import { useAssignableMembers } from '../hive/hiveFormations';
+import { BaseList, MEMBER_LIST_ID, MemberOptions, renamed } from './BaseList';
 import './basePlacement.css';
 import {
   BASE_SIZE,
@@ -17,6 +19,7 @@ import {
   TILE_W,
   TRADE_SHOP,
   areaRect,
+  baseCaption,
   baseRect,
   coordinateList,
   footprintRect,
@@ -25,90 +28,18 @@ import {
   refusal,
   refusalText,
   ringFor,
+  sameCell,
   validSide,
 } from './placement';
+import { type State, load, save } from './state';
 
-const STORE_KEY = 'dw.basePlacement.v1';
+export { parseState } from './state';
+
 const MARGIN = 3;
 
-interface State {
-  /** The server whose map this is: the `#580` a copied coordinate starts with. */
-  server: number;
-  structures: Structure[];
-  bases: Cell[];
-}
-
-const DEFAULT_STATE: State = {
-  server: DEFAULT_SERVER,
-  structures: [{ id: 's1', name: 'Trade Shop', x: 377, y: 436, ...TRADE_SHOP }],
-  bases: [],
-};
-
-const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-
-/** What a browser gave back, or the default when it is missing, damaged or
- * from a version that wrote something else. */
-export function parseState(raw: string | null): State {
-  if (raw === null) return DEFAULT_STATE;
-  try {
-    const data = JSON.parse(raw) as { server?: unknown; structures?: unknown; bases?: unknown };
-    if (!Array.isArray(data.structures) || !Array.isArray(data.bases)) return DEFAULT_STATE;
-    const structures: Structure[] = [];
-    for (const s of data.structures as Record<string, unknown>[]) {
-      if (
-        typeof s.id !== 'string' ||
-        typeof s.name !== 'string' ||
-        !isNum(s.x) ||
-        !isNum(s.y) ||
-        !isNum(s.footprint) ||
-        !validSide(s.footprint) ||
-        !(s.area === null || (isNum(s.area) && validSide(s.area)))
-      ) {
-        return DEFAULT_STATE;
-      }
-      structures.push({
-        id: s.id,
-        name: s.name,
-        x: s.x,
-        y: s.y,
-        footprint: s.footprint,
-        area: s.area,
-      });
-    }
-    const bases: Cell[] = [];
-    for (const b of data.bases as Record<string, unknown>[]) {
-      if (!isNum(b.x) || !isNum(b.y)) return DEFAULT_STATE;
-      bases.push({ x: b.x, y: b.y });
-    }
-    // Layouts saved before the server was asked for have none: they keep
-    // their bases and take the default. Any server number is kept: the group
-    // is data now (`servers.is_tracked`), and the picker lists a saved one
-    // that has left it rather than silently moving the layout.
-    const server =
-      typeof data.server === 'number' && Number.isInteger(data.server) && data.server > 0
-        ? data.server
-        : DEFAULT_SERVER;
-    return { server, structures, bases };
-  } catch {
-    return DEFAULT_STATE;
-  }
-}
-
-function load(): State {
-  try {
-    return parseState(window.localStorage.getItem(STORE_KEY));
-  } catch {
-    return DEFAULT_STATE;
-  }
-}
-
-function save(state: State) {
-  try {
-    window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
-  } catch {
-    // Private window or blocked storage: the page works, it just forgets.
-  }
-}
+/** A caption longer than this is squeezed to the base's width rather than
+ * spilling onto the neighbours; shorter ones keep their natural letter width. */
+const CAPTION_FIT_FROM = 5;
 
 function bounds(state: State) {
   const rects = [
@@ -136,8 +67,13 @@ export function BasePlacementPage() {
   const [state, setState] = useState<State>(load);
   const [hover, setHover] = useState<Cell | null>(null);
   const [typed, setTyped] = useState({ x: '', y: '' });
+  // Who the NEXT base is for, however it is placed — by click or by typed
+  // coordinates. Spent on placing, the way picking a member in the hive plan
+  // and dropping them on a tile is.
+  const [nextLabel, setNextLabel] = useState('');
   const [said, setSaid] = useState<string | null>(null);
   const tracked = useTrackedServers();
+  const members = useAssignableMembers();
   const serverChoices = tracked.includes(state.server) ? tracked : [...tracked, state.server];
 
   const update = (next: State) => {
@@ -163,14 +99,27 @@ export function BasePlacementPage() {
       return cell.x >= r.x0 && cell.x <= r.x1 && cell.y >= r.y0 && cell.y <= r.y1;
     });
 
+  const addBase = (at: Cell) => {
+    update({ ...state, bases: [...bases, { ...at, label: nextLabel.trim() }] });
+    setNextLabel('');
+  };
+
   const place = (at: Cell) => {
     const hit = baseIndexAt(at);
     if (hit >= 0) {
       update({ ...state, bases: bases.filter((_, i) => i !== hit) });
       return;
     }
-    if (refusal(at, bases, structures) === null) update({ ...state, bases: [...bases, at] });
+    if (refusal(at, bases, structures) === null) addBase(at);
   };
+
+  // The ring replaces the bases, but a base already standing on one of its
+  // eight places keeps its name: it is the same base.
+  const placeRing = (cells: readonly Cell[]) =>
+    update({
+      ...state,
+      bases: cells.map((c) => ({ ...c, label: bases.find((b) => sameCell(b, c))?.label ?? '' })),
+    });
 
   // The tile under the pointer. Read through the SVG's own screen transform,
   // not the element's box: the picture is a square inside a box that can be
@@ -217,6 +166,8 @@ export function BasePlacementPage() {
       structures: structures.map((s) => (s.id === id ? { ...s, ...patch } : s)),
     });
 
+  const placeWord = nextLabel.trim() === '' ? 'a base' : `${nextLabel.trim()}'s base`;
+
   return (
     <main>
       <section>
@@ -224,10 +175,11 @@ export function BasePlacementPage() {
         <p className="bp-intro">
           Place 3x3 bases around a structure and check whether anyone else can still place one
           inside its territory. Bases cannot overlap each other or a structure's footprint; they can
-          stand inside a territory, and structures can overlap each other. Nothing is saved to the
-          server.
+          stand inside a territory, and structures can overlap each other. Name a base after the
+          member who will stand on it, or anything else; the layout is saved in this browser only.
         </p>
       </section>
+      <MemberOptions bases={bases} members={members.data ?? []} />
       <div className="bp">
         <div className="bp-board">
           <svg
@@ -328,16 +280,37 @@ export function BasePlacementPage() {
                 />
               )}
             </g>
+            {/* Captions sit outside the scaled group: a 4:3 scale would
+                stretch the letters. Positions are multiplied out instead. */}
+            {bases.map((b) => {
+              const caption = baseCaption(b, bases);
+              const fit = caption.length >= CAPTION_FIT_FROM;
+              return (
+                <text
+                  className="bp-caption"
+                  dominantBaseline="central"
+                  fontSize={TILE_H * 0.9}
+                  key={`t${b.x},${b.y}`}
+                  lengthAdjust={fit ? 'spacingAndGlyphs' : undefined}
+                  textAnchor="middle"
+                  textLength={fit ? BASE_SIZE * TILE_W - 1 : undefined}
+                  x={(b.x + 0.5) * TILE_W}
+                  y={(b.y + 0.5) * TILE_H}
+                >
+                  {caption}
+                </text>
+              );
+            })}
           </svg>
           <p className="bp-hint">
             {ghost === null
-              ? 'Hover a tile to see where a base would stand.'
+              ? `Hover a tile to see where ${placeWord} would stand.`
               : `${ghost.x}, ${ghost.y} — ${
                   ghostOnBase
                     ? 'click to remove this base'
                     : ghostRefusal
                       ? refusalText(ghostRefusal)
-                      : 'click to place a base'
+                      : `click to place ${placeWord}`
                 }`}
           </p>
         </div>
@@ -363,7 +336,7 @@ export function BasePlacementPage() {
           <div className="bp-actions">
             <button
               disabled={ring === null}
-              onClick={() => ring !== null && update({ ...state, bases: ring })}
+              onClick={() => ring !== null && placeRing(ring)}
               title={
                 ring === null
                   ? 'The sealing ring is only known for a 5x5 structure with a 17x17 territory'
@@ -404,11 +377,20 @@ export function BasePlacementPage() {
             onSubmit={(event) => {
               event.preventDefault();
               if (typedAt !== null && typedValid && typedRefusal === null) {
-                update({ ...state, bases: [...bases, typedAt] });
+                addBase(typedAt);
                 setTyped({ x: '', y: '' });
               }
             }}
           >
+            <label className="bp-next">
+              Next base is for
+              <input
+                list={MEMBER_LIST_ID}
+                onChange={(event) => setNextLabel(event.target.value)}
+                placeholder="pick a member or type a name"
+                value={nextLabel}
+              />
+            </label>
             <label>
               Base x
               <input
@@ -430,6 +412,20 @@ export function BasePlacementPage() {
             </button>
             {typedRefusal !== null && <p className="bp-refused">{refusalText(typedRefusal)}</p>}
           </form>
+
+          {bases.length > 0 && (
+            <>
+              <h3>Bases</h3>
+              <BaseList
+                bases={bases}
+                onRemove={(base) =>
+                  update({ ...state, bases: bases.filter((b) => !sameCell(b, base)) })
+                }
+                onRename={(base, label) => update({ ...state, bases: renamed(bases, base, label) })}
+              />
+              <pre className="bp-list">{coordinateList(state.server, bases)}</pre>
+            </>
+          )}
 
           <h3>Structures</h3>
           {structures.map((s) => (
@@ -515,13 +511,6 @@ export function BasePlacementPage() {
           >
             Add a structure
           </button>
-
-          {bases.length > 0 && (
-            <>
-              <h3>Bases</h3>
-              <pre className="bp-list">{coordinateList(state.server, bases)}</pre>
-            </>
-          )}
         </div>
       </div>
     </main>

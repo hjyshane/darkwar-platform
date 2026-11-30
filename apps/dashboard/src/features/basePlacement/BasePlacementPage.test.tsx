@@ -9,6 +9,27 @@ vi.mock('../../lib/trackedServers', () => ({
   useTrackedServers: () => Array.from({ length: 24 }, (_, i) => 565 + i),
 }));
 
+// The roster the name boxes offer, as the hive plan reads it.
+vi.mock('../hive/hiveFormations', () => ({
+  useAssignableMembers: () => ({
+    data: [
+      { playerId: 'p1', name: 'Kim', power: 48_000_000, hqLevel: 30, memberRank: 4 },
+      { playerId: 'p2', name: 'Lee', power: 512_000, hqLevel: 20, memberRank: 1 },
+      { playerId: 'p3', name: null, power: null, hqLevel: null, memberRank: null },
+    ],
+  }),
+}));
+
+function addTyped(x: string, y: string) {
+  const [xBox, yBox] = screen.getAllByRole('textbox').slice(0, 2) as [
+    HTMLInputElement,
+    HTMLInputElement,
+  ];
+  fireEvent.change(xBox, { target: { value: x } });
+  fireEvent.change(yBox, { target: { value: y } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add base' }));
+}
+
 beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);
 
@@ -70,6 +91,47 @@ describe('BasePlacementPage', () => {
     render(<BasePlacementPage />);
     expect(screen.getByText('8 bases placed')).toBeTruthy();
   });
+
+  // Like the hive plan: pick who the base is for, then place it. The name is
+  // spent on that one base, is written on the tile, and follows the
+  // coordinate into the copied list.
+  it('gives the next base the name picked for it, once', () => {
+    const { container } = render(<BasePlacementPage />);
+    fireEvent.change(screen.getByLabelText('Next base is for'), { target: { value: 'Kim' } });
+    addTyped('372', '431');
+    expect(container.querySelector('.bp-caption')?.textContent).toBe('Kim');
+    expect(container.querySelector('.bp-list')?.textContent).toBe('#580[X:372 Y:431] Kim');
+    expect((screen.getByLabelText('Next base is for') as HTMLInputElement).value).toBe('');
+    addTyped('372', '441');
+    expect(container.querySelector('.bp-list')?.textContent).toBe(
+      '#580[X:372 Y:431] Kim\n#580[X:372 Y:441]',
+    );
+    // The unnamed base is numbered in reading order, second here.
+    const captions = [...container.querySelectorAll('.bp-caption')].map((t) => t.textContent);
+    expect(captions).toEqual(['Kim', '2']);
+  });
+
+  it('renames a placed base from its row, and offers only the unplaced members', () => {
+    const { container } = render(<BasePlacementPage />);
+    addTyped('372', '431');
+    const offered = () =>
+      [...container.querySelectorAll('datalist option')].map((o) => (o as HTMLOptionElement).value);
+    expect(offered()).toEqual(['Kim', 'Lee']);
+    fireEvent.change(screen.getByLabelText('Name of base 1'), { target: { value: 'Lee' } });
+    expect(container.querySelector('.bp-caption')?.textContent).toBe('Lee');
+    expect(offered()).toEqual(['Kim']);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove base 1' }));
+    expect(screen.getByText('0 bases placed')).toBeTruthy();
+  });
+
+  it('keeps the names of bases the sealing ring lands on', () => {
+    const { container } = render(<BasePlacementPage />);
+    fireEvent.change(screen.getByLabelText('Next base is for'), { target: { value: 'Kim' } });
+    addTyped('372', '431');
+    fireEvent.click(screen.getByRole('button', { name: 'Place the sealing ring' }));
+    expect(screen.getByText('8 bases placed')).toBeTruthy();
+    expect(container.querySelector('.bp-list')?.textContent).toContain('#580[X:372 Y:431] Kim');
+  });
 });
 
 describe('parseState', () => {
@@ -90,6 +152,21 @@ describe('parseState', () => {
     expect(parseState(raw)).toMatchObject({ server: 580, bases: [{ x: 372, y: 431 }] });
     expect(parseState(JSON.stringify({ server: 583, structures: [], bases: [] })).server).toBe(583);
     expect(parseState(JSON.stringify({ server: 'x', structures: [], bases: [] })).server).toBe(580);
+  });
+  it('reads a base saved before names as unnamed, and drops a label that is not text', () => {
+    const raw = JSON.stringify({
+      structures: [],
+      bases: [
+        { x: 1, y: 1 },
+        { x: 5, y: 1, label: 'Kim' },
+        { x: 9, y: 1, label: 7 },
+      ],
+    });
+    expect(parseState(raw).bases).toEqual([
+      { x: 1, y: 1, label: '' },
+      { x: 5, y: 1, label: 'Kim' },
+      { x: 9, y: 1, label: '' },
+    ]);
   });
   it('refuses an even footprint', () => {
     const raw = JSON.stringify({

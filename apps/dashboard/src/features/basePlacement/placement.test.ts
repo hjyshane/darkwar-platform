@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type Structure,
   TRADE_SHOP,
+  baseCaption,
   coordinateList,
   openSlots,
   packedExtra,
@@ -95,10 +96,30 @@ describe('coordinateList', () => {
   it('sorts top to bottom, left to right', () => {
     expect(
       coordinateList(580, [
-        { x: 5, y: 2 },
-        { x: 3, y: 2 },
-        { x: 9, y: 1 },
+        { x: 5, y: 2, label: '' },
+        { x: 3, y: 2, label: '' },
+        { x: 9, y: 1, label: '' },
       ]),
     ).toBe('#580[X:9 Y:1]\n#580[X:3 Y:2]\n#580[X:5 Y:2]');
+  });
+  // The prefix is the tappable part, so a name after it leaves the link whole.
+  it('writes a named base as the coordinate, then the name', () => {
+    expect(
+      coordinateList(580, [
+        { x: 5, y: 2, label: ' Frankie ' },
+        { x: 9, y: 1, label: '' },
+      ]),
+    ).toBe('#580[X:9 Y:1]\n#580[X:5 Y:2] Frankie');
+  });
+});
+
+describe('baseCaption', () => {
+  it('is the label, or the number in reading order while there is none', () => {
+    const bases = [
+      { x: 5, y: 2, label: '' },
+      { x: 3, y: 2, label: 'Kim' },
+      { x: 9, y: 1, label: '' },
+    ];
+    expect(bases.map((b) => baseCaption(b, bases))).toEqual(['3', 'Kim', '1']);
   });
 });
