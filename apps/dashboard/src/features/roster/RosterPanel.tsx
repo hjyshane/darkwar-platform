@@ -197,7 +197,12 @@ export function RosterPanel() {
   // finished period that was built. Component state, like the tab — a way of
   // looking, reset on the next visit so the default is what people see.
   const [chosenPeriod, setChosenPeriod] = useState<string | null>(null);
-  const rankPeriod = useMemberRankPeriod(chosenPeriod);
+  const { data: session } = useSession();
+  const restricted = session !== undefined && session.role === 'viewer';
+  const rankPeriod = useMemberRankPeriod(
+    chosenPeriod,
+    session === undefined ? undefined : !restricted,
+  );
   const rows = useMemo(() => {
     if (data === undefined || !rankPeriod.ready) {
       return undefined;
@@ -208,8 +213,6 @@ export function RosterPanel() {
     queryKey: ['member-formulas'],
     queryFn: fetchMemberColumns,
   });
-  const { data: session } = useSession();
-  const restricted = session !== undefined && session.role === 'viewer';
   return (
     <section aria-labelledby="roster-heading" className="roster-screen">
       <div className="entity">
