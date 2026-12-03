@@ -149,6 +149,124 @@ const ROSTER = [
   member(PLAYER.dex, 'Dex', null, { kills: null, computed_rank: 'R3', member_rank: null }),
 ];
 
+// The Members tab's period picker (2026-12-02). Fortnights on the default
+// grid around today, newest first: the running one, the last finished one
+// (the default, built after its last reading), and one built early.
+const FORTNIGHT_MS = 14 * 86_400_000;
+const GRID_EPOCH = Date.parse('2026-08-03T02:00:00Z');
+const RUNNING_START = GRID_EPOCH + Math.floor((NOW - GRID_EPOCH) / FORTNIGHT_MS) * FORTNIGHT_MS;
+const MEMBER_PERIODS = Array.from({ length: 12 }, (_unused, index) => {
+  const start = RUNNING_START - index * FORTNIGHT_MS;
+  return {
+    start: new Date(start),
+    end: new Date(start + FORTNIGHT_MS),
+    overridden: false,
+    inProgress: index === 0,
+  };
+});
+const periodIso = (index: number) => (MEMBER_PERIODS[index] as { start: Date }).start.toISOString();
+const builtAt = (index: number, hoursAfterEnd: number) =>
+  new Date(
+    (MEMBER_PERIODS[index] as { end: Date }).end.getTime() + hoursAfterEnd * 3_600_000,
+  ).toISOString();
+const periodRank = (
+  playerId: string,
+  tier: string | null,
+  score: number | null,
+  computedAt: string,
+  belowMinimum = false,
+) => ({
+  player_id: playerId,
+  tier,
+  activity_score: score,
+  below_minimum: belowMinimum,
+  computed_at: computedAt,
+});
+const MEMBER_PERIOD_RANKS: [readonly unknown[], unknown][] = [
+  [['rank-periods', 12], MEMBER_PERIODS],
+  [['rank-period-newest-finished'], periodIso(1)],
+  // The running one, built a day in: what the roster's own columns carry.
+  [
+    ['rank-period-ranks', periodIso(0)],
+    [
+      periodRank(PLAYER.shane, 'R1', 18.2, builtAt(0, -13 * 24)),
+      periodRank(PLAYER.mira, 'R2', 62.5, builtAt(0, -13 * 24)),
+      periodRank(PLAYER.kova, 'R3', 90.1, builtAt(0, -13 * 24)),
+      periodRank(PLAYER.dex, 'R3', 88.0, builtAt(0, -13 * 24)),
+    ],
+  ],
+  // The default: finished and built after its last reading. Dex joined later.
+  [
+    ['rank-period-ranks', periodIso(1)],
+    [
+      periodRank(PLAYER.shane, 'R2', 49.1, builtAt(1, 3)),
+      periodRank(PLAYER.mira, 'R3', 81.0, builtAt(1, 3)),
+      periodRank(PLAYER.kova, 'R1', 22.4, builtAt(1, 3), true),
+    ],
+  ],
+  // Built a day before it ended, and never again: partial.
+  [
+    ['rank-period-ranks', periodIso(2)],
+    [
+      periodRank(PLAYER.shane, 'R3', 77.7, builtAt(2, -24)),
+      periodRank(PLAYER.mira, 'R2', 55.0, builtAt(2, -24)),
+      periodRank(PLAYER.kova, 'R2', 41.3, builtAt(2, -24)),
+    ],
+  ],
+];
+
+// Settings › Rank Rebuild on the running period, with the finished one as
+// "previous", so its sortable table has rows to sort.
+const reportRow = (
+  playerId: string,
+  name: string,
+  tier: string | null,
+  score: number | null,
+  donation: number | null,
+  duel: number | null,
+  growth: number | null,
+  computedAt: string,
+) => ({
+  player_id: playerId,
+  name,
+  donation_total: donation,
+  duel_total: duel,
+  power_growth: growth,
+  activity_score: score,
+  offline_hours: 0,
+  tier,
+  tier_reason: tier === null ? 'measured but not ranked' : 'score',
+  below_minimum: false,
+  minimum_missed: null,
+  lab_level: null,
+  lab_adjustment: null,
+  duel_scoring: 'points',
+  duel_days_met: null,
+  duel_days_read: null,
+  measured_share: 1,
+  computed_at: computedAt,
+});
+const RANK_REPORT_FIXTURES: [readonly unknown[], unknown][] = [
+  [['rank-periods', 6], MEMBER_PERIODS.slice(0, 6)],
+  [
+    ['rank-report', periodIso(0)],
+    {
+      now: [
+        reportRow(PLAYER.shane, 'Shane', 'R1', 18.2, 120_000, 2_100_000, 0.4, builtAt(0, -312)),
+        reportRow(PLAYER.mira, 'Mira', 'R2', 62.5, 860_000, 9_400_000, 2.1, builtAt(0, -312)),
+        reportRow(PLAYER.kova, 'Kova', 'R3', 90.1, 1_400_000, 31_000_000, -0.6, builtAt(0, -312)),
+        reportRow(PLAYER.dex, 'Dex', null, null, null, null, null, builtAt(0, -312)),
+      ],
+      before: [
+        reportRow(PLAYER.shane, 'Shane', 'R2', 49.1, 400_000, 6_000_000, 1.2, builtAt(1, 3)),
+        reportRow(PLAYER.mira, 'Mira', 'R3', 81.0, 900_000, 12_000_000, 3.0, builtAt(1, 3)),
+        reportRow(PLAYER.kova, 'Kova', 'R1', 22.4, 90_000, 1_000_000, 0.1, builtAt(1, 3)),
+      ],
+      previousStart: new Date(periodIso(1)),
+    },
+  ],
+];
+
 const ALLIANCE_ROWS = [
   {
     snapshot_id: 'as-1',
@@ -2722,6 +2840,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
 
   // Members
   [['roster'], ROSTER],
+  ...MEMBER_PERIOD_RANKS,
   [['member-formulas'], []],
   [['member-formulas-admin'], []],
 
@@ -3429,6 +3548,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   [['admin-own-alliance'], { alliance_id: ALLIANCE.ours, current_name: 'HELLBOUND' }],
   [['rank-tiers'], []],
   [['rank-report'], []],
+  ...RANK_REPORT_FIXTURES,
   // One of each state the entry screen draws: captured (no box), typed (a
   // box to correct it), and nothing yet.
   [

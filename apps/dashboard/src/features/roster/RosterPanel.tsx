@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
 import { ExportButton } from '../../components/ExportButton';
 import { StatTile } from '../../components/StatTile';
 import { Tabs } from '../../components/ui/Tabs';
@@ -14,8 +15,10 @@ import { TERMS } from '../../lib/terms';
 import { replaceHash, useHash } from '../../lib/useHash';
 import { useSession } from '../../lib/useSession';
 import { CurrentPeriodTable } from './CurrentPeriodTable';
+import { MemberPeriodPicker } from './MemberPeriodPicker';
 import { RankMovement } from './RankMovement';
 import { type ComputedColumn, type RosterRow, RosterTable } from './RosterTable';
+import { overlayPeriodRanks, useMemberRankPeriod } from './periodRanks';
 import { rosterStrip } from './strip';
 
 /** The columns an admin described, parsed once here.
@@ -190,6 +193,17 @@ export function RosterPanel() {
     replaceHash(MEMBERS.hash(next));
   };
   const { data, error, isPending } = useQuery({ queryKey: ['roster'], queryFn: fetchRoster });
+  // Which rank period the table shows. Null is "the default": the newest
+  // finished period that was built. Component state, like the tab — a way of
+  // looking, reset on the next visit so the default is what people see.
+  const [chosenPeriod, setChosenPeriod] = useState<string | null>(null);
+  const rankPeriod = useMemberRankPeriod(chosenPeriod);
+  const rows = useMemo(() => {
+    if (data === undefined || !rankPeriod.ready) {
+      return undefined;
+    }
+    return rankPeriod.ranks === undefined ? data : overlayPeriodRanks(data, rankPeriod.ranks);
+  }, [data, rankPeriod.ready, rankPeriod.ranks]);
   const { data: columns } = useQuery({
     queryKey: ['member-formulas'],
     queryFn: fetchMemberColumns,
@@ -206,14 +220,14 @@ export function RosterPanel() {
           <div>
             <h2 id="roster-heading">{TERMS.members}</h2>
             <p className="entity-meta">
-              <span>Rank is the last period worked out</span>
+              <span>Rank is the period picked below — the last finished one unless changed</span>
               <span>Power is the sum of the members the roster lists</span>
             </p>
           </div>
         </header>
-        {data && data.length > 0 && (
+        {rows && rows.length > 0 && (
           <div className="strip">
-            {rosterStrip(data).map((cell, index) => (
+            {rosterStrip(rows).map((cell, index) => (
               <StatTile
                 hero={index === 0}
                 key={cell.label}
@@ -252,7 +266,9 @@ export function RosterPanel() {
 
       {/* Two boards, because they answer two questions and are made of
           different material. The members table carries the rank and score of
-          the last period worked out — finished or not (0281). The other tab is
+          the period picked above it — the newest FINISHED one by default, not
+          the newest built (0281 still drives player pages; see periodRanks.ts
+          for why this screen differs). The other tab is
           the fortnight now running, as raw weekly readings, for "am I above the
           line this week" — a question asked on a Wednesday, which a score
           built from half the readings cannot answer. */}
@@ -268,10 +284,27 @@ export function RosterPanel() {
           <CurrentPeriodTable />
         ) : (
           <>
-            {isPending && <p className="empty loading">Loading…</p>}
+            {!rankPeriod.unavailable && rankPeriod.start !== null && (
+              <MemberPeriodPicker
+                newestFinished={rankPeriod.newestFinished}
+                onChange={setChosenPeriod}
+                options={rankPeriod.options}
+                status={rankPeriod.status}
+                value={rankPeriod.start}
+              />
+            )}
+            {(isPending || (data !== undefined && rows === undefined)) && (
+              <p className="empty loading">Loading…</p>
+            )}
             {error && <p className="error">Could not load members: {error.message}</p>}
-            {data && <ExportButton rows={data} columns={ROSTER_CSV} filename="members" />}
-            {data && <RosterTable columns={columns ?? []} rows={data} />}
+            {rankPeriod.error && (
+              <p className="error">
+                Could not load that period's ranks: {rankPeriod.error.message}. The rank column
+                shows the newest period worked out instead.
+              </p>
+            )}
+            {rows && <ExportButton rows={rows} columns={ROSTER_CSV} filename="members" />}
+            {rows && <RosterTable columns={columns ?? []} rows={rows} />}
           </>
         )}
       </div>

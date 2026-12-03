@@ -966,6 +966,21 @@ button.shell-link {
   margin: 0;
 }
 
+/* Which rank period the members table shows, and what that answer is worth. */
+.member-period {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.member-period > .row {
+  align-items: center;
+  margin: 0;
+}
+
+.member-period > p {
+  margin: 0;
+}
+
 .roster-screen [role="tablist"] {
   margin-bottom: 0;
 }
