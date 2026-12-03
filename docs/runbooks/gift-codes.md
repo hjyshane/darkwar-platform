@@ -307,6 +307,8 @@ Follow로 복사된 공식 코드 글이 없었다(Follow는 지난 글을 복�
 - 브라우저가 보낸 "플레이어 P, 키 K"는 **그대로 믿지 않는다**. `internal.gift_invite_tick`(pg_cron `gift-invite-verify`, 5초,
   할 일이 있을 때만 예약되고 없으면 스스로 해제)이 pg_net으로 그 스토어의 `getuser.php?uuid=K`를 직접 묻고, 답이 `code 0`이고
   `result.token = P`일 때만 저장. 아니면 `refused`와 이유. 2분 안에 답이 없으면 refused. 그래서 링크로 남의 키를 덮어쓸 수 없다.
+  저장 직전에 링크를 **다시** 확인한다: 스캔이 기다리는 사이 링크가 회수·만료·사용 한도 도달이면 저장하지 않는다(초대 행을 잠가서
+  동시에 두 스캔이 마지막 1회를 나눠 갖지 못한다).
 - 저장: 연맹 명단(`alliance_roster_latest`)에 없는 사람이면 저장된 ID(`gift_extra_players`)로 추가, 키는 `gift_player_keys`에
   upsert(store 포함, 만료 표시 해제). **Auto는 켜지 않는다** — 간부가 Members 표에서 체크.
 - 제한: 링크당 1시간에 200 스캔. 같은 스캔이 대기 중이면 같은 id를 돌려준다.

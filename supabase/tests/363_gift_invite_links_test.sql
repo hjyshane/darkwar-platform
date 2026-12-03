@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(29);
 
 update public.alliances set is_own = false where is_own;
 insert into public.alliances (alliance_id, server_id, external_id, current_name, is_own, member_count)
@@ -118,11 +118,86 @@ select is(
   (select count(*)::int from public.gift_player_keys where game_uid = 9363000000000002),
   0, 'and nothing is saved for the claimed player');
 
--- ---------------------------------------------------------- withdrawn, expired
+-- ------------------------------------------- one use left, two scans waiting
 set local role authenticated;
 select pg_temp.act_as('00000000-0000-4000-8000-000000363d02');
-select public.revoke_gift_invite((select invite_id from public.gift_invites));
+insert into secrets values ('cap', public.create_gift_invite('one', 7, 1));
 reset role;
+set local role anon;
+insert into secrets values ('capA', public.submit_gift_invite_scan(pg_temp.secret('cap'),
+  9363000000000004, '22222222-3333-4444-8555-666666666666', 'global', 'A'));
+insert into secrets values ('capB', public.submit_gift_invite_scan(pg_temp.secret('cap'),
+  9363000000000005, '33333333-4444-4555-8666-777777777777', 'global', 'B'));
+reset role;
+update internal.gift_invite_links set status = 'verifying', sent_at = now()
+ where link_id in (pg_temp.secret('capA')::uuid, pg_temp.secret('capB')::uuid);
+select is(
+  internal.gift_invite_settle(pg_temp.secret('capA')::uuid, 200,
+    '{"code":0,"result":{"token":"9363000000000004"}}', false),
+  'saved', 'a one-use link saves its first confirmed scan');
+select is(
+  internal.gift_invite_settle(pg_temp.secret('capB')::uuid, 200,
+    '{"code":0,"result":{"token":"9363000000000005"}}', false),
+  'refused', 'and refuses the second, which was still waiting when the use ran out');
+select is(
+  (select error from internal.gift_invite_links where link_id = pg_temp.secret('capB')::uuid),
+  'this invite link was withdrawn, expired or used up meanwhile',
+  'saying why, so the page can tell the member');
+set local role anon;
+select throws_ok(
+  $$ select public.submit_gift_invite_scan(pg_temp.secret('cap'), 9363000000000006,
+       '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a5b', 'global', 'C') $$,
+  '22023', null, 'a used-up link takes no more scans');
+reset role;
+
+-- ------------------------------------------------------------------ hammered
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-4000-8000-000000363d02');
+insert into secrets values ('busy', public.create_gift_invite('busy', 7, null));
+reset role;
+insert into internal.gift_invite_links (invite_id, game_uid, player_uuid, store, status)
+select i.invite_id, 9364000000000000 + g, gen_random_uuid(), 'global', 'refused'
+  from public.gift_invites i, generate_series(1, 200) g
+ where i.secret_hash = internal.gift_invite_secret_hash(pg_temp.secret('busy'));
+set local role anon;
+select throws_ok(
+  $$ select public.submit_gift_invite_scan(pg_temp.secret('busy'), 9363000000000007,
+       '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a5b', 'global', 'D') $$,
+  '22023', 'too many scans through this link just now; try again later',
+  'a link takes at most 200 scans an hour');
+reset role;
+
+-- ------------------------------------------------------- another alliance
+insert into public.alliances (alliance_id, server_id, external_id, current_name, is_own, member_count)
+values ('00000000-0000-4000-8000-000000363a02', 581, 'ext-invite-2', 'Elsewhere', false, 1);
+insert into public.gift_invites (alliance_id, secret_hash, expires_at)
+values ('00000000-0000-4000-8000-000000363a02', 'elsewhere', now() + interval '1 day');
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-4000-8000-000000363d02');
+select is(
+  (select count(*)::int from public.gift_invites
+    where alliance_id = '00000000-0000-4000-8000-000000363a02'),
+  0, 'invites of another alliance stay hidden from an officer');
+reset role;
+
+-- ---------------------------------------------------------- withdrawn, expired
+set local role anon;
+insert into secrets values ('link3', public.submit_gift_invite_scan(pg_temp.secret('main'),
+  9363000000000008, '44444444-5555-4666-8777-888888888888', 'global', 'Waiting'));
+reset role;
+update internal.gift_invite_links set status = 'verifying', sent_at = now()
+ where link_id = pg_temp.secret('link3')::uuid;
+insert into secrets
+select 'main_id', invite_id::text from public.gift_invites
+ where secret_hash = internal.gift_invite_secret_hash(pg_temp.secret('main'));
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-4000-8000-000000363d02');
+select public.revoke_gift_invite(pg_temp.secret('main_id')::uuid);
+reset role;
+select is(
+  internal.gift_invite_settle(pg_temp.secret('link3')::uuid, 200,
+    '{"code":0,"result":{"token":"9363000000000008"}}', false),
+  'refused', 'a scan still waiting when its link is withdrawn saves nothing');
 set local role anon;
 select is((select usable from public.gift_invite_info(pg_temp.secret('main'))), false,
   'a withdrawn link says so');

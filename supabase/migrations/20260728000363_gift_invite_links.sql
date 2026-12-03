@@ -305,6 +305,7 @@ set search_path = ''
 as $$
 declare
   l internal.gift_invite_links;
+  i public.gift_invites;
   v_body jsonb;
   v_reason text;
 begin
@@ -327,10 +328,19 @@ begin
     if jsonb_typeof(v_body) = 'object'
        and (v_body ->> 'code') = '0'
        and (v_body -> 'result' ->> 'token') = l.game_uid::text then
-      perform internal.gift_invite_save(p_link_id);
-      return 'saved';
+      -- Asked again now, not at submit: a link withdrawn, expired or filled
+      -- while this scan waited saves nothing. The lock keeps two scans settled
+      -- at once from both taking the last use.
+      select * into i from public.gift_invites
+       where invite_id = l.invite_id for update;
+      if coalesce(internal.gift_invite_usable(i), false) then
+        perform internal.gift_invite_save(p_link_id);
+        return 'saved';
+      end if;
+      v_reason := 'this invite link was withdrawn, expired or used up meanwhile';
+    else
+      v_reason := 'the store did not confirm this login; scan again';
     end if;
-    v_reason := 'the store did not confirm this login; scan again';
   end if;
 
   update internal.gift_invite_links
