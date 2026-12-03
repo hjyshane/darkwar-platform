@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(32);
+select plan(36);
 
 -- ------------------------------------------------------------------- fixtures
 update public.alliances set is_own = false where is_own;
@@ -162,11 +162,22 @@ select is(
 
 select is(
   internal.gift_discord_ingest(200,
-    '[{"id":"1200000000000000003","flags":2,"content":"","embeds":[]}]', false, null),
+    '[{"id":"1300000000000000000","flags":2,"content":"","embeds":[]}]', false, null),
   0, 'a post with no text gives nothing');
 select ok(
   (select last_error like '%Message Content Intent%' from internal.gift_discord_feed),
   'and says the bot is missing the Message Content intent');
+select is(
+  (select last_message_id from internal.gift_discord_feed), '1250000000000000000',
+  'and does not move past that post, so it is read again once the intent is on');
+select is(
+  internal.gift_discord_ingest(200,
+    '[{"id":"1300000000000000000","flags":2,"content":"Code: `LATE2026`","embeds":[]}]',
+    false, null),
+  1, 'the same post, read again with text, gives its code');
+select is(
+  (select coalesce(last_error, 'none') || '/' || last_message_id from internal.gift_discord_feed),
+  'none/1300000000000000000', 'and the warning clears as reading moves on');
 
 -- ------------------------------------------- a key saved later catches up
 set local role authenticated;
@@ -174,8 +185,8 @@ select pg_temp.act_as('00000000-0000-4000-8000-000000358d02');
 select public.set_gift_player_keys(array[9358000000000003]::bigint[],
   array['cccccccc-dddd-4eee-8fff-000000000000']::uuid[]);
 reset role;
--- Live now: LIVEONE1, LIVETWO2, OFFCODE9, XMAS2026, WEBSTORE210.
-select is(pg_temp.claims_for(9358000000000003), 5,
+-- Live now: LIVEONE1, LIVETWO2, OFFCODE9, XMAS2026, WEBSTORE210, LATE2026.
+select is(pg_temp.claims_for(9358000000000003), 6,
   'saving a key queues every live code for that player');
 
 -- ------------------------------------------------------- what officers see
@@ -184,7 +195,7 @@ select pg_temp.act_as('00000000-0000-4000-8000-000000358d02');
 select is(
   (select auto_claim::text || '/' || feed_ready::text || '/' || codes_found
      from public.gift_feed_status()),
-  'true/false/2', 'officers see auto-claim on, the feed not set up, and what it found');
+  'true/false/3', 'officers see auto-claim on, the feed not set up, and what it found');
 select throws_ok($$ select public.set_gift_discord_feed_enabled(true) $$, '22023', null,
   'the feed cannot be turned on before the channel and token are saved');
 select throws_ok($$ select bot_token from internal.gift_discord_feed $$, '42501', null,
@@ -205,12 +216,19 @@ select ok(
   'anon can reach none of it');
 
 -- --------------------------------------------------------- setting it up
+-- A read asked with the old settings is still in the air.
+update internal.gift_discord_feed
+   set inflight_request = 4242, inflight_sent_at = now()
+ where singleton;
 select lives_ok(
   $$ select internal.set_gift_discord_feed('123456789012345678', 'not-a-real-token') $$,
   'an admin saves the channel and token with SQL');
 select is(
   (select enabled::text || '/' || coalesce(last_message_id, 'none') from internal.gift_discord_feed),
   'true/none', 'which turns the feed on, reading a new channel from its newest posts');
+select is(
+  (select coalesce(inflight_request::text, 'none') from internal.gift_discord_feed),
+  'none', 'and drops the read asked with the old channel or token');
 
 -- ----------------------------------------------- a refused token stops the feed
 select internal.gift_discord_ingest(401, '{"message":"401: Unauthorized","code":0}', false, null);

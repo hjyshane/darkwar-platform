@@ -232,7 +232,9 @@ end;
 $$;
 
 -- Run by an admin with SQL (runbook). A new channel starts from its newest
--- posts; the same channel keeps its place.
+-- posts; the same channel keeps its place. A read still in the air was asked
+-- with the OLD channel or token: it is dropped, so its answer can neither move
+-- the new channel's place nor (an old token's 401) switch the new feed off.
 create function internal.set_gift_discord_feed(p_channel_id text, p_bot_token text default null)
 returns void
 language plpgsql
@@ -248,6 +250,9 @@ begin
                                 then null else last_message_id end,
          channel_id = p_channel_id,
          bot_token = coalesce(nullif(btrim(p_bot_token), ''), bot_token),
+         inflight_request = null,
+         inflight_sent_at = null,
+         last_polled_at = null,
          updated_at = now()
    where singleton;
   if (select bot_token from internal.gift_discord_feed) is null then
@@ -413,11 +418,14 @@ begin
     end loop;
   end loop;
 
+  -- Without the Message Content intent Discord sends every post empty. Then the
+  -- place is NOT moved on: once the intent is on, the same posts are read again
+  -- and their codes found, and the warning stays until they are.
   update internal.gift_discord_feed
-     set last_message_id = coalesce(v_max::text, last_message_id),
+     set last_message_id = case when v_seen > 0 and v_empty = v_seen then last_message_id
+                                else coalesce(v_max::text, last_message_id) end,
          last_ok_at = now(),
          codes_found = codes_found + v_new,
-         -- Without the Message Content intent Discord sends every post empty.
          last_error = case when v_seen > 0 and v_empty = v_seen
                            then 'Posts arrive with no text: turn on Message Content Intent '
                                 || 'for the bot in the Discord Developer Portal.'
