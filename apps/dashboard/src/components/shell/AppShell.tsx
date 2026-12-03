@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { useT } from '../../lib/i18n';
-import type { Route } from '../../lib/route';
+import { type Route, landsOnSection } from '../../lib/route';
 import { paletteEntries } from '../../lib/shellNav';
 import { CommandPalette } from './CommandPalette';
 import { Sidebar } from './Sidebar';
@@ -63,10 +63,11 @@ export function AppShell({
   useEffect(() => setDrawer(false), [route, allianceId]);
 
   // Moving to another page or tab starts at its top, not wherever the last one
-  // was left scrolled.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the address is the trigger
+  // was left scrolled. Except an address that lands on a section of its page:
+  // that page scrolls itself there once the section has rendered, and this
+  // effect (a parent's, so it runs after the page's) would undo it.
   useEffect(() => {
-    window.scrollTo?.(0, 0);
+    if (!landsOnSection(hash)) window.scrollTo?.(0, 0);
   }, [hash]);
 
   useEffect(() => {

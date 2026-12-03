@@ -32,6 +32,8 @@ export interface GiftMember {
   has_key: boolean;
   /** The key was refused as expired (0357): their claims wait until a new one is saved. */
   key_expired: boolean;
+  /** Ticked "Auto" (0360): new codes are queued for them while they have a key. */
+  auto_claim: boolean;
   /** The rank the game shows for them, 1 to 5 (R1 to R5), from the newest roster
    * capture. Null when it is not known: a rank is not guessed. */
   rank: number | null;
@@ -223,6 +225,19 @@ export async function fetchGiftFeed(): Promise<GiftFeed | null> {
  * every live code for everyone with a key; the number queued comes back. */
 export async function setGiftAutoClaim(enabled: boolean): Promise<number> {
   const { data, error } = await supabase.rpc('set_gift_auto_claim', { p_enabled: enabled });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data ?? 0;
+}
+
+/** Tick or untick one player for auto-claim (0360). Ticking queues the codes
+ * live now for them; the number queued comes back. */
+export async function setGiftAutoClaimPlayer(gameUid: number, enabled: boolean): Promise<number> {
+  const { data, error } = await supabase.rpc('set_gift_auto_claim_player', {
+    p_game_uid: gameUid,
+    p_enabled: enabled,
+  });
   if (error) {
     throw new Error(error.message);
   }

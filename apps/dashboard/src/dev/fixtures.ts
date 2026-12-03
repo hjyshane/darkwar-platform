@@ -1756,6 +1756,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         claims: { 'gc-1': 'already', 'gc-3': 'failed' },
         has_key: true,
         key_expired: false,
+        auto_claim: true,
       },
       {
         game_uid: 1000000000000003,
@@ -1766,6 +1767,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         // Their key ran out (0357): the queued claim waits for a new one.
         has_key: true,
         key_expired: true,
+        auto_claim: false,
       },
       {
         game_uid: 1000000000000004,

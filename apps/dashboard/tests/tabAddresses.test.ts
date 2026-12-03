@@ -4,10 +4,12 @@ import {
   HIVE,
   MEMBERS,
   PLANNER,
+  accountTabFromHash,
   allianceHash,
   allianceIdFromHash,
   allianceViewFromHash,
   calculatorTabFromHash,
+  landsOnSection,
   plannerKindFromHash,
   routeFromHash,
 } from '../src/lib/route';
@@ -206,6 +208,21 @@ describe('sidebar tabs for the alliance screens', () => {
     }
     expect(PLANNER.tabs.map((tab) => tab.id)).toEqual(['raise']);
     expect(routeFromHash('#/account/plans')).toBe('account');
+  });
+
+  it('opens My account on the tab its address names, and only those two', () => {
+    expect(routeFromHash('#/account/gift-key')).toBe('account');
+    expect(accountTabFromHash('#/account/gift-key')).toBe('account');
+    expect(accountTabFromHash('#/account/plans')).toBe('plans');
+    expect(accountTabFromHash('#/account')).toBeNull();
+    expect(accountTabFromHash('#/account/posts')).toBeNull();
+  });
+
+  it('lets only the gift-key link keep its scroll, so the shell does not undo the landing', () => {
+    expect(landsOnSection('#/account/gift-key')).toBe(true);
+    expect(landsOnSection('#/account/plans')).toBe(false);
+    expect(landsOnSection('#/account')).toBe(false);
+    expect(landsOnSection('#/gift-codes')).toBe(false);
   });
 
   it('sends the five old per-kind planner addresses to What to raise', () => {

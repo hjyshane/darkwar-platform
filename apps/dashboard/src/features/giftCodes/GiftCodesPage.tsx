@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { StatTile } from '../../components/StatTile';
+import { ACCOUNT_GIFT_KEY } from '../../lib/route';
+import { GiftKeyQr, type ScannedLogin } from '../account/GiftKeyQr';
 import {
   type GiftCode,
   type GiftMember,
@@ -15,6 +17,7 @@ import {
   fetchGiftRunner,
   removeGiftExtraPlayer,
   setGiftAutoClaim,
+  setGiftAutoClaimPlayer,
   setGiftCodeStatus,
   setGiftDiscordFeed,
   setGiftExclusion,
@@ -35,6 +38,7 @@ import {
   rankGroups,
   rankLabel,
   runnerView,
+  scannedLabel,
   summarise,
   toggleGroup,
 } from './status';
@@ -154,6 +158,26 @@ export function GiftCodesPage() {
     },
     onError,
   });
+  // An account on any server, added by scanning the store QR with it: the scan
+  // gives its ID, name and key, so nothing is typed (0357). Gift codes only:
+  // a saved ID is nowhere else on the dashboard.
+  const addScanned = useMutation({
+    mutationFn: async (login: ScannedLogin) => {
+      const saved = await addGiftExtraPlayers([login.uid], scannedLabel(login.name));
+      await setGiftPlayerKeys([login.uid], [login.key]);
+      return { login, saved };
+    },
+    onSuccess: async ({ login, saved }) => {
+      const who = login.name ? `${login.name} (${login.uid})` : `UID ${login.uid}`;
+      setNotice(
+        saved > 0
+          ? `Added ${who} with its key. Codes are claimed for it like everyone else.`
+          : `${who} was already on the list or roster: its key is saved.`,
+      );
+      await refresh();
+    },
+    onError,
+  });
   const setKey = useMutation({
     mutationFn: ({ uid, key }: { uid: number; key: string }) => setGiftPlayerKeys([uid], [key]),
     onSuccess: async () => {
@@ -195,6 +219,22 @@ export function GiftCodesPage() {
     onSuccess: refresh,
     onError,
   });
+  // The Auto column (0360): ticking queues what is live now for that player.
+  const tickAuto = useMutation({
+    mutationFn: ({ uid, enabled }: { uid: number; enabled: boolean }) =>
+      setGiftAutoClaimPlayer(uid, enabled),
+    onSuccess: async (queued, { enabled }) => {
+      if (enabled) {
+        setNotice(
+          queued > 0
+            ? `Auto on. Queued ${queued} ${queued === 1 ? 'claim' : 'claims'} for codes that are live now.`
+            : 'Auto on. New codes are queued for this player once they have a key.',
+        );
+      }
+      await refresh();
+    },
+    onError,
+  });
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -214,7 +254,9 @@ export function GiftCodesPage() {
     retire,
     remove,
     exclude,
+    tickAuto,
     addIds,
+    addScanned,
     removeId,
     setKey,
     toggleRunner,
@@ -292,7 +334,10 @@ export function GiftCodesPage() {
                         kind: 'on',
                         text: 'On: every new code, and every live code for a newly linked key, is queued for everyone with a key.',
                       }
-                    : { kind: 'off', text: 'Off: codes are queued only when you press Claim.' }
+                    : {
+                        kind: 'off',
+                        text: 'Off for everyone: new codes go only to members ticked Auto below (once they have a key), or when you press Claim.',
+                      }
                 }
                 enabled={feed.data.auto_claim}
                 busy={toggleAuto.isPending}
@@ -399,6 +444,16 @@ export function GiftCodesPage() {
         <h2 id="gift-members-heading">
           Members <span className="subtle">who has what</span>
         </h2>
+        <KeyLinkPointer />
+        <div className="gift-add-qr">
+          <p>
+            <strong>Add an account by scanning</strong>{' '}
+            <span className="muted">
+              (any server: scan with that account and it is saved with its key, for gift codes only)
+            </span>
+          </p>
+          <GiftKeyQr onScanned={(login) => addScanned.mutate(login)} />
+        </div>
         <form
           className="migration-form"
           onSubmit={(e) => {
@@ -496,6 +551,7 @@ export function GiftCodesPage() {
               selected={selected}
               onToggle={toggle}
               onExclude={(uid, excluded) => exclude.mutate({ uid, excluded })}
+              onAutoClaim={(uid, enabled) => tickAuto.mutate({ uid, enabled })}
               onRemove={(uid) => removeId.mutate(uid)}
               onSetKey={(uid) => {
                 const key = window.prompt(
@@ -514,6 +570,32 @@ export function GiftCodesPage() {
         )}
       </section>
     </section>
+  );
+}
+
+/** Where members link their own key (0357): the store login QR, scanned with
+ * the game, on their own account page. The full address is shown so an officer
+ * can paste it into Discord. */
+function KeyLinkPointer() {
+  const link = `${window.location.origin}/${ACCOUNT_GIFT_KEY}`;
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+  return (
+    <p className="subtle">
+      Members link their own key by scanning the store's login QR with the game, at{' '}
+      <a href={ACCOUNT_GIFT_KEY}>My account › Manage account › Gift Center key</a>. Share:{' '}
+      <code>{link}</code>{' '}
+      <button type="button" className="link" onClick={() => void copy()}>
+        {copied ? 'Copied' : 'Copy link'}
+      </button>
+    </p>
   );
 }
 
@@ -603,6 +685,7 @@ function MemberTable({
   onExclude,
   onRemove,
   onSetKey,
+  onAutoClaim,
 }: {
   members: GiftMember[];
   codes: GiftCode[];
@@ -611,6 +694,7 @@ function MemberTable({
   onExclude: (uid: number, excluded: boolean) => void;
   onRemove: (uid: number) => void;
   onSetKey: (uid: number) => void;
+  onAutoClaim: (uid: number, enabled: boolean) => void;
 }) {
   return (
     <div className="table-wrap">
@@ -622,6 +706,12 @@ function MemberTable({
             <th scope="col">Player</th>
             <th scope="col">Rank</th>
             <th scope="col">Key</th>
+            <th
+              scope="col"
+              title="Claim every new code for this player automatically, once they have a key"
+            >
+              Auto
+            </th>
             <th scope="col">Leave out</th>
             {codes.map((c) => (
               <th key={c.code_id} scope="col">
@@ -669,6 +759,17 @@ function MemberTable({
                     Add key
                   </button>
                 )}
+              </td>
+              <td>
+                {/* Ticked: every new code is queued for them while they have a
+                    key (0360). Can be ticked before the key is linked. */}
+                <input
+                  type="checkbox"
+                  aria-label={`Claim new codes automatically for ${m.name}`}
+                  checked={m.auto_claim}
+                  disabled={m.excluded}
+                  onChange={(e) => onAutoClaim(m.game_uid, e.target.checked)}
+                />
               </td>
               <td>
                 <input
