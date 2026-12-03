@@ -7,6 +7,7 @@ import {
   useRecentRankPeriods,
 } from '../../lib/rankPeriod';
 import { supabase } from '../../lib/supabase';
+import { RankReportTable, type ReportRow } from './RankReportTable';
 
 /** Which members changed rank over the last two weeks, and why.
  *
@@ -397,6 +398,24 @@ export function RankReportSetting() {
     (left, right) => (right.activity_score ?? -1) - (left.activity_score ?? -1),
   );
   const rows = showAll ? everyone : changed;
+  // What the table sorts by: the previous period beside each row, and the
+  // figures derived from it, as plain fields.
+  const reportRows: ReportRow[] = rows.map((row) => {
+    const previous = beforeByPlayer.get(row.player_id);
+    const previousScore = previous?.activity_score ?? null;
+    const previousTier = previous?.tier ?? null;
+    return {
+      ...row,
+      previous_tier: previousTier,
+      tier_order: row.tier === null ? null : (TIER_ORDER[row.tier] ?? null),
+      previous_tier_order: previousTier === null ? null : (TIER_ORDER[previousTier] ?? null),
+      score_change:
+        row.activity_score === null || previousScore === null
+          ? null
+          : row.activity_score - previousScore,
+      why: whyLabel(row),
+    };
+  });
 
   // The season column appears only for a period the season rule actually
   // touched. Judged on the WHOLE period (`now`), not on the filtered `rows`,
@@ -469,11 +488,14 @@ export function RankReportSetting() {
             ? `Its ${readings.length === 1 ? 'only' : 'last'} weekly reading is on ${iso(lastReading)}, so contribution and duel for ${readingsStillDue.length === 1 ? 'that week are' : 'those weeks are'} not in yet — building it now gives a partial answer, not a wrong one.`
             : 'Every weekly reading has been taken; only power and offline time can still move.'}
           <br />
-          {/* 0281: the Members tab and player pages follow the last period
-              worked out, so Build here moves them. Said next to the button
-              because a half-read period grades low until it is rebuilt. */}
-          The Members tab and player pages will use it as the current rank; rebuild after it closes
-          on {iso(rankPeriodLastDay(viewingEnd))} to settle the final answer.
+          {/* 0281: player pages follow the last period worked out, so Build
+              here moves them. The Members tab does not since 2026-12-02 — it
+              opens on the last FINISHED period and offers this one in its
+              picker. Said next to the button because a half-read period grades
+              low until it is rebuilt. */}
+          Player pages will use it as the current rank (the Members tab stays on the last finished
+          period unless this one is picked there); rebuild after it closes on{' '}
+          {iso(rankPeriodLastDay(viewingEnd))} to settle the final answer.
         </p>
       )}
 
@@ -562,108 +584,17 @@ export function RankReportSetting() {
       ) : rows.length === 0 ? (
         <p className="empty">Nobody changed rank this period.</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th className="label">Member</th>
-                <th className="label">Rank</th>
-                <th className="num">Score</th>
-                <th className="num">Donation</th>
-                <th className="num">Duel</th>
-                {showsDuelDays && <th className="num">Duel days</th>}
-                <th className="num">Power</th>
-                {showsLab && <th className="num">Season</th>}
-                <th className="label">Why</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => {
-                const previous = beforeByPlayer.get(row.player_id);
-                const was = previous?.tier ?? '—';
-                const moved = row.tier != null && was !== '—' && was !== row.tier;
-                const up = (TIER_ORDER[row.tier ?? ''] ?? 0) > (TIER_ORDER[was] ?? 0);
-                // Null on either side is not a delta of zero — a member with no
-                // score last period has not stood still, they were unmeasured.
-                const delta =
-                  row.activity_score === null || (previous?.activity_score ?? null) === null
-                    ? null
-                    : row.activity_score - (previous?.activity_score as number);
-                return (
-                  <tr key={row.player_id}>
-                    <td className="label">
-                      {row.below_minimum === true && (
-                        // The demotion is already in the tier; this says WHY,
-                        // and says it to the person who has to defend it.
-                        <span
-                          aria-label={`Below the weekly ${row.minimum_missed ?? ''} minimum`}
-                          className="below-minimum"
-                          title={`Below the weekly ${row.minimum_missed ?? 'minimum'}`}
-                        >
-                          ●
-                        </span>
-                      )}
-                      {row.name ?? row.player_id.slice(0, 8)}
-                    </td>
-                    <td className={`label ${moved ? (up ? 'growth-up' : 'growth-down') : ''}`}>
-                      {moved ? `${was} → ${row.tier}` : (row.tier ?? '—')}
-                    </td>
-                    <td className="num">
-                      {row.activity_score === null ? '—' : row.activity_score.toFixed(1)}
-                      {delta !== null && Math.abs(delta) >= 0.05 && (
-                        <span className={delta > 0 ? 'growth-up' : 'growth-down'}>
-                          {' '}
-                          {delta > 0 ? '+' : ''}
-                          {delta.toFixed(1)}
-                        </span>
-                      )}
-                    </td>
-                    <td className="num">{row.donation_total?.toLocaleString('ko-KR') ?? '—'}</td>
-                    <td className="num">{row.duel_total?.toLocaleString('ko-KR') ?? '—'}</td>
-                    {showsDuelDays && (
-                      <td className="num">
-                        {/* Met out of read. "4 / 5" says the fifth day was
-                            read and missed; a day the collector never read is
-                            in neither number, so a short denominator is our
-                            gap and not the member's. */}
-                        {row.duel_days_met === null
-                          ? '—'
-                          : `${row.duel_days_met} / ${row.duel_days_read ?? '?'}`}
-                      </td>
-                    )}
-                    <td className={`num ${(row.power_growth ?? 0) < 0 ? 'growth-down' : ''}`}>
-                      {row.power_growth === null ? '—' : `${row.power_growth.toFixed(1)}%`}
-                    </td>
-                    {showsLab && (
-                      <td className="num">
-                        {/* The level and what it cost, together. The level
-                            alone does not say whether it mattered, and the
-                            points alone do not say what to go and build. */}
-                        {row.lab_level === null ? '—' : row.lab_level}
-                        {(row.lab_adjustment ?? 0) !== 0 && (
-                          <span
-                            className={
-                              (row.lab_adjustment as number) > 0 ? 'growth-up' : 'growth-down'
-                            }
-                          >
-                            {' '}
-                            {(row.lab_adjustment as number) > 0 ? '+' : ''}
-                            {row.lab_adjustment}
-                          </span>
-                        )}
-                      </td>
-                    )}
-                    <td className="label">
-                      {/* Away is not the same as idle, and the person being
-                          demoted will ask which one it was. */}
-                      {whyLabel(row)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <RankReportTable
+          initialSort={
+            showAll
+              ? { key: 'activity_score', direction: 'desc' }
+              : { key: 'tier_order', direction: 'desc' }
+          }
+          key={showAll ? 'everyone' : 'changed'}
+          rows={reportRows}
+          showsDuelDays={showsDuelDays}
+          showsLab={showsLab}
+        />
       )}
     </>
   );
