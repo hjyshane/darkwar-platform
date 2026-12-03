@@ -5577,6 +5577,15 @@ button.tile-grid:hover:not(:disabled) {
   margin-bottom: var(--space-4);
 }
 
+/* Admins: one tab per own alliance on Gift codes (gift codes only). */
+.gift-alliance-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
 .gift-key__paste > summary {
   cursor: pointer;
   margin-bottom: var(--space-3);

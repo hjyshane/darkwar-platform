@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
+import { AllianceSwitcher } from '../../components/AllianceSwitcher';
 import { StatTile } from '../../components/StatTile';
 import { ACCOUNT_GIFT_KEY } from '../../lib/route';
+import { useActiveAlliance } from '../../lib/useMyAlliances';
+import { useSession } from '../../lib/useSession';
 import { GiftKeyQr, type ScannedLogin } from '../account/GiftKeyQr';
 import {
   type GiftCode,
@@ -15,7 +18,9 @@ import {
   fetchGiftFeed,
   fetchGiftMembers,
   fetchGiftRunner,
+  getGiftAlliance,
   removeGiftExtraPlayer,
+  setGiftAlliance,
   setGiftAutoClaim,
   setGiftAutoClaimPlayer,
   setGiftAutoClaimPlayers,
@@ -57,13 +62,27 @@ const REFRESH_MS = 15_000;
  */
 export function GiftCodesPage() {
   const client = useQueryClient();
+  // An admin sees every own alliance (ACE, CBFW) here as tabs, for gift codes
+  // only: the rest of the site keeps the alliance chosen in the header. Each
+  // gift call names the tab's alliance (data.ts setGiftAlliance). Everyone else
+  // works on the alliance on screen, as before.
+  const { data: session } = useSession();
+  const { alliances, active } = useActiveAlliance();
+  const [tab, setTab] = useState<string | null>(null);
+  const tabbed = session?.role === 'admin' && alliances.length > 1;
+  const alliance = tabbed ? (tab ?? active?.alliance_id ?? null) : null;
+  // Set while rendering, before the queries below run their fetches.
+  setGiftAlliance(alliance);
+  useEffect(() => () => setGiftAlliance(null), []);
+  const scope = alliance ?? 'on-screen';
+
   const codes = useQuery({
-    queryKey: ['gift', 'codes'],
+    queryKey: ['gift', scope, 'codes'],
     queryFn: fetchGiftCodes,
     refetchInterval: REFRESH_MS,
   });
   const members = useQuery({
-    queryKey: ['gift', 'members'],
+    queryKey: ['gift', scope, 'members'],
     queryFn: fetchGiftMembers,
     refetchInterval: REFRESH_MS,
   });
@@ -73,7 +92,7 @@ export function GiftCodesPage() {
     refetchInterval: REFRESH_MS,
   });
   const feed = useQuery({
-    queryKey: ['gift', 'feed'],
+    queryKey: ['gift', scope, 'feed'],
     queryFn: fetchGiftFeed,
     refetchInterval: REFRESH_MS,
   });
@@ -136,13 +155,21 @@ export function GiftCodesPage() {
   const parsed = parsePlayerLines(idsText);
   const addIds = useMutation({
     mutationFn: async () => {
+      // One alliance for both calls, even if an admin switches tab in between.
+      const alliance = getGiftAlliance();
       const uids = parsed.entries.map((entry) => entry.uid);
-      const saved = await addGiftExtraPlayers(uids, uids.length === 1 ? idsLabel : undefined);
+      const saved = await addGiftExtraPlayers(
+        uids,
+        uids.length === 1 ? idsLabel : undefined,
+        alliance,
+      );
       const keyed = parsed.entries.filter((entry) => entry.key !== null);
       if (keyed.length > 0) {
         await setGiftPlayerKeys(
           keyed.map((entry) => entry.uid),
           keyed.map((entry) => entry.key),
+          undefined,
+          alliance,
         );
       }
       return { saved, keyed: keyed.length, given: uids.length };
@@ -165,8 +192,9 @@ export function GiftCodesPage() {
   // a saved ID is nowhere else on the dashboard.
   const addScanned = useMutation({
     mutationFn: async (login: ScannedLogin) => {
-      const saved = await addGiftExtraPlayers([login.uid], scannedLabel(login.name));
-      await setGiftPlayerKeys([login.uid], [login.key], [login.store]);
+      const alliance = getGiftAlliance();
+      const saved = await addGiftExtraPlayers([login.uid], scannedLabel(login.name), alliance);
+      await setGiftPlayerKeys([login.uid], [login.key], [login.store], alliance);
       return { login, saved };
     },
     onSuccess: async ({ login, saved }) => {
@@ -313,6 +341,22 @@ export function GiftCodesPage() {
 
   return (
     <section aria-labelledby="gift-heading" className="gift-screen">
+      {tabbed && (
+        // Admins: one tab per own alliance. Gift codes only; the header's
+        // choice for the rest of the site is not touched.
+        <div className="gift-alliance-tabs">
+          <span className="muted">Gift codes for</span>
+          <AllianceSwitcher
+            alliances={alliances}
+            activeId={alliance}
+            onSwitch={(id) => {
+              setSelected(new Set());
+              setNotice(null);
+              setTab(id);
+            }}
+          />
+        </div>
+      )}
       <div className="entity">
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">

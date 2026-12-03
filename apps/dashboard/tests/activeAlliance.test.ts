@@ -35,6 +35,15 @@ test('a chosen alliance rides on every request, beside the existing headers', as
   expect(headers.get('apikey')).toBe('k');
 });
 
+test('a request that names its own alliance keeps it', async () => {
+  setActiveAlliance('00000000-0000-4000-8000-00000000a001');
+  await fetchWithAlliance('https://x.test/rest/v1/rpc/x', {
+    headers: { 'x-alliance-id': '00000000-0000-4000-8000-00000000a002' },
+  });
+  const headers = new Headers(fetchSpy.mock.calls[0]?.[1]?.headers);
+  expect(headers.get('x-alliance-id')).toBe('00000000-0000-4000-8000-00000000a002');
+});
+
 test('the choice survives a reload through localStorage', () => {
   setActiveAlliance('00000000-0000-4000-8000-00000000a002');
   expect(window.localStorage.getItem('dw-active-alliance')).toBe(

@@ -1,5 +1,32 @@
 import { supabase } from '../../lib/supabase';
 
+// WHICH ALLIANCE THE GIFT CALLS ARE ABOUT. Null: the alliance on screen, as
+// every other page. An admin's Gift codes page has a tab per own alliance (ACE,
+// CBFW) and sets this to the tab's alliance, so each call names it in its own
+// `x-alliance-id` header without switching the whole site (fetchWithAlliance
+// leaves a header a request already carries). The database decides whether the
+// caller may act for that alliance (0193 active_alliance: admins may, anyone
+// else only for one they belong to), so a wrong value shows less, never more.
+// A module variable for the same reason as activeAlliance.ts: the calls run
+// outside React.
+let giftAlliance: string | null = null;
+
+/** The alliance gift calls are made for; null for the alliance on screen. */
+export function setGiftAlliance(allianceId: string | null): void {
+  giftAlliance = allianceId;
+}
+
+export function getGiftAlliance(): string | null {
+  return giftAlliance;
+}
+
+function scoped<B extends { setHeader(name: string, value: string): B }>(
+  builder: B,
+  alliance: string | null = giftAlliance,
+): B {
+  return alliance === null ? builder : builder.setHeader('x-alliance-id', alliance);
+}
+
 /** One code with its counts for the alliance on screen, from `gift_code_progress` (0251). */
 export interface GiftCode {
   code_id: string;
@@ -70,7 +97,7 @@ export interface GiftFeed {
 // casts to the hand-written shapes above.
 
 export async function fetchGiftCodes(): Promise<GiftCode[]> {
-  const { data, error } = await supabase.rpc('gift_code_progress');
+  const { data, error } = await scoped(supabase.rpc('gift_code_progress'));
   if (error) {
     throw new Error(`gift codes query failed: ${error.message}`);
   }
@@ -83,7 +110,7 @@ export async function fetchGiftCodes(): Promise<GiftCode[]> {
  * game id and put on each row here. If that read fails the list still comes back,
  * with no ranks: choosing by rank is a convenience, claiming is the job. */
 export async function fetchGiftMembers(): Promise<GiftMember[]> {
-  const { data, error } = await supabase.rpc('gift_member_status');
+  const { data, error } = await scoped(supabase.rpc('gift_member_status'));
   if (error) {
     throw new Error(`gift members query failed: ${error.message}`);
   }
@@ -95,11 +122,13 @@ export async function fetchGiftMembers(): Promise<GiftMember[]> {
 async function fetchRanks(uids: number[]): Promise<Map<number, number>> {
   const ranks = new Map<number, number>();
   if (uids.length === 0) return ranks;
-  const { data, error } = await supabase
-    .from('alliance_roster_latest')
-    .select('game_uid, member_rank, captured_at')
-    .in('game_uid', uids)
-    .order('captured_at', { ascending: true });
+  const { data, error } = await scoped(
+    supabase
+      .from('alliance_roster_latest')
+      .select('game_uid, member_rank, captured_at')
+      .in('game_uid', uids)
+      .order('captured_at', { ascending: true }),
+  );
   if (error) return ranks;
   // Ascending, so the newest capture of a player who appears twice wins.
   for (const row of data ?? []) {
@@ -109,17 +138,19 @@ async function fetchRanks(uids: number[]): Promise<Map<number, number>> {
 }
 
 export async function addGiftCode(code: string): Promise<void> {
-  const { error } = await supabase.rpc('add_gift_code', { p_code: code });
+  const { error } = await scoped(supabase.rpc('add_gift_code', { p_code: code }));
   if (error) {
     throw new Error(error.message);
   }
 }
 
 export async function setGiftCodeStatus(codeId: string, status: GiftCode['status']): Promise<void> {
-  const { error } = await supabase.rpc('set_gift_code_status', {
-    p_code_id: codeId,
-    p_status: status,
-  });
+  const { error } = await scoped(
+    supabase.rpc('set_gift_code_status', {
+      p_code_id: codeId,
+      p_status: status,
+    }),
+  );
   if (error) {
     throw new Error(error.message);
   }
@@ -128,7 +159,7 @@ export async function setGiftCodeStatus(codeId: string, status: GiftCode['status
 /** Delete a code from the list: this alliance's claims for it, and the code
  * itself once no alliance has a claim on it. Returns the claims removed. */
 export async function deleteGiftCode(codeId: string): Promise<number> {
-  const { data, error } = await supabase.rpc('delete_gift_code', { p_code_id: codeId });
+  const { data, error } = await scoped(supabase.rpc('delete_gift_code', { p_code_id: codeId }));
   if (error) {
     throw new Error(error.message);
   }
@@ -138,11 +169,18 @@ export async function deleteGiftCode(codeId: string): Promise<number> {
 /** Save player IDs to claim for besides the roster (0255). IDs already saved or
  * already on the roster are skipped; returns how many were newly saved. A label
  * is kept only when exactly one ID is given. */
-export async function addGiftExtraPlayers(uids: number[], label?: string): Promise<number> {
-  const { data, error } = await supabase.rpc('add_gift_extra_players', {
-    p_uids: uids,
-    ...(label ? { p_label: label } : {}),
-  });
+export async function addGiftExtraPlayers(
+  uids: number[],
+  label?: string,
+  alliance: string | null = giftAlliance,
+): Promise<number> {
+  const { data, error } = await scoped(
+    supabase.rpc('add_gift_extra_players', {
+      p_uids: uids,
+      ...(label ? { p_label: label } : {}),
+    }),
+    alliance,
+  );
   if (error) {
     throw new Error(error.message);
   }
@@ -150,26 +188,29 @@ export async function addGiftExtraPlayers(uids: number[], label?: string): Promi
 }
 
 export async function removeGiftExtraPlayer(gameUid: number): Promise<void> {
-  const { error } = await supabase.rpc('remove_gift_extra_player', { p_game_uid: gameUid });
+  const { error } = await scoped(supabase.rpc('remove_gift_extra_player', { p_game_uid: gameUid }));
   if (error) {
     throw new Error(error.message);
   }
 }
 
 /** Save (or, with a null key, clear) players' Gift Center keys (0272). A key is a
- * credential for that player's Gift Center login: write-only from here. */
-/** Save keys for players by ID. `stores` names each key's web store (0361);
- * left out, every key is from the global store. */
+ * credential for that player's Gift Center login: write-only from here.
+ * `stores` names each key's web store (0361); left out, every key is global. */
 export async function setGiftPlayerKeys(
   uids: number[],
   keys: (string | null)[],
   stores?: ('global' | 'vn')[],
+  alliance: string | null = giftAlliance,
 ): Promise<number> {
-  const { data, error } = await supabase.rpc('set_gift_player_keys', {
-    p_uids: uids,
-    p_uuids: keys as string[],
-    ...(stores ? { p_stores: stores } : {}),
-  });
+  const { data, error } = await scoped(
+    supabase.rpc('set_gift_player_keys', {
+      p_uids: uids,
+      p_uuids: keys as string[],
+      ...(stores ? { p_stores: stores } : {}),
+    }),
+    alliance,
+  );
   if (error) {
     throw new Error(error.message);
   }
@@ -177,10 +218,12 @@ export async function setGiftPlayerKeys(
 }
 
 export async function setGiftExclusion(gameUid: number, excluded: boolean): Promise<void> {
-  const { error } = await supabase.rpc('set_gift_exclusion', {
-    p_game_uid: gameUid,
-    p_excluded: excluded,
-  });
+  const { error } = await scoped(
+    supabase.rpc('set_gift_exclusion', {
+      p_game_uid: gameUid,
+      p_excluded: excluded,
+    }),
+  );
   if (error) {
     throw new Error(error.message);
   }
@@ -189,10 +232,12 @@ export async function setGiftExclusion(gameUid: number, excluded: boolean): Prom
 /** Leave many players out at once, or take them back in (0362). Returns how
  * many changed. */
 export async function setGiftExclusions(uids: number[], excluded: boolean): Promise<number> {
-  const { data, error } = await supabase.rpc('set_gift_exclusions', {
-    p_uids: uids,
-    p_excluded: excluded,
-  });
+  const { data, error } = await scoped(
+    supabase.rpc('set_gift_exclusions', {
+      p_uids: uids,
+      p_excluded: excluded,
+    }),
+  );
   if (error) {
     throw new Error(error.message);
   }
@@ -202,10 +247,12 @@ export async function setGiftExclusions(uids: number[], excluded: boolean): Prom
 /** Tick or untick many players for auto-claim at once (0362). Ticking queues
  * the codes live now for those with a key; the number queued comes back. */
 export async function setGiftAutoClaimPlayers(uids: number[], enabled: boolean): Promise<number> {
-  const { data, error } = await supabase.rpc('set_gift_auto_claim_players', {
-    p_uids: uids,
-    p_enabled: enabled,
-  });
+  const { data, error } = await scoped(
+    supabase.rpc('set_gift_auto_claim_players', {
+      p_uids: uids,
+      p_enabled: enabled,
+    }),
+  );
   if (error) {
     throw new Error(error.message);
   }
@@ -215,10 +262,12 @@ export async function setGiftAutoClaimPlayers(uids: number[], enabled: boolean):
 /** Queue the codes for the whole roster (`gameUids` omitted) or the players
  * named. Returns how many pairs were queued; excluded players never are. */
 export async function enqueueGiftClaims(codeIds: string[], gameUids?: number[]): Promise<number> {
-  const { data, error } = await supabase.rpc('enqueue_gift_claims', {
-    p_code_ids: codeIds,
-    ...(gameUids === undefined ? {} : { p_game_uids: gameUids }),
-  });
+  const { data, error } = await scoped(
+    supabase.rpc('enqueue_gift_claims', {
+      p_code_ids: codeIds,
+      ...(gameUids === undefined ? {} : { p_game_uids: gameUids }),
+    }),
+  );
   if (error) {
     throw new Error(error.message);
   }
@@ -226,7 +275,7 @@ export async function enqueueGiftClaims(codeIds: string[], gameUids?: number[]):
 }
 
 export async function cancelGiftClaims(codeId: string): Promise<number> {
-  const { data, error } = await supabase.rpc('cancel_gift_claims', { p_code_id: codeId });
+  const { data, error } = await scoped(supabase.rpc('cancel_gift_claims', { p_code_id: codeId }));
   if (error) {
     throw new Error(error.message);
   }
@@ -234,7 +283,7 @@ export async function cancelGiftClaims(codeId: string): Promise<number> {
 }
 
 export async function fetchGiftRunner(): Promise<GiftRunner | null> {
-  const { data, error } = await supabase.rpc('gift_runner_status');
+  const { data, error } = await scoped(supabase.rpc('gift_runner_status'));
   if (error) {
     throw new Error(`gift sender query failed: ${error.message}`);
   }
@@ -242,14 +291,14 @@ export async function fetchGiftRunner(): Promise<GiftRunner | null> {
 }
 
 export async function setGiftRunner(enabled: boolean): Promise<void> {
-  const { error } = await supabase.rpc('set_gift_runner_enabled', { p_enabled: enabled });
+  const { error } = await scoped(supabase.rpc('set_gift_runner_enabled', { p_enabled: enabled }));
   if (error) {
     throw new Error(error.message);
   }
 }
 
 export async function fetchGiftFeed(): Promise<GiftFeed | null> {
-  const { data, error } = await supabase.rpc('gift_feed_status');
+  const { data, error } = await scoped(supabase.rpc('gift_feed_status'));
   if (error) {
     throw new Error(`gift feed query failed: ${error.message}`);
   }
@@ -259,7 +308,7 @@ export async function fetchGiftFeed(): Promise<GiftFeed | null> {
 /** Turn auto-claim on or off for the alliance on screen. Turning it on queues
  * every live code for everyone with a key; the number queued comes back. */
 export async function setGiftAutoClaim(enabled: boolean): Promise<number> {
-  const { data, error } = await supabase.rpc('set_gift_auto_claim', { p_enabled: enabled });
+  const { data, error } = await scoped(supabase.rpc('set_gift_auto_claim', { p_enabled: enabled }));
   if (error) {
     throw new Error(error.message);
   }
@@ -269,10 +318,12 @@ export async function setGiftAutoClaim(enabled: boolean): Promise<number> {
 /** Tick or untick one player for auto-claim (0360). Ticking queues the codes
  * live now for them; the number queued comes back. */
 export async function setGiftAutoClaimPlayer(gameUid: number, enabled: boolean): Promise<number> {
-  const { data, error } = await supabase.rpc('set_gift_auto_claim_player', {
-    p_game_uid: gameUid,
-    p_enabled: enabled,
-  });
+  const { data, error } = await scoped(
+    supabase.rpc('set_gift_auto_claim_player', {
+      p_game_uid: gameUid,
+      p_enabled: enabled,
+    }),
+  );
   if (error) {
     throw new Error(error.message);
   }
@@ -280,7 +331,9 @@ export async function setGiftAutoClaimPlayer(gameUid: number, enabled: boolean):
 }
 
 export async function setGiftDiscordFeed(enabled: boolean): Promise<void> {
-  const { error } = await supabase.rpc('set_gift_discord_feed_enabled', { p_enabled: enabled });
+  const { error } = await scoped(
+    supabase.rpc('set_gift_discord_feed_enabled', { p_enabled: enabled }),
+  );
   if (error) {
     throw new Error(error.message);
   }

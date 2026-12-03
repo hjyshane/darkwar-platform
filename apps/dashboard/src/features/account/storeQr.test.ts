@@ -5,6 +5,7 @@ import {
   pollQrLogin,
   readQrPoll,
   readQrToken,
+  readStoreHandOff,
   requestQrToken,
 } from './storeQr';
 
@@ -30,7 +31,34 @@ describe('readQrToken', () => {
   });
 });
 
+describe('readStoreHandOff', () => {
+  it('reads the store and token from a link into the VN store, query or hash', () => {
+    expect(
+      readStoreHandOff(`https://store-vn.darkwar-survival.com/#/?uuid=${SAMPLE_QR}&lang=vi`),
+    ).toEqual({ store: 'vn', token: SAMPLE_QR });
+    expect(
+      readStoreHandOff(`https://store-vn.darkwar-survival.com/?uuid=${SAMPLE_QR.toUpperCase()}`),
+    ).toEqual({ store: 'vn', token: SAMPLE_QR });
+  });
+
+  it('refuses a link anywhere else, or one without a usable token', () => {
+    expect(readStoreHandOff(`https://example.com/?uuid=${SAMPLE_QR}`)).toBeNull();
+    expect(
+      readStoreHandOff(`https://evil.darkwar-survival.com.example/?uuid=${SAMPLE_QR}`),
+    ).toBeNull();
+    expect(readStoreHandOff('https://store-vn.darkwar-survival.com/#/?uuid=nope')).toBeNull();
+    expect(readStoreHandOff('not a link')).toBeNull();
+  });
+});
+
 describe('readQrPoll', () => {
+  it('follows a hand-off to the store the account belongs to', () => {
+    expect(
+      readQrPoll({ url: `https://store-vn.darkwar-survival.com/#/?uuid=${SAMPLE_QR}` }, SAMPLE_QR),
+    ).toEqual({ state: 'moved', store: 'vn', token: SAMPLE_QR });
+    expect(readQrPoll({ url: 'https://example.com/' }, SAMPLE_QR)).toEqual({ state: 'unreadable' });
+  });
+
   it('keeps waiting while nobody has scanned', () => {
     expect(readQrPoll({ code: -1 }, SAMPLE_QR)).toEqual({ state: 'waiting' });
     expect(readQrPoll({ code: '-2' }, SAMPLE_QR)).toEqual({ state: 'waiting' });
