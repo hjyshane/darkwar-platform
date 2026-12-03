@@ -98,10 +98,19 @@ export interface ListItem {
   depth: 0 | 1;
 }
 
+/** How a table column lines up, from its separator cell: `---:` right,
+ * `:---:` centre, `:---` or `---` left. */
+export type CellAlign = 'left' | 'right' | 'center';
+
 export type Block =
   | { kind: 'paragraph'; content: Inline[] }
   | { kind: 'heading'; level: 2 | 3; content: Inline[] }
   | { kind: 'list'; items: ListItem[] }
+  // A pipe table, as GitHub writes one: a header row, a separator row of
+  // dashes, then body rows (2026-12-02, for the rank table a Rank Rebuild
+  // posts). Every row has exactly as many cells as the header: a short row is
+  // padded, a long one cut, so a ragged paste still lines up.
+  | { kind: 'table'; head: Inline[][]; align: CellAlign[]; rows: Inline[][][] }
   // A BLOCK, not an inline. An image halfway through a sentence is not what a
   // guide wants, and a block is the shape that can be given a caption and a width
   // without fighting the line box around it.
@@ -211,11 +220,65 @@ export function parseInline(line: string): Inline[] {
   return out.length > 0 ? out : [{ kind: 'text', text: '' }];
 }
 
+/** The cells of one `| a | b |` line, outer pipes optional, trimmed.
+ *
+ * `\|` is a pipe inside a cell rather than a boundary — a player's name can
+ * contain one, and splitting there would shift every cell after it. */
+export function tableCells(line: string): string[] {
+  let inner = line.trim();
+  if (inner.startsWith('|')) {
+    inner = inner.slice(1);
+  }
+  if (inner.endsWith('|') && !inner.endsWith('\\|')) {
+    inner = inner.slice(0, -1);
+  }
+  return inner.split(/(?<!\\)\|/).map((cell) => cell.trim().replaceAll('\\|', '|'));
+}
+
+const SEPARATOR_CELL = /^:?-{3,}:?$/;
+
+/** The alignments a separator row declares, or null when the line is not one. */
+function separatorAlign(line: string): CellAlign[] | null {
+  const cells = tableCells(line);
+  if (cells.length === 0 || !cells.every((cell) => SEPARATOR_CELL.test(cell))) {
+    return null;
+  }
+  return cells.map((cell) => {
+    const left = cell.startsWith(':');
+    const right = cell.endsWith(':');
+    return left && right ? 'center' : right ? 'right' : 'left';
+  });
+}
+
+/** A run of `|` lines as a table, or null when it is not one — no separator
+ * under the first line. The caller then keeps the lines as typed. */
+function tableFrom(lines: string[]): Block | null {
+  const [headLine, separatorLine, ...bodyLines] = lines;
+  if (headLine === undefined || separatorLine === undefined) {
+    return null;
+  }
+  const declared = separatorAlign(separatorLine);
+  if (declared === null) {
+    return null;
+  }
+  const head = tableCells(headLine);
+  const width = head.length;
+  const fit = (cells: string[]): string[] =>
+    Array.from({ length: width }, (_unused, index) => cells[index] ?? '');
+  return {
+    kind: 'table',
+    head: head.map(parseInline),
+    align: Array.from({ length: width }, (_unused, index) => declared[index] ?? 'left'),
+    rows: bodyLines.map((line) => fit(tableCells(line)).map(parseInline)),
+  };
+}
+
 /** Turn a body into blocks.
  *
  * Line-based, because the alternative is a real block parser and the subset does
  * not need one. A blank line ends a paragraph; `## ` and `### ` are headings;
- * consecutive `- ` lines are one list. Anything else is paragraph text, and a
+ * consecutive `- ` lines are one list; consecutive `|` lines with a separator
+ * row under the first are a table. Anything else is paragraph text, and a
  * single newline inside a paragraph is kept as a line break — people writing
  * notices use newlines to mean newlines.
  */
@@ -227,6 +290,22 @@ export function parse(body: string): Block[] {
 
   let paragraph: string[] = [];
   let items: ListItem[] = [];
+  let tableLines: string[] = [];
+
+  function flushTable(): void {
+    if (tableLines.length === 0) {
+      return;
+    }
+    const table = tableFrom(tableLines);
+    if (table === null) {
+      // Not a table after all: the lines stay as typed, in the paragraph they
+      // were part of, so the author sees what they wrote.
+      paragraph.push(...tableLines);
+    } else {
+      blocks.push(table);
+    }
+    tableLines = [];
+  }
 
   function flushParagraph(): void {
     if (paragraph.length > 0) {
@@ -243,6 +322,15 @@ export function parse(body: string): Block[] {
 
   for (const line of lines) {
     const trimmed = line.trimEnd();
+    // A `|` line joins the table being collected; whether it IS a table is
+    // decided when the run ends, from its second line.
+    if (trimmed.trim().startsWith('|')) {
+      flushParagraph();
+      flushList();
+      tableLines.push(trimmed);
+      continue;
+    }
+    flushTable();
     if (trimmed.trim() === '') {
       flushParagraph();
       flushList();
@@ -306,6 +394,7 @@ export function parse(body: string): Block[] {
     flushList();
     paragraph.push(trimmed);
   }
+  flushTable();
   flushParagraph();
   flushList();
   return blocks;

@@ -6,8 +6,11 @@ import {
   rankPeriodReadingEnds,
   useRecentRankPeriods,
 } from '../../lib/rankPeriod';
+import { noticeHash } from '../../lib/route';
 import { supabase } from '../../lib/supabase';
+import { useSession } from '../../lib/useSession';
 import { RankReportTable, type ReportRow } from './RankReportTable';
+import { type RankNotice, rankNotice } from './rankNotice';
 
 /** Which members changed rank over the last two weeks, and why.
  *
@@ -322,6 +325,45 @@ export function RankReportSetting() {
     },
   });
 
+  // The full table as a notice DRAFT (2026-12-02), opened on its own page for
+  // a read before Post — which also sends it to Discord, as every notice does.
+  // A draft rather than a post because the table names every member with their
+  // score, and that is worth a second look before the alliance sees it. Member
+  // visibility: rank figures are member-only everywhere else, and a public
+  // notice would hand them to anybody with the link.
+  const { data: session } = useSession();
+  const mayPostNotice = session?.role === 'admin';
+  const postNotice = useMutation({
+    mutationFn: async (notice: RankNotice) => {
+      const { data, error } = await supabase
+        .from('announcements')
+        .insert({
+          title: notice.title,
+          body: notice.body,
+          starts_at: null,
+          ends_at: null,
+          pinned: false,
+          visibility: 'member',
+          channels: null,
+          published_at: null,
+        })
+        .select('announcement_id')
+        .single();
+      if (error) {
+        throw new Error(error.message);
+      }
+      return data.announcement_id;
+    },
+    onSuccess: (noticeId) => {
+      void queryClient.invalidateQueries({ queryKey: ['board', 'announcements'] });
+      window.location.hash = noticeHash(noticeId);
+    },
+    onError: (postError: Error) => {
+      setFailed(true);
+      setMessage(`Could not make the notice: ${postError.message}`);
+    },
+  });
+
   const build = useMutation({
     mutationFn: async (periodStart: Date) => {
       // `rebuild_rank_period`, not `build_rank_period` (0090). The wrapper is
@@ -404,7 +446,7 @@ export function RankReportSetting() {
   const rows = showAll ? everyone : changed;
   // What the table sorts by: the previous period beside each row, and the
   // figures derived from it, as plain fields.
-  const reportRows: ReportRow[] = rows.map((row) => {
+  const toReport = (row: RankRow): ReportRow => {
     const previous = beforeByPlayer.get(row.player_id);
     const previousScore = previous?.activity_score ?? null;
     const previousTier = previous?.tier ?? null;
@@ -419,7 +461,8 @@ export function RankReportSetting() {
           : row.activity_score - previousScore,
       why: whyLabel(row),
     };
-  });
+  };
+  const reportRows = rows.map(toReport);
 
   // The season column appears only for a period the season rule actually
   // touched. Judged on the WHOLE period (`now`), not on the filtered `rows`,
@@ -525,6 +568,25 @@ export function RankReportSetting() {
               ? 'Send the last finished period to Discord'
               : `Send ${iso(viewing)} to ${iso(rankPeriodLastDay(viewingEnd))} to Discord`}
         </button>
+        {/* The whole table as a notice draft. Finished periods only, like the
+            Discord message: a running period's table is partial, and a post
+            on the board outlives the week it was right in. */}
+        {mayPostNotice && now.length > 0 && (
+          <button
+            disabled={postNotice.isPending || inProgress}
+            onClick={() =>
+              postNotice.mutate(rankNotice({ start: viewing, end: viewingEnd }, now.map(toReport)))
+            }
+            title={inProgress ? 'Available once this period has closed' : undefined}
+            type="button"
+          >
+            {postNotice.isPending
+              ? 'Making the draft…'
+              : inProgress
+                ? 'Post table to notices (after it closes)'
+                : 'Post table to notices'}
+          </button>
+        )}
         {/* Off by default, and deliberately not remembered between visits.
             Ticking it DELETES the hand-set rank of everyone the period could
             grade, and there is no undo on this screen — so it has to be a thing

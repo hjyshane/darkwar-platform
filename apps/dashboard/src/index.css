@@ -2601,6 +2601,32 @@ kbd {
   padding: 0 0.25em;
 }
 
+/* A pipe table in a post. Normal wrapping inside it (pre-line would turn the
+ * spaces a writer lined columns up with into stray gaps), figures in tabular
+ * digits so a column of scores lines up, and a margin like a paragraph's. */
+.rich-text .rich-table {
+  margin: var(--space-3) 0;
+  white-space: normal;
+}
+
+.rich-text .rich-table td.num,
+.rich-text .rich-table th.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.rich-text .rich-table .center {
+  text-align: center;
+}
+
+/* One line per cell, so "R2 → R3" or "12.0M" never breaks in two; the wrap
+ * scrolls sideways instead. The last column is the free-text one (a reason, a
+ * note) and may wrap. */
+.rich-text .rich-table th,
+.rich-text .rich-table td:not(:last-child) {
+  white-space: nowrap;
+}
+
 /* The editor's preview, boxed so it reads as "this is what others will see"
  * rather than as more of the form. */
 .guide-preview {

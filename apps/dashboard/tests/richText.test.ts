@@ -3,7 +3,7 @@
 // component builds React elements — so these tests assert the shape of that data
 // rather than a rendered string.
 import { describe, expect, test } from 'vitest';
-import { isSafeHref, parse, parseInline } from '../src/lib/richText';
+import { type Inline, isSafeHref, parse, parseInline, tableCells } from '../src/lib/richText';
 
 // The local stack's URL, which is what `lib/env` falls back to under vitest.
 const OURS = 'http://127.0.0.1:54321/storage/v1/object/public/post-images';
@@ -278,4 +278,48 @@ test('a size nobody defined is not silently treated as one', () => {
   const blocks = parse(`![map](${OURS}/a.png){huge}`);
 
   expect(blocks[0]?.kind).toBe('paragraph');
+});
+
+describe('pipe tables', () => {
+  const text = (inline: Inline[] | undefined) =>
+    (inline ?? []).map((node) => ('text' in node ? node.text : '')).join('');
+
+  test('a header, a separator and rows make a table, with alignment', () => {
+    const [block] = parse('| Rank | Name | Score |\n| --- | :---: | ---: |\n| R3 | Mira | 81.0 |');
+    expect(block?.kind).toBe('table');
+    if (block?.kind !== 'table') return;
+    expect(block.head.map(text)).toEqual(['Rank', 'Name', 'Score']);
+    expect(block.align).toEqual(['left', 'center', 'right']);
+    expect(block.rows.map((row) => row.map(text))).toEqual([['R3', 'Mira', '81.0']]);
+  });
+
+  test('cells keep their inline markup', () => {
+    const [block] = parse('| a |\n|---|\n| [R1]{red} |');
+    if (block?.kind !== 'table') throw new Error('not a table');
+    expect(block.rows[0]?.[0]?.[0]).toEqual({ kind: 'colour', text: 'R1', colour: 'red' });
+  });
+
+  test('an escaped pipe stays inside its cell', () => {
+    // A player name can contain one; splitting there shifts every cell after it.
+    expect(tableCells(String.raw`| A\|B | 2 |`)).toEqual(['A|B', '2']);
+  });
+
+  test('a ragged row is padded or cut to the header width', () => {
+    const [block] = parse('| a | b |\n| --- | --- |\n| 1 |\n| 1 | 2 | 3 |');
+    if (block?.kind !== 'table') throw new Error('not a table');
+    expect(block.rows.map((row) => row.map(text))).toEqual([
+      ['1', ''],
+      ['1', '2'],
+    ]);
+  });
+
+  test('pipe lines without a separator stay as the text typed', () => {
+    const blocks = parse('| not | a table |\n| still | text |');
+    expect(blocks.map((block) => block.kind)).toEqual(['paragraph']);
+  });
+
+  test('a table ends at the first line that is not a pipe line', () => {
+    const blocks = parse('intro\n| a |\n| --- |\n| 1 |\nafter');
+    expect(blocks.map((block) => block.kind)).toEqual(['paragraph', 'table', 'paragraph']);
+  });
 });

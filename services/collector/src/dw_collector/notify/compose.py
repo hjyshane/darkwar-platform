@@ -72,9 +72,68 @@ IMAGE_LINE = re.compile(r"^!\[([^\]]*)\]\((\S+?)\)(\{wide\})?$")
 COLOUR_SPAN = re.compile(r"\[([^\]]+)\]\{[a-z]+\}")
 
 
+TABLE_SEPARATOR_CELL = re.compile(r"^:?-{3,}:?$")
+
+
+def table_cells(line: str) -> list[str]:
+    """The cells of one `| a | b |` line, as `lib/richText.tableCells` reads it.
+
+    `\\|` is a pipe inside a cell — a player's name can contain one.
+    """
+    inner = line.strip()
+    if inner.startswith("|"):
+        inner = inner[1:]
+    if inner.endswith("|") and not inner.endswith("\\|"):
+        inner = inner[:-1]
+    return [cell.strip().replace("\\|", "|") for cell in re.split(r"(?<!\\)\|", inner)]
+
+
+def _flatten_table(lines: list[str]) -> list[str]:
+    """One table as Discord can show it, or the lines unchanged.
+
+    Discord draws no tables, and a grid of pipes in an embed reads as noise. The
+    header becomes one bold line naming the columns and every row a bullet of its
+    cells joined by ` · `, empty cells left out. Without a separator row under
+    the first line it was never a table (the board shows it as typed), so it is
+    passed on as typed.
+    """
+    if len(lines) < 2 or not all(
+        TABLE_SEPARATOR_CELL.match(cell) for cell in table_cells(lines[1])
+    ):
+        return lines
+    head = [cell for cell in table_cells(lines[0]) if cell]
+    out = [f"**{' · '.join(head)}**"] if head else []
+    for line in lines[2:]:
+        cells = [cell for cell in table_cells(line) if cell]
+        if cells:
+            out.append("- " + " · ".join(cells))
+    return out
+
+
+def flatten_tables(text: str) -> str:
+    """Every pipe table in a body, flattened for Discord (`_flatten_table`)."""
+    out: list[str] = []
+    run: list[str] = []
+    for line in text.split("\n"):
+        if line.strip().startswith("|"):
+            run.append(line)
+            continue
+        if run:
+            out += _flatten_table(run)
+            run = []
+        out.append(line)
+    if run:
+        out += _flatten_table(run)
+    return "\n".join(out)
+
+
 def strip_board_only_markup(text: str) -> str:
-    """Take out the markers Discord cannot render, keeping the text."""
-    return COLOUR_SPAN.sub(r"\1", text)
+    """Take out the markers Discord cannot render, keeping the text.
+
+    Tables first: their cells may carry colour markers, which then come off
+    with everybody else's.
+    """
+    return COLOUR_SPAN.sub(r"\1", flatten_tables(text))
 
 
 ALLOWED_IMAGE_EXTENSIONS = frozenset({"png", "jpg", "jpeg", "webp", "gif"})
@@ -399,12 +458,20 @@ def notice_message(
     hears about it.
     """
     text, images = split_images(body)
-    lines = ["_Notice_", "", text.strip()]
+    tail: list[str] = []
     if len(images) > 1:
-        lines += ["", f"_{len(images)} pictures — the rest are on the dashboard._"]
+        tail += ["", f"_{len(images)} pictures — the rest are on the dashboard._"]
     if dashboard_url is not None:
         link = f"{dashboard_url.rstrip('/')}/#/notices/{announcement_id}"
-        lines += ["", f"[Read it on the dashboard]({link})"]
+        tail += ["", f"[Read it on the dashboard]({link})"]
+    # THE TEXT is cut, not the whole message. A long notice — a full rank table
+    # is ~85 rows — runs past the embed cap, and cutting at the payload took the
+    # dashboard link off the end, which is exactly when a reader needs it. The
+    # board-only markup comes off first so the room is measured on what Discord
+    # will actually show.
+    head = ["_Notice_", ""]
+    room = BODY_LIMIT - len("\n".join([*head, "", *tail]))
+    lines = [*head, clamp(strip_board_only_markup(text.strip()), room), *tail]
     return Message(
         channel=channel,
         event="notices",
