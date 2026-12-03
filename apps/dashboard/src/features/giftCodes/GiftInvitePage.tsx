@@ -19,7 +19,7 @@ export function GiftInvitePage({ secret }: { secret: string | null }) {
   const [linkId, setLinkId] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const scan = useQuery({
-    queryKey: ['gift-invite-scan', linkId],
+    queryKey: ['gift-invite-scan', secret, linkId],
     queryFn: () => fetchInviteScan(secret as string, linkId as string),
     enabled: secret !== null && linkId !== null,
     refetchInterval: (query) => (scanSettled(query.state.data) ? false : CHECK_MS),

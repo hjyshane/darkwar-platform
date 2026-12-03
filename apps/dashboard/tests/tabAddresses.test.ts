@@ -219,6 +219,15 @@ describe('sidebar tabs for the alliance screens', () => {
     expect(accountTabFromHash('#/account/posts')).toBeNull();
   });
 
+  it('reopens Manage account when the game hands a phone back mid-QR', () => {
+    // GiftKeyQr's resume rides on whichever account address the QR was opened from.
+    expect(accountTabFromHash('#/account/gift-key?qr=abc&qrstore=vn')).toBe('account');
+    expect(accountTabFromHash('#/account?qr=abc&qrstore=global')).toBe('account');
+    expect(accountTabFromHash('#/account?other=1')).toBeNull();
+    expect(accountTabFromHash('#/account/plans?qr=abc')).toBe('plans');
+    expect(landsOnSection('#/account/gift-key?qr=abc')).toBe(true);
+  });
+
   it('lets only the gift-key link keep its scroll, so the shell does not undo the landing', () => {
     expect(landsOnSection('#/account/gift-key')).toBe(true);
     expect(landsOnSection('#/account/plans')).toBe(false);

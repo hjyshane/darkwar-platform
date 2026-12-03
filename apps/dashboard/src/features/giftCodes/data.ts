@@ -20,8 +20,11 @@ export function getGiftAlliance(): string | null {
   return giftAlliance;
 }
 
-function scoped<B extends { setHeader(name: string, value: string): B }>(builder: B): B {
-  return giftAlliance === null ? builder : builder.setHeader('x-alliance-id', giftAlliance);
+function scoped<B extends { setHeader(name: string, value: string): B }>(
+  builder: B,
+  alliance: string | null = giftAlliance,
+): B {
+  return alliance === null ? builder : builder.setHeader('x-alliance-id', alliance);
 }
 
 /** One code with its counts for the alliance on screen, from `gift_code_progress` (0251). */
@@ -166,12 +169,17 @@ export async function deleteGiftCode(codeId: string): Promise<number> {
 /** Save player IDs to claim for besides the roster (0255). IDs already saved or
  * already on the roster are skipped; returns how many were newly saved. A label
  * is kept only when exactly one ID is given. */
-export async function addGiftExtraPlayers(uids: number[], label?: string): Promise<number> {
+export async function addGiftExtraPlayers(
+  uids: number[],
+  label?: string,
+  alliance: string | null = giftAlliance,
+): Promise<number> {
   const { data, error } = await scoped(
     supabase.rpc('add_gift_extra_players', {
       p_uids: uids,
       ...(label ? { p_label: label } : {}),
     }),
+    alliance,
   );
   if (error) {
     throw new Error(error.message);
@@ -193,6 +201,7 @@ export async function setGiftPlayerKeys(
   uids: number[],
   keys: (string | null)[],
   stores?: ('global' | 'vn')[],
+  alliance: string | null = giftAlliance,
 ): Promise<number> {
   const { data, error } = await scoped(
     supabase.rpc('set_gift_player_keys', {
@@ -200,6 +209,7 @@ export async function setGiftPlayerKeys(
       p_uuids: keys as string[],
       ...(stores ? { p_stores: stores } : {}),
     }),
+    alliance,
   );
   if (error) {
     throw new Error(error.message);

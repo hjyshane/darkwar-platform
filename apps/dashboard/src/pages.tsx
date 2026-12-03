@@ -384,7 +384,11 @@ export const PAGES = {
   terms: page(() => <TermsPage />),
   privacy: page(() => <PrivacyPage />),
   // Signed out on purpose (0363): the invite link's secret is the check.
-  giftInvite: page(({ hash }) => <GiftInvitePage secret={giftInviteSecretFromHash(hash)} />),
+  giftInvite: page(({ hash }) => {
+    const secret = giftInviteSecretFromHash(hash);
+    // Keyed by the secret: a different invite opened in place starts afresh.
+    return <GiftInvitePage key={secret ?? ''} secret={secret} />;
+  }),
   admin: page(AdminScreen),
   monthCards: page(() => <MonthCardsPage />),
   account: page(() => <AccountPage />),

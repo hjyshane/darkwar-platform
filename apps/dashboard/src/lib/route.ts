@@ -178,17 +178,25 @@ export const ACCOUNT_GIFT_KEY = '#/account/gift-key';
 
 /** The account tab an address opens, or null for the page's default. Only these
  * two of its tabs have an address. */
-export function accountTabFromHash(hash: string): 'plans' | 'account' | null {
+export function accountTabFromHash(fullHash: string): 'plans' | 'account' | null {
+  const at = fullHash.indexOf('?');
+  const hash = at < 0 ? fullHash : fullHash.slice(0, at);
   if (hash === ACCOUNT_PLANS) return 'plans';
   if (hash === ACCOUNT_GIFT_KEY) return 'account';
+  // Back from the game with a store QR still to finish (GiftKeyQr's resume,
+  // `?qr=…`): that QR is on Manage account, whichever address opened it.
+  if (hash === '#/account' && at >= 0 && new URLSearchParams(fullHash.slice(at + 1)).has('qr')) {
+    return 'account';
+  }
   return null;
 }
 
 /** An address that lands on a section of its page rather than its top. The page
  * scrolls there itself once the section has rendered; the shell must not reset
  * the scroll to the top for it (AppShell), or the landing is undone. */
-export function landsOnSection(hash: string): boolean {
-  return hash === ACCOUNT_GIFT_KEY;
+export function landsOnSection(fullHash: string): boolean {
+  const at = fullHash.indexOf('?');
+  return (at < 0 ? fullHash : fullHash.slice(0, at)) === ACCOUNT_GIFT_KEY;
 }
 
 /** The planner is ONE page since 2026-11-20 (owner): stock and buffs sit at its

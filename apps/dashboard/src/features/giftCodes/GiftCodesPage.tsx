@@ -19,6 +19,7 @@ import {
   fetchGiftFeed,
   fetchGiftMembers,
   fetchGiftRunner,
+  getGiftAlliance,
   removeGiftExtraPlayer,
   setGiftAlliance,
   setGiftAutoClaim,
@@ -155,13 +156,21 @@ export function GiftCodesPage() {
   const parsed = parsePlayerLines(idsText);
   const addIds = useMutation({
     mutationFn: async () => {
+      // One alliance for both calls, even if an admin switches tab in between.
+      const alliance = getGiftAlliance();
       const uids = parsed.entries.map((entry) => entry.uid);
-      const saved = await addGiftExtraPlayers(uids, uids.length === 1 ? idsLabel : undefined);
+      const saved = await addGiftExtraPlayers(
+        uids,
+        uids.length === 1 ? idsLabel : undefined,
+        alliance,
+      );
       const keyed = parsed.entries.filter((entry) => entry.key !== null);
       if (keyed.length > 0) {
         await setGiftPlayerKeys(
           keyed.map((entry) => entry.uid),
           keyed.map((entry) => entry.key),
+          undefined,
+          alliance,
         );
       }
       return { saved, keyed: keyed.length, given: uids.length };
@@ -184,8 +193,9 @@ export function GiftCodesPage() {
   // a saved ID is nowhere else on the dashboard.
   const addScanned = useMutation({
     mutationFn: async (login: ScannedLogin) => {
-      const saved = await addGiftExtraPlayers([login.uid], scannedLabel(login.name));
-      await setGiftPlayerKeys([login.uid], [login.key], [login.store]);
+      const alliance = getGiftAlliance();
+      const saved = await addGiftExtraPlayers([login.uid], scannedLabel(login.name), alliance);
+      await setGiftPlayerKeys([login.uid], [login.key], [login.store], alliance);
       return { login, saved };
     },
     onSuccess: async ({ login, saved }) => {
