@@ -18,9 +18,11 @@ import {
   removeGiftExtraPlayer,
   setGiftAutoClaim,
   setGiftAutoClaimPlayer,
+  setGiftAutoClaimPlayers,
   setGiftCodeStatus,
   setGiftDiscordFeed,
   setGiftExclusion,
+  setGiftExclusions,
   setGiftPlayerKeys,
   setGiftRunner,
 } from './data';
@@ -164,11 +166,12 @@ export function GiftCodesPage() {
   const addScanned = useMutation({
     mutationFn: async (login: ScannedLogin) => {
       const saved = await addGiftExtraPlayers([login.uid], scannedLabel(login.name));
-      await setGiftPlayerKeys([login.uid], [login.key]);
+      await setGiftPlayerKeys([login.uid], [login.key], [login.store]);
       return { login, saved };
     },
     onSuccess: async ({ login, saved }) => {
-      const who = login.name ? `${login.name} (${login.uid})` : `UID ${login.uid}`;
+      const name = login.name ? `${login.name} (${login.uid})` : `UID ${login.uid}`;
+      const who = login.store === 'vn' ? `${name}, VN store,` : name;
       setNotice(
         saved > 0
           ? `Added ${who} with its key. Codes are claimed for it like everyone else.`
@@ -219,6 +222,33 @@ export function GiftCodesPage() {
     onSuccess: refresh,
     onError,
   });
+  // Auto and Leave out for the whole selection, in one call each (0362).
+  const bulkAuto = useMutation({
+    mutationFn: ({ uids, enabled }: { uids: number[]; enabled: boolean }) =>
+      setGiftAutoClaimPlayers(uids, enabled),
+    onSuccess: async (queued, { uids, enabled }) => {
+      const who = `${uids.length} ${uids.length === 1 ? 'player' : 'players'}`;
+      setNotice(
+        enabled
+          ? `Auto on for ${who}. Queued ${queued} ${queued === 1 ? 'claim' : 'claims'} for codes that are live now (players without a key get theirs once it is linked).`
+          : `Auto off for ${who}.`,
+      );
+      await refresh();
+    },
+    onError,
+  });
+  const bulkLeaveOut = useMutation({
+    mutationFn: (uids: number[]) => setGiftExclusions(uids, true),
+    onSuccess: async (changed) => {
+      // Left-out players cannot stay picked.
+      setSelected(new Set());
+      setNotice(
+        `Left out ${changed} ${changed === 1 ? 'player' : 'players'}. Untick Leave out on a row to take one back.`,
+      );
+      await refresh();
+    },
+    onError,
+  });
   // The Auto column (0360): ticking queues what is live now for that player.
   const tickAuto = useMutation({
     mutationFn: ({ uid, enabled }: { uid: number; enabled: boolean }) =>
@@ -255,6 +285,8 @@ export function GiftCodesPage() {
     remove,
     exclude,
     tickAuto,
+    bulkAuto,
+    bulkLeaveOut,
     addIds,
     addScanned,
     removeId,
@@ -518,6 +550,37 @@ export function GiftCodesPage() {
                 Claim {live.length} {live.length === 1 ? 'code' : 'codes'} for {claimable.length}{' '}
                 selected
               </button>
+              {/* The same selection - by hand, All, or a rank - for Auto and Leave
+                  out (0362). Left-out players are never in it. */}
+              <button
+                type="button"
+                disabled={bulkAuto.isPending || claimable.length === 0}
+                onClick={() => bulkAuto.mutate({ uids: claimable, enabled: true })}
+              >
+                Auto on for {claimable.length}
+              </button>
+              <button
+                type="button"
+                disabled={bulkAuto.isPending || claimable.length === 0}
+                onClick={() => bulkAuto.mutate({ uids: claimable, enabled: false })}
+              >
+                Auto off for {claimable.length}
+              </button>
+              <button
+                type="button"
+                disabled={bulkLeaveOut.isPending || claimable.length === 0}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      `Leave out ${claimable.length} ${claimable.length === 1 ? 'player' : 'players'}? Codes are never claimed for them, and what is waiting for them is cancelled.`,
+                    )
+                  ) {
+                    bulkLeaveOut.mutate(claimable);
+                  }
+                }}
+              >
+                Leave out {claimable.length}
+              </button>
               <button type="button" className="link" onClick={() => setSelected(new Set())}>
                 Clear selection
               </button>
@@ -753,7 +816,11 @@ function MemberTable({
                     </button>
                   </>
                 ) : m.has_key ? (
-                  'saved'
+                  m.key_store === 'vn' ? (
+                    'saved (VN)'
+                  ) : (
+                    'saved'
+                  )
                 ) : (
                   <button type="button" className="link" onClick={() => onSetKey(m.game_uid)}>
                     Add key

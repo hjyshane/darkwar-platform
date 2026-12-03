@@ -5154,6 +5154,7 @@ export type Database = {
           expired_at: string | null
           game_uid: number
           player_uuid: string
+          store: string
           updated_at: string
         }
         Insert: {
@@ -5162,6 +5163,7 @@ export type Database = {
           expired_at?: string | null
           game_uid: number
           player_uuid: string
+          store?: string
           updated_at?: string
         }
         Update: {
@@ -5170,6 +5172,7 @@ export type Database = {
           expired_at?: string | null
           game_uid?: number
           player_uuid?: string
+          store?: string
           updated_at?: string
         }
         Relationships: [
@@ -11529,6 +11532,7 @@ export type Database = {
           game_uid: number
           has_key: boolean
           key_expired: boolean
+          key_store: string
           name: string
         }[]
       }
@@ -11921,6 +11925,7 @@ export type Database = {
           game_uid: number
           has_key: boolean
           name: string
+          store: string
           updated_at: string
         }[]
       }
@@ -12192,7 +12197,7 @@ export type Database = {
         Returns: string
       }
       save_my_gift_key: {
-        Args: { p_game_uid: number; p_uuid: string }
+        Args: { p_game_uid: number; p_store?: string; p_uuid: string }
         Returns: undefined
       }
       save_rank_period_override: {
@@ -12264,6 +12269,10 @@ export type Database = {
         Args: { p_enabled: boolean; p_game_uid: number }
         Returns: number
       }
+      set_gift_auto_claim_players: {
+        Args: { p_enabled: boolean; p_uids: number[] }
+        Returns: number
+      }
       set_gift_code_status: {
         Args: { p_code_id: string; p_status: string }
         Returns: undefined
@@ -12276,8 +12285,12 @@ export type Database = {
         Args: { p_excluded: boolean; p_game_uid: number }
         Returns: undefined
       }
+      set_gift_exclusions: {
+        Args: { p_excluded: boolean; p_uids: number[] }
+        Returns: number
+      }
       set_gift_player_keys: {
-        Args: { p_uids: number[]; p_uuids: string[] }
+        Args: { p_stores?: string[]; p_uids: number[]; p_uuids: string[] }
         Returns: number
       }
       set_gift_runner_enabled: {

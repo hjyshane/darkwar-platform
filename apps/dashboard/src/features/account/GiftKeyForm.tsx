@@ -4,6 +4,7 @@ import { rich, useT } from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
 import { GiftKeyQr, type ScannedLogin } from './GiftKeyQr';
 import { extractGiftKey, pasteProblem } from './giftKey';
+import type { Store } from './storeQr';
 
 interface MyKey {
   game_uid: number;
@@ -12,6 +13,8 @@ interface MyKey {
   updated_at: string | null;
   /** When the Gift Center refused the key as expired (0357); null while it works. */
   expired_at: string | null;
+  /** The web store the key came from (0361); null without a key. */
+  store: Store | null;
 }
 
 const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
@@ -45,10 +48,15 @@ export function GiftKeyForm() {
   const refresh = () => client.invalidateQueries({ queryKey: ['my-gift-keys'] });
 
   const save = useMutation({
-    mutationFn: async ({ uid, key }: { uid: number; key: string; linked?: string }) => {
+    mutationFn: async ({
+      uid,
+      key,
+      store = 'global',
+    }: { uid: number; key: string; linked?: string; store?: Store }) => {
       const { error: rpcError } = await supabase.rpc('save_my_gift_key', {
         p_game_uid: uid,
         p_uuid: key,
+        p_store: store,
       });
       if (rpcError) {
         throw new Error(rpcError.message);
@@ -115,19 +123,23 @@ export function GiftKeyForm() {
       );
       return;
     }
-    save.mutate({ uid: login.uid, key: login.key, linked: mine.name });
+    save.mutate({ uid: login.uid, key: login.key, linked: mine.name, store: login.store });
   }
 
   function keyState(mine: MyKey): string {
     if (!mine.has_key) {
       return t('no key saved');
     }
+    // "VN" is the store's name, not a word to translate.
+    const vn = mine.store === 'vn' ? ' · VN' : '';
     if (mine.expired_at) {
-      return t('key expired {date}: link again', { date: day.format(new Date(mine.expired_at)) });
+      return `${t('key expired {date}: link again', { date: day.format(new Date(mine.expired_at)) })}${vn}`;
     }
-    return mine.updated_at
-      ? t('key saved {date}', { date: day.format(new Date(mine.updated_at)) })
-      : t('key saved');
+    return `${
+      mine.updated_at
+        ? t('key saved {date}', { date: day.format(new Date(mine.updated_at)) })
+        : t('key saved')
+    }${vn}`;
   }
 
   return (

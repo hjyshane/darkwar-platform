@@ -29,6 +29,7 @@ const member = (game_uid: number, excluded = false, extra = false): GiftMember =
   has_key: false,
   key_expired: false,
   auto_claim: false,
+  key_store: null,
 });
 
 const cell = (label: string, codes: GiftCode[] = [], members: GiftMember[] = []) =>

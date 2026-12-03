@@ -2368,4 +2368,6 @@ export const tr: Catalog = {
   'Could not get a QR from the store: {problem}': 'Mağazadan QR kodu alınamadı: {problem}',
   'The store answered something this page cannot read.':
     'Mağaza, bu sayfanın okuyamadığı bir yanıt verdi.',
+  'Account from the VN store (the Dark War: Survival VN app)':
+    'VN mağazası hesabı (Dark War: Survival VN uygulaması)',
 };

@@ -99,6 +99,7 @@ describe('claimableSelection', () => {
       has_key: false,
       key_expired: false,
       auto_claim: false,
+      key_store: null,
     },
     {
       game_uid: 2,
@@ -110,6 +111,7 @@ describe('claimableSelection', () => {
       has_key: false,
       key_expired: false,
       auto_claim: false,
+      key_store: null,
     },
     {
       game_uid: 3,
@@ -121,6 +123,7 @@ describe('claimableSelection', () => {
       has_key: false,
       key_expired: false,
       auto_claim: false,
+      key_store: null,
     },
   ];
 
@@ -241,6 +244,7 @@ describe('picking by rank', () => {
     has_key: false,
     key_expired: false,
     auto_claim: false,
+    key_store: null,
   });
   const roster = [
     member(1, 'Ann', 5),
@@ -325,6 +329,7 @@ describe('saved player IDs', () => {
     has_key: false,
     key_expired: false,
     auto_claim: false,
+    key_store: null,
   });
   const people = [
     member(1, 'Ann', 5, false),

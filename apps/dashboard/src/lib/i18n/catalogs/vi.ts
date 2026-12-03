@@ -2355,4 +2355,6 @@ export const vi: Catalog = {
   'Could not get a QR from the store: {problem}': 'Không lấy được mã QR từ cửa hàng: {problem}',
   'The store answered something this page cannot read.':
     'Cửa hàng trả về nội dung mà trang này không đọc được.',
+  'Account from the VN store (the Dark War: Survival VN app)':
+    'Tài khoản cửa hàng VN (ứng dụng Dark War: Survival VN)',
 };

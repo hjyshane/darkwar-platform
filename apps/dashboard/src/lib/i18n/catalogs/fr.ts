@@ -2397,4 +2397,6 @@ export const fr: Catalog = {
     'Impossible d’obtenir un QR de la boutique : {problem}',
   'The store answered something this page cannot read.':
     'La boutique a répondu quelque chose que cette page ne peut pas lire.',
+  'Account from the VN store (the Dark War: Survival VN app)':
+    'Compte de la boutique VN (l’app Dark War: Survival VN)',
 };

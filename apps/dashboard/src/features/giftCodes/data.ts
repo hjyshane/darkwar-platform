@@ -34,6 +34,8 @@ export interface GiftMember {
   key_expired: boolean;
   /** Ticked "Auto" (0360): new codes are queued for them while they have a key. */
   auto_claim: boolean;
+  /** The web store the key came from (0361): global, vn, or null without a key. */
+  key_store: 'global' | 'vn' | null;
   /** The rank the game shows for them, 1 to 5 (R1 to R5), from the newest roster
    * capture. Null when it is not known: a rank is not guessed. */
   rank: number | null;
@@ -156,10 +158,17 @@ export async function removeGiftExtraPlayer(gameUid: number): Promise<void> {
 
 /** Save (or, with a null key, clear) players' Gift Center keys (0272). A key is a
  * credential for that player's Gift Center login: write-only from here. */
-export async function setGiftPlayerKeys(uids: number[], keys: (string | null)[]): Promise<number> {
+/** Save keys for players by ID. `stores` names each key's web store (0361);
+ * left out, every key is from the global store. */
+export async function setGiftPlayerKeys(
+  uids: number[],
+  keys: (string | null)[],
+  stores?: ('global' | 'vn')[],
+): Promise<number> {
   const { data, error } = await supabase.rpc('set_gift_player_keys', {
     p_uids: uids,
     p_uuids: keys as string[],
+    ...(stores ? { p_stores: stores } : {}),
   });
   if (error) {
     throw new Error(error.message);
@@ -175,6 +184,32 @@ export async function setGiftExclusion(gameUid: number, excluded: boolean): Prom
   if (error) {
     throw new Error(error.message);
   }
+}
+
+/** Leave many players out at once, or take them back in (0362). Returns how
+ * many changed. */
+export async function setGiftExclusions(uids: number[], excluded: boolean): Promise<number> {
+  const { data, error } = await supabase.rpc('set_gift_exclusions', {
+    p_uids: uids,
+    p_excluded: excluded,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data ?? 0;
+}
+
+/** Tick or untick many players for auto-claim at once (0362). Ticking queues
+ * the codes live now for those with a key; the number queued comes back. */
+export async function setGiftAutoClaimPlayers(uids: number[], enabled: boolean): Promise<number> {
+  const { data, error } = await supabase.rpc('set_gift_auto_claim_players', {
+    p_uids: uids,
+    p_enabled: enabled,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data ?? 0;
 }
 
 /** Queue the codes for the whole roster (`gameUids` omitted) or the players

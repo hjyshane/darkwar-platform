@@ -268,3 +268,22 @@ Follow로 복사된 공식 코드 글이 없었다(Follow는 지난 글을 복�
 - 체크하는 순간 지금 살아 있는 코드가 그 사람에게 들어간다(키가 있으면). 체크 후 키를 저장해도 0358 트리거로 들어간다.
 - `set_gift_auto_claim_player(uid, on)`, 권한 `giftcodes.manage`. 표에서 Leave out 된 사람은 체크 칸이 꺼진다.
 - 배포: `db push`(0360) 필요.
+
+## 0361: 베트남(VN) 스토어 계정
+
+- 베트남은 따로 빌드된 앱(Dark War: Survival VN)과 따로 웹 스토어 `store-vn.darkwar-survival.com`이 있다(2026-12-03 공개 번들
+  `assets_2026-12-3`에서 확인). QR 로그인은 글로벌과 같은 방식(`getindex.php` → token, `getuser.php?uuid=` 폴링)이고 그 호스트에서 돈다.
+  CORS `*`, CSP는 `*.darkwar-survival.com`으로 이미 열려 있다. VN 계정은 **VN 스토어의 QR**을 찍어야 한다.
+- VN 스토어의 기프트 코드 메뉴는 **글로벌 Gift Center**(`darkwar-survival.com/giftCenter/`)로 간다 → 코드는 같은 `code.php`로 보낸다.
+- **확인 안 됨**: Gift Center가 VN 스토어 키를 받는지. 그래서 VN 키가 10006을 받으면 **그 사람 키만** 만료 표시하고 Sender는 계속 간다
+  (`last_error`: "the Gift Center refused this VN-store key"). 글로벌 키는 0357 규칙 그대로(하루 안에 저장한 키가 10006이면 Sender 정지).
+  처음 VN 키로 코드 하나를 보내 보고 `gift_code_claims.result`를 볼 것.
+- `gift_player_keys.store`('global'|'vn'). `set_gift_player_keys(uids, uuids, stores)`, `save_my_gift_key(uid, uuid, store)` — store를 안 주면 global.
+- 화면: QR 위에 **"Account from the VN store"** 체크. 간부 표 Key 열에 `saved (VN)`, 내 계정에 `· VN`.
+
+## 0362: 선택한 사람 전체에 Auto / Leave out
+
+- Members 표의 선택(직접, All, 랭크 버튼 — 모두 같은 선택)에 **Claim / Auto on / Auto off / Leave out** 버튼. 제외된 사람은 선택되지 않는다.
+- `set_gift_auto_claim_players(uids, on)`: 한 번에 체크/해제, 켜면 키 있는 사람에게 지금 살아 있는 코드 큐잉.
+- `set_gift_exclusions(uids, out)`: 한 번에 제외(기다리던 건 취소)/복귀. 화면의 Leave out은 확인 창을 띄운다. 복귀는 행의 체크로.
+- 배포: `db push`(0361, 0362).

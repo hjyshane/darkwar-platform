@@ -51,7 +51,7 @@ values ('00000000-0000-4000-8000-00000000f831', 'KEYCODE1', 'unverified');
 
 -- -------------------------------------------------------------- who may do it
 select ok(
-  not has_function_privilege('anon', 'public.set_gift_player_keys(bigint[], uuid[])', 'execute'),
+  not has_function_privilege('anon', 'public.set_gift_player_keys(bigint[], uuid[], text[])', 'execute'),
   'anon cannot save a key');
 
 set local role authenticated;

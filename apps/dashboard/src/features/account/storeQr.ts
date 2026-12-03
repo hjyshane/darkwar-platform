@@ -17,8 +17,20 @@
 //
 // Parsing is pure, so it can be tested without the store; the two fetchers take
 // `fetch` as an argument for the same reason.
+//
+// Vietnam has its own build of the game and its own store,
+// store-vn.darkwar-survival.com (bundle assets_2026-12-3, read 2026-12-03): the
+// same two calls on its own host, also CORS `*`. An account registered there
+// scans that store's QR (0361).
 
-export const STORE_ORIGIN = 'https://pay.darkwar-survival.com/';
+/** Which web store an account belongs to. */
+export type Store = 'global' | 'vn';
+
+export const STORE_ORIGINS: Readonly<Record<Store, string>> = {
+  global: 'https://pay.darkwar-survival.com/',
+  vn: 'https://store-vn.darkwar-survival.com/',
+};
+export const STORE_ORIGIN = STORE_ORIGINS.global;
 export const POLL_MS = 2_000;
 /** The store page gives up on a QR after five minutes; so do we. */
 export const QR_LIFETIME_MS = 300_000;
@@ -101,8 +113,11 @@ export function readQrPoll(body: unknown, token: string): QrPoll {
 }
 
 /** Ask the store for a fresh login QR. */
-export async function requestQrToken(fetcher: typeof fetch = fetch): Promise<string> {
-  const response = await fetcher(`${STORE_ORIGIN}getindex.php`, {
+export async function requestQrToken(
+  fetcher: typeof fetch = fetch,
+  store: Store = 'global',
+): Promise<string> {
+  const response = await fetcher(`${STORE_ORIGINS[store]}getindex.php`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: '{}',
@@ -118,10 +133,15 @@ export async function requestQrToken(fetcher: typeof fetch = fetch): Promise<str
 }
 
 /** Has anyone scanned the QR for `token` yet? */
-export async function pollQrLogin(token: string, fetcher: typeof fetch = fetch): Promise<QrPoll> {
-  const response = await fetcher(`${STORE_ORIGIN}getuser.php?uuid=${encodeURIComponent(token)}`, {
-    method: 'GET',
-  });
+export async function pollQrLogin(
+  token: string,
+  fetcher: typeof fetch = fetch,
+  store: Store = 'global',
+): Promise<QrPoll> {
+  const response = await fetcher(
+    `${STORE_ORIGINS[store]}getuser.php?uuid=${encodeURIComponent(token)}`,
+    { method: 'GET' },
+  );
   if (!response.ok) {
     // A hiccup, not a verdict: the store page keeps polling through these too.
     return { state: 'waiting' };
