@@ -635,13 +635,25 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
               {/* Only for somebody a period has ever graded: a member of the
                   alliance with no rank anywhere has nothing to pick between. */}
               {data.rank !== null && !rankPeriod.unavailable && rankPeriod.start !== null && (
-                <MemberPeriodPicker
-                  newestFinished={rankPeriod.newestFinished}
-                  onChange={setRankChoice}
-                  options={rankPeriod.options}
-                  status={rankPeriod.status}
-                  value={rankPeriod.start}
-                />
+                <>
+                  <MemberPeriodPicker
+                    newestFinished={rankPeriod.newestFinished}
+                    onChange={setRankChoice}
+                    options={rankPeriod.options}
+                    status={rankPeriod.status}
+                    value={rankPeriod.start}
+                  />
+                  {/* The tile falls back to the newest period worked out when
+                      the chosen one cannot be read. Said out loud, as the
+                      Members tab does, so it is not taken for the period the
+                      picker names. */}
+                  {rankPeriod.error && (
+                    <p className="error">
+                      Could not load that period's rank: {rankPeriod.error.message}. The computed
+                      tier above is the newest period worked out instead.
+                    </p>
+                  )}
+                </>
               )}
             </section>
           )}

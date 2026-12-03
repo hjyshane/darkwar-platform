@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(15);
 
 -- Fixtures ------------------------------------------------------------------
 
@@ -24,7 +24,7 @@ insert into public.players (player_id, server_id, game_uid, current_name) values
 
 create function pg_temp.snap(
   player uuid, period_start timestamptz, period_end timestamptz,
-  tier text, reason text, score numeric)
+  tier text, reason text, score numeric, version int default 9)
 returns void language sql as $$
   insert into public.rank_period_snapshots
     (player_id, game_uid, name, period_start, period_end, scoring_version, tier,
@@ -32,7 +32,7 @@ returns void language sql as $$
   values (player,
     (select game_uid from public.players where player_id = player),
     (select current_name from public.players where player_id = player),
-    period_start, period_end, 9, tier, reason, score,
+    period_start, period_end, version, tier, reason, score,
     '00000000-0000-4000-8000-000000355a01');
 $$;
 
@@ -123,6 +123,38 @@ select is(
       || to_char((now() - interval '2 days') at time zone 'UTC', 'YYYY-MM-DD') || '%'),
   0,
   'nothing was queued for the running period');
+
+-- One start, two ends (0316 keeps an older version's rows under the bounds they
+-- were built with). Only the NEWEST version's end counts.
+--   Shortened: v8 built as a fortnight still running, v9 rebuilt as a week
+--   that has ended — finished.
+--   Stretched: v8 built as a week that has ended, v9 rebuilt longer and still
+--   running — not finished, and newer than the shortened one.
+select pg_temp.snap('00000000-0000-4000-8000-000000355b01',
+  now() - interval '10 days', now() + interval '4 days', 'R2', 'score', 30, 8);
+select pg_temp.snap('00000000-0000-4000-8000-000000355b01',
+  now() - interval '10 days', now() - interval '3 days', 'R3', 'score', 70, 9);
+select pg_temp.snap('00000000-0000-4000-8000-000000355b02',
+  now() - interval '5 days', now() - interval '1 day', 'R2', 'score', 50, 8);
+select pg_temp.snap('00000000-0000-4000-8000-000000355b02',
+  now() - interval '5 days', now() + interval '6 days', 'R2', 'score', 55, 9);
+delete from public.notification_outbox where event = 'rank_period';
+
+set local role authenticated;
+
+select alike(public.announce_rank_period(), 'Queued for #ranks%',
+  'the default skips a period whose newest version is still running');
+
+select alike(public.announce_rank_period(now() - interval '10 days'), '%Already sent%',
+  'and took the shortened one, finished under its newest version');
+
+reset role;
+
+select is(
+  (select title from public.notification_outbox where event = 'rank_period'),
+  'Rank period ' || to_char((now() - interval '10 days') at time zone 'UTC', 'YYYY-MM-DD')
+    || ' — ' || to_char((now() - interval '4 days') at time zone 'UTC', 'YYYY-MM-DD'),
+  'its title closes on the newest version''s last day, not the older fortnight''s');
 
 select * from finish();
 rollback;

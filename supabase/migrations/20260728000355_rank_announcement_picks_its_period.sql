@@ -72,12 +72,24 @@ begin
 
   -- Which period. Security definer, so the alliance filter is explicit here:
   -- no policy narrows what this function reads.
+  --
+  -- "Finished" is judged on each period's NEWEST version. 0316 keeps an older
+  -- version's rows with the bounds they were built under, so one start can
+  -- carry two ends: a fortnight later cut to a week, or a week later stretched
+  -- to three. Any row's end would pick a period whose current answer is still
+  -- running, or skip one whose current answer is done.
   if p_period_start is null then
-    select s.period_start into v_period
-    from public.rank_period_snapshots s
-    where coalesce(s.alliance_id, public.primary_own_alliance()) is not distinct from v_alliance
-      and coalesce(s.period_end, s.period_start + interval '14 days') <= now()
-    order by s.period_start desc
+    select n.period_start into v_period
+    from (
+      select distinct on (s.period_start)
+        s.period_start,
+        coalesce(s.period_end, s.period_start + interval '14 days') as period_end
+      from public.rank_period_snapshots s
+      where coalesce(s.alliance_id, public.primary_own_alliance()) is not distinct from v_alliance
+      order by s.period_start, s.scoring_version desc, s.computed_at desc
+    ) n
+    where n.period_end <= now()
+    order by n.period_start desc
     limit 1;
     if v_period is null then
       return 'No finished period to announce yet.';
@@ -86,13 +98,17 @@ begin
     v_period := p_period_start;
   end if;
 
-  -- Its newest version and its own end. Rows older than `period_end` (0316)
+  -- Its newest version, and that version's own end — not the latest end of
+  -- any version, for the reason above. Rows older than `period_end` (0316)
   -- are fortnights, as every other reader treats them.
-  select max(s.scoring_version),
-         max(coalesce(s.period_end, s.period_start + interval '14 days'))
-    into v_version, v_period_end
+  select max(s.scoring_version) into v_version
   from public.rank_period_snapshots s
   where s.period_start = v_period
+    and coalesce(s.alliance_id, public.primary_own_alliance()) is not distinct from v_alliance;
+  select max(coalesce(s.period_end, s.period_start + interval '14 days')) into v_period_end
+  from public.rank_period_snapshots s
+  where s.period_start = v_period
+    and s.scoring_version = v_version
     and coalesce(s.alliance_id, public.primary_own_alliance()) is not distinct from v_alliance;
   if v_version is null then
     return 'Nothing has been worked out for the period starting '
