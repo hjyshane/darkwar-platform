@@ -287,3 +287,11 @@ Follow로 복사된 공식 코드 글이 없었다(Follow는 지난 글을 복�
 - `set_gift_auto_claim_players(uids, on)`: 한 번에 체크/해제, 켜면 키 있는 사람에게 지금 살아 있는 코드 큐잉.
 - `set_gift_exclusions(uids, out)`: 한 번에 제외(기다리던 건 취소)/복귀. 화면의 Leave out은 확인 창을 띄운다. 복귀는 행의 체크로.
 - 배포: `db push`(0361, 0362).
+
+## 어드민: 연맹별 탭 (ACE, CBFW) — 마이그레이션 없음
+
+- 어드민이고 우리 연맹이 둘 이상이면 Gift codes 화면 위에 연맹 탭. 탭마다 명단·키·Auto·Leave out·자동 Claim 스위치가 그 연맹 것.
+  사이트 전체의 연맹 선택(헤더)은 건드리지 않는다 — 기프트 코드 화면만.
+- 방법: 기프트 호출마다 `x-alliance-id` 헤더에 탭의 연맹을 실어 보낸다(`data.ts` `setGiftAlliance`). `fetchWithAlliance`는 요청이 이미
+  헤더를 가지고 있으면 덮어쓰지 않는다. DB(0193 `active_alliance()`)가 어드민에게만 아무 연맹이나 허용하므로 권한은 그대로.
+- Sender(발신기)와 Discord 피드는 원래 전역이라 탭과 무관.

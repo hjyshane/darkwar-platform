@@ -108,13 +108,18 @@ export function isViewedAlliance(allianceId: string | null | undefined, isOwn: b
 }
 
 /** The fetch every Supabase request goes through: the plain one, plus the
- * header when an alliance has been chosen. */
+ * header when an alliance has been chosen. A request that already names an
+ * alliance keeps it: the admin's per-alliance tabs on Gift codes ask about one
+ * alliance without switching the whole site. The database still decides
+ * whether that alliance is one the caller may see (0193). */
 export function fetchWithAlliance(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const allianceId = current;
   if (allianceId === null) {
     return fetch(input, init);
   }
   const headers = new Headers(init?.headers);
-  headers.set('x-alliance-id', allianceId);
+  if (!headers.has('x-alliance-id')) {
+    headers.set('x-alliance-id', allianceId);
+  }
   return fetch(input, { ...init, headers });
 }
