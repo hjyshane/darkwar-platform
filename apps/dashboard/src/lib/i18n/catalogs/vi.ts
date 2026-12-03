@@ -2336,4 +2336,23 @@ export const vi: Catalog = {
   hidden: 'đã ẩn',
   'You are commenting too fast. Wait a minute, then try again.':
     'Bạn đang bình luận quá nhanh. Hãy đợi một phút rồi thử lại.',
+  'A store login lasts about a week. When it runs out, your codes wait until you link again.':
+    'Phiên đăng nhập cửa hàng kéo dài khoảng một tuần. Khi hết hạn, mã của bạn sẽ chờ đến khi bạn liên kết lại.',
+  'Linked {name}. Gift codes sent for you will use this login.':
+    'Đã liên kết {name}. Mã quà tặng gửi cho bạn sẽ dùng phiên đăng nhập này.',
+  'You scanned with {name} ({uid}), which is not linked to this account.':
+    'Bạn đã quét bằng {name} ({uid}), nhân vật này chưa được liên kết với tài khoản này.',
+  'key expired {date}: link again': 'khóa hết hạn {date}: hãy liên kết lại',
+  'Or paste your Gift Center link': 'Hoặc dán liên kết Gift Center của bạn',
+  'Only scan a login QR shown on this site or on the official store: whoever shows it gets a store login for that character.':
+    'Chỉ quét mã QR đăng nhập hiển thị trên trang này hoặc cửa hàng chính thức: bên hiển thị mã sẽ có phiên đăng nhập cửa hàng của nhân vật đó.',
+  'In Dark War, open Settings › Scan and scan this code. Only the game scanner reads it, not a phone camera.':
+    'Trong Dark War, mở Cài đặt › Quét và quét mã này. Chỉ máy quét trong game đọc được, camera điện thoại thì không.',
+  'Expires in {time}': 'Hết hạn sau {time}',
+  'This QR has expired.': 'Mã QR này đã hết hạn.',
+  'New QR': 'QR mới',
+  'Link with the game': 'Liên kết bằng game',
+  'Could not get a QR from the store: {problem}': 'Không lấy được mã QR từ cửa hàng: {problem}',
+  'The store answered something this page cannot read.':
+    'Cửa hàng trả về nội dung mà trang này không đọc được.',
 };

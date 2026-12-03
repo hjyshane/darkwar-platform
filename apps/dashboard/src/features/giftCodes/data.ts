@@ -5,7 +5,8 @@ export interface GiftCode {
   code_id: string;
   code: string;
   status: 'unverified' | 'working' | 'expired' | 'invalid';
-  source: 'officer' | 'scan';
+  /** `discord`: read from the followed official Discord channel (0358). */
+  source: 'officer' | 'scan' | 'discord';
   first_seen_at: string;
   checked_at: string | null;
   /** Roster members who are not excluded: what "everyone" means right now. */
@@ -29,6 +30,8 @@ export interface GiftMember {
   extra: boolean;
   /** Whether the player's Gift Center key is saved (0272). The key is never read back. */
   has_key: boolean;
+  /** The key was refused as expired (0357): their claims wait until a new one is saved. */
+  key_expired: boolean;
   /** The rank the game shows for them, 1 to 5 (R1 to R5), from the newest roster
    * capture. Null when it is not known: a rank is not guessed. */
   rank: number | null;
@@ -42,6 +45,20 @@ export interface GiftRunner {
   /** Why it last turned itself (or an officer) off. */
   halted_reason: string | null;
   last_sent_at: string | null;
+}
+
+/** Auto-claim for the alliance on screen, and the Discord code feed (0358), from
+ * `gift_feed_status`. The bot token is never part of it. */
+export interface GiftFeed {
+  auto_claim: boolean;
+  feed_enabled: boolean;
+  /** A channel and a bot token have been saved (by SQL, see the runbook). */
+  feed_ready: boolean;
+  last_polled_at: string | null;
+  last_ok_at: string | null;
+  last_error: string | null;
+  halted_reason: string | null;
+  codes_found: number;
 }
 
 // The generated types call every returned column non-null, which is what the
@@ -189,6 +206,31 @@ export async function fetchGiftRunner(): Promise<GiftRunner | null> {
 
 export async function setGiftRunner(enabled: boolean): Promise<void> {
   const { error } = await supabase.rpc('set_gift_runner_enabled', { p_enabled: enabled });
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+export async function fetchGiftFeed(): Promise<GiftFeed | null> {
+  const { data, error } = await supabase.rpc('gift_feed_status');
+  if (error) {
+    throw new Error(`gift feed query failed: ${error.message}`);
+  }
+  return ((data ?? [])[0] as GiftFeed | undefined) ?? null;
+}
+
+/** Turn auto-claim on or off for the alliance on screen. Turning it on queues
+ * every live code for everyone with a key; the number queued comes back. */
+export async function setGiftAutoClaim(enabled: boolean): Promise<number> {
+  const { data, error } = await supabase.rpc('set_gift_auto_claim', { p_enabled: enabled });
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data ?? 0;
+}
+
+export async function setGiftDiscordFeed(enabled: boolean): Promise<void> {
+  const { error } = await supabase.rpc('set_gift_discord_feed_enabled', { p_enabled: enabled });
   if (error) {
     throw new Error(error.message);
   }

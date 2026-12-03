@@ -2365,4 +2365,24 @@ export const es: Catalog = {
   hidden: 'oculta',
   'You are commenting too fast. Wait a minute, then try again.':
     'Estás comentando demasiado rápido. Espera un minuto y vuelve a intentarlo.',
+  'A store login lasts about a week. When it runs out, your codes wait until you link again.':
+    'Un inicio de sesión de la tienda dura alrededor de una semana. Cuando caduca, tus códigos esperan hasta que vuelvas a vincular.',
+  'Linked {name}. Gift codes sent for you will use this login.':
+    '{name} vinculado. Los códigos de regalo enviados para ti usarán este inicio de sesión.',
+  'You scanned with {name} ({uid}), which is not linked to this account.':
+    'Escaneaste con {name} ({uid}), que no está vinculado a esta cuenta.',
+  'key expired {date}: link again': 'clave caducada {date}: vuelve a vincular',
+  'Or paste your Gift Center link': 'O pega tu enlace del Gift Center',
+  'Only scan a login QR shown on this site or on the official store: whoever shows it gets a store login for that character.':
+    'Escanea solo un QR de inicio de sesión mostrado en este sitio o en la tienda oficial: quien lo muestra obtiene un inicio de sesión de la tienda para ese personaje.',
+  'In Dark War, open Settings › Scan and scan this code. Only the game scanner reads it, not a phone camera.':
+    'En Dark War, abre Ajustes › Escanear y escanea este código. Solo lo lee el escáner del juego, no la cámara del móvil.',
+  'Expires in {time}': 'Caduca en {time}',
+  'This QR has expired.': 'Este QR ha caducado.',
+  'New QR': 'Nuevo QR',
+  'Link with the game': 'Vincular con el juego',
+  'Could not get a QR from the store: {problem}':
+    'No se pudo obtener un QR de la tienda: {problem}',
+  'The store answered something this page cannot read.':
+    'La tienda respondió algo que esta página no puede leer.',
 };

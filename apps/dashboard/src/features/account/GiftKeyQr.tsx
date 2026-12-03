@@ -1,0 +1,159 @@
+import { useEffect, useRef, useState } from 'react';
+import { useT } from '../../lib/i18n';
+import { POLL_MS, QR_LIFETIME_MS, type QrPoll, pollQrLogin, requestQrToken } from './storeQr';
+
+/** What a finished scan hands back: the game UID and the key, from the store. */
+export interface ScannedLogin {
+  uid: number;
+  key: string;
+  name: string;
+}
+
+interface GiftKeyQrProps {
+  onScanned: (login: ScannedLogin) => void;
+}
+
+type View =
+  | { phase: 'idle' }
+  | { phase: 'loading' }
+  | { phase: 'showing'; token: string; image: string; deadline: number }
+  | { phase: 'expired' }
+  | { phase: 'failed'; problem: string };
+
+function countdown(ms: number): string {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/** Link a Gift Center key by scanning the official store's login QR with the
+ * game (0357). The QR and the polling talk to the store straight from this
+ * browser (storeQr.ts); the key only leaves through `onScanned`, which saves it. */
+export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
+  const t = useT();
+  const [view, setView] = useState<View>({ phase: 'idle' });
+  const [now, setNow] = useState(() => Date.now());
+  // The latest callback, without restarting the poll whenever the parent renders.
+  const scanned = useRef(onScanned);
+  scanned.current = onScanned;
+
+  async function start() {
+    setView({ phase: 'loading' });
+    try {
+      const token = await requestQrToken();
+      // Only this screen needs the QR drawer: load it when a QR is asked for.
+      const { toDataURL } = await import('qrcode');
+      const image = await toDataURL(token, { width: 240, margin: 2 });
+      setNow(Date.now());
+      setView({ phase: 'showing', token, image, deadline: Date.now() + QR_LIFETIME_MS });
+    } catch (e) {
+      setView({ phase: 'failed', problem: e instanceof Error ? e.message : String(e) });
+    }
+  }
+
+  // Ask the store every two seconds whether the game has scanned it.
+  useEffect(() => {
+    if (view.phase !== 'showing') {
+      return;
+    }
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tick = async () => {
+      if (stopped) {
+        return;
+      }
+      if (Date.now() >= view.deadline) {
+        setView({ phase: 'expired' });
+        return;
+      }
+      let poll: QrPoll;
+      try {
+        poll = await pollQrLogin(view.token);
+      } catch {
+        poll = { state: 'waiting' };
+      }
+      if (stopped) {
+        return;
+      }
+      switch (poll.state) {
+        case 'waiting':
+          timer = setTimeout(tick, POLL_MS);
+          return;
+        case 'refused':
+          setView({ phase: 'expired' });
+          return;
+        case 'unreadable':
+          setView({
+            phase: 'failed',
+            problem: t('The store answered something this page cannot read.'),
+          });
+          return;
+        case 'linked':
+          setView({ phase: 'idle' });
+          scanned.current({ uid: poll.uid, key: poll.key, name: poll.name });
+          return;
+      }
+    };
+    timer = setTimeout(tick, POLL_MS);
+    return () => {
+      stopped = true;
+      if (timer !== undefined) {
+        clearTimeout(timer);
+      }
+    };
+  }, [view, t]);
+
+  // The countdown under the QR.
+  useEffect(() => {
+    if (view.phase !== 'showing') {
+      return;
+    }
+    const clock = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(clock);
+  }, [view.phase]);
+
+  return (
+    <div className="gift-key-qr">
+      <p className="subtle">
+        {t(
+          'Only scan a login QR shown on this site or on the official store: whoever shows it gets a store login for that character.',
+        )}
+      </p>
+
+      {view.phase === 'showing' ? (
+        <div className="gift-key-qr__show">
+          <img src={view.image} width={240} height={240} alt="" className="gift-key-qr__img" />
+          <div>
+            <p>
+              {t(
+                'In Dark War, open Settings › Scan and scan this code. Only the game scanner reads it, not a phone camera.',
+              )}
+            </p>
+            <p className="muted">
+              {t('Expires in {time}', { time: countdown(view.deadline - now) })}
+            </p>
+            <button type="button" className="link" onClick={() => setView({ phase: 'idle' })}>
+              {t('Cancel')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p>
+          {view.phase === 'expired' && <span className="muted">{t('This QR has expired.')} </span>}
+          <button type="button" disabled={view.phase === 'loading'} onClick={() => void start()}>
+            {view.phase === 'loading'
+              ? t('Loading…')
+              : view.phase === 'expired'
+                ? t('New QR')
+                : t('Link with the game')}
+          </button>
+        </p>
+      )}
+
+      {view.phase === 'failed' && (
+        <p className="error">
+          {t('Could not get a QR from the store: {problem}', { problem: view.problem })}
+        </p>
+      )}
+    </div>
+  );
+}

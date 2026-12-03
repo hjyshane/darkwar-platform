@@ -143,5 +143,97 @@ Edge Function도, 저장할 키도 필요 없다 - 0130(Discord 알림)과 같�
 - 화면: 링크 전체나 키만 붙여 넣는다. 링크의 `uuid=`를 뽑고, 서로 다른 UUID가 둘 이상이면 거절(추측하지 않는다).
   동의 체크 후에만 저장 버튼이 켜진다. 입력창은 password 형이고 저장하면 비운다.
 - 키는 API로 읽을 수 없고(`gift_player_keys`는 열 단위 권한), 보낼 때만 DB가 쓴다.
-- 키가 만료되는지, 얼마나 가는지는 아직 모른다. 만료되면 그 캐릭터의 요청이 10006으로 Sender를 멈추게 한다
-  (0271). 그때는 본인이 새 키를 다시 저장하면 된다.
+- ~~만료되면 그 캐릭터의 요청이 10006으로 Sender를 멈추게 한다 (0271).~~ 0357부터 그 사람만 멈춘다 (아래).
+
+## 0357: 게임 QR로 키 연결, 만료된 키는 그 사람만 멈춘다
+
+2026-12-02 결정: Vantera 방식으로 간다 (`docs/vantera-gap-plan.md` 6-4의 "서버는 키를 갖지 않는다"를 뒤집음).
+사용자 판단: 이 키는 스토어/선물용 세션이지 게임 로그인이 아니다(게임 로그인은 이메일 확인이 필요하다).
+남는 위험은 스토어 결제 시작뿐이고, 키는 지금처럼 API로 읽을 수 없다.
+
+**공식 스토어의 QR 로그인** (pay.darkwar-survival.com 번들 `assets_v2026-12-2`에서 읽음, 캡차 없음, 서명 없음):
+
+1. `POST https://pay.darkwar-survival.com/getindex.php` 본문 `{}` → `{ token }`
+2. QR 그림 = `token` 문자열 그대로. 게임의 설정 › 스캔으로 찍는다(휴대폰 카메라 아님).
+3. `GET https://pay.darkwar-survival.com/getuser.php?uuid=<token>` 2초마다, 최대 5분.
+   `code < 0` 아직, `code 0` 로그인됨(`result.token` = 게임 UID, `result.uuid` = 키, `name`, `belongSid`, `level`),
+   그 밖은 거절(만료로 표시).
+4. 그 `token`이 곧 `code.php`의 `uuid` 키다.
+
+스토어는 CORS `Access-Control-Allow-Origin: *`라서 **연맹원 브라우저에서 바로** 돈다. 서버에 새로 도는 것은 없다:
+`features/account/storeQr.ts`(파싱, 순수) + `GiftKeyQr.tsx`(QR 표시, 폴링) → 기존 `save_my_gift_key`(0273)로 저장.
+스캔한 캐릭터가 이 대시보드 계정에 연결돼 있지 않으면 저장하지 않고 그렇게 말한다(DB도 42501로 거절).
+QR 그리는 `qrcode`는 QR을 열 때만 불러온다(따로 10 kB gzip 조각).
+
+**확인 못 한 것**: 실제 스캔 한 번. 2026-12-02에 curl로 `getindex.php`를 부르니 JSON이 아닌 답이 왔다(브라우저가 아니라서인지
+모름 — 그 뒤 탐색은 멈췄다). 브라우저에서 실패하면 화면이 "Could not get a QR from the store: …"라고 말하고, 붙여 넣기는 그대로 있다.
+
+**만료 (0357)**: 스토어 로그인은 약 1주일(Vantera 기준, 우리는 아직 재지 않음).
+
+- `gift_player_keys.expired_at`: Gift Center가 그 키로 10006을 주면 기록, 새 키를 저장하면 지운다.
+- `gift_classify`: 10006 → `key_expired` (10020/10022는 여전히 `stop`).
+- `gift_apply_answer('key_expired')`: 그 건은 시도로 세지 않고 큐로 되돌리고, 키에 만료 표시, Sender는 계속 간다.
+  **단, 하루 안에 저장한 키가 10006이면 Sender를 끈다** — 새 키가 거절되는 건 키 만료가 아니라 2026-10-10처럼
+  Gift Center가 요청 모양을 바꾼 것이다. `halted_reason`에 "less than a day ago"가 남는다.
+- `gift_send_next`: 만료된 키의 건은 보내지 않는다. 그 사람의 건은 `queued`로 기다리고, 새 키를 저장하면
+  **Claim을 다시 누르지 않아도** 나간다.
+- 화면: 내 계정의 Gift Center key 목록에 "key expired {date}: link again", 간부 Gift codes 표의 Key 열에 `expired · Replace`.
+- PC의 `dw-gift`(은퇴)는 여전히 10006을 stop으로 다룬다. 다시 쓸 일이 생기면 맞춘다.
+
+**배포 순서**: `supabase db push --linked --workdir C:\darkwar-platform`(직접) → PR 머지(대시보드 배포).
+화면은 새 열이 없어도 깨지지 않지만(없으면 만료 아님으로 보임), Sender의 10006 처리는 push 뒤에만 바뀐다.
+
+**아직 안 한 것 (Vantera에 있는 것)**: 스토어 일일 보상
+(`gettask_new.php`/`sendtask_new.php`, `getday7_new.php` 등이 번들에 있다), 만료 전날 알림, 간부용 QR(저장 ID).
+새 코드 자동 발견과 자동 Claim은 0358 (아래).
+
+## 0358: 공식 Discord에서 코드 찾기, 자동 Claim
+
+코드는 공식 Discord에 먼저(때로는 거기에만) 올라온다. 공식 사이트 번들에는 Gift Center 코드 목록이 없다
+(`code.php`는 사용만, 뉴스는 `getsite.php`). 우리 봇은 공식 서버에 들어갈 수 없지만, 코드 채널이 공지 채널이라
+**Follow**로 우리 서버 채널에 복사된다. 우리 봇은 슬래시 명령만 받는 Worker라 메시지를 못 듣는다 → **Postgres가
+읽는다** (Sender와 같은 방식): pg_cron 1분마다 `internal.gift_discord_tick()`, 약 10분마다 pg_net으로
+`GET https://discord.com/api/v10/channels/<id>/messages?after=<마지막 id>` (헤더 `Authorization: Bot <token>`).
+
+- `internal.gift_discord_feed`(한 행): 채널 id, **봇 토큰(비밀)**, 어디까지 읽었는지, 마지막 오류, 멈춘 이유. `internal`은
+  API에 노출되지 않고 토큰을 돌려주는 함수는 없다.
+- `internal.gift_extract_codes(text)`: 글에서 코드 모양 단어. 강조(`` `CODE` ``, `**CODE**`), "code/코드/兑换码/礼包码/コード…"가
+  있는 줄의 단어, 코드 하나뿐인 줄. 링크와 Discord 태그는 먼저 지운다. 대문자거나 숫자가 섞인 4~32자만. 임베드(제목·설명·필드)도
+  읽는다. **실제 공지 글로 아직 맞춰 보지 않았다** — 틀린 후보는 요청 1번(E004)으로 은퇴하니 비용은 작다. 한 번 읽을 때 새 코드 최대 20개.
+- 새 코드는 `gift_codes.source='discord'`, `note='Discord message <id>'`.
+- 401 → 멈춤(토큰), 403 → 멈춤(채널 권한), 404 → 멈춤(채널 id). 글이 모두 빈 채로 오면 `last_error`에
+  "Message Content Intent를 켜라"가 남는다.
+
+**자동 Claim (`gift_auto_claim`, 연맹별, 기본 꺼짐)**: 켜면
+- 새 코드(출처 무관: Discord, 간부 추가)가 들어오는 순간 **키가 있는 모든 사람**(제외한 사람 빼고, 만료된 키 포함 — 그 건은
+  새 키를 기다린다)에게 큐에 들어간다. 키 없는 사람은 넣지 않는다.
+- 키가 저장되면(QR, 붙여 넣기, 간부) 그 사람에게 **지금 살아 있는 코드 전부**가 들어간다 ("사용 가능한 코드 지금 모두 받기").
+- 켜는 순간에도 지금 살아 있는 코드가 전원에게 들어간다.
+- 따로 "한 키로 먼저 시험"하는 단계는 없다: Sender가 한 번에 한 건씩 보내고, 죽은 코드는 첫 답(E004/E005)에서
+  나머지 대기 건을 모두 취소한다(0252). 틀린 코드의 비용은 여전히 요청 1번.
+
+**설정 (한 번, 사람이 한다)**
+1. 공식 Dark War Discord의 코드 채널에서 **Follow** → 우리 서버의 채널 하나 선택 (그 서버에서 Manage Webhooks 권한 필요).
+   **전용 채널을 권한다** (예: `#gift-codes`, 쓰기 막음). 2026-12-02 현재 연맹 서버는 `#general`이 따라가고 있다. 거기서도
+   동작은 한다 — Follow로 복사된 글(플래그 `IS_CROSSPOST`)만 읽고 연맹원의 대화는 코드로 읽지 않는다 — 하지만 봇이
+   일반 대화 전체를 읽을 권한을 갖게 되고, 그 답이 pg_net 응답 표(`net._http_response`, 몇 시간 보관)에 잠시 남으며,
+   10분에 50개를 넘는 대화가 오가면 읽기가 밀린다. 전용 채널이면 봇은 그 채널만 본다. 한 공지 채널은 여러 채널로 Follow할 수 있다.
+2. 우리 봇을 `bot` 범위로 우리 서버에 초대한다. 슬래시 명령(`applications.commands`)만으로 들어와 있으면 봇 사용자가 없다.
+   - Developer Portal(discord.com/developers/applications) → 우리 앱 → **OAuth2 → URL Generator** → Scopes: `bot`,
+     `applications.commands` → Bot Permissions: **View Channels**, **Read Message History** → 아래 URL을 열고 연맹 서버 선택 → 승인.
+     (서버의 Manage Server 권한 필요.) 직접 만들면:
+     `https://discord.com/oauth2/authorize?client_id=<앱 ID>&scope=bot%20applications.commands&permissions=66560`
+     (66560 = View Channel 1024 + Read Message History 65536. 그 이상은 주지 않는다.)
+   - 그 채널이 일부 역할에만 보이면: 채널 설정 → 권한 → 봇(또는 봇 역할) 추가 → View Channel, Read Message History 허용.
+     전용 채널이면 `@everyone`은 보기만, 봇도 보기만.
+3. Discord Developer Portal → 앱 → Bot → **Message Content Intent** 켜기 (100개 서버 미만 봇은 스위치만).
+   봇 토큰도 여기서(Reset Token). `register` 스크립트에 쓰던 그 토큰이다.
+4. 채널 id(개발자 모드 → 채널 우클릭 → ID 복사)와 봇 토큰을 저장 — 운영 DB 쓰기라 직접:
+   `supabase db query --linked --workdir C:\darkwar-platform "select internal.set_gift_discord_feed('<채널 id>', '<봇 토큰>')"`
+   이것이 피드를 켠다. 새 채널은 최신 글 50개부터 읽는다(지난 코드는 대부분 E005로 은퇴). 토큰은 SQL 문 안에 들어가므로
+   쿼리 로그에 남을 수 있다 — 걱정되면 저장 후 토큰을 재발급하고 같은 명령을 다시 한다(채널이 같으면 읽은 위치는 유지).
+5. 대시보드 Gift codes 화면: **Discord codes** 줄에 "last read … / N codes found"가 보이는지, **Auto-claim**을 켤지 결정.
+   Sender가 켜져 있어야 실제로 보낸다.
+
+화면(간부): Sender 아래 **Auto-claim**(켜기/끄기), **Discord codes**(상태, 켜기/끄기 — 채널·토큰 저장 전에는 버튼이 꺼짐).
+권한은 `giftcodes.manage`. 피드 켜기/끄기는 전역(공식 채널은 하나), 자동 Claim은 연맹별.

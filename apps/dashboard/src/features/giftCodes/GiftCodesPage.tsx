@@ -10,10 +10,13 @@ import {
   deleteGiftCode,
   enqueueGiftClaims,
   fetchGiftCodes,
+  fetchGiftFeed,
   fetchGiftMembers,
   fetchGiftRunner,
   removeGiftExtraPlayer,
+  setGiftAutoClaim,
   setGiftCodeStatus,
+  setGiftDiscordFeed,
   setGiftExclusion,
   setGiftPlayerKeys,
   setGiftRunner,
@@ -24,6 +27,7 @@ import {
   byRank,
   claimLabel,
   claimableSelection,
+  feedView,
   isLive,
   isUuid,
   parsePlayerLines,
@@ -62,6 +66,11 @@ export function GiftCodesPage() {
     queryFn: fetchGiftRunner,
     refetchInterval: REFRESH_MS,
   });
+  const feed = useQuery({
+    queryKey: ['gift', 'feed'],
+    queryFn: fetchGiftFeed,
+    refetchInterval: REFRESH_MS,
+  });
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
   const [newCode, setNewCode] = useState('');
   const [idsText, setIdsText] = useState('');
@@ -75,7 +84,11 @@ export function GiftCodesPage() {
     mutationFn: () => addGiftCode(newCode),
     onSuccess: async () => {
       setNewCode('');
-      setNotice('Code added. It is not claimed for anyone until you press Claim.');
+      setNotice(
+        feed.data?.auto_claim
+          ? 'Code added and queued for everyone with a key (auto-claim is on).'
+          : 'Code added. It is not claimed for anyone until you press Claim.',
+      );
       await refresh();
     },
     onError,
@@ -159,6 +172,23 @@ export function GiftCodesPage() {
     onSuccess: refresh,
     onError,
   });
+  const toggleAuto = useMutation({
+    mutationFn: (enabled: boolean) => setGiftAutoClaim(enabled),
+    onSuccess: async (queued, enabled) => {
+      setNotice(
+        enabled
+          ? `Auto-claim on. Queued ${queued} ${queued === 1 ? 'claim' : 'claims'} for codes that are live now.`
+          : 'Auto-claim off. Codes are queued only when you press Claim.',
+      );
+      await refresh();
+    },
+    onError,
+  });
+  const toggleFeed = useMutation({
+    mutationFn: (enabled: boolean) => setGiftDiscordFeed(enabled),
+    onSuccess: refresh,
+    onError,
+  });
   const exclude = useMutation({
     mutationFn: ({ uid, excluded }: { uid: number; excluded: boolean }) =>
       setGiftExclusion(uid, excluded),
@@ -188,6 +218,8 @@ export function GiftCodesPage() {
     removeId,
     setKey,
     toggleRunner,
+    toggleAuto,
+    toggleFeed,
   ].find((m) => m.error)?.error;
 
   const groups = rankGroups(people);
@@ -239,17 +271,46 @@ export function GiftCodesPage() {
         </p>
       </div>
 
-      {runner.data && (
+      {(runner.data || feed.data) && (
         <section aria-label="Gift sender" className="panel">
-          <RunnerPanel
-            view={runnerView(runner.data, new Date())}
-            enabled={runner.data.enabled}
-            busy={toggleRunner.isPending}
-            onToggle={() => toggleRunner.mutate(!runner.data?.enabled)}
-          />
+          {runner.data && (
+            <RunnerPanel
+              label="Sender"
+              view={runnerView(runner.data, new Date())}
+              enabled={runner.data.enabled}
+              busy={toggleRunner.isPending}
+              onToggle={() => toggleRunner.mutate(!runner.data?.enabled)}
+            />
+          )}
+          {feed.data && (
+            <>
+              <RunnerPanel
+                label="Auto-claim"
+                view={
+                  feed.data.auto_claim
+                    ? {
+                        kind: 'on',
+                        text: 'On: every new code, and every live code for a newly linked key, is queued for everyone with a key.',
+                      }
+                    : { kind: 'off', text: 'Off: codes are queued only when you press Claim.' }
+                }
+                enabled={feed.data.auto_claim}
+                busy={toggleAuto.isPending}
+                onToggle={() => toggleAuto.mutate(!feed.data?.auto_claim)}
+              />
+              <RunnerPanel
+                label="Discord codes"
+                view={feedView(feed.data, new Date())}
+                enabled={feed.data.feed_enabled}
+                busy={toggleFeed.isPending || !feed.data.feed_ready}
+                onToggle={() => toggleFeed.mutate(!feed.data?.feed_enabled)}
+              />
+            </>
+          )}
         </section>
       )}
       {runner.error && <p className="error">{runner.error.message}</p>}
+      {feed.error && <p className="error">{feed.error.message}</p>}
 
       <section aria-label="Add a code" className="panel">
         <form className="migration-form" onSubmit={submit}>
@@ -457,11 +518,13 @@ export function GiftCodesPage() {
 }
 
 function RunnerPanel({
+  label,
   view,
   enabled,
   busy,
   onToggle,
 }: {
+  label: string;
   view: RunnerView;
   enabled: boolean;
   busy: boolean;
@@ -469,7 +532,7 @@ function RunnerPanel({
 }) {
   return (
     <div className="migration-bar">
-      <strong>Sender</strong>
+      <strong>{label}</strong>
       <span className={view.kind === 'stopped' ? 'error' : 'muted'}>{view.text}</span>
       <button type="button" disabled={busy} onClick={onToggle}>
         {enabled ? 'Turn off' : 'Turn on'}
@@ -592,7 +655,14 @@ function MemberTable({
               </th>
               <td>{m.extra ? 'saved ID' : rankLabel(m.rank)}</td>
               <td>
-                {m.has_key ? (
+                {m.key_expired ? (
+                  <>
+                    <span className="error">expired</span>{' '}
+                    <button type="button" className="link" onClick={() => onSetKey(m.game_uid)}>
+                      Replace
+                    </button>
+                  </>
+                ) : m.has_key ? (
                   'saved'
                 ) : (
                   <button type="button" className="link" onClick={() => onSetKey(m.game_uid)}>

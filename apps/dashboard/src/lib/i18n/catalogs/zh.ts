@@ -2271,4 +2271,22 @@ export const zh: Catalog = {
   hidden: '已隐藏',
   'You are commenting too fast. Wait a minute, then try again.':
     '你评论得太快了。请稍等一分钟再试。',
+  'A store login lasts about a week. When it runs out, your codes wait until you link again.':
+    '商城登录大约保持一周。过期后，你的兑换码会等待，直到你重新连接。',
+  'Linked {name}. Gift codes sent for you will use this login.':
+    '已连接 {name}。为你发送的礼包码将使用此登录。',
+  'You scanned with {name} ({uid}), which is not linked to this account.':
+    '你用 {name}（{uid}）扫描了，但该角色未关联到此账号。',
+  'key expired {date}: link again': '密钥已于 {date} 过期：请重新连接',
+  'Or paste your Gift Center link': '或粘贴你的 Gift Center 链接',
+  'Only scan a login QR shown on this site or on the official store: whoever shows it gets a store login for that character.':
+    '只扫描本站或官方商城显示的登录二维码：显示二维码的一方会获得该角色的商城登录。',
+  'In Dark War, open Settings › Scan and scan this code. Only the game scanner reads it, not a phone camera.':
+    '在 Dark War 中打开 设置 › 扫描 并扫描此码。只有游戏扫描器能读取，手机相机不行。',
+  'Expires in {time}': '{time} 后过期',
+  'This QR has expired.': '此二维码已过期。',
+  'New QR': '新二维码',
+  'Link with the game': '用游戏连接',
+  'Could not get a QR from the store: {problem}': '无法从商城获取二维码：{problem}',
+  'The store answered something this page cannot read.': '商城返回了本页面无法读取的内容。',
 };

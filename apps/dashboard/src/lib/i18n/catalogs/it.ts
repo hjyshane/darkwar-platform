@@ -2373,4 +2373,24 @@ export const it: Catalog = {
   hidden: 'nascosta',
   'You are commenting too fast. Wait a minute, then try again.':
     'Stai commentando troppo in fretta. Aspetta un minuto e riprova.',
+  'A store login lasts about a week. When it runs out, your codes wait until you link again.':
+    'Un accesso allo store dura circa una settimana. Quando scade, i tuoi codici aspettano finché non colleghi di nuovo.',
+  'Linked {name}. Gift codes sent for you will use this login.':
+    '{name} collegato. I codici regalo inviati per te useranno questo accesso.',
+  'You scanned with {name} ({uid}), which is not linked to this account.':
+    'Hai scansionato con {name} ({uid}), che non è collegato a questo account.',
+  'key expired {date}: link again': 'chiave scaduta {date}: collega di nuovo',
+  'Or paste your Gift Center link': 'Oppure incolla il tuo link del Gift Center',
+  'Only scan a login QR shown on this site or on the official store: whoever shows it gets a store login for that character.':
+    'Scansiona solo un QR di accesso mostrato su questo sito o sullo store ufficiale: chi lo mostra ottiene un accesso allo store per quel personaggio.',
+  'In Dark War, open Settings › Scan and scan this code. Only the game scanner reads it, not a phone camera.':
+    'In Dark War, apri Impostazioni › Scansiona e scansiona questo codice. Lo legge solo lo scanner del gioco, non la fotocamera del telefono.',
+  'Expires in {time}': 'Scade tra {time}',
+  'This QR has expired.': 'Questo QR è scaduto.',
+  'New QR': 'Nuovo QR',
+  'Link with the game': 'Collega con il gioco',
+  'Could not get a QR from the store: {problem}':
+    'Impossibile ottenere un QR dallo store: {problem}',
+  'The store answered something this page cannot read.':
+    'Lo store ha risposto qualcosa che questa pagina non sa leggere.',
 };

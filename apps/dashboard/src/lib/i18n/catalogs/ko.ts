@@ -2324,4 +2324,23 @@ export const ko: Catalog = {
   hidden: '숨김',
   'You are commenting too fast. Wait a minute, then try again.':
     '댓글을 너무 빨리 쓰고 있어요. 잠시 기다렸다가 다시 시도하세요.',
+  'A store login lasts about a week. When it runs out, your codes wait until you link again.':
+    '스토어 로그인은 약 일주일 유지돼요. 만료되면 다시 연결할 때까지 코드가 대기해요.',
+  'Linked {name}. Gift codes sent for you will use this login.':
+    '{name} 연결됨. 앞으로 보내는 기프트 코드에 이 로그인을 사용해요.',
+  'You scanned with {name} ({uid}), which is not linked to this account.':
+    '{name}({uid})(으)로 스캔했는데, 이 계정에 연결된 캐릭터가 아니에요.',
+  'key expired {date}: link again': '{date} 키 만료: 다시 연결하세요',
+  'Or paste your Gift Center link': '또는 Gift Center 링크 붙여 넣기',
+  'Only scan a login QR shown on this site or on the official store: whoever shows it gets a store login for that character.':
+    '이 사이트나 공식 스토어에 표시된 로그인 QR만 스캔하세요. QR을 보여 준 쪽이 그 캐릭터의 스토어 로그인을 얻어요.',
+  'In Dark War, open Settings › Scan and scan this code. Only the game scanner reads it, not a phone camera.':
+    'Dark War에서 설정 › 스캔을 열고 이 코드를 스캔하세요. 게임 스캐너로만 읽히고, 휴대폰 카메라로는 안 돼요.',
+  'Expires in {time}': '{time} 후 만료',
+  'This QR has expired.': '이 QR은 만료됐어요.',
+  'New QR': '새 QR',
+  'Link with the game': '게임으로 연결',
+  'Could not get a QR from the store: {problem}': '스토어에서 QR을 받지 못했어요: {problem}',
+  'The store answered something this page cannot read.':
+    '스토어가 이 페이지에서 읽을 수 없는 답을 보냈어요.',
 };

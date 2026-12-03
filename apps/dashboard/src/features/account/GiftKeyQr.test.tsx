@@ -1,0 +1,117 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GiftKeyQr } from './GiftKeyQr';
+import { POLL_MS, QR_LIFETIME_MS } from './storeQr';
+
+// The QR drawer needs a canvas jsdom does not have; what it draws is not the point.
+vi.mock('qrcode', () => ({ toDataURL: vi.fn(async () => 'data:image/png;base64,AAAA') }));
+
+// Made-up values: no real login token or player is in this file.
+const SAMPLE_QR = '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a5b';
+const UID = 58012345678;
+
+/** A fake store: the QR request, then one answer per poll, in order. */
+function store(polls: unknown[]) {
+  const answers = [...polls];
+  return vi.fn(async (url: string) => {
+    if (url.endsWith('getindex.php')) {
+      return new Response(JSON.stringify({ token: SAMPLE_QR }));
+    }
+    return new Response(JSON.stringify(answers.shift() ?? { code: -1 }));
+  });
+}
+
+async function openQr() {
+  fireEvent.click(screen.getByRole('button', { name: 'Link with the game' }));
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(0);
+  });
+}
+
+async function wait(ms: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('GiftKeyQr', () => {
+  it('shows the store QR, waits for the scan, and hands back who logged in', async () => {
+    const fetcher = store([
+      { code: -1 },
+      { code: 0, result: { token: String(UID), uuid: SAMPLE_QR, name: 'Duck' } },
+    ]);
+    vi.stubGlobal('fetch', fetcher);
+    const onScanned = vi.fn();
+    const { container } = render(<GiftKeyQr onScanned={onScanned} />);
+
+    await openQr();
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,AAAA');
+    expect(screen.getByText('Expires in 5:00')).toBeTruthy();
+
+    await wait(POLL_MS);
+    expect(onScanned).not.toHaveBeenCalled();
+    await wait(POLL_MS);
+    expect(onScanned).toHaveBeenCalledWith({ uid: UID, key: SAMPLE_QR, name: 'Duck' });
+    expect(container.querySelector('img')).toBeNull();
+    // The store was asked about this QR's token, and nothing else was sent anywhere.
+    expect(
+      fetcher.mock.calls.every(([url]) => url.startsWith('https://pay.darkwar-survival.com/')),
+    ).toBe(true);
+  });
+
+  it('offers a new QR when the store refuses this one', async () => {
+    vi.stubGlobal('fetch', store([{ code: 10002001 }]));
+    const onScanned = vi.fn();
+    render(<GiftKeyQr onScanned={onScanned} />);
+
+    await openQr();
+    await wait(POLL_MS);
+    expect(screen.getByText('This QR has expired.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'New QR' })).toBeTruthy();
+    expect(onScanned).not.toHaveBeenCalled();
+  });
+
+  it('gives up after five minutes, like the store page', async () => {
+    vi.stubGlobal('fetch', store([]));
+    render(<GiftKeyQr onScanned={vi.fn()} />);
+
+    await openQr();
+    await wait(QR_LIFETIME_MS + POLL_MS);
+    expect(screen.getByText('This QR has expired.')).toBeTruthy();
+  });
+
+  it('says so when the store gives no QR', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 200 })),
+    );
+    render(<GiftKeyQr onScanned={vi.fn()} />);
+
+    await openQr();
+    expect(
+      screen.getByText('Could not get a QR from the store: the store did not send a login code'),
+    ).toBeTruthy();
+  });
+
+  it('stops asking the store once the QR is closed', async () => {
+    const fetcher = store([]);
+    vi.stubGlobal('fetch', fetcher);
+    render(<GiftKeyQr onScanned={vi.fn()} />);
+
+    await openQr();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    const asked = fetcher.mock.calls.length;
+    await wait(POLL_MS * 3);
+    expect(fetcher.mock.calls.length).toBe(asked);
+  });
+});

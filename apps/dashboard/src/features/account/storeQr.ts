@@ -1,0 +1,130 @@
+// The official store's own "scan to log in", used to link a member's Gift
+// Center key without copying a link (0357).
+//
+// This is what the store page itself does (pay.darkwar-survival.com, bundle
+// assets_v2026-12-2, read 2026-12-02):
+//
+//   POST getindex.php  {}              -> { token }
+//   draw `token` as a QR; the game's own scanner (Settings > Scan) logs it in
+//   GET  getuser.php?uuid=<token>      every 2 s, for at most 5 minutes:
+//          code < 0   nobody has scanned yet
+//          code 0     logged in: result.token is the game UID, result.uuid the key
+//          otherwise  refused (the page shows the QR as expired)
+//
+// After the scan that token IS the `uuid` the Gift Center wants (0272). The store
+// answers CORS `*`, so this runs in the member's browser and nothing new runs on
+// our server: the key goes only to the store and then to save_my_gift_key.
+//
+// Parsing is pure, so it can be tested without the store; the two fetchers take
+// `fetch` as an argument for the same reason.
+
+export const STORE_ORIGIN = 'https://pay.darkwar-survival.com/';
+export const POLL_MS = 2_000;
+/** The store page gives up on a QR after five minutes; so do we. */
+export const QR_LIFETIME_MS = 300_000;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const GAME_UID = /^[0-9]{10,19}$/;
+
+export type QrPoll =
+  | { state: 'waiting' }
+  | { state: 'linked'; uid: number; key: string; name: string }
+  /** The store said no: the QR expired or was refused. Show a new one. */
+  | { state: 'refused'; code: number }
+  /** An answer this code does not understand. Said, not guessed around. */
+  | { state: 'unreadable' };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** The body as JSON, tolerating whitespace around it; null when it is not. */
+export function parseBody(text: string): unknown {
+  try {
+    return JSON.parse(text.trim());
+  } catch {
+    return null;
+  }
+}
+
+/** The login token from getindex.php, or null when the answer has none. It has
+ * to be a UUID: it becomes the key, and the key column is a uuid. */
+export function readQrToken(body: unknown): string | null {
+  if (!isRecord(body) || typeof body.token !== 'string') {
+    return null;
+  }
+  const token = body.token.trim();
+  return UUID.test(token) ? token.toLowerCase() : null;
+}
+
+function readCode(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isInteger(value)) {
+    return value;
+  }
+  if (typeof value === 'string' && /^-?[0-9]{1,9}$/.test(value.trim())) {
+    return Number(value.trim());
+  }
+  return null;
+}
+
+/** One getuser.php answer for the QR showing `token`. */
+export function readQrPoll(body: unknown, token: string): QrPoll {
+  if (!isRecord(body)) {
+    return { state: 'unreadable' };
+  }
+  const code = readCode(body.code);
+  if (code === null) {
+    return { state: 'unreadable' };
+  }
+  if (code < 0) {
+    return { state: 'waiting' };
+  }
+  if (code > 0) {
+    return { state: 'refused', code };
+  }
+  const result = body.result;
+  if (!isRecord(result)) {
+    return { state: 'unreadable' };
+  }
+  // The store keeps the game UID in `token` (its user store: uid = result.token).
+  const uid = String(result.token ?? '').trim();
+  if (!GAME_UID.test(uid) || !Number.isSafeInteger(Number(uid))) {
+    return { state: 'unreadable' };
+  }
+  const key =
+    typeof result.uuid === 'string' && result.uuid.trim() !== '' ? result.uuid.trim() : token;
+  if (!UUID.test(key)) {
+    return { state: 'unreadable' };
+  }
+  const name = typeof result.name === 'string' ? result.name : '';
+  return { state: 'linked', uid: Number(uid), key: key.toLowerCase(), name };
+}
+
+/** Ask the store for a fresh login QR. */
+export async function requestQrToken(fetcher: typeof fetch = fetch): Promise<string> {
+  const response = await fetcher(`${STORE_ORIGIN}getindex.php`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  if (!response.ok) {
+    throw new Error(`the store answered HTTP ${response.status}`);
+  }
+  const token = readQrToken(parseBody(await response.text()));
+  if (token === null) {
+    throw new Error('the store did not send a login code');
+  }
+  return token;
+}
+
+/** Has anyone scanned the QR for `token` yet? */
+export async function pollQrLogin(token: string, fetcher: typeof fetch = fetch): Promise<QrPoll> {
+  const response = await fetcher(`${STORE_ORIGIN}getuser.php?uuid=${encodeURIComponent(token)}`, {
+    method: 'GET',
+  });
+  if (!response.ok) {
+    // A hiccup, not a verdict: the store page keeps polling through these too.
+    return { state: 'waiting' };
+  }
+  return readQrPoll(parseBody(await response.text()), token);
+}

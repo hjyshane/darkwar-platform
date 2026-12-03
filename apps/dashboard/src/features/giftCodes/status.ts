@@ -1,4 +1,4 @@
-import type { GiftCode, GiftMember, GiftRunner } from './data';
+import type { GiftCode, GiftFeed, GiftMember, GiftRunner } from './data';
 
 /** What one (code, player) pair is, in words. Unknown statuses are shown as
  * they come: a status this page does not know yet is the worker's news, not
@@ -96,6 +96,36 @@ export function runnerView(runner: GiftRunner, now: Date): RunnerView {
     return { kind: 'stopped', text: `Stopped itself: ${runner.halted_reason}` };
   }
   return { kind: 'off', text: 'Off: claims you queue wait until you turn this on.' };
+}
+
+function ago(iso: string, now: Date): string {
+  const minutes = Math.max(0, Math.round((now.getTime() - new Date(iso).getTime()) / 60_000));
+  if (minutes < 1) return 'just now';
+  if (minutes < 120) return `${minutes} min ago`;
+  return `${Math.round(minutes / 60)} h ago`;
+}
+
+/** What the Discord code feed is doing, in words, from `gift_feed_status` (0358).
+ * Like the sender: off with a reason of its own is "stopped" and needs a person. */
+export function feedView(feed: GiftFeed, now: Date): RunnerView {
+  if (!feed.feed_ready) {
+    return {
+      kind: 'off',
+      text: 'Not set up: follow the official code channel into our server and save it (runbook: gift-codes).',
+    };
+  }
+  if (feed.feed_enabled) {
+    const found = `${feed.codes_found} ${feed.codes_found === 1 ? 'code' : 'codes'} found so far`;
+    if (feed.last_error) {
+      return { kind: 'paused', text: `On, but the last read failed: ${feed.last_error}` };
+    }
+    const read = feed.last_ok_at ? `last read ${ago(feed.last_ok_at, now)}` : 'not read yet';
+    return { kind: 'on', text: `On: reading the official code channel, ${read}; ${found}.` };
+  }
+  if (feed.halted_reason && feed.halted_reason !== 'turned off by an officer') {
+    return { kind: 'stopped', text: `Stopped itself: ${feed.halted_reason}` };
+  }
+  return { kind: 'off', text: 'Off: codes posted on Discord are not read.' };
 }
 
 /** `R4`, or a dash where the rank is not known. */
