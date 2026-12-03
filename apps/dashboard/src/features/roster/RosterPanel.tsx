@@ -18,7 +18,7 @@ import { CurrentPeriodTable } from './CurrentPeriodTable';
 import { MemberPeriodPicker } from './MemberPeriodPicker';
 import { RankMovement } from './RankMovement';
 import { type ComputedColumn, type RosterRow, RosterTable } from './RosterTable';
-import { overlayPeriodRanks, useMemberRankPeriod } from './periodRanks';
+import { overlayPeriodRanks, periodFailureNote, useMemberRankPeriod } from './periodRanks';
 import { rosterStrip } from './strip';
 
 /** The columns an admin described, parsed once here.
@@ -302,8 +302,11 @@ export function RosterPanel() {
             {error && <p className="error">Could not load members: {error.message}</p>}
             {rankPeriod.error && (
               <p className="error">
-                Could not load that period's ranks: {rankPeriod.error.message}. The rank column
-                shows the newest period worked out instead.
+                {periodFailureNote(
+                  rankPeriod.error,
+                  rankPeriod.ranks !== undefined,
+                  'The rank column shows the newest period worked out instead.',
+                )}
               </p>
             )}
             {rows && <ExportButton rows={rows} columns={ROSTER_CSV} filename="members" />}

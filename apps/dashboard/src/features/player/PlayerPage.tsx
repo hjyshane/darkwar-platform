@@ -15,7 +15,7 @@ import { LineupCell } from '../arena/LineupCell';
 import { LineupLegend } from '../arena/LineupLegend';
 import { fetchLineups } from '../arena/lineups';
 import { MemberPeriodPicker } from '../roster/MemberPeriodPicker';
-import { useMemberRankPeriod } from '../roster/periodRanks';
+import { periodFailureNote, useMemberRankPeriod } from '../roster/periodRanks';
 import { PetsSummary, SquadsSummary, VehicleSummary, useAccountState } from './AccountSummary';
 import { ComponentTrend } from './ComponentTrend';
 import { MemberHistory } from './MemberHistory';
@@ -649,8 +649,11 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
                       picker names. */}
                   {rankPeriod.error && (
                     <p className="error">
-                      Could not load that period's rank: {rankPeriod.error.message}. The computed
-                      tier above is the newest period worked out instead.
+                      {periodFailureNote(
+                        rankPeriod.error,
+                        rankPeriod.ranks !== undefined,
+                        'The computed tier above is the newest period worked out instead.',
+                      )}
                     </p>
                   )}
                 </>
