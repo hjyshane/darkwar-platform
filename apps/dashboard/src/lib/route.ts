@@ -184,6 +184,13 @@ export function accountTabFromHash(hash: string): 'plans' | 'account' | null {
   return null;
 }
 
+/** An address that lands on a section of its page rather than its top. The page
+ * scrolls there itself once the section has rendered; the shell must not reset
+ * the scroll to the top for it (AppShell), or the landing is undone. */
+export function landsOnSection(hash: string): boolean {
+  return hash === ACCOUNT_GIFT_KEY;
+}
+
 /** The planner is ONE page since 2026-11-20 (owner): stock and buffs sit at its
  * head instead of on a Settings page, and Next upgrades is no longer shown.
  * Every address it has ever handed out still opens it. */

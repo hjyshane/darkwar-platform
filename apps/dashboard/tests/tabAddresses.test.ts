@@ -9,6 +9,7 @@ import {
   allianceIdFromHash,
   allianceViewFromHash,
   calculatorTabFromHash,
+  landsOnSection,
   plannerKindFromHash,
   routeFromHash,
 } from '../src/lib/route';
@@ -215,6 +216,13 @@ describe('sidebar tabs for the alliance screens', () => {
     expect(accountTabFromHash('#/account/plans')).toBe('plans');
     expect(accountTabFromHash('#/account')).toBeNull();
     expect(accountTabFromHash('#/account/posts')).toBeNull();
+  });
+
+  it('lets only the gift-key link keep its scroll, so the shell does not undo the landing', () => {
+    expect(landsOnSection('#/account/gift-key')).toBe(true);
+    expect(landsOnSection('#/account/plans')).toBe(false);
+    expect(landsOnSection('#/account')).toBe(false);
+    expect(landsOnSection('#/gift-codes')).toBe(false);
   });
 
   it('sends the five old per-kind planner addresses to What to raise', () => {

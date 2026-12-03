@@ -2,7 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { RichTitle } from '../../components/RichText';
 import { rich, useT } from '../../lib/i18n';
-import { ACCOUNT_GIFT_KEY, accountTabFromHash, guideHash, noticeHash } from '../../lib/route';
+import {
+  ACCOUNT_GIFT_KEY,
+  accountTabFromHash,
+  guideHash,
+  landsOnSection,
+  noticeHash,
+} from '../../lib/route';
 import { supabase } from '../../lib/supabase';
 import { useSession } from '../../lib/useSession';
 import { LeaveAllianceForm } from '../auth/LeaveAllianceForm';
@@ -228,25 +234,31 @@ export function AccountPage() {
   // `#/account/plans` is where the planner sends a reader who has just saved;
   // `#/account/gift-key` is the link officers share for the store QR (0357).
   const [tab, setTab] = useState<Tab>(() => accountTabFromHash(window.location.hash) ?? 'posts');
-  // Followed while this page is already open, the address still picks the tab.
+  // Each time the gift-key link is followed: the first load, or later while
+  // this page is already open (when the tab may not even change).
+  const [arrival, setArrival] = useState(0);
   useEffect(() => {
     const onHash = () => {
       const next = accountTabFromHash(window.location.hash);
       if (next !== null) setTab(next);
+      if (landsOnSection(window.location.hash)) setArrival((n) => n + 1);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
-  // And the gift-key link lands on its section, once, when it has rendered
-  // (the tab's content waits for the session).
+  // The link lands on its section once per arrival, when the section has
+  // rendered (the tab's content waits for the session). The shell leaves the
+  // scroll alone for this address (landsOnSection), so nothing undoes it.
   const signedIn = session?.userId != null;
-  const landed = useRef(false);
+  const landedFor = useRef<number | null>(null);
   useEffect(() => {
-    if (landed.current || !signedIn || tab !== 'account') return;
-    if (window.location.hash !== ACCOUNT_GIFT_KEY) return;
-    landed.current = true;
-    document.getElementById('gift-key-heading')?.scrollIntoView({ block: 'start' });
-  }, [signedIn, tab]);
+    if (!signedIn || tab !== 'account' || window.location.hash !== ACCOUNT_GIFT_KEY) return;
+    if (landedFor.current === arrival) return;
+    const heading = document.getElementById('gift-key-heading');
+    if (heading === null) return;
+    landedFor.current = arrival;
+    heading.scrollIntoView({ block: 'start' });
+  }, [signedIn, tab, arrival]);
   const { data, error, isPending } = useMine(session?.userId ?? null);
   const plans = useSavedPlans(session?.userId != null);
 
