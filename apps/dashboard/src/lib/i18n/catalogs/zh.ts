@@ -2291,4 +2291,15 @@ export const zh: Catalog = {
   'The store answered something this page cannot read.': '商城返回了本页面无法读取的内容。',
   'Account from the VN store (the Dark War: Survival VN app)':
     'VN 商城账号（Dark War: Survival VN 应用）',
+  'Link for gift codes': '礼包码关联',
+  'Link your account for gift codes': '为礼包码关联账号',
+  'This invite link does not work: it is wrong, expired or withdrawn.':
+    '此邀请链接无效：链接错误、已过期或已撤回。',
+  'Gift codes for {alliance}: scan with the game and your account is added. Only your store login is kept, for gift codes; nothing else is shared.':
+    '{alliance} 的礼包码：用游戏扫描即可添加你的账号。只保存你的商城登录，仅用于礼包码；不会共享其他任何内容。',
+  'Checking with the store…': '正在向商城确认…',
+  'Linked {name}. Gift codes for {alliance} will be sent to it.':
+    '已关联 {name}。{alliance} 的礼包码将发送给该账号。',
+  'Open in Dark War on this phone': '在此手机上打开 Dark War',
+  'Waiting for Dark War to log in…': '正在等待 Dark War 登录…',
 };

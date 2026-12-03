@@ -5,9 +5,33 @@ import {
   QR_LIFETIME_MS,
   type QrPoll,
   type Store,
+  gameLoginLink,
   pollQrLogin,
+  readResume,
   requestQrToken,
+  withResume,
+  withoutResume,
 } from './storeQr';
+
+/** A touch screen: the game is likely on this very device, so offer to open it
+ * instead of (as well as) the QR. */
+function onPhone(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
+}
+
+/** Back from the game: the address carries the token being waited for. */
+function resumedView(): View {
+  if (typeof window === 'undefined') return { phase: 'idle' };
+  const resume = readResume(window.location.href);
+  if (resume === null) return { phase: 'idle' };
+  return {
+    phase: 'showing',
+    token: resume.token,
+    image: '',
+    deadline: Date.now() + QR_LIFETIME_MS,
+    store: resume.store,
+  };
+}
 
 /** What a finished scan hands back: the game UID and the key, from the store,
  * and which store it was (0361). */
@@ -39,8 +63,14 @@ function countdown(ms: number): string {
  * browser (storeQr.ts); the key only leaves through `onScanned`, which saves it. */
 export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
   const t = useT();
-  const [view, setView] = useState<View>({ phase: 'idle' });
+  const [view, setView] = useState<View>(resumedView);
   const [now, setNow] = useState(() => Date.now());
+  // Picked up once: take the token out of the address so a reload does not.
+  useEffect(() => {
+    if (readResume(window.location.href) !== null) {
+      window.history.replaceState(null, '', withoutResume(window.location.href));
+    }
+  }, []);
   // An account from the VN build scans the VN store's QR (0361).
   const [store, setStore] = useState<Store>('global');
   // The latest callback, without restarting the poll whenever the parent renders.
@@ -145,13 +175,33 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
 
       {view.phase === 'showing' ? (
         <div className="gift-key-qr__show">
-          <img src={view.image} width={240} height={240} alt="" className="gift-key-qr__img" />
+          {view.image === '' ? (
+            // Back from the game on a phone: no QR to show, only the wait.
+            <p>{t('Waiting for Dark War to log in…')}</p>
+          ) : (
+            <img src={view.image} width={240} height={240} alt="" className="gift-key-qr__img" />
+          )}
           <div>
-            <p>
-              {t(
-                'In Dark War, open Settings › Scan and scan this code. Only the game scanner reads it, not a phone camera.',
-              )}
-            </p>
+            {view.image !== '' && (
+              <p>
+                {t(
+                  'In Dark War, open Settings › Scan and scan this code. Only the game scanner reads it, not a phone camera.',
+                )}
+              </p>
+            )}
+            {onPhone() && view.image !== '' && (
+              <p>
+                <a
+                  className="button"
+                  href={gameLoginLink(
+                    view.token,
+                    withResume(window.location.href, view.token, view.store),
+                  )}
+                >
+                  {t('Open in Dark War on this phone')}
+                </a>
+              </p>
+            )}
             <p className="muted">
               {t('Expires in {time}', { time: countdown(view.deadline - now) })}
             </p>

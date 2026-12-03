@@ -33,6 +33,12 @@ select plan(6);
 -- A function `anon` can call, that writes, and that never asks who is asking.
 -- `rebuild_rank_period` writes and is absent from this list because its first
 -- statement is `build_rank_period`, which raises 42501 for a non-member.
+--
+-- One reviewed exception, by design (0363): `submit_gift_invite_scan`. Its
+-- caller is signed out on purpose - a member opening an invite link - and
+-- holding the link's secret is the check. What it writes is one pending scan
+-- for that invite; nothing is saved to the gift list until the store itself
+-- confirms the key logs in as that player (internal.gift_invite_settle).
 select is_empty(
   $$ select p.proname
        from pg_proc p
@@ -42,7 +48,8 @@ select is_empty(
         and pg_get_function_result(p.oid) not in ('trigger', 'event_trigger')
         and has_function_privilege('anon', p.oid, 'execute')
         and p.prosrc ~* '\minsert into|\mupdate |\mdelete from'
-        and p.prosrc !~* 'has_permission|current_app_role|auth\.uid|is_service_request' $$,
+        and p.prosrc !~* 'has_permission|current_app_role|auth\.uid|is_service_request'
+        and p.proname not in ('submit_gift_invite_scan') $$,
   'no function anon may call writes without checking who is asking');
 
 -- 2-3. The two that were found, named so the failure says which one came back.

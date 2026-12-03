@@ -301,6 +301,9 @@ export function routeFromHash(fullHash: string): Route {
   if (MEMBERS.matches(hash)) {
     return 'members';
   }
+  if (GIFT_INVITE_HASH.test(hash)) {
+    return 'giftInvite';
+  }
   if (HIVE.matches(hash) || hash === HIVE_NEW) {
     return 'hive';
   }
@@ -334,6 +337,22 @@ export function routeFromHash(fullHash: string): Route {
 /** The player a `#/player/<uuid>` address names, or null for any other. */
 export function playerIdFromHash(hash: string): string | null {
   return PLAYER_HASH.exec(hash)?.[1] ?? null;
+}
+
+/** An invite link for linking a gift key signed out (0363): `#/gift-invite/`
+ * and the 64-hex secret, optionally followed by `?...` the page itself reads. */
+const GIFT_INVITE_HASH = /^#\/gift-invite\/([0-9a-f]{64})$/;
+
+/** The secret an invite address carries, or null for any other address. */
+export function giftInviteSecretFromHash(fullHash: string): string | null {
+  const at = fullHash.indexOf('?');
+  const hash = at < 0 ? fullHash : fullHash.slice(0, at);
+  return GIFT_INVITE_HASH.exec(hash)?.[1] ?? null;
+}
+
+/** The address an invite secret opens. */
+export function giftInviteHash(secret: string): string {
+  return `#/gift-invite/${secret}`;
 }
 
 /** The alliance an `#/alliance/<uuid>` address names, or null. */

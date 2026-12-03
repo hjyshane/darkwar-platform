@@ -2370,4 +2370,15 @@ export const tr: Catalog = {
     'Mağaza, bu sayfanın okuyamadığı bir yanıt verdi.',
   'Account from the VN store (the Dark War: Survival VN app)':
     'VN mağazası hesabı (Dark War: Survival VN uygulaması)',
+  'Link for gift codes': 'Hediye kodları için bağlantı',
+  'Link your account for gift codes': 'Hediye kodları için hesabınızı bağlayın',
+  'This invite link does not work: it is wrong, expired or withdrawn.':
+    'Bu davet bağlantısı çalışmıyor: hatalı, süresi dolmuş veya geri çekilmiş.',
+  'Gift codes for {alliance}: scan with the game and your account is added. Only your store login is kept, for gift codes; nothing else is shared.':
+    '{alliance} hediye kodları: oyunla tarayın, hesabınız eklenir. Yalnızca mağaza oturumunuz hediye kodları için saklanır; başka hiçbir şey paylaşılmaz.',
+  'Checking with the store…': 'Mağazayla doğrulanıyor…',
+  'Linked {name}. Gift codes for {alliance} will be sent to it.':
+    '{name} bağlandı. {alliance} hediye kodları bu hesaba gönderilecek.',
+  'Open in Dark War on this phone': 'Dark War’ı bu telefonda açın',
+  'Waiting for Dark War to log in…': 'Dark War girişini bekliyor…',
 };

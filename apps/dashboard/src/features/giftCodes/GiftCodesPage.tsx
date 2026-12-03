@@ -6,6 +6,7 @@ import { ACCOUNT_GIFT_KEY } from '../../lib/route';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import { GiftKeyQr, type ScannedLogin } from '../account/GiftKeyQr';
+import { InvitePanel } from './InvitePanel';
 import {
   type GiftCode,
   type GiftMember,
@@ -505,6 +506,8 @@ export function GiftCodesPage() {
           </div>
         )}
       </section>
+
+      <InvitePanel scope={scope} />
 
       <section aria-labelledby="gift-members-heading" className="panel">
         <h2 id="gift-members-heading">

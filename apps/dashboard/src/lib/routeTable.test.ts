@@ -39,8 +39,9 @@ describe('the route table', () => {
     }
   });
 
-  it('publishes exactly four screens outside the wall', () => {
+  it('publishes exactly five screens outside the wall', () => {
     expect(ALL_ROUTES.filter((route) => routeDef(route).standalone === true).sort()).toEqual([
+      'giftInvite',
       'login',
       'monthCards',
       'privacy',

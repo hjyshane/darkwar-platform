@@ -261,6 +261,16 @@ export const ROUTE_DEFS = {
     community: true,
     tabKey: null,
   },
+  // An invite link (0363): a member links their gift key signed out, so it is
+  // outside the wall. `#/gift-invite/<secret>`; the link's secret is the check.
+  giftInvite: {
+    hash: null,
+    title: 'Link for gift codes',
+    section: null,
+    standalone: true,
+    community: true,
+    tabKey: null,
+  },
   // The way in; walling it would wall the wall's own link.
   login: {
     hash: '#/login',

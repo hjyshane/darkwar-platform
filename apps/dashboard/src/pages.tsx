@@ -29,6 +29,7 @@ import {
   allianceIdFromHash,
   calculatorTabFromHash,
   eventGuideTabFromHash,
+  giftInviteSecretFromHash,
   guideIdFromHash,
   inEventsHub,
   mapServerIdFromHash,
@@ -81,6 +82,9 @@ const FrankiePage = lazyPage(() =>
 );
 const GiftCodesPage = lazyPage(() =>
   import('./features/giftCodes/GiftCodesPage').then((m) => m.GiftCodesPage),
+);
+const GiftInvitePage = lazyPage(() =>
+  import('./features/giftCodes/GiftInvitePage').then((m) => m.GiftInvitePage),
 );
 const GuidePostPage = lazyPage(() =>
   import('./features/guides/GuidePostPage').then((m) => m.GuidePostPage),
@@ -379,6 +383,8 @@ export const PAGES = {
   login: page(() => <LoginPage />),
   terms: page(() => <TermsPage />),
   privacy: page(() => <PrivacyPage />),
+  // Signed out on purpose (0363): the invite link's secret is the check.
+  giftInvite: page(({ hash }) => <GiftInvitePage secret={giftInviteSecretFromHash(hash)} />),
   admin: page(AdminScreen),
   monthCards: page(() => <MonthCardsPage />),
   account: page(() => <AccountPage />),
