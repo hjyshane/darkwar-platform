@@ -4862,6 +4862,49 @@ export type Database = {
         }
         Relationships: []
       }
+      gift_auto_claim: {
+        Row: {
+          alliance_id: string
+          enabled: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          alliance_id: string
+          enabled?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          alliance_id?: string
+          enabled?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_auto_claim_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: true
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "gift_auto_claim_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: true
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "gift_auto_claim_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: true
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+        ]
+      }
       gift_claim_exclusions: {
         Row: {
           alliance_id: string
@@ -11420,6 +11463,19 @@ export type Database = {
           status: string
         }[]
       }
+      gift_feed_status: {
+        Args: never
+        Returns: {
+          auto_claim: boolean
+          codes_found: number
+          feed_enabled: boolean
+          feed_ready: boolean
+          halted_reason: string
+          last_error: string
+          last_ok_at: string
+          last_polled_at: string
+        }[]
+      }
       gift_member_status: {
         Args: never
         Returns: {
@@ -12159,8 +12215,13 @@ export type Database = {
           server_id: number
         }[]
       }
+      set_gift_auto_claim: { Args: { p_enabled: boolean }; Returns: number }
       set_gift_code_status: {
         Args: { p_code_id: string; p_status: string }
+        Returns: undefined
+      }
+      set_gift_discord_feed_enabled: {
+        Args: { p_enabled: boolean }
         Returns: undefined
       }
       set_gift_exclusion: {

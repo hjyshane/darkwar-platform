@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import type { GiftCode, GiftMember, GiftRunner } from './data';
+import type { GiftCode, GiftFeed, GiftMember, GiftRunner } from './data';
 import {
   allSelected,
   byRank,
   claimLabel,
   claimableSelection,
+  feedView,
   isLive,
   isUuid,
   parsePlayerLines,
@@ -125,6 +126,56 @@ describe('claimableSelection', () => {
 
   test('an empty selection claims for nobody, not for everyone', () => {
     expect(claimableSelection(members, new Set())).toEqual([]);
+  });
+});
+
+describe('feedView', () => {
+  const now = new Date('2026-12-02T12:00:00Z');
+  const base: GiftFeed = {
+    auto_claim: false,
+    feed_enabled: false,
+    feed_ready: true,
+    last_polled_at: null,
+    last_ok_at: null,
+    last_error: null,
+    halted_reason: null,
+    codes_found: 0,
+  };
+
+  test('says how to set it up before a channel and token are saved', () => {
+    const view = feedView({ ...base, feed_ready: false }, now);
+    expect(view.kind).toBe('off');
+    expect(view.text).toContain('runbook');
+  });
+
+  test('reports when it last read the channel and what it found', () => {
+    expect(
+      feedView(
+        { ...base, feed_enabled: true, last_ok_at: '2026-12-02T11:53:00Z', codes_found: 1 },
+        now,
+      ),
+    ).toEqual({
+      kind: 'on',
+      text: 'On: reading the official code channel, last read 7 min ago; 1 code found so far.',
+    });
+  });
+
+  test('puts a failed read first, while staying on', () => {
+    const view = feedView(
+      { ...base, feed_enabled: true, last_error: 'Discord answered HTTP 502' },
+      now,
+    );
+    expect(view).toEqual({
+      kind: 'paused',
+      text: 'On, but the last read failed: Discord answered HTTP 502',
+    });
+  });
+
+  test('a feed that stopped itself needs a person, one an officer turned off does not', () => {
+    expect(
+      feedView({ ...base, halted_reason: 'Discord refused the bot token (401).' }, now).kind,
+    ).toBe('stopped');
+    expect(feedView({ ...base, halted_reason: 'turned off by an officer' }, now).kind).toBe('off');
   });
 });
 
