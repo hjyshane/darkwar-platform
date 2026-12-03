@@ -1754,6 +1754,8 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         rank: 4,
         excluded: false,
         claims: { 'gc-1': 'already', 'gc-3': 'failed' },
+        has_key: true,
+        key_expired: false,
       },
       {
         game_uid: 1000000000000003,
@@ -1761,6 +1763,9 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         rank: 4,
         excluded: false,
         claims: { 'gc-1': 'queued', 'gc-3': 'done' },
+        // Their key ran out (0357): the queued claim waits for a new one.
+        has_key: true,
+        key_expired: true,
       },
       {
         game_uid: 1000000000000004,
@@ -1768,6 +1773,27 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         rank: 3,
         excluded: true,
         claims: {},
+      },
+    ],
+  ],
+  // The signed-in member's own characters and their Gift Center keys (0273,
+  // 0357): one linked, one whose key ran out. Never a key itself.
+  [
+    ['my-gift-keys'],
+    [
+      {
+        game_uid: 1000000000000001,
+        name: 'Alpha',
+        has_key: true,
+        updated_at: '2026-11-30T09:00:00Z',
+        expired_at: null,
+      },
+      {
+        game_uid: 1000000000000005,
+        name: 'Alpha alt',
+        has_key: true,
+        updated_at: '2026-11-20T09:00:00Z',
+        expired_at: '2026-11-27T12:00:00Z',
       },
     ],
   ],

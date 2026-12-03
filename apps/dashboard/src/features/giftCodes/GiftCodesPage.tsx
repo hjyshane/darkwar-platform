@@ -592,7 +592,14 @@ function MemberTable({
               </th>
               <td>{m.extra ? 'saved ID' : rankLabel(m.rank)}</td>
               <td>
-                {m.has_key ? (
+                {m.key_expired ? (
+                  <>
+                    <span className="error">expired</span>{' '}
+                    <button type="button" className="link" onClick={() => onSetKey(m.game_uid)}>
+                      Replace
+                    </button>
+                  </>
+                ) : m.has_key ? (
                   'saved'
                 ) : (
                   <button type="button" className="link" onClick={() => onSetKey(m.game_uid)}>

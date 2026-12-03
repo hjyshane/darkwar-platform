@@ -5540,6 +5540,43 @@ button.tile-grid:hover:not(:disabled) {
   margin-bottom: var(--space-3);
 }
 
+/* --- Gift Center key: link by the store's login QR (0357) ------------------ */
+
+.gift-key__list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.gift-key-qr__show {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+/* The QR stays black on white in both themes: the game's scanner needs the contrast,
+   so its paper is its own token rather than a theme colour. */
+.gift-key-qr__img {
+  --qr-paper: #fff;
+  background: var(--qr-paper);
+  border-radius: var(--space-2);
+  padding: var(--space-2);
+  max-width: 100%;
+  height: auto;
+}
+
+.gift-key__paste {
+  margin-top: var(--space-4);
+}
+
+.gift-key__paste > summary {
+  cursor: pointer;
+  margin-bottom: var(--space-3);
+}
+
 /* Migration analytics: bars drawn in CSS, every one beside its printed figure. Gain and
    loss are teal and magenta, not green and red, so they survive colour blindness; the
    sign in the figure carries the meaning either way. */

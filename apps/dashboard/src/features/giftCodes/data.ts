@@ -29,6 +29,8 @@ export interface GiftMember {
   extra: boolean;
   /** Whether the player's Gift Center key is saved (0272). The key is never read back. */
   has_key: boolean;
+  /** The key was refused as expired (0357): their claims wait until a new one is saved. */
+  key_expired: boolean;
   /** The rank the game shows for them, 1 to 5 (R1 to R5), from the newest roster
    * capture. Null when it is not known: a rank is not guessed. */
   rank: number | null;

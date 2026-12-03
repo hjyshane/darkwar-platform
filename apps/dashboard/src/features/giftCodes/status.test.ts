@@ -95,6 +95,7 @@ describe('claimableSelection', () => {
       rank: 5,
       extra: false,
       has_key: false,
+      key_expired: false,
     },
     {
       game_uid: 2,
@@ -104,6 +105,7 @@ describe('claimableSelection', () => {
       rank: 4,
       extra: false,
       has_key: false,
+      key_expired: false,
     },
     {
       game_uid: 3,
@@ -113,6 +115,7 @@ describe('claimableSelection', () => {
       rank: 4,
       extra: false,
       has_key: false,
+      key_expired: false,
     },
   ];
 
@@ -173,7 +176,16 @@ describe('picking by rank', () => {
     rank: number | null,
     excluded = false,
     extra = false,
-  ): GiftMember => ({ game_uid, name, excluded, claims: {}, rank, extra, has_key: false });
+  ): GiftMember => ({
+    game_uid,
+    name,
+    excluded,
+    claims: {},
+    rank,
+    extra,
+    has_key: false,
+    key_expired: false,
+  });
   const roster = [
     member(1, 'Ann', 5),
     member(2, 'Bob', 4),
@@ -247,7 +259,16 @@ describe('saved player IDs', () => {
     rank: number | null,
     extra: boolean,
     excluded = false,
-  ): GiftMember => ({ game_uid, name, excluded, claims: {}, rank, extra, has_key: false });
+  ): GiftMember => ({
+    game_uid,
+    name,
+    excluded,
+    claims: {},
+    rank,
+    extra,
+    has_key: false,
+    key_expired: false,
+  });
   const people = [
     member(1, 'Ann', 5, false),
     member(2, 'Bob', null, false),

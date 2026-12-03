@@ -2349,4 +2349,23 @@ export const tr: Catalog = {
   hidden: 'gizli',
   'You are commenting too fast. Wait a minute, then try again.':
     'Çok hızlı yorum yapıyorsunuz. Bir dakika bekleyip tekrar deneyin.',
+  'A store login lasts about a week. When it runs out, your codes wait until you link again.':
+    'Mağaza oturumu yaklaşık bir hafta sürer. Süresi dolunca, yeniden bağlayana kadar kodlarınız bekler.',
+  'Linked {name}. Gift codes sent for you will use this login.':
+    '{name} bağlandı. Sizin için gönderilen hediye kodları bu oturumu kullanacak.',
+  'You scanned with {name} ({uid}), which is not linked to this account.':
+    '{name} ({uid}) ile taradınız; bu karakter bu hesaba bağlı değil.',
+  'key expired {date}: link again': 'anahtarın süresi doldu {date}: yeniden bağlayın',
+  'Or paste your Gift Center link': 'Ya da Gift Center bağlantınızı yapıştırın',
+  'Only scan a login QR shown on this site or on the official store: whoever shows it gets a store login for that character.':
+    'Yalnızca bu sitede veya resmi mağazada gösterilen bir giriş QR kodunu tarayın: QR kodu gösteren, o karakter için bir mağaza oturumu alır.',
+  'In Dark War, open Settings › Scan and scan this code. Only the game scanner reads it, not a phone camera.':
+    'Dark War’da Ayarlar › Tara’yı açın ve bu kodu tarayın. Yalnızca oyunun tarayıcısı okur, telefon kamerası okumaz.',
+  'Expires in {time}': '{time} içinde sona erer',
+  'This QR has expired.': 'Bu QR kodunun süresi doldu.',
+  'New QR': 'Yeni QR',
+  'Link with the game': 'Oyunla bağlayın',
+  'Could not get a QR from the store: {problem}': 'Mağazadan QR kodu alınamadı: {problem}',
+  'The store answered something this page cannot read.':
+    'Mağaza, bu sayfanın okuyamadığı bir yanıt verdi.',
 };

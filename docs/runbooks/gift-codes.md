@@ -143,5 +143,45 @@ Edge Function도, 저장할 키도 필요 없다 - 0130(Discord 알림)과 같�
 - 화면: 링크 전체나 키만 붙여 넣는다. 링크의 `uuid=`를 뽑고, 서로 다른 UUID가 둘 이상이면 거절(추측하지 않는다).
   동의 체크 후에만 저장 버튼이 켜진다. 입력창은 password 형이고 저장하면 비운다.
 - 키는 API로 읽을 수 없고(`gift_player_keys`는 열 단위 권한), 보낼 때만 DB가 쓴다.
-- 키가 만료되는지, 얼마나 가는지는 아직 모른다. 만료되면 그 캐릭터의 요청이 10006으로 Sender를 멈추게 한다
-  (0271). 그때는 본인이 새 키를 다시 저장하면 된다.
+- ~~만료되면 그 캐릭터의 요청이 10006으로 Sender를 멈추게 한다 (0271).~~ 0357부터 그 사람만 멈춘다 (아래).
+
+## 0357: 게임 QR로 키 연결, 만료된 키는 그 사람만 멈춘다
+
+2026-12-02 결정: Vantera 방식으로 간다 (`docs/vantera-gap-plan.md` 6-4의 "서버는 키를 갖지 않는다"를 뒤집음).
+사용자 판단: 이 키는 스토어/선물용 세션이지 게임 로그인이 아니다(게임 로그인은 이메일 확인이 필요하다).
+남는 위험은 스토어 결제 시작뿐이고, 키는 지금처럼 API로 읽을 수 없다.
+
+**공식 스토어의 QR 로그인** (pay.darkwar-survival.com 번들 `assets_v2026-12-2`에서 읽음, 캡차 없음, 서명 없음):
+
+1. `POST https://pay.darkwar-survival.com/getindex.php` 본문 `{}` → `{ token }`
+2. QR 그림 = `token` 문자열 그대로. 게임의 설정 › 스캔으로 찍는다(휴대폰 카메라 아님).
+3. `GET https://pay.darkwar-survival.com/getuser.php?uuid=<token>` 2초마다, 최대 5분.
+   `code < 0` 아직, `code 0` 로그인됨(`result.token` = 게임 UID, `result.uuid` = 키, `name`, `belongSid`, `level`),
+   그 밖은 거절(만료로 표시).
+4. 그 `token`이 곧 `code.php`의 `uuid` 키다.
+
+스토어는 CORS `Access-Control-Allow-Origin: *`라서 **연맹원 브라우저에서 바로** 돈다. 서버에 새로 도는 것은 없다:
+`features/account/storeQr.ts`(파싱, 순수) + `GiftKeyQr.tsx`(QR 표시, 폴링) → 기존 `save_my_gift_key`(0273)로 저장.
+스캔한 캐릭터가 이 대시보드 계정에 연결돼 있지 않으면 저장하지 않고 그렇게 말한다(DB도 42501로 거절).
+QR 그리는 `qrcode`는 QR을 열 때만 불러온다(따로 10 kB gzip 조각).
+
+**확인 못 한 것**: 실제 스캔 한 번. 2026-12-02에 curl로 `getindex.php`를 부르니 JSON이 아닌 답이 왔다(브라우저가 아니라서인지
+모름 — 그 뒤 탐색은 멈췄다). 브라우저에서 실패하면 화면이 "Could not get a QR from the store: …"라고 말하고, 붙여 넣기는 그대로 있다.
+
+**만료 (0357)**: 스토어 로그인은 약 1주일(Vantera 기준, 우리는 아직 재지 않음).
+
+- `gift_player_keys.expired_at`: Gift Center가 그 키로 10006을 주면 기록, 새 키를 저장하면 지운다.
+- `gift_classify`: 10006 → `key_expired` (10020/10022는 여전히 `stop`).
+- `gift_apply_answer('key_expired')`: 그 건은 시도로 세지 않고 큐로 되돌리고, 키에 만료 표시, Sender는 계속 간다.
+  **단, 하루 안에 저장한 키가 10006이면 Sender를 끈다** — 새 키가 거절되는 건 키 만료가 아니라 2026-10-10처럼
+  Gift Center가 요청 모양을 바꾼 것이다. `halted_reason`에 "less than a day ago"가 남는다.
+- `gift_send_next`: 만료된 키의 건은 보내지 않는다. 그 사람의 건은 `queued`로 기다리고, 새 키를 저장하면
+  **Claim을 다시 누르지 않아도** 나간다.
+- 화면: 내 계정의 Gift Center key 목록에 "key expired {date}: link again", 간부 Gift codes 표의 Key 열에 `expired · Replace`.
+- PC의 `dw-gift`(은퇴)는 여전히 10006을 stop으로 다룬다. 다시 쓸 일이 생기면 맞춘다.
+
+**배포 순서**: `supabase db push --linked --workdir C:\darkwar-platform`(직접) → PR 머지(대시보드 배포).
+화면은 새 열이 없어도 깨지지 않지만(없으면 만료 아님으로 보임), Sender의 10006 처리는 push 뒤에만 바뀐다.
+
+**아직 안 한 것 (Vantera에 있는 것)**: 새 코드 자동 발견(3시간마다), 새 코드 자동 Claim, 스토어 일일 보상
+(`gettask_new.php`/`sendtask_new.php`, `getday7_new.php` 등이 번들에 있다), 만료 전날 알림, 간부용 QR(저장 ID).

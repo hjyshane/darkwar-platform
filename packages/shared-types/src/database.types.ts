@@ -5065,6 +5065,7 @@ export type Database = {
         Row: {
           added_by: string | null
           alliance_id: string
+          expired_at: string | null
           game_uid: number
           player_uuid: string
           updated_at: string
@@ -5072,6 +5073,7 @@ export type Database = {
         Insert: {
           added_by?: string | null
           alliance_id?: string
+          expired_at?: string | null
           game_uid: number
           player_uuid: string
           updated_at?: string
@@ -5079,6 +5081,7 @@ export type Database = {
         Update: {
           added_by?: string | null
           alliance_id?: string
+          expired_at?: string | null
           game_uid?: number
           player_uuid?: string
           updated_at?: string
@@ -11425,6 +11428,7 @@ export type Database = {
           extra: boolean
           game_uid: number
           has_key: boolean
+          key_expired: boolean
           name: string
         }[]
       }
@@ -11813,6 +11817,7 @@ export type Database = {
       my_gift_keys: {
         Args: never
         Returns: {
+          expired_at: string
           game_uid: number
           has_key: boolean
           name: string
