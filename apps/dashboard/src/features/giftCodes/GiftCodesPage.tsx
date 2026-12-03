@@ -17,6 +17,7 @@ import {
   fetchGiftRunner,
   removeGiftExtraPlayer,
   setGiftAutoClaim,
+  setGiftAutoClaimPlayer,
   setGiftCodeStatus,
   setGiftDiscordFeed,
   setGiftExclusion,
@@ -218,6 +219,22 @@ export function GiftCodesPage() {
     onSuccess: refresh,
     onError,
   });
+  // The Auto column (0360): ticking queues what is live now for that player.
+  const tickAuto = useMutation({
+    mutationFn: ({ uid, enabled }: { uid: number; enabled: boolean }) =>
+      setGiftAutoClaimPlayer(uid, enabled),
+    onSuccess: async (queued, { enabled }) => {
+      if (enabled) {
+        setNotice(
+          queued > 0
+            ? `Auto on. Queued ${queued} ${queued === 1 ? 'claim' : 'claims'} for codes that are live now.`
+            : 'Auto on. New codes are queued for this player once they have a key.',
+        );
+      }
+      await refresh();
+    },
+    onError,
+  });
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -237,6 +254,7 @@ export function GiftCodesPage() {
     retire,
     remove,
     exclude,
+    tickAuto,
     addIds,
     addScanned,
     removeId,
@@ -316,7 +334,10 @@ export function GiftCodesPage() {
                         kind: 'on',
                         text: 'On: every new code, and every live code for a newly linked key, is queued for everyone with a key.',
                       }
-                    : { kind: 'off', text: 'Off: codes are queued only when you press Claim.' }
+                    : {
+                        kind: 'off',
+                        text: 'Off for everyone: new codes go only to members ticked Auto below (once they have a key), or when you press Claim.',
+                      }
                 }
                 enabled={feed.data.auto_claim}
                 busy={toggleAuto.isPending}
@@ -530,6 +551,7 @@ export function GiftCodesPage() {
               selected={selected}
               onToggle={toggle}
               onExclude={(uid, excluded) => exclude.mutate({ uid, excluded })}
+              onAutoClaim={(uid, enabled) => tickAuto.mutate({ uid, enabled })}
               onRemove={(uid) => removeId.mutate(uid)}
               onSetKey={(uid) => {
                 const key = window.prompt(
@@ -663,6 +685,7 @@ function MemberTable({
   onExclude,
   onRemove,
   onSetKey,
+  onAutoClaim,
 }: {
   members: GiftMember[];
   codes: GiftCode[];
@@ -671,6 +694,7 @@ function MemberTable({
   onExclude: (uid: number, excluded: boolean) => void;
   onRemove: (uid: number) => void;
   onSetKey: (uid: number) => void;
+  onAutoClaim: (uid: number, enabled: boolean) => void;
 }) {
   return (
     <div className="table-wrap">
@@ -682,6 +706,12 @@ function MemberTable({
             <th scope="col">Player</th>
             <th scope="col">Rank</th>
             <th scope="col">Key</th>
+            <th
+              scope="col"
+              title="Claim every new code for this player automatically, once they have a key"
+            >
+              Auto
+            </th>
             <th scope="col">Leave out</th>
             {codes.map((c) => (
               <th key={c.code_id} scope="col">
@@ -729,6 +759,17 @@ function MemberTable({
                     Add key
                   </button>
                 )}
+              </td>
+              <td>
+                {/* Ticked: every new code is queued for them while they have a
+                    key (0360). Can be ticked before the key is linked. */}
+                <input
+                  type="checkbox"
+                  aria-label={`Claim new codes automatically for ${m.name}`}
+                  checked={m.auto_claim}
+                  disabled={m.excluded}
+                  onChange={(e) => onAutoClaim(m.game_uid, e.target.checked)}
+                />
               </td>
               <td>
                 <input

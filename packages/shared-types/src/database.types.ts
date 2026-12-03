@@ -4905,6 +4905,49 @@ export type Database = {
           },
         ]
       }
+      gift_auto_claim_players: {
+        Row: {
+          added_by: string | null
+          alliance_id: string
+          created_at: string
+          game_uid: number
+        }
+        Insert: {
+          added_by?: string | null
+          alliance_id?: string
+          created_at?: string
+          game_uid: number
+        }
+        Update: {
+          added_by?: string | null
+          alliance_id?: string
+          created_at?: string
+          game_uid?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_auto_claim_players_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "gift_auto_claim_players_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "gift_auto_claim_players_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+        ]
+      }
       gift_claim_exclusions: {
         Row: {
           alliance_id: string
@@ -11479,6 +11522,7 @@ export type Database = {
       gift_member_status: {
         Args: never
         Returns: {
+          auto_claim: boolean
           claims: Json
           excluded: boolean
           extra: boolean
@@ -12216,6 +12260,10 @@ export type Database = {
         }[]
       }
       set_gift_auto_claim: { Args: { p_enabled: boolean }; Returns: number }
+      set_gift_auto_claim_player: {
+        Args: { p_enabled: boolean; p_game_uid: number }
+        Returns: number
+      }
       set_gift_code_status: {
         Args: { p_code_id: string; p_status: string }
         Returns: undefined
