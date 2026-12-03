@@ -89,6 +89,19 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
         case 'waiting':
           timer = setTimeout(tick, POLL_MS);
           return;
+        case 'moved':
+          // The account belongs to the other store (a VN account scanning the
+          // global QR, say): carry on asking that store, with the token it was
+          // handed. Only ever to a different store, so it cannot go round.
+          if (poll.store === view.store) {
+            setView({
+              phase: 'failed',
+              problem: t('The store answered something this page cannot read.'),
+            });
+            return;
+          }
+          setView({ ...view, token: poll.token, store: poll.store });
+          return;
         case 'refused':
           setView({ phase: 'expired' });
           return;

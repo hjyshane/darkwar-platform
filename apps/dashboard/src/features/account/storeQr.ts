@@ -41,10 +41,36 @@ const GAME_UID = /^[0-9]{10,19}$/;
 export type QrPoll =
   | { state: 'waiting' }
   | { state: 'linked'; uid: number; key: string; name: string }
+  /** The account scanned belongs to another of the stores: the store hands the
+   * login over with a link into that store carrying a `uuid`, and that store's
+   * own getuser.php logs it in (seen 2026-12-03 with a VN account scanning the
+   * global QR). Carry on there with that token. */
+  | { state: 'moved'; store: Store; token: string }
   /** The store said no: the QR expired or was refused. Show a new one. */
   | { state: 'refused'; code: number }
   /** An answer this code does not understand. Said, not guessed around. */
   | { state: 'unreadable' };
+
+/** The store and token a hand-off link points at, or null when it is not a link
+ * into one of the stores we know, or carries no `uuid`. The stores read it from
+ * the query or from the hash route's query; both are accepted. */
+export function readStoreHandOff(link: string): { store: Store; token: string } | null {
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return null;
+  }
+  const store = (Object.keys(STORE_ORIGINS) as Store[]).find(
+    (name) => STORE_ORIGINS[name] === `${url.origin}/`,
+  );
+  if (store === undefined) {
+    return null;
+  }
+  const fromHash = url.hash.split('uuid=')[1]?.split('&')[0];
+  const token = (url.searchParams.get('uuid') ?? fromHash ?? '').trim();
+  return UUID.test(token) ? { store, token: token.toLowerCase() } : null;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -83,6 +109,11 @@ function readCode(value: unknown): number | null {
 export function readQrPoll(body: unknown, token: string): QrPoll {
   if (!isRecord(body)) {
     return { state: 'unreadable' };
+  }
+  // The store page follows a `url` before it looks at anything else.
+  if (typeof body.url === 'string' && body.url.trim() !== '') {
+    const handOff = readStoreHandOff(body.url.trim());
+    return handOff === null ? { state: 'unreadable' } : { state: 'moved', ...handOff };
   }
   const code = readCode(body.code);
   if (code === null) {

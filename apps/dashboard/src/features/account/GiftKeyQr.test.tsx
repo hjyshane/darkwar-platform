@@ -74,6 +74,37 @@ describe('GiftKeyQr', () => {
     ).toBe(true);
   });
 
+  it('follows the global store handing a VN account over to the VN store', async () => {
+    // What a VN account scanning the global QR got (2026-12-03): no player, a
+    // link into the VN store with the token that store logs in with.
+    const handed = '5b6c7d8e-1a2b-4c3d-8e4f-0a1b2c3d4e5f';
+    const fetcher = vi.fn(async (url: string) => {
+      if (url.endsWith('getindex.php')) {
+        return new Response(JSON.stringify({ token: SAMPLE_QR }));
+      }
+      if (url.startsWith('https://pay.darkwar-survival.com/')) {
+        return new Response(
+          JSON.stringify({ url: `https://store-vn.darkwar-survival.com/#/?uuid=${handed}` }),
+        );
+      }
+      return new Response(
+        JSON.stringify({ code: 0, result: { token: String(UID), uuid: handed, name: 'Vn' } }),
+      );
+    });
+    vi.stubGlobal('fetch', fetcher);
+    const onScanned = vi.fn();
+    render(<GiftKeyQr onScanned={onScanned} />);
+
+    await openQr();
+    await wait(POLL_MS);
+    expect(onScanned).not.toHaveBeenCalled();
+    await wait(POLL_MS);
+    expect(onScanned).toHaveBeenCalledWith({ uid: UID, key: handed, name: 'Vn', store: 'vn' });
+    expect(fetcher.mock.calls.at(-1)?.[0]).toBe(
+      `https://store-vn.darkwar-survival.com/getuser.php?uuid=${handed}`,
+    );
+  });
+
   it('asks the VN store instead for an account from the VN build', async () => {
     const fetcher = store([
       { code: 0, result: { token: String(UID), uuid: SAMPLE_QR, name: 'Vn' } },
