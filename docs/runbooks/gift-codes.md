@@ -237,3 +237,16 @@ QR 그리는 `qrcode`는 QR을 열 때만 불러온다(따로 10 kB gzip 조각)
 
 화면(간부): Sender 아래 **Auto-claim**(켜기/끄기), **Discord codes**(상태, 켜기/끄기 — 채널·토큰 저장 전에는 버튼이 꺼짐).
 권한은 `giftcodes.manage`. 피드 켜기/끄기는 전역(공식 채널은 하나), 자동 Claim은 연맹별.
+
+**2026-12-03 실제 설정**: `#general`이 공식 코드 채널을 따라간다. 첫 읽기 04:40Z, 오류 없음, 코드 0개 — 최신 50개 메시지 중
+Follow로 복사된 공식 코드 글이 없었다(Follow는 지난 글을 복사하지 않는다). `#general`은 대화가 10분에 50개를 넘으면 읽기가 밀리니
+전용 채널이 낫다.
+
+## 0359: 0358 리뷰 수정 (#693이 수정 전에 머지·push됨)
+
+- 빈 글(Message Content Intent 꺼짐)이면 읽은 위치를 넘기지 않는다 → intent를 켜면 같은 글을 다시 읽어 코드를 찾는다.
+- `set_gift_discord_feed`가 공중에 있는 읽기(이전 채널·토큰으로 보낸 것)를 버린다.
+- 마이그레이션이 한 번 읽은 위치를 지워 최신 글을 다시 읽게 한다(이미 찾은 코드는 건너뜀).
+- CSP `connect-src`에 `https://darkwar-survival.com https://*.darkwar-survival.com`. 0357의 QR 연결이 배포 CSP에 막혀 있었다
+  (로컬 미리보기와 테스트는 `_headers`를 읽지 않아 몰랐다). 와일드카드는 일부러: 스토어가 호스트를 옮겨 온 적이 있고(giftcenter., pay.)
+  모두 게임 운영사 것이다.
