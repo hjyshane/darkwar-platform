@@ -13,6 +13,8 @@
 
 import { recentWeeks } from '../features/admin/ManualScoresSetting';
 import type { AppUser, Waiting } from '../features/admin/MembersSetting';
+import type { ReportRow } from '../features/admin/RankReportTable';
+import { rankNotice } from '../features/admin/rankNotice';
 import {
   type AlarmBoard,
   type AlarmEntry,
@@ -4464,3 +4466,70 @@ FIXTURES.push(
     { newer: null, older: null },
   ],
 );
+
+// A rank table posted from Rank Rebuild (2026-12-02), so the notice markup's
+// table can be looked at: built by the real generator from a handful of rows.
+const rankNoticeRow = (
+  name: string,
+  tier: string | null,
+  previous: string | null,
+  score: number | null,
+  change: number | null,
+  why: string,
+  belowMinimum = false,
+): ReportRow => ({
+  player_id: name.toLowerCase(),
+  name,
+  donation_total: score === null ? null : Math.round(score * 11_000),
+  duel_total: score === null ? null : Math.round(score * 150_000),
+  power_growth: score === null ? null : (score - 50) / 20,
+  activity_score: score,
+  offline_hours: why.startsWith('offline') ? 52 : 0,
+  tier,
+  tier_reason: why,
+  below_minimum: belowMinimum,
+  minimum_missed: belowMinimum ? 'donation' : null,
+  lab_level: null,
+  lab_adjustment: null,
+  duel_scoring: 'points',
+  duel_days_met: null,
+  duel_days_read: null,
+  measured_share: 1,
+  computed_at: ago(60 * 24 * 2),
+  previous_tier: previous,
+  tier_order: tier === null ? null : Number(tier.slice(1)),
+  previous_tier_order: previous === null ? null : Number(previous.slice(1)),
+  score_change: change,
+  why,
+});
+const RANK_TABLE_NOTICE = rankNotice(
+  {
+    start: new Date(Date.parse('2026-11-16T02:00:00Z')),
+    end: new Date(Date.parse('2026-11-30T02:00:00Z')),
+  },
+  [
+    rankNoticeRow('Mira', 'R3', 'R2', 81.0, 12.3, 'score'),
+    rankNoticeRow('Ava', 'R3', 'R3', 90.1, 0.4, 'score'),
+    rankNoticeRow('Kova', 'R2', 'R2', 55.2, -3.1, 'score'),
+    rankNoticeRow('Shane', 'R1', 'R2', 22.4, -30.9, 'under weekly donation', true),
+    rankNoticeRow('Dex', 'R1', 'R1', null, null, 'offline 52h'),
+    rankNoticeRow('Blake', null, null, 74.0, null, 'officer — measured, not ranked'),
+  ],
+);
+FIXTURES.push([
+  ['post', 'announcements', '44444444-4444-4444-8444-444444444402'],
+  {
+    post: {
+      id: '44444444-4444-4444-8444-444444444402',
+      title: RANK_TABLE_NOTICE.title,
+      body: RANK_TABLE_NOTICE.body,
+      pinned: false,
+      liveAt: ago(60),
+      createdAt: ago(60),
+      updatedAt: ago(60),
+      createdBy: '33333333-3333-4333-8333-333333333301',
+      tag: 'member',
+    },
+    author: 'you',
+  },
+]);

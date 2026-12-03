@@ -18,10 +18,12 @@ from dw_collector.notify.compose import (
     clamp,
     departure_message,
     discord_payload,
+    flatten_tables,
     guide_message,
     notice_message,
     rank_period_message,
     split_images,
+    table_cells,
     tier_changes,
     wiring_check_message,
 )
@@ -551,3 +553,71 @@ def test_a_wide_image_is_still_lifted_out_of_the_text() -> None:
     assert images == [OURS]
     assert "wide" not in text
     assert text == "before\nafter"
+
+
+def test_a_table_reaches_discord_as_a_legend_and_bullets() -> None:
+    """Discord draws no tables; a grid of pipes in an embed is noise."""
+    body = "\n".join(
+        [
+            "Worked out today",
+            "| Rank | Name | Score | Why |",
+            "| --- | --- | ---: | --- |",
+            "| [R2 → R3]{green} | Mira | 81.0 | score |",
+            "| R1 | Dex |  | offline 52h |",
+            "after",
+        ]
+    )
+    assert flatten_tables(body).split("\n") == [
+        "Worked out today",
+        "**Rank · Name · Score · Why**",
+        "- [R2 → R3]{green} · Mira · 81.0 · score",
+        "- R1 · Dex · offline 52h",
+        "after",
+    ]
+
+
+def test_the_payload_strips_colour_inside_a_flattened_table() -> None:
+    message = Message(
+        channel="general",
+        event="notices",
+        idempotency_key="k",
+        title="t",
+        body="| a |\n| --- |\n| [R1]{red} |",
+    )
+    embed = discord_payload(message)["embeds"][0]  # type: ignore[index]
+    assert embed["description"] == "**a**\n- R1"
+
+
+def test_pipe_lines_without_a_separator_pass_through_as_typed() -> None:
+    body = "| not | a table |\n| still | text |"
+    assert flatten_tables(body) == body
+
+
+def test_a_notice_too_long_for_discord_keeps_its_dashboard_link() -> None:
+    """A full rank table runs past the embed cap; the cut must spare the link."""
+    rows = [
+        f"| R2 | Member{index:03} | 55.0 | 900K | 12.0M | +3.0% | score |" for index in range(150)
+    ]
+    body = "\n".join(
+        [
+            "| Rank | Name | Score | Donation | Duel | Power | Why |",
+            "|---|---|---|---|---|---|---|",
+            *rows,
+        ]
+    )
+    message = notice_message(
+        channel="general",
+        announcement_id="n1",
+        title="Rank period",
+        body=body,
+        live_at="2026-12-02T00:00:00+00:00",
+        dashboard_url="https://cbfw.us",
+    )
+    description = str(discord_payload(message)["embeds"][0]["description"])  # type: ignore[index]
+    assert len(description) <= BODY_LIMIT
+    assert "… (truncated)" in description
+    assert description.endswith("[Read it on the dashboard](https://cbfw.us/#/notices/n1)")
+
+
+def test_an_escaped_pipe_stays_inside_its_cell() -> None:
+    assert table_cells(r"| A\|B | 2 |") == ["A|B", "2"]

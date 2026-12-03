@@ -105,6 +105,28 @@ export function overlayPeriodRanks(
   });
 }
 
+/** What to say when the chosen period's ranks could not be read, or null.
+ *
+ * Two cases that look alike and are not. With nothing cached, the screen
+ * falls back to the newest period worked out, and `fallback` says where the
+ * figures now come from. With an earlier answer for this period still cached
+ * — a failed refresh, React Query keeps the old data beside the error — the
+ * figures ARE the chosen period's, only possibly stale, and claiming they
+ * came from another period would be the false statement (#691 review).
+ */
+export function periodFailureNote(
+  error: Error | null,
+  cached: boolean,
+  fallback: string,
+): string | null {
+  if (error === null) {
+    return null;
+  }
+  return cached
+    ? `Could not refresh that period's ranks: ${error.message}. Showing what was loaded for it earlier.`
+    : `Could not load that period's ranks: ${error.message}. ${fallback}`;
+}
+
 /** What the chosen period's answer is worth.
  *
  * - `running`: the period has not ended; later weekly readings are missing.

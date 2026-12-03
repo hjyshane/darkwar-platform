@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useT } from '../lib/i18n';
 import {
   type Block,
+  type CellAlign,
   type ImageSize,
   type Inline,
   type ListItem,
@@ -187,6 +188,54 @@ function PostImage({ src, alt, size }: { src: string; alt: string; size: ImageSi
   );
 }
 
+/** A pipe table from the body. Inside the same `.table-wrap` every other
+ * table on the site uses, so a wide one scrolls sideways on a phone instead
+ * of pushing the page wider than the screen. Right-aligned columns take the
+ * `num` class, which is what lines figures up elsewhere. */
+function RichTable({
+  head,
+  align,
+  rows,
+}: {
+  head: Inline[][];
+  align: CellAlign[];
+  rows: Inline[][][];
+}) {
+  const cellClass = (index: number) => {
+    const side = align[index];
+    return side === 'right' ? 'num' : side === 'center' ? 'center' : undefined;
+  };
+  return (
+    <div className="table-wrap rich-table">
+      <table>
+        <thead>
+          <tr>
+            {head.map((cell, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: columns are positional and replaced whole
+              <th className={cellClass(index)} key={index} scope="col">
+                <Content content={cell} />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rowIndex) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: rows come from one immutable body, never reordered
+            <tr key={rowIndex}>
+              {row.map((cell, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: columns are positional and replaced whole
+                <td className={cellClass(index)} key={index}>
+                  <Content content={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function BlockNode({ block }: { block: Block }) {
   switch (block.kind) {
     case 'heading':
@@ -203,6 +252,8 @@ function BlockNode({ block }: { block: Block }) {
       return <NestedList items={block.items} />;
     case 'image':
       return <PostImage alt={block.alt} size={block.size} src={block.src} />;
+    case 'table':
+      return <RichTable align={block.align} head={block.head} rows={block.rows} />;
     default:
       return (
         <p>
