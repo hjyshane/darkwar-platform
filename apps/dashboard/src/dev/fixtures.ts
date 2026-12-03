@@ -265,6 +265,19 @@ const RANK_REPORT_FIXTURES: [readonly unknown[], unknown][] = [
       previousStart: new Date(periodIso(1)),
     },
   ],
+  // The finished period, so the Send button can be seen naming it.
+  [
+    ['rank-report', periodIso(1)],
+    {
+      now: [
+        reportRow(PLAYER.shane, 'Shane', 'R2', 49.1, 400_000, 6_000_000, 1.2, builtAt(1, 3)),
+        reportRow(PLAYER.mira, 'Mira', 'R3', 81.0, 900_000, 12_000_000, 3.0, builtAt(1, 3)),
+        reportRow(PLAYER.kova, 'Kova', 'R1', 22.4, 90_000, 1_000_000, 0.1, builtAt(1, 3)),
+      ],
+      before: [],
+      previousStart: null,
+    },
+  ],
 ];
 
 const ALLIANCE_ROWS = [

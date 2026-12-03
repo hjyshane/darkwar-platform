@@ -293,13 +293,17 @@ export function RankReportSetting() {
   // tier because a rebuild happened to run. An officer presses Build, reads the
   // table, and only then decides to post it.
   const announce = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (periodStart: Date | null) => {
       // The function composes the message server-side and picks the channel
       // from the notification routing. The browser deliberately cannot say what
       // gets posted: 0076 allows a browser to insert only `event = 'test'`, so
       // that nothing can put arbitrary words into the alliance channel over the
-      // collector's name.
-      const { data, error } = await supabase.rpc('announce_rank_period');
+      // collector's name. It may say WHICH period (0355); null is the newest
+      // finished one, and the function refuses one still running.
+      const { data, error } = await supabase.rpc(
+        'announce_rank_period',
+        periodStart === null ? {} : { p_period_start: periodStart.toISOString() },
+      );
       if (error) {
         throw new Error(rpcFailureMessage(error));
       }
@@ -488,14 +492,14 @@ export function RankReportSetting() {
             ? `Its ${readings.length === 1 ? 'only' : 'last'} weekly reading is on ${iso(lastReading)}, so contribution and duel for ${readingsStillDue.length === 1 ? 'that week are' : 'those weeks are'} not in yet — building it now gives a partial answer, not a wrong one.`
             : 'Every weekly reading has been taken; only power and offline time can still move.'}
           <br />
-          {/* 0281: player pages follow the last period worked out, so Build
-              here moves them. The Members tab does not since 2026-12-02 — it
-              opens on the last FINISHED period and offers this one in its
-              picker. Said next to the button because a half-read period grades
-              low until it is rebuilt. */}
-          Player pages will use it as the current rank (the Members tab stays on the last finished
-          period unless this one is picked there); rebuild after it closes on{' '}
-          {iso(rankPeriodLastDay(viewingEnd))} to settle the final answer.
+          {/* Since 2026-12-02 the Members tab and player pages open on the last
+              FINISHED period and offer this one in their pickers, so Build here
+              no longer moves what they show by default. `player_current_rank`
+              (0281) still follows it. Said next to the button because a
+              half-read period grades low until it is rebuilt. */}
+          The Members tab and player pages stay on the last finished period unless this one is
+          picked there; rebuild after it closes on {iso(rankPeriodLastDay(viewingEnd))} to settle
+          the final answer.
         </p>
       )}
 
@@ -505,12 +509,21 @@ export function RankReportSetting() {
         <button disabled={build.isPending} onClick={() => build.mutate(viewing)} type="button">
           {now.length === 0 ? 'Work out this period' : 'Rebuild'}
         </button>
-        {/* Always the newest FINISHED period, whatever the picker is showing,
-            because that is the period `rank_period_movement` describes — and
-            0100 keeps the "previous period of the same version" rule in one
-            place. The function says so when the two disagree. */}
-        <button disabled={announce.isPending} onClick={() => announce.mutate()} type="button">
-          {announce.isPending ? 'Sending…' : 'Send to Discord'}
+        {/* The period on screen once it has finished (0355); while the
+            picker is on the period still running, the newest finished one —
+            a running period's later readings are missing, and the function
+            refuses it. The label says which, so nobody posts a fortnight
+            they were not looking at. */}
+        <button
+          disabled={announce.isPending}
+          onClick={() => announce.mutate(inProgress ? null : viewing)}
+          type="button"
+        >
+          {announce.isPending
+            ? 'Sending…'
+            : inProgress
+              ? 'Send the last finished period to Discord'
+              : `Send ${iso(viewing)} to ${iso(rankPeriodLastDay(viewingEnd))} to Discord`}
         </button>
         {/* Off by default, and deliberately not remembered between visits.
             Ticking it DELETES the hand-set rank of everyone the period could

@@ -179,17 +179,22 @@ export function defaultPeriod(
   return first === undefined ? null : periodKey(first.start);
 }
 
-/** Everything the Members tab needs to show one period's rank.
+/** Everything the Members tab and the player page need to show one period's
+ * rank. Both pages share the queries, so the second to open is free.
  *
- * `unavailable` is true when the periods cannot be read at all (a signed-out
- * reader: `recent_rank_periods` is for signed-in users only). The table then
- * shows the roster as it comes, which for such a reader has no rank anyway.
+ * `allowed` is whether this reader can see rank figures at all: false for a
+ * viewer or a signed-out reader (rank figures are member-only, and
+ * `recent_rank_periods` is for signed-in users), undefined while the session
+ * is still loading. False makes the result `unavailable` at once, and the
+ * page shows what it already had — which for such a reader has no rank anyway.
  */
-export function useMemberRankPeriod(chosen: string | null) {
-  const periods = useRecentRankPeriods(MEMBER_PERIOD_COUNT);
+export function useMemberRankPeriod(chosen: string | null, allowed: boolean | undefined = true) {
+  const enabled = allowed === true;
+  const periods = useRecentRankPeriods(MEMBER_PERIOD_COUNT, enabled);
   const newest = useQuery({
     queryKey: ['rank-period-newest-finished'],
     queryFn: () => fetchNewestFinishedPeriod(new Date()),
+    enabled,
   });
   // A failed lookup of the default is not a failed screen: fall back to the
   // newest period, which is what the table showed before there was a choice.
@@ -204,10 +209,10 @@ export function useMemberRankPeriod(chosen: string | null) {
   const ranks = useQuery({
     queryKey: ['rank-period-ranks', start],
     queryFn: () => fetchPeriodRanks(start as string),
-    enabled: start !== null,
+    enabled: enabled && start !== null,
   });
   const period = options.find((p) => periodKey(p.start) === start);
-  const unavailable = periods.error !== null;
+  const unavailable = allowed === false || periods.error !== null;
   return {
     options,
     start,

@@ -10,9 +10,12 @@ import { leagueLabel } from '../../lib/arenaLeague';
 import { supabase } from '../../lib/supabase';
 import { TERMS } from '../../lib/terms';
 import { useFavourites } from '../../lib/useFavourites';
+import { useSession } from '../../lib/useSession';
 import { LineupCell } from '../arena/LineupCell';
 import { LineupLegend } from '../arena/LineupLegend';
 import { fetchLineups } from '../arena/lineups';
+import { MemberPeriodPicker } from '../roster/MemberPeriodPicker';
+import { useMemberRankPeriod } from '../roster/periodRanks';
 import { PetsSummary, SquadsSummary, VehicleSummary, useAccountState } from './AccountSummary';
 import { ComponentTrend } from './ComponentTrend';
 import { MemberHistory } from './MemberHistory';
@@ -387,6 +390,17 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
     queryKey: ['player', playerId, 'server-moves'],
     queryFn: () => fetchServerMoves(playerId),
   });
+  // Which rank period the Standing tiles show: the newest FINISHED one unless
+  // picked (2026-12-02). `player_current_rank` above follows the newest BUILT
+  // period (0281), which is the running one as soon as anybody presses Rank
+  // Rebuild; it stays as the fallback for a reader who cannot pick. Shares
+  // its queries with the Members tab, so one of the two pages pays for them.
+  const { data: session } = useSession();
+  const [rankChoice, setRankChoice] = useState<string | null>(null);
+  const rankPeriod = useMemberRankPeriod(
+    rankChoice,
+    session === undefined ? undefined : session.role !== 'viewer',
+  );
 
   if (isPending) {
     return (
@@ -414,6 +428,17 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
   }
 
   const label = data.name ?? `UID ${data.gameUid}`;
+  // The chosen period's answer for this member, once it is in hand; until
+  // then (or for a reader who cannot pick) the newest-built one from the page.
+  const periodRank =
+    rankPeriod.unavailable || rankPeriod.ranks === undefined
+      ? null
+      : (rankPeriod.ranks.find((row) => row.player_id === data.playerId) ?? {
+          tier: null,
+          activity_score: null,
+        });
+  const shownTier = periodRank === null ? (data.rank?.computed ?? null) : periodRank.tier;
+  const shownScore = periodRank === null ? (data.rank?.score ?? null) : periodRank.activity_score;
   const path = serverPath(moves.data ?? [], data.serverId);
   // One tab per block, so the page is the header and one thing rather than
   // a scroll through all of them (user 2026-10-05). A tab with nothing to
@@ -571,8 +596,8 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
                 <StatTile label={TERMS.rank} value={data.rank?.assigned ?? null} />
                 <StatTile
                   label="Computed tier"
-                  note={data.rank?.score === null ? undefined : `score ${data.rank?.score}`}
-                  value={data.rank?.computed ?? null}
+                  note={shownScore === null ? undefined : `score ${shownScore.toFixed(1)}`}
+                  value={shownTier}
                 />
                 {/* Coloured, unlike the level tiles above them. A delta has a
                     direction and these three are the only tiles here that do;
@@ -607,6 +632,17 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
                   />
                 )}
               </div>
+              {/* Only for somebody a period has ever graded: a member of the
+                  alliance with no rank anywhere has nothing to pick between. */}
+              {data.rank !== null && !rankPeriod.unavailable && rankPeriod.start !== null && (
+                <MemberPeriodPicker
+                  newestFinished={rankPeriod.newestFinished}
+                  onChange={setRankChoice}
+                  options={rankPeriod.options}
+                  status={rankPeriod.status}
+                  value={rankPeriod.start}
+                />
+              )}
             </section>
           )}
         </>

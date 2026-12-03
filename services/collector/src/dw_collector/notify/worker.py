@@ -334,13 +334,20 @@ class NotifyWorker:
         return len(written) if isinstance(written, list) else 0
 
     def rank_period_candidates(self, routing: dict[str, Row]) -> list[Message]:
-        """Each own alliance's newest built period, if not yet announced.
+        """Each own alliance's newest FINISHED period, if not yet announced.
 
         PER ALLIANCE since 0196/0199: each alliance builds its own periods and
         has its own Discord, so the newest period is asked for per alliance and
         announced by that alliance's routing. Reads `rank_period_snapshots`
         rather than `rank_period_latest`, because the version is the thing being
         keyed on and the view hides all but the newest.
+
+        FINISHED, not merely built (2026-12-02). Rank Rebuild opens on the
+        period in progress, so the newest built period is usually one graded
+        before its weekly readings exist — and the key is per period and
+        version, so announcing it early meant the settled answer was never
+        posted at all. The period's own recorded end decides, as it does for
+        `rank_period_movement` and the manual Send button (0355).
         """
         if not self._anyone_wants(routing, "rank_period"):
             return []
@@ -355,9 +362,11 @@ class NotifyWorker:
             if channel is None:
                 continue
             mine = f"&alliance_id=eq.{alliance_id}"
+            ended = filter_value(datetime.now(UTC).isoformat())
             newest = self._get(
                 "rank_period_snapshots?select=period_start,period_end,scoring_version"
-                f"{mine}&order=period_start.desc,scoring_version.desc&limit=1"
+                f"{mine}&period_end=lte.{ended}"
+                "&order=period_start.desc,scoring_version.desc&limit=1"
             )
             if not newest:
                 continue

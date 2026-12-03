@@ -259,3 +259,32 @@ def test_delivery_runs_even_when_every_source_broke() -> None:
     assert [row["notification_id"] for row in delivered] == ["o1"]
     assert stats.delivered == 1
     assert stats.broken == 1
+
+
+def test_the_rank_announcement_waits_for_a_finished_period() -> None:
+    """Rank Rebuild opens on the period in progress, so the newest BUILT period
+    is usually one graded before its weekly readings exist. Announced then, its
+    key (period and version) is spent, and the settled answer never posts."""
+    asked: list[httpx.URL] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url)
+        path = request.url.path
+        if path.endswith("/app_settings"):
+            return httpx.Response(200, json=[{"value": {"alliance_ids": ["a1"]}}])
+        if path.endswith("/alliances"):
+            return httpx.Response(200, json=[{"alliance_id": "a1"}])
+        return httpx.Response(200, json=[])
+
+    worker = NotifyWorker(NotifyConfig(supabase_url="http://supabase.test", secret_key="k"))
+    worker.client.close()
+    worker.client = httpx.Client(transport=httpx.MockTransport(handler))
+    worker.load_alliance_routing()
+
+    routing: dict[str, Row] = {"rank_period": {"enabled": True, "channel": "ranks"}}
+    assert worker.rank_period_candidates(routing) == []
+
+    newest = next(url for url in asked if url.path.endswith("/rank_period_snapshots"))
+    bound = newest.params.get("period_end") or ""
+    assert bound.startswith("lte.")
+    assert datetime.fromisoformat(bound.removeprefix("lte.")) <= datetime.now(UTC)

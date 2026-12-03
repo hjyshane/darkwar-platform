@@ -105,10 +105,13 @@ export async function fetchRecentRankPeriods(count: number): Promise<RankPeriod[
   }));
 }
 
-export function useRecentRankPeriods(count: number) {
+/** `enabled` false for a reader who cannot be answered — `recent_rank_periods`
+ * is for signed-in users — so the refusal is not retried for seconds first. */
+export function useRecentRankPeriods(count: number, enabled = true) {
   return useQuery({
     queryKey: ['rank-periods', count],
     queryFn: () => fetchRecentRankPeriods(count),
+    enabled,
   });
 }
 

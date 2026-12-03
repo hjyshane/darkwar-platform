@@ -11232,7 +11232,10 @@ export type Database = {
         Args: { p_alliance?: string; p_key: string }
         Returns: Json
       }
-      announce_rank_period: { Args: never; Returns: string }
+      announce_rank_period: {
+        Args: { p_period_start?: string }
+        Returns: string
+      }
       approve_player_claim: {
         Args: { p_user: string }
         Returns: {
