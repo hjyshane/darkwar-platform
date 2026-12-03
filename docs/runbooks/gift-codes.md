@@ -250,3 +250,12 @@ Follow로 복사된 공식 코드 글이 없었다(Follow는 지난 글을 복�
 - CSP `connect-src`에 `https://darkwar-survival.com https://*.darkwar-survival.com`. 0357의 QR 연결이 배포 CSP에 막혀 있었다
   (로컬 미리보기와 테스트는 `_headers`를 읽지 않아 몰랐다). 와일드카드는 일부러: 스토어가 호스트를 옮겨 온 적이 있고(giftcenter., pay.)
   모두 게임 운영사 것이다.
+
+## QR 링크 주소와 간부용 QR 추가 (마이그레이션 없음)
+
+- **연맹원 링크**: `https://cbfw.us/#/account/gift-key` — 내 계정 › Manage account 탭을 열고 Gift Center key 칸으로 내려간다.
+  Gift codes 화면 Members 위에 이 주소와 **Copy link** 버튼이 있다(Discord에 붙여 넣기용). `#/account/plans`와 함께 이 둘만 주소가 있다.
+- **간부: 계정을 스캔해서 추가** (Gift codes › Members › "Add an account by scanning"): 다른 서버의 부캐 등 어떤 계정이든 그 계정으로 QR을
+  스캔하면 UID·이름·키가 한 번에 들어온다 → 저장한 ID(`gift_extra_players`, 이름은 스토어 이름 40자까지) + 키(`set_gift_player_keys`).
+  기프트 코드 전용: 저장한 ID는 대시보드 다른 곳에 나오지 않는다. 이미 명단에 있으면 키만 저장. 자동 Claim이 켜져 있으면 저장 순간 살아 있는
+  코드가 모두 들어간다(0358 트리거). ID를 손으로 넣는 "Add players by ID"는 그대로 있다.

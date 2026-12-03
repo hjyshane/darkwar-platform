@@ -169,8 +169,20 @@ export function merchantTesterOffered(who: { isAdmin: boolean; isOfficer: boolea
 export const HIVE_NEW = '#/hive/new';
 
 /** My account, opened on its Plans tab: where the planner sends a reader who
- * has just saved one (0341). The page's other tabs have no address. */
+ * has just saved one (0341). */
 export const ACCOUNT_PLANS = '#/account/plans';
+
+/** My account, opened on Manage account at its Gift Center key section: the
+ * link officers share so members scan the store QR there (0357). */
+export const ACCOUNT_GIFT_KEY = '#/account/gift-key';
+
+/** The account tab an address opens, or null for the page's default. Only these
+ * two of its tabs have an address. */
+export function accountTabFromHash(hash: string): 'plans' | 'account' | null {
+  if (hash === ACCOUNT_PLANS) return 'plans';
+  if (hash === ACCOUNT_GIFT_KEY) return 'account';
+  return null;
+}
 
 /** The planner is ONE page since 2026-11-20 (owner): stock and buffs sit at its
  * head instead of on a Settings page, and Next upgrades is no longer shown.

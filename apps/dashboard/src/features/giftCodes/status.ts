@@ -128,6 +128,13 @@ export function feedView(feed: GiftFeed, now: Date): RunnerView {
   return { kind: 'off', text: 'Off: codes posted on Discord are not read.' };
 }
 
+/** The label a scanned account is saved under: its store name, cut to the 40
+ * characters a saved ID's label allows (0255); none when the store gave none. */
+export function scannedLabel(name: string): string | undefined {
+  const trimmed = name.trim();
+  return trimmed === '' ? undefined : Array.from(trimmed).slice(0, 40).join('');
+}
+
 /** `R4`, or a dash where the rank is not known. */
 export function rankLabel(rank: number | null): string {
   return rank === null ? '\u2014' : `R${rank}`;

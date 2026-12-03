@@ -5572,6 +5572,11 @@ button.tile-grid:hover:not(:disabled) {
   margin-top: var(--space-4);
 }
 
+/* Officers adding an account from any server by scanning its store QR. */
+.gift-add-qr {
+  margin-bottom: var(--space-4);
+}
+
 .gift-key__paste > summary {
   cursor: pointer;
   margin-bottom: var(--space-3);

@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RichTitle } from '../../components/RichText';
 import { rich, useT } from '../../lib/i18n';
-import { ACCOUNT_PLANS, guideHash, noticeHash } from '../../lib/route';
+import { ACCOUNT_GIFT_KEY, accountTabFromHash, guideHash, noticeHash } from '../../lib/route';
 import { supabase } from '../../lib/supabase';
 import { useSession } from '../../lib/useSession';
 import { LeaveAllianceForm } from '../auth/LeaveAllianceForm';
@@ -225,10 +225,28 @@ function AccountTabs({
 export function AccountPage() {
   const t = useT();
   const { data: session } = useSession();
-  // `#/account/plans` is where the planner sends a reader who has just saved.
-  const [tab, setTab] = useState<Tab>(() =>
-    window.location.hash === ACCOUNT_PLANS ? 'plans' : 'posts',
-  );
+  // `#/account/plans` is where the planner sends a reader who has just saved;
+  // `#/account/gift-key` is the link officers share for the store QR (0357).
+  const [tab, setTab] = useState<Tab>(() => accountTabFromHash(window.location.hash) ?? 'posts');
+  // Followed while this page is already open, the address still picks the tab.
+  useEffect(() => {
+    const onHash = () => {
+      const next = accountTabFromHash(window.location.hash);
+      if (next !== null) setTab(next);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  // And the gift-key link lands on its section, once, when it has rendered
+  // (the tab's content waits for the session).
+  const signedIn = session?.userId != null;
+  const landed = useRef(false);
+  useEffect(() => {
+    if (landed.current || !signedIn || tab !== 'account') return;
+    if (window.location.hash !== ACCOUNT_GIFT_KEY) return;
+    landed.current = true;
+    document.getElementById('gift-key-heading')?.scrollIntoView({ block: 'start' });
+  }, [signedIn, tab]);
   const { data, error, isPending } = useMine(session?.userId ?? null);
   const plans = useSavedPlans(session?.userId != null);
 

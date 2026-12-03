@@ -14,6 +14,7 @@ import {
   rankGroups,
   rankLabel,
   runnerView,
+  scannedLabel,
   summarise,
   toggleGroup,
 } from './status';
@@ -405,5 +406,19 @@ describe('parseUids', () => {
 
   test('empty text is nothing, not an error', () => {
     expect(parseUids('  \n ')).toEqual({ uids: [], rejected: [] });
+  });
+});
+
+describe('scannedLabel', () => {
+  test('saves a scanned account under its store name', () => {
+    expect(scannedLabel('  WonderingDuck ')).toBe('WonderingDuck');
+  });
+
+  test('cuts a long name to the 40 characters a label allows, by character', () => {
+    expect(scannedLabel('가'.repeat(45))).toBe('가'.repeat(40));
+  });
+
+  test('gives no label when the store gave no name', () => {
+    expect(scannedLabel('   ')).toBeUndefined();
   });
 });

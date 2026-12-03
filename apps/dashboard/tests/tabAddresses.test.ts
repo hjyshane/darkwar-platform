@@ -4,6 +4,7 @@ import {
   HIVE,
   MEMBERS,
   PLANNER,
+  accountTabFromHash,
   allianceHash,
   allianceIdFromHash,
   allianceViewFromHash,
@@ -206,6 +207,14 @@ describe('sidebar tabs for the alliance screens', () => {
     }
     expect(PLANNER.tabs.map((tab) => tab.id)).toEqual(['raise']);
     expect(routeFromHash('#/account/plans')).toBe('account');
+  });
+
+  it('opens My account on the tab its address names, and only those two', () => {
+    expect(routeFromHash('#/account/gift-key')).toBe('account');
+    expect(accountTabFromHash('#/account/gift-key')).toBe('account');
+    expect(accountTabFromHash('#/account/plans')).toBe('plans');
+    expect(accountTabFromHash('#/account')).toBeNull();
+    expect(accountTabFromHash('#/account/posts')).toBeNull();
   });
 
   it('sends the five old per-kind planner addresses to What to raise', () => {

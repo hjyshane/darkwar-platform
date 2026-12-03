@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { StatTile } from '../../components/StatTile';
+import { ACCOUNT_GIFT_KEY } from '../../lib/route';
+import { GiftKeyQr, type ScannedLogin } from '../account/GiftKeyQr';
 import {
   type GiftCode,
   type GiftMember,
@@ -35,6 +37,7 @@ import {
   rankGroups,
   rankLabel,
   runnerView,
+  scannedLabel,
   summarise,
   toggleGroup,
 } from './status';
@@ -154,6 +157,26 @@ export function GiftCodesPage() {
     },
     onError,
   });
+  // An account on any server, added by scanning the store QR with it: the scan
+  // gives its ID, name and key, so nothing is typed (0357). Gift codes only:
+  // a saved ID is nowhere else on the dashboard.
+  const addScanned = useMutation({
+    mutationFn: async (login: ScannedLogin) => {
+      const saved = await addGiftExtraPlayers([login.uid], scannedLabel(login.name));
+      await setGiftPlayerKeys([login.uid], [login.key]);
+      return { login, saved };
+    },
+    onSuccess: async ({ login, saved }) => {
+      const who = login.name ? `${login.name} (${login.uid})` : `UID ${login.uid}`;
+      setNotice(
+        saved > 0
+          ? `Added ${who} with its key. Codes are claimed for it like everyone else.`
+          : `${who} was already on the list or roster: its key is saved.`,
+      );
+      await refresh();
+    },
+    onError,
+  });
   const setKey = useMutation({
     mutationFn: ({ uid, key }: { uid: number; key: string }) => setGiftPlayerKeys([uid], [key]),
     onSuccess: async () => {
@@ -215,6 +238,7 @@ export function GiftCodesPage() {
     remove,
     exclude,
     addIds,
+    addScanned,
     removeId,
     setKey,
     toggleRunner,
@@ -399,6 +423,16 @@ export function GiftCodesPage() {
         <h2 id="gift-members-heading">
           Members <span className="subtle">who has what</span>
         </h2>
+        <KeyLinkPointer />
+        <div className="gift-add-qr">
+          <p>
+            <strong>Add an account by scanning</strong>{' '}
+            <span className="muted">
+              (any server: scan with that account and it is saved with its key, for gift codes only)
+            </span>
+          </p>
+          <GiftKeyQr onScanned={(login) => addScanned.mutate(login)} />
+        </div>
         <form
           className="migration-form"
           onSubmit={(e) => {
@@ -514,6 +548,32 @@ export function GiftCodesPage() {
         )}
       </section>
     </section>
+  );
+}
+
+/** Where members link their own key (0357): the store login QR, scanned with
+ * the game, on their own account page. The full address is shown so an officer
+ * can paste it into Discord. */
+function KeyLinkPointer() {
+  const link = `${window.location.origin}/${ACCOUNT_GIFT_KEY}`;
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+  return (
+    <p className="subtle">
+      Members link their own key by scanning the store's login QR with the game, at{' '}
+      <a href={ACCOUNT_GIFT_KEY}>My account › Manage account › Gift Center key</a>. Share:{' '}
+      <code>{link}</code>{' '}
+      <button type="button" className="link" onClick={() => void copy()}>
+        {copied ? 'Copied' : 'Copy link'}
+      </button>
+    </p>
   );
 }
 
