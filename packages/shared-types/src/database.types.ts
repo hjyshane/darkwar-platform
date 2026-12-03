@@ -5147,6 +5147,67 @@ export type Database = {
           },
         ]
       }
+      gift_invites: {
+        Row: {
+          alliance_id: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          invite_id: string
+          label: string | null
+          max_uses: number | null
+          revoked_at: string | null
+          secret_hash: string
+          uses: number
+        }
+        Insert: {
+          alliance_id: string
+          created_at?: string
+          created_by?: string | null
+          expires_at: string
+          invite_id?: string
+          label?: string | null
+          max_uses?: number | null
+          revoked_at?: string | null
+          secret_hash: string
+          uses?: number
+        }
+        Update: {
+          alliance_id?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          invite_id?: string
+          label?: string | null
+          max_uses?: number | null
+          revoked_at?: string | null
+          secret_hash?: string
+          uses?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_invites_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "gift_invites_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "gift_invites_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+        ]
+      }
       gift_player_keys: {
         Row: {
           added_by: string | null
@@ -11413,6 +11474,10 @@ export type Database = {
         Returns: number
       }
       costs_are_valid: { Args: { p_costs: Json }; Returns: boolean }
+      create_gift_invite: {
+        Args: { p_days?: number; p_label?: string; p_max_uses?: number }
+        Returns: string
+      }
       current_app_role: {
         Args: never
         Returns: Database["public"]["Enums"]["app_role"]
@@ -11520,6 +11585,23 @@ export type Database = {
           last_error: string
           last_ok_at: string
           last_polled_at: string
+        }[]
+      }
+      gift_invite_info: {
+        Args: { p_secret: string }
+        Returns: {
+          alliance_name: string
+          expires_at: string
+          label: string
+          usable: boolean
+        }[]
+      }
+      gift_invite_scan_status: {
+        Args: { p_link_id: string; p_secret: string }
+        Returns: {
+          error: string
+          name: string
+          status: string
         }[]
       }
       gift_member_status: {
@@ -12154,6 +12236,7 @@ export type Database = {
           rows: number
         }[]
       }
+      revoke_gift_invite: { Args: { p_invite_id: string }; Returns: undefined }
       ruby_dollar_rate: { Args: never; Returns: number }
       save_alliance_setting: {
         Args: { p_key: string; p_value: Json }
@@ -12337,6 +12420,16 @@ export type Database = {
           total_bytes: number
           total_pretty: string
         }[]
+      }
+      submit_gift_invite_scan: {
+        Args: {
+          p_game_uid: number
+          p_name?: string
+          p_secret: string
+          p_store: string
+          p_uuid: string
+        }
+        Returns: string
       }
       tier_rank: { Args: { p_tier: string }; Returns: number }
       unlink_player: { Args: { p_player_id: string }; Returns: undefined }

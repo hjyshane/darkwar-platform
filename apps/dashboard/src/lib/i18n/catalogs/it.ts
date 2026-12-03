@@ -2395,4 +2395,15 @@ export const it: Catalog = {
     'Lo store ha risposto qualcosa che questa pagina non sa leggere.',
   'Account from the VN store (the Dark War: Survival VN app)':
     'Account dello store VN (l’app Dark War: Survival VN)',
+  'Link for gift codes': 'Collegamento per i codici regalo',
+  'Link your account for gift codes': 'Collega il tuo account per i codici regalo',
+  'This invite link does not work: it is wrong, expired or withdrawn.':
+    'Questo link di invito non funziona: è errato, scaduto o ritirato.',
+  'Gift codes for {alliance}: scan with the game and your account is added. Only your store login is kept, for gift codes; nothing else is shared.':
+    'Codici regalo per {alliance}: scansiona con il gioco e il tuo account viene aggiunto. Si conserva solo il tuo accesso allo store, per i codici regalo; nient’altro viene condiviso.',
+  'Checking with the store…': 'Verifica con lo store…',
+  'Linked {name}. Gift codes for {alliance} will be sent to it.':
+    '{name} collegato. I codici regalo di {alliance} saranno inviati a questo account.',
+  'Open in Dark War on this phone': 'Apri Dark War su questo telefono',
+  'Waiting for Dark War to log in…': 'In attesa dell’accesso a Dark War…',
 };

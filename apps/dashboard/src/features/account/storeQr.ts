@@ -143,6 +143,64 @@ export function readQrPoll(body: unknown, token: string): QrPoll {
   return { state: 'linked', uid: Number(uid), key: key.toLowerCase(), name };
 }
 
+// ON A PHONE there is no second screen to scan. The store page then opens the
+// game itself: darkwarapp://login?token=<token>&url=<page to come back to>
+// (global bundle assets_v2026-12-2; the VN one does the same). The game logs the
+// token in and opens the page again, which picks the same token back up from
+// its address and keeps asking the store. Not yet tried on a phone here.
+
+/** The link that opens the game and logs `token` in, then returns to `back`. */
+export function gameLoginLink(token: string, back: string): string {
+  return `darkwarapp://login?token=${encodeURIComponent(token)}&url=${encodeURIComponent(back)}`;
+}
+
+const RESUME_KEYS = ['qr', 'qrstore'] as const;
+
+function hashParts(href: string): { url: URL; path: string; params: URLSearchParams } | null {
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return null;
+  }
+  const [path = '', query = ''] = url.hash.slice(1).split('?');
+  return { url, path, params: new URLSearchParams(query) };
+}
+
+function withHashParams(url: URL, path: string, params: URLSearchParams): string {
+  const query = params.toString();
+  url.hash = query === '' ? path : `${path}?${query}`;
+  return url.toString();
+}
+
+/** This page's address with the token being waited for, so the page the game
+ * opens again can carry on with it. */
+export function withResume(href: string, token: string, store: Store): string {
+  const parts = hashParts(href);
+  if (parts === null) return href;
+  parts.params.set('qr', token);
+  parts.params.set('qrstore', store);
+  return withHashParams(parts.url, parts.path, parts.params);
+}
+
+/** The token an address asks this page to carry on with, if any. */
+export function readResume(href: string): { token: string; store: Store } | null {
+  const parts = hashParts(href);
+  const token = parts?.params.get('qr')?.trim() ?? '';
+  if (!UUID.test(token)) return null;
+  const store = parts?.params.get('qrstore') === 'vn' ? 'vn' : 'global';
+  return { token: token.toLowerCase(), store };
+}
+
+/** The address without the carry-on token: once picked up, a reload must not
+ * pick it up again. */
+export function withoutResume(href: string): string {
+  const parts = hashParts(href);
+  if (parts === null) return href;
+  for (const key of RESUME_KEYS) parts.params.delete(key);
+  return withHashParams(parts.url, parts.path, parts.params);
+}
+
 /** Ask the store for a fresh login QR. */
 export async function requestQrToken(
   fetcher: typeof fetch = fetch,

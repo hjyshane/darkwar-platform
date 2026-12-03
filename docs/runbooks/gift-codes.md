@@ -295,3 +295,23 @@ Follow로 복사된 공식 코드 글이 없었다(Follow는 지난 글을 복�
 - 방법: 기프트 호출마다 `x-alliance-id` 헤더에 탭의 연맹을 실어 보낸다(`data.ts` `setGiftAlliance`). `fetchWithAlliance`는 요청이 이미
   헤더를 가지고 있으면 덮어쓰지 않는다. DB(0193 `active_alliance()`)가 어드민에게만 아무 연맹이나 허용하므로 권한은 그대로.
 - Sender(발신기)와 Discord 피드는 원래 전역이라 탭과 무관.
+
+## 0363: 초대 링크 — 로그인 없이 멤버가 직접 키 연결
+
+- 간부: Gift codes › **Invite links**에서 링크 생성(라벨, 7/14/30일). 링크는 **만든 직후 한 번만** 보인다 — DB에는 비밀값의
+  SHA-256만 남는다(`gift_invites.secret_hash`, API로 못 읽음). 표에서 사용 수·상태 확인, **Withdraw**로 회수.
+  어드민 탭이 있으면 링크는 그 탭의 연맹 것.
+- 멤버: `https://cbfw.us/#/gift-invite/<64 hex>`를 로그인 없이 연다 → 스토어 QR을 게임으로 스캔 → "Checking with the store…" →
+  "Linked {이름}". 폰에서는 **Open in Dark War on this phone**(스토어의 `darkwarapp://login` 딥 링크)으로 같은 폰의 게임을 연다.
+  돌아오면 주소의 `?qr=…&qrstore=…`로 같은 QR 폴링을 이어간다.
+- 브라우저가 보낸 "플레이어 P, 키 K"는 **그대로 믿지 않는다**. `internal.gift_invite_tick`(pg_cron `gift-invite-verify`, 5초,
+  할 일이 있을 때만 예약되고 없으면 스스로 해제)이 pg_net으로 그 스토어의 `getuser.php?uuid=K`를 직접 묻고, 답이 `code 0`이고
+  `result.token = P`일 때만 저장. 아니면 `refused`와 이유. 2분 안에 답이 없으면 refused. 그래서 링크로 남의 키를 덮어쓸 수 없다.
+  저장 직전에 링크를 **다시** 확인한다: 스캔이 기다리는 사이 링크가 회수·만료·사용 한도 도달이면 저장하지 않는다(초대 행을 잠가서
+  동시에 두 스캔이 마지막 1회를 나눠 갖지 못한다).
+- 저장: 연맹 명단(`alliance_roster_latest`)에 없는 사람이면 저장된 ID(`gift_extra_players`)로 추가, 키는 `gift_player_keys`에
+  upsert(store 포함, 만료 표시 해제). **Auto는 켜지 않는다** — 간부가 Members 표에서 체크.
+- 제한: 링크당 1시간에 200 스캔. 같은 스캔이 대기 중이면 같은 id를 돌려준다.
+- anon 함수 3개(`gift_invite_info`, `submit_gift_invite_scan`, `gift_invite_scan_status`)는 57·990 테스트에 검토된 예외로 등록.
+- 배포: `db push`(0363). 머지 후 링크 하나 만들어 실제 폰/PC로 한 번 연결해 볼 것 — 스토어가 서버 쪽 `getuser.php` 확인에
+  같은 답을 주는지, 폰 딥 링크 복귀가 되는지는 아직 실제로 돌려 본 적 없다.

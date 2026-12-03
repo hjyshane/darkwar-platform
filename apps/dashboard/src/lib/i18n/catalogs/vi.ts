@@ -2357,4 +2357,15 @@ export const vi: Catalog = {
     'Cửa hàng trả về nội dung mà trang này không đọc được.',
   'Account from the VN store (the Dark War: Survival VN app)':
     'Tài khoản cửa hàng VN (ứng dụng Dark War: Survival VN)',
+  'Link for gift codes': 'Liên kết nhận mã quà tặng',
+  'Link your account for gift codes': 'Liên kết tài khoản để nhận mã quà tặng',
+  'This invite link does not work: it is wrong, expired or withdrawn.':
+    'Liên kết mời này không dùng được: sai, đã hết hạn hoặc đã bị thu hồi.',
+  'Gift codes for {alliance}: scan with the game and your account is added. Only your store login is kept, for gift codes; nothing else is shared.':
+    'Mã quà tặng cho {alliance}: quét bằng game là tài khoản của bạn được thêm. Chỉ lưu phiên đăng nhập cửa hàng của bạn, dùng cho mã quà tặng; không chia sẻ gì khác.',
+  'Checking with the store…': 'Đang xác nhận với cửa hàng…',
+  'Linked {name}. Gift codes for {alliance} will be sent to it.':
+    'Đã liên kết {name}. Mã quà tặng của {alliance} sẽ được gửi đến tài khoản này.',
+  'Open in Dark War on this phone': 'Mở Dark War trên điện thoại này',
+  'Waiting for Dark War to log in…': 'Đang chờ Dark War đăng nhập…',
 };

@@ -42,7 +42,12 @@ select is(
 --     alliance a channel belongs to; nothing else;
 --   joinable_alliances (0193): our own alliances' names, for the join form;
 --   planner_building_ids (0286): building ids some account has shown, never
---     whose.
+--     whose;
+--   gift_invite_info, submit_gift_invite_scan, gift_invite_scan_status (0363):
+--     signed out by design, the invite link's secret is the check. They show
+--     an invite's alliance name and expiry, and the state of a scan made with
+--     that same secret; the one write is a pending scan, saved only once the
+--     store confirms the key is that player's.
 select is(
   array(
     select p.oid::regprocedure::text
@@ -58,7 +63,8 @@ select is(
          'active_alliance', 'current_app_role', 'has_permission',
          'is_service_request', 'primary_own_alliance', 'tier_rank',
          'notification_channel_alliance', 'joinable_alliances',
-         'planner_building_ids')
+         'planner_building_ids',
+         'gift_invite_info', 'submit_gift_invite_scan', 'gift_invite_scan_status')
      order by 1),
   array[]::text[],
   'every SECURITY DEFINER function anon or authenticated can call checks its caller');

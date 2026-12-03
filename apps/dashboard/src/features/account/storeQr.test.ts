@@ -1,12 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   STORE_ORIGIN,
+  gameLoginLink,
   parseBody,
   pollQrLogin,
   readQrPoll,
   readQrToken,
+  readResume,
   readStoreHandOff,
   requestQrToken,
+  withResume,
+  withoutResume,
 } from './storeQr';
 
 // Made-up values: no real login token or player is in this file.
@@ -137,5 +141,36 @@ describe('the requests', () => {
     await expect(pollQrLogin(SAMPLE_QR, async () => answer('', 500))).resolves.toEqual({
       state: 'waiting',
     });
+  });
+});
+
+describe('opening the game on a phone', () => {
+  const page = 'https://cbfw.us/#/gift-invite/abc';
+
+  it('builds the link the store page uses, with the page to come back to', () => {
+    expect(gameLoginLink(SAMPLE_QR, page)).toBe(
+      `darkwarapp://login?token=${SAMPLE_QR}&url=${encodeURIComponent(page)}`,
+    );
+  });
+
+  it('carries the token on the way back, and picks it up again', () => {
+    const back = withResume(page, SAMPLE_QR, 'vn');
+    expect(back).toBe(`https://cbfw.us/#/gift-invite/abc?qr=${SAMPLE_QR}&qrstore=vn`);
+    expect(readResume(back)).toEqual({ token: SAMPLE_QR, store: 'vn' });
+    expect(readResume(withResume(page, SAMPLE_QR, 'global'))).toEqual({
+      token: SAMPLE_QR,
+      store: 'global',
+    });
+  });
+
+  it('keeps the rest of the address, and drops only the token once picked up', () => {
+    const back = withResume('https://cbfw.us/#/account/gift-key?x=1', SAMPLE_QR, 'global');
+    expect(withoutResume(back)).toBe('https://cbfw.us/#/account/gift-key?x=1');
+    expect(withoutResume(withResume(page, SAMPLE_QR, 'vn'))).toBe(page);
+  });
+
+  it('ignores an address without a usable token', () => {
+    expect(readResume(page)).toBeNull();
+    expect(readResume('https://cbfw.us/#/x?qr=nope')).toBeNull();
   });
 });

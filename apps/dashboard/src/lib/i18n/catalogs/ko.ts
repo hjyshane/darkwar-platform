@@ -2345,4 +2345,15 @@ export const ko: Catalog = {
     '스토어가 이 페이지에서 읽을 수 없는 답을 보냈어요.',
   'Account from the VN store (the Dark War: Survival VN app)':
     'VN 상점 계정 (Dark War: Survival VN 앱)',
+  'Link for gift codes': '기프트 코드 연결',
+  'Link your account for gift codes': '기프트 코드용 계정 연결',
+  'This invite link does not work: it is wrong, expired or withdrawn.':
+    '이 초대 링크는 쓸 수 없어요: 잘못됐거나, 만료됐거나, 철회됐어요.',
+  'Gift codes for {alliance}: scan with the game and your account is added. Only your store login is kept, for gift codes; nothing else is shared.':
+    '{alliance} 기프트 코드: 게임으로 스캔하면 계정이 추가돼요. 기프트 코드용 스토어 로그인만 보관하고, 그 밖에는 아무것도 공유하지 않아요.',
+  'Checking with the store…': '스토어에서 확인하는 중…',
+  'Linked {name}. Gift codes for {alliance} will be sent to it.':
+    '{name} 연결됨. {alliance} 기프트 코드가 이 계정으로 보내져요.',
+  'Open in Dark War on this phone': '이 휴대폰에서 Dark War 열기',
+  'Waiting for Dark War to log in…': 'Dark War 로그인을 기다리는 중…',
 };

@@ -178,17 +178,25 @@ export const ACCOUNT_GIFT_KEY = '#/account/gift-key';
 
 /** The account tab an address opens, or null for the page's default. Only these
  * two of its tabs have an address. */
-export function accountTabFromHash(hash: string): 'plans' | 'account' | null {
+export function accountTabFromHash(fullHash: string): 'plans' | 'account' | null {
+  const at = fullHash.indexOf('?');
+  const hash = at < 0 ? fullHash : fullHash.slice(0, at);
   if (hash === ACCOUNT_PLANS) return 'plans';
   if (hash === ACCOUNT_GIFT_KEY) return 'account';
+  // Back from the game with a store QR still to finish (GiftKeyQr's resume,
+  // `?qr=…`): that QR is on Manage account, whichever address opened it.
+  if (hash === '#/account' && at >= 0 && new URLSearchParams(fullHash.slice(at + 1)).has('qr')) {
+    return 'account';
+  }
   return null;
 }
 
 /** An address that lands on a section of its page rather than its top. The page
  * scrolls there itself once the section has rendered; the shell must not reset
  * the scroll to the top for it (AppShell), or the landing is undone. */
-export function landsOnSection(hash: string): boolean {
-  return hash === ACCOUNT_GIFT_KEY;
+export function landsOnSection(fullHash: string): boolean {
+  const at = fullHash.indexOf('?');
+  return (at < 0 ? fullHash : fullHash.slice(0, at)) === ACCOUNT_GIFT_KEY;
 }
 
 /** The planner is ONE page since 2026-11-20 (owner): stock and buffs sit at its
@@ -301,6 +309,9 @@ export function routeFromHash(fullHash: string): Route {
   if (MEMBERS.matches(hash)) {
     return 'members';
   }
+  if (GIFT_INVITE_HASH.test(hash)) {
+    return 'giftInvite';
+  }
   if (HIVE.matches(hash) || hash === HIVE_NEW) {
     return 'hive';
   }
@@ -334,6 +345,22 @@ export function routeFromHash(fullHash: string): Route {
 /** The player a `#/player/<uuid>` address names, or null for any other. */
 export function playerIdFromHash(hash: string): string | null {
   return PLAYER_HASH.exec(hash)?.[1] ?? null;
+}
+
+/** An invite link for linking a gift key signed out (0363): `#/gift-invite/`
+ * and the 64-hex secret, optionally followed by `?...` the page itself reads. */
+const GIFT_INVITE_HASH = /^#\/gift-invite\/([0-9a-f]{64})$/;
+
+/** The secret an invite address carries, or null for any other address. */
+export function giftInviteSecretFromHash(fullHash: string): string | null {
+  const at = fullHash.indexOf('?');
+  const hash = at < 0 ? fullHash : fullHash.slice(0, at);
+  return GIFT_INVITE_HASH.exec(hash)?.[1] ?? null;
+}
+
+/** The address an invite secret opens. */
+export function giftInviteHash(secret: string): string {
+  return `#/gift-invite/${secret}`;
 }
 
 /** The alliance an `#/alliance/<uuid>` address names, or null. */

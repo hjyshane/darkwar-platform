@@ -338,3 +338,49 @@ export async function setGiftDiscordFeed(enabled: boolean): Promise<void> {
     throw new Error(error.message);
   }
 }
+
+/** An invite link (0363), as officers see it: never its secret. */
+export interface GiftInvite {
+  invite_id: string;
+  label: string | null;
+  created_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  max_uses: number | null;
+  uses: number;
+}
+
+export async function fetchGiftInvites(): Promise<GiftInvite[]> {
+  const { data, error } = await scoped(
+    supabase
+      .from('gift_invites')
+      .select('invite_id, label, created_at, expires_at, revoked_at, max_uses, uses')
+      .order('created_at', { ascending: false })
+      .limit(50),
+  );
+  if (error) {
+    throw new Error(`invite links query failed: ${error.message}`);
+  }
+  return (data ?? []) as GiftInvite[];
+}
+
+/** Make an invite link for the alliance; its secret comes back this once. */
+export async function createGiftInvite(label: string, days: number): Promise<string> {
+  const { data, error } = await scoped(
+    supabase.rpc('create_gift_invite', {
+      p_days: days,
+      ...(label.trim() === '' ? {} : { p_label: label.trim() }),
+    }),
+  );
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data;
+}
+
+export async function revokeGiftInvite(inviteId: string): Promise<void> {
+  const { error } = await scoped(supabase.rpc('revoke_gift_invite', { p_invite_id: inviteId }));
+  if (error) {
+    throw new Error(error.message);
+  }
+}
