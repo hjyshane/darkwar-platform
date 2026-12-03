@@ -8,6 +8,7 @@ import {
   type PeriodRank,
   defaultPeriod,
   overlayPeriodRanks,
+  periodFailureNote,
   periodKey,
   periodOptions,
   periodStatus,
@@ -142,5 +143,26 @@ describe('periodStatus', () => {
 
   test('is unbuilt with no rows, whatever the dates', () => {
     expect(periodStatus(FINISHED, [], after)).toMatchObject({ state: 'unbuilt', builtAt: null });
+  });
+});
+
+describe('periodFailureNote', () => {
+  const fallback = 'The rank column shows the newest period worked out instead.';
+
+  test('says nothing when nothing failed', () => {
+    expect(periodFailureNote(null, false, fallback)).toBeNull();
+  });
+
+  test('names the fallback when no answer for the period was ever loaded', () => {
+    expect(periodFailureNote(new Error('timeout'), false, fallback)).toBe(
+      `Could not load that period's ranks: timeout. ${fallback}`,
+    );
+  });
+
+  test('does not claim a fallback when the period is still shown from cache', () => {
+    // A failed refresh keeps the earlier data: the figures ARE this period's.
+    const note = periodFailureNote(new Error('timeout'), true, fallback);
+    expect(note).toContain('Could not refresh');
+    expect(note).not.toContain('newest period');
   });
 });
