@@ -41,7 +41,7 @@ values ('00000000-0000-4000-8000-00000000f931', 'MYKEYCODE', 'unverified');
 
 -- ----------------------------------------------------------------- reachable
 select ok(
-  not has_function_privilege('anon', 'public.save_my_gift_key(bigint, uuid)', 'execute')
+  not has_function_privilege('anon', 'public.save_my_gift_key(bigint, uuid, text)', 'execute')
   and not has_function_privilege('anon', 'public.my_gift_keys()', 'execute')
   and not has_function_privilege('anon', 'public.remove_my_gift_key(bigint)', 'execute'),
   'anon can reach none of it');

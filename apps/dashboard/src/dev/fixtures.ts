@@ -1757,6 +1757,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         has_key: true,
         key_expired: false,
         auto_claim: true,
+        key_store: 'vn',
       },
       {
         game_uid: 1000000000000003,
@@ -1768,6 +1769,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         has_key: true,
         key_expired: true,
         auto_claim: false,
+        key_store: 'global',
       },
       {
         game_uid: 1000000000000004,
@@ -1789,6 +1791,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         has_key: true,
         updated_at: '2026-11-30T09:00:00Z',
         expired_at: null,
+        store: 'global',
       },
       {
         game_uid: 1000000000000005,
@@ -1796,6 +1799,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         has_key: true,
         updated_at: '2026-11-20T09:00:00Z',
         expired_at: '2026-11-27T12:00:00Z',
+        store: 'vn',
       },
     ],
   ],

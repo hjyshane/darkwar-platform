@@ -61,11 +61,34 @@ describe('GiftKeyQr', () => {
     await wait(POLL_MS);
     expect(onScanned).not.toHaveBeenCalled();
     await wait(POLL_MS);
-    expect(onScanned).toHaveBeenCalledWith({ uid: UID, key: SAMPLE_QR, name: 'Duck' });
+    expect(onScanned).toHaveBeenCalledWith({
+      uid: UID,
+      key: SAMPLE_QR,
+      name: 'Duck',
+      store: 'global',
+    });
     expect(container.querySelector('img')).toBeNull();
     // The store was asked about this QR's token, and nothing else was sent anywhere.
     expect(
       fetcher.mock.calls.every(([url]) => url.startsWith('https://pay.darkwar-survival.com/')),
+    ).toBe(true);
+  });
+
+  it('asks the VN store instead for an account from the VN build', async () => {
+    const fetcher = store([
+      { code: 0, result: { token: String(UID), uuid: SAMPLE_QR, name: 'Vn' } },
+    ]);
+    vi.stubGlobal('fetch', fetcher);
+    const onScanned = vi.fn();
+    render(<GiftKeyQr onScanned={onScanned} />);
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /VN store/ }));
+    await openQr();
+    await wait(POLL_MS);
+    expect(onScanned).toHaveBeenCalledWith({ uid: UID, key: SAMPLE_QR, name: 'Vn', store: 'vn' });
+    expect(fetcher.mock.calls.length).toBeGreaterThan(0);
+    expect(
+      fetcher.mock.calls.every(([url]) => url.startsWith('https://store-vn.darkwar-survival.com/')),
     ).toBe(true);
   });
 

@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n';
-import { POLL_MS, QR_LIFETIME_MS, type QrPoll, pollQrLogin, requestQrToken } from './storeQr';
+import {
+  POLL_MS,
+  QR_LIFETIME_MS,
+  type QrPoll,
+  type Store,
+  pollQrLogin,
+  requestQrToken,
+} from './storeQr';
 
-/** What a finished scan hands back: the game UID and the key, from the store. */
+/** What a finished scan hands back: the game UID and the key, from the store,
+ * and which store it was (0361). */
 export interface ScannedLogin {
   uid: number;
   key: string;
   name: string;
+  store: Store;
 }
 
 interface GiftKeyQrProps {
@@ -16,7 +25,7 @@ interface GiftKeyQrProps {
 type View =
   | { phase: 'idle' }
   | { phase: 'loading' }
-  | { phase: 'showing'; token: string; image: string; deadline: number }
+  | { phase: 'showing'; token: string; image: string; deadline: number; store: Store }
   | { phase: 'expired' }
   | { phase: 'failed'; problem: string };
 
@@ -32,6 +41,8 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
   const t = useT();
   const [view, setView] = useState<View>({ phase: 'idle' });
   const [now, setNow] = useState(() => Date.now());
+  // An account from the VN build scans the VN store's QR (0361).
+  const [store, setStore] = useState<Store>('global');
   // The latest callback, without restarting the poll whenever the parent renders.
   const scanned = useRef(onScanned);
   scanned.current = onScanned;
@@ -39,12 +50,12 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
   async function start() {
     setView({ phase: 'loading' });
     try {
-      const token = await requestQrToken();
+      const token = await requestQrToken(undefined, store);
       // Only this screen needs the QR drawer: load it when a QR is asked for.
       const { toDataURL } = await import('qrcode');
       const image = await toDataURL(token, { width: 240, margin: 2 });
       setNow(Date.now());
-      setView({ phase: 'showing', token, image, deadline: Date.now() + QR_LIFETIME_MS });
+      setView({ phase: 'showing', token, image, deadline: Date.now() + QR_LIFETIME_MS, store });
     } catch (e) {
       setView({ phase: 'failed', problem: e instanceof Error ? e.message : String(e) });
     }
@@ -67,7 +78,7 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
       }
       let poll: QrPoll;
       try {
-        poll = await pollQrLogin(view.token);
+        poll = await pollQrLogin(view.token, undefined, view.store);
       } catch {
         poll = { state: 'waiting' };
       }
@@ -89,7 +100,7 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
           return;
         case 'linked':
           setView({ phase: 'idle' });
-          scanned.current({ uid: poll.uid, key: poll.key, name: poll.name });
+          scanned.current({ uid: poll.uid, key: poll.key, name: poll.name, store: view.store });
           return;
       }
     };
@@ -138,6 +149,15 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
         </div>
       ) : (
         <p>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={store === 'vn'}
+              disabled={view.phase === 'loading'}
+              onChange={(e) => setStore(e.target.checked ? 'vn' : 'global')}
+            />{' '}
+            {t('Account from the VN store (the Dark War: Survival VN app)')}
+          </label>{' '}
           {view.phase === 'expired' && <span className="muted">{t('This QR has expired.')} </span>}
           <button type="button" disabled={view.phase === 'loading'} onClick={() => void start()}>
             {view.phase === 'loading'
