@@ -2609,6 +2609,37 @@ export const tr: Catalog = {
   'formerly {name}': 'eski adı {name}',
   'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
     "Ctrl K tuşlarına bas (Mac'te ⌘ K) ya da bu kutuya tıkla; bir ekranın, oyuncunun veya ittifakın adını yazıp doğrudan oraya git. Oyuncu eski bir adıyla veya oyun UID'siyle de bulunur.",
+  // Shield alerts (0367)
+  'Shield alerts': 'Kalkan uyarıları',
+  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
+    'Karakterlerinden birinin kalkanı bitmeden önce ittifakın Discord kanalı seni etiketler. Kalkan süresi haritadan okunur; bu yüzden üssün en son görüldüğü an kadar günceldir.',
+  'Discord: {name}': 'Discord: {name}',
+  connected: 'bağlı',
+  'Connect Discord': "Discord'u bağla",
+  'Not connected to Discord. Alerts mention you by your Discord account.':
+    'Discord bağlı değil. Uyarılar seni Discord hesabınla etiketler.',
+  'When to mention you': 'Ne zaman etiketlensin',
+  '3 h before': '3 sa önce',
+  '1 h before': '1 sa önce',
+  '30 min before': '30 dk önce',
+  '10 min before': '10 dk önce',
+  'When it ends': 'Bittiğinde',
+  'Not seen on the map yet': 'Haritada henüz görülmedi',
+  'Last seen {ago}': 'Son görülme {ago}',
+  'Shield until {time}': 'Kalkan {time} zamanına kadar',
+  'Shield ended {time}': 'Kalkan {time} zamanında bitti',
+  'No shield when last seen': 'Son görüldüğünde kalkan yoktu',
+  'Not on our alliance roster: no alert can go out.':
+    'İttifak listemizde değil: uyarı gönderilemez.',
+  'Your alliance has not picked a Discord channel for these yet.':
+    'İttifakın bu uyarılar için henüz bir Discord kanalı seçmedi.',
+  'Send a test': 'Test gönder',
+  'Test queued: it should appear in Discord within a minute.':
+    "Test sıraya alındı: bir dakika içinde Discord'da görünmeli.",
+  'A test went out in the last ten minutes. Try again later.':
+    'Son on dakikada bir test gönderildi. Daha sonra tekrar dene.',
+  'Last alert failed: {error}': 'Son uyarı başarısız: {error}',
+  'That character is not linked to your account.': 'Bu karakter hesabına bağlı değil.',
   'How to read this': 'Nasıl okunur',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     'Oyun bu ittifakın katılım ayarını {value} olarak bildiriyor. Bunun herkesin katılabileceği mi yoksa başvurunun onay gerektirdiği mi anlamına geldiği henüz doğrulanmadı.',

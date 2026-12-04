@@ -2528,6 +2528,36 @@ export const zh: Catalog = {
   'formerly {name}': '曾用名 {name}',
   'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
     '按 Ctrl K（Mac 上为 ⌘ K）或点击此框，输入页面、玩家或联盟名称即可直达。也可以用曾用名或游戏 UID 查找玩家。',
+  // Shield alerts (0367)
+  'Shield alerts': '护盾提醒',
+  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
+    '在你的角色护盾结束前，联盟的 Discord 频道会提及你。护盾时间读自地图，所以只与该基地最后一次被看到时一样新。',
+  'Discord: {name}': 'Discord：{name}',
+  connected: '已连接',
+  'Connect Discord': '连接 Discord',
+  'Not connected to Discord. Alerts mention you by your Discord account.':
+    '未连接 Discord。提醒会通过你的 Discord 账号提及你。',
+  'When to mention you': '何时提及你',
+  '3 h before': '提前 3 小时',
+  '1 h before': '提前 1 小时',
+  '30 min before': '提前 30 分钟',
+  '10 min before': '提前 10 分钟',
+  'When it ends': '结束时',
+  'Not seen on the map yet': '尚未在地图上看到',
+  'Last seen {ago}': '最后看到 {ago}',
+  'Shield until {time}': '护盾至 {time}',
+  'Shield ended {time}': '护盾已于 {time} 结束',
+  'No shield when last seen': '最后看到时没有护盾',
+  'Not on our alliance roster: no alert can go out.': '不在我们联盟的名单上：无法发送提醒。',
+  'Your alliance has not picked a Discord channel for these yet.':
+    '你的联盟还没有为这些提醒选择 Discord 频道。',
+  'Send a test': '发送测试',
+  'Test queued: it should appear in Discord within a minute.':
+    '测试已排队：应在一分钟内出现在 Discord。',
+  'A test went out in the last ten minutes. Try again later.':
+    '最近十分钟内已发送过测试。请稍后再试。',
+  'Last alert failed: {error}': '上次提醒失败：{error}',
+  'That character is not linked to your account.': '该角色未关联到你的账号。',
   'How to read this': '如何解读',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     '游戏报告该联盟的加入设置为 {value}。这表示任何人都可以加入，还是申请需要批准，目前尚未确认。',

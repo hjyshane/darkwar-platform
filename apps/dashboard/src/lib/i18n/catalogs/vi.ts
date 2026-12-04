@@ -2598,6 +2598,38 @@ export const vi: Catalog = {
   'formerly {name}': 'tên cũ {name}',
   'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
     'Nhấn Ctrl K (⌘ K trên Mac), hoặc dùng ô này, rồi gõ tên màn hình, người chơi hoặc liên minh để tới thẳng đó. Người chơi còn tìm được bằng tên cũ hoặc UID trong game.',
+  // Shield alerts (0367)
+  'Shield alerts': 'Cảnh báo khiên',
+  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
+    'Trước khi khiên của một nhân vật của bạn hết, kênh Discord của liên minh sẽ nhắc bạn. Thời gian khiên được đọc từ bản đồ, nên chỉ mới bằng lần cuối căn cứ được nhìn thấy.',
+  'Discord: {name}': 'Discord: {name}',
+  connected: 'đã kết nối',
+  'Connect Discord': 'Kết nối Discord',
+  'Not connected to Discord. Alerts mention you by your Discord account.':
+    'Chưa kết nối Discord. Cảnh báo nhắc bạn qua tài khoản Discord của bạn.',
+  'When to mention you': 'Khi nào nhắc bạn',
+  '3 h before': 'Trước 3 giờ',
+  '1 h before': 'Trước 1 giờ',
+  '30 min before': 'Trước 30 phút',
+  '10 min before': 'Trước 10 phút',
+  'When it ends': 'Khi hết',
+  'Not seen on the map yet': 'Chưa thấy trên bản đồ',
+  'Last seen {ago}': 'Thấy lần cuối {ago}',
+  'Shield until {time}': 'Khiên đến {time}',
+  'Shield ended {time}': 'Khiên đã hết lúc {time}',
+  'No shield when last seen': 'Không có khiên khi thấy lần cuối',
+  'Not on our alliance roster: no alert can go out.':
+    'Không có trong danh sách liên minh của chúng ta: không thể gửi cảnh báo.',
+  'Your alliance has not picked a Discord channel for these yet.':
+    'Liên minh của bạn chưa chọn kênh Discord cho các cảnh báo này.',
+  'Send a test': 'Gửi thử',
+  'Test queued: it should appear in Discord within a minute.':
+    'Đã xếp hàng bản thử: sẽ xuất hiện trên Discord trong vòng một phút.',
+  'A test went out in the last ten minutes. Try again later.':
+    'Đã gửi một bản thử trong mười phút qua. Hãy thử lại sau.',
+  'Last alert failed: {error}': 'Cảnh báo gần nhất thất bại: {error}',
+  'That character is not linked to your account.':
+    'Nhân vật này không được liên kết với tài khoản của bạn.',
   'How to read this': 'Cách đọc',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     'Trò chơi báo cài đặt gia nhập của liên minh này là {value}. Chưa xác nhận được điều đó nghĩa là ai cũng có thể vào hay đơn xin cần được duyệt.',

@@ -43,6 +43,20 @@ create table auth.users (
   banned_until timestamptz, deleted_at timestamptz, is_anonymous boolean default false,
   is_super_admin boolean, confirmation_token text, recovery_token text
 );
+-- Which provider proved who an account is. 0367 reads the Discord user id from
+-- it (provider_id). Hosted has more columns (a generated email among them);
+-- these are the ones the migrations read, with hosted's names and nullability.
+create table auth.identities (
+  id uuid primary key default gen_random_uuid(),
+  provider_id text not null,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  identity_data jsonb not null,
+  provider text not null,
+  last_sign_in_at timestamptz,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  unique (provider_id, provider)
+);
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claims', true)::jsonb ->> 'sub', '')::uuid $$;
 create function auth.role() returns text language sql stable as $$

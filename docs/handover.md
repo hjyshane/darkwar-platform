@@ -11,6 +11,7 @@
 ## 2. 사람 몫 / 막힌 것
 
 - **0365 대기 — 게임으로 로그인 (12-04).** 주인 몫: ① `db push` 0365 → ② `supabase functions deploy game-login`(저장소 첫 Edge Function, 비밀 값 불필요). 대시보드는 머지로 배포되니 ②가 늦으면 게임 로그인 버튼만 오류. 확인 절차 `runbooks/game-sign-in.md`, 사연 `log/2026-12.md` 12-04. **0366(Ctrl K 플레이어·연맹 검색)도 `db push`만 남음** — push 전에는 멤버의 Ctrl K가 "Players and alliances could not be searched."를 띄우고 화면 검색은 그대로(미확인: 실데이터 속도; 로컬 20만 행에서 6글자·UID 15 ms 미만). **0368(다른 우리 연맹에 있는 부계정의 선물 키가 화면 연맹에 들어가 안 쓰이던 것)도 `db push`만** — push 전에 `runbooks/gift-codes.md` 0368의 읽기 전용 쿼리로 잘못 들어간 키를 센다; push가 그중 대상 연맹에 키가 없는 것을 옮기고 살아 있는 코드를 큐에 넣는다. 남의 연맹 농장 계정의 기존 키는 주인 결정(같은 절).
+- **0367 대기 — 쉴드 만료 알림 (12-04, PR 1).** 주인 몫, 순서 있음: ① 두 Windows PC `dw-notify`를 새 코드로 재시작(옛 것은 `shield_alert`를 자기 것으로 알아 pg_net과 **두 번** 보냄) → ② `db push` 0367 → ③ Supabase Auth **Allow manual linking** 켜기(Discord 연결 버튼) → ④ 관리자가 Settings › Notifications › Shield ending 채널 → ⑤ 계정 페이지 **테스트 보내기**. ①은 ④ 전에만 끝나면 된다. PR 2(관리자의 Discord 명단 매칭)는 아직 없음. `runbooks/shield-alerts.md`, `log/2026-12.md` 12-04.
 - **0364 대기 — 순서가 있다 (12-03, Capital Clash 서버별 창 · Server Clash 텔레포트).** 11-29 Capital Clash는 수집기 인스턴스가 꺼져 있어 **복구 불가**(간부 체크만 남음); 11-28 Server Clash 텔레포트는 잡혔는데 읽는 곳이 없었고, 다른 서버 수도의 시각이 우리 것으로 저장돼 11-14 창이 10분 일찍 끝났다. 주인 몫: ① `db push` 0364 → ② 그 **뒤에** 두 Windows PC Ingest·Sync 재시작(파서 1.1.0이 `server_id`를 보냄; 거꾸로 하면 Sync 400) → ③ 이 PC에서 `dw-collector backfill --command get.king.info --table capital_clash_times`(26 GB 스캔; push는 다시 읽지 말 것). 확인: Capital Clash 11-14 끝 15:30:02, Server Clash 페이지에 11-28. 0353·0354는 프로덕션에 있다(주인이 돌린 쿼리, 0363까지 — 확인함). `log/2026-12.md` 12-03.
 - **대시보드 리뷰 후속 — 실사이트 확인 남음 (11-25).** #672–#684 머지(확인함). 주인 보고(11-25, 미확인): `db push` 0347–0352, #677 `translate` 정리,
   Supabase 백업 확인 끝. 남은 것: 로그인 상태로 메뉴 편집·캘린더 카테고리·Site values 저장·Change history Undo·댓글 제한(0352)·CSP(지도·이미지·실시간), 데스크톱 Chrome 번역, 폰 사이드바 — 주인이 실사이트 확인을 건너뜀. `log/2026-11.md` 11-24·25.
@@ -69,6 +70,7 @@
 | 기존 스와이프 스윕(`dw-ui-worker sweep`)의 줌 | 11-18: BlueStacks 터치가 프로토콜 B라 `zoom.py` 핀치 무효 | `traps.md` |
 | 아이폰(iOS) 클라이언트의 APS zstd 키 | 모름. Android APK에서만 뽑았다. 맥 `.env`에 `DW_APS_ZSTD_KEY_FILE`이 없으면 그 체인은 압축 응답을 버린다 | `C:\DW_data\aps\README.md` |
 | 게임 로그인 Edge Function(`game-login`) | 12-04: 단위 테스트·pgTAP 365만. 실제 스토어·Auth로 미실행(자리표시자 주소는 Auth가 형식만 봄 — 소스 확인) | `runbooks/game-sign-in.md` |
+| 쉴드 알림: 웹훅 **사용자** 멘션 푸시, `linkIdentity` 왕복, 지도 쉴드 값의 신선도 | 12-04: pgTAP 367·단위 테스트·둘러보기 빌드만. 실제 Discord·Auth로 미실행 | `runbooks/shield-alerts.md` |
 
 ## 4. 문서가 서로 어긋난 곳
 
@@ -93,8 +95,6 @@
 - 11-19 끝난 등급 기간을 다시 빌드하면 부재가 사라지던 버그 (0335, v12); CBFW 등급 대거 변동의 진단 — `log/2026-11.md`
 - 11-18 맵 스윕을 게임의 좌표 이동 창으로(`goto-sweep`), 직접 요청·딥링크는 안 됨, BlueStacks 터치 사고 — `log/2026-11.md`
 - 11-18 게임 데이터가 Lua 5.5(패딩 기준·opcode 재번호) → 읽기 고침, `game-names` 1,000행 잘림 (#622) — `log/2026-11.md`
-- 11-17 게임 1.250.672의 APS zstd v1: 압축 응답 전부 유실 → 디코더·키 추출·백필 (#604) — `log/2026-11.md`
-- 11-16 수동 기간의 중도 가입자 점수 산정, 재적 비율로 보정 (0329, v11) — `log/2026-11.md`
 
 ## 7. 어디를 읽을지
 

@@ -1881,6 +1881,44 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
       },
     ],
   ],
+  // Shield alerts (0367): one character on, shielded and seen three hours ago;
+  // the alt off, its shield already down when last seen.
+  [
+    ['my-shield-alerts'],
+    [
+      {
+        player_id: '22222222-2222-4222-8222-222222222201',
+        game_uid: 1000000000000001,
+        name: 'Alpha',
+        enabled: true,
+        steps: [60, 10],
+        shield_end_at: ago(-150),
+        seen_at: ago(180),
+        alliance_code: 'CBFW',
+        channel_ready: true,
+        discord_linked: true,
+        last_queued_at: null,
+        last_delivered_at: null,
+        last_error: null,
+      },
+      {
+        player_id: '22222222-2222-4222-8222-222222222205',
+        game_uid: 1000000000000005,
+        name: 'Alpha alt',
+        enabled: false,
+        steps: [60, 10],
+        shield_end_at: ago(600),
+        seen_at: ago(40),
+        alliance_code: null,
+        channel_ready: false,
+        discord_linked: true,
+        last_queued_at: null,
+        last_delivered_at: null,
+        last_error: null,
+      },
+    ],
+  ],
+  [['my-discord-identity'], { linked: true, name: 'Alpha' }],
   [
     ['game-icons', 'hero'],
     new Map([
