@@ -112,6 +112,28 @@ export type RunnerView =
   | { kind: 'stopped'; text: string }
   | { kind: 'off'; text: string };
 
+export interface ExpiredKeys {
+  /** Names to print, the first few in table order. */
+  names: string[];
+  /** How many more there are beyond `names`. */
+  more: number;
+  total: number;
+}
+
+/** Who on the list has a key the Gift Center refused as expired (0357): their
+ * codes wait in the queue until they link again. Players left out are not
+ * counted - nothing is claimed for them, so their key does not matter. Null
+ * when there is nobody, so the page shows nothing rather than "0 expired". */
+export function expiredKeys(
+  members: ReadonlyArray<Pick<GiftMember, 'name' | 'has_key' | 'key_expired' | 'excluded'>>,
+  shown = 8,
+): ExpiredKeys | null {
+  const expired = members.filter((m) => m.has_key && m.key_expired && !m.excluded);
+  if (expired.length === 0) return null;
+  const names = expired.slice(0, shown).map((m) => m.name);
+  return { names, more: expired.length - names.length, total: expired.length };
+}
+
 /** What the sender is doing, in words, from `gift_runner_status`.
  *
  * "Off with a reason" is the sender stopping ITSELF (a block, a challenge, an

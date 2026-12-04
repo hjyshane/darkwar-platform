@@ -6,6 +6,7 @@ import {
   canQueue,
   claimLabel,
   claimableSelection,
+  expiredKeys,
   feedView,
   isLive,
   isUuid,
@@ -120,6 +121,43 @@ describe('playerClaim', () => {
 
   test('greyed out when there is no live code to claim', () => {
     expect(playerClaim(keyed, 0)).toEqual({ enabled: false, reason: 'No live code to claim.' });
+  });
+});
+
+describe('expiredKeys', () => {
+  const person = (name: string, over: Partial<GiftMember> = {}) => ({
+    name,
+    has_key: true,
+    key_expired: false,
+    excluded: false,
+    ...over,
+  });
+
+  test('nothing to say when every key works or there is none', () => {
+    expect(expiredKeys([person('Fine'), person('No key', { has_key: false })])).toBeNull();
+  });
+
+  test('names those whose key expired, in the order given', () => {
+    expect(
+      expiredKeys([
+        person('Ann', { key_expired: true }),
+        person('Bob'),
+        person('Cy', { key_expired: true }),
+      ]),
+    ).toEqual({ names: ['Ann', 'Cy'], more: 0, total: 2 });
+  });
+
+  test('leaves out players left out: nothing is claimed for them', () => {
+    expect(expiredKeys([person('Gone', { key_expired: true, excluded: true })])).toBeNull();
+  });
+
+  test('prints the first few and counts the rest', () => {
+    const many = Array.from({ length: 11 }, (_, i) => person(`P${i}`, { key_expired: true }));
+    expect(expiredKeys(many, 8)).toEqual({
+      names: ['P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'],
+      more: 3,
+      total: 11,
+    });
   });
 });
 

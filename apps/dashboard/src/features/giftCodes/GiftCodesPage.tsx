@@ -39,6 +39,7 @@ import {
   byRank,
   claimLabel,
   claimableSelection,
+  expiredKeys,
   feedView,
   isLive,
   parsePlayerLines,
@@ -338,6 +339,7 @@ export function GiftCodesPage() {
   const groups = rankGroups(people);
   const everyone = pickableUids(people);
   const claimingFor = claimFor === null ? undefined : people.find((m) => m.game_uid === claimFor);
+  const expired = expiredKeys(byRank(people));
 
   function toggle(uid: number) {
     setSelected((now) => {
@@ -401,6 +403,26 @@ export function GiftCodesPage() {
           slowly. Everyone on the roster is claimed for unless you leave them out below.
         </p>
       </div>
+
+      {/* Keys the Gift Center refused (0357), at the top because the Key column
+          that used to show them is gone, and because the fix is the player's:
+          an officer's part is to tell them. */}
+      {expired && (
+        <aside aria-label="Expired gift keys" className="reply-alerts gift-expired-keys">
+          <div className="reply-alerts-head">
+            <strong>
+              {expired.total} {expired.total === 1 ? 'key has' : 'keys have'} expired
+            </strong>
+          </div>
+          <p>
+            {expired.names.join(', ')}
+            {expired.more > 0 ? ` and ${expired.more} more` : ''}. Their codes wait until they link
+            again, on their account page (the Gift Center key link under Members) or through an
+            invite link. Those who sign in to this site are told when they do; anyone linked without
+            signing in hears it only from you.
+          </p>
+        </aside>
+      )}
 
       {(runner.data || feed.data) && (
         <section aria-label="Gift sender" className="panel">
