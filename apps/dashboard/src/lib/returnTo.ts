@@ -4,10 +4,11 @@
 // members-only wall, signs in — and lands on the overview. The page they were
 // sent to is gone, and on a phone they will not think to find it again.
 //
-// sessionStorage rather than localStorage, matching the decision in
-// `lib/supabase.ts`: the session itself dies when the browser closes, so a
-// return target that outlived it would send somebody to a page they were trying
-// to reach yesterday.
+// sessionStorage rather than localStorage: it only has to survive from the
+// members-only wall to the sign-in a moment later, in the same tab. One that
+// outlived the tab would send somebody to a page they were trying to reach
+// yesterday — even now that the session itself may outlive the browser
+// (`lib/authStorage.ts`).
 
 const KEY = 'dw:returnTo';
 

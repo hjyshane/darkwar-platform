@@ -3679,6 +3679,19 @@ kbd {
   width: 100%;
 }
 
+/* A tick box inside a form whose labels are stacked grids (`form label`):
+ * the box and its words on one line, the hint under the words. */
+.stay-signed-in {
+  align-items: center;
+  column-gap: var(--space-2);
+  grid-template-columns: auto 1fr;
+}
+
+.stay-signed-in-hint {
+  color: var(--fg-muted);
+  grid-column: 2;
+}
+
 .signin-alt {
   align-items: center;
   display: flex;
