@@ -27,9 +27,10 @@
 -- (0283's redeem_join_code), when the newest roster batch of an alliance of ours
 -- holds the character: member, and the character linked. Not on a roster: an
 -- account with nothing granted, which still needs a code. Membership is read
--- from the newest batch in alliance_member_snapshots - alliance_roster_latest's
--- rule - and not through that view, whose role check sees the service role
--- calling these functions as a viewer and returns nothing.
+-- from alliance_roster_latest, as everywhere. Nobody is signed in when the Edge
+-- Function calls these, so current_app_role() says viewer; the view still
+-- answers because these definer functions run as postgres, which its
+-- `or public.is_service_request()` (0152) lets in.
 --
 -- The scanned token is also that character's Gift Center key (0357), so it is
 -- saved wherever the character already has a key or is on the roster: signing
@@ -104,17 +105,11 @@ stable
 security definer
 set search_path = ''
 as $$
-  select s.alliance_id, s.player_id
-    from public.alliances a
-    cross join lateral (
-      select max(m.captured_at) as captured_at
-        from public.alliance_member_snapshots m
-       where m.alliance_id = a.alliance_id
-    ) n
-    join public.alliance_member_snapshots s
-      on s.alliance_id = a.alliance_id and s.captured_at = n.captured_at
-   where a.is_own and s.game_uid = p_game_uid
-   order by (a.alliance_id = public.primary_own_alliance()) desc, n.captured_at desc
+  select r.alliance_id, r.player_id
+    from public.alliance_roster_latest r
+    join public.alliances a on a.alliance_id = r.alliance_id and a.is_own
+   where r.game_uid = p_game_uid
+   order by (r.alliance_id = public.primary_own_alliance()) desc, r.captured_at desc
    limit 1;
 $$;
 

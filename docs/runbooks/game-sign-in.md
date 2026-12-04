@@ -21,7 +21,7 @@
 - VN 계정이 글로벌 QR을 스캔하면 스토어가 VN 쪽 토큰으로 넘긴다 — 같은 시계로 이어지고, 다른 스토어로만(돌 수 없음).
 - 함수용 SQL 다섯 개(`game_login_issue/ticket/move/resolve/attach`)는 **service_role만** 실행. anon·authenticated는 못 부른다(pgTAP 365 음성 테스트).
 - 스토어 요청은 분당 60 티켓까지.
-- 명단은 `alliance_roster_latest` **뷰를 쓰지 않고** 같은 규칙(연맹별 최신 `captured_at` 배치)으로 `alliance_member_snapshots`를 직접 읽는다. 뷰는 `current_app_role()`로 거르는데 서비스 롤 호출은 viewer로 보여 빈 결과가 된다.
+- 명단은 다른 곳과 같이 `alliance_roster_latest`에서 읽는다. 함수가 부를 때 로그인한 사람이 없어 `current_app_role()`은 viewer지만, 이 definer 함수들은 postgres로 돌고 뷰의 `or public.is_service_request()`(0152)가 그걸 들여보낸다.
 
 ## 주인 몫 (머지 뒤, 순서 있음)
 

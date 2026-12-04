@@ -27,7 +27,7 @@ insert into public.players (player_id, server_id, game_uid, current_name, power)
   ('00000000-0000-4000-8000-000000365b04', 580, 9365000000000004, 'Outsider', 60),
   ('00000000-0000-4000-8000-000000365b05', 580, 9365000000000005, 'Owner', 50);
 
--- One captured_at per batch: alliance_roster_latest's rule, which 0365 reads.
+-- One captured_at per batch: alliance_roster_latest takes the newest instant.
 insert into public.collectors (collector_id, name)
 values ('00000000-0000-4000-8000-000000365c01', 'game sign-in probe');
 insert into public.alliance_member_snapshots
