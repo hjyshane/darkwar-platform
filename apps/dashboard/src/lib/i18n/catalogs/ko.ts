@@ -2378,4 +2378,6 @@ export const ko: Catalog = {
     '게임으로 만든 계정: 항상 게임으로 로그인해요.',
   'This account was made with the game: sign in with the game to open it.':
     '게임으로 만든 계정이에요. 게임으로 로그인해서 여세요.',
+  'Stay signed in': '로그인 상태 유지',
+  'Untick on a shared computer.': '공용 컴퓨터에서는 체크를 해제하세요.',
 };

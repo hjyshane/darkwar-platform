@@ -2420,4 +2420,6 @@ export const es: Catalog = {
     'Creada con el juego: siempre inicia sesión con el juego.',
   'This account was made with the game: sign in with the game to open it.':
     'Esta cuenta se creó con el juego: inicia sesión con el juego para abrirla.',
+  'Stay signed in': 'Mantener la sesión iniciada',
+  'Untick on a shared computer.': 'Desmárcalo en un ordenador compartido.',
 };

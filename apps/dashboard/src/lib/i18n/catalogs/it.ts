@@ -2428,4 +2428,6 @@ export const it: Catalog = {
     'Creato con il gioco: accede sempre con il gioco.',
   'This account was made with the game: sign in with the game to open it.':
     'Questo account è stato creato con il gioco: accedi con il gioco per aprirlo.',
+  'Stay signed in': 'Resta connesso',
+  'Untick on a shared computer.': 'Togli la spunta su un computer condiviso.',
 };

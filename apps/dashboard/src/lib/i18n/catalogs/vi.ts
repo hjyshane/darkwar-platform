@@ -2391,4 +2391,6 @@ export const vi: Catalog = {
     'Tạo bằng trò chơi: luôn đăng nhập bằng trò chơi.',
   'This account was made with the game: sign in with the game to open it.':
     'Tài khoản này được tạo bằng trò chơi: hãy đăng nhập bằng trò chơi để mở.',
+  'Stay signed in': 'Duy trì đăng nhập',
+  'Untick on a shared computer.': 'Bỏ chọn nếu dùng máy tính chung.',
 };

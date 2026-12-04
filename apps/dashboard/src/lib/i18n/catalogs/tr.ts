@@ -2403,4 +2403,6 @@ export const tr: Catalog = {
     'Oyunla oluşturuldu: her zaman oyunla giriş yapar.',
   'This account was made with the game: sign in with the game to open it.':
     'Bu hesap oyunla oluşturuldu: açmak için oyunla giriş yapın.',
+  'Stay signed in': 'Oturumu açık tut',
+  'Untick on a shared computer.': 'Ortak bir bilgisayardaysan işareti kaldır.',
 };

@@ -13,6 +13,7 @@ const state = vi.hoisted(() => ({
   answers: [] as unknown[],
   bodies: [] as unknown[],
   verified: [] as string[],
+  order: [] as string[],
 }));
 
 vi.mock('../../lib/supabase', () => ({
@@ -29,6 +30,7 @@ vi.mock('../../lib/supabase', () => ({
     auth: {
       verifyOtp: async ({ token_hash }: { token_hash: string }) => {
         state.verified.push(token_hash);
+        state.order.push('session written');
         return { data: { user: { email: 'game-1100000000000579@game.test' } }, error: null };
       },
     },
@@ -46,6 +48,7 @@ beforeEach(() => {
   state.answers = [];
   state.bodies = [];
   state.verified = [];
+  state.order = [];
 });
 
 afterEach(() => {
@@ -60,7 +63,10 @@ describe('GameSignIn', () => {
       { state: 'signed_in', tokenHash: 'one-time', created: true },
     ] satisfies GameAnswer[];
     const onSignedIn = vi.fn();
-    const { container } = render(<GameSignIn onSignedIn={onSignedIn} />);
+    const before = vi.fn(() => state.order.push('stay signed in recorded'));
+    const { container } = render(<GameSignIn onSignedIn={onSignedIn} beforeSession={before} />);
+    // The sign-in form's box is the one that counts: no second box here.
+    expect(screen.queryByRole('checkbox', { name: /Stay signed in/ })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Show the login QR' }));
     await wait(0);
@@ -70,12 +76,18 @@ describe('GameSignIn', () => {
     expect(onSignedIn).not.toHaveBeenCalled();
     await wait(POLL_MS);
     expect(state.verified).toEqual(['one-time']);
+    expect(state.order).toEqual(['stay signed in recorded', 'session written']);
     expect(onSignedIn).toHaveBeenCalledWith('game-1100000000000579@game.test');
     expect(state.bodies).toEqual([
       { action: 'start', store: 'global' },
       { action: 'poll', token: TOKEN },
       { action: 'poll', token: TOKEN },
     ]);
+  });
+
+  it('offers its own "Stay signed in" where no other box is on the screen', () => {
+    render(<GameSignIn onSignedIn={vi.fn()} />);
+    expect(screen.getByRole('checkbox', { name: /Stay signed in/ })).toBeTruthy();
   });
 
   it('stops and says where to go when the character already has an account', async () => {

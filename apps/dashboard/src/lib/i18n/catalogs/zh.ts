@@ -2323,4 +2323,6 @@ export const zh: Catalog = {
   'Made with the game: it signs in with the game, always.': '由游戏创建：始终用游戏登录。',
   'This account was made with the game: sign in with the game to open it.':
     '此账号由游戏创建：请用游戏登录来打开它。',
+  'Stay signed in': '保持登录',
+  'Untick on a shared computer.': '在公用电脑上请取消勾选。',
 };

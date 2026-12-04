@@ -2414,4 +2414,6 @@ export const de: Catalog = {
     'Mit dem Spiel erstellt: meldet sich immer mit dem Spiel an.',
   'This account was made with the game: sign in with the game to open it.':
     'Dieses Konto wurde mit dem Spiel erstellt: Melde dich mit dem Spiel an, um es zu öffnen.',
+  'Stay signed in': 'Angemeldet bleiben',
+  'Untick on a shared computer.': 'Auf einem geteilten Computer das Häkchen entfernen.',
 };
