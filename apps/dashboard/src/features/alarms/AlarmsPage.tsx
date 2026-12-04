@@ -239,7 +239,7 @@ export function AlarmsPage() {
       </div>
 
       <div className="panel">
-        <div className="toolbar alarm-toolbar">
+        <div className="toolbar alarm-toolbar" data-tour="alarms-toolbar">
           <label className="alarm-zone">
             <span className="visually-hidden">Select your time zone</span>
             <Select
@@ -283,7 +283,7 @@ export function AlarmsPage() {
           <p className="empty">Nothing on the calendar in the next 14 days.</p>
         )}
 
-        <ol className="alarm-list">
+        <ol className="alarm-list" data-tour="alarms-list">
           {list.map((entry) => (
             <AlarmRow
               board={entry.category === null ? undefined : byCategory.get(entry.category)}

@@ -245,7 +245,7 @@ export function AtlasPage({
 
   return (
     <div className={selected !== null && panel === 'atlas' ? 'atlas atlas--sheet' : 'atlas'}>
-      <div className="hunt-map">
+      <div className="hunt-map" data-tour="map-canvas">
         <PannableMap focus={focus}>
           <AtlasMap
             atlas={drawn}
@@ -269,7 +269,7 @@ export function AtlasPage({
             />
           </AtlasMap>
         </PannableMap>
-        <div className="atlas-bar">
+        <div className="atlas-bar" data-tour="map-bar">
           <MapModeMenu mode={mode} onChange={setMode} />
           <MapLayerMenu layers={layers} onChange={setLayer} />
           {planMatch !== null && (
@@ -339,7 +339,7 @@ export function AtlasPage({
       </div>
 
       <aside className="hunt-side">
-        <div className="atlas-side__top">
+        <div className="atlas-side__top" data-tour="map-server">
           <label className="atlas-state">
             <span>{t('State')}</span>
             <select onChange={(event) => onServer(Number(event.target.value))} value={serverId}>
@@ -370,6 +370,7 @@ export function AtlasPage({
 
         <Tabs
           className="atlas-side__tabs"
+          tour="map-panels"
           label={t('Panel')}
           items={[
             { id: 'atlas' as const, label: t('Atlas') },
@@ -389,7 +390,7 @@ export function AtlasPage({
         />
 
         {/* Search and the base filters ask about bases, so they belong to Atlas. */}
-        <div className="atlas-side__filters" hidden={panel !== 'atlas'}>
+        <div className="atlas-side__filters" data-tour="map-filters" hidden={panel !== 'atlas'}>
           <label className="map-search">
             <span className="visually-hidden">{t('Search')}</span>
             <input

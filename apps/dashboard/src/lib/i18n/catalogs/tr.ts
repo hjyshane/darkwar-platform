@@ -1,8 +1,6 @@
 import type { Catalog } from '../core';
 
 export const tr: Catalog = {
-  'A player or alliance page is a header plus one tab at a time. Growth is first; the rest sit beside it.':
-    'Oyuncu veya ittifak sayfası bir başlık ve tek seferde bir sekmeden oluşur. İlk sekme Gelişim; diğerleri yanında durur.',
   Access: 'Erişim',
   Activity: 'Aktivite',
   'Admin menu': 'Yönetici menüsü',
@@ -33,8 +31,6 @@ export const tr: Catalog = {
   Email: 'E-posta',
   Events: 'Etkinlikler',
   'Expand the sidebar': 'Kenar çubuğunu genişlet',
-  'Five entries: Home, the alliance, Tools, Guides and Map. An entry with more than one screen lists them beneath it while it is open. On a phone the menu opens from the menu button.':
-    'Beş giriş: Ana Sayfa, ittifak, Araçlar, Rehberler ve Harita. Birden fazla ekranı olan bir giriş, açıkken bunları altında listeler. Telefonda menü, menü düğmesiyle açılır.',
   Fri: 'Cum',
   'From your officers': 'Yetkililerinden',
   'Game calendar': 'Oyun takvimi',
@@ -46,7 +42,6 @@ export const tr: Catalog = {
   Guides: 'Rehberler',
   'Hive move': 'Hive taşıma',
   Home: 'Ana Sayfa',
-  'How fresh is this?': 'Bu veri ne kadar güncel?',
   'I already have an account': 'Zaten hesabım var',
   'Invited to another of our alliances?': 'Diğer ittifaklarımızdan birine mi davet edildin?',
   Language: 'Dil',
@@ -88,8 +83,6 @@ export const tr: Catalog = {
   Planner: 'Planlayıcı',
   Player: 'Oyuncu',
   'Player Ranking': 'Oyuncu Sıralaması',
-  'Press Ctrl K (⌘ K on a Mac) to jump to any screen or alliance by name.':
-    "Herhangi bir ekrana veya ittifaka adıyla atlamak için Ctrl K tuşlarına bas (Mac'te ⌘ K).",
   Privacy: 'Gizlilik',
   'Privacy Policy': 'Gizlilik Politikası',
   Rankings: 'Sıralamalar',
@@ -125,16 +118,12 @@ export const tr: Catalog = {
   'Signing out…': 'Çıkış yapılıyor…',
   Skip: 'Atla',
   Sun: 'Paz',
-  'Tabs inside a screen': 'Ekran içindeki sekmeler',
   'Team A': 'A Takımı',
   'Team B': 'B Takımı',
   Terms: 'Şartlar',
   'Terms of Service': 'Hizmet Şartları',
   'The connection dropped, or the site was updated while this tab was open.':
     'Bağlantı koptu ya da bu sekme açıkken site güncellendi.',
-  'The menu on the left': 'Soldaki menü',
-  'The strip under the top bar says when data last arrived. A figure is only as recent as the last time the collector saw it.':
-    'Üst çubuğun altındaki şerit, verilerin en son ne zaman geldiğini gösterir. Bir değer, toplayıcının onu en son gördüğü an kadar günceldir.',
   'This page did not load': 'Bu sayfa yüklenemedi',
   'This ranking · weekly': 'Bu sıralama · haftalık',
   'This week': 'Bu hafta',
@@ -146,7 +135,6 @@ export const tr: Catalog = {
   'Virus resistance': 'Virüs direnci',
   Watch: 'Takip',
   Wed: 'Çar',
-  'Welcome tour': 'Tanıtım turu',
   'Which characters are you?': 'Hangi karakterler senin?',
   'Who goes where': 'Kim nereye',
   'You are here': 'Buradasın',
@@ -2383,4 +2371,209 @@ export const tr: Catalog = {
     '{name} bağlandı. {alliance} hediye kodları bu hesaba gönderilecek.',
   'Open in Dark War on this phone': 'Dark War’ı bu telefonda açın',
   'Waiting for Dark War to log in…': 'Dark War girişini bekliyor…',
+  'The menu': 'Menü',
+  'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
+    'Her ekran menüde: Ana Sayfa, ittifakın, Araçlar, Rehberler ve Harita. Birden fazla ekranı olan giriş, açılınca onları listeler. Telefonda menü ☰ düğmesiyle açılır.',
+  'Jump to any screen': 'Herhangi bir ekrana atla',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen or an alliance to go straight there.':
+    "Ctrl K tuşlarına bas (Mac'te ⌘ K) ya da bu kutuya tıkla; bir ekranın veya ittifakın adını yazıp doğrudan oraya git.",
+  'Game time at a glance': 'Oyun saati tek bakışta',
+  "The server's clock, the current season, and the next event your alliance has on, counting down.":
+    'Sunucunun saati, geçerli sezon ve ittifakının sıradaki etkinliği için geri sayım.',
+  'Is data still arriving?': 'Veri hâlâ geliyor mu?',
+  'Real-time sync means the collector is sending data now. If it says stopped, every figure is as of the last time it checked in; point at it to see when.':
+    'Canlı senkronizasyon, toplayıcının şu an veri gönderdiği anlamına gelir. Durdu yazıyorsa her değer toplayıcının son bağlantısı kadar günceldir; ne zaman olduğunu görmek için üzerine gel.',
+  'Your language': 'Dilin',
+  "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.":
+    'Site dokuz dil konuşur. Black Gold veya Hive gibi oyun etkinliklerinin ve özelliklerinin adları İngilizce kalır.',
+  'A guide on every screen': 'Her ekranda bir rehber',
+  'The first time you open a screen, a short guide like this one points out what matters on it. Press this button to see the guide for the screen you are on again.':
+    'Bir ekranı ilk açtığında, bunun gibi kısa bir rehber önemli yerleri gösterir. Bulunduğun ekranın rehberini yeniden görmek için bu düğmeye bas.',
+  "The alliance's events": 'İttifakın etkinlikleri',
+  'Black Gold, Frankie, the clashes and the season each have a screen of their own. Switch between them here.':
+    'Black Gold, Frankie, çatışmalar ve sezonun her birinin ayrı bir ekranı var. Aralarında buradan geçiş yap.',
+  'Ranking boards': 'Sıralama tabloları',
+  'Alliances, players across the servers and, for members, the arena: each is a board of its own. Switch between them here.':
+    'İttifaklar, sunucular arası oyuncular ve üyeler için arena: her biri ayrı bir tablo. Aralarında buradan geçiş yap.',
+  'The character linked to your account, its server, and the server clock beside your own.':
+    'Hesabına bağlı karakter, sunucusu ve kendi saatinin yanında sunucu saati.',
+  'Your hive tile': 'Hive konumun',
+  "Where your base goes in the live hive plan. Copy coordinates puts it on your clipboard in the game's own form; See the plan shows the whole formation.":
+    'Üssün canlı Hive planında nereye gidiyor. Koordinatları kopyala, oyunun kendi biçiminde panoya alır; Planı gör tüm dizilimi gösterir.',
+  "Today's Alliance Duel theme, and the next Black Gold with your team and your objective in it.":
+    'Bugünün Alliance Duel teması ve takımın ile hedefinin yer aldığı sıradaki Black Gold.',
+  'Guides your officers pinned for everyone. Notices they pin sit at the top of this page.':
+    'Yetkililerinin herkes için sabitlediği rehberler. Sabitledikleri duyurular bu sayfanın en üstünde durur.',
+  'Two rankings': 'İki sıralama',
+  "Last ranking is the last finished period, with each member's rank and score. This ranking · weekly is the period still running, from the weekly readings, for seeing where you stand before it ends.":
+    'Son sıralama, bitmiş son dönemdir; her üyenin sırası ve skoru görünür. Bu sıralama · haftalık hâlâ süren dönemdir ve haftalık okumalara dayanır; bitmeden önce nerede durduğunu görmek içindir.',
+  'Find someone': 'Birini bul',
+  'Type part of a name to narrow the list. Once you have starred some with ☆, the ★ button shows only those.':
+    'Listeyi daraltmak için adın bir kısmını yaz. ☆ ile birkaçını yıldızladıktan sonra ★ düğmesi yalnızca onları gösterir.',
+  'The roster': 'Kadro',
+  "Press a column heading to sort by it. A name opens that member's page, and ☆ adds them to your favourites.":
+    'Sıralamak için bir sütun başlığına bas. Bir ad o üyenin sayfasını açar; ☆ onu favorilerine ekler.',
+  'The alliance at a glance': 'İttifak tek bakışta',
+  'Its server, power and other figures, and when it was last seen. ☆ beside the name keeps it in your favourites.':
+    'Sunucusu, gücü ve diğer değerleri, bir de en son ne zaman görüldüğü. Adın yanındaki ☆ onu favorilerinde tutar.',
+  Views: 'Görünümler',
+  'Members, Activity and the rest are views of this one alliance. Your own alliance opens on its Overview.':
+    'Üyeler, Aktivite ve diğerleri bu ittifakın görünümleridir. Kendi ittifakın Genel bakış ile açılır.',
+  'The player at a glance': 'Oyuncu tek bakışta',
+  'Server, alliance, power, rank and when they were last seen. A known coordinate opens a small map; ☆ keeps the player in your favourites.':
+    'Sunucu, ittifak, güç, sıra ve en son ne zaman görüldüğü. Bilinen bir koordinat küçük bir harita açar; ☆ oyuncuyu favorilerinde tutar.',
+  'Growth comes first. Other views appear only when there is something to show, so a player we know little about has fewer.':
+    'Önce Gelişim gelir. Diğer görünümler yalnızca gösterilecek bir şey olduğunda çıkar; bu yüzden hakkında az şey bildiğimiz oyuncunun görünümü azdır.',
+  Growth: 'Gelişim',
+  'Power over time, from every reading the collector has taken.':
+    'Toplayıcının aldığı her okumadan, zaman içindeki güç.',
+  'One server at a time': 'Her seferinde bir sunucu',
+  'Pick a server to see only its entries; All brings everyone back.':
+    'Yalnızca o sunucunun kayıtlarını görmek için bir sunucu seç; Tümü herkesi geri getirir.',
+  'Every alliance seen': 'Görülen her ittifak',
+  "Ranked by power. A name opens the alliance's page; a server number opens that server's.":
+    'Güce göre sıralı. Bir ad ittifakın sayfasını, bir sunucu numarası o sunucunun sayfasını açar.',
+  'What to rank by': 'Neye göre sıralanacak',
+  'Power, kills, hero power and the rest are separate boards. Pick one; a name opens the player, a tag the alliance.':
+    'Güç, öldürmeler, kahraman gücü ve diğerleri ayrı tablolardır. Birini seç; bir ad oyuncuyu, bir etiket ittifakı açar.',
+  Leagues: 'Ligler',
+  'One board per league, each saying how old its reading is.':
+    'Her lig için bir tablo; her biri okumasının ne kadar eski olduğunu söyler.',
+  Lineups: 'Dizilimler',
+  'The key to the squad marks in each row: which mark is which troop type.':
+    'Her satırdaki birlik işaretlerinin anahtarı: hangi işaret hangi birlik türü.',
+  'The map': 'Harita',
+  'Each dot is a base seen in a sweep, coloured by its alliance. Drag to move, use the wheel or +/− to zoom, and click a base to copy its coordinate.':
+    'Her nokta bir taramada görülen bir üstür ve ittifakının rengiyle boyanır. Taşımak için sürükle, yakınlaştırmak için tekerleği veya +/− kullan, koordinatını kopyalamak için bir üsse tıkla.',
+  'Modes and layers': 'Modlar ve katmanlar',
+  'Switch between the whole map, territory, the hive plan and plunder, and turn trucks, missions, treasure and shielded bases on or off.':
+    'Tüm harita, bölge, Hive planı ve yağma arasında geçiş yap; kamyonları, görevleri, hazineyi ve kalkanlı üsleri aç veya kapat.',
+  'Which server': 'Hangi sunucu',
+  'Choose the server here. Beside it: how many bases and alliances it has, and how old the last sweep is.':
+    'Sunucuyu buradan seç. Yanında: kaç üssü ve ittifakı olduğu ve son taramanın ne kadar eski olduğu.',
+  'Side panel': 'Yan panel',
+  'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
+    'Atlas bu sunucudaki ittifakları sıralar; Kamyonlar, Görevler ve Hazine değer olanları listeler; Sunucu değişiklikleri yer değiştiren üsleri listeler.',
+  'Find a base': 'Bir üs bul',
+  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
+    'Bir oyuncu, ittifak veya X:Y koordinatı ara; haritayı kalkana, merkez seviyesine ve güce göre daralt.',
+  'Your tile': 'Konumun',
+  'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
+    'Üssün bu dizilimde nereye gidiyor, koordinat olarak. Hesabının bağlı olmadığı yazıyorsa Hesabım altından karakterini bağla.',
+  'Server and formation': 'Sunucu ve dizilim',
+  'Pick the server and the formation to look at.': 'Bakmak istediğin sunucuyu ve dizilimi seç.',
+  'The plan': 'Plan',
+  'Every tile and who stands on it. Drag and zoom the picture; the list beside it says the same in words, and Copy the list puts it on your clipboard.':
+    'Her kare ve üzerinde kimin durduğu. Resmi sürükle ve yakınlaştır; yanındaki liste aynısını yazıyla söyler, Listeyi kopyala da onu panoya alır.',
+  Planning: 'Planlama',
+  'Plan is what members see. Draw the shape sets which tiles the formation uses, and Who goes where puts members on them.':
+    'Plan, üyelerin gördüğü şeydir. Şekli çiz dizilimin hangi kareleri kullandığını belirler, Kim nereye üyeleri onlara yerleştirir.',
+  'The battlefield': 'Savaş alanı',
+  'Open this for the map of the battlefield and what each objective is worth.':
+    'Savaş alanının haritasını ve her hedefin değerini görmek için bunu aç.',
+  'Which team and objective you have in the next battle. Officers write the plan here.':
+    'Sıradaki savaşta hangi takımda ve hangi hedefte olduğun. Yetkililer planı buraya yazar.',
+  'Battles so far': 'Şimdiye kadarki savaşlar',
+  'Every battle with both teams. Press a team to see who was listed and who actually played.':
+    'Her savaş, iki takımıyla birlikte. Listelenenleri ve gerçekten oynayanları görmek için bir takıma bas.',
+  'One row per event on record, with how many members took part.':
+    'Kayıtlı her etkinlik için bir satır ve kaç üyenin katıldığı.',
+  "Each member's damage to the boss in every event; ● marks someone who hit it in fewer than half. Press a heading to sort, and point at a figure for the exact number.":
+    'Her üyenin her etkinlikte patrona verdiği hasar; ● patrona yarıdan az vuran birini işaretler. Sıralamak için bir başlığa bas, tam sayı için bir değerin üzerine gel.',
+  '✓ took part, ✗ was not there, and ? is not known, which never counts as an absence. Press a heading to sort; the note under the table says how each column is read.':
+    '✓ katıldı, ✗ orada değildi, ? bilinmiyor demek; bilinmeyen asla devamsızlık sayılmaz. Sıralamak için bir başlığa bas; tablonun altındaki not her sütunun nasıl okunduğunu açıklar.',
+  'Report or record': 'Rapor veya kayıt',
+  'Report shows who took part. Record attendance is where you mark it by hand.':
+    'Rapor kimin katıldığını gösterir. Katılımı kaydet, bunu elle işaretlediğin yerdir.',
+  'Choose the stretch to count: this season, the last one, a round, a week, or dates of your own.':
+    'Sayılacak aralığı seç: bu sezon, geçen sezon, bir tur, bir hafta veya kendi tarihlerin.',
+  'Who took part': 'Kim katıldı',
+  'Every member against every event in that period. Daily, Events and Season events split it three ways; press a heading to sort.':
+    'O dönemde her üye ve her etkinlik. Günlük, Etkinlikler ve Sezon etkinlikleri bunu üçe böler; sıralamak için bir başlığa bas.',
+  'Your time zone': 'Saat diliminin',
+  'Times on this screen are in the zone chosen here, kept for this browser. Entries are added from here too.':
+    'Bu ekrandaki saatler burada seçilen dilimdedir ve bu tarayıcıda saklanır. Kayıtlar da buradan eklenir.',
+  'What is coming': 'Sırada ne var',
+  'Every event in the next 14 days and the Discord alarms set for it. Each chip says when an alarm goes out and whether it has been sent.':
+    'Önümüzdeki 14 gündeki her etkinlik ve onun için kurulan Discord alarmları. Her etiket alarmın ne zaman çaldığını ve gönderilip gönderilmediğini söyler.',
+  Boards: 'Tablolar',
+  "A board sets which Discord channel an event's alarms go to and how long before it they fire. A change reaches entries filed after it.":
+    'Bir tablo, bir etkinliğin alarmlarının hangi Discord kanalına gideceğini ve etkinlikten ne kadar önce çalacağını belirler. Değişiklik, sonradan açılan kayıtlara uygulanır.',
+  "The season's boards": 'Sezonun tabloları',
+  'Buildings, Score and Force, one at a time.': 'Binalar, Skor ve Kuvvet; her seferinde biri.',
+  'Reading the board': 'Tabloyu okumak',
+  'Read the note under the table: on Buildings a dash means the collector has not seen that building yet, not that it is unbuilt.':
+    "Tablonun altındaki notu oku: Binalar'da tire, toplayıcının o binayı henüz görmediği anlamına gelir; bina yapılmamış demek değildir.",
+  'Views and filters': 'Görünümler ve filtreler',
+  'Month, week, day or a list. The buttons beside them show or hide each kind of event.':
+    'Ay, hafta, gün veya liste. Yanlarındaki düğmeler her etkinlik türünü gösterir veya gizler.',
+  'Reading the bars': 'Çubukları okumak',
+  'Each colour is a kind of event. Click a date to open that day, and an event for its details.':
+    'Her renk bir etkinlik türüdür. O günü açmak için bir tarihe, ayrıntılar için bir etkinliğe tıkla.',
+  'Our next times': 'Sıradaki zamanlarımız',
+  "The alliance's next siege, Frankie and Black Gold, as read from the game.":
+    'İttifakın sıradaki kuşatması, Frankie ve Black Gold; oyundan okunduğu gibi.',
+  Sections: 'Bölümler',
+  'Now is what runs at this hour. The other tabs are the full lists: alliance events, Survival Preparedness and Alliance Duel.':
+    'Şimdi, bu saatte çalışanları gösterir. Diğer sekmeler tam listelerdir: ittifak etkinlikleri, Survival Preparedness ve Alliance Duel.',
+  'What scores now': 'Şimdi ne puan getiriyor',
+  'What Survival Preparedness scores in this slot. ★ marks the actions that score the most for what they cost.':
+    "Survival Preparedness'ın bu dilimde puanladığı şeyler. ★ maliyetine göre en çok puan getiren eylemleri işaretler.",
+  'What to compare': 'Neyi karşılaştırmalı',
+  'Packs, the Ruby shop, and what each item is worth, which every figure here is built on.':
+    'Paketler, Ruby mağazası ve buradaki her değerin dayandığı, her öğenin değeri.',
+  'Narrow the list': 'Listeyi daralt',
+  'Show one kind of pack, search by name, or set a price.':
+    'Tek tür paket göster, ada göre ara veya bir fiyat belirle.',
+  'Value per dollar': 'Dolar başına değer',
+  "Press a heading to sort. Press a pack's name to see what is in it.":
+    'Sıralamak için bir başlığa bas. İçindekileri görmek için bir paketin adına bas.',
+  'What to work out': 'Neyi hesaplamalı',
+  'Pick a building, research or other upgrade and the levels to go from and to. Your buffs change the time and the cost.':
+    'Bir bina, araştırma veya başka bir yükseltme seç; hangi seviyeden hangisine gideceğini de. Güçlendirmelerin süreyi ve maliyeti değiştirir.',
+  'Share it': 'Paylaş',
+  'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.':
+    'Tüm hesaplama adreste durur. Bağlantıyı kopyala, gönder; karşındaki aynı değerleri görür.',
+  'Whose plan': 'Kimin planı',
+  'Choose the character to plan for, or enter one by hand.':
+    'Plan yapılacak karakteri seç veya elle bir tane gir.',
+  'The buffs you have on top of the base ones, and what you already hold. Every figure below counts them.':
+    'Temel olanların üstündeki güçlendirmelerin ve elindekiler. Aşağıdaki her değer bunları hesaba katar.',
+  'Pick buildings, research, heroes, the vehicle or pets and the level to reach, and save the plan under a name. What it takes appears below.':
+    'Bina, araştırma, kahraman, araç veya evcil hayvan seç, ulaşılacak seviyeyi belirle ve planı bir adla kaydet. Gerekenler aşağıda görünür.',
+  'Your account': 'Hesabın',
+  'Your posts, comments, favourites and saved plans. My character links the game character this site shows as you; Manage account has your email, password and Gift Center key.':
+    'Gönderilerin, yorumların, favorilerin ve kayıtlı planların. Karakterim, sitenin seni temsil eden oyun karakterini bağlar; Hesabı yönet e-postanı, şifreni ve Gift Center anahtarını içerir.',
+  'The sender': 'Gönderici',
+  'Whether the sender is running, and the switches that let it claim new codes by itself.':
+    'Göndericinin çalışıp çalışmadığı ve yeni kodları kendi kendine almasını sağlayan anahtarlar.',
+  'Add a code': 'Kod ekle',
+  'Type a code exactly as the game gives it: letters, digits and case must match.':
+    'Kodu oyunun verdiği gibi yaz: harfler, rakamlar ve büyük/küçük harf aynı olmalı.',
+  Codes: 'Kodlar',
+  'Claim only queues a code for the roster; the sender then redeems it one member at a time, slowly.':
+    'Al yalnızca bir kodu kadro için sıraya koyar; gönderici sonra onu üyeler arasında tek tek, yavaşça kullanır.',
+  'Who has which code. Leave someone out, or claim for just the members you select.':
+    'Hangi kodun kimde olduğu. Birini dışarıda bırak veya yalnızca seçtiğin üyeler için al.',
+  'Servers is where it starts. The other tabs follow the movers, the candidates, the top boards and the seat rules.':
+    "Her şey Sunucular'dan başlar. Diğer sekmeler hareket edenleri, adayları, üst tabloları ve koltuk kurallarını izler.",
+  'The alliance': 'İttifak',
+  "The alliance's own figures, the ones an admin chose to show here.":
+    'İttifakın kendi değerleri; bir yöneticinin burada göstermeyi seçtikleri.',
+  'Scanned servers': 'Taranan sunucular',
+  'Every server the collector has read. Open one for its alliances and players.':
+    'Toplayıcının okuduğu her sunucu. İttifaklarını ve oyuncularını görmek için birini aç.',
+  'Find a setting': 'Bir ayar bul',
+  'Type what you are looking for; only the settings you may change are listed.':
+    'Aradığını yaz; yalnızca değiştirmene izin verilen ayarlar listelenir.',
+  Groups: 'Gruplar',
+  'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.':
+    'Ayarlar yapmaya geldiğin işe göre dosyalanır: erişim, ittifak, görünüm, operasyonlar ve tüm ittifakların ortak kullandıkları.',
+  'The settings in this group, one screen each.': 'Bu gruptaki ayarlar, her biri ayrı bir ekran.',
+  'View as': 'Farklı bir rol olarak gör',
+  'See the site as another role does, to check what they can open. A banner on every screen brings you back.':
+    'Siteyi başka bir rolün gördüğü gibi gör ve neleri açabildiğini kontrol et. Her ekrandaki bir şerit seni geri getirir.',
+  Back: 'Geri',
+  'Stop showing these guides': 'Bu rehberleri gösterme',
+  'Show the guide for this screen': 'Bu ekranın rehberini göster',
 };

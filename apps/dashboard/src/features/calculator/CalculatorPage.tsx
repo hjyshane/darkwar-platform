@@ -330,7 +330,7 @@ export function CalculatorPage() {
                 table={table}
                 tiers={tiers.data ?? NO_TIERS}
               />
-              <div className="calc-actions">
+              <div className="calc-actions" data-tour="calc-link">
                 <CopyLink state={withoutInertBuffs(range)} />
               </div>
             </>

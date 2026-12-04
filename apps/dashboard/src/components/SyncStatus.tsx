@@ -69,6 +69,7 @@ export function SyncStatus({ now }: { now?: Date }) {
   return (
     <span
       className={`sync-status ${live ? 'sync-live' : 'sync-stopped'}`}
+      data-tour="sync"
       // Never a colour alone: the words say which state this is, and the
       // title says when it was last true.
       title={

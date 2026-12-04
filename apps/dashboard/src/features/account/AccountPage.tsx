@@ -211,7 +211,11 @@ function AccountTabs({
 }) {
   const t = useT();
   return (
-    <nav aria-label={t('My account')} className="tabs subtabs account-tabs">
+    <nav
+      aria-label={t('My account')}
+      className="tabs subtabs account-tabs"
+      data-tour="account-tabs"
+    >
       {TABS.map(([id, label]) => (
         <button
           key={id}

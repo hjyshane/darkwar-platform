@@ -21,7 +21,7 @@ export function ServerChips({
   }
   const total = servers.reduce((sum, server) => sum + server.count, 0);
   return (
-    <nav aria-label={t('Filter by server')} className="server-links">
+    <nav aria-label={t('Filter by server')} className="server-links" data-tour="server-filter">
       <button
         aria-pressed={value === null}
         className="server-link"

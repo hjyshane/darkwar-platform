@@ -46,6 +46,7 @@ export function ArrangedTable<Row>({
   rowKey,
   sort = null,
   onSort,
+  tour,
 }: {
   tableId: string;
   columns: readonly Column<Row>[];
@@ -55,6 +56,8 @@ export function ArrangedTable<Row>({
   /** Omit on a table that does not sort. Every column then renders a plain
    * header, whatever `sortKey` says. */
   onSort?: (key: string, additive: boolean) => void;
+  /** What a first-visit guide calls this table (`data-tour`, lib/tour.ts). */
+  tour?: string;
 }) {
   const layout = useTableLayout(tableId);
   const arranged = useMemo(
@@ -63,7 +66,7 @@ export function ArrangedTable<Row>({
   );
 
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" data-tour={tour}>
       <table>
         {/* Widths in a colgroup rather than a style on every cell: one element per
             column instead of one per cell, and the browser applies it to the

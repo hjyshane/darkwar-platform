@@ -512,7 +512,7 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
        * on a player from another alliance promises something signing in
        * would not deliver — those figures do not exist for them, and never
        * will. */}
-      <nav aria-label="Player views" className="tabs subtabs">
+      <nav aria-label="Player views" className="tabs subtabs" data-tour="player-views">
         {views.map((entry) => (
           <button
             aria-current={entry.view === view ? 'page' : undefined}
@@ -683,7 +683,7 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
       )}
 
       {view === 'growth' && (
-        <section aria-labelledby="player-trend">
+        <section aria-labelledby="player-trend" data-tour="player-growth">
           <h2 id="player-trend">Growth</h2>
           <ChartFlow>
             <PlayerTrend playerId={data.playerId} />

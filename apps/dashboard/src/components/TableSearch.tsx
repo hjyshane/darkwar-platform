@@ -34,7 +34,7 @@ export function TableSearch({
   const t = useT();
   const id = useId();
   return (
-    <div className="toolbar">
+    <div className="toolbar" data-tour="table-search">
       <label className="search" htmlFor={id}>
         <span className="visually-hidden">{label}</span>
         <input

@@ -11,6 +11,7 @@ export function LanguagePicker() {
     <select
       aria-label={t('Language')}
       className="language-picker"
+      data-tour="language"
       onChange={(event) => {
         if (isLanguage(event.target.value)) setLanguage(event.target.value as Language);
       }}

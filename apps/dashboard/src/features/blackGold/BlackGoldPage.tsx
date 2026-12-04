@@ -85,7 +85,7 @@ export function BlackGoldPage() {
 
       <BgbPlanPanel />
 
-      <div className="panel">
+      <div className="panel" data-tour="bg-history">
         {battles.isPending && <p className="empty loading">{t('Loading…')}</p>}
         {battles.error && (
           <p className="error">

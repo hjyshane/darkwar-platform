@@ -1392,31 +1392,122 @@ button.shell-link {
   margin: 0;
 }
 
-/* First-use tour card. */
-.tour {
-  background: var(--bg-cell);
-  border: 1px solid var(--border);
+/* First-visit guides (components/shell/Tour.tsx). The page is dimmed by the
+   hole's own shadow, so the element a step describes is the one thing left
+   lit; the blocker under it takes the clicks meant for the dimmed page. 300
+   is over everything else the app draws: the palette (100), the tooltip
+   layer (200), the phone drawer (60). */
+.tour-layer {
+  inset: 0;
+  position: fixed;
+  z-index: 300;
+}
+
+.tour-blocker {
+  inset: 0;
+  position: absolute;
+}
+
+.tour-dim {
+  background: rgb(0 0 0 / 65%);
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.tour-hole {
   border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 200vmax rgb(0 0 0 / 65%);
+  outline: 2px solid var(--accent-fill);
+  outline-offset: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: left 180ms var(--ease), top 180ms var(--ease), width 180ms var(--ease), height 180ms
+    var(--ease);
+}
+
+.tour-card {
+  /* A <dialog open> in place, not a modal one: the UA's centring is undone and
+     the guide sets left and top itself. */
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  box-sizing: border-box;
+  color: var(--fg);
   display: grid;
   gap: var(--space-2);
+  inset: auto;
+  margin: 0;
+  max-width: calc(100vw - 1.5rem);
   padding: var(--space-4);
+  position: absolute;
+  width: 22rem;
 }
 
 .tour-count {
   color: var(--fg-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
   margin: 0;
+  text-transform: uppercase;
 }
 
 .tour-title {
-  font-size: 1rem;
+  font-size: var(--text-base);
+  margin: 0;
+}
+
+.tour-body {
+  line-height: 1.5;
   margin: 0;
 }
 
 .tour-actions {
   align-items: center;
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.tour-spacer {
+  flex: 1;
+}
+
+.tour-off {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  justify-self: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-hole {
+    transition: none;
+  }
+}
+
+/* What a guide points at clears the sticky top bar when it is scrolled to. */
+[data-tour] {
+  scroll-margin-top: 6rem;
+}
+
+/* The top bar's "guide for this screen" button: as tall as the search box. */
+.shell-guide {
+  align-items: center;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--fg-muted);
+  display: inline-flex;
+  font-weight: 600;
+  height: 2rem;
+  justify-content: center;
+  padding: 0;
+  width: 2rem;
+}
+
+.shell-guide:hover:not(:disabled) {
+  color: var(--fg);
 }
 
 /* ------------------------------------------------- game data browser (0343) */

@@ -116,6 +116,7 @@ export function ArenaPanel({ now }: { now?: Date }) {
       {boards.data && boards.data.length > 0 && (
         <>
           <Tabs
+            tour="arena-leagues"
             label="Arena league"
             items={boards.data.map((board) => ({
               id: board.snapshot_id,

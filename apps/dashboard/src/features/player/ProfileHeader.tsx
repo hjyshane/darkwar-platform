@@ -83,7 +83,11 @@ export function ProfileHeader({
   const verdict = model.verdict.map((segment, at) => ({ ...segment, at }));
 
   return (
-    <section aria-labelledby="player-heading" className="entity profile-header">
+    <section
+      aria-labelledby="player-heading"
+      className="entity profile-header"
+      data-tour="player-head"
+    >
       <header className="profile-identity">
         <div className="profile-who">
           <h2 id="player-heading">

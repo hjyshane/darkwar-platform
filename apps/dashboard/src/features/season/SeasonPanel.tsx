@@ -163,8 +163,9 @@ export function SeasonPanel() {
         items={BOARD_LABELS.map((candidate) => ({ id: candidate.id, label: candidate.label }))}
         value={boardId}
         onChange={setBoardId}
+        tour="season-tabs"
       />
-      <div className="panel season-board">
+      <div className="panel season-board" data-tour="season-board">
         {active?.isPending && <p className="empty loading">{t('Loading…')}</p>}
         {active?.error && (
           <p className="error">

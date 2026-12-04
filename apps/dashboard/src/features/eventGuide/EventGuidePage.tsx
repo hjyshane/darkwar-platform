@@ -67,6 +67,7 @@ export function EventGuidePage({ tab: asked }: { tab: EventGuideTab }) {
           (entry) => ({ id: entry.id, label: t(entry.label) }),
         )}
         label={t('Game guide sections')}
+        tour="guide-tabs"
         onChange={(id) => {
           replaceHash(eventGuideHash(id));
         }}
@@ -144,7 +145,7 @@ function OurTimes({
         </p>
       )}
       {ahead.length > 0 && (
-        <div className="strip">
+        <div className="strip" data-tour="guide-times">
           {ahead.map((row, index) => (
             <StatTile
               hero={index === 0}
@@ -267,7 +268,7 @@ function Now({ guide, rows }: { guide: EventGuide; rows: readonly CapturedTime[]
   );
   return (
     <>
-      <section aria-labelledby="guide-now-sp-heading" className="panel">
+      <section aria-labelledby="guide-now-sp-heading" className="panel" data-tour="guide-now">
         <h2 id="guide-now-sp-heading">{t('Survival Preparedness, now')}</h2>
         {running === null || eventId === null ? (
           <p className="empty">{t('The game has not told us what runs in this slot.')}</p>

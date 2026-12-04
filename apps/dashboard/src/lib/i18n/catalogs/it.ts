@@ -1,8 +1,6 @@
 import type { Catalog } from '../core';
 
 export const it: Catalog = {
-  'A player or alliance page is a header plus one tab at a time. Growth is first; the rest sit beside it.':
-    "Una pagina giocatore o alleanza è un'intestazione più una scheda alla volta. Prima c'è la crescita; le altre stanno accanto.",
   Access: 'Accesso',
   Activity: 'Attività',
   'Admin menu': 'Menu admin',
@@ -33,8 +31,6 @@ export const it: Catalog = {
   Email: 'Email',
   Events: 'Eventi',
   'Expand the sidebar': 'Espandi la barra laterale',
-  'Five entries: Home, the alliance, Tools, Guides and Map. An entry with more than one screen lists them beneath it while it is open. On a phone the menu opens from the menu button.':
-    "Cinque voci: Home, l'alleanza, Strumenti, Guide e Mappa. Una voce con più schermate le elenca sotto di sé quando è aperta. Sul telefono il menu si apre dal pulsante menu.",
   Fri: 'ven',
   'From your officers': 'Dagli ufficiali',
   'Game calendar': 'Calendario di gioco',
@@ -46,7 +42,6 @@ export const it: Catalog = {
   Guides: 'Guide',
   'Hive move': 'Spostamento Hive',
   Home: 'Home',
-  'How fresh is this?': 'Quanto è aggiornato?',
   'I already have an account': 'Ho già un account',
   'Invited to another of our alliances?': "Invitato in un'altra delle nostre alleanze?",
   Language: 'Lingua',
@@ -89,8 +84,6 @@ export const it: Catalog = {
   Planner: 'Pianificatore',
   Player: 'Giocatore',
   'Player Ranking': 'Classifica giocatori',
-  'Press Ctrl K (⌘ K on a Mac) to jump to any screen or alliance by name.':
-    'Premi Ctrl K (⌘ K su Mac) per passare a qualsiasi schermata o alleanza per nome.',
   Privacy: 'Privacy',
   'Privacy Policy': 'Informativa sulla privacy',
   Rankings: 'Classifiche',
@@ -126,16 +119,12 @@ export const it: Catalog = {
   'Signing out…': 'Uscita…',
   Skip: 'Salta',
   Sun: 'dom',
-  'Tabs inside a screen': 'Schede di una schermata',
   'Team A': 'Squadra A',
   'Team B': 'Squadra B',
   Terms: 'Termini',
   'Terms of Service': 'Termini di servizio',
   'The connection dropped, or the site was updated while this tab was open.':
     'La connessione si è interrotta, oppure il sito è stato aggiornato mentre questa scheda era aperta.',
-  'The menu on the left': 'Il menu a sinistra',
-  'The strip under the top bar says when data last arrived. A figure is only as recent as the last time the collector saw it.':
-    "La striscia sotto la barra superiore indica quando sono arrivati gli ultimi dati. Un valore è aggiornato solo quanto l'ultima volta in cui il raccoglitore l'ha visto.",
   'This page did not load': 'Questa pagina non si è caricata',
   'This ranking · weekly': 'Questa classifica · settimanale',
   'This week': 'Questa settimana',
@@ -147,7 +136,6 @@ export const it: Catalog = {
   'Virus resistance': 'Resistenza al virus',
   Watch: 'Monitoraggio',
   Wed: 'mer',
-  'Welcome tour': 'Tour di benvenuto',
   'Which characters are you?': 'Quali personaggi sono tuoi?',
   'Who goes where': 'Chi va dove',
   'You are here': 'Sei qui',
@@ -2408,4 +2396,210 @@ export const it: Catalog = {
     '{name} collegato. I codici regalo di {alliance} saranno inviati a questo account.',
   'Open in Dark War on this phone': 'Apri Dark War su questo telefono',
   'Waiting for Dark War to log in…': 'In attesa dell’accesso a Dark War…',
+  'The menu': 'Il menu',
+  'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
+    'Tutte le schermate sono nel menu: Home, la tua alleanza, Strumenti, Guide e Mappa. Una voce con più schermate si apre e le elenca. Sul telefono il menu si apre dal pulsante ☰.',
+  'Jump to any screen': 'Vai a qualsiasi schermata',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen or an alliance to go straight there.':
+    "Premi Ctrl K (⌘ K su Mac), o questa casella, e scrivi il nome di una schermata o di un'alleanza per andarci subito.",
+  'Game time at a glance': "L'ora di gioco a colpo d'occhio",
+  "The server's clock, the current season, and the next event your alliance has on, counting down.":
+    "L'orologio del server, la stagione in corso e il prossimo evento della tua alleanza, con il conto alla rovescia.",
+  'Is data still arriving?': 'I dati stanno ancora arrivando?',
+  'Real-time sync means the collector is sending data now. If it says stopped, every figure is as of the last time it checked in; point at it to see when.':
+    "Sincronizzazione in tempo reale significa che il raccoglitore sta inviando dati ora. Se indica interrotta, ogni valore risale all'ultimo contatto; passaci sopra per vedere quando.",
+  'Your language': 'La tua lingua',
+  "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.":
+    'Il sito parla nove lingue. I nomi di eventi e funzioni del gioco, come Black Gold o Hive, restano in inglese.',
+  'A guide on every screen': 'Una guida per ogni schermata',
+  'The first time you open a screen, a short guide like this one points out what matters on it. Press this button to see the guide for the screen you are on again.':
+    'La prima volta che apri una schermata, una breve guida come questa ne indica le parti importanti. Premi questo pulsante per rivedere la guida della schermata in cui ti trovi.',
+  "The alliance's events": "Gli eventi dell'alleanza",
+  'Black Gold, Frankie, the clashes and the season each have a screen of their own. Switch between them here.':
+    "Black Gold, Frankie, i clash e la stagione hanno ciascuno una schermata. Passa dall'una all'altra da qui.",
+  'Ranking boards': 'Le classifiche',
+  'Alliances, players across the servers and, for members, the arena: each is a board of its own. Switch between them here.':
+    "Alleanze, giocatori di tutti i server e, per i membri, l'Arena: ognuna è una classifica a sé. Passa dall'una all'altra da qui.",
+  'The character linked to your account, its server, and the server clock beside your own.':
+    "Il personaggio collegato al tuo account, il suo server e l'orologio del server accanto al tuo.",
+  'Your hive tile': "La tua posizione nell'Hive",
+  "Where your base goes in the live hive plan. Copy coordinates puts it on your clipboard in the game's own form; See the plan shows the whole formation.":
+    "Dove va la tua base nel piano Hive attivo. Copia coordinate la mette negli appunti nel formato del gioco; Vedi il piano mostra l'intera formazione.",
+  "Today's Alliance Duel theme, and the next Black Gold with your team and your objective in it.":
+    'Il tema di Alliance Duel di oggi e il prossimo Black Gold con la tua squadra e il tuo obiettivo.',
+  'Guides your officers pinned for everyone. Notices they pin sit at the top of this page.':
+    'Guide fissate dai tuoi ufficiali per tutti. Gli avvisi che fissano stanno in cima a questa pagina.',
+  'Two rankings': 'Due classifiche',
+  "Last ranking is the last finished period, with each member's rank and score. This ranking · weekly is the period still running, from the weekly readings, for seeing where you stand before it ends.":
+    "Ultima classifica è l'ultimo periodo concluso, con posizione e punteggio di ogni membro. Questa classifica · settimanale è il periodo ancora in corso, dalle letture settimanali, per vedere a che punto sei prima della fine.",
+  'Find someone': 'Trova qualcuno',
+  'Type part of a name to narrow the list. Once you have starred some with ☆, the ★ button shows only those.':
+    "Scrivi parte di un nome per restringere l'elenco. Dopo aver messo una stella a qualcuno con ☆, il pulsante ★ mostra solo quelli.",
+  'The roster': "L'organico",
+  "Press a column heading to sort by it. A name opens that member's page, and ☆ adds them to your favourites.":
+    "Premi l'intestazione di una colonna per ordinare. Un nome apre la pagina del membro e ☆ lo aggiunge ai tuoi preferiti.",
+  'The alliance at a glance': "L'alleanza a colpo d'occhio",
+  'Its server, power and other figures, and when it was last seen. ☆ beside the name keeps it in your favourites.':
+    "Il suo server, la potenza e altri valori, e quando è stata vista l'ultima volta. ☆ accanto al nome la tiene tra i preferiti.",
+  Views: 'Viste',
+  'Members, Activity and the rest are views of this one alliance. Your own alliance opens on its Overview.':
+    'Membri, Attività e le altre sono viste di questa stessa alleanza. La tua alleanza si apre sulla Panoramica.',
+  'The player at a glance': "Il giocatore a colpo d'occhio",
+  'Server, alliance, power, rank and when they were last seen. A known coordinate opens a small map; ☆ keeps the player in your favourites.':
+    "Server, alleanza, potenza, posizione e quando è stato visto l'ultima volta. Una coordinata nota apre una piccola mappa; ☆ tiene il giocatore tra i preferiti.",
+  'Growth comes first. Other views appear only when there is something to show, so a player we know little about has fewer.':
+    "Prima c'è la Crescita. Le altre viste compaiono solo quando c'è qualcosa da mostrare, quindi un giocatore poco noto ne ha meno.",
+  Growth: 'Crescita',
+  'Power over time, from every reading the collector has taken.':
+    'La potenza nel tempo, da ogni lettura del raccoglitore.',
+  'One server at a time': 'Un server alla volta',
+  'Pick a server to see only its entries; All brings everyone back.':
+    'Scegli un server per vedere solo le sue voci; Tutti le riporta tutte.',
+  'Every alliance seen': 'Tutte le alleanze viste',
+  "Ranked by power. A name opens the alliance's page; a server number opens that server's.":
+    "In ordine di potenza. Un nome apre la pagina dell'alleanza; un numero di server apre quella del server.",
+  'What to rank by': 'Secondo cosa ordinare',
+  'Power, kills, hero power and the rest are separate boards. Pick one; a name opens the player, a tag the alliance.':
+    "Potenza, uccisioni, potenza eroe e le altre sono classifiche separate. Scegline una; un nome apre il giocatore, una sigla l'alleanza.",
+  Leagues: 'Leghe',
+  'One board per league, each saying how old its reading is.':
+    "Una classifica per lega, ognuna con l'età della sua lettura.",
+  Lineups: 'Formazioni',
+  'The key to the squad marks in each row: which mark is which troop type.':
+    'La legenda dei segni di squadra in ogni riga: quale segno corrisponde a quale tipo di truppa.',
+  'The map': 'La mappa',
+  'Each dot is a base seen in a sweep, coloured by its alliance. Drag to move, use the wheel or +/− to zoom, and click a base to copy its coordinate.':
+    'Ogni punto è una base vista in una scansione, colorata per alleanza. Trascina per spostarti, usa la rotellina o +/− per lo zoom e clicca una base per copiarne la coordinata.',
+  'Modes and layers': 'Modalità e livelli',
+  'Switch between the whole map, territory, the hive plan and plunder, and turn trucks, missions, treasure and shielded bases on or off.':
+    'Passa tra mappa intera, territorio, piano Hive e saccheggio, e attiva o disattiva camion, missioni, tesoro e basi con scudo.',
+  'Which server': 'Quale server',
+  'Choose the server here. Beside it: how many bases and alliances it has, and how old the last sweep is.':
+    "Scegli qui il server. Accanto: quante basi e alleanze ha e quanto è vecchia l'ultima scansione.",
+  'Side panel': 'Pannello laterale',
+  'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
+    'Atlante classifica le alleanze di questo server; Camion, Missioni e Tesoro elencano ciò che vale la pena cercare; Cambi di server elenca le basi che si sono spostate.',
+  'Find a base': 'Trova una base',
+  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
+    "Cerca un giocatore, un'alleanza o una coordinata X:Y e restringi la mappa per scudo, livello HQ e potenza.",
+  'Your tile': 'La tua posizione',
+  'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
+    'Dove va la tua base in questa formazione, come coordinata. Se dice che il tuo account non è collegato, collega il tuo personaggio in Il mio account.',
+  'Server and formation': 'Server e formazione',
+  'Pick the server and the formation to look at.': 'Scegli il server e la formazione da vedere.',
+  'The plan': 'Il piano',
+  'Every tile and who stands on it. Drag and zoom the picture; the list beside it says the same in words, and Copy the list puts it on your clipboard.':
+    "Ogni casella e chi ci sta sopra. Trascina e ingrandisci l'immagine; l'elenco accanto dice la stessa cosa a parole e Copia l'elenco lo mette negli appunti.",
+  Planning: 'Pianificazione',
+  'Plan is what members see. Draw the shape sets which tiles the formation uses, and Who goes where puts members on them.':
+    'Piano è ciò che vedono i membri. Disegna la forma stabilisce quali caselle usa la formazione e Chi va dove vi assegna i membri.',
+  'The battlefield': 'Il campo di battaglia',
+  'Open this for the map of the battlefield and what each objective is worth.':
+    'Aprilo per la mappa del campo di battaglia e per il valore di ogni obiettivo.',
+  'Which team and objective you have in the next battle. Officers write the plan here.':
+    'Quale squadra e quale obiettivo hai nella prossima battaglia. Gli ufficiali scrivono qui il piano.',
+  'Battles so far': 'Le battaglie finora',
+  'Every battle with both teams. Press a team to see who was listed and who actually played.':
+    'Ogni battaglia con entrambe le squadre. Premi una squadra per vedere chi era in lista e chi ha giocato davvero.',
+  'One row per event on record, with how many members took part.':
+    'Una riga per ogni evento registrato, con il numero di membri che hanno partecipato.',
+  "Each member's damage to the boss in every event; ● marks someone who hit it in fewer than half. Press a heading to sort, and point at a figure for the exact number.":
+    "Il danno di ogni membro al boss in ogni evento; ● segna chi lo ha colpito in meno della metà. Premi un'intestazione per ordinare e passa su un valore per il numero esatto.",
+  '✓ took part, ✗ was not there, and ? is not known, which never counts as an absence. Press a heading to sort; the note under the table says how each column is read.':
+    "✓ ha partecipato, ✗ non c'era e ? non è noto, e non conta mai come assenza. Premi un'intestazione per ordinare; la nota sotto la tabella spiega come si legge ogni colonna.",
+  'Report or record': 'Rapporto o registrazione',
+  'Report shows who took part. Record attendance is where you mark it by hand.':
+    'Rapporto mostra chi ha partecipato. Registra presenze è dove lo segni a mano.',
+  'Choose the stretch to count: this season, the last one, a round, a week, or dates of your own.':
+    "Scegli il periodo da contare: questa stagione, l'ultima, un turno, una settimana o date a tua scelta.",
+  'Who took part': 'Chi ha partecipato',
+  'Every member against every event in that period. Daily, Events and Season events split it three ways; press a heading to sort.':
+    "Ogni membro per ogni evento di quel periodo. Giornaliero, Eventi ed Eventi stagionali lo dividono in tre; premi un'intestazione per ordinare.",
+  'Your time zone': 'Il tuo fuso orario',
+  'Times on this screen are in the zone chosen here, kept for this browser. Entries are added from here too.':
+    'Gli orari di questa schermata sono nel fuso scelto qui, salvato per questo browser. Anche le voci si aggiungono da qui.',
+  'What is coming': 'Cosa sta arrivando',
+  'Every event in the next 14 days and the Discord alarms set for it. Each chip says when an alarm goes out and whether it has been sent.':
+    'Ogni evento dei prossimi 14 giorni e gli allarmi Discord impostati. Ogni etichetta indica quando parte un allarme e se è già stato inviato.',
+  Boards: 'Bacheche',
+  "A board sets which Discord channel an event's alarms go to and how long before it they fire. A change reaches entries filed after it.":
+    'Una bacheca stabilisce a quale canale Discord vanno gli allarmi di un evento e quanto prima scattano. Una modifica vale per le voci inserite dopo.',
+  "The season's boards": 'Le classifiche della stagione',
+  'Buildings, Score and Force, one at a time.': 'Edifici, Punteggio e Forza, una alla volta.',
+  'Reading the board': 'Come leggere la classifica',
+  'Read the note under the table: on Buildings a dash means the collector has not seen that building yet, not that it is unbuilt.':
+    "Leggi la nota sotto la tabella: in Edifici un trattino significa che il raccoglitore non ha ancora visto quell'edificio, non che non sia costruito.",
+  'Views and filters': 'Viste e filtri',
+  'Month, week, day or a list. The buttons beside them show or hide each kind of event.':
+    'Mese, settimana, giorno o elenco. I pulsanti accanto mostrano o nascondono ogni tipo di evento.',
+  'Reading the bars': 'Come leggere le barre',
+  'Each colour is a kind of event. Click a date to open that day, and an event for its details.':
+    'Ogni colore è un tipo di evento. Clicca una data per aprire quel giorno e un evento per i dettagli.',
+  'Our next times': 'I nostri prossimi orari',
+  "The alliance's next siege, Frankie and Black Gold, as read from the game.":
+    "Il prossimo assedio dell'alleanza, Frankie e Black Gold, come letti dal gioco.",
+  Sections: 'Sezioni',
+  'Now is what runs at this hour. The other tabs are the full lists: alliance events, Survival Preparedness and Alliance Duel.':
+    "Ora è ciò che è in corso a quest'ora. Le altre schede sono gli elenchi completi: eventi alleanza, Survival Preparedness e Alliance Duel.",
+  'What scores now': 'Cosa dà punti ora',
+  'What Survival Preparedness scores in this slot. ★ marks the actions that score the most for what they cost.':
+    'Cosa dà punti in Survival Preparedness in questa fascia. ★ segna le azioni che rendono di più rispetto al costo.',
+  'What to compare': 'Cosa confrontare',
+  'Packs, the Ruby shop, and what each item is worth, which every figure here is built on.':
+    'Pacchetti, il Negozio Rubini e il valore di ogni oggetto, su cui si basa ogni valore qui.',
+  'Narrow the list': "Restringi l'elenco",
+  'Show one kind of pack, search by name, or set a price.':
+    'Mostra un solo tipo di pacchetto, cerca per nome o imposta un prezzo.',
+  'Value per dollar': 'Valore per dollaro',
+  "Press a heading to sort. Press a pack's name to see what is in it.":
+    "Premi un'intestazione per ordinare. Premi il nome di un pacchetto per vedere cosa contiene.",
+  'What to work out': 'Cosa calcolare',
+  'Pick a building, research or other upgrade and the levels to go from and to. Your buffs change the time and the cost.':
+    'Scegli un edificio, una ricerca o un altro potenziamento e i livelli di partenza e di arrivo. I tuoi bonus cambiano tempo e costo.',
+  'Share it': 'Condividilo',
+  'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.':
+    "Tutto il calcolo è nell'indirizzo. Copia link e invialo: l'altra persona vedrà gli stessi valori.",
+  'Whose plan': 'Il piano di chi',
+  'Choose the character to plan for, or enter one by hand.':
+    'Scegli il personaggio per cui pianificare o inseriscine uno a mano.',
+  'The buffs you have on top of the base ones, and what you already hold. Every figure below counts them.':
+    'I bonus che hai oltre a quelli di base e ciò che possiedi già. Ogni valore qui sotto ne tiene conto.',
+  'Pick buildings, research, heroes, the vehicle or pets and the level to reach, and save the plan under a name. What it takes appears below.':
+    'Scegli edifici, ricerche, eroi, veicolo o animali e il livello da raggiungere, poi salva il piano con un nome. Quanto serve appare sotto.',
+  'Your account': 'Il tuo account',
+  'Your posts, comments, favourites and saved plans. My character links the game character this site shows as you; Manage account has your email, password and Gift Center key.':
+    'I tuoi post, commenti, preferiti e piani salvati. Il mio personaggio collega il personaggio di gioco che il sito mostra come te; Gestisci account contiene email, password e chiave Gift Center.',
+  'The sender': 'Il mittente',
+  'Whether the sender is running, and the switches that let it claim new codes by itself.':
+    'Se il mittente è in esecuzione e gli interruttori che gli permettono di riscattare da solo i nuovi codici.',
+  'Add a code': 'Aggiungi un codice',
+  'Type a code exactly as the game gives it: letters, digits and case must match.':
+    'Scrivi il codice esattamente come lo dà il gioco: lettere, cifre e maiuscole devono coincidere.',
+  Codes: 'Codici',
+  'Claim only queues a code for the roster; the sender then redeems it one member at a time, slowly.':
+    "Riscatta mette solo in coda un codice per l'organico; il mittente poi lo riscatta un membro alla volta, lentamente.",
+  'Who has which code. Leave someone out, or claim for just the members you select.':
+    'Chi ha quale codice. Escludi qualcuno o riscatta solo per i membri selezionati.',
+  'Servers is where it starts. The other tabs follow the movers, the candidates, the top boards and the seat rules.':
+    'Si parte da Server. Le altre schede seguono i trasferimenti, i candidati, le classifiche migliori e le regole dei posti.',
+  'The alliance': "L'alleanza",
+  "The alliance's own figures, the ones an admin chose to show here.":
+    "I valori dell'alleanza stessa, quelli che un admin ha scelto di mostrare qui.",
+  'Scanned servers': 'Server scansionati',
+  'Every server the collector has read. Open one for its alliances and players.':
+    'Ogni server letto dal raccoglitore. Aprine uno per vedere alleanze e giocatori.',
+  'Find a setting': "Trova un'impostazione",
+  'Type what you are looking for; only the settings you may change are listed.':
+    'Scrivi cosa cerchi; sono elencate solo le impostazioni che puoi modificare.',
+  Groups: 'Gruppi',
+  'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.':
+    'Le impostazioni sono ordinate per ciò che vuoi fare: accesso, alleanza, visualizzazione, operazioni e ciò che tutte le alleanze condividono.',
+  'The settings in this group, one screen each.':
+    'Le impostazioni di questo gruppo, una schermata ciascuna.',
+  'View as': 'Visualizza come',
+  'See the site as another role does, to check what they can open. A banner on every screen brings you back.':
+    'Guarda il sito come un altro ruolo, per verificare cosa può aprire. Un banner su ogni schermata ti riporta indietro.',
+  Back: 'Indietro',
+  'Stop showing these guides': 'Non mostrare più queste guide',
+  'Show the guide for this screen': 'Mostra la guida di questa schermata',
 };

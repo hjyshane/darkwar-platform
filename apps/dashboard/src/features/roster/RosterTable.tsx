@@ -752,7 +752,7 @@ export function RosterTable({
       {/* `pinned-rank` shifts the name column right by the rank column's width;
           without the rank column (a member's table) that offset would pin the
           name over nothing, so the marker leaves with the column. */}
-      <div className={seesRank ? 'table-wrap pinned-rank' : 'table-wrap'}>
+      <div className={seesRank ? 'table-wrap pinned-rank' : 'table-wrap'} data-tour="members-table">
         <table>
           {/* Widths, when an admin set any. A colgroup rather than a style on every
               cell: one element per column, and the browser applies it to the whole

@@ -216,6 +216,7 @@ export function CrossRankingsPanel() {
       items={BOARDS.map((candidate) => ({ id: candidate.id, label: candidate.label }))}
       value={boardId}
       onChange={setBoardId}
+      tour="cross-metric"
     />
   );
   // Keyed by board: the chosen server, search and page belong to one board.

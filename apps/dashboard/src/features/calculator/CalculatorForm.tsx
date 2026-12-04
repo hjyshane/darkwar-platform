@@ -90,7 +90,7 @@ export function CalculatorForm({
   };
 
   return (
-    <form className="calc-form" onSubmit={(event) => event.preventDefault()}>
+    <form className="calc-form" data-tour="calc-form" onSubmit={(event) => event.preventDefault()}>
       <div className="field">
         <label htmlFor={`${id}-kind`}>{t('Kind')}</label>
         <Select id={`${id}-kind`} onChange={(v) => onKind(v as FormKind)} value={formKind}>

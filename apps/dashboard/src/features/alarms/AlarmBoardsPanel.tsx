@@ -51,7 +51,7 @@ export function AlarmBoardsPanel({
   };
 
   return (
-    <section aria-labelledby={headingId} className="panel alarm-boards">
+    <section aria-labelledby={headingId} className="panel alarm-boards" data-tour="alarms-boards">
       <div className="toolbar alarm-toolbar">
         <h3 id={headingId}>Boards</h3>
         {/* A new board's key is checked against the list: not before it loads. */}

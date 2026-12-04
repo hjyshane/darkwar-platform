@@ -143,7 +143,7 @@ export function EventsTabs({ route }: { route: Route }) {
 
   if (!editing) {
     return (
-      <nav aria-label={t('Events')} className="tabs row">
+      <nav aria-label={t('Events')} className="tabs row" data-tour="events-strip">
         {shown.map((tab) => (
           <a
             aria-current={tab.route === active ? 'page' : undefined}

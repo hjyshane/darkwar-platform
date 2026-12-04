@@ -391,7 +391,7 @@ export function GiftCodesPage() {
       </div>
 
       {(runner.data || feed.data) && (
-        <section aria-label="Gift sender" className="panel">
+        <section aria-label="Gift sender" className="panel" data-tour="gift-sender">
           {runner.data && (
             <RunnerPanel
               label="Sender"
@@ -434,7 +434,7 @@ export function GiftCodesPage() {
       {runner.error && <p className="error">{runner.error.message}</p>}
       {feed.error && <p className="error">{feed.error.message}</p>}
 
-      <section aria-label="Add a code" className="panel">
+      <section aria-label="Add a code" className="panel" data-tour="gift-add">
         <form className="migration-form" onSubmit={submit}>
           <label>
             Add a code <span className="muted">(letters and digits, case matters)</span>
@@ -456,7 +456,7 @@ export function GiftCodesPage() {
       {notice && <p className="note">{notice}</p>}
       {failure && <p className="error">Not done: {failure.message}</p>}
 
-      <section aria-labelledby="gift-codes-heading" className="panel">
+      <section aria-labelledby="gift-codes-heading" className="panel" data-tour="gift-codes">
         <h2 id="gift-codes-heading">Codes</h2>
         {codes.isPending && <p className="empty loading">Loading…</p>}
         {codes.error && <p className="error">{codes.error.message}</p>}
@@ -519,7 +519,7 @@ export function GiftCodesPage() {
 
       <InvitePanel scope={scope} />
 
-      <section aria-labelledby="gift-members-heading" className="panel">
+      <section aria-labelledby="gift-members-heading" className="panel" data-tour="gift-members">
         <h2 id="gift-members-heading">
           Members <span className="subtle">who has what</span>
         </h2>

@@ -12,7 +12,7 @@ export function SettingsSearch({ sections }: { sections: readonly AdminSection[]
   const searching = query.trim() !== '';
 
   return (
-    <div className="settings-search">
+    <div className="settings-search" data-tour="settings-search">
       <label htmlFor="settings-search">
         <span className="visually-hidden">Find a setting</span>
         <input

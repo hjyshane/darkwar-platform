@@ -280,6 +280,7 @@ export function RosterPanel() {
         items={MEMBERS.tabs.map((entry) => ({ id: entry.id, label: entry.label }))}
         value={tab}
         onChange={setTab}
+        tour="members-tabs"
       />
 
       <div className="panel roster-board">
