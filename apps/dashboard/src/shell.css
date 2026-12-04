@@ -1181,6 +1181,15 @@ button.shell-link {
   margin: 0;
 }
 
+/* As on Members: grids nested in <main>, out of reach of `main > *`. The
+ * by-event table set the column at its full width (860px at 375px on Server
+ * Clash), so the whole page slid sideways instead of the table scrolling in
+ * its wrapper. Frankie and both clashes draw this screen. */
+.participation-screen > *,
+.participation-board > * {
+  min-width: 0;
+}
+
 .entity-foot .subtle {
   margin: 0;
 }

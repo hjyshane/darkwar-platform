@@ -133,3 +133,20 @@ describe('LineChart legend isolation', () => {
     expect(at(legend, 0).getAttribute('aria-pressed')).toBe('false');
   });
 });
+
+describe('the data table behind the chart', () => {
+  it('is hidden by a wrapper, never by a class on the table itself', () => {
+    // A table ignores the 1px width .visually-hidden gives it and stands as
+    // wide as its cells, which slid the player page sideways on a phone. A
+    // div holds the 1px and clips the table.
+    const { getByRole } = draw(2);
+    const table = getByRole('table', { name: 'test chart' });
+    expect(table.classList.contains('visually-hidden')).toBe(false);
+    const wrapper = table.parentElement;
+    expect(wrapper?.tagName).toBe('DIV');
+    expect(wrapper?.classList.contains('visually-hidden')).toBe(true);
+    // Still a table to a screen reader: a header per series and a row per time.
+    expect(table.querySelectorAll('thead th')).toHaveLength(3);
+    expect(table.querySelectorAll('tbody tr')).toHaveLength(2);
+  });
+});
