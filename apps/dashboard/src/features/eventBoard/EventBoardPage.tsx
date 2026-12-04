@@ -10,6 +10,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
+import { Explain } from '../../components/Explain';
 import { SortableTh } from '../../components/SortableTh';
 import { StatTile } from '../../components/StatTile';
 import { Sparkline } from '../../components/ui/Sparkline';
@@ -447,15 +448,17 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
               </tbody>
             </table>
           </div>
-          <p className="note">
-            {t(config.rule)}{' '}
-            {rich(
-              t(
-                '{tookpart} is the events on record the member is known to have taken part in; ● marks under half. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.',
-              ),
-              { tookpart: <strong>{t('Took part')}</strong> },
-            )}
-          </p>
+          <Explain>
+            <p className="note">
+              {t(config.rule)}{' '}
+              {rich(
+                t(
+                  '{tookpart} is the events on record the member is known to have taken part in; ● marks under half. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.',
+                ),
+                { tookpart: <strong>{t('Took part')}</strong> },
+              )}
+            </p>
+          </Explain>
         </div>
       )}
     </section>

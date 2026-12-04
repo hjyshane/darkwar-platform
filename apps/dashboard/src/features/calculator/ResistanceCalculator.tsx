@@ -3,6 +3,7 @@ import { Select } from '../../components/ui/Select';
 import { rich, useT } from '../../lib/i18n';
 import { exact, short } from '../planner/format';
 import './calculator.css';
+import { Explain } from '../../components/Explain';
 import {
   CURVE_STEPS,
   MAX_MONSTER_LEVEL,
@@ -192,14 +193,16 @@ export function ResistanceCalculator() {
           </div>
         )}
 
-        <p className="note">
-          {rich(
-            t(
-              "Your damage drops 0.1% a point short, to a floor of -99%. The monster gains (1 + 0.0027 × short){power} up to 400 short, then 1 + 0.2 × short, capped at +29,900%. The panel's recommended power is the table's figure times the square root of monster damage over yours, so it climbs with the same shortfall. From the client's own tables and the server's battle config, read 2026-11-20. Nothing typed here is sent anywhere or saved.",
-            ),
-            { power: <sup>6</sup> },
-          )}
-        </p>
+        <Explain>
+          <p className="note">
+            {rich(
+              t(
+                "Your damage drops 0.1% a point short, to a floor of -99%. The monster gains (1 + 0.0027 × short){power} up to 400 short, then 1 + 0.2 × short, capped at +29,900%. The panel's recommended power is the table's figure times the square root of monster damage over yours, so it climbs with the same shortfall. From the client's own tables and the server's battle config, read 2026-11-20. Nothing typed here is sent anywhere or saved.",
+              ),
+              { power: <sup>6</sup> },
+            )}
+          </p>
+        </Explain>
       </div>
     </div>
   );

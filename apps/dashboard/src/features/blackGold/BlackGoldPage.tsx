@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
+import { Explain } from '../../components/Explain';
 import { Strip } from '../../components/Strip';
 import { useT } from '../../lib/i18n';
 import { TERMS } from '../../lib/terms';
@@ -169,11 +170,13 @@ export function BlackGoldPage() {
         )}
 
         {events.length > 0 && (
-          <p className="note">
-            {t(
-              "Open a team to see who was listed and who played. The list is the last signup reading taken before the battle ended. Scores come from the battle report, which every member gets as alliance mail; until one of our accounts loads it into the collector, who played is unknown rather than nobody. An older report is further down the mailbox — scrolling to it is enough to capture it. The team score is the battle's own points and is not the sum of the players' scores.",
-            )}
-          </p>
+          <Explain>
+            <p className="note">
+              {t(
+                "Open a team to see who was listed and who played. The list is the last signup reading taken before the battle ended. Scores come from the battle report, which every member gets as alliance mail; until one of our accounts loads it into the collector, who played is unknown rather than nobody. An older report is further down the mailbox — scrolling to it is enough to capture it. The team score is the battle's own points and is not the sum of the players' scores.",
+              )}
+            </p>
+          </Explain>
         )}
       </div>
     </section>

@@ -793,7 +793,6 @@ export const fr: Catalog = {
   'Its data does not match its kind, so the guide leaves it out. Delete it and write it again.':
     "Ses données ne correspondent pas à son type, le guide l'ignore donc. Supprimez-la et réécrivez-la.",
   Join: 'Rejoindre',
-  'Join (raw)': 'Rejoindre (brut)',
   'Join your alliance': 'Rejoindre votre alliance',
   'Joining…': 'Adhésion…',
   'Joins need approval': 'Adhésions soumises à approbation',
@@ -1999,7 +1998,6 @@ export const fr: Catalog = {
   'may have moved': 'a peut-être bougé',
   'may have moved, and the shield may have changed':
     'a peut-être bougé, et le bouclier a pu changer',
-  'meaning unconfirmed': 'sens non confirmé',
   'measured from {day}': 'mesuré depuis {day}',
   members: 'membres',
   'members with no damage on any event': 'membres sans dégâts sur aucun événement',
@@ -2641,4 +2639,7 @@ export const fr: Catalog = {
   'formerly {name}': 'anciennement {name}',
   'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
     "Appuyez sur Ctrl K (⌘ K sur Mac), ou sur ce champ, et tapez le nom d'un écran, d'un joueur ou d'une alliance pour y aller directement. Un joueur se trouve aussi par un ancien nom ou son UID de jeu.",
+  'How to read this': 'Comment lire ceci',
+  "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
+    "Le jeu indique {value} comme réglage d'adhésion de cette alliance. On ne sait pas encore si cela veut dire que tout le monde peut la rejoindre ou qu'une demande doit être approuvée.",
 };

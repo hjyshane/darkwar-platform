@@ -1,5 +1,6 @@
 import { type Coordinate, formatCoordinate } from '@dw/ui';
 import { useMemo, useState } from 'react';
+import { Explain } from '../../components/Explain';
 import { Tabs } from '../../components/ui/Tabs';
 import { formatAge } from '../../lib/freshness';
 import { useT } from '../../lib/i18n';
@@ -483,11 +484,13 @@ export function AtlasPage({
                 { count: placedTrucks.length },
               )}
             </p>
-            <p className="subtle">
-              {t(
-                'Each dot is a base seen in a sweep, coloured by the alliance its player was last seen in; faded dots were last seen over a day ago. Drag to move, wheel or +/− to zoom in until every tower is clear; clicking copies the coordinate.',
-              )}
-            </p>
+            <Explain>
+              <p className="subtle">
+                {t(
+                  'Each dot is a base seen in a sweep, coloured by the alliance its player was last seen in; faded dots were last seen over a day ago. Drag to move, wheel or +/− to zoom in until every tower is clear; clicking copies the coordinate.',
+                )}
+              </p>
+            </Explain>
           </details>
         </div>
 

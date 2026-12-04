@@ -24,13 +24,20 @@
   border-width: 1px 0 0;
 }
 
-/* Six cells are two rows of three. The kit's fixed column count only applies
- * from 720px and below 480px it is two columns; in between, auto-fit could
- * land on four and leave two empty slots showing the rule colour. */
+/* Five cells, the last two columns wide (.alliance-cell-wide): two rows of
+ * three, or three rows of two on a phone. The kit's fixed column count only
+ * applies from 720px and below 480px it is two columns; in between, auto-fit
+ * could land on four and leave empty slots showing the rule colour. */
 @media (min-width: 560px) and (max-width: 719px) {
   .entity > .cell-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+/* The header's last cell takes two columns, so its row has no empty slot at
+ * either width the header uses (three columns, or two on a phone). */
+.alliance-cell-wide {
+  grid-column: span 2;
 }
 
 /* A cell whose value is words (a language name), not a figure: base size, and

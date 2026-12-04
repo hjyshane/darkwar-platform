@@ -64,18 +64,30 @@ function cells(container: HTMLElement): Record<string, { value: string; context:
 }
 
 describe('AllianceHeaderView', () => {
-  it('renders the six cells with their contexts', () => {
+  it('renders the five cells with their contexts', () => {
     const { container } = render(<AllianceHeaderView {...BASE} />);
     expect(cells(container)).toEqual({
       Power: { value: '4.1G', context: '+200M in 7d' },
       'Rank on server': { value: '#2/3', context: '1.2G behind [ADET]' },
       Members: { value: '93/100', context: '84 observed' },
-      'Join (raw)': { value: '1', context: 'meaning unconfirmed' },
       Minimums: { value: '30M · HQ 20', context: null },
       Language: { value: 'Traditional Chinese', context: 'Taiwan' },
     });
     expect(container.querySelector('.cell[data-hero]')?.textContent).toContain('4.1G');
     expect(container.querySelector('.cell[data-tone="up"]')).not.toBeNull();
+  });
+
+  it('keeps the unconfirmed join setting off the cards, folded under them', () => {
+    const { container } = render(<AllianceHeaderView {...BASE} />);
+    const folded = container.querySelector('details.explain');
+    expect(folded?.hasAttribute('open')).toBe(false);
+    expect(folded?.textContent).toContain("The game reports this alliance's join setting as 1.");
+    expect(
+      [...container.querySelectorAll('.cell')].some((cell) => cell.textContent?.includes('Join')),
+    ).toBe(false);
+
+    const { container: none } = render(<AllianceHeaderView {...BASE} info={null} />);
+    expect(none.querySelector('details.explain')).toBeNull();
   });
 
   it('composes the verdict with the figures in code', () => {
@@ -121,7 +133,6 @@ describe('AllianceHeaderView', () => {
       />,
     );
     const read = cells(container);
-    expect(read['Join (raw)']).toEqual({ value: '—', context: null });
     expect(read.Minimums?.value).toBe('—');
     expect(read.Language).toEqual({ value: '—', context: null });
     expect(read.Members).toEqual({ value: '93', context: 'none observed' });

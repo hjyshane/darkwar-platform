@@ -2447,6 +2447,59 @@ kbd {
   font-style: italic;
 }
 
+/* An explanation folded behind ⓘ (components/Explain.tsx): one quiet line
+ * until it is opened, then the text exactly as it was. */
+.explain {
+  margin-block: var(--space-2);
+}
+
+.explain > summary {
+  align-items: center;
+  color: var(--fg-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--text-sm);
+  gap: var(--space-1);
+  list-style: none;
+}
+
+.explain > summary::-webkit-details-marker {
+  display: none;
+}
+
+.explain > summary:hover,
+.explain[open] > summary {
+  color: var(--fg);
+}
+
+.explain-mark {
+  font-style: normal;
+}
+
+.explain-body > :first-child {
+  margin-top: var(--space-1);
+}
+
+/* In a chart's legend row it is one more item while closed and takes the
+ * whole row once open, so the text is not squeezed into the item's width. */
+.chart-readout .explain {
+  margin-block: 0;
+}
+
+.chart-readout .explain[open] {
+  flex-basis: 100%;
+}
+
+.chart-readout .explain-body {
+  font-weight: normal;
+}
+
+@media (pointer: coarse) {
+  .explain > summary {
+    min-height: 2.75rem;
+  }
+}
+
 /* Our own average, drawn only while one line is isolated: dashed and muted, so
  * it reads as a reference rather than as a seventh series. */
 .chart-own-mean line {
