@@ -33,6 +33,46 @@ export function isLive(code: Pick<GiftCode, 'status'>): boolean {
   return code.status === 'unverified' || code.status === 'working';
 }
 
+/** Whether a code can be queued for a player whose claim on it is `status`:
+ * never asked, or asked and it failed or was cancelled. Those are the only
+ * ones the database queues again (enqueue_gift_claims, 0255); anything else is
+ * received, or already on its way. */
+export function canQueue(status: string | undefined): boolean {
+  return status === undefined || status === 'failed' || status === 'cancelled';
+}
+
+export interface PlayerClaim {
+  enabled: boolean;
+  /** Why, in words: the button's tooltip. It also carries what the Key column
+   * used to show (which store, expired), since that column is gone. */
+  reason: string;
+}
+
+const LINK_AT = 'My account › Manage account › Gift Center key';
+
+/** One player's own Claim button: pressable only with a key the Gift Center
+ * still takes. Without one a claim would only fail ("no key saved") or wait
+ * for a new key, so the button is greyed out and says why. */
+export function playerClaim(
+  member: Pick<GiftMember, 'has_key' | 'key_expired' | 'key_store' | 'excluded'>,
+  liveCodes: number,
+): PlayerClaim {
+  if (member.excluded) {
+    return { enabled: false, reason: 'Left out: codes are never claimed for this player.' };
+  }
+  if (!member.has_key) {
+    return { enabled: false, reason: `No key: the player links one at ${LINK_AT}.` };
+  }
+  if (member.key_expired) {
+    return { enabled: false, reason: `Key expired: the player links again at ${LINK_AT}.` };
+  }
+  if (liveCodes === 0) {
+    return { enabled: false, reason: 'No live code to claim.' };
+  }
+  const store = member.key_store === 'vn' ? ' (VN store)' : '';
+  return { enabled: true, reason: `Key saved${store}. Pick the codes to claim for this player.` };
+}
+
 export interface CodeSummary {
   /** Players who have the reward, newly or already. */
   received: number;

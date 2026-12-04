@@ -315,3 +315,13 @@ Follow로 복사된 공식 코드 글이 없었다(Follow는 지난 글을 복�
 - anon 함수 3개(`gift_invite_info`, `submit_gift_invite_scan`, `gift_invite_scan_status`)는 57·990 테스트에 검토된 예외로 등록.
 - 배포: `db push`(0363). 머지 후 링크 하나 만들어 실제 폰/PC로 한 번 연결해 볼 것 — 스토어가 서버 쪽 `getuser.php` 확인에
   같은 답을 주는지, 폰 딥 링크 복귀가 되는지는 아직 실제로 돌려 본 적 없다.
+
+## Members 표: Key 열 대신 사람별 Claim (마이그레이션 없음)
+
+- 2026-12-04 주인 결정: 표의 **Key 열(`Add key` / `saved` / `expired · Replace`)을 없앴다.** 키는 플레이어가 직접
+  (내 계정 › Gift Center key, 초대 링크) 넣거나, 간부가 위쪽의 "Add an account by scanning" / "Add players by ID"로 넣는다.
+- 그 자리에 **Claim** 버튼: 누르면 지금 살아 있는 코드 목록이 팝업(`ClaimDialog`)으로 뜨고, 여러 개를 골라 그 한 사람에게만
+  큐에 넣는다(`enqueue_gift_claims(code_ids, [uid])`). 이미 받았거나(received, had it) 가는 중(waiting, sending)인 코드는
+  보이지만 체크할 수 없다 — DB도 failed·cancelled만 다시 넣는다(0255). 처음엔 넣을 수 있는 코드가 모두 체크돼 있다.
+- 버튼이 **회색**인 경우와 이유(버튼 툴팁): 키 없음, 키 만료(그 건은 새 키를 기다릴 뿐이라), Leave out, 살아 있는 코드 없음.
+  예전 Key 열이 보여 주던 VN 스토어 여부도 툴팁에 있다.
