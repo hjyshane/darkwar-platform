@@ -23,7 +23,8 @@ import { isStore, isUuid } from './store.ts';
 // earlier visit. Leave it out and the preflight fails before the POST is sent.
 const CORS = {
   'access-control-allow-origin': '*',
-  'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type, x-alliance-id',
+  'access-control-allow-headers':
+    'authorization, x-client-info, apikey, content-type, x-alliance-id',
 };
 
 const json = (status: number, body: unknown) =>
