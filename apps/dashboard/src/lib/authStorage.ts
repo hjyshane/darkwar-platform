@@ -1,5 +1,5 @@
 /**
- * Where the sign-in is kept: chosen at the sign-in screen, per device.
+ * Where the sign-in is kept: chosen at the sign-in screen, for that sign-in.
  *
  * TWO COMPLAINTS, PULLING OPPOSITE WAYS.
  *
@@ -19,23 +19,31 @@
  * keeps the session in localStorage (survives closing the browser, shared by
  * every tab); unticked keeps the August behaviour exactly.
  *
- * THE CHOICE IS READ AT EVERY WRITE, so it has to be recorded BEFORE the
- * sign-in call — `chooseStaySignedIn()` first, then `signInWith…`. That
- * includes Discord/Google, whose session is written by the page the provider
- * redirects back to, long after the button's handler has gone.
+ * THE CHOICE BELONGS TO ONE SIGN-IN, NOT TO THE DEVICE. A session stays in the
+ * store it landed in until it ends. So a sign-in in another tab — or one whose
+ * password was wrong — never moves this tab's session, and a tab signed in
+ * before this shipped keeps the August rule until its own next sign-in. (The
+ * first version read a device-wide choice at every write, and a failed attempt
+ * in one tab would have moved another tab's session into localStorage.)
  *
- * NO CHOICE ON RECORD MEANS SESSIONSTORAGE. That is the state of every
- * browser on the day this shipped: a tab signed in under the August rule
- * keeps the August rule until its next sign-in, rather than being quietly
- * upgraded to something nobody chose. The checkbox's DEFAULT (ticked) is a
- * separate matter — `prefersStaySignedIn()`.
+ * How the choice reaches the write: `chooseStaySignedIn()` runs BEFORE the
+ * sign-in call and leaves it in this tab's sessionStorage, where the session
+ * write picks it up and clears it. That includes Discord/Google: the session
+ * is written by the page the provider sends back to, in the same tab, long
+ * after the button's handler has gone.
  */
 
-/** The localStorage key holding the choice: '1' stay, '0' this tab only. */
+/** The choice: in sessionStorage, this tab's sign-in in flight; in
+ * localStorage, the device's last answer ('1' stay, '0' this tab only). */
 export const CHOICE_KEY = 'dw:staySignedIn';
 
+/** Set while localStorage holds a session somebody chose to keep there.
+ * Without it, a session found there on load is a leftover (see below). */
+export const KEPT_KEY = 'dw:sessionKept';
+
 /** The shape of supabase-js's session key, including the local stack's,
- * whose key differs from the cloud one, and a chunked `.0` form. */
+ * whose key differs from the cloud one, and a chunked `.0` form. Its
+ * `-code-verifier` and `-user` companions do not match. */
 const SESSION_KEY = /^sb-.*-auth-token(\.\d+)?$/;
 
 /** What supabase-js asks of a storage. */
@@ -46,10 +54,9 @@ export interface Stores {
   session: Storage | null;
 }
 
-// Storage can be missing (Node, under the tests) or refuse every call
-// (private mode, blocked site data). Neither may stop the app loading or the
-// sign-in going through: the worst case is a session that does not outlive the
-// page, which is what such a browser asked for.
+// Storage can be missing (Node, under the tests), refuse every call (private
+// mode, blocked site data) or refuse a write (quota). None of these may stop
+// the app loading or the sign-in going through.
 function read(store: Storage | null, key: string): string | null {
   try {
     return store?.getItem(key) ?? null;
@@ -58,11 +65,16 @@ function read(store: Storage | null, key: string): string | null {
   }
 }
 
-function write(store: Storage | null, key: string, value: string): void {
+/** True only when the value is there to be read back. */
+function write(store: Storage | null, key: string, value: string): boolean {
+  if (store === null) {
+    return false;
+  }
   try {
-    store?.setItem(key, value);
+    store.setItem(key, value);
+    return true;
   } catch {
-    // See above.
+    return false;
   }
 }
 
@@ -74,68 +86,112 @@ function remove(store: Storage | null, key: string): void {
   }
 }
 
-function stays(stores: Stores): boolean {
+/** Where a write of `key` belongs, in order of what is known:
+ * 1. a sign-in from this tab is landing — what its checkbox said;
+ * 2. this tab already has it — keep it in the tab;
+ * 3. the device kept it — keep it there;
+ * 4. a sign-in that never passed a checkbox in this tab (the confirmation
+ *    link from a sign-up email opens a new one) — the device's last answer. */
+function stays(stores: Stores, key: string, pending: string | null): boolean {
+  if (pending !== null) {
+    return pending === '1';
+  }
+  if (read(stores.session, key) !== null) {
+    return false;
+  }
+  if (read(stores.local, key) !== null) {
+    return true;
+  }
   return read(stores.local, CHOICE_KEY) === '1';
 }
 
 /** The storage supabase-js is given.
  *
- * Reads the choice on every call rather than once, because the choice is made
- * on a page that is already running — the client was created long before the
- * checkbox was ticked.
+ * Reads this tab's own copy first, then the device's: a tab signed in for
+ * itself keeps its own session even after another tab kept one.
  *
- * A write goes to one store and is REMOVED from the other, so a session never
- * sits in both and the unticked case never leaves a refresh token in
- * localStorage. A read prefers localStorage when the choice says stay, and
- * falls back to the tab's own copy: a tab signed in before the choice was
- * recorded still finds its session until it writes the next one.
+ * A write that localStorage refuses (quota) goes to the tab instead, and the
+ * stale copy left in localStorage is removed: a session that ends with the
+ * tab beats one lost at the next read, and a refresh token that has already
+ * been rotated must not be left for a new tab to replay — reuse detection
+ * would end the session everywhere.
+ *
+ * Signing out removes both, because supabase-js signs out globally: the
+ * device's copy is revoked too, and leaving it would show this tab signed in
+ * on a dead token until it expired. The same call follows a failed refresh,
+ * so a tab whose own session died also clears one another tab kept — rare
+ * (it needs two different sign-ins open at once in one browser), and it
+ * costs a sign-in, never a wrong one.
  */
 export function createAuthStorage(stores: () => Stores): Store {
   return {
     getItem(key) {
       const current = stores();
-      return (stays(current) ? read(current.local, key) : null) ?? read(current.session, key);
+      return read(current.session, key) ?? read(current.local, key);
     },
     setItem(key, value) {
       const current = stores();
-      const [keep, drop] = stays(current)
-        ? [current.local, current.session]
-        : [current.session, current.local];
-      write(keep, key, value);
-      remove(drop, key);
+      const isSession = SESSION_KEY.test(key);
+      const pending = isSession ? read(current.session, CHOICE_KEY) : null;
+      if (stays(current, key, pending)) {
+        if (write(current.local, key, value)) {
+          remove(current.session, key);
+          if (isSession) {
+            write(current.local, KEPT_KEY, '1');
+          }
+        } else if (write(current.session, key, value)) {
+          remove(current.local, key);
+        }
+      } else {
+        // Never touches localStorage: what is there belongs to another tab.
+        write(current.session, key, value);
+      }
+      if (pending !== null) {
+        // Landed. From here the session stays where it is (rule 2 or 3).
+        remove(current.session, CHOICE_KEY);
+      }
     },
     removeItem(key) {
       const current = stores();
       remove(current.local, key);
       remove(current.session, key);
+      if (SESSION_KEY.test(key)) {
+        remove(current.local, KEPT_KEY);
+      }
     },
   };
 }
 
-/** Record the choice. Call it before the sign-in, never after. */
+/** Record the checkbox for the sign-in about to start. Call it before
+ * `signInWith…`/`signUp`, never after.
+ *
+ * For this tab's sign-in, and as the device's last answer — which only sets
+ * the checkbox next time and decides a sign-in that arrives by email link. It
+ * moves no session that already exists. */
 export function chooseStaySignedIn(stores: Stores, stay: boolean): void {
-  write(stores.local, CHOICE_KEY, stay ? '1' : '0');
+  const value = stay ? '1' : '0';
+  write(stores.session, CHOICE_KEY, value);
+  write(stores.local, CHOICE_KEY, value);
 }
 
-/** What the checkbox starts as: ticked, unless this device last said no.
- *
- * The device's last answer rather than a fixed default, so a shared PC whose
- * users untick it stays unticked for the next one. */
+/** What the checkbox starts as: ticked, unless this tab or device last said
+ * no. The last answer rather than a fixed default, so a shared PC whose users
+ * untick it stays unticked for the next one. */
 export function prefersStaySignedIn(stores: Stores): boolean {
-  return read(stores.local, CHOICE_KEY) !== '0';
+  return (read(stores.session, CHOICE_KEY) ?? read(stores.local, CHOICE_KEY)) !== '0';
 }
 
-/** Drop a session left in localStorage that nobody chose to keep there.
+/** Drop a session in localStorage that nobody chose to keep there.
  *
- * Before August every browser kept its session in localStorage, and before
- * today every one since has had it removed on load. Without this, a browser
- * that last visited before August would come back signed in on a refresh
- * token four months old — the exact thing August fixed. Only when the device
- * has NOT chosen to stay; when it has, that entry is the session.
+ * Before August every browser kept its session in localStorage, and from
+ * August until this change every load removed it. A browser that last visited
+ * before August still has one, and without this it would come back signed in
+ * on a refresh token four months old — the exact thing August fixed. A
+ * session kept by choice carries `KEPT_KEY` and is left alone.
  */
 export function clearUnchosenSession(stores: Stores): void {
   const { local } = stores;
-  if (local === null || stays(stores)) {
+  if (local === null || read(local, KEPT_KEY) === '1') {
     return;
   }
   try {
