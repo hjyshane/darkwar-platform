@@ -38,7 +38,9 @@ export function toggleStep(steps: readonly number[], step: number): number[] {
 /** How the base looked the last time the map saw it.
  *
  * The time is the shield as SEEN: shielding again restarts the game's timer,
- * so the line always says how old the reading is. */
+ * so the line always says how old the reading is. A shield that was up when
+ * the base was seen and has run out since keeps its end time: "no shield" is
+ * only for a sighting that showed none (the detector's test too, 0367). */
 export function shieldLine(
   row: ShieldAlertRow,
   now: Date,
@@ -49,10 +51,14 @@ export function shieldLine(
     return t('Not seen on the map yet');
   }
   const seen = t('Last seen {ago}', { ago: formatAge(row.seen_at, now, t) });
-  if (row.shield_end_at !== null && new Date(row.shield_end_at) > now) {
-    return `${t('Shield until {time}', { time: whenText(row.shield_end_at, zone, now) })} · ${seen}`;
+  if (row.shield_end_at === null || new Date(row.shield_end_at) <= new Date(row.seen_at)) {
+    return `${t('No shield when last seen')} · ${seen}`;
   }
-  return `${t('No shield when last seen')} · ${seen}`;
+  const time = whenText(row.shield_end_at, zone, now);
+  if (new Date(row.shield_end_at) > now) {
+    return `${t('Shield until {time}', { time })} · ${seen}`;
+  }
+  return `${t('Shield ended {time}', { time })} · ${seen}`;
 }
 
 /** What stops this character's alerts, beyond the account's Discord link

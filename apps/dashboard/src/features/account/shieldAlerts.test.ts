@@ -56,7 +56,13 @@ describe('shieldLine', () => {
     expect(shieldLine(row(), NOW, 'UTC')).toBe('Shield until 15:00 · Last seen 3h ago');
   });
 
-  it('says there was no shield when the end had passed', () => {
+  it('keeps the end of a shield that was up when seen and has run out since', () => {
+    expect(shieldLine(row({ shield_end_at: '2026-12-05T11:00:00Z' }), NOW, 'UTC')).toBe(
+      'Shield ended 11:00 · Last seen 3h ago',
+    );
+  });
+
+  it('says there was no shield when the end had passed before the sighting', () => {
     expect(shieldLine(row({ shield_end_at: '2026-12-05T08:00:00Z' }), NOW, 'UTC')).toBe(
       'No shield when last seen · Last seen 3h ago',
     );

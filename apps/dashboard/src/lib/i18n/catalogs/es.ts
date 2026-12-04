@@ -2646,6 +2646,7 @@ export const es: Catalog = {
   'Not seen on the map yet': 'Aún no visto en el mapa',
   'Last seen {ago}': 'Visto {ago}',
   'Shield until {time}': 'Escudo hasta las {time}',
+  'Shield ended {time}': 'El escudo terminó a las {time}',
   'No shield when last seen': 'Sin escudo la última vez que se vio',
   'Not on our alliance roster: no alert can go out.':
     'No está en la lista de nuestra alianza: no puede salir ningún aviso.',

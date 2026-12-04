@@ -2628,6 +2628,7 @@ export const tr: Catalog = {
   'Not seen on the map yet': 'Haritada henüz görülmedi',
   'Last seen {ago}': 'Son görülme {ago}',
   'Shield until {time}': 'Kalkan {time} zamanına kadar',
+  'Shield ended {time}': 'Kalkan {time} zamanında bitti',
   'No shield when last seen': 'Son görüldüğünde kalkan yoktu',
   'Not on our alliance roster: no alert can go out.':
     'İttifak listemizde değil: uyarı gönderilemez.',

@@ -2603,6 +2603,7 @@ export const ko: Catalog = {
   'Not seen on the map yet': '아직 지도에서 본 적 없음',
   'Last seen {ago}': '마지막 확인 {ago}',
   'Shield until {time}': '쉴드 {time}까지',
+  'Shield ended {time}': '쉴드 {time}에 끝남',
   'No shield when last seen': '마지막 확인 때 쉴드 없음',
   'Not on our alliance roster: no alert can go out.':
     '우리 연맹 명단에 없어서 알림을 보낼 수 없어요.',

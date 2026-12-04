@@ -2642,6 +2642,7 @@ export const de: Catalog = {
   'Not seen on the map yet': 'Noch nicht auf der Karte gesehen',
   'Last seen {ago}': 'Zuletzt gesehen {ago}',
   'Shield until {time}': 'Schild bis {time}',
+  'Shield ended {time}': 'Schild endete {time}',
   'No shield when last seen': 'Bei der letzten Sichtung kein Schild',
   'Not on our alliance roster: no alert can go out.':
     'Nicht in der Liste unserer Allianz: Es kann keine Warnung gesendet werden.',

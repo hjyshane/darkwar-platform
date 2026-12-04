@@ -2617,6 +2617,7 @@ export const vi: Catalog = {
   'Not seen on the map yet': 'Chưa thấy trên bản đồ',
   'Last seen {ago}': 'Thấy lần cuối {ago}',
   'Shield until {time}': 'Khiên đến {time}',
+  'Shield ended {time}': 'Khiên đã hết lúc {time}',
   'No shield when last seen': 'Không có khiên khi thấy lần cuối',
   'Not on our alliance roster: no alert can go out.':
     'Không có trong danh sách liên minh của chúng ta: không thể gửi cảnh báo.',

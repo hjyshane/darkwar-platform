@@ -2547,6 +2547,7 @@ export const zh: Catalog = {
   'Not seen on the map yet': '尚未在地图上看到',
   'Last seen {ago}': '最后看到 {ago}',
   'Shield until {time}': '护盾至 {time}',
+  'Shield ended {time}': '护盾已于 {time} 结束',
   'No shield when last seen': '最后看到时没有护盾',
   'Not on our alliance roster: no alert can go out.': '不在我们联盟的名单上：无法发送提醒。',
   'Your alliance has not picked a Discord channel for these yet.':

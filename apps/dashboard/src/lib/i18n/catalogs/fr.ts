@@ -2659,6 +2659,7 @@ export const fr: Catalog = {
   'Not seen on the map yet': 'Pas encore vu sur la carte',
   'Last seen {ago}': 'Vu {ago}',
   'Shield until {time}': "Bouclier jusqu'à {time}",
+  'Shield ended {time}': 'Bouclier terminé à {time}',
   'No shield when last seen': 'Pas de bouclier lors du dernier passage',
   'Not on our alliance roster: no alert can go out.':
     'Absent de la liste de notre alliance : aucune alerte ne peut partir.',
