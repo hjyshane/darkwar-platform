@@ -11558,6 +11558,19 @@ export type Database = {
           score: number
         }[]
       }
+      find_players_and_alliances: {
+        Args: { p_limit?: number; p_query: string }
+        Returns: {
+          code: string
+          id: string
+          kind: string
+          matched: string
+          name: string
+          power: number
+          rank: number
+          server_id: number
+        }[]
+      }
       frankie_rounds: {
         Args: { p_from?: string; p_to?: string }
         Returns: {
