@@ -2618,4 +2618,14 @@ export const es: Catalog = {
     'Esta cuenta se creó con el juego: inicia sesión con el juego para abrirla.',
   'Stay signed in': 'Mantener la sesión iniciada',
   'Untick on a shared computer.': 'Desmárcalo en un ordenador compartido.',
+  'Find a screen, player or alliance': 'Buscar una pantalla, un jugador o una alianza',
+  Players: 'Jugadores',
+  Alliances: 'Alianzas',
+  'Searching…': 'Buscando…',
+  'Players and alliances could not be searched.': 'No se pudo buscar jugadores ni alianzas.',
+  'Type three letters to find a player.': 'Escribe tres letras para buscar un jugador.',
+  'Nothing by that name.': 'Nada con ese nombre.',
+  'formerly {name}': 'antes {name}',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
+    'Pulsa Ctrl K (⌘ K en Mac), o esta casilla, y escribe el nombre de una pantalla, un jugador o una alianza para ir directo. Un jugador también se encuentra por un nombre antiguo o por su UID del juego.',
 };

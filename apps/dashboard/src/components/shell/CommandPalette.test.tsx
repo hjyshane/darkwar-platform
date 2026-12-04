@@ -1,0 +1,161 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { NavItem } from '../../lib/shellNav';
+import { CommandPalette } from './CommandPalette';
+
+const rpc = vi.hoisted(() => vi.fn());
+vi.mock('../../lib/supabase', () => ({
+  supabase: { rpc: (...args: unknown[]) => rpc(...args) },
+}));
+
+const ITEMS = [
+  { key: 'home', href: '#/home', label: 'Home', icon: 'overview', current: false },
+  { key: 'rankings', href: '#/rankings', label: 'Rankings', icon: 'rankings', current: false },
+] as NavItem[];
+
+const MIRA = {
+  kind: 'player',
+  id: '11111111-1111-4111-8111-111111111101',
+  server_id: 580,
+  name: 'Mira',
+  code: 'CBFW',
+  matched: null,
+  power: 1_234_000,
+  rank: 0,
+};
+const SHANE = {
+  kind: 'player',
+  id: '11111111-1111-4111-8111-111111111103',
+  server_id: 581,
+  name: 'Shane',
+  code: null,
+  matched: 'Mirage',
+  power: null,
+  rank: 3,
+};
+const MIRADOR = {
+  kind: 'alliance',
+  id: '22222222-2222-4222-8222-222222222209',
+  server_id: 582,
+  name: 'Mirador',
+  code: 'MRD',
+  matched: null,
+  power: 4_100_000_000,
+  rank: 1,
+};
+
+function wrapper({ children }: { children: ReactNode }) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
+
+function open(findsPeople: boolean) {
+  const onClose = vi.fn();
+  render(<CommandPalette findsPeople={findsPeople} items={ITEMS} onClose={onClose} open />, {
+    wrapper,
+  });
+  return { onClose, box: screen.getByRole('textbox') };
+}
+
+/** Longer than the box waits for typing to stop. */
+const pause = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 300)));
+
+beforeEach(() => {
+  rpc.mockReset();
+  window.location.hash = '';
+});
+afterEach(cleanup);
+
+describe('Ctrl K for a community account', () => {
+  it('says screens, finds screens, and never asks for people', async () => {
+    const { box } = open(false);
+    expect(box.getAttribute('placeholder')).toBe('Go to a screen');
+    fireEvent.change(box, { target: { value: 'mira' } });
+    expect(await screen.findByText('No screen by that name.')).toBeTruthy();
+    await pause();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('Ctrl K for a member', () => {
+  it('finds players and alliances under their own headings', async () => {
+    rpc.mockResolvedValue({ data: [MIRA, SHANE, MIRADOR], error: null });
+    const { box } = open(true);
+    expect(box.getAttribute('placeholder')).toBe('Find a screen, player or alliance');
+    fireEvent.change(box, { target: { value: ' mira ' } });
+
+    expect(await screen.findByText('Players')).toBeTruthy();
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('find_players_and_alliances', { p_query: 'mira' });
+    expect(screen.getByText('Alliances')).toBeTruthy();
+
+    const mira = screen.getByRole('link', { name: /Mira #580/ });
+    expect(mira.getAttribute('href')).toBe(`#/player/${MIRA.id}`);
+    // The last known alliance's tag and the power, the way the game writes it.
+    expect(mira.textContent).toContain('#580 · [CBFW] · 1.2M');
+    // Found by a past name: it says which.
+    expect(screen.getByRole('link', { name: /Shane/ }).textContent).toContain('formerly Mirage');
+    const alliance = screen.getByRole('link', { name: /\[MRD\] Mirador/ });
+    expect(alliance.getAttribute('href')).toBe(`#/alliance/${MIRADOR.id}`);
+    expect(alliance.textContent).toContain('#582 · 4.1G');
+  });
+
+  it('walks screens, then players, then alliances with the arrow keys', async () => {
+    rpc.mockResolvedValue({ data: [MIRADOR, MIRA], error: null });
+    const { box, onClose } = open(true);
+    fireEvent.change(box, { target: { value: 'mira' } });
+    await screen.findByText('Players');
+    // No screen matches "mira": the player comes first though it was sent last.
+    fireEvent.keyDown(box, { key: 'ArrowDown' });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(window.location.hash).toBe(`#/alliance/${MIRADOR.id}`);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('leaves Enter to an input method that is still composing', async () => {
+    rpc.mockResolvedValue({ data: [MIRA], error: null });
+    const { box, onClose } = open(true);
+    fireEvent.change(box, { target: { value: '미라' } });
+    await screen.findByText('Players');
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(window.location.hash).toBe(`#/player/${MIRA.id}`);
+  });
+
+  it('says that two letters find no player, but not for two Hangul characters', async () => {
+    rpc.mockResolvedValue({ data: [MIRADOR], error: null });
+    const { box } = open(true);
+    fireEvent.change(box, { target: { value: 'mr' } });
+    expect(await screen.findByText('Type three letters to find a player.')).toBeTruthy();
+    fireEvent.change(box, { target: { value: '미라' } });
+    await screen.findByText('Alliances');
+    await pause();
+    expect(screen.queryByText('Type three letters to find a player.')).toBeNull();
+  });
+
+  it('asks nothing for one character', async () => {
+    const { box } = open(true);
+    fireEvent.change(box, { target: { value: 'm' } });
+    await pause();
+    expect(rpc).not.toHaveBeenCalled();
+    expect(screen.queryByText('Searching…')).toBeNull();
+  });
+
+  it('says so quietly when the search fails, and still offers the screens', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'boom' } });
+    const { box } = open(true);
+    fireEvent.change(box, { target: { value: 'rank' } });
+    expect(await screen.findByText('Players and alliances could not be searched.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Rankings/ })).toBeTruthy();
+  });
+
+  it('says nothing was found when nothing was', async () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    const { box } = open(true);
+    fireEvent.change(box, { target: { value: 'zzzz' } });
+    expect(await screen.findByText('Nothing by that name.')).toBeTruthy();
+  });
+});

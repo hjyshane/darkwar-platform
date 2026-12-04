@@ -1,32 +1,67 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { compactNumber } from '../../lib/compactNumber';
 import { useT } from '../../lib/i18n';
-import type { NavItem } from '../../lib/shellNav';
+import type { IconName, NavItem } from '../../lib/shellNav';
+import { type Found, SHORTEST_PLAYER, askable, useFindPeople } from './findPeople';
 import { Icon } from './icons';
 
-/** Ctrl+K: type a screen's name and go there.
+const power = compactNumber(1);
+
+type Row =
+  | { kind: 'screen'; key: string; href: string; label: string; icon: IconName }
+  | { kind: 'player' | 'alliance'; key: string; href: string; found: Found };
+
+/** Ctrl+K: type a screen's name and go there — and, for whoever may read the
+ * rankings, a player's or an alliance's (0366).
  *
- * It finds SCREENS, not players or alliances; the placeholder says so, because a
- * search box that promises more than it does is worse than none. */
+ * Screens are listed at once and first, so the row under the cursor does not
+ * move when the people arrive below them. A community account reads no
+ * players, so it is not offered them and the box says screens only: a search
+ * box that promises more than it does is worse than none. */
 export function CommandPalette({
   items,
   open,
   onClose,
+  findsPeople = false,
 }: {
   items: readonly NavItem[];
   open: boolean;
   onClose: () => void;
+  /** Whether to look up players and alliances as well as screens. */
+  findsPeople?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const t = useT();
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  const people = useFindPeople(query, open && findsPeople);
 
-  const shown = useMemo(() => {
+  const screens = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return needle === ''
       ? [...items]
       : items.filter((item) => item.label.toLowerCase().includes(needle));
   }, [items, query]);
+
+  const rows: Row[] = [
+    ...screens.map(
+      (item): Row => ({
+        kind: 'screen',
+        key: item.key,
+        href: item.href,
+        label: item.label,
+        icon: item.icon,
+      }),
+    ),
+    // Players, then alliances, whatever order they came in: the keys walk the
+    // list in the order it is drawn.
+    ...(['player', 'alliance'] as const).flatMap((kind) =>
+      people.found
+        .filter((found) => found.kind === kind)
+        .map((found): Row => ({ kind, key: found.id, href: found.href, found })),
+    ),
+  ];
+  const current = Math.min(active, rows.length - 1);
 
   useEffect(() => {
     if (open) {
@@ -38,11 +73,48 @@ export function CommandPalette({
 
   if (!open) return null;
 
-  const go = (item: NavItem | undefined) => {
-    if (item === undefined) return;
-    window.location.hash = item.href;
+  const go = (row: Row | undefined) => {
+    if (row === undefined) return;
+    window.location.hash = row.href;
     onClose();
   };
+
+  const label = findsPeople ? t('Find a screen, player or alliance') : t('Go to a screen');
+  const typed = askable(query);
+  const sections = findsPeople && typed !== null;
+  const players = rows.filter((row) => row.kind === 'player').length;
+  const alliances = rows.filter((row) => row.kind === 'alliance').length;
+  // Two Latin characters find alliances only; say so rather than look empty.
+  // Two Hangul or CJK characters are a name and do find players (0366).
+  const tooShortForPlayers =
+    findsPeople &&
+    typed !== null &&
+    !people.searching &&
+    !people.failed &&
+    typed.length < SHORTEST_PLAYER &&
+    !/^[0-9]+$/.test(typed) &&
+    ![...typed].some((character) => character.charCodeAt(0) > 0x7f);
+
+  const rowAt = (row: Row, index: number) => (
+    <li key={`${row.kind}:${row.key}`}>
+      <a
+        aria-current={index === current ? 'true' : undefined}
+        className="palette-row"
+        href={row.href}
+        onClick={onClose}
+        onMouseEnter={() => setActive(index)}
+      >
+        {row.kind === 'screen' ? (
+          <>
+            <Icon name={row.icon} />
+            {row.label}
+          </>
+        ) : (
+          <FoundRow found={row.found} />
+        )}
+      </a>
+    </li>
+  );
 
   return (
     <div
@@ -52,12 +124,12 @@ export function CommandPalette({
       }}
       role="presentation"
     >
-      <dialog aria-label={t('Go to a screen')} className="palette" open>
+      <dialog aria-label={label} className="palette" open>
         <div className="palette-field">
           <Icon name="search" />
           <input
             aria-controls="palette-list"
-            aria-label={t('Go to a screen')}
+            aria-label={label}
             onChange={(event) => {
               setQuery(event.target.value);
               setActive(0);
@@ -66,35 +138,67 @@ export function CommandPalette({
               if (event.key === 'Escape') onClose();
               else if (event.key === 'ArrowDown') {
                 event.preventDefault();
-                setActive((index) => Math.min(index + 1, shown.length - 1));
+                setActive(Math.min(current + 1, rows.length - 1));
               } else if (event.key === 'ArrowUp') {
                 event.preventDefault();
-                setActive((index) => Math.max(index - 1, 0));
-              } else if (event.key === 'Enter') go(shown[active]);
+                setActive(Math.max(current - 1, 0));
+              } else if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                // Not while an input method is still composing (Korean,
+                // Chinese): that Enter finishes the word, not the search.
+                go(rows[current]);
+              }
             }}
-            placeholder={t('Go to a screen')}
+            placeholder={label}
             ref={input}
             value={query}
           />
         </div>
         <ul className="palette-list" id="palette-list">
-          {shown.map((item, index) => (
-            <li key={item.key}>
-              <a
-                aria-current={index === active ? 'true' : undefined}
-                className="palette-row"
-                href={item.href}
-                onClick={onClose}
-                onMouseEnter={() => setActive(index)}
-              >
-                <Icon name={item.icon} />
-                {item.label}
-              </a>
+          {sections && screens.length > 0 && <li className="palette-heading">{t('Screens')}</li>}
+          {rows.map((row, index) => (row.kind === 'screen' ? rowAt(row, index) : null))}
+          {players > 0 && <li className="palette-heading">{t('Players')}</li>}
+          {rows.map((row, index) => (row.kind === 'player' ? rowAt(row, index) : null))}
+          {alliances > 0 && <li className="palette-heading">{t('Alliances')}</li>}
+          {rows.map((row, index) => (row.kind === 'alliance' ? rowAt(row, index) : null))}
+          {people.searching && <li className="palette-empty">{t('Searching…')}</li>}
+          {people.failed && (
+            <li className="palette-empty">{t('Players and alliances could not be searched.')}</li>
+          )}
+          {tooShortForPlayers && (
+            <li className="palette-empty">{t('Type three letters to find a player.')}</li>
+          )}
+          {rows.length === 0 && !people.searching && !people.failed && !tooShortForPlayers && (
+            <li className="palette-empty">
+              {findsPeople ? t('Nothing by that name.') : t('No screen by that name.')}
             </li>
-          ))}
-          {shown.length === 0 && <li className="palette-empty">{t('No screen by that name.')}</li>}
+          )}
         </ul>
       </dialog>
     </div>
+  );
+}
+
+/** A player or alliance: the name, then where they are and how strong. */
+function FoundRow({ found }: { found: Found }) {
+  const t = useT();
+  const name = found.name ?? '—';
+  const where = [
+    `#${found.serverId}`,
+    ...(found.kind === 'player' && found.code !== null ? [`[${found.code}]`] : []),
+    ...(found.power !== null ? [power.format(found.power)] : []),
+  ].join(' · ');
+  return (
+    <>
+      <Icon name={found.kind === 'player' ? 'account' : 'alliance'} />
+      <span className="palette-found">
+        <span className="palette-found-name">
+          {found.kind === 'alliance' && found.code !== null ? `[${found.code}] ${name}` : name}
+        </span>
+        <span className="palette-found-meta">
+          {where}
+          {found.matched !== null && <> · {t('formerly {name}', { name: found.matched })}</>}
+        </span>
+      </span>
+    </>
   );
 }

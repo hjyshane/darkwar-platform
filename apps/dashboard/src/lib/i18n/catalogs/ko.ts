@@ -2575,4 +2575,14 @@ export const ko: Catalog = {
     '게임으로 만든 계정이에요. 게임으로 로그인해서 여세요.',
   'Stay signed in': '로그인 상태 유지',
   'Untick on a shared computer.': '공용 컴퓨터에서는 체크를 해제하세요.',
+  'Find a screen, player or alliance': '화면, 플레이어, 연맹 찾기',
+  Players: '플레이어',
+  Alliances: '연맹',
+  'Searching…': '찾는 중…',
+  'Players and alliances could not be searched.': '플레이어와 연맹을 검색하지 못했어요.',
+  'Type three letters to find a player.': '플레이어는 세 글자부터 찾아요.',
+  'Nothing by that name.': '그런 이름이 없어요.',
+  'formerly {name}': '예전 이름 {name}',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
+    'Ctrl K(Mac은 ⌘ K)를 누르거나 이 상자를 눌러 화면, 플레이어, 연맹 이름을 입력하면 바로 그곳으로 가요. 플레이어는 예전 이름이나 게임 UID로도 찾아요.',
 };

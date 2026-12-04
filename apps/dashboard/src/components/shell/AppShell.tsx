@@ -64,7 +64,11 @@ export function AppShell({
   controls: ReactNode;
   children: ReactNode;
 }) {
-  const { groups, footer, crumbs, editingMenu, storedMenu } = useShellNav(route, allianceId, hash);
+  const { groups, footer, crumbs, editingMenu, storedMenu, findsPeople } = useShellNav(
+    route,
+    allianceId,
+    hash,
+  );
   const t = useT();
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [drawer, setDrawer] = useState(false);
@@ -195,16 +199,17 @@ export function AppShell({
               </span>
             ))}
           </nav>
-          <button
-            className="shell-find"
-            data-tour="find"
-            onClick={() => setPalette(true)}
-            type="button"
-          >
-            <Icon name="search" />
-            <span className="shell-find-text">{t('Go to a screen')}</span>
-            <kbd>Ctrl K</kbd>
-          </button>
+          {/* Two anchors, because the tour says what the box finds, and a
+              community account's finds screens only (findPeople.ts). */}
+          {findsPeople ? (
+            <FindButton
+              label={t('Find a screen, player or alliance')}
+              onOpen={() => setPalette(true)}
+              tour="find-people"
+            />
+          ) : (
+            <FindButton label={t('Go to a screen')} onOpen={() => setPalette(true)} tour="find" />
+          )}
           <button
             aria-label={t('Show the guide for this screen')}
             className="shell-guide"
@@ -243,8 +248,33 @@ export function AppShell({
         <StatusLine />
         <div className="shell-content">{children}</div>
       </div>
-      <CommandPalette items={all} onClose={() => setPalette(false)} open={palette} />
+      <CommandPalette
+        findsPeople={findsPeople}
+        items={all}
+        onClose={() => setPalette(false)}
+        open={palette}
+      />
       <Tour replay={replay} route={route} />
     </div>
+  );
+}
+
+/** The search box in the top bar, which opens Ctrl K. `tour` is written onto
+ * it as `data-tour` for the first-visit guide. */
+function FindButton({
+  label,
+  onOpen,
+  tour,
+}: {
+  label: string;
+  onOpen: () => void;
+  tour: string;
+}) {
+  return (
+    <button className="shell-find" data-tour={tour} onClick={onOpen} type="button">
+      <Icon name="search" />
+      <span className="shell-find-text">{label}</span>
+      <kbd>Ctrl K</kbd>
+    </button>
   );
 }

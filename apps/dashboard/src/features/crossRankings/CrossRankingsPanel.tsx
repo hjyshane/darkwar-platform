@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { FreshnessBadge } from '../../components/FreshnessBadge';
 import { ServerSelect } from '../../components/ServerSelect';
 import { Strip, type StripCell } from '../../components/Strip';
@@ -8,6 +8,7 @@ import { useRecordActivity } from '../../lib/activity';
 import { filterByServer, resolveServer, serverCounts } from '../../lib/serverFilter';
 import { type SortState, nextSortKeys } from '../../lib/tableControls';
 import { TERMS } from '../../lib/terms';
+import { useDebounced } from '../../lib/useDebounced';
 import { CrossRankingTable } from './CrossRankingTable';
 import { BOARDS, type Board, type BoardId, boardById } from './boards';
 import {
@@ -64,16 +65,6 @@ function BoardShell({
       <div className="panel">{children}</div>
     </section>
   );
-}
-
-/** A value that follows `value` after it has stopped changing for `ms`. */
-function useDebounced<T>(value: T, ms: number): T {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), ms);
-    return () => clearTimeout(timer);
-  }, [value, ms]);
-  return settled;
 }
 
 /** Power and Kills: the database merges, ranks, filters and pages (0263), and

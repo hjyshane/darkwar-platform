@@ -1686,6 +1686,48 @@ const PLACEHOLDER_ICON = (colour: string) =>
 const GIFT_CODE_IDS = ['gc-1', 'gc-2', 'gc-3'] as const;
 
 export const FIXTURES: [readonly unknown[], unknown][] = [
+  // Ctrl K, as `findPeople` returns it (0366): type "mira" or "wolf". Any
+  // other query asks a backend this build does not have, and says it failed.
+  [
+    ['find-people', 'mira'],
+    [
+      {
+        kind: 'player',
+        id: PLAYER.mira,
+        serverId: 580,
+        name: 'Mira',
+        code: 'CBFW',
+        matched: null,
+        power: 98_400_000,
+        href: `#/player/${PLAYER.mira}`,
+      },
+      {
+        kind: 'player',
+        id: PLAYER.kova,
+        serverId: 581,
+        name: 'Kova',
+        code: 'IRWF',
+        matched: 'Miracle',
+        power: 61_000_000,
+        href: `#/player/${PLAYER.kova}`,
+      },
+    ],
+  ],
+  [
+    ['find-people', 'wolf'],
+    [
+      {
+        kind: 'alliance',
+        id: ALLIANCE.rival,
+        serverId: 581,
+        name: 'Iron Wolves',
+        code: 'IRWF',
+        matched: null,
+        power: 3_900_000_000,
+        href: `#/alliance/${ALLIANCE.rival}`,
+      },
+    ],
+  ],
   [
     ['gift', 'on-screen', 'codes'],
     [

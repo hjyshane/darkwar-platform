@@ -35,6 +35,9 @@ export function useShellNav(
   editingMenu: boolean;
   /** The menu entries an admin has changed, for "Reset the menu". */
   storedMenu: MenuEditRef[];
+  /** Whether Ctrl K looks up players and alliances: for the roles that may
+   * read them (0065's member_read), so nobody is offered a search RLS empties. */
+  findsPeople: boolean;
 } {
   const { data: session } = useSession();
   const { data: ownAlliance } = useOwnAlliance();
@@ -95,6 +98,8 @@ export function useShellNav(
     crumbs: breadcrumb(groups, footer, route, t),
     editingMenu,
     storedMenu: editingMenu ? storedMenuRefs(groups, overrides) : [],
+    findsPeople:
+      session?.role === 'member' || session?.role === 'officer' || session?.role === 'admin',
   };
 }
 
