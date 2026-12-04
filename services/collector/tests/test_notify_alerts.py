@@ -482,7 +482,7 @@ def test_the_database_owned_events_are_not_delivered_from_here() -> None:
     seen: list[httpx.URL] = []
     _worker({}, seen).pending()
     assert "event" in str(seen[0])
-    owned = "sync_stalled,player_claim,new_signup,schedule_reminder,disk_high"
+    owned = "sync_stalled,player_claim,new_signup,schedule_reminder,disk_high,shield_alert"
     assert f"not.in.({owned})" in str(seen[0])
 
 
