@@ -1990,6 +1990,7 @@ export const fr: Catalog = {
   'kept at the top': 'gardé en haut',
   'key saved': 'clé enregistrée',
   'key saved {date}': 'clé enregistrée le {date}',
+  'sent through {alliance}': 'envoyé via {alliance}',
   'last known alliance, not cleared when somebody leaves':
     "dernière alliance connue, non effacée quand quelqu'un part",
   'listed, but not in the battle report': 'inscrit, mais absent du rapport de bataille',

@@ -1987,6 +1987,7 @@ export const it: Catalog = {
   'kept at the top': 'tenuto in cima',
   'key saved': 'chiave salvata',
   'key saved {date}': 'chiave salvata il {date}',
+  'sent through {alliance}': 'inviato tramite {alliance}',
   'last known alliance, not cleared when somebody leaves':
     'ultima alleanza nota, non azzerata quando qualcuno se ne va',
   'listed, but not in the battle report': 'in lista, ma non nel rapporto di battaglia',

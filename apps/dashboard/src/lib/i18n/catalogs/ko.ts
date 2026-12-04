@@ -1943,6 +1943,7 @@ export const ko: Catalog = {
   'kept at the top': '상단 고정',
   'key saved': '키 저장됨',
   'key saved {date}': '{date} 키 저장됨',
+  'sent through {alliance}': '{alliance} 연맹으로 전송',
   'last known alliance, not cleared when somebody leaves':
     '마지막으로 알려진 연맹, 탈퇴해도 지워지지 않음',
   'listed, but not in the battle report': '명단에 있지만 전투 보고서에 없음',

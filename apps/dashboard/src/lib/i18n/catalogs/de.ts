@@ -1975,6 +1975,7 @@ export const de: Catalog = {
   'kept at the top': 'oben gehalten',
   'key saved': 'Schlüssel gespeichert',
   'key saved {date}': 'Schlüssel gespeichert {date}',
+  'sent through {alliance}': 'gesendet über {alliance}',
   'last known alliance, not cleared when somebody leaves':
     'letzte bekannte Allianz, wird beim Verlassen nicht gelöscht',
   'listed, but not in the battle report': 'gelistet, aber nicht im Schlachtbericht',

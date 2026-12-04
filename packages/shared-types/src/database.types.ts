@@ -12072,6 +12072,8 @@ export type Database = {
       my_gift_keys: {
         Args: never
         Returns: {
+          alliance_code: string
+          alliance_on_screen: boolean
           expired_at: string
           game_uid: number
           has_key: boolean

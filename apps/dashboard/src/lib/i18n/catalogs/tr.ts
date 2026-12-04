@@ -1962,6 +1962,7 @@ export const tr: Catalog = {
   'kept at the top': 'üstte tutulur',
   'key saved': 'anahtar kaydedildi',
   'key saved {date}': 'anahtar kaydedildi {date}',
+  'sent through {alliance}': '{alliance} üzerinden gönderilir',
   'last known alliance, not cleared when somebody leaves':
     'bilinen son ittifak, biri ayrıldığında temizlenmez',
   'listed, but not in the battle report': 'listelendi, ama savaş raporunda yok',

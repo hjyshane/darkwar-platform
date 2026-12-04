@@ -1954,6 +1954,7 @@ export const vi: Catalog = {
   'kept at the top': 'giữ ở trên cùng',
   'key saved': 'đã lưu khóa',
   'key saved {date}': 'đã lưu khóa {date}',
+  'sent through {alliance}': 'gửi qua {alliance}',
   'last known alliance, not cleared when somebody leaves':
     'liên minh được biết lần cuối, không bị xóa khi ai đó rời đi',
   'listed, but not in the battle report': 'có tên, nhưng không có trong báo cáo trận',

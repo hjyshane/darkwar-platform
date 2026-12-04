@@ -1896,6 +1896,7 @@ export const zh: Catalog = {
   'kept at the top': '保持在顶部',
   'key saved': '密钥已保存',
   'key saved {date}': '密钥保存于 {date}',
+  'sent through {alliance}': '通过 {alliance} 发送',
   'last known alliance, not cleared when somebody leaves': '最后已知联盟，有人离开时不会清除',
   'listed, but not in the battle report': '在名单上，但不在战报中',
   live: '已发布',
