@@ -2352,8 +2352,8 @@ export const ko: Catalog = {
   'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
     '모든 화면은 메뉴에 있어요: 홈, 내 연맹, 도구, 가이드, 지도. 화면이 여러 개인 항목은 열면 그 아래에 목록이 펼쳐져요. 휴대폰에서는 ☰ 버튼으로 메뉴를 열어요.',
   'Jump to any screen': '어느 화면으로든 바로 가기',
-  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen or an alliance to go straight there.':
-    'Ctrl K(Mac은 ⌘ K)를 누르거나 이 상자를 눌러 화면이나 연맹 이름을 입력하면 바로 그곳으로 가요.',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen to go straight there.':
+    'Ctrl K(Mac은 ⌘ K)를 누르거나 이 상자를 눌러 화면 이름을 입력하면 바로 그곳으로 가요.',
   'Game time at a glance': '게임 시간 한눈에 보기',
   "The server's clock, the current season, and the next event your alliance has on, counting down.":
     '서버 시계, 지금 시즌, 그리고 연맹의 다음 이벤트까지 남은 시간이에요.',

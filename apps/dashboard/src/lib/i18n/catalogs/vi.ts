@@ -2364,8 +2364,8 @@ export const vi: Catalog = {
   'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
     'Mọi màn hình đều nằm trong menu: Trang chủ, liên minh của bạn, Công cụ, Hướng dẫn và Bản đồ. Mục có nhiều màn hình sẽ mở ra danh sách khi bạn nhấn vào. Trên điện thoại, menu mở bằng nút ☰.',
   'Jump to any screen': 'Nhảy tới bất kỳ màn hình nào',
-  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen or an alliance to go straight there.':
-    'Nhấn Ctrl K (⌘ K trên Mac), hoặc dùng ô này, rồi gõ tên màn hình hoặc liên minh để tới thẳng đó.',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen to go straight there.':
+    'Nhấn Ctrl K (⌘ K trên Mac), hoặc dùng ô này, rồi gõ tên màn hình để tới thẳng đó.',
   'Game time at a glance': 'Giờ game trong tầm mắt',
   "The server's clock, the current season, and the next event your alliance has on, counting down.":
     'Đồng hồ máy chủ, mùa hiện tại và sự kiện tiếp theo của liên minh bạn, có đếm ngược.',

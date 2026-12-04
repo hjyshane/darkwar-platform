@@ -730,12 +730,24 @@ export function breadcrumb(
       const screen = item.children?.find((child) => child.current && child.screen === true);
       return screen === undefined
         ? [group.label, item.label]
-        : [group.label, item.label, screen.label];
+        : [group.label, item.label, screenCrumb(screen)];
     }
   }
   const foot = footer.find((entry) => entry.current);
   if (foot !== undefined) return [foot.label];
   return [t(OTHER_LABELS[route] ?? 'Dark War')];
+}
+
+/** A screen's crumb is its own name, and its tabs are left to the page's strip
+ * — except for a screen named after one of its tabs. Our alliance's page is
+ * "Overview" in the sidebar, which is also its first tab, so on Members the
+ * bar said "Overview": the name of a tab you are not on. That screen names
+ * the tab you are on instead. */
+function screenCrumb(screen: NavChild): string {
+  const tabs = screen.tabs ?? [];
+  const here = tabs.find((tab) => tab.current);
+  const namedAfterATab = tabs.some((tab) => tab.label === screen.label);
+  return namedAfterATab && here !== undefined ? here.label : screen.label;
 }
 
 // ----------------------------------------------------------------- status line

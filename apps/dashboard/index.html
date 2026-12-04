@@ -4,6 +4,31 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dark War dashboard</title>
+    <meta name="description" content="Rankings, events and alliance tools for Dark War Survival." />
+    <!-- The sidebar's DW mark. The .ico is for whatever asks for /favicon.ico
+         unprompted; sizes="32x32" on it is what lets a browser that can draw
+         the SVG prefer it. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- "display": "browser" on purpose: sign-in goes out to Discord or Google
+         and back, which a home-screen app on iOS does not reliably survive. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- The phone browser's bar in the top bar's colour (--bg-top). A theme
+         picked in the app repaints both (lib/theme.ts). -->
+    <meta name="theme-color" content="#ecebe6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)" />
+    <!-- What Discord and other chat apps show for a pasted link. Crawlers do
+         not run the app, so this is all they ever see. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Dark War dashboard" />
+    <meta property="og:title" content="Dark War dashboard" />
+    <meta
+      property="og:description"
+      content="Rankings, events and alliance tools for Dark War Survival."
+    />
+    <meta property="og:url" content="https://cbfw.us/" />
+    <meta property="og:image" content="https://cbfw.us/icon-512.png" />
   </head>
   <body>
     <div id="root"></div>

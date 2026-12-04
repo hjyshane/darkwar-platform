@@ -67,6 +67,26 @@ export function applyTheme(preference: ThemePreference): void {
   } else {
     root.dataset.theme = preference;
   }
+  paintBrowserBar(preference);
+}
+
+/** The top bar's colour (`--bg-top` in index.css), which is also what
+ * index.html's two `theme-color` tags say, one per system scheme. Change them
+ * together. */
+const BAR: Record<'light' | 'dark', string> = { light: '#ecebe6', dark: '#121317' };
+
+/** The phone browser's own bar (Android Chrome's, Safari's) in the colour of
+ * the app's top bar.
+ *
+ * index.html carries one `theme-color` per system scheme, which is right for
+ * `system`. A theme picked here overrides both, or a dark page would sit under
+ * a light browser bar on a phone set to light. `system` puts each back to its
+ * own scheme's colour. */
+function paintBrowserBar(preference: ThemePreference): void {
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    const own = meta.media.includes('dark') ? 'dark' : 'light';
+    meta.content = BAR[preference === 'system' ? own : preference];
+  }
 }
 
 export function nextTheme(preference: ThemePreference): ThemePreference {

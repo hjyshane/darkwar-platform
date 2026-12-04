@@ -76,6 +76,38 @@ describe('applyTheme', () => {
   });
 });
 
+describe('the browser bar follows the theme', () => {
+  // index.html's two tags, one per system scheme.
+  let light: HTMLMetaElement;
+  let dark: HTMLMetaElement;
+
+  beforeEach(() => {
+    for (const meta of document.head.querySelectorAll('meta[name="theme-color"]')) meta.remove();
+    light = document.createElement('meta');
+    light.name = 'theme-color';
+    light.media = '(prefers-color-scheme: light)';
+    light.content = '#ecebe6';
+    dark = document.createElement('meta');
+    dark.name = 'theme-color';
+    dark.media = '(prefers-color-scheme: dark)';
+    dark.content = '#121317';
+    document.head.append(light, dark);
+  });
+
+  test('a picked theme paints the bar its colour whatever the system says', () => {
+    applyTheme('dark');
+    expect([light.content, dark.content]).toEqual(['#121317', '#121317']);
+    applyTheme('light');
+    expect([light.content, dark.content]).toEqual(['#ecebe6', '#ecebe6']);
+  });
+
+  test('system gives each scheme its own colour back', () => {
+    applyTheme('light');
+    applyTheme('system');
+    expect([light.content, dark.content]).toEqual(['#ecebe6', '#121317']);
+  });
+});
+
 test('every state has a label', () => {
   expect(themeLabel('system')).toBe('Auto');
   expect(themeLabel('light')).toBe('Light');

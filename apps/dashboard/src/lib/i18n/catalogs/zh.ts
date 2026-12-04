@@ -2298,8 +2298,8 @@ export const zh: Catalog = {
   'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
     '所有页面都在菜单里：首页、联盟、工具、攻略和地图。包含多个页面的入口打开后会展开列出。在手机上，点击 ☰ 按钮打开菜单。',
   'Jump to any screen': '跳转到任意页面',
-  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen or an alliance to go straight there.':
-    '按 Ctrl K（Mac 上为 ⌘ K）或点击此框，输入页面或联盟名称即可直达。',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen to go straight there.':
+    '按 Ctrl K（Mac 上为 ⌘ K）或点击此框，输入页面名称即可直达。',
   'Game time at a glance': '游戏时间一目了然',
   "The server's clock, the current season, and the next event your alliance has on, counting down.":
     '显示服务器时间、当前赛季，以及你的联盟下一个活动的倒计时。',

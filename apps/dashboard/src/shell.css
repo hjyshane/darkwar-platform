@@ -1482,6 +1482,22 @@ button.shell-link {
   outline-offset: 2px;
 }
 
+/* Touch: the sidebar's entries at a finger's 44px, like every other control
+ * (index.css, "touch targets"). They were 32 and 29: a drawer of thin rows,
+ * one beside the next, opened by the same thumb that has to pick one. A sub
+ * link is a block holding only its label, so flex here only centres it. */
+@media (pointer: coarse) {
+  .shell-link,
+  .shell-sublink {
+    min-height: 2.75rem;
+  }
+
+  .shell-sublink {
+    align-items: center;
+    display: flex;
+  }
+}
+
 /* The collapsed rail is icons only. */
 .shell-collapsed .shell-caret {
   display: none;

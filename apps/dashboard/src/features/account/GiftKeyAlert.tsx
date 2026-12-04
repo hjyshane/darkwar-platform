@@ -63,6 +63,11 @@ export function ExpiredKeyBanner({
   onLater: () => void;
 }) {
   const t = useT();
+  const names = expired.map((row) => row.name).join(', ');
+  // On a phone the sentence goes and the banner becomes a strip: the title,
+  // then the accounts, "Link again" and "Later" on one line (index.css). The
+  // names are drawn a second time for that line, hidden from a screen reader,
+  // which still reads the whole sentence.
   return (
     <aside aria-label={t('Gift Center key expired')} className="reply-alerts gift-key-alert">
       <div className="reply-alerts-head">
@@ -72,10 +77,15 @@ export function ExpiredKeyBanner({
         </button>
       </div>
       <p>
-        {t(
-          'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.',
-          { names: expired.map((row) => row.name).join(', ') },
-        )}{' '}
+        <span className="gift-key-alert-why">
+          {t(
+            'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.',
+            { names },
+          )}
+        </span>{' '}
+        <span aria-hidden="true" className="gift-key-alert-names">
+          {names}
+        </span>
         <a href={ACCOUNT_GIFT_KEY}>{t('Link again')}</a>
       </p>
     </aside>

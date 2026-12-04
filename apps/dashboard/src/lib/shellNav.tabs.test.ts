@@ -316,6 +316,12 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
     expect(breadcrumb(buildNav(onHive), [], 'hive')).toEqual(['Menu', 'CBFW', 'Hive']);
     const onPage: NavContext = { ...withOwn, route: 'alliance', allianceId: OWN.alliance_id };
     expect(breadcrumb(buildNav(onPage), [], 'alliance')).toEqual(['Menu', 'CBFW', 'Overview']);
+    // The page's entry is called Overview, which is also its first tab: on any
+    // other tab the bar names that tab, not one you are not on.
+    const onMembers: NavContext = { ...onPage, tabs: { alliance: 'members' } };
+    expect(breadcrumb(buildNav(onMembers), [], 'alliance')).toEqual(['Menu', 'CBFW', 'Members']);
+    const onActivity: NavContext = { ...onPage, tabs: { alliance: 'activity' } };
+    expect(breadcrumb(buildNav(onActivity), [], 'alliance')).toEqual(['Menu', 'CBFW', 'Activity']);
     const onGold: NavContext = { ...withOwn, route: 'blackMoney' };
     expect(breadcrumb(buildNav(onGold), [], 'blackMoney')).toEqual(['Menu', 'CBFW', 'Black Gold']);
     // A screen's own tabs are not named: the page shows them.
