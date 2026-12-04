@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Explain } from '../../components/Explain';
 import { useT } from '../../lib/i18n';
 import {
   OBJECTIVES,
@@ -136,11 +137,13 @@ export function Battlefield() {
         <div>
           <OrientationToggle flipped={flipped} onChange={setFlipped} />
           <BattlefieldSvg flipped={flipped} />
-          <p className="subtle">
-            {t(
-              'Red-and-blue corners are the two headquarters; the star is a Military Base, the cross a Field Hospital, the drop an Oil Refinery. Which side is ours changes from battle to battle.',
-            )}
-          </p>
+          <Explain>
+            <p className="subtle">
+              {t(
+                'Red-and-blue corners are the two headquarters; the star is a Military Base, the cross a Field Hospital, the drop an Oil Refinery. Which side is ours changes from battle to battle.',
+              )}
+            </p>
+          </Explain>
         </div>
         <div className="table-wrap">
           <table className="compact">

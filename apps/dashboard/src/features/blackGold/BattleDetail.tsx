@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
+import { Explain } from '../../components/Explain';
 import { StatTile } from '../../components/StatTile';
 import { useT } from '../../lib/i18n';
 import { type Translate, english } from '../../lib/i18n/core';
@@ -114,11 +115,13 @@ export function BattleDetail({ battle }: { battle: Battle }) {
       {members.data && (
         <BattleMembersTable history={history.data} members={members.data} misses={misses} />
       )}
-      <p className="note">
-        {t(
-          'Starter miss and Sub miss count every battle since the 2026-09-27 event in which the member was listed in that role and is not in the battle report — shown as misses out of those battles. Battles whose report has not been captured do not count either way.',
-        )}
-      </p>
+      <Explain>
+        <p className="note">
+          {t(
+            'Starter miss and Sub miss count every battle since the 2026-09-27 event in which the member was listed in that role and is not in the battle report — shown as misses out of those battles. Battles whose report has not been captured do not count either way.',
+          )}
+        </p>
+      </Explain>
 
       {battle.report_seen && (
         <p>

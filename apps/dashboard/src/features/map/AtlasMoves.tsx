@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Explain } from '../../components/Explain';
 import { Tabs } from '../../components/ui/Tabs';
 import { formatAge } from '../../lib/freshness';
 import { useT } from '../../lib/i18n';
@@ -80,11 +81,13 @@ export function MovesPanel({
             title={t('Migrated out ({count})', { count: departed.length })}
             verb="to"
           />
-          <p className="subtle">
-            {t(
-              'A move is dated when the player was first seen on the new server — on its map, a board or a roster — not when they moved. Name, alliance and power are their current ones.',
-            )}
-          </p>
+          <Explain>
+            <p className="subtle">
+              {t(
+                'A move is dated when the player was first seen on the new server — on its map, a board or a roster — not when they moved. Name, alliance and power are their current ones.',
+              )}
+            </p>
+          </Explain>
         </>
       )}
     </section>

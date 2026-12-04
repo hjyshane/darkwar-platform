@@ -790,7 +790,6 @@ export const it: Catalog = {
   'Its data does not match its kind, so the guide leaves it out. Delete it and write it again.':
     'I suoi dati non corrispondono al suo tipo, quindi la guida lo esclude. Eliminalo e scrivilo di nuovo.',
   Join: 'Unisciti',
-  'Join (raw)': 'Ingresso (grezzo)',
   'Join your alliance': 'Unisciti alla tua alleanza',
   'Joining…': 'Adesione…',
   'Joins need approval': 'Gli ingressi richiedono approvazione',
@@ -1996,7 +1995,6 @@ export const it: Catalog = {
   'may have moved': 'potrebbe essersi spostato',
   'may have moved, and the shield may have changed':
     'potrebbe essersi spostato, e lo scudo potrebbe essere cambiato',
-  'meaning unconfirmed': 'significato non confermato',
   'measured from {day}': 'misurato dal {day}',
   members: 'membri',
   'members with no damage on any event': 'membri senza danni in nessun evento',
@@ -2636,4 +2634,7 @@ export const it: Catalog = {
   'formerly {name}': 'già {name}',
   'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
     "Premi Ctrl K (⌘ K su Mac), o questa casella, e scrivi il nome di una schermata, di un giocatore o di un'alleanza per andarci subito. Un giocatore si trova anche con un vecchio nome o con il suo UID di gioco.",
+  'How to read this': 'Come leggerlo',
+  "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
+    "Il gioco riporta {value} come impostazione di adesione di quest'alleanza. Non è ancora confermato se significhi che chiunque può entrare o che una richiesta va approvata.",
 };

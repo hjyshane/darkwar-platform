@@ -776,7 +776,6 @@ export const vi: Catalog = {
   'Its data does not match its kind, so the guide leaves it out. Delete it and write it again.':
     'Dữ liệu không khớp với loại của nó, nên hướng dẫn bỏ qua. Hãy xóa và viết lại.',
   Join: 'Tham gia',
-  'Join (raw)': 'Tham gia (thô)',
   'Join your alliance': 'Tham gia liên minh của bạn',
   'Joining…': 'Đang tham gia…',
   'Joins need approval': 'Tham gia cần phê duyệt',
@@ -1963,7 +1962,6 @@ export const vi: Catalog = {
   'may have moved': 'có thể đã di chuyển',
   'may have moved, and the shield may have changed':
     'có thể đã di chuyển, và khiên có thể đã thay đổi',
-  'meaning unconfirmed': 'chưa xác nhận ý nghĩa',
   'measured from {day}': 'tính từ {day}',
   members: 'thành viên',
   'members with no damage on any event': 'thành viên không có sát thương ở sự kiện nào',
@@ -2599,4 +2597,7 @@ export const vi: Catalog = {
   'formerly {name}': 'tên cũ {name}',
   'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
     'Nhấn Ctrl K (⌘ K trên Mac), hoặc dùng ô này, rồi gõ tên màn hình, người chơi hoặc liên minh để tới thẳng đó. Người chơi còn tìm được bằng tên cũ hoặc UID trong game.',
+  'How to read this': 'Cách đọc',
+  "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
+    'Trò chơi báo cài đặt gia nhập của liên minh này là {value}. Chưa xác nhận được điều đó nghĩa là ai cũng có thể vào hay đơn xin cần được duyệt.',
 };

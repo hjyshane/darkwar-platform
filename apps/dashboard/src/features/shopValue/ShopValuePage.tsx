@@ -11,6 +11,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Fragment, useMemo, useState } from 'react';
+import { Explain } from '../../components/Explain';
 import { SortableTh } from '../../components/SortableTh';
 import { Strip } from '../../components/Strip';
 import { Select } from '../../components/ui/Select';
@@ -725,18 +726,20 @@ function PacksTab({ now, mayEdit }: { now: Date; mayEdit: boolean }) {
           </tbody>
         </table>
       </div>
-      <p className="note">
-        {rich(
-          t(
-            "{value} is dollars of value per dollar paid: the rubies inside plus every item at its ruby value, at 100 rubies per $0.99. VIP Points count as nothing. {estimated} is how much of that rests on values back-solved from the game's own claims; {unvalued} items are left out. Packs with the same name, price and contents are one row — the game lists some offers under many ids (a battle pass per tier, a daily deal per slot). The game sends every server's and every stage's packs; the ones its own screens name for this server are the ones shown, and a pass takes its contents from its screen — the paid track over all its levels. A pass or gift no screen has been read for has no listed contents, so no value. Open a pack for its contents.",
-          ),
-          {
-            value: <strong>{t('Value')}</strong>,
-            estimated: <strong>{t('Estimated')}</strong>,
-            unvalued: <strong>{t('Unvalued')}</strong>,
-          },
-        )}
-      </p>
+      <Explain>
+        <p className="note">
+          {rich(
+            t(
+              "{value} is dollars of value per dollar paid: the rubies inside plus every item at its ruby value, at 100 rubies per $0.99. VIP Points count as nothing. {estimated} is how much of that rests on values back-solved from the game's own claims; {unvalued} items are left out. Packs with the same name, price and contents are one row — the game lists some offers under many ids (a battle pass per tier, a daily deal per slot). The game sends every server's and every stage's packs; the ones its own screens name for this server are the ones shown, and a pass takes its contents from its screen — the paid track over all its levels. A pass or gift no screen has been read for has no listed contents, so no value. Open a pack for its contents.",
+            ),
+            {
+              value: <strong>{t('Value')}</strong>,
+              estimated: <strong>{t('Estimated')}</strong>,
+              unvalued: <strong>{t('Unvalued')}</strong>,
+            },
+          )}
+        </p>
+      </Explain>
     </>
   );
 }
@@ -824,14 +827,16 @@ function ShopTab() {
           </tbody>
         </table>
       </div>
-      <p className="note">
-        {rich(
-          t(
-            '{value} is rubies of value per ruby spent: ×1.0 is list price, ×2.0 is half off. Only entries sold for rubies are here; the token shops spend their own currency.',
-          ),
-          { value: <strong>{t('Value')}</strong> },
-        )}
-      </p>
+      <Explain>
+        <p className="note">
+          {rich(
+            t(
+              '{value} is rubies of value per ruby spent: ×1.0 is list price, ×2.0 is half off. Only entries sold for rubies are here; the token shops spend their own currency.',
+            ),
+            { value: <strong>{t('Value')}</strong> },
+          )}
+        </p>
+      </Explain>
     </>
   );
 }
@@ -1058,18 +1063,20 @@ function ValuesTab({ mayEdit }: { mayEdit: boolean }) {
           </tbody>
         </table>
       </div>
-      <p className="note">
-        {rich(
-          t(
-            "{game} is the Ruby shop's own price; {estimated} is back-solved from the game's value claims on the packs an item is in, and can be off; {officer} is a value somebody set, which the game tool never overwrites. Names can be corrected too (✎ marks a corrected name); the item code, shown on hover, is the game's and never changes.",
-          ),
-          {
-            game: <strong>{t('game')}</strong>,
-            estimated: <strong>{t('estimated')}</strong>,
-            officer: <strong>{t('officer')}</strong>,
-          },
-        )}
-      </p>
+      <Explain>
+        <p className="note">
+          {rich(
+            t(
+              "{game} is the Ruby shop's own price; {estimated} is back-solved from the game's value claims on the packs an item is in, and can be off; {officer} is a value somebody set, which the game tool never overwrites. Names can be corrected too (✎ marks a corrected name); the item code, shown on hover, is the game's and never changes.",
+            ),
+            {
+              game: <strong>{t('game')}</strong>,
+              estimated: <strong>{t('estimated')}</strong>,
+              officer: <strong>{t('officer')}</strong>,
+            },
+          )}
+        </p>
+      </Explain>
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
+import { Explain } from '../../components/Explain';
 import { FreshnessBadge } from '../../components/FreshnessBadge';
 import { StatTile } from '../../components/StatTile';
 import { Tabs } from '../../components/ui/Tabs';
@@ -197,42 +198,44 @@ export function SeasonPanel() {
           on the screen because the distinction is invisible in a table of
           numbers. */}
         {boardId === 'buildings' && (
-          <p className="note">
-            {t(
-              'A dash means we have not seen that building yet, not that it is unbuilt. Only buildings the collector has panned over appear here.',
-            )}
-            {floors.size > 0 && (
-              <>
-                {' '}
-                {rich(
-                  t(
-                    'A {mark} marks a member under one of the levels the alliance set, and the number itself is marked in the column that is short: {levels}.',
-                  ),
-                  {
-                    mark: <span className="behind-mark">!</span>,
-                    levels: buildings.data?.columns
-                      .filter((kind) => floors.has(kind.id))
-                      .map((kind) => `${kind.name} ${floors.get(kind.id)}`)
-                      .join(', '),
-                  },
-                )}
-              </>
-            )}
-            {buildings.data !== undefined && buildings.data.unnamedSeen > 0 && (
-              <>
-                {' '}
-                {buildings.data.unnamedSeen === 1
-                  ? t(
-                      "{count} more building type is on the map that this board does not name — last season's among them. They are left out rather than shown as a number.",
-                      { count: buildings.data.unnamedSeen },
-                    )
-                  : t(
-                      "{count} more building types are on the map that this board does not name — last season's among them. They are left out rather than shown as a number.",
-                      { count: buildings.data.unnamedSeen },
-                    )}
-              </>
-            )}
-          </p>
+          <Explain>
+            <p className="note">
+              {t(
+                'A dash means we have not seen that building yet, not that it is unbuilt. Only buildings the collector has panned over appear here.',
+              )}
+              {floors.size > 0 && (
+                <>
+                  {' '}
+                  {rich(
+                    t(
+                      'A {mark} marks a member under one of the levels the alliance set, and the number itself is marked in the column that is short: {levels}.',
+                    ),
+                    {
+                      mark: <span className="behind-mark">!</span>,
+                      levels: buildings.data?.columns
+                        .filter((kind) => floors.has(kind.id))
+                        .map((kind) => `${kind.name} ${floors.get(kind.id)}`)
+                        .join(', '),
+                    },
+                  )}
+                </>
+              )}
+              {buildings.data !== undefined && buildings.data.unnamedSeen > 0 && (
+                <>
+                  {' '}
+                  {buildings.data.unnamedSeen === 1
+                    ? t(
+                        "{count} more building type is on the map that this board does not name — last season's among them. They are left out rather than shown as a number.",
+                        { count: buildings.data.unnamedSeen },
+                      )
+                    : t(
+                        "{count} more building types are on the map that this board does not name — last season's among them. They are left out rather than shown as a number.",
+                        { count: buildings.data.unnamedSeen },
+                      )}
+                </>
+              )}
+            </p>
+          </Explain>
         )}
         {(boardId === 'alliance_score' || boardId === 'player_force') && (
           // Said on the screen, not only in the migration. `force` and `score`

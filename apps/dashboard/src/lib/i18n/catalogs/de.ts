@@ -785,7 +785,6 @@ export const de: Catalog = {
   'Its data does not match its kind, so the guide leaves it out. Delete it and write it again.':
     'Seine Daten passen nicht zu seiner Art, also lässt der Guide ihn weg. Lösch ihn und schreib ihn neu.',
   Join: 'Beitreten',
-  'Join (raw)': 'Beitreten (roh)',
   'Join your alliance': 'Deiner Allianz beitreten',
   'Joining…': 'Trete bei…',
   'Joins need approval': 'Beitritt braucht Freigabe',
@@ -1984,7 +1983,6 @@ export const de: Catalog = {
   'may have moved': 'evtl. umgezogen',
   'may have moved, and the shield may have changed':
     'evtl. umgezogen, und der Schild hat sich evtl. geändert',
-  'meaning unconfirmed': 'Bedeutung unbestätigt',
   'measured from {day}': 'gemessen ab {day}',
   members: 'Mitglieder',
   'members with no damage on any event': 'Mitglieder ohne Schaden in irgendeinem Event',
@@ -2624,4 +2622,7 @@ export const de: Catalog = {
   'formerly {name}': 'früher {name}',
   'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
     'Drücke Ctrl K (⌘ K auf dem Mac) oder nutze dieses Feld und tippe den Namen einer Ansicht, eines Spielers oder einer Allianz, um direkt hinzukommen. Spieler findest du auch über einen alten Namen oder ihre Spiel-UID.',
+  'How to read this': 'So liest man das',
+  "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
+    'Das Spiel meldet für diese Allianz die Beitrittseinstellung {value}. Ob das heißt, dass jeder beitreten kann, oder dass eine Anfrage genehmigt werden muss, ist noch nicht bestätigt.',
 };

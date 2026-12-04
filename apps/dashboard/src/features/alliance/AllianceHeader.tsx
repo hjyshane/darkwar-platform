@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Explain } from '../../components/Explain';
 import { Cell, CellGrid } from '../../components/console/Cell';
 import { Led } from '../../components/console/Led';
 import { Verdict } from '../../components/console/Verdict';
@@ -140,23 +141,32 @@ export function AllianceHeaderView({
           unit={info?.max_members != null ? `/${info.max_members}` : undefined}
           value={memberCount === null ? null : plain.format(memberCount)}
         />
-        {/* The raw integer under an honest label: whether 1 means "needs
-            approval" or "open join" is unconfirmed (0313 column comment). */}
-        <Cell
-          context={info?.join_approval != null ? t('meaning unconfirmed') : undefined}
-          label={t('Join (raw)')}
-          value={info?.join_approval ?? null}
-        />
         <Cell label={t('Minimums')} value={minimums.length > 0 ? minimums.join(' · ') : null} />
         {/* Words, not a figure: smaller, and wrapping at spaces instead of
-            mid-word like the kit's figures do. */}
+            mid-word like the kit's figures do. Two columns wide, so five cells
+            close their last row at three columns and at two (alliance.css). */}
         <Cell
-          classNames={{ value: 'cell-value-words' }}
+          classNames={{ root: 'alliance-cell-wide', value: 'cell-value-words' }}
           context={countryName(info?.country ?? null) ?? undefined}
           label={t('Language')}
           value={languageName(info?.language ?? null)}
         />
       </CellGrid>
+      {/* The raw join setting, kept but off the cards: whether 1 means "needs
+          approval" or "open join" is unconfirmed (0313 column comment), so it
+          answers nothing a reader came for. It sat in the top row as
+          "Join (raw) 1 · meaning unconfirmed" until the UI review (P1-10).
+          joinRuleOf (info.ts) is where it becomes a sentence once confirmed. */}
+      {info?.join_approval != null && (
+        <Explain>
+          <p className="note">
+            {t(
+              "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.",
+              { value: info.join_approval },
+            )}
+          </p>
+        </Explain>
+      )}
     </>
   );
 }
