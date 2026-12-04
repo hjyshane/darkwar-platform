@@ -1,8 +1,6 @@
 import type { Catalog } from '../core';
 
 export const vi: Catalog = {
-  'A player or alliance page is a header plus one tab at a time. Growth is first; the rest sit beside it.':
-    'Trang người chơi hoặc liên minh gồm phần đầu trang và mỗi lần một thẻ. Tăng trưởng đứng đầu; các thẻ khác nằm bên cạnh.',
   Access: 'Quyền truy cập',
   Activity: 'Hoạt động',
   'Admin menu': 'Menu quản trị',
@@ -34,8 +32,6 @@ export const vi: Catalog = {
   Email: 'Email',
   Events: 'Sự kiện',
   'Expand the sidebar': 'Mở rộng thanh bên',
-  'Five entries: Home, the alliance, Tools, Guides and Map. An entry with more than one screen lists them beneath it while it is open. On a phone the menu opens from the menu button.':
-    'Năm mục: Trang chủ, liên minh, Công cụ, Hướng dẫn và Bản đồ. Mục có nhiều màn hình sẽ liệt kê chúng bên dưới khi được mở. Trên điện thoại, menu mở bằng nút menu.',
   Fri: 'T6',
   'From your officers': 'Từ các sĩ quan',
   'Game calendar': 'Lịch game',
@@ -47,7 +43,6 @@ export const vi: Catalog = {
   Guides: 'Hướng dẫn',
   'Hive move': 'Dời Hive',
   Home: 'Trang chủ',
-  'How fresh is this?': 'Dữ liệu này mới đến mức nào?',
   'I already have an account': 'Tôi đã có tài khoản',
   'Invited to another of our alliances?': 'Được mời vào một liên minh khác của chúng tôi?',
   Language: 'Ngôn ngữ',
@@ -89,8 +84,6 @@ export const vi: Catalog = {
   Planner: 'Lập kế hoạch',
   Player: 'Người chơi',
   'Player Ranking': 'Xếp hạng người chơi',
-  'Press Ctrl K (⌘ K on a Mac) to jump to any screen or alliance by name.':
-    'Nhấn Ctrl K (⌘ K trên Mac) để chuyển nhanh tới bất kỳ màn hình hoặc liên minh nào theo tên.',
   Privacy: 'Quyền riêng tư',
   'Privacy Policy': 'Chính sách quyền riêng tư',
   Rankings: 'Xếp hạng',
@@ -126,16 +119,12 @@ export const vi: Catalog = {
   'Signing out…': 'Đang đăng xuất…',
   Skip: 'Bỏ qua',
   Sun: 'CN',
-  'Tabs inside a screen': 'Các thẻ trong màn hình',
   'Team A': 'Đội A',
   'Team B': 'Đội B',
   Terms: 'Điều khoản',
   'Terms of Service': 'Điều khoản dịch vụ',
   'The connection dropped, or the site was updated while this tab was open.':
     'Mất kết nối, hoặc trang web đã được cập nhật khi thẻ này đang mở.',
-  'The menu on the left': 'Menu bên trái',
-  'The strip under the top bar says when data last arrived. A figure is only as recent as the last time the collector saw it.':
-    'Dải bên dưới thanh trên cùng cho biết dữ liệu đến lần cuối lúc nào. Một số liệu chỉ mới bằng lần cuối bộ thu thập nhìn thấy nó.',
   'This page did not load': 'Không tải được trang này',
   'This ranking · weekly': 'Bảng xếp hạng này · hàng tuần',
   'This week': 'Tuần này',
@@ -147,7 +136,6 @@ export const vi: Catalog = {
   'Virus resistance': 'Kháng virus',
   Watch: 'Theo dõi',
   Wed: 'T4',
-  'Welcome tour': 'Giới thiệu nhanh',
   'Which characters are you?': 'Nhân vật nào là của bạn?',
   'Who goes where': 'Ai ở đâu',
   'You are here': 'Bạn đang ở đây',
@@ -2370,6 +2358,212 @@ export const vi: Catalog = {
     'Đã liên kết {name}. Mã quà tặng của {alliance} sẽ được gửi đến tài khoản này.',
   'Open in Dark War on this phone': 'Mở Dark War trên điện thoại này',
   'Waiting for Dark War to log in…': 'Đang chờ Dark War đăng nhập…',
+  'The menu': 'Menu',
+  'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
+    'Mọi màn hình đều nằm trong menu: Trang chủ, liên minh của bạn, Công cụ, Hướng dẫn và Bản đồ. Mục có nhiều màn hình sẽ mở ra danh sách khi bạn nhấn vào. Trên điện thoại, menu mở bằng nút ☰.',
+  'Jump to any screen': 'Nhảy tới bất kỳ màn hình nào',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen or an alliance to go straight there.':
+    'Nhấn Ctrl K (⌘ K trên Mac), hoặc dùng ô này, rồi gõ tên màn hình hoặc liên minh để tới thẳng đó.',
+  'Game time at a glance': 'Giờ game trong tầm mắt',
+  "The server's clock, the current season, and the next event your alliance has on, counting down.":
+    'Đồng hồ máy chủ, mùa hiện tại và sự kiện tiếp theo của liên minh bạn, có đếm ngược.',
+  'Is data still arriving?': 'Dữ liệu còn về không?',
+  'Real-time sync means the collector is sending data now. If it says stopped, every figure is as of the last time it checked in; point at it to see when.':
+    'Đồng bộ thời gian thực nghĩa là bộ thu thập đang gửi dữ liệu. Nếu hiện đã dừng, mọi số liệu chỉ đúng tại lần kết nối cuối; rê chuột vào để xem lúc nào.',
+  'Your language': 'Ngôn ngữ của bạn',
+  "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.":
+    'Trang hỗ trợ chín ngôn ngữ. Tên các sự kiện và tính năng của game, như Black Gold hay Hive, giữ nguyên tiếng Anh.',
+  'A guide on every screen': 'Mỗi màn hình đều có hướng dẫn',
+  'The first time you open a screen, a short guide like this one points out what matters on it. Press this button to see the guide for the screen you are on again.':
+    'Lần đầu mở một màn hình, một hướng dẫn ngắn như thế này sẽ chỉ ra những điểm quan trọng. Nhấn nút này để xem lại hướng dẫn của màn hình bạn đang ở.',
+  "The alliance's events": 'Sự kiện của liên minh',
+  'Black Gold, Frankie, the clashes and the season each have a screen of their own. Switch between them here.':
+    'Black Gold, Frankie, các trận clash và mùa giải đều có màn hình riêng. Chuyển qua lại tại đây.',
+  'Ranking boards': 'Các bảng xếp hạng',
+  'Alliances, players across the servers and, for members, the arena: each is a board of its own. Switch between them here.':
+    'Liên minh, người chơi trên các máy chủ và, dành cho thành viên, Arena: mỗi thứ là một bảng riêng. Chuyển qua lại tại đây.',
+  'The character linked to your account, its server, and the server clock beside your own.':
+    'Nhân vật được liên kết với tài khoản của bạn, máy chủ của nhân vật, và giờ máy chủ bên cạnh giờ của bạn.',
+  'Your hive tile': 'Ô Hive của bạn',
+  "Where your base goes in the live hive plan. Copy coordinates puts it on your clipboard in the game's own form; See the plan shows the whole formation.":
+    'Vị trí căn cứ của bạn trong kế hoạch Hive đang áp dụng. Sao chép tọa độ đưa nó vào clipboard theo đúng dạng của game; Xem kế hoạch cho thấy toàn bộ đội hình.',
+  "Today's Alliance Duel theme, and the next Black Gold with your team and your objective in it.":
+    'Chủ đề Alliance Duel hôm nay, và trận Black Gold tiếp theo cùng đội và mục tiêu của bạn.',
+  'Guides your officers pinned for everyone. Notices they pin sit at the top of this page.':
+    'Các hướng dẫn mà sĩ quan ghim cho mọi người. Thông báo họ ghim nằm ở đầu trang này.',
+  'Two rankings': 'Hai bảng xếp hạng',
+  "Last ranking is the last finished period, with each member's rank and score. This ranking · weekly is the period still running, from the weekly readings, for seeing where you stand before it ends.":
+    'Xếp hạng gần nhất là kỳ đã kết thúc gần nhất, với hạng và điểm của từng thành viên. Bảng xếp hạng này · hàng tuần là kỳ đang diễn ra, theo các lần đọc hàng tuần, để bạn biết mình đang đứng đâu trước khi kết thúc.',
+  'Find someone': 'Tìm một người',
+  'Type part of a name to narrow the list. Once you have starred some with ☆, the ★ button shows only those.':
+    'Gõ một phần tên để thu hẹp danh sách. Khi bạn đã gắn dấu ☆ cho vài người, nút ★ chỉ hiện những người đó.',
+  'The roster': 'Danh sách thành viên',
+  "Press a column heading to sort by it. A name opens that member's page, and ☆ adds them to your favourites.":
+    'Nhấn tiêu đề cột để sắp xếp. Nhấn tên để mở trang của thành viên đó, và ☆ thêm họ vào mục yêu thích của bạn.',
+  'The alliance at a glance': 'Liên minh trong tầm mắt',
+  'Its server, power and other figures, and when it was last seen. ☆ beside the name keeps it in your favourites.':
+    'Máy chủ, sức mạnh và các số liệu khác, cùng lần cuối được thấy. ☆ cạnh tên giữ liên minh trong mục yêu thích của bạn.',
+  Views: 'Góc nhìn',
+  'Members, Activity and the rest are views of this one alliance. Your own alliance opens on its Overview.':
+    'Thành viên, Hoạt động và các thẻ khác là những góc nhìn của cùng một liên minh. Liên minh của bạn mở ở Tổng quan.',
+  'The player at a glance': 'Người chơi trong tầm mắt',
+  'Server, alliance, power, rank and when they were last seen. A known coordinate opens a small map; ☆ keeps the player in your favourites.':
+    'Máy chủ, liên minh, sức mạnh, hạng và lần cuối được thấy. Tọa độ đã biết sẽ mở một bản đồ nhỏ; ☆ giữ người chơi trong mục yêu thích của bạn.',
+  'Growth comes first. Other views appear only when there is something to show, so a player we know little about has fewer.':
+    'Tăng trưởng đứng đầu. Các góc nhìn khác chỉ xuất hiện khi có gì để hiển thị, nên người chơi ta biết ít sẽ có ít thẻ hơn.',
+  Growth: 'Tăng trưởng',
+  'Power over time, from every reading the collector has taken.':
+    'Sức mạnh theo thời gian, từ mọi lần đọc của bộ thu thập.',
+  'One server at a time': 'Mỗi lần một máy chủ',
+  'Pick a server to see only its entries; All brings everyone back.':
+    'Chọn một máy chủ để chỉ xem các mục của nó; Tất cả đưa mọi người trở lại.',
+  'Every alliance seen': 'Mọi liên minh đã thấy',
+  "Ranked by power. A name opens the alliance's page; a server number opens that server's.":
+    'Xếp theo sức mạnh. Nhấn tên để mở trang liên minh; nhấn số máy chủ để mở trang máy chủ đó.',
+  'What to rank by': 'Xếp hạng theo gì',
+  'Power, kills, hero power and the rest are separate boards. Pick one; a name opens the player, a tag the alliance.':
+    'Sức mạnh, Tiêu diệt, sức mạnh anh hùng và các mục khác là những bảng riêng. Chọn một bảng; nhấn tên để mở người chơi, nhấn thẻ để mở liên minh.',
+  Leagues: 'Các giải đấu',
+  'One board per league, each saying how old its reading is.':
+    'Mỗi giải một bảng, cho biết dữ liệu được đọc cách đây bao lâu.',
+  Lineups: 'Đội hình',
+  'The key to the squad marks in each row: which mark is which troop type.':
+    'Chú giải các dấu đội hình trong mỗi hàng: dấu nào là loại quân nào.',
+  'The map': 'Bản đồ',
+  'Each dot is a base seen in a sweep, coloured by its alliance. Drag to move, use the wheel or +/− to zoom, and click a base to copy its coordinate.':
+    'Mỗi chấm là một căn cứ thấy trong lần quét, tô màu theo liên minh. Kéo để di chuyển, dùng con lăn hoặc +/− để thu phóng, và nhấn vào căn cứ để sao chép tọa độ.',
+  'Modes and layers': 'Chế độ và lớp hiển thị',
+  'Switch between the whole map, territory, the hive plan and plunder, and turn trucks, missions, treasure and shielded bases on or off.':
+    'Chuyển giữa toàn bản đồ, Lãnh thổ, kế hoạch Hive và Cướp bóc, và bật hoặc tắt xe tải, nhiệm vụ, kho báu và căn cứ có khiên.',
+  'Which server': 'Máy chủ nào',
+  'Choose the server here. Beside it: how many bases and alliances it has, and how old the last sweep is.':
+    'Chọn máy chủ tại đây. Bên cạnh là số căn cứ và liên minh của nó, và lần quét gần nhất cách đây bao lâu.',
+  'Side panel': 'Bảng bên',
+  'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
+    'Atlas xếp hạng các liên minh trên máy chủ này; Xe tải, Nhiệm vụ và Kho báu liệt kê những thứ đáng đi lấy; Chuyển máy chủ liệt kê các căn cứ đã di chuyển.',
+  'Find a base': 'Tìm một căn cứ',
+  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
+    'Tìm người chơi, liên minh hoặc tọa độ X:Y, và thu hẹp bản đồ theo khiên, cấp HQ và sức mạnh.',
+  'Your tile': 'Ô của bạn',
+  'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
+    'Vị trí căn cứ của bạn trong đội hình này, dưới dạng tọa độ. Nếu báo tài khoản chưa được liên kết, hãy liên kết nhân vật của bạn tại Tài khoản của tôi.',
+  'Server and formation': 'Máy chủ và đội hình',
+  'Pick the server and the formation to look at.': 'Chọn máy chủ và đội hình muốn xem.',
+  'The plan': 'Kế hoạch',
+  'Every tile and who stands on it. Drag and zoom the picture; the list beside it says the same in words, and Copy the list puts it on your clipboard.':
+    'Mọi ô và ai đứng ở đó. Kéo và thu phóng hình; danh sách bên cạnh nói lại bằng chữ, và Sao chép danh sách đưa nó vào clipboard.',
+  Planning: 'Lập kế hoạch',
+  'Plan is what members see. Draw the shape sets which tiles the formation uses, and Who goes where puts members on them.':
+    'Kế hoạch là phần thành viên nhìn thấy. Vẽ hình đặt các ô mà đội hình dùng, và Ai ở đâu xếp thành viên vào các ô đó.',
+  'The battlefield': 'Chiến trường',
+  'Open this for the map of the battlefield and what each objective is worth.':
+    'Mở mục này để xem bản đồ chiến trường và giá trị của từng mục tiêu.',
+  'Which team and objective you have in the next battle. Officers write the plan here.':
+    'Đội và mục tiêu của bạn trong trận tiếp theo. Sĩ quan viết kế hoạch tại đây.',
+  'Battles so far': 'Các trận đã qua',
+  'Every battle with both teams. Press a team to see who was listed and who actually played.':
+    'Mọi trận với cả hai đội. Nhấn một đội để xem ai có tên và ai thực sự đã chơi.',
+  'One row per event on record, with how many members took part.':
+    'Mỗi sự kiện đã ghi nhận một hàng, kèm số thành viên đã tham gia.',
+  "Each member's damage to the boss in every event; ● marks someone who hit it in fewer than half. Press a heading to sort, and point at a figure for the exact number.":
+    'Sát thương của từng thành viên lên boss trong mỗi sự kiện; ● đánh dấu người đánh dưới một nửa số lần. Nhấn tiêu đề để sắp xếp, và rê chuột vào số để xem con số chính xác.',
+  '✓ took part, ✗ was not there, and ? is not known, which never counts as an absence. Press a heading to sort; the note under the table says how each column is read.':
+    '✓ đã tham gia, ✗ không có mặt, và ? là chưa rõ, không bao giờ tính là vắng mặt. Nhấn tiêu đề để sắp xếp; ghi chú dưới bảng giải thích cách đọc từng cột.',
+  'Report or record': 'Báo cáo hoặc ghi nhận',
+  'Report shows who took part. Record attendance is where you mark it by hand.':
+    'Báo cáo cho thấy ai đã tham gia. Ghi điểm danh là nơi bạn đánh dấu thủ công.',
+  'Choose the stretch to count: this season, the last one, a round, a week, or dates of your own.':
+    'Chọn khoảng thời gian để tính: mùa này, mùa trước, một vòng, một tuần, hoặc ngày tùy chọn.',
+  'Who took part': 'Ai đã tham gia',
+  'Every member against every event in that period. Daily, Events and Season events split it three ways; press a heading to sort.':
+    'Mọi thành viên theo từng sự kiện trong kỳ đó. Hàng ngày, Sự kiện và Sự kiện mùa giải chia thành ba phần; nhấn tiêu đề để sắp xếp.',
+  'Your time zone': 'Múi giờ của bạn',
+  'Times on this screen are in the zone chosen here, kept for this browser. Entries are added from here too.':
+    'Giờ trên màn hình này theo múi giờ chọn tại đây, được lưu trên trình duyệt này. Các mục cũng được thêm từ đây.',
+  'What is coming': 'Sắp tới',
+  'Every event in the next 14 days and the Discord alarms set for it. Each chip says when an alarm goes out and whether it has been sent.':
+    'Mọi sự kiện trong 14 ngày tới và các báo thức Discord đặt cho chúng. Mỗi nhãn cho biết lúc nào báo thức được gửi và đã gửi chưa.',
+  Boards: 'Bảng',
+  "A board sets which Discord channel an event's alarms go to and how long before it they fire. A change reaches entries filed after it.":
+    'Mỗi bảng đặt kênh Discord nhận báo thức của sự kiện và báo trước bao lâu. Thay đổi chỉ áp dụng cho các mục tạo sau đó.',
+  "The season's boards": 'Các bảng của mùa giải',
+  'Buildings, Score and Force, one at a time.': 'Công trình, Điểm và Lực lượng, mỗi lần một bảng.',
+  'Reading the board': 'Cách đọc bảng',
+  'Read the note under the table: on Buildings a dash means the collector has not seen that building yet, not that it is unbuilt.':
+    'Đọc ghi chú dưới bảng: ở Công trình, dấu gạch nghĩa là bộ thu thập chưa thấy công trình đó, không phải chưa xây.',
+  'Views and filters': 'Góc nhìn và bộ lọc',
+  'Month, week, day or a list. The buttons beside them show or hide each kind of event.':
+    'Tháng, tuần, ngày hoặc danh sách. Các nút bên cạnh hiện hoặc ẩn từng loại sự kiện.',
+  'Reading the bars': 'Cách đọc các thanh',
+  'Each colour is a kind of event. Click a date to open that day, and an event for its details.':
+    'Mỗi màu là một loại sự kiện. Nhấn vào ngày để mở ngày đó, và nhấn vào sự kiện để xem chi tiết.',
+  'Our next times': 'Các mốc tới của chúng ta',
+  "The alliance's next siege, Frankie and Black Gold, as read from the game.":
+    'Lần công thành, Frankie và Black Gold tiếp theo của liên minh, đọc từ game.',
+  Sections: 'Các mục',
+  'Now is what runs at this hour. The other tabs are the full lists: alliance events, Survival Preparedness and Alliance Duel.':
+    'Bây giờ là những gì đang chạy vào giờ này. Các thẻ khác là danh sách đầy đủ: sự kiện liên minh, Survival Preparedness và Alliance Duel.',
+  'What scores now': 'Điểm ngay lúc này',
+  'What Survival Preparedness scores in this slot. ★ marks the actions that score the most for what they cost.':
+    'Survival Preparedness tính điểm gì trong khung giờ này. ★ đánh dấu các hành động được nhiều điểm nhất so với chi phí.',
+  'What to compare': 'So sánh gì',
+  'Packs, the Ruby shop, and what each item is worth, which every figure here is built on.':
+    'Gói, Cửa hàng Ruby, và giá trị của từng vật phẩm, nền tảng của mọi số liệu ở đây.',
+  'Narrow the list': 'Thu hẹp danh sách',
+  'Show one kind of pack, search by name, or set a price.':
+    'Hiện một loại gói, tìm theo tên, hoặc đặt mức giá.',
+  'Value per dollar': 'Giá trị mỗi đô la',
+  "Press a heading to sort. Press a pack's name to see what is in it.":
+    'Nhấn tiêu đề để sắp xếp. Nhấn tên gói để xem bên trong có gì.',
+  'What to work out': 'Cần tính gì',
+  'Pick a building, research or other upgrade and the levels to go from and to. Your buffs change the time and the cost.':
+    'Chọn một công trình, nghiên cứu hoặc nâng cấp khác và các cấp từ đâu đến đâu. Buff của bạn làm thay đổi thời gian và chi phí.',
+  'Share it': 'Chia sẻ',
+  'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.':
+    'Toàn bộ phép tính nằm trong địa chỉ. Sao chép liên kết rồi gửi đi, người kia sẽ thấy đúng các số liệu đó.',
+  'Whose plan': 'Kế hoạch của ai',
+  'Choose the character to plan for, or enter one by hand.':
+    'Chọn nhân vật để lập kế hoạch, hoặc nhập thủ công.',
+  'The buffs you have on top of the base ones, and what you already hold. Every figure below counts them.':
+    'Các buff bạn có thêm ngoài buff cơ bản, và những gì bạn đang có. Mọi số liệu bên dưới đều tính chúng.',
+  'Pick buildings, research, heroes, the vehicle or pets and the level to reach, and save the plan under a name. What it takes appears below.':
+    'Chọn công trình, nghiên cứu, anh hùng, phương tiện hoặc thú cưng và cấp muốn đạt, rồi lưu kế hoạch dưới một cái tên. Những gì cần có hiện bên dưới.',
+  'Your account': 'Tài khoản của bạn',
+  'Your posts, comments, favourites and saved plans. My character links the game character this site shows as you; Manage account has your email, password and Gift Center key.':
+    'Bài đăng, bình luận, mục yêu thích và kế hoạch đã lưu của bạn. Nhân vật của tôi liên kết nhân vật game mà trang này hiện là bạn; Quản lý tài khoản có email, mật khẩu và khóa Gift Center của bạn.',
+  'The sender': 'Bộ gửi',
+  'Whether the sender is running, and the switches that let it claim new codes by itself.':
+    'Bộ gửi có đang chạy không, và các công tắc cho phép nó tự nhận mã mới.',
+  'Add a code': 'Thêm mã',
+  'Type a code exactly as the game gives it: letters, digits and case must match.':
+    'Gõ mã đúng như game cung cấp: chữ, số và chữ hoa/thường phải khớp.',
+  Codes: 'Mã',
+  'Claim only queues a code for the roster; the sender then redeems it one member at a time, slowly.':
+    'Nhận chỉ xếp mã vào hàng đợi cho danh sách thành viên; sau đó bộ gửi đổi mã lần lượt từng thành viên, từ từ.',
+  'Who has which code. Leave someone out, or claim for just the members you select.':
+    'Ai có mã nào. Bỏ qua ai đó, hoặc chỉ nhận cho các thành viên bạn chọn.',
+  'Servers is where it starts. The other tabs follow the movers, the candidates, the top boards and the seat rules.':
+    'Máy chủ là nơi bắt đầu. Các thẻ khác theo dõi các máy chủ biến động, ứng viên, bảng đầu và quy tắc chỗ ngồi.',
+  'The alliance': 'Liên minh',
+  "The alliance's own figures, the ones an admin chose to show here.":
+    'Các số liệu riêng của liên minh, do quản trị viên chọn hiển thị tại đây.',
+  'Scanned servers': 'Máy chủ đã quét',
+  'Every server the collector has read. Open one for its alliances and players.':
+    'Mọi máy chủ mà bộ thu thập đã đọc. Mở một máy chủ để xem liên minh và người chơi của nó.',
+  'Find a setting': 'Tìm một cài đặt',
+  'Type what you are looking for; only the settings you may change are listed.':
+    'Gõ thứ bạn cần tìm; chỉ liệt kê các cài đặt bạn được phép thay đổi.',
+  Groups: 'Nhóm',
+  'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.':
+    'Cài đặt được xếp theo việc bạn muốn làm: truy cập, liên minh, hiển thị, điều hành, và những gì mọi liên minh dùng chung.',
+  'The settings in this group, one screen each.':
+    'Các cài đặt trong nhóm này, mỗi cái một màn hình.',
+  'View as': 'Xem với vai trò',
+  'See the site as another role does, to check what they can open. A banner on every screen brings you back.':
+    'Xem trang như một vai trò khác để kiểm tra họ mở được gì. Một biểu ngữ trên mọi màn hình đưa bạn quay lại.',
+  Back: 'Quay lại',
+  'Stop showing these guides': 'Ngừng hiện các hướng dẫn này',
+  'Show the guide for this screen': 'Hiện hướng dẫn cho màn hình này',
   'Gift Center key expired': 'Khóa Gift Center đã hết hạn',
   Later: 'Để sau',
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':

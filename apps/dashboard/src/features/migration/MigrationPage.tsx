@@ -151,6 +151,7 @@ export function MigrationPage() {
         )}
 
         <Tabs
+          tour="migration-tabs"
           label="Migration views"
           items={VIEWS.map((v) => ({ id: v.view, label: v.label }))}
           value={view}

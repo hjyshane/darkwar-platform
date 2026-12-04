@@ -487,6 +487,7 @@ export function ParticipationPage() {
         <Tabs
           label={t('View')}
           className="row"
+          tour="participation-views"
           items={[
             { id: 'report' as const, label: t('Report') },
             { id: 'record' as const, label: t('Record attendance') },
@@ -497,7 +498,7 @@ export function ParticipationPage() {
       )}
 
       {activeView === 'report' && (
-        <div className="row">
+        <div className="row" data-tour="participation-period">
           <Tabs
             label={t('Period')}
             items={periodKinds.map(([id, label]) => ({ id, label }))}
@@ -577,7 +578,7 @@ export function ParticipationPage() {
       )}
 
       {activeView === 'report' && rows.length > 0 && (
-        <div className="panel participation-board">
+        <div className="panel participation-board" data-tour="participation-board">
           <Tabs
             label={t('Report')}
             className="row"

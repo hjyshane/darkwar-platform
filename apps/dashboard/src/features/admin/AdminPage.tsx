@@ -95,7 +95,7 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
       {/* Preview the site as another role (previewRole.ts). At the top of
           Settings because it is an admin's tool; the banner it raises on every
           screen is the way back. */}
-      <div className="view-as-bar">
+      <div className="view-as-bar" data-tour="settings-view-as">
         <ViewAsPicker goHome />
       </div>
       <section aria-labelledby="admin-heading">
@@ -179,7 +179,7 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
         />
         {/* Same markup and the same aria-current as the main nav, so the
             selected state cannot drift between the two bars. */}
-        <nav aria-label="Settings groups" className="tabs subtabs">
+        <nav aria-label="Settings groups" className="tabs subtabs" data-tour="settings-groups">
           {ADMIN_GROUPS.map((entry) => (
             <a
               key={entry.group}
@@ -194,7 +194,11 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
         {/* The sections of this group, one of which is on screen. Same markup
             as the group bar above it, so the two selected states cannot drift
             apart. */}
-        <nav aria-label={`${group} settings`} className="tabs subtabs">
+        <nav
+          aria-label={`${group} settings`}
+          className="tabs subtabs"
+          data-tour="settings-sections"
+        >
           {sections.map((entry) => (
             <a
               key={entry.id}

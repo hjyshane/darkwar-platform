@@ -1,8 +1,6 @@
 import type { Catalog } from '../core';
 
 export const zh: Catalog = {
-  'A player or alliance page is a header plus one tab at a time. Growth is first; the rest sit beside it.':
-    '玩家或联盟页面由页头和每次显示一个的标签页组成。“成长”排在最前，其余在它旁边。',
   Access: '访问权限',
   Activity: '活跃度',
   'Admin menu': '管理员菜单',
@@ -33,8 +31,6 @@ export const zh: Catalog = {
   Email: '邮箱',
   Events: '活动',
   'Expand the sidebar': '展开侧边栏',
-  'Five entries: Home, the alliance, Tools, Guides and Map. An entry with more than one screen lists them beneath it while it is open. On a phone the menu opens from the menu button.':
-    '共五个入口：首页、联盟、工具、攻略和地图。包含多个页面的入口展开时，会在下方列出这些页面。在手机上，点击菜单按钮即可打开菜单。',
   Fri: '周五',
   'From your officers': '来自官员',
   'Game calendar': '游戏日历',
@@ -46,7 +42,6 @@ export const zh: Catalog = {
   Guides: '攻略',
   'Hive move': 'Hive 迁移',
   Home: '首页',
-  'How fresh is this?': '数据有多新？',
   'I already have an account': '我已有账号',
   'Invited to another of our alliances?': '收到我们其他联盟的邀请了？',
   Language: '语言',
@@ -88,8 +83,6 @@ export const zh: Catalog = {
   Planner: '规划器',
   Player: '玩家',
   'Player Ranking': '玩家排行',
-  'Press Ctrl K (⌘ K on a Mac) to jump to any screen or alliance by name.':
-    '按 Ctrl K（Mac 上为 ⌘ K）可按名称跳转到任意页面或联盟。',
   Privacy: '隐私',
   'Privacy Policy': '隐私政策',
   Rankings: '排行榜',
@@ -124,16 +117,12 @@ export const zh: Catalog = {
   'Signing out…': '正在退出…',
   Skip: '跳过',
   Sun: '周日',
-  'Tabs inside a screen': '页面内的标签页',
   'Team A': 'A队',
   'Team B': 'B队',
   Terms: '条款',
   'Terms of Service': '服务条款',
   'The connection dropped, or the site was updated while this tab was open.':
     '连接已断开，或在此标签页打开期间网站已更新。',
-  'The menu on the left': '左侧菜单',
-  'The strip under the top bar says when data last arrived. A figure is only as recent as the last time the collector saw it.':
-    '顶栏下方的横条显示数据最后到达的时间。数值的新旧取决于采集器最后一次看到它的时间。',
   'This page did not load': '此页面未能加载',
   'This ranking · weekly': '本排行 · 每周',
   'This week': '本周',
@@ -145,7 +134,6 @@ export const zh: Catalog = {
   'Virus resistance': '病毒抗性',
   Watch: '关注',
   Wed: '周三',
-  'Welcome tour': '新手导览',
   'Which characters are you?': '哪些角色是你的？',
   'Who goes where': '人员分配',
   'You are here': '你在这里',
@@ -2304,6 +2292,210 @@ export const zh: Catalog = {
     '已关联 {name}。{alliance} 的礼包码将发送给该账号。',
   'Open in Dark War on this phone': '在此手机上打开 Dark War',
   'Waiting for Dark War to log in…': '正在等待 Dark War 登录…',
+  'The menu': '菜单',
+  'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
+    '所有页面都在菜单里：首页、联盟、工具、攻略和地图。包含多个页面的入口打开后会展开列出。在手机上，点击 ☰ 按钮打开菜单。',
+  'Jump to any screen': '跳转到任意页面',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen or an alliance to go straight there.':
+    '按 Ctrl K（Mac 上为 ⌘ K）或点击此框，输入页面或联盟名称即可直达。',
+  'Game time at a glance': '游戏时间一目了然',
+  "The server's clock, the current season, and the next event your alliance has on, counting down.":
+    '显示服务器时间、当前赛季，以及你的联盟下一个活动的倒计时。',
+  'Is data still arriving?': '数据还在更新吗？',
+  'Real-time sync means the collector is sending data now. If it says stopped, every figure is as of the last time it checked in; point at it to see when.':
+    '实时同步表示采集器正在发送数据。如果显示已中断，所有数值都停留在它最后一次连接时；将鼠标指向它可查看时间。',
+  'Your language': '你的语言',
+  "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.":
+    '本站支持九种语言。Black Gold、Hive 等游戏活动和功能的名称保持英文。',
+  'A guide on every screen': '每个页面都有指南',
+  'The first time you open a screen, a short guide like this one points out what matters on it. Press this button to see the guide for the screen you are on again.':
+    '第一次打开某个页面时，会有一段像这样的简短指南，指出页面上的重点。点击此按钮可再次查看当前页面的指南。',
+  "The alliance's events": '联盟活动',
+  'Black Gold, Frankie, the clashes and the season each have a screen of their own. Switch between them here.':
+    'Black Gold、Frankie、各类争夺战和赛季各有独立页面，在此切换。',
+  'Ranking boards': '排行榜',
+  'Alliances, players across the servers and, for members, the arena: each is a board of its own. Switch between them here.':
+    '联盟、跨服玩家，以及（仅限成员的）Arena，各自是一个榜单，在此切换。',
+  'The character linked to your account, its server, and the server clock beside your own.':
+    '与你账号关联的角色、其所在服务器，以及你本地时间旁边的服务器时间。',
+  'Your hive tile': '你的 Hive 地块',
+  "Where your base goes in the live hive plan. Copy coordinates puts it on your clipboard in the game's own form; See the plan shows the whole formation.":
+    '你的基地在实时 Hive 规划中的位置。“复制坐标”会按游戏自身的格式复制到剪贴板；“查看规划”显示完整阵型。',
+  "Today's Alliance Duel theme, and the next Black Gold with your team and your objective in it.":
+    '今天的 Alliance Duel 主题，以及下一场 Black Gold 中你所在的队伍和你的目标。',
+  'Guides your officers pinned for everyone. Notices they pin sit at the top of this page.':
+    '官员为所有人置顶的攻略。他们置顶的公告显示在本页顶部。',
+  'Two rankings': '两种排名',
+  "Last ranking is the last finished period, with each member's rank and score. This ranking · weekly is the period still running, from the weekly readings, for seeing where you stand before it ends.":
+    '“上期排名”是最近一个已结束的周期，列出每位成员的排名和分数。“本排行 · 每周”是仍在进行的周期，数据来自每周读取，可在结束前查看你的位置。',
+  'Find someone': '查找成员',
+  'Type part of a name to narrow the list. Once you have starred some with ☆, the ★ button shows only those.':
+    '输入名称的一部分即可筛选列表。用 ☆ 标记一些成员后，★ 按钮只显示这些成员。',
+  'The roster': '名单',
+  "Press a column heading to sort by it. A name opens that member's page, and ☆ adds them to your favourites.":
+    '点击列标题可按该列排序。点击名字打开该成员的页面，☆ 可将其加入收藏。',
+  'The alliance at a glance': '联盟概览',
+  'Its server, power and other figures, and when it was last seen. ☆ beside the name keeps it in your favourites.':
+    '包括服务器、战力等数据，以及最后一次被看到的时间。名称旁的 ☆ 可将其加入收藏。',
+  Views: '视图',
+  'Members, Activity and the rest are views of this one alliance. Your own alliance opens on its Overview.':
+    '“成员”“活跃度”等都是同一联盟的不同视图。你自己的联盟默认打开“概览”。',
+  'The player at a glance': '玩家概览',
+  'Server, alliance, power, rank and when they were last seen. A known coordinate opens a small map; ☆ keeps the player in your favourites.':
+    '服务器、联盟、战力、排名以及最后一次被看到的时间。已知坐标可打开小地图；☆ 可将该玩家加入收藏。',
+  'Growth comes first. Other views appear only when there is something to show, so a player we know little about has fewer.':
+    '成长排在最前。其他视图只有在有内容可显示时才会出现，因此我们了解较少的玩家视图也较少。',
+  Growth: '成长',
+  'Power over time, from every reading the collector has taken.':
+    '战力随时间的变化，来自采集器的每一次读取。',
+  'One server at a time': '一次看一个服务器',
+  'Pick a server to see only its entries; All brings everyone back.':
+    '选择一个服务器，只看它的条目；“全部”可恢复显示所有服务器。',
+  'Every alliance seen': '所有已见联盟',
+  "Ranked by power. A name opens the alliance's page; a server number opens that server's.":
+    '按战力排序。点击名称打开联盟页面；点击服务器编号打开该服务器页面。',
+  'What to rank by': '按什么排名',
+  'Power, kills, hero power and the rest are separate boards. Pick one; a name opens the player, a tag the alliance.':
+    '战力、击杀、英雄战力等是各自独立的榜单。选择一个榜单；点击名字打开玩家，点击标签打开联盟。',
+  Leagues: '联赛',
+  'One board per league, each saying how old its reading is.':
+    '每个联赛一个榜单，并标明数据的新旧。',
+  Lineups: '阵容',
+  'The key to the squad marks in each row: which mark is which troop type.':
+    '每行小队标记的图例：每个标记对应哪种兵种。',
+  'The map': '地图',
+  'Each dot is a base seen in a sweep, coloured by its alliance. Drag to move, use the wheel or +/− to zoom, and click a base to copy its coordinate.':
+    '每个点是一次扫描中看到的基地，按所属联盟着色。拖动可移动，用滚轮或 +/− 缩放，点击基地可复制其坐标。',
+  'Modes and layers': '模式和图层',
+  'Switch between the whole map, territory, the hive plan and plunder, and turn trucks, missions, treasure and shielded bases on or off.':
+    '可在全图、领地、Hive 规划和掠夺之间切换，并开关货车、任务、宝藏和有护盾的基地。',
+  'Which server': '选择服务器',
+  'Choose the server here. Beside it: how many bases and alliances it has, and how old the last sweep is.':
+    '在此选择服务器。旁边显示它的基地数、联盟数，以及最近一次扫描的时间。',
+  'Side panel': '侧边栏',
+  'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
+    '“图集”对本服联盟排名；“货车”“任务”“宝藏”列出值得去的目标；“换服”列出迁移过的基地。',
+  'Find a base': '查找基地',
+  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
+    '搜索玩家、联盟或 X:Y 坐标，并可按护盾、HQ 等级和战力缩小地图范围。',
+  'Your tile': '你的地块',
+  'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
+    '你的基地在此阵型中的位置，以坐标表示。如果显示你的账号未关联，请在“我的账号”下关联你的角色。',
+  'Server and formation': '服务器与阵型',
+  'Pick the server and the formation to look at.': '选择要查看的服务器和阵型。',
+  'The plan': '规划',
+  'Every tile and who stands on it. Drag and zoom the picture; the list beside it says the same in words, and Copy the list puts it on your clipboard.':
+    '每个地块及站在上面的人。可拖动和缩放图片；旁边的列表用文字说明同样的内容，“复制列表”会将其复制到剪贴板。',
+  Planning: '规划',
+  'Plan is what members see. Draw the shape sets which tiles the formation uses, and Who goes where puts members on them.':
+    '“规划”是成员看到的内容。“绘制形状”设定阵型使用哪些地块，“人员分配”将成员安排到地块上。',
+  'The battlefield': '战场',
+  'Open this for the map of the battlefield and what each objective is worth.':
+    '打开可查看战场地图以及各目标的价值。',
+  'Which team and objective you have in the next battle. Officers write the plan here.':
+    '你在下一场战斗中的队伍和目标。官员在此制定规划。',
+  'Battles so far': '历次战斗',
+  'Every battle with both teams. Press a team to see who was listed and who actually played.':
+    '每场战斗的双方队伍。点击某队可查看谁在名单中、谁实际参战。',
+  'One row per event on record, with how many members took part.':
+    '每个已记录的活动一行，并显示参加的成员数。',
+  "Each member's damage to the boss in every event; ● marks someone who hit it in fewer than half. Press a heading to sort, and point at a figure for the exact number.":
+    '每位成员在每次活动中对 Boss 造成的伤害；● 表示打出的伤害不足一半。点击标题可排序，将鼠标指向数值可查看精确数字。',
+  '✓ took part, ✗ was not there, and ? is not known, which never counts as an absence. Press a heading to sort; the note under the table says how each column is read.':
+    '✓ 表示已参加，✗ 表示不在场，? 表示未知，未知绝不算缺席。点击标题可排序；表格下方的说明解释了每一列的读法。',
+  'Report or record': '战报或记录',
+  'Report shows who took part. Record attendance is where you mark it by hand.':
+    '“战报”显示谁参加了。“记录出勤”用于手动标记。',
+  'Choose the stretch to count: this season, the last one, a round, a week, or dates of your own.':
+    '选择统计的时间段：本赛季、上赛季、某一轮、某一周，或自定义日期。',
+  'Who took part': '谁参加了',
+  'Every member against every event in that period. Daily, Events and Season events split it three ways; press a heading to sort.':
+    '该时段内每位成员对每个活动的情况。“每日”“活动”和“赛季活动”分三种方式拆分；点击标题可排序。',
+  'Your time zone': '你的时区',
+  'Times on this screen are in the zone chosen here, kept for this browser. Entries are added from here too.':
+    '本页的时间使用此处选择的时区，并保存在此浏览器中。条目也从这里添加。',
+  'What is coming': '即将到来',
+  'Every event in the next 14 days and the Discord alarms set for it. Each chip says when an alarm goes out and whether it has been sent.':
+    '未来 14 天内的所有活动及为其设置的 Discord 提醒。每个标签显示提醒何时发出以及是否已发送。',
+  Boards: '提醒板',
+  "A board sets which Discord channel an event's alarms go to and how long before it they fire. A change reaches entries filed after it.":
+    '提醒板设定某个活动的提醒发到哪个 Discord 频道，以及提前多久触发。更改只对之后创建的条目生效。',
+  "The season's boards": '赛季榜单',
+  'Buildings, Score and Force, one at a time.': '“建筑”“分数”和“战力”，一次看一个。',
+  'Reading the board': '如何读榜单',
+  'Read the note under the table: on Buildings a dash means the collector has not seen that building yet, not that it is unbuilt.':
+    '请阅读表格下方的说明：在“建筑”中，短横表示采集器还没看到该建筑，而不是尚未建造。',
+  'Views and filters': '视图与筛选',
+  'Month, week, day or a list. The buttons beside them show or hide each kind of event.':
+    '月、周、日或列表。旁边的按钮可显示或隐藏每类活动。',
+  'Reading the bars': '如何读色条',
+  'Each colour is a kind of event. Click a date to open that day, and an event for its details.':
+    '每种颜色代表一类活动。点击日期可打开当天，点击活动可查看详情。',
+  'Our next times': '我们的下次时间',
+  "The alliance's next siege, Frankie and Black Gold, as read from the game.":
+    '联盟的下一次攻城、Frankie 和 Black Gold，数据读取自游戏。',
+  Sections: '分区',
+  'Now is what runs at this hour. The other tabs are the full lists: alliance events, Survival Preparedness and Alliance Duel.':
+    '“现在”是此刻正在进行的内容。其他标签是完整列表：联盟活动、Survival Preparedness 和 Alliance Duel。',
+  'What scores now': '当前得分项',
+  'What Survival Preparedness scores in this slot. ★ marks the actions that score the most for what they cost.':
+    '此时段 Survival Preparedness 的得分项。★ 标出投入产出比最高的行动。',
+  'What to compare': '比较什么',
+  'Packs, the Ruby shop, and what each item is worth, which every figure here is built on.':
+    '“礼包”“红宝石商店”，以及每件物品的价值，这里所有数值都以此为基础。',
+  'Narrow the list': '缩小列表',
+  'Show one kind of pack, search by name, or set a price.':
+    '只显示某一类礼包，按名称搜索，或设定价格。',
+  'Value per dollar': '每美元价值',
+  "Press a heading to sort. Press a pack's name to see what is in it.":
+    '点击标题可排序。点击礼包名称可查看其内容。',
+  'What to work out': '计算什么',
+  'Pick a building, research or other upgrade and the levels to go from and to. Your buffs change the time and the cost.':
+    '选择建筑、研究或其他升级，以及起止等级。你的加成会改变时间和消耗。',
+  'Share it': '分享',
+  'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.':
+    '整个计算都保存在网址里。点击“复制链接”并发送，对方会看到相同的数值。',
+  'Whose plan': '为谁规划',
+  'Choose the character to plan for, or enter one by hand.': '选择要规划的角色，或手动输入一个。',
+  'The buffs you have on top of the base ones, and what you already hold. Every figure below counts them.':
+    '你在基础加成之外拥有的加成，以及你已有的资源。下方所有数值都会计入这些。',
+  'Pick buildings, research, heroes, the vehicle or pets and the level to reach, and save the plan under a name. What it takes appears below.':
+    '选择建筑、研究、英雄、载具或宠物以及目标等级，并为规划命名保存。所需消耗显示在下方。',
+  'Your account': '你的账号',
+  'Your posts, comments, favourites and saved plans. My character links the game character this site shows as you; Manage account has your email, password and Gift Center key.':
+    '你的帖子、评论、收藏和已保存的规划。“我的角色”关联本站把你显示为的游戏角色；“管理账号”包含你的邮箱、密码和 Gift Center 密钥。',
+  'The sender': '发送器',
+  'Whether the sender is running, and the switches that let it claim new codes by itself.':
+    '发送器是否在运行，以及允许它自动领取新码的开关。',
+  'Add a code': '添加礼包码',
+  'Type a code exactly as the game gives it: letters, digits and case must match.':
+    '请完全按游戏给出的内容输入礼包码：字母、数字和大小写必须一致。',
+  Codes: '礼包码',
+  'Claim only queues a code for the roster; the sender then redeems it one member at a time, slowly.':
+    '“领取”只是把礼包码加入名单队列；之后发送器会缓慢地逐个成员兑换。',
+  'Who has which code. Leave someone out, or claim for just the members you select.':
+    '谁有哪个礼包码。可以排除某人，或只为你选中的成员领取。',
+  'Servers is where it starts. The other tabs follow the movers, the candidates, the top boards and the seat rules.':
+    '从“服务器”开始。其他标签依次是：变动、候选、顶级榜单和席位规则。',
+  'The alliance': '联盟',
+  "The alliance's own figures, the ones an admin chose to show here.":
+    '联盟自身的数据，即管理员选择在此显示的那些。',
+  'Scanned servers': '已扫描的服务器',
+  'Every server the collector has read. Open one for its alliances and players.':
+    '采集器读取过的所有服务器。打开某个服务器可查看其联盟和玩家。',
+  'Find a setting': '查找设置',
+  'Type what you are looking for; only the settings you may change are listed.':
+    '输入你要找的内容；只会列出你有权更改的设置。',
+  Groups: '分组',
+  'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.':
+    '设置按用途归类：访问权限、联盟、显示、运营，以及所有联盟共用的内容。',
+  'The settings in this group, one screen each.': '此分组中的设置，每项一个页面。',
+  'View as': '查看身份',
+  'See the site as another role does, to check what they can open. A banner on every screen brings you back.':
+    '以其他角色的视角查看网站，检查他们能打开什么。每个页面上的横幅可让你返回。',
+  Back: '返回',
+  'Stop showing these guides': '不再显示这些指南',
+  'Show the guide for this screen': '显示此页面的指南',
   'Gift Center key expired': 'Gift Center 密钥已过期',
   Later: '稍后',
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':

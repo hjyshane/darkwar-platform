@@ -44,7 +44,7 @@ export function ScannedServers({ now }: { now?: Date }) {
     return null;
   }
   return (
-    <section aria-labelledby="overview-servers-heading">
+    <section aria-labelledby="overview-servers-heading" data-tour="overview-servers">
       <h2 id="overview-servers-heading">
         {t('Scanned servers ({count})', { count: data.length })}
       </h2>

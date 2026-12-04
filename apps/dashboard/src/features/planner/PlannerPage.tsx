@@ -384,7 +384,11 @@ export function PlannerPage() {
 
       {/* What every figure below is worked out from, kept short: the buffs on
           one line, the stock list folded away until it is wanted. */}
-      <section aria-labelledby="planner-buffs" className="planner-settings">
+      <section
+        aria-labelledby="planner-buffs"
+        className="planner-settings"
+        data-tour="planner-settings"
+      >
         <h3 id="planner-buffs">{t('Buffs and stock')}</h3>
         {manual && (
           <div className="planner-buffs">
@@ -467,7 +471,7 @@ export function PlannerPage() {
         />
       </section>
 
-      <section aria-labelledby="planner-goals">
+      <section aria-labelledby="planner-goals" data-tour="planner-goals">
         <h3 id="planner-goals">{t('What to raise')}</h3>
         <Tabs
           label={t('Kind of thing to raise')}

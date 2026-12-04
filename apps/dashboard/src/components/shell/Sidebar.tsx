@@ -163,7 +163,7 @@ export function Sidebar({
         </span>
         <span className="shell-brand-name">Dark War</span>
       </a>
-      <nav aria-label={t('Screens')} className="shell-nav" ref={nav}>
+      <nav aria-label={t('Screens')} className="shell-nav" data-tour="nav" ref={nav}>
         {groups.map((group) => (
           <section aria-label={group.label} className="shell-group" key={group.id}>
             <h2 className="shell-group-label">

@@ -33,7 +33,7 @@ export function AccountBar({ accounts, current, onPick, onStart }: AccountBarPro
       : accounts;
 
   return (
-    <div className="row">
+    <div className="row" data-tour="planner-account">
       {listed.length > 0 && current && (
         <label>
           {t('Account')}{' '}

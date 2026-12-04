@@ -19,7 +19,7 @@ export function StatusLine() {
   const next = nextUp(times.data ?? [], now);
 
   return (
-    <div className="shell-status">
+    <div className="shell-status" data-tour="status">
       <span className="shell-status-item">
         <Icon name="clock" size={14} />
         <span className="shell-clock">{zonedTime(now.toISOString(), SERVER_ZONE)}</span>

@@ -603,7 +603,7 @@ function PacksTab({ now, mayEdit }: { now: Date; mayEdit: boolean }) {
   }
   return (
     <>
-      <div className="row">
+      <div className="row" data-tour="shop-filters">
         <label>
           {t('Show')}{' '}
           <Select onChange={(chosen) => setFilter(chosen as PackFilter)} value={filter}>
@@ -676,7 +676,7 @@ function PacksTab({ now, mayEdit }: { now: Date; mayEdit: boolean }) {
           </button>
         ))}
       </fieldset>
-      <div className="table-wrap">
+      <div className="table-wrap" data-tour="shop-table">
         <table className="compact">
           <thead>
             <tr>
@@ -1102,6 +1102,7 @@ export function ShopValuePage() {
       <Tabs
         label={t('Shop value')}
         className="row"
+        tour="shop-tabs"
         items={TABS.map(([id, label]) => ({ id, label: t(label) }))}
         value={tab}
         onChange={setTab}

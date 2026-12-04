@@ -249,7 +249,7 @@ export function AlliancePage({ allianceId, now }: { allianceId: string; now?: Da
         : 'members';
   return (
     <main className="alliance-screen">
-      <section aria-labelledby="alliance-heading" className="entity">
+      <section aria-labelledby="alliance-heading" className="entity" data-tour="alliance-head">
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">
             {(data.code ?? data.name ?? 'AL').slice(0, 2).toUpperCase()}
@@ -322,7 +322,7 @@ export function AlliancePage({ allianceId, now }: { allianceId: string; now?: Da
           is not navigation, and the back button should leave the page, not step
           through its panels. The markup and `aria-current` match the main nav
           so the selected state cannot look different from the rest of the app. */}
-      <nav aria-label={t('Alliance views')} className="tabs subtabs">
+      <nav aria-label={t('Alliance views')} className="tabs subtabs" data-tour="alliance-views">
         {offered.map((entry) => (
           <button
             key={entry.id}

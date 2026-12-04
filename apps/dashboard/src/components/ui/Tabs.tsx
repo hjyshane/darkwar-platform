@@ -34,6 +34,7 @@ export function Tabs<T extends string | number>({
   label,
   className,
   activation = 'manual',
+  tour,
 }: {
   items: readonly TabItem<T>[];
   value: T | null | undefined;
@@ -44,6 +45,8 @@ export function Tabs<T extends string | number>({
   /** `manual` (default): arrows move focus, Enter/Space selects. `auto`: selecting
    * follows focus. */
   activation?: 'manual' | 'auto';
+  /** What a first-visit guide calls this bar (`data-tour`, lib/tour.ts). */
+  tour?: string;
 }) {
   const refs = useRef(new Map<T, HTMLButtonElement>());
   const enabled = items.filter((item) => !item.disabled);
@@ -77,7 +80,7 @@ export function Tabs<T extends string | number>({
   }
 
   return (
-    <div aria-label={label} className={className} role="tablist">
+    <div aria-label={label} className={className} data-tour={tour} role="tablist">
       {items.map((item) => (
         <button
           key={item.id}

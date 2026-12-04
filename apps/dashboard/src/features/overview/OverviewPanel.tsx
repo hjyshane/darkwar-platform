@@ -250,7 +250,7 @@ export function OverviewPanel({ now }: { now?: Date }) {
   const restricted = session !== undefined && session.role === 'viewer';
 
   return (
-    <section aria-labelledby="overview-heading" className="entity">
+    <section aria-labelledby="overview-heading" className="entity" data-tour="overview-head">
       <header className="entity-head">
         <span aria-hidden="true" className="entity-mark">
           {(data?.allianceCode ?? 'DW').slice(0, 2)}

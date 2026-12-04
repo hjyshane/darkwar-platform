@@ -24,7 +24,7 @@ export function ServerSelect({
   }
   const total = servers.reduce((sum, server) => sum + server.count, 0);
   return (
-    <nav aria-label={t('Filter by server')} className="server-links">
+    <nav aria-label={t('Filter by server')} className="server-links" data-tour="server-filter">
       <Select
         aria-label={t('Server')}
         onChange={(next) => onChange(next === ALL ? null : Number(next))}

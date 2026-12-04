@@ -130,7 +130,7 @@ export function Battlefield() {
   const t = useT();
   const [flipped, setFlipped] = useState(false);
   return (
-    <details className="panel bf-panel">
+    <details className="panel bf-panel" data-tour="bg-map">
       <summary>{t('Battlefield map and objectives')}</summary>
       <div className="bf-layout">
         <div>

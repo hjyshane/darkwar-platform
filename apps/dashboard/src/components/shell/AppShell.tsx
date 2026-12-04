@@ -57,6 +57,8 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
+  // Pressing the guide button: Tour opens this screen's guide again.
+  const [replay, setReplay] = useState(0);
 
   // A hash change is navigation: the drawer has done its job.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the route is the trigger
@@ -131,6 +133,7 @@ export function AppShell({
             aria-expanded={drawer}
             aria-label={t('Open the menu')}
             className="shell-menu"
+            data-tour="menu-button"
             onClick={() => setDrawer((open) => !open)}
             type="button"
           >
@@ -147,20 +150,33 @@ export function AppShell({
               </span>
             ))}
           </nav>
-          <button className="shell-find" onClick={() => setPalette(true)} type="button">
+          <button
+            className="shell-find"
+            data-tour="find"
+            onClick={() => setPalette(true)}
+            type="button"
+          >
             <Icon name="search" />
             <span className="shell-find-text">{t('Go to a screen')}</span>
             <kbd>Ctrl K</kbd>
           </button>
+          <button
+            aria-label={t('Show the guide for this screen')}
+            className="shell-guide"
+            data-tour="guide-button"
+            onClick={() => setReplay((count) => count + 1)}
+            title={t('Show the guide for this screen')}
+            type="button"
+          >
+            ?
+          </button>
           <div className="shell-controls">{controls}</div>
         </header>
         <StatusLine />
-        <div className="shell-content">
-          <Tour />
-          {children}
-        </div>
+        <div className="shell-content">{children}</div>
       </div>
       <CommandPalette items={all} onClose={() => setPalette(false)} open={palette} />
+      <Tour replay={replay} route={route} />
     </div>
   );
 }

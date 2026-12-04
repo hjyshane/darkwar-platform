@@ -293,7 +293,7 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
       {query.data && report.events.length === 0 && <p className="empty">{t(config.emptyText)}</p>}
 
       {report.events.length > 0 && (
-        <div className="panel">
+        <div className="panel" data-tour="board-by-event">
           <h3>{t('By event')}</h3>
           <div className="table-wrap">
             <table className="compact">
@@ -385,7 +385,7 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
       )}
 
       {report.events.length > 0 && (
-        <div className="panel participation-board">
+        <div className="panel participation-board" data-tour="board-by-member">
           <h3>{t('By member')}</h3>
           <div className="table-wrap">
             <table className="compact">

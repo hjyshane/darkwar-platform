@@ -241,7 +241,7 @@ export function HivePage() {
             formation={formation}
             playerId={session?.playerId ?? null}
           />
-          <div className="hive-picker">
+          <div className="hive-picker" data-tour="hive-picker">
             <label>
               <span>{t('Server')}</span>
               <Select
@@ -297,6 +297,7 @@ export function HivePage() {
               tabs: the plan is all they have. */}
           {mayPlan && (
             <Tabs
+              tour="hive-tabs"
               label={t('Hive view')}
               items={HIVE.tabs.map((candidate) => ({
                 id: candidate.id,
@@ -406,7 +407,7 @@ function MyTile({
   const t = useT();
   if (playerId === null) {
     return (
-      <p className="subtle">
+      <p className="subtle" data-tour="hive-mine">
         {rich(
           t(
             'This account is not linked to a character yet, so it cannot say which tile is yours. Link it from {account} and it will.',
@@ -419,13 +420,13 @@ function MyTile({
   const mine = board.find((slot) => slot.playerId === playerId);
   if (mine === undefined) {
     return (
-      <p className="empty">
+      <p className="empty" data-tour="hive-mine">
         {rich(t('You have no tile in {name} yet.'), { name: <strong>{formation.name}</strong> })}
       </p>
     );
   }
   return (
-    <p className="hive-mine">
+    <p className="hive-mine" data-tour="hive-mine">
       <span>{t('Your tile in {name}', { name: formation.name })}</span>
       <strong>
         <code>{shareCoordinate(formation.serverId, { x: mine.x, y: mine.y })}</code>
@@ -553,7 +554,11 @@ function Overview({
           one against the other means scrolling between them; side by side it
           is one glance. A narrow window keeps the stack — the list under the
           map is still the right order for a phone. */}
-      <div className={['hive-overview', sized.className].join(' ').trim()} style={sized.style}>
+      <div
+        className={['hive-overview', sized.className].join(' ').trim()}
+        data-tour="hive-plan"
+        style={sized.style}
+      >
         <div className="hive-overview__map">
           <TileGrid
             anchor={anchor}

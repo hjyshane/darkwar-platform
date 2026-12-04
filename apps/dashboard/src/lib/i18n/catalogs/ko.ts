@@ -1,8 +1,6 @@
 import type { Catalog } from '../core';
 
 export const ko: Catalog = {
-  'A player or alliance page is a header plus one tab at a time. Growth is first; the rest sit beside it.':
-    '플레이어·연맹 페이지는 헤더와 한 번에 하나씩 보이는 탭으로 구성돼요. 성장 탭이 맨 앞이고 나머지는 그 옆에 있어요.',
   Access: '접근 권한',
   Activity: '활동',
   'Admin menu': '관리자 메뉴',
@@ -34,8 +32,6 @@ export const ko: Catalog = {
   Email: '이메일',
   Events: '이벤트',
   'Expand the sidebar': '사이드바 펼치기',
-  'Five entries: Home, the alliance, Tools, Guides and Map. An entry with more than one screen lists them beneath it while it is open. On a phone the menu opens from the menu button.':
-    '홈, 연맹, 도구, 가이드, 지도의 다섯 항목이 있어요. 화면이 여러 개인 항목은 열려 있을 때 그 아래에 화면 목록이 표시돼요. 휴대폰에서는 메뉴 버튼으로 메뉴를 열어요.',
   Fri: '금',
   'From your officers': '간부 공지',
   'Game calendar': '게임 캘린더',
@@ -47,7 +43,6 @@ export const ko: Catalog = {
   Guides: '가이드',
   'Hive move': 'Hive 이동',
   Home: '홈',
-  'How fresh is this?': '데이터는 얼마나 최신인가요?',
   'I already have an account': '이미 계정이 있어요',
   'Invited to another of our alliances?': '우리 그룹의 다른 연맹에 초대받았나요?',
   Language: '언어',
@@ -89,8 +84,6 @@ export const ko: Catalog = {
   Planner: '플래너',
   Player: '플레이어',
   'Player Ranking': '플레이어 랭킹',
-  'Press Ctrl K (⌘ K on a Mac) to jump to any screen or alliance by name.':
-    'Ctrl K(Mac에서는 ⌘ K)를 누르면 이름으로 원하는 화면이나 연맹으로 바로 이동할 수 있어요.',
   Privacy: '개인정보',
   'Privacy Policy': '개인정보 처리방침',
   Rankings: '랭킹',
@@ -126,16 +119,12 @@ export const ko: Catalog = {
   'Signing out…': '로그아웃 중…',
   Skip: '건너뛰기',
   Sun: '일',
-  'Tabs inside a screen': '화면 안의 탭',
   'Team A': 'A팀',
   'Team B': 'B팀',
   Terms: '약관',
   'Terms of Service': '이용약관',
   'The connection dropped, or the site was updated while this tab was open.':
     '연결이 끊겼거나, 이 탭이 열려 있는 동안 사이트가 업데이트되었어요.',
-  'The menu on the left': '왼쪽 메뉴',
-  'The strip under the top bar says when data last arrived. A figure is only as recent as the last time the collector saw it.':
-    '상단 바 아래 줄에 데이터가 마지막으로 들어온 시점이 표시돼요. 수치는 수집기가 마지막으로 확인한 시점만큼만 최신이에요.',
   'This page did not load': '페이지를 불러오지 못했어요',
   'This ranking · weekly': '이 랭킹 · 주간',
   'This week': '이번 주',
@@ -147,7 +136,6 @@ export const ko: Catalog = {
   'Virus resistance': '바이러스 저항',
   Watch: '살펴보기',
   Wed: '수',
-  'Welcome tour': '둘러보기',
   'Which characters are you?': '어떤 캐릭터가 본인인가요?',
   'Who goes where': '누가 어디로',
   'You are here': '현재 위치',
@@ -2358,6 +2346,211 @@ export const ko: Catalog = {
     '{name} 연결됨. {alliance} 기프트 코드가 이 계정으로 보내져요.',
   'Open in Dark War on this phone': '이 휴대폰에서 Dark War 열기',
   'Waiting for Dark War to log in…': 'Dark War 로그인을 기다리는 중…',
+  'The menu': '메뉴',
+  'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
+    '모든 화면은 메뉴에 있어요: 홈, 내 연맹, 도구, 가이드, 지도. 화면이 여러 개인 항목은 열면 그 아래에 목록이 펼쳐져요. 휴대폰에서는 ☰ 버튼으로 메뉴를 열어요.',
+  'Jump to any screen': '어느 화면으로든 바로 가기',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen or an alliance to go straight there.':
+    'Ctrl K(Mac은 ⌘ K)를 누르거나 이 상자를 눌러 화면이나 연맹 이름을 입력하면 바로 그곳으로 가요.',
+  'Game time at a glance': '게임 시간 한눈에 보기',
+  "The server's clock, the current season, and the next event your alliance has on, counting down.":
+    '서버 시계, 지금 시즌, 그리고 연맹의 다음 이벤트까지 남은 시간이에요.',
+  'Is data still arriving?': '데이터가 계속 들어오나요?',
+  'Real-time sync means the collector is sending data now. If it says stopped, every figure is as of the last time it checked in; point at it to see when.':
+    '실시간 동기화는 수집기가 지금 데이터를 보내고 있다는 뜻이에요. 중단됨으로 나오면 모든 수치는 마지막으로 들어온 시점 기준이에요. 마우스를 올리면 언제인지 보여요.',
+  'Your language': '내 언어',
+  "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.":
+    '이 사이트는 9개 언어를 지원해요. Black Gold, Hive처럼 게임 이벤트와 기능 이름은 영어 그대로 둬요.',
+  'A guide on every screen': '화면마다 가이드',
+  'The first time you open a screen, a short guide like this one points out what matters on it. Press this button to see the guide for the screen you are on again.':
+    '화면을 처음 열면 이런 짧은 가이드가 그 화면에서 중요한 곳을 짚어 줘요. 지금 화면의 가이드를 다시 보려면 이 버튼을 누르세요.',
+  "The alliance's events": '연맹 이벤트',
+  'Black Gold, Frankie, the clashes and the season each have a screen of their own. Switch between them here.':
+    'Black Gold, Frankie, 클래시, 시즌은 각자 화면이 있어요. 여기서 오가며 보세요.',
+  'Ranking boards': '랭킹 보드',
+  'Alliances, players across the servers and, for members, the arena: each is a board of its own. Switch between them here.':
+    '연맹, 서버 전체의 플레이어, 그리고 멤버라면 아레나까지 각각 별도의 보드예요. 여기서 바꿔 보세요.',
+  'The character linked to your account, its server, and the server clock beside your own.':
+    '계정에 연결된 캐릭터와 그 서버, 그리고 내 시간 옆에 서버 시간이에요.',
+  'Your hive tile': '내 Hive 타일',
+  "Where your base goes in the live hive plan. Copy coordinates puts it on your clipboard in the game's own form; See the plan shows the whole formation.":
+    '공개된 Hive 계획에서 내 기지가 갈 자리예요. 좌표 복사를 누르면 게임 형식 그대로 클립보드에 담기고, 계획 보기로 전체 포메이션을 볼 수 있어요.',
+  "Today's Alliance Duel theme, and the next Black Gold with your team and your objective in it.":
+    '오늘의 Alliance Duel 테마, 그리고 다음 Black Gold에서 내 팀과 목표예요.',
+  'Guides your officers pinned for everyone. Notices they pin sit at the top of this page.':
+    '간부가 모두에게 고정한 가이드예요. 간부가 고정한 공지는 이 페이지 맨 위에 있어요.',
+  'Two rankings': '두 가지 랭킹',
+  "Last ranking is the last finished period, with each member's rank and score. This ranking · weekly is the period still running, from the weekly readings, for seeing where you stand before it ends.":
+    '지난 랭킹은 마지막으로 끝난 기간이고, 멤버마다 등급과 점수가 나와요. 이 랭킹 · 주간은 아직 진행 중인 기간을 주간 측정값으로 보여 줘서, 끝나기 전에 내 위치를 확인할 수 있어요.',
+  'Find someone': '사람 찾기',
+  'Type part of a name to narrow the list. Once you have starred some with ☆, the ★ button shows only those.':
+    '이름 일부를 입력하면 목록이 좁혀져요. ☆로 즐겨찾기한 사람이 있으면 ★ 버튼으로 그 사람들만 볼 수 있어요.',
+  'The roster': '멤버 명단',
+  "Press a column heading to sort by it. A name opens that member's page, and ☆ adds them to your favourites.":
+    '열 제목을 누르면 그 기준으로 정렬돼요. 이름을 누르면 그 멤버의 페이지가 열리고, ☆를 누르면 즐겨찾기에 추가돼요.',
+  'The alliance at a glance': '연맹 한눈에 보기',
+  'Its server, power and other figures, and when it was last seen. ☆ beside the name keeps it in your favourites.':
+    '서버, 전투력 등의 수치와 마지막으로 본 시각이에요. 이름 옆 ☆로 즐겨찾기에 넣을 수 있어요.',
+  Views: '보기',
+  'Members, Activity and the rest are views of this one alliance. Your own alliance opens on its Overview.':
+    '멤버, 활동 등은 이 연맹 하나를 여러 방식으로 보는 화면이에요. 내 연맹은 개요부터 열려요.',
+  'The player at a glance': '플레이어 한눈에 보기',
+  'Server, alliance, power, rank and when they were last seen. A known coordinate opens a small map; ☆ keeps the player in your favourites.':
+    '서버, 연맹, 전투력, 등급, 마지막으로 본 시각이에요. 좌표를 알면 누르면 작은 지도가 열리고, ☆로 즐겨찾기에 넣을 수 있어요.',
+  'Growth comes first. Other views appear only when there is something to show, so a player we know little about has fewer.':
+    'Growth가 맨 앞이에요. 다른 보기는 보여 줄 내용이 있을 때만 나타나서, 정보가 적은 플레이어는 보기도 적어요.',
+  Growth: '성장',
+  'Power over time, from every reading the collector has taken.':
+    '수집기가 측정한 모든 기록으로 그린 시간에 따른 전투력이에요.',
+  'One server at a time': '서버 하나씩 보기',
+  'Pick a server to see only its entries; All brings everyone back.':
+    '서버를 고르면 그 서버만 보여요. 전체를 누르면 다시 모두 보여요.',
+  'Every alliance seen': '확인된 모든 연맹',
+  "Ranked by power. A name opens the alliance's page; a server number opens that server's.":
+    '전투력 순이에요. 이름을 누르면 연맹 페이지가, 서버 번호를 누르면 그 서버 페이지가 열려요.',
+  'What to rank by': '무엇으로 순위를 볼까',
+  'Power, kills, hero power and the rest are separate boards. Pick one; a name opens the player, a tag the alliance.':
+    '전투력, 처치, 영웅 전투력 등은 각각 다른 보드예요. 하나를 고르세요. 이름은 플레이어로, 태그는 연맹으로 이어져요.',
+  Leagues: '리그',
+  'One board per league, each saying how old its reading is.':
+    '리그마다 보드가 하나씩 있고, 각각 언제 측정한 것인지 표시돼요.',
+  Lineups: '라인업',
+  'The key to the squad marks in each row: which mark is which troop type.':
+    '각 줄의 스쿼드 표시에 대한 범례예요. 어떤 표시가 어떤 병종인지 알려 줘요.',
+  'The map': '지도',
+  'Each dot is a base seen in a sweep, coloured by its alliance. Drag to move, use the wheel or +/− to zoom, and click a base to copy its coordinate.':
+    '점 하나는 스윕에서 본 기지 하나이고, 연맹별로 색이 달라요. 드래그해서 움직이고, 휠이나 +/−로 확대·축소하고, 기지를 누르면 좌표가 복사돼요.',
+  'Modes and layers': '모드와 레이어',
+  'Switch between the whole map, territory, the hive plan and plunder, and turn trucks, missions, treasure and shielded bases on or off.':
+    '전체 지도, 영토, Hive 계획, 약탈 사이를 바꾸고, 트럭·미션·보물·보호막 기지를 켜거나 꺼요.',
+  'Which server': '어느 서버',
+  'Choose the server here. Beside it: how many bases and alliances it has, and how old the last sweep is.':
+    '여기서 서버를 골라요. 옆에는 기지와 연맹 수, 마지막 스윕이 얼마나 지났는지가 나와요.',
+  'Side panel': '옆 패널',
+  'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
+    '아틀라스는 이 서버의 연맹 순위, 트럭·미션·보물은 노려 볼 만한 대상 목록, 서버 이동은 위치를 옮긴 기지 목록이에요.',
+  'Find a base': '기지 찾기',
+  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
+    '플레이어, 연맹, X:Y 좌표로 검색하고 보호막, HQ 레벨, 전투력으로 지도를 좁혀요.',
+  'Your tile': '내 타일',
+  'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
+    '이 포메이션에서 내 기지가 갈 자리를 좌표로 보여 줘요. 계정이 연결되지 않았다고 나오면 내 계정에서 캐릭터를 연결하세요.',
+  'Server and formation': '서버와 포메이션',
+  'Pick the server and the formation to look at.': '볼 서버와 포메이션을 골라요.',
+  'The plan': '계획',
+  'Every tile and who stands on it. Drag and zoom the picture; the list beside it says the same in words, and Copy the list puts it on your clipboard.':
+    '모든 타일과 거기에 설 사람이에요. 그림은 드래그하고 확대할 수 있고, 옆 목록은 같은 내용을 글로 보여 줘요. 목록 복사로 클립보드에 담을 수 있어요.',
+  Planning: '계획 세우기',
+  'Plan is what members see. Draw the shape sets which tiles the formation uses, and Who goes where puts members on them.':
+    '계획은 멤버가 보는 화면이에요. 모양 그리기로 포메이션이 쓸 타일을 정하고, 누가 어디로에서 멤버를 배치해요.',
+  'The battlefield': '전장',
+  'Open this for the map of the battlefield and what each objective is worth.':
+    '열면 전장 지도와 목표별 가치가 나와요.',
+  'Which team and objective you have in the next battle. Officers write the plan here.':
+    '다음 전투에서 내 팀과 목표예요. 간부가 여기서 계획을 작성해요.',
+  'Battles so far': '지금까지의 전투',
+  'Every battle with both teams. Press a team to see who was listed and who actually played.':
+    '두 팀의 모든 전투예요. 팀을 누르면 명단에 있던 사람과 실제로 뛴 사람을 볼 수 있어요.',
+  'One row per event on record, with how many members took part.':
+    '기록된 이벤트마다 한 줄씩, 몇 명이 참여했는지 나와요.',
+  "Each member's damage to the boss in every event; ● marks someone who hit it in fewer than half. Press a heading to sort, and point at a figure for the exact number.":
+    '이벤트마다 멤버가 보스에게 준 피해예요. ●는 절반 미만의 이벤트에서만 타격한 멤버예요. 제목을 누르면 정렬되고, 수치에 마우스를 올리면 정확한 값이 보여요.',
+  '✓ took part, ✗ was not there, and ? is not known, which never counts as an absence. Press a heading to sort; the note under the table says how each column is read.':
+    '✓ 참여, ✗ 불참, ?는 알 수 없음이며 결석으로 치지 않아요. 제목을 누르면 정렬되고, 표 아래 설명에 각 열을 읽는 법이 있어요.',
+  'Report or record': '보고서 또는 기록',
+  'Report shows who took part. Record attendance is where you mark it by hand.':
+    '보고서는 누가 참여했는지 보여 줘요. 출석 기록에서는 직접 표시해요.',
+  'Choose the stretch to count: this season, the last one, a round, a week, or dates of your own.':
+    '셀 기간을 골라요: 이번 시즌, 지난 시즌, 라운드, 주, 또는 직접 정한 날짜.',
+  'Who took part': '누가 참여했나',
+  'Every member against every event in that period. Daily, Events and Season events split it three ways; press a heading to sort.':
+    '그 기간의 모든 멤버와 모든 이벤트예요. 일일, 이벤트, 시즌 이벤트 세 가지로 나눠 볼 수 있고, 제목을 누르면 정렬돼요.',
+  'Your time zone': '내 시간대',
+  'Times on this screen are in the zone chosen here, kept for this browser. Entries are added from here too.':
+    '이 화면의 시각은 여기서 고른 시간대로 나오고, 이 브라우저에 저장돼요. 항목 추가도 여기서 해요.',
+  'What is coming': '다가오는 일정',
+  'Every event in the next 14 days and the Discord alarms set for it. Each chip says when an alarm goes out and whether it has been sent.':
+    '앞으로 14일 동안의 모든 이벤트와 거기에 걸린 Discord 알람이에요. 칩마다 알람이 나가는 시각과 보냈는지가 표시돼요.',
+  Boards: '보드',
+  "A board sets which Discord channel an event's alarms go to and how long before it they fire. A change reaches entries filed after it.":
+    '보드는 이벤트 알람을 어느 Discord 채널로, 얼마 전에 보낼지 정해요. 바꾸면 그 뒤에 등록되는 항목부터 적용돼요.',
+  "The season's boards": '시즌 보드',
+  'Buildings, Score and Force, one at a time.': 'Buildings, Score, Force를 하나씩 봐요.',
+  'Reading the board': '보드 읽는 법',
+  'Read the note under the table: on Buildings a dash means the collector has not seen that building yet, not that it is unbuilt.':
+    '표 아래 설명을 읽어 주세요. Buildings에서 대시(-)는 아직 짓지 않았다는 뜻이 아니라 수집기가 그 건물을 아직 못 봤다는 뜻이에요.',
+  'Views and filters': '보기와 필터',
+  'Month, week, day or a list. The buttons beside them show or hide each kind of event.':
+    '월간, 주간, 일간, 또는 목록. 옆 버튼으로 이벤트 종류별로 보이거나 숨겨요.',
+  'Reading the bars': '막대 읽는 법',
+  'Each colour is a kind of event. Click a date to open that day, and an event for its details.':
+    '색마다 이벤트 종류가 달라요. 날짜를 누르면 그날이, 이벤트를 누르면 자세한 내용이 열려요.',
+  'Our next times': '우리 연맹의 다음 일정',
+  "The alliance's next siege, Frankie and Black Gold, as read from the game.":
+    '게임에서 읽어 온 연맹의 다음 Siege, Frankie, Black Gold 시각이에요.',
+  Sections: '섹션',
+  'Now is what runs at this hour. The other tabs are the full lists: alliance events, Survival Preparedness and Alliance Duel.':
+    '지금은 이 시간에 진행 중인 것이에요. 다른 탭은 전체 목록이에요: 연맹 이벤트, Survival Preparedness, Alliance Duel.',
+  'What scores now': '지금 점수가 나는 것',
+  'What Survival Preparedness scores in this slot. ★ marks the actions that score the most for what they cost.':
+    '이 시간대에 Survival Preparedness에서 점수가 나는 것들이에요. ★는 드는 비용 대비 점수가 가장 높은 행동이에요.',
+  'What to compare': '무엇을 비교할까',
+  'Packs, the Ruby shop, and what each item is worth, which every figure here is built on.':
+    '팩, 루비 상점, 그리고 여기 모든 수치의 바탕이 되는 아이템별 가치예요.',
+  'Narrow the list': '목록 좁히기',
+  'Show one kind of pack, search by name, or set a price.':
+    '팩 종류를 고르거나, 이름으로 검색하거나, 가격을 정해요.',
+  'Value per dollar': '달러당 가치',
+  "Press a heading to sort. Press a pack's name to see what is in it.":
+    '제목을 누르면 정렬돼요. 팩 이름을 누르면 구성품이 보여요.',
+  'What to work out': '무엇을 계산할까',
+  'Pick a building, research or other upgrade and the levels to go from and to. Your buffs change the time and the cost.':
+    '건물, 연구 등 업그레이드와 시작·목표 레벨을 골라요. 버프에 따라 시간과 비용이 달라져요.',
+  'Share it': '공유하기',
+  'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.':
+    '계산 내용이 모두 주소에 들어 있어요. 링크 복사로 보내면 받는 사람도 같은 수치를 봐요.',
+  'Whose plan': '누구의 계획',
+  'Choose the character to plan for, or enter one by hand.':
+    '계획할 캐릭터를 고르거나 직접 입력해요.',
+  'The buffs you have on top of the base ones, and what you already hold. Every figure below counts them.':
+    '기본 위에 더해지는 내 버프와 이미 가진 재고예요. 아래 모든 수치에 반영돼요.',
+  'Pick buildings, research, heroes, the vehicle or pets and the level to reach, and save the plan under a name. What it takes appears below.':
+    '건물, 연구, 영웅, 차량, 펫과 목표 레벨을 고르고 이름을 붙여 계획을 저장해요. 필요한 양은 아래에 나와요.',
+  'Your account': '내 계정',
+  'Your posts, comments, favourites and saved plans. My character links the game character this site shows as you; Manage account has your email, password and Gift Center key.':
+    '내 글, 댓글, 즐겨찾기, 저장한 계획이에요. 내 캐릭터에서 이 사이트가 나로 보여 줄 게임 캐릭터를 연결하고, 계정 관리에는 이메일, 비밀번호, Gift Center 키가 있어요.',
+  'The sender': '발송기',
+  'Whether the sender is running, and the switches that let it claim new codes by itself.':
+    '발송기가 돌고 있는지, 그리고 새 코드를 알아서 수령하게 하는 스위치예요.',
+  'Add a code': '코드 추가',
+  'Type a code exactly as the game gives it: letters, digits and case must match.':
+    '게임에서 받은 그대로 입력하세요. 글자, 숫자, 대소문자가 모두 맞아야 해요.',
+  Codes: '코드',
+  'Claim only queues a code for the roster; the sender then redeems it one member at a time, slowly.':
+    'Claim은 명단 전원의 수령을 대기열에 넣기만 해요. 그다음 발송기가 한 명씩 천천히 수령해요.',
+  'Who has which code. Leave someone out, or claim for just the members you select.':
+    '누가 어떤 코드를 받았는지예요. 특정 멤버를 빼거나, 고른 멤버만 수령할 수 있어요.',
+  'Servers is where it starts. The other tabs follow the movers, the candidates, the top boards and the seat rules.':
+    'Servers에서 시작해요. 다른 탭은 이동한 사람, 후보, 상위 보드, 자리 규칙을 다뤄요.',
+  'The alliance': '연맹',
+  "The alliance's own figures, the ones an admin chose to show here.":
+    '관리자가 여기에 보이도록 고른 연맹 자체의 수치예요.',
+  'Scanned servers': '스캔한 서버',
+  'Every server the collector has read. Open one for its alliances and players.':
+    '수집기가 읽은 모든 서버예요. 하나를 열면 그 서버의 연맹과 플레이어가 보여요.',
+  'Find a setting': '설정 찾기',
+  'Type what you are looking for; only the settings you may change are listed.':
+    '찾는 것을 입력하세요. 내가 바꿀 수 있는 설정만 나와요.',
+  Groups: '그룹',
+  'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.':
+    '설정은 하려는 일별로 나뉘어 있어요: 접근 권한, 연맹, 화면, 운영, 그리고 모든 연맹이 함께 쓰는 것.',
+  'The settings in this group, one screen each.': '이 그룹의 설정이에요. 하나에 한 화면씩이에요.',
+  'View as': '다른 역할로 보기',
+  'See the site as another role does, to check what they can open. A banner on every screen brings you back.':
+    '다른 역할에게 사이트가 어떻게 보이는지 확인해요. 모든 화면에 뜨는 배너로 돌아올 수 있어요.',
+  Back: '이전',
+  'Stop showing these guides': '이 가이드 그만 보기',
+  'Show the guide for this screen': '이 화면의 가이드 보기',
   'Gift Center key expired': 'Gift Center 키 만료',
   Later: '나중에',
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':

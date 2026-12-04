@@ -123,7 +123,7 @@ function RankingBoards({ route }: { route: Route }) {
     return null;
   }
   return (
-    <nav aria-label="Board" className="tabs subtabs">
+    <nav aria-label="Board" className="tabs subtabs" data-tour="ranking-boards">
       {tabs.map((tab) => (
         <a
           key={tab.hash}

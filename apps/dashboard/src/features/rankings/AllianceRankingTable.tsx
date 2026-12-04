@@ -174,6 +174,7 @@ export function AllianceRankingTable({
         rows={pageRows}
         sort={sort}
         tableId={TABLE_ID}
+        tour="rankings-table"
       />
       <Pager onGo={setPage} page={page} pageCount={pageCount} />
       {view.length === 0 && <p className="empty">No alliance matches “{query}”.</p>}

@@ -43,7 +43,7 @@ import {
 } from '../route';
 import { OTHER_LABELS } from '../shellNav';
 import { TERMS } from '../terms';
-import { TOUR_STEPS } from '../tour';
+import { allGuides } from '../tour';
 
 /** Names, not words: the game's own events and the site's features, kept in
  * English in every language (core.ts). A catalogue may still carry one — the
@@ -78,7 +78,7 @@ export function dynamicKeys(): Set<string> {
         ...ALLIANCE_TABS,
       ].map((entry) => entry.label),
       ...Object.values(OTHER_LABELS).filter((label): label is string => label !== undefined),
-      ...TOUR_STEPS.flatMap((step) => [step.title, step.body]),
+      ...allGuides().flatMap((guide) => guide.steps.flatMap((step) => [step.title, step.body])),
       ...WEEKDAYS,
       'Auto',
       'Light',

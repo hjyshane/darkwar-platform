@@ -49,7 +49,7 @@ export function BgbPlanPanel() {
   const mayPlan = isAllowed(permissions?.grants, session?.role, 'hive.plan');
 
   return (
-    <section aria-labelledby="bgb-plan-heading" className="panel bgb-plan">
+    <section aria-labelledby="bgb-plan-heading" className="panel bgb-plan" data-tour="bg-plan">
       <h3 id="bgb-plan-heading">{t('Battle plan')}</h3>
       <Tabs
         label={t('Team')}

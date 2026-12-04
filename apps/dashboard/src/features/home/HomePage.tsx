@@ -31,7 +31,7 @@ export function HomePage() {
 
   return (
     <section aria-labelledby="home-heading" className="home">
-      <header className="home-head">
+      <header className="home-head" data-tour="home-head">
         <h2 id="home-heading">{t('Home')}</h2>
         <p className="subtle">
           {me.data?.name ?? (playerId === null ? t('No character linked') : '…')}
@@ -58,7 +58,7 @@ export function HomePage() {
       </div>
       <HiveCard playerId={playerId} />
       <WeekCard playerId={playerId} />
-      <div className="panel home-card">
+      <div className="panel home-card" data-tour="home-officers">
         <h3 className="home-label">{t('From your officers')}</h3>
         <GuidesBlock />
       </div>
@@ -86,7 +86,7 @@ function HiveCard({ playerId }: { playerId: string | null }) {
   // no plan, and turns up at the wrong tile.
   if (plans.isError || board.isError) {
     return (
-      <div className="panel home-card home-hive">
+      <div className="panel home-card home-hive" data-tour="home-hive">
         <p className="home-label">{t('Hive move')}</p>
         <QueryProblem
           // Only what failed is asked again.
@@ -107,7 +107,7 @@ function HiveCard({ playerId }: { playerId: string | null }) {
     playerId === null ? undefined : (board.data ?? []).find((s) => s.playerId === playerId);
   const coordinate = mine ? shareCoordinate(live.serverId, { x: mine.x, y: mine.y }) : null;
   return (
-    <div className="panel home-card home-hive">
+    <div className="panel home-card home-hive" data-tour="home-hive">
       <p className="home-label">
         {t('Hive move')} · {live.name} <span className="badge badge-fresh">{t('Plan live')}</span>
       </p>
@@ -171,7 +171,7 @@ function WeekCard({ playerId }: { playerId: string | null }) {
   const localZone = browserZone();
   const failed = guide.isError || times.isError || bg.isError;
   return (
-    <div className="panel home-card">
+    <div className="panel home-card" data-tour="home-week">
       <h3 className="home-label">{t('This week')}</h3>
       {/* Without this, a guide that did not load read as "No Alliance Duel
           theme today" and missing times as no Black Gold at all. */}

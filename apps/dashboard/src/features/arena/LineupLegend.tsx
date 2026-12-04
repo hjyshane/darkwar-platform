@@ -29,7 +29,7 @@ function Entry({ mark, meaning }: { mark: React.ReactNode; meaning: string }) {
 
 export function LineupLegend() {
   return (
-    <p className="lineup-legend">
+    <p className="lineup-legend" data-tour="lineup-legend">
       {Object.entries(TROOP_CLASSES).map(([value, label]) => {
         const glyph = CLASS_GLYPHS[Number(value)];
         return glyph === undefined ? null : (

@@ -187,7 +187,7 @@ export function CalendarPage() {
       </div>
 
       <div className="panel calendar-panel">
-        <div className="row calendar-controls">
+        <div className="row calendar-controls" data-tour="calendar-controls">
           <Tabs
             label={t('View')}
             items={views.map(([value, label]) => ({ id: value, label }))}
@@ -226,7 +226,7 @@ export function CalendarPage() {
         </div>
 
         {view !== 'list' && (
-          <p className="subtle calendar-legend">
+          <p className="subtle calendar-legend" data-tour="calendar-legend">
             {config.all
               .filter(({ key }) => shown.has(key))
               .map(({ key: value }) => (
