@@ -2394,4 +2394,9 @@ export const de: Catalog = {
     '{name} verknüpft. Geschenkcodes für {alliance} werden an dieses Konto gesendet.',
   'Open in Dark War on this phone': 'Dark War auf diesem Handy öffnen',
   'Waiting for Dark War to log in…': 'Warte auf die Anmeldung in Dark War…',
+  'Gift Center key expired': 'Gift-Center-Schlüssel abgelaufen',
+  Later: 'Später',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    'Geschenkcodes für {names} warten: Der verwendete Store-Login ist abgelaufen. Verknüpfe erneut, um sie zu erhalten.',
+  'Link again': 'Erneut verknüpfen',
 };

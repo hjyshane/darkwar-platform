@@ -2358,4 +2358,9 @@ export const ko: Catalog = {
     '{name} 연결됨. {alliance} 기프트 코드가 이 계정으로 보내져요.',
   'Open in Dark War on this phone': '이 휴대폰에서 Dark War 열기',
   'Waiting for Dark War to log in…': 'Dark War 로그인을 기다리는 중…',
+  'Gift Center key expired': 'Gift Center 키 만료',
+  Later: '나중에',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    '{names}의 기프트 코드가 대기 중이에요. 사용하던 스토어 로그인이 만료됐어요. 다시 연결하면 받을 수 있어요.',
+  'Link again': '다시 연결',
 };

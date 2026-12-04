@@ -2408,4 +2408,9 @@ export const it: Catalog = {
     '{name} collegato. I codici regalo di {alliance} saranno inviati a questo account.',
   'Open in Dark War on this phone': 'Apri Dark War su questo telefono',
   'Waiting for Dark War to log in…': 'In attesa dell’accesso a Dark War…',
+  'Gift Center key expired': 'Chiave Gift Center scaduta',
+  Later: 'Più tardi',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    'I codici regalo per {names} sono in attesa: l’accesso allo store usato è scaduto. Collega di nuovo per riceverli.',
+  'Link again': 'Collega di nuovo',
 };

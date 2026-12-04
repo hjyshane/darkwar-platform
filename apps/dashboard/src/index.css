@@ -5577,6 +5577,19 @@ button.tile-grid:hover:not(:disabled) {
   margin-bottom: var(--space-4);
 }
 
+/* One player's Claim: the live codes as a column of ticks. */
+.gift-claim-dialog {
+  min-width: min(28ch, 92vw);
+}
+
+.gift-claim-dialog__codes {
+  border: 0;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+}
+
 /* Admins: one tab per own alliance on Gift codes (gift codes only). */
 .gift-alliance-tabs {
   display: flex;

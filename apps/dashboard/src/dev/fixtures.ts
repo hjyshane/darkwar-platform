@@ -1680,12 +1680,14 @@ const PLACEHOLDER_ICON = (colour: string) =>
   )}`;
 
 // Gift codes (0251): invented codes and names, shaped like gift_code_progress and
-// gift_member_status. Four members, one of them left out, three codes.
+// gift_member_status. Four members, one of them left out, three codes. Keyed by
+// 'on-screen', the scope of anyone but an admin with two alliances (who gets a
+// tab per alliance instead): look at it with `?role=officer`.
 const GIFT_CODE_IDS = ['gc-1', 'gc-2', 'gc-3'] as const;
 
 export const FIXTURES: [readonly unknown[], unknown][] = [
   [
-    ['gift', 'codes'],
+    ['gift', 'on-screen', 'codes'],
     [
       {
         code_id: GIFT_CODE_IDS[0],
@@ -1739,7 +1741,21 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     { enabled: false, paused_until: null, halted_reason: null, last_sent_at: null },
   ],
   [
-    ['gift', 'members'],
+    ['gift', 'on-screen', 'feed'],
+    {
+      auto_claim: false,
+      feed_enabled: false,
+      feed_ready: false,
+      last_polled_at: null,
+      last_ok_at: null,
+      last_error: null,
+      halted_reason: null,
+      codes_found: 0,
+    },
+  ],
+  [['gift', 'on-screen', 'invites'], []],
+  [
+    ['gift', 'on-screen', 'members'],
     [
       {
         game_uid: 1000000000000001,

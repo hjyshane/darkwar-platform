@@ -1,31 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { rich, useT } from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
 import { GiftKeyQr, type ScannedLogin } from './GiftKeyQr';
 import { extractGiftKey, pasteProblem } from './giftKey';
+import { type MyKey, useMyGiftKeys } from './myGiftKeys';
 import type { Store } from './storeQr';
 
-interface MyKey {
-  game_uid: number;
-  name: string;
-  has_key: boolean;
-  updated_at: string | null;
-  /** When the Gift Center refused the key as expired (0357); null while it works. */
-  expired_at: string | null;
-  /** The web store the key came from (0361); null without a key. */
-  store: Store | null;
-}
-
 const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
-
-async function fetchMyKeys(): Promise<MyKey[]> {
-  const { data, error } = await supabase.rpc('my_gift_keys');
-  if (error) {
-    throw new Error(`could not load your Gift Center keys: ${error.message}`);
-  }
-  return (data ?? []) as MyKey[];
-}
 
 /** Save the Gift Center key of your own character (0273), by scanning the
  * official store's login QR with the game (0357) or by pasting the link.
@@ -39,7 +21,7 @@ async function fetchMyKeys(): Promise<MyKey[]> {
 export function GiftKeyForm() {
   const t = useT();
   const client = useQueryClient();
-  const { data, error, isPending } = useQuery({ queryKey: ['my-gift-keys'], queryFn: fetchMyKeys });
+  const { data, error, isPending } = useMyGiftKeys();
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [agreed, setAgreed] = useState<Record<number, boolean>>({});
   const [notice, setNotice] = useState<string | null>(null);

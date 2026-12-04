@@ -2304,4 +2304,9 @@ export const zh: Catalog = {
     '已关联 {name}。{alliance} 的礼包码将发送给该账号。',
   'Open in Dark War on this phone': '在此手机上打开 Dark War',
   'Waiting for Dark War to log in…': '正在等待 Dark War 登录…',
+  'Gift Center key expired': 'Gift Center 密钥已过期',
+  Later: '稍后',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    '{names} 的兑换码正在等待：所用的商城登录已过期。重新连接即可领取。',
+  'Link again': '重新连接',
 };

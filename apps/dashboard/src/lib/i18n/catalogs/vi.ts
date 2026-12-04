@@ -2370,4 +2370,9 @@ export const vi: Catalog = {
     'Đã liên kết {name}. Mã quà tặng của {alliance} sẽ được gửi đến tài khoản này.',
   'Open in Dark War on this phone': 'Mở Dark War trên điện thoại này',
   'Waiting for Dark War to log in…': 'Đang chờ Dark War đăng nhập…',
+  'Gift Center key expired': 'Khóa Gift Center đã hết hạn',
+  Later: 'Để sau',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    'Mã quà tặng cho {names} đang chờ: phiên đăng nhập cửa hàng đã hết hạn. Hãy liên kết lại để nhận.',
+  'Link again': 'Liên kết lại',
 };

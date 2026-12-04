@@ -2383,4 +2383,9 @@ export const tr: Catalog = {
     '{name} bağlandı. {alliance} hediye kodları bu hesaba gönderilecek.',
   'Open in Dark War on this phone': 'Dark War’ı bu telefonda açın',
   'Waiting for Dark War to log in…': 'Dark War girişini bekliyor…',
+  'Gift Center key expired': 'Gift Center anahtarının süresi doldu',
+  Later: 'Sonra',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    '{names} için hediye kodları bekliyor: kullanılan mağaza oturumunun süresi doldu. Almak için yeniden bağlayın.',
+  'Link again': 'Yeniden bağla',
 };
