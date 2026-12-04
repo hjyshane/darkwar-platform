@@ -18,9 +18,12 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { type Deps, placeholderEmail, poll, start } from './login.ts';
 import { isStore, isUuid } from './store.ts';
 
+// x-alliance-id: the dashboard's fetch adds it to every request once an alliance
+// is chosen (activeAlliance.ts) - on ace-ascension.us, or one remembered from an
+// earlier visit. Leave it out and the preflight fails before the POST is sent.
 const CORS = {
   'access-control-allow-origin': '*',
-  'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type',
+  'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type, x-alliance-id',
 };
 
 const json = (status: number, body: unknown) =>
