@@ -2589,4 +2589,9 @@ export const de: Catalog = {
   Back: 'Zurück',
   'Stop showing these guides': 'Diese Guides nicht mehr zeigen',
   'Show the guide for this screen': 'Guide für diese Ansicht anzeigen',
+  'Gift Center key expired': 'Gift-Center-Schlüssel abgelaufen',
+  Later: 'Später',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    'Geschenkcodes für {names} warten: Der verwendete Store-Login ist abgelaufen. Verknüpfe erneut, um sie zu erhalten.',
+  'Link again': 'Erneut verknüpfen',
 };

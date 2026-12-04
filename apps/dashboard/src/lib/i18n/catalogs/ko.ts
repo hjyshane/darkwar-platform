@@ -2551,4 +2551,9 @@ export const ko: Catalog = {
   Back: '이전',
   'Stop showing these guides': '이 가이드 그만 보기',
   'Show the guide for this screen': '이 화면의 가이드 보기',
+  'Gift Center key expired': 'Gift Center 키 만료',
+  Later: '나중에',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    '{names}의 기프트 코드가 대기 중이에요. 사용하던 스토어 로그인이 만료됐어요. 다시 연결하면 받을 수 있어요.',
+  'Link again': '다시 연결',
 };

@@ -2576,4 +2576,9 @@ export const tr: Catalog = {
   Back: 'Geri',
   'Stop showing these guides': 'Bu rehberleri gösterme',
   'Show the guide for this screen': 'Bu ekranın rehberini göster',
+  'Gift Center key expired': 'Gift Center anahtarının süresi doldu',
+  Later: 'Sonra',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    '{names} için hediye kodları bekliyor: kullanılan mağaza oturumunun süresi doldu. Almak için yeniden bağlayın.',
+  'Link again': 'Yeniden bağla',
 };

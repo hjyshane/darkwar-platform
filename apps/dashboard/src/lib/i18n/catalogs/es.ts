@@ -2594,4 +2594,9 @@ export const es: Catalog = {
   Back: 'Atrás',
   'Stop showing these guides': 'Dejar de mostrar estas guías',
   'Show the guide for this screen': 'Mostrar la guía de esta pantalla',
+  'Gift Center key expired': 'Clave del Gift Center caducada',
+  Later: 'Más tarde',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    'Los códigos de regalo para {names} están esperando: el inicio de sesión de la tienda que usan ha caducado. Vuelve a vincular para recibirlos.',
+  'Link again': 'Volver a vincular',
 };

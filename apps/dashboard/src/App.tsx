@@ -10,6 +10,7 @@ import { SyncStatus } from './components/SyncStatus';
 import { ThemeToggle } from './components/ThemeToggle';
 import { PreviewBanner } from './components/ViewAs';
 import { AppShell } from './components/shell/AppShell';
+import { GiftKeyAlert } from './features/account/GiftKeyAlert';
 import { CharacterGate } from './features/auth/CharacterGate';
 import { LoginPage } from './features/auth/LoginPage';
 import { isAlliancePinnedByHost } from './lib/activeAlliance';
@@ -329,6 +330,9 @@ function Shell({
           {/* Above whatever screen the reader came for, because the whole problem
               it solves is that the answer is somewhere they are not (0117). */}
           <ReplyAlerts />
+          {/* A key the Gift Center refused: the member's codes wait until they
+              link again, and only this tells them so wherever they are (0357). */}
+          <GiftKeyAlert />
           <RankingBoards route={route} />
           <PageSlot route={route}>{page}</PageSlot>
         </AppShell>

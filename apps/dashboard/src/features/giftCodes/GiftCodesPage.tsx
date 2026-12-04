@@ -6,6 +6,7 @@ import { ACCOUNT_GIFT_KEY } from '../../lib/route';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import { GiftKeyQr, type ScannedLogin } from '../account/GiftKeyQr';
+import { ClaimDialog } from './ClaimDialog';
 import { InvitePanel } from './InvitePanel';
 import {
   type GiftCode,
@@ -38,11 +39,12 @@ import {
   byRank,
   claimLabel,
   claimableSelection,
+  expiredKeys,
   feedView,
   isLive,
-  isUuid,
   parsePlayerLines,
   pickableUids,
+  playerClaim,
   rankGroups,
   rankLabel,
   runnerView,
@@ -102,6 +104,9 @@ export function GiftCodesPage() {
   const [idsText, setIdsText] = useState('');
   const [idsLabel, setIdsLabel] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+  // The player whose own Claim dialog is open, by ID: the row is looked up on
+  // every render, so the dialog shows the statuses as they refresh.
+  const [claimFor, setClaimFor] = useState<number | null>(null);
 
   const refresh = () => client.invalidateQueries({ queryKey: ['gift'] });
   const onError = () => setNotice(null);
@@ -210,13 +215,20 @@ export function GiftCodesPage() {
     },
     onError,
   });
-  const setKey = useMutation({
-    mutationFn: ({ uid, key }: { uid: number; key: string }) => setGiftPlayerKeys([uid], [key]),
-    onSuccess: async () => {
-      setNotice('Key saved. Press Claim again to queue the codes that failed for lack of it.');
+  // One player's Claim (its dialog): the ticked codes, for that player alone.
+  // Its own mutation so a failure shows in the dialog, not behind it.
+  const claimOne = useMutation({
+    mutationFn: ({ uid, codeIds }: { uid: number; codeIds: string[]; name: string }) =>
+      enqueueGiftClaims(codeIds, [uid]),
+    onSuccess: async (queued, { name }) => {
+      setClaimFor(null);
+      setNotice(
+        queued === 0
+          ? `Nothing new to queue for ${name}: it is already waiting or received.`
+          : `Queued ${queued} ${queued === 1 ? 'claim' : 'claims'} for ${name}. They are sent one at a time.`,
+      );
       await refresh();
     },
-    onError,
   });
   const removeId = useMutation({
     mutationFn: (uid: number) => removeGiftExtraPlayer(uid),
@@ -319,7 +331,6 @@ export function GiftCodesPage() {
     addIds,
     addScanned,
     removeId,
-    setKey,
     toggleRunner,
     toggleAuto,
     toggleFeed,
@@ -327,6 +338,8 @@ export function GiftCodesPage() {
 
   const groups = rankGroups(people);
   const everyone = pickableUids(people);
+  const claimingFor = claimFor === null ? undefined : people.find((m) => m.game_uid === claimFor);
+  const expired = expiredKeys(byRank(people));
 
   function toggle(uid: number) {
     setSelected((now) => {
@@ -353,6 +366,7 @@ export function GiftCodesPage() {
             onSwitch={(id) => {
               setSelected(new Set());
               setNotice(null);
+              setClaimFor(null);
               setTab(id);
             }}
           />
@@ -389,6 +403,26 @@ export function GiftCodesPage() {
           slowly. Everyone on the roster is claimed for unless you leave them out below.
         </p>
       </div>
+
+      {/* Keys the Gift Center refused (0357), at the top because the Key column
+          that used to show them is gone, and because the fix is the player's:
+          an officer's part is to tell them. */}
+      {expired && (
+        <aside aria-label="Expired gift keys" className="reply-alerts gift-expired-keys">
+          <div className="reply-alerts-head">
+            <strong>
+              {expired.total} {expired.total === 1 ? 'key has' : 'keys have'} expired
+            </strong>
+          </div>
+          <p>
+            {expired.names.join(', ')}
+            {expired.more > 0 ? ` and ${expired.more} more` : ''}. Their codes wait until they link
+            again, on their account page (the Gift Center key link under Members) or through an
+            invite link. Those who sign in to this site are told when they do; anyone linked without
+            signing in hears it only from you.
+          </p>
+        </aside>
+      )}
 
       {(runner.data || feed.data) && (
         <section aria-label="Gift sender" className="panel" data-tour="gift-sender">
@@ -658,27 +692,34 @@ export function GiftCodesPage() {
             <MemberTable
               members={byRank(people)}
               codes={list}
+              liveCodes={live.length}
               selected={selected}
               onToggle={toggle}
               onExclude={(uid, excluded) => exclude.mutate({ uid, excluded })}
               onAutoClaim={(uid, enabled) => tickAuto.mutate({ uid, enabled })}
               onRemove={(uid) => removeId.mutate(uid)}
-              onSetKey={(uid) => {
-                const key = window.prompt(
-                  "Paste this player's Gift Center key (the uuid= part of their link)",
-                );
-                if (key !== null && isUuid(key)) {
-                  setKey.mutate({ uid, key: key.trim().toLowerCase() });
-                } else if (key !== null && key.trim() !== '') {
-                  setNotice(
-                    'That is not a key: it looks like 3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a5b.',
-                  );
-                }
+              onClaim={(uid) => {
+                claimOne.reset();
+                setClaimFor(uid);
               }}
             />
           </>
         )}
       </section>
+      {claimingFor && (
+        <ClaimDialog
+          // A new player is a new dialog: the ticks start over.
+          key={claimingFor.game_uid}
+          member={claimingFor}
+          codes={live}
+          busy={claimOne.isPending}
+          error={claimOne.error?.message ?? null}
+          onClaim={(codeIds) =>
+            claimOne.mutate({ uid: claimingFor.game_uid, codeIds, name: claimingFor.name })
+          }
+          onClose={() => setClaimFor(null)}
+        />
+      )}
     </section>
   );
 }
@@ -790,20 +831,23 @@ function CodeRow({
 function MemberTable({
   members,
   codes,
+  liveCodes,
   selected,
   onToggle,
   onExclude,
   onRemove,
-  onSetKey,
+  onClaim,
   onAutoClaim,
 }: {
   members: GiftMember[];
   codes: GiftCode[];
+  /** How many codes can still be claimed: none, and no row's Claim can be pressed. */
+  liveCodes: number;
   selected: ReadonlySet<number>;
   onToggle: (uid: number) => void;
   onExclude: (uid: number, excluded: boolean) => void;
   onRemove: (uid: number) => void;
-  onSetKey: (uid: number) => void;
+  onClaim: (uid: number) => void;
   onAutoClaim: (uid: number, enabled: boolean) => void;
 }) {
   return (
@@ -815,7 +859,9 @@ function MemberTable({
             <th scope="col">Pick</th>
             <th scope="col">Player</th>
             <th scope="col">Rank</th>
-            <th scope="col">Key</th>
+            <th scope="col" title="Claim codes for one player. Greyed out without a working key.">
+              Claim
+            </th>
             <th
               scope="col"
               title="Claim every new code for this player automatically, once they have a key"
@@ -831,73 +877,69 @@ function MemberTable({
           </tr>
         </thead>
         <tbody>
-          {members.map((m) => (
-            <tr key={m.game_uid} className={m.excluded ? 'muted' : undefined}>
-              <td>
-                <input
-                  type="checkbox"
-                  aria-label={`Pick ${m.name}`}
-                  checked={selected.has(m.game_uid)}
-                  disabled={m.excluded}
-                  onChange={() => onToggle(m.game_uid)}
-                />
-              </td>
-              <th scope="row">
-                {m.name}
-                {m.extra && (
-                  <>
-                    {' '}
-                    <button type="button" className="link" onClick={() => onRemove(m.game_uid)}>
-                      Remove
-                    </button>
-                  </>
-                )}
-              </th>
-              <td>{m.extra ? 'saved ID' : rankLabel(m.rank)}</td>
-              <td>
-                {m.key_expired ? (
-                  <>
-                    <span className="error">expired</span>{' '}
-                    <button type="button" className="link" onClick={() => onSetKey(m.game_uid)}>
-                      Replace
-                    </button>
-                  </>
-                ) : m.has_key ? (
-                  m.key_store === 'vn' ? (
-                    'saved (VN)'
-                  ) : (
-                    'saved'
-                  )
-                ) : (
-                  <button type="button" className="link" onClick={() => onSetKey(m.game_uid)}>
-                    Add key
+          {members.map((m) => {
+            const claim = playerClaim(m, liveCodes);
+            return (
+              <tr key={m.game_uid} className={m.excluded ? 'muted' : undefined}>
+                <td>
+                  <input
+                    type="checkbox"
+                    aria-label={`Pick ${m.name}`}
+                    checked={selected.has(m.game_uid)}
+                    disabled={m.excluded}
+                    onChange={() => onToggle(m.game_uid)}
+                  />
+                </td>
+                <th scope="row">
+                  {m.name}
+                  {m.extra && (
+                    <>
+                      {' '}
+                      <button type="button" className="link" onClick={() => onRemove(m.game_uid)}>
+                        Remove
+                      </button>
+                    </>
+                  )}
+                </th>
+                <td>{m.extra ? 'saved ID' : rankLabel(m.rank)}</td>
+                <td>
+                  {/* Keys are linked by the player (account page, invite link) or
+                    at the top of this panel; a row only claims. */}
+                  <button
+                    type="button"
+                    aria-label={`Claim codes for ${m.name}`}
+                    title={claim.reason}
+                    disabled={!claim.enabled}
+                    onClick={() => onClaim(m.game_uid)}
+                  >
+                    Claim
                   </button>
-                )}
-              </td>
-              <td>
-                {/* Ticked: every new code is queued for them while they have a
+                </td>
+                <td>
+                  {/* Ticked: every new code is queued for them while they have a
                     key (0360). Can be ticked before the key is linked. */}
-                <input
-                  type="checkbox"
-                  aria-label={`Claim new codes automatically for ${m.name}`}
-                  checked={m.auto_claim}
-                  disabled={m.excluded}
-                  onChange={(e) => onAutoClaim(m.game_uid, e.target.checked)}
-                />
-              </td>
-              <td>
-                <input
-                  type="checkbox"
-                  aria-label={`Never claim for ${m.name}`}
-                  checked={m.excluded}
-                  onChange={(e) => onExclude(m.game_uid, e.target.checked)}
-                />
-              </td>
-              {codes.map((c) => (
-                <td key={c.code_id}>{claimLabel(m.claims[c.code_id])}</td>
-              ))}
-            </tr>
-          ))}
+                  <input
+                    type="checkbox"
+                    aria-label={`Claim new codes automatically for ${m.name}`}
+                    checked={m.auto_claim}
+                    disabled={m.excluded}
+                    onChange={(e) => onAutoClaim(m.game_uid, e.target.checked)}
+                  />
+                </td>
+                <td>
+                  <input
+                    type="checkbox"
+                    aria-label={`Never claim for ${m.name}`}
+                    checked={m.excluded}
+                    onChange={(e) => onExclude(m.game_uid, e.target.checked)}
+                  />
+                </td>
+                {codes.map((c) => (
+                  <td key={c.code_id}>{claimLabel(m.claims[c.code_id])}</td>
+                ))}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

@@ -2564,4 +2564,9 @@ export const vi: Catalog = {
   Back: 'Quay lại',
   'Stop showing these guides': 'Ngừng hiện các hướng dẫn này',
   'Show the guide for this screen': 'Hiện hướng dẫn cho màn hình này',
+  'Gift Center key expired': 'Khóa Gift Center đã hết hạn',
+  Later: 'Để sau',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    'Mã quà tặng cho {names} đang chờ: phiên đăng nhập cửa hàng đã hết hạn. Hãy liên kết lại để nhận.',
+  'Link again': 'Liên kết lại',
 };

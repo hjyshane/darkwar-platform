@@ -2496,4 +2496,9 @@ export const zh: Catalog = {
   Back: '返回',
   'Stop showing these guides': '不再显示这些指南',
   'Show the guide for this screen': '显示此页面的指南',
+  'Gift Center key expired': 'Gift Center 密钥已过期',
+  Later: '稍后',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    '{names} 的兑换码正在等待：所用的商城登录已过期。重新连接即可领取。',
+  'Link again': '重新连接',
 };

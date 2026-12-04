@@ -2606,4 +2606,9 @@ export const fr: Catalog = {
   Back: 'Retour',
   'Stop showing these guides': 'Ne plus afficher ces guides',
   'Show the guide for this screen': 'Afficher le guide de cet écran',
+  'Gift Center key expired': 'Clé Gift Center expirée',
+  Later: 'Plus tard',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    'Les codes cadeaux pour {names} attendent : la connexion à la boutique utilisée a expiré. Reliez à nouveau pour les recevoir.',
+  'Link again': 'Relier à nouveau',
 };

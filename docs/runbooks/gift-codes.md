@@ -315,3 +315,23 @@ Follow로 복사된 공식 코드 글이 없었다(Follow는 지난 글을 복�
 - anon 함수 3개(`gift_invite_info`, `submit_gift_invite_scan`, `gift_invite_scan_status`)는 57·990 테스트에 검토된 예외로 등록.
 - 배포: `db push`(0363). 머지 후 링크 하나 만들어 실제 폰/PC로 한 번 연결해 볼 것 — 스토어가 서버 쪽 `getuser.php` 확인에
   같은 답을 주는지, 폰 딥 링크 복귀가 되는지는 아직 실제로 돌려 본 적 없다.
+
+## Members 표: Key 열 대신 사람별 Claim (마이그레이션 없음)
+
+- 2026-12-04 주인 결정: 표의 **Key 열(`Add key` / `saved` / `expired · Replace`)을 없앴다.** 키는 플레이어가 직접
+  (내 계정 › Gift Center key, 초대 링크) 넣거나, 간부가 위쪽의 "Add an account by scanning" / "Add players by ID"로 넣는다.
+- 그 자리에 **Claim** 버튼: 누르면 지금 살아 있는 코드 목록이 팝업(`ClaimDialog`)으로 뜨고, 여러 개를 골라 그 한 사람에게만
+  큐에 넣는다(`enqueue_gift_claims(code_ids, [uid])`). 이미 받았거나(received, had it) 가는 중(waiting, sending)인 코드는
+  보이지만 체크할 수 없다 — DB도 failed·cancelled만 다시 넣는다(0255). 처음엔 넣을 수 있는 코드가 모두 체크돼 있다.
+- 버튼이 **회색**인 경우와 이유(버튼 툴팁): 키 없음, 키 만료(그 건은 새 키를 기다릴 뿐이라), Leave out, 살아 있는 코드 없음.
+  예전 Key 열이 보여 주던 VN 스토어 여부도 툴팁에 있다.
+
+## 만료된 키 알림 (마이그레이션 없음)
+
+- 2026-12-04 주인 요청. 키 만료는 Gift Center가 그 키로 보낸 요청에 10006을 줄 때만 기록된다(0357, `expired_at`) — 날짜로 세지 않는다.
+- **플레이어**: 로그인하면 모든 페이지 맨 위에 "Gift Center key expired" 배너(`GiftKeyAlert`, 9개 언어). 만료된 캐릭터 이름과
+  "Link again"(`#/account/gift-key`). 읽는 것은 계정 페이지와 같은 `my_gift_keys` 쿼리라 다시 연결하면 바로 사라진다.
+  "Later"는 이 브라우저 세션 동안만 숨긴다(sessionStorage) — 다음 로그인이나 다른 키가 만료되면 다시 뜬다.
+  **초대 링크로만 연결한 사람(사이트 계정 없음)은 이 배너를 못 본다** — 간부가 알려야 한다.
+- **간부·어드민**: Gift codes 화면 위쪽에 "N keys have expired" 상자(Leave out 된 사람 제외, 이름 8명 + "and N more").
+  어드민은 연맹 탭마다 그 연맹 것.

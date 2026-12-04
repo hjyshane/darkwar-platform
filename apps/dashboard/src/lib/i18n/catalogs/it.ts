@@ -2602,4 +2602,9 @@ export const it: Catalog = {
   Back: 'Indietro',
   'Stop showing these guides': 'Non mostrare più queste guide',
   'Show the guide for this screen': 'Mostra la guida di questa schermata',
+  'Gift Center key expired': 'Chiave Gift Center scaduta',
+  Later: 'Più tardi',
+  'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
+    'I codici regalo per {names} sono in attesa: l’accesso allo store usato è scaduto. Collega di nuovo per riceverli.',
+  'Link again': 'Collega di nuovo',
 };
