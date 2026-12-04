@@ -23,14 +23,24 @@
 --     tag) and alliance_on_screen, so the page can say where it is sent from.
 --   * remove_my_gift_key is NOT changed: since 0273 it deletes the character's
 --     key in every alliance, which is already right.
+--   * Claims follow the key (internal.gift_rehome_claims; Codex review on
+--     #712). A claim is unique per (code, player), not per alliance, and the
+--     sender takes the key from the claim's alliance. So a claim still QUEUED
+--     under an alliance with no usable key for that player (none, or expired)
+--     is never sent, and blocks the alliance holding the key from queuing that
+--     code at all (0360 only re-queues its own alliance's row). Saving a key
+--     and moving one both move such claims to where the key now is. Finished,
+--     failed, cancelled and in-flight claims stay where they are.
 --
 -- What this migration MOVES (internal.gift_refile_member_keys, run once below):
 -- a key that a member saved for their own character (added_by holds that
 -- character in user_players), under an alliance whose latest roster and saved
 -- IDs do not hold it - so a key nothing sends with - is moved to the own
 -- alliance gift_key_home names, ONLY when that alliance has no key for the
--- character yet. Codes live now are then queued for it there, as a save would
--- (only where that alliance claims automatically). Nothing else moves: a
+-- character yet, together with that character's claims still waiting under an
+-- alliance without a usable key. Codes live now are then queued for it there,
+-- as a save would (only where that alliance claims automatically). Nothing else
+-- moves: a
 -- copy whose target already has a key stays where it is, unused; a key whose
 -- character is on no own roster and no saved-ID list stays too (that is the
 -- owner's call, docs/runbooks/gift-codes.md has the counting query). Keys an
@@ -72,6 +82,36 @@ comment on function internal.gift_key_home(bigint, uuid) is
   'The alliance a member''s Gift Center key for this character is filed under (0368): '
   'the own alliance whose latest roster holds it (primary first), else an own alliance '
   'keeping it as a saved ID (p_screen first), else p_screen.';
+
+-- ------------------------------------------------------- claims follow the key
+create function internal.gift_rehome_claims(p_game_uid bigint, p_to uuid)
+returns int
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count int;
+begin
+  -- Only what is still waiting, and only from an alliance that could never
+  -- send it: no key there for this player, or one the Gift Center refused.
+  update public.gift_code_claims c
+     set alliance_id = p_to
+   where c.game_uid = p_game_uid
+     and c.status = 'queued'
+     and c.alliance_id is distinct from p_to
+     and not exists (select 1 from public.gift_player_keys k
+                      where k.alliance_id = c.alliance_id
+                        and k.game_uid = c.game_uid
+                        and k.expired_at is null);
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+
+comment on function internal.gift_rehome_claims(bigint, uuid) is
+  'Moves a player''s still-queued gift claims to p_to from alliances holding no usable '
+  'key for them, where they could never be sent (0368). Finished claims stay.';
 
 -- ------------------------------------------------------------------- saving
 create or replace function public.save_my_gift_key(
@@ -122,6 +162,10 @@ begin
     set player_uuid = excluded.player_uuid, updated_at = now(), added_by = auth.uid(),
         expired_at = null, store = excluded.store
     where public.gift_player_keys.alliance_id = v_alliance;
+
+  -- Codes still waiting under another alliance with no usable key (the one the
+  -- character left, an expired key being linked again) are sent with this one.
+  perform internal.gift_rehome_claims(p_game_uid, v_alliance);
 end;
 $$;
 
@@ -207,8 +251,9 @@ begin
     update public.gift_player_keys
        set alliance_id = r.to_alliance
      where alliance_id = r.from_alliance and game_uid = r.game_uid;
-    -- What a save there would have queued (moving the row is not a save, so
-    -- the key trigger does not fire).
+    -- Its waiting claims go with it, then what a save there would have queued
+    -- (moving the row is not a save, so the key trigger does not fire).
+    perform internal.gift_rehome_claims(r.game_uid, r.to_alliance);
     perform internal.gift_auto_enqueue(null, r.to_alliance, r.game_uid);
     v_moved := v_moved + 1;
   end loop;
@@ -223,6 +268,7 @@ comment on function internal.gift_refile_member_keys() is
 -- ---------------------------------------------------------------------- grants
 revoke all on function internal.gift_key_home(bigint, uuid) from public, anon, authenticated;
 revoke all on function internal.gift_refile_member_keys() from public, anon, authenticated;
+revoke all on function internal.gift_rehome_claims(bigint, uuid) from public, anon, authenticated;
 revoke all on function public.save_my_gift_key(bigint, uuid, text) from public, anon, authenticated;
 revoke all on function public.my_gift_keys() from public, anon, authenticated;
 grant execute on function public.save_my_gift_key(bigint, uuid, text) to authenticated, service_role;

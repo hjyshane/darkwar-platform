@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(32);
+select plan(35);
 
 -- ------------------------------------------------------------------- fixtures
 -- A (primary) and B are ours; C is somebody else's.
@@ -30,7 +30,8 @@ insert into public.players (player_id, server_id, game_uid, current_name, power,
   ('00000000-0000-4000-8000-000000368b06', 580, 9368000000000006, 'Theirs', 50, 26),
   ('00000000-0000-4000-8000-000000368b07', 581, 9368000000000007, 'Misfiled', 40, 25),
   ('00000000-0000-4000-8000-000000368b08', 581, 9368000000000008, 'BothKeys', 30, 24),
-  ('00000000-0000-4000-8000-000000368b09', 581, 9368000000000009, 'Typed', 20, 23);
+  ('00000000-0000-4000-8000-000000368b09', 581, 9368000000000009, 'Typed', 20, 23),
+  ('00000000-0000-4000-8000-000000368b10', 581, 9368000000000010, 'Moved', 15, 22);
 
 -- ONE captured_at per roster batch (CLAUDE.md). B's roster is the newer one,
 -- so InBoth landing in A shows the primary wins over recency.
@@ -62,6 +63,8 @@ from (values
      '00000000-0000-4000-8000-000000368b08'::uuid, 9368000000000008::bigint, 'BothKeys'),
     ('00000000-0000-4000-8000-000000368a02'::uuid, now() - interval '1 day',
      '00000000-0000-4000-8000-000000368b09'::uuid, 9368000000000009::bigint, 'Typed'),
+    ('00000000-0000-4000-8000-000000368a02'::uuid, now() - interval '1 day',
+     '00000000-0000-4000-8000-000000368b10'::uuid, 9368000000000010::bigint, 'Moved'),
     ('00000000-0000-4000-8000-000000368a03'::uuid, now() - interval '3 days',
      '00000000-0000-4000-8000-000000368b04'::uuid, 9368000000000004::bigint, 'Farm')
   ) as v(alliance_id, captured_at, player_id, game_uid, name);
@@ -83,6 +86,7 @@ insert into public.user_players (player_id, user_id) values
   ('00000000-0000-4000-8000-000000368b05', '00000000-0000-4000-8000-000000368d01'),
   ('00000000-0000-4000-8000-000000368b07', '00000000-0000-4000-8000-000000368d01'),
   ('00000000-0000-4000-8000-000000368b08', '00000000-0000-4000-8000-000000368d01'),
+  ('00000000-0000-4000-8000-000000368b10', '00000000-0000-4000-8000-000000368d01'),
   ('00000000-0000-4000-8000-000000368b06', '00000000-0000-4000-8000-000000368d02')
 on conflict (player_id) do nothing;
 
@@ -123,7 +127,8 @@ select ok(
   not has_function_privilege('anon', 'public.save_my_gift_key(bigint, uuid, text)', 'execute')
   and not has_function_privilege('anon', 'public.my_gift_keys()', 'execute')
   and not has_function_privilege('authenticated', 'internal.gift_key_home(bigint, uuid)', 'execute')
-  and not has_function_privilege('authenticated', 'internal.gift_refile_member_keys()', 'execute'),
+  and not has_function_privilege('authenticated', 'internal.gift_refile_member_keys()', 'execute')
+  and not has_function_privilege('authenticated', 'internal.gift_rehome_claims(bigint, uuid)', 'execute'),
   'anon reaches neither function, and nobody signed in reaches the internal ones');
 
 -- --------------------------------------------- three characters, A on screen
@@ -167,6 +172,31 @@ select public.save_my_gift_key(9368000000000005, '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e
 reset role;
 select is(pg_temp.keys_of(array[9368000000000005]::bigint[]), array['AAA:5'],
   'a character on both rosters is filed under the primary, though B''s roster is newer');
+
+-- -------------------------------- a character that moved: its claims follow the key
+-- Moved was in A: its key there ran out with one code still waiting under A,
+-- and one finished. Now it is on B's roster and is linked again.
+insert into public.gift_player_keys (alliance_id, game_uid, player_uuid, added_by, expired_at) values
+  ('00000000-0000-4000-8000-000000368a01', 9368000000000010, '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a10',
+   '00000000-0000-4000-8000-000000368d01', now() - interval '1 day');
+insert into public.gift_code_claims (code_id, alliance_id, game_uid, status, last_error, finished_at)
+select g.code_id, '00000000-0000-4000-8000-000000368a01', 9368000000000010, v.status, v.last_error, v.finished_at
+  from (values ('K368LIVE1', 'queued', 'key expired: link it again', null::timestamptz),
+               ('K368NEW2', 'done', null, now() - interval '2 days')) v(code, status, last_error, finished_at)
+  join public.gift_codes g on g.code = v.code;
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-4000-8000-000000368d01');
+select public.save_my_gift_key(9368000000000010, '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a11');
+reset role;
+select is(pg_temp.claimed('K368LIVE1', array[9368000000000010]::bigint[]), array['BBB:10'],
+  'linking again moves the claim waiting under A''s expired key to B, where the new key is');
+select is(
+  (select a.current_code || ':' || cl.status
+     from public.gift_code_claims cl
+     join public.gift_codes g using (code_id)
+     join public.alliances a on a.alliance_id = cl.alliance_id
+    where g.code = 'K368NEW2' and cl.game_uid = 9368000000000010),
+  'AAA:done', 'and a finished claim stays where it was');
 
 -- ------------------------------------- an account in somebody else's alliance
 set local role authenticated;
@@ -246,8 +276,9 @@ select is(
   array['cancelled'], 'and what was waiting to be sent with it in B is cancelled');
 
 -- --------------------------------------------------- keys already misfiled
--- Misfiled: my own, under A, B has none. BothKeys: misfiled under A, but B has
--- one already. Typed: under A by somebody who does not hold the character.
+-- Misfiled: my own, under A, B has none, with a code still waiting under A
+-- (queued while A was where it was). BothKeys: misfiled under A, but B has one
+-- already. Typed: under A by somebody who does not hold the character.
 insert into public.gift_player_keys (alliance_id, game_uid, player_uuid, added_by, updated_at) values
   ('00000000-0000-4000-8000-000000368a01', 9368000000000007, '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a71',
    '00000000-0000-4000-8000-000000368d01', now() - interval '5 days'),
@@ -257,6 +288,9 @@ insert into public.gift_player_keys (alliance_id, game_uid, player_uuid, added_b
    '00000000-0000-4000-8000-000000368d01', now() - interval '1 day'),
   ('00000000-0000-4000-8000-000000368a01', 9368000000000009, '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a91',
    '00000000-0000-4000-8000-000000368d02', now() - interval '5 days');
+insert into public.gift_code_claims (code_id, alliance_id, game_uid)
+select g.code_id, '00000000-0000-4000-8000-000000368a01', 9368000000000007
+  from public.gift_codes g where g.code = 'K368LIVE1';
 
 set local role authenticated;
 select pg_temp.act_as('00000000-0000-4000-8000-000000368d01');
@@ -275,8 +309,10 @@ select is(
   pg_temp.claimed('K368LIVE1', array[9368000000000007]::bigint[])
     || pg_temp.claimed('K368NEW2', array[9368000000000007]::bigint[]),
   array['BBB:7', 'BBB:7'],
-  'the moved key gets the live codes queued under B, as a save there would');
+  'the claim waiting under A moves with the key, and the other live code is queued under B');
 select is(internal.gift_refile_member_keys(), 0, 'running it again moves nothing');
+select is(internal.gift_rehome_claims(9368000000000001, '00000000-0000-4000-8000-000000368a02'), 0,
+  'a claim waiting where there is a usable key is never moved');
 
 select * from finish();
 rollback;
