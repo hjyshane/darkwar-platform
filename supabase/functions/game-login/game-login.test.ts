@@ -12,7 +12,7 @@ import {
 } from './login.ts';
 import { readQrPoll, readQrToken } from './store.ts';
 
-const TOKEN = '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a5b';
+const SAMPLE_QR = '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a5b';
 const VN_TOKEN = '11111111-2222-4333-8444-555555555555';
 const UID = 1100000000000579;
 
@@ -60,24 +60,27 @@ function fake(opts: {
 
 describe('store answers', () => {
   it('reads the QR token', () => {
-    assert.equal(readQrToken({ token: TOKEN.toUpperCase() }), TOKEN);
+    assert.equal(readQrToken({ token: SAMPLE_QR.toUpperCase() }), SAMPLE_QR);
     assert.equal(readQrToken({ token: 'nope' }), null);
   });
 
   it('reads a scan, a wait, a refusal and a hand-off', () => {
-    assert.deepEqual(readQrPoll({ code: -1 }, TOKEN), { state: 'waiting' });
-    assert.deepEqual(readQrPoll({ code: 3 }, TOKEN), { state: 'refused', code: 3 });
-    assert.deepEqual(readQrPoll({ code: 0, result: { token: String(UID), name: 'Duck' } }, TOKEN), {
-      state: 'linked',
-      uid: UID,
-      key: TOKEN,
-      name: 'Duck',
-    });
+    assert.deepEqual(readQrPoll({ code: -1 }, SAMPLE_QR), { state: 'waiting' });
+    assert.deepEqual(readQrPoll({ code: 3 }, SAMPLE_QR), { state: 'refused', code: 3 });
     assert.deepEqual(
-      readQrPoll({ url: `https://store-vn.darkwar-survival.com/?uuid=${VN_TOKEN}` }, TOKEN),
+      readQrPoll({ code: 0, result: { token: String(UID), name: 'Duck' } }, SAMPLE_QR),
+      {
+        state: 'linked',
+        uid: UID,
+        key: SAMPLE_QR,
+        name: 'Duck',
+      },
+    );
+    assert.deepEqual(
+      readQrPoll({ url: `https://store-vn.darkwar-survival.com/?uuid=${VN_TOKEN}` }, SAMPLE_QR),
       { state: 'moved', store: 'vn', token: VN_TOKEN },
     );
-    assert.deepEqual(readQrPoll({ url: 'https://elsewhere.example/?uuid=x' }, TOKEN), {
+    assert.deepEqual(readQrPoll({ url: 'https://elsewhere.example/?uuid=x' }, SAMPLE_QR), {
       state: 'unreadable',
     });
   });
@@ -85,10 +88,14 @@ describe('store answers', () => {
 
 describe('start', () => {
   it('asks the store for a token and keeps it as a ticket', async () => {
-    const f = fake({ store: () => answer({ token: TOKEN }) });
-    assert.deepEqual(await start('vn', f.deps), { state: 'started', token: TOKEN, store: 'vn' });
+    const f = fake({ store: () => answer({ token: SAMPLE_QR }) });
+    assert.deepEqual(await start('vn', f.deps), {
+      state: 'started',
+      token: SAMPLE_QR,
+      store: 'vn',
+    });
     assert.ok(f.calls[0]?.startsWith('fetch https://store-vn.darkwar-survival.com/getindex.php'));
-    assert.equal(f.calls[1], `rpc game_login_issue {"p_token":"${TOKEN}","p_store":"vn"}`);
+    assert.equal(f.calls[1], `rpc game_login_issue {"p_token":"${SAMPLE_QR}","p_store":"vn"}`);
   });
 
   it('says so when the store will not', async () => {
@@ -103,7 +110,7 @@ describe('start', () => {
 describe('poll', () => {
   it('does not ask the store about a token it never handed out', async () => {
     const f = fake({ rpc: { game_login_ticket: { data: null } } });
-    assert.deepEqual(await poll(TOKEN, f.deps), { state: 'expired' });
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps), { state: 'expired' });
     assert.equal(
       f.calls.some((c) => c.startsWith('fetch')),
       false,
@@ -112,7 +119,7 @@ describe('poll', () => {
 
   it('waits while nobody has scanned', async () => {
     const f = fake({ rpc: { game_login_ticket: { data: 'global' } } });
-    assert.deepEqual(await poll(TOKEN, f.deps), { state: 'waiting' });
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps), { state: 'waiting' });
   });
 
   it('carries on at the other store when handed over', async () => {
@@ -120,7 +127,11 @@ describe('poll', () => {
       rpc: { game_login_ticket: { data: 'global' }, game_login_move: { data: true } },
       store: () => answer({ url: `https://store-vn.darkwar-survival.com/#/?uuid=${VN_TOKEN}` }),
     });
-    assert.deepEqual(await poll(TOKEN, f.deps), { state: 'moved', token: VN_TOKEN, store: 'vn' });
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps), {
+      state: 'moved',
+      token: VN_TOKEN,
+      store: 'vn',
+    });
   });
 
   const scanned = () => answer({ code: 0, result: { token: String(UID), name: 'Duck' } });
@@ -133,14 +144,14 @@ describe('poll', () => {
         game_login_resolve: { data: [{ outcome: 'existing', user_id: 'old-user' }] },
       },
     });
-    assert.deepEqual(await poll(TOKEN, f.deps), {
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps), {
       state: 'signed_in',
       tokenHash: 'hash-for-old@test.invalid',
       created: false,
     });
     assert.ok(
       f.calls.includes(
-        `rpc game_login_resolve {"p_token":"${TOKEN}","p_game_uid":${UID},"p_key":"${TOKEN}"}`,
+        `rpc game_login_resolve {"p_token":"${SAMPLE_QR}","p_game_uid":${UID},"p_key":"${SAMPLE_QR}"}`,
       ),
     );
   });
@@ -153,7 +164,7 @@ describe('poll', () => {
         game_login_resolve: { data: [{ outcome: 'taken', user_id: null }] },
       },
     });
-    assert.deepEqual(await poll(TOKEN, f.deps), { state: 'taken' });
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps), { state: 'taken' });
     assert.equal(
       f.calls.some((c) => c.startsWith('create')),
       false,
@@ -169,7 +180,7 @@ describe('poll', () => {
         game_login_attach: { data: [{ alliance_id: 'a', linked: true }] },
       },
     });
-    assert.deepEqual(await poll(TOKEN, f.deps), {
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps), {
       state: 'signed_in',
       tokenHash: `hash-for-game-${UID}@game.test`,
       created: true,
@@ -186,7 +197,7 @@ describe('poll', () => {
         game_login_attach: { error: { message: 'not a fresh game sign-up' } },
       },
     });
-    assert.deepEqual(await poll(TOKEN, f.deps), {
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps), {
       state: 'failed',
       problem: 'not a fresh game sign-up',
     });
@@ -201,7 +212,7 @@ describe('poll', () => {
         game_login_resolve: { data: [{ outcome: 'expired', user_id: null }] },
       },
     });
-    assert.deepEqual(await poll(TOKEN, f.deps), { state: 'expired' });
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps), { state: 'expired' });
   });
 });
 

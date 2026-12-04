@@ -7,7 +7,7 @@ import type { GameAnswer } from './gameLogin';
 vi.mock('qrcode', () => ({ toDataURL: vi.fn(async () => 'data:image/png;base64,AAAA') }));
 
 // Made-up values throughout.
-const TOKEN = '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a5b';
+const SAMPLE_QR = '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a5b';
 
 const state = vi.hoisted(() => ({
   answers: [] as unknown[],
@@ -22,7 +22,7 @@ vi.mock('../../lib/supabase', () => ({
       invoke: async (_name: string, { body }: { body: Record<string, unknown> }) => {
         state.bodies.push(body);
         if (body.action === 'start') {
-          return { data: { state: 'started', token: TOKEN, store: 'global' }, error: null };
+          return { data: { state: 'started', token: SAMPLE_QR, store: 'global' }, error: null };
         }
         return { data: state.answers.shift() ?? { state: 'waiting' }, error: null };
       },
@@ -80,8 +80,8 @@ describe('GameSignIn', () => {
     expect(onSignedIn).toHaveBeenCalledWith('game-1100000000000579@game.test');
     expect(state.bodies).toEqual([
       { action: 'start', store: 'global' },
-      { action: 'poll', token: TOKEN },
-      { action: 'poll', token: TOKEN },
+      { action: 'poll', token: SAMPLE_QR },
+      { action: 'poll', token: SAMPLE_QR },
     ]);
   });
 

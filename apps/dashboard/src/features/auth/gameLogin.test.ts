@@ -4,14 +4,14 @@ import { accountLabel, gameAccount } from '../../lib/useSession';
 import { type GameAnswer, gameSource, readGameAnswer } from './gameLogin';
 
 // Made-up token and IDs.
-const TOKEN = '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a5b';
+const SAMPLE_QR = '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a5b';
 
 describe('readGameAnswer', () => {
   it('keeps waiting, follows a hand-off, and offers a new QR when the ticket is spent', () => {
     expect(readGameAnswer({ state: 'waiting' }, english)).toEqual({ state: 'waiting' });
-    expect(readGameAnswer({ state: 'moved', token: TOKEN, store: 'vn' }, english)).toEqual({
+    expect(readGameAnswer({ state: 'moved', token: SAMPLE_QR, store: 'vn' }, english)).toEqual({
       state: 'moved',
-      token: TOKEN,
+      token: SAMPLE_QR,
       store: 'vn',
     });
     expect(readGameAnswer({ state: 'expired' }, english)).toEqual({ state: 'refused' });
@@ -44,15 +44,15 @@ describe('gameSource', () => {
     const invoke = vi.fn(
       async (body: Record<string, unknown>): Promise<GameAnswer> =>
         body.action === 'start'
-          ? { state: 'started', token: TOKEN, store: 'global' }
+          ? { state: 'started', token: SAMPLE_QR, store: 'global' }
           : { state: 'waiting' },
     );
     const source = gameSource(english, invoke);
-    expect(await source.request('vn')).toBe(TOKEN);
-    expect(await source.poll(TOKEN, 'global')).toEqual({ state: 'waiting' });
+    expect(await source.request('vn')).toBe(SAMPLE_QR);
+    expect(await source.poll(SAMPLE_QR, 'global')).toEqual({ state: 'waiting' });
     expect(invoke.mock.calls.map(([body]) => body)).toEqual([
       { action: 'start', store: 'vn' },
-      { action: 'poll', token: TOKEN },
+      { action: 'poll', token: SAMPLE_QR },
     ]);
   });
 
