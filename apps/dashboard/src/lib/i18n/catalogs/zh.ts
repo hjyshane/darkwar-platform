@@ -2519,4 +2519,14 @@ export const zh: Catalog = {
     '此账号由游戏创建：请用游戏登录来打开它。',
   'Stay signed in': '保持登录',
   'Untick on a shared computer.': '在公用电脑上请取消勾选。',
+  'Find a screen, player or alliance': '查找页面、玩家或联盟',
+  Players: '玩家',
+  Alliances: '联盟',
+  'Searching…': '搜索中…',
+  'Players and alliances could not be searched.': '无法搜索玩家和联盟。',
+  'Type three letters to find a player.': '输入三个字母以查找玩家。',
+  'Nothing by that name.': '没有这个名字。',
+  'formerly {name}': '曾用名 {name}',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
+    '按 Ctrl K（Mac 上为 ⌘ K）或点击此框，输入页面、玩家或联盟名称即可直达。也可以用曾用名或游戏 UID 查找玩家。',
 };

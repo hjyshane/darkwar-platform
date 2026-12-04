@@ -2589,4 +2589,14 @@ export const vi: Catalog = {
     'Tài khoản này được tạo bằng trò chơi: hãy đăng nhập bằng trò chơi để mở.',
   'Stay signed in': 'Duy trì đăng nhập',
   'Untick on a shared computer.': 'Bỏ chọn nếu dùng máy tính chung.',
+  'Find a screen, player or alliance': 'Tìm màn hình, người chơi hoặc liên minh',
+  Players: 'Người chơi',
+  Alliances: 'Liên minh',
+  'Searching…': 'Đang tìm…',
+  'Players and alliances could not be searched.': 'Không tìm được người chơi và liên minh.',
+  'Type three letters to find a player.': 'Gõ ba chữ cái để tìm người chơi.',
+  'Nothing by that name.': 'Không có tên nào như vậy.',
+  'formerly {name}': 'tên cũ {name}',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
+    'Nhấn Ctrl K (⌘ K trên Mac), hoặc dùng ô này, rồi gõ tên màn hình, người chơi hoặc liên minh để tới thẳng đó. Người chơi còn tìm được bằng tên cũ hoặc UID trong game.',
 };

@@ -47,6 +47,13 @@ export const SHELL_GUIDE: Guide = {
       body: 'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.',
     },
     {
+      // Whoever may read the rankings: the box finds people too (0366).
+      anchor: ['find-people'],
+      title: 'Find a screen, player or alliance',
+      body: 'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.',
+    },
+    {
+      // A community account reads no players: screens only.
       anchor: ['find'],
       title: 'Jump to any screen',
       body: 'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen to go straight there.',

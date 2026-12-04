@@ -289,6 +289,9 @@ button.shell-link {
 
 .shell-find-text {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .shell-find kbd {
@@ -526,6 +529,36 @@ button.shell-link {
 .palette-empty {
   color: var(--fg-muted);
   padding: var(--space-3);
+}
+
+/* "Screens", "Players", "Alliances" over each run of rows, once a query is
+ * typed and people are searched too (0366). A caption, not a row: the arrow
+ * keys skip it. */
+.palette-heading {
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  text-transform: uppercase;
+}
+
+/* A player or alliance: the name, and under it where and how strong. */
+.palette-found {
+  display: grid;
+  min-width: 0;
+}
+
+.palette-found-name,
+.palette-found-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-found-meta {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ------------------------------------------------------------------- narrow */

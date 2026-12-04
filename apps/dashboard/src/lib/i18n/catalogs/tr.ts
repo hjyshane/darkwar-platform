@@ -2600,4 +2600,14 @@ export const tr: Catalog = {
     'Bu hesap oyunla oluşturuldu: açmak için oyunla giriş yapın.',
   'Stay signed in': 'Oturumu açık tut',
   'Untick on a shared computer.': 'Ortak bir bilgisayardaysan işareti kaldır.',
+  'Find a screen, player or alliance': 'Ekran, oyuncu veya ittifak bul',
+  Players: 'Oyuncular',
+  Alliances: 'İttifaklar',
+  'Searching…': 'Aranıyor…',
+  'Players and alliances could not be searched.': 'Oyuncu ve ittifak araması yapılamadı.',
+  'Type three letters to find a player.': 'Oyuncu bulmak için üç harf yaz.',
+  'Nothing by that name.': 'Bu adla bir şey yok.',
+  'formerly {name}': 'eski adı {name}',
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
+    "Ctrl K tuşlarına bas (Mac'te ⌘ K) ya da bu kutuya tıkla; bir ekranın, oyuncunun veya ittifakın adını yazıp doğrudan oraya git. Oyuncu eski bir adıyla veya oyun UID'siyle de bulunur.",
 };
