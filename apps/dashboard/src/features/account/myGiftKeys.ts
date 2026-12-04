@@ -3,7 +3,8 @@ import { supabase } from '../../lib/supabase';
 import type { Store } from './storeQr';
 
 /** One of your characters and its Gift Center key, from `my_gift_keys` (0273,
- * 0357, 0361). The key itself never comes back - only whether there is one. */
+ * 0357, 0361, 0368). The key itself never comes back - only whether there is
+ * one, read from the alliance that sends that character's codes. */
 export interface MyKey {
   game_uid: number;
   name: string;
@@ -13,6 +14,13 @@ export interface MyKey {
   expired_at: string | null;
   /** The web store the key came from (0361); null without a key. */
   store: Store | null;
+  /** The alliance whose gift codes use this key (0368): the one of ours whose
+   * roster holds the character, else the one on screen. Its tag, else its name;
+   * null with no alliance of ours at all. */
+  alliance_code: string | null;
+  /** Whether that alliance is the one on screen. An alt in our other alliance
+   * is saved there, so the page says where. */
+  alliance_on_screen: boolean | null;
 }
 
 export async function fetchMyKeys(): Promise<MyKey[]> {

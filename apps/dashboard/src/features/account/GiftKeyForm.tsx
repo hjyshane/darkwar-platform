@@ -114,14 +114,20 @@ export function GiftKeyForm() {
     }
     // "VN" is the store's name, not a word to translate.
     const vn = mine.store === 'vn' ? ' · VN' : '';
+    // A character in our other alliance has its key there, not in the one on
+    // screen (0368): say so, or "saved" reads as saved here.
+    const where =
+      mine.alliance_on_screen === false && mine.alliance_code
+        ? ` · ${t('sent through {alliance}', { alliance: mine.alliance_code })}`
+        : '';
     if (mine.expired_at) {
-      return `${t('key expired {date}: link again', { date: day.format(new Date(mine.expired_at)) })}${vn}`;
+      return `${t('key expired {date}: link again', { date: day.format(new Date(mine.expired_at)) })}${vn}${where}`;
     }
     return `${
       mine.updated_at
         ? t('key saved {date}', { date: day.format(new Date(mine.updated_at)) })
         : t('key saved')
-    }${vn}`;
+    }${vn}${where}`;
   }
 
   return (

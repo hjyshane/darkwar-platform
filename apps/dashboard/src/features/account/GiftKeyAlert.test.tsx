@@ -12,6 +12,8 @@ function key(over: Partial<MyKey>): MyKey {
     updated_at: '2026-11-27T00:00:00Z',
     expired_at: null,
     store: 'global',
+    alliance_code: 'ABC',
+    alliance_on_screen: true,
     ...over,
   };
 }
