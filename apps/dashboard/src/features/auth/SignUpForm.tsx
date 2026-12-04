@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
+import { StaySignedInBox, useStaySignedIn } from './StaySignedIn';
 
 /** Create an account.
  *
@@ -26,11 +27,14 @@ export function SignUpForm({ onSignedIn }: { onSignedIn: (email: string) => void
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  // Here too: with confirmations off, signing up IS signing in.
+  const staySignedIn = useStaySignedIn();
 
   async function signUp(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setMessage(null);
+    staySignedIn.commit();
     const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
     setBusy(false);
     if (error) {
@@ -84,6 +88,7 @@ export function SignUpForm({ onSignedIn }: { onSignedIn: (email: string) => void
           value={password}
         />
       </label>
+      <StaySignedInBox checked={staySignedIn.stay} onChange={staySignedIn.setStay} />
       <button disabled={busy} type="submit">
         {busy ? t('Creating…') : t('Create account')}
       </button>

@@ -11,6 +11,7 @@ import { JoinForm, type Joined } from './JoinForm';
 import { LeaveAllianceForm } from './LeaveAllianceForm';
 import { PlayerClaimForm } from './PlayerClaimForm';
 import { SignUpForm } from './SignUpForm';
+import { StaySignedInBox, useStaySignedIn } from './StaySignedIn';
 
 /**
  * No longer unlinked. It was, back when signing in was an admin-only errand
@@ -35,6 +36,8 @@ export function LoginPage() {
   const [joined, setJoined] = useState<Joined | null>(null);
   const { data: session } = useSession();
   const queryClient = useQueryClient();
+  // Read by the password form AND the provider buttons below it.
+  const staySignedIn = useStaySignedIn();
 
   // Set by this page's own sign-in and sign-up, so the effect below can tell
   // "just got in" from "was already signed in and came here on purpose".
@@ -88,6 +91,7 @@ export function LoginPage() {
     event.preventDefault();
     setBusy(true);
     setError(null);
+    staySignedIn.commit();
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (signInError) {
@@ -125,6 +129,9 @@ export function LoginPage() {
   async function signInWithProvider(provider: 'google' | 'discord') {
     setBusy(true);
     setError(null);
+    // Before leaving, not on the way back: the page the provider returns to
+    // writes the session, and it only knows what was recorded here.
+    staySignedIn.commit();
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider,
       // Back to where the reader actually is, rather than to Site URL's
@@ -271,6 +278,7 @@ export function LoginPage() {
               required
             />
           </label>
+          <StaySignedInBox checked={staySignedIn.stay} onChange={staySignedIn.setStay} />
           <button type="submit" disabled={busy}>
             {busy ? t('Signing in…') : t(TERMS.signIn)}
           </button>

@@ -2413,4 +2413,6 @@ export const it: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     'I codici regalo per {names} sono in attesa: l’accesso allo store usato è scaduto. Collega di nuovo per riceverli.',
   'Link again': 'Collega di nuovo',
+  'Stay signed in': 'Resta connesso',
+  'Untick on a shared computer.': 'Togli la spunta su un computer condiviso.',
 };

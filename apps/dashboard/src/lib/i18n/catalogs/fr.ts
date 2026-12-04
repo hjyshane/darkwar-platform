@@ -2417,4 +2417,6 @@ export const fr: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     'Les codes cadeaux pour {names} attendent : la connexion à la boutique utilisée a expiré. Reliez à nouveau pour les recevoir.',
   'Link again': 'Relier à nouveau',
+  'Stay signed in': 'Rester connecté',
+  'Untick on a shared computer.': 'Décochez sur un ordinateur partagé.',
 };

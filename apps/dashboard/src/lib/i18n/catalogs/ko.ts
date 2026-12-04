@@ -2363,4 +2363,6 @@ export const ko: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     '{names}의 기프트 코드가 대기 중이에요. 사용하던 스토어 로그인이 만료됐어요. 다시 연결하면 받을 수 있어요.',
   'Link again': '다시 연결',
+  'Stay signed in': '로그인 상태 유지',
+  'Untick on a shared computer.': '공용 컴퓨터에서는 체크를 해제하세요.',
 };
