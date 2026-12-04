@@ -2622,6 +2622,38 @@ export const de: Catalog = {
   'formerly {name}': 'früher {name}',
   'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
     'Drücke Ctrl K (⌘ K auf dem Mac) oder nutze dieses Feld und tippe den Namen einer Ansicht, eines Spielers oder einer Allianz, um direkt hinzukommen. Spieler findest du auch über einen alten Namen oder ihre Spiel-UID.',
+  // Shield alerts (0367)
+  'Shield alerts': 'Schild-Warnungen',
+  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
+    'Bevor der Schild einer deiner Figuren endet, erwähnt dich der Discord-Kanal der Allianz. Die Schildzeit wird von der Karte gelesen und ist daher nur so aktuell wie die letzte Sichtung der Basis.',
+  'Discord: {name}': 'Discord: {name}',
+  connected: 'verbunden',
+  'Connect Discord': 'Discord verbinden',
+  'Not connected to Discord. Alerts mention you by your Discord account.':
+    'Discord ist nicht verbunden. Warnungen erwähnen dich über dein Discord-Konto.',
+  'When to mention you': 'Wann du erwähnt wirst',
+  '3 h before': '3 Std. vorher',
+  '1 h before': '1 Std. vorher',
+  '30 min before': '30 Min. vorher',
+  '10 min before': '10 Min. vorher',
+  'When it ends': 'Beim Ende',
+  'Not seen on the map yet': 'Noch nicht auf der Karte gesehen',
+  'Last seen {ago}': 'Zuletzt gesehen {ago}',
+  'Shield until {time}': 'Schild bis {time}',
+  'Shield ended {time}': 'Schild endete {time}',
+  'No shield when last seen': 'Bei der letzten Sichtung kein Schild',
+  'Not on our alliance roster: no alert can go out.':
+    'Nicht in der Liste unserer Allianz: Es kann keine Warnung gesendet werden.',
+  'Your alliance has not picked a Discord channel for these yet.':
+    'Deine Allianz hat noch keinen Discord-Kanal dafür gewählt.',
+  'Send a test': 'Test senden',
+  'Test queued: it should appear in Discord within a minute.':
+    'Test eingereiht: Er sollte innerhalb einer Minute in Discord erscheinen.',
+  'A test went out in the last ten minutes. Try again later.':
+    'In den letzten zehn Minuten wurde ein Test gesendet. Versuch es später noch einmal.',
+  'Last alert failed: {error}': 'Letzte Warnung fehlgeschlagen: {error}',
+  'That character is not linked to your account.':
+    'Diese Figur ist nicht mit deinem Konto verknüpft.',
   'How to read this': 'So liest man das',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     'Das Spiel meldet für diese Allianz die Beitrittseinstellung {value}. Ob das heißt, dass jeder beitreten kann, oder dass eine Anfrage genehmigt werden muss, ist noch nicht bestätigt.',

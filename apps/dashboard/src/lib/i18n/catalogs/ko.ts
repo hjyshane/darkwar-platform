@@ -2583,6 +2583,37 @@ export const ko: Catalog = {
   'formerly {name}': '예전 이름 {name}',
   'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
     'Ctrl K(Mac은 ⌘ K)를 누르거나 이 상자를 눌러 화면, 플레이어, 연맹 이름을 입력하면 바로 그곳으로 가요. 플레이어는 예전 이름이나 게임 UID로도 찾아요.',
+  // Shield alerts (0367)
+  'Shield alerts': '쉴드 알림',
+  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
+    '캐릭터의 쉴드가 끝나기 전에 연맹 Discord 채널에서 태그해 드려요. 쉴드 시각은 지도에서 읽기 때문에, 그 기지를 마지막으로 본 때만큼만 정확해요.',
+  'Discord: {name}': 'Discord: {name}',
+  connected: '연결됨',
+  'Connect Discord': 'Discord 연결',
+  'Not connected to Discord. Alerts mention you by your Discord account.':
+    'Discord가 연결되지 않았어요. 알림은 Discord 계정으로 태그해요.',
+  'When to mention you': '태그할 시점',
+  '3 h before': '3시간 전',
+  '1 h before': '1시간 전',
+  '30 min before': '30분 전',
+  '10 min before': '10분 전',
+  'When it ends': '끝날 때',
+  'Not seen on the map yet': '아직 지도에서 본 적 없음',
+  'Last seen {ago}': '마지막 확인 {ago}',
+  'Shield until {time}': '쉴드 {time}까지',
+  'Shield ended {time}': '쉴드 {time}에 끝남',
+  'No shield when last seen': '마지막 확인 때 쉴드 없음',
+  'Not on our alliance roster: no alert can go out.':
+    '우리 연맹 명단에 없어서 알림을 보낼 수 없어요.',
+  'Your alliance has not picked a Discord channel for these yet.':
+    '연맹이 아직 이 알림을 보낼 Discord 채널을 정하지 않았어요.',
+  'Send a test': '테스트 보내기',
+  'Test queued: it should appear in Discord within a minute.':
+    '테스트를 보냈어요. 1분 안에 Discord에 나타날 거예요.',
+  'A test went out in the last ten minutes. Try again later.':
+    '최근 10분 안에 테스트를 보냈어요. 나중에 다시 해 보세요.',
+  'Last alert failed: {error}': '마지막 알림 실패: {error}',
+  'That character is not linked to your account.': '이 캐릭터는 이 계정에 연결되어 있지 않아요.',
   'How to read this': '보는 법',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     '게임이 보내 주는 이 연맹의 가입 설정 값은 {value}예요. 누구나 가입할 수 있다는 뜻인지, 신청하면 승인이 필요하다는 뜻인지는 아직 확인되지 않았어요.',

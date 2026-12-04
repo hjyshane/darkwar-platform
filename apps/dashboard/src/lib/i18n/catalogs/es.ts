@@ -2626,6 +2626,37 @@ export const es: Catalog = {
   'formerly {name}': 'antes {name}',
   'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen, a player or an alliance to go straight there. A player is found by an old name or a game UID too.':
     'Pulsa Ctrl K (⌘ K en Mac), o esta casilla, y escribe el nombre de una pantalla, un jugador o una alianza para ir directo. Un jugador también se encuentra por un nombre antiguo o por su UID del juego.',
+  // Shield alerts (0367)
+  'Shield alerts': 'Avisos de escudo',
+  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
+    'Antes de que termine el escudo de uno de tus personajes, el canal de Discord de la alianza te menciona. La hora del escudo se lee del mapa, así que solo es tan reciente como la última vez que se vio la base.',
+  'Discord: {name}': 'Discord: {name}',
+  connected: 'conectado',
+  'Connect Discord': 'Conectar Discord',
+  'Not connected to Discord. Alerts mention you by your Discord account.':
+    'Discord no está conectado. Los avisos te mencionan con tu cuenta de Discord.',
+  'When to mention you': 'Cuándo mencionarte',
+  '3 h before': '3 h antes',
+  '1 h before': '1 h antes',
+  '30 min before': '30 min antes',
+  '10 min before': '10 min antes',
+  'When it ends': 'Al terminar',
+  'Not seen on the map yet': 'Aún no visto en el mapa',
+  'Last seen {ago}': 'Visto {ago}',
+  'Shield until {time}': 'Escudo hasta las {time}',
+  'Shield ended {time}': 'El escudo terminó a las {time}',
+  'No shield when last seen': 'Sin escudo la última vez que se vio',
+  'Not on our alliance roster: no alert can go out.':
+    'No está en la lista de nuestra alianza: no puede salir ningún aviso.',
+  'Your alliance has not picked a Discord channel for these yet.':
+    'Tu alianza aún no ha elegido un canal de Discord para estos avisos.',
+  'Send a test': 'Enviar una prueba',
+  'Test queued: it should appear in Discord within a minute.':
+    'Prueba en cola: debería aparecer en Discord en un minuto.',
+  'A test went out in the last ten minutes. Try again later.':
+    'Salió una prueba en los últimos diez minutos. Inténtalo más tarde.',
+  'Last alert failed: {error}': 'Último aviso fallido: {error}',
+  'That character is not linked to your account.': 'Ese personaje no está vinculado a tu cuenta.',
   'How to read this': 'Cómo leer esto',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     'El juego indica {value} como ajuste de ingreso de esta alianza. Aún no está confirmado si significa que cualquiera puede unirse o que la solicitud necesita aprobación.',

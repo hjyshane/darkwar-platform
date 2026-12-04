@@ -84,6 +84,7 @@ DATABASE_OWNED = (
     "new_signup",
     "schedule_reminder",
     "disk_high",
+    "shield_alert",
 )
 # How long a collector may go without checking in before it is announced.
 #

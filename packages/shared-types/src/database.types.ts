@@ -6365,6 +6365,8 @@ export type Database = {
           last_error: string | null
           notification_id: number
           ping_role_id: string | null
+          ping_user_id: string | null
+          player_id: string | null
           schedule_event_id: string | null
           title: string
           transport_request_id: number | null
@@ -6385,6 +6387,8 @@ export type Database = {
           last_error?: string | null
           notification_id?: never
           ping_role_id?: string | null
+          ping_user_id?: string | null
+          player_id?: string | null
           schedule_event_id?: string | null
           title: string
           transport_request_id?: number | null
@@ -6405,6 +6409,8 @@ export type Database = {
           last_error?: string | null
           notification_id?: never
           ping_role_id?: string | null
+          ping_user_id?: string | null
+          player_id?: string | null
           schedule_event_id?: string | null
           title?: string
           transport_request_id?: number | null
@@ -8826,6 +8832,48 @@ export type Database = {
           source?: string
         }
         Relationships: []
+      }
+      shield_alerts: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          player_id: string
+          steps: number[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          player_id: string
+          steps?: number[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          player_id?: string
+          steps?: number[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shield_alerts_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "players"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "shield_alerts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       shop_listing_snapshots: {
         Row: {
@@ -12080,6 +12128,24 @@ export type Database = {
           updated_at: string
         }[]
       }
+      my_shield_alerts: {
+        Args: never
+        Returns: {
+          alliance_code: string
+          channel_ready: boolean
+          discord_linked: boolean
+          enabled: boolean
+          game_uid: number
+          last_delivered_at: string
+          last_error: string
+          last_queued_at: string
+          name: string
+          player_id: string
+          seen_at: string
+          shield_end_at: string
+          steps: number[]
+        }[]
+      }
       name_unnamed_season_buildings: {
         Args: { p_season_id: number }
         Returns: number
@@ -12385,6 +12451,7 @@ export type Database = {
           players: number
         }[]
       }
+      send_shield_alert_test: { Args: { p_player_id: string }; Returns: string }
       server_clash_compare: {
         Args: { p_days?: number; p_server_a: number; p_server_b: number }
         Returns: Json
@@ -12471,6 +12538,10 @@ export type Database = {
       }
       set_server_tracked: {
         Args: { p_server_id: number; p_tracked: boolean }
+        Returns: undefined
+      }
+      set_shield_alert: {
+        Args: { p_enabled: boolean; p_player_id: string; p_steps?: number[] }
         Returns: undefined
       }
       set_ui_override: {

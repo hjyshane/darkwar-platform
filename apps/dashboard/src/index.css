@@ -5732,6 +5732,25 @@ button.tile-grid:hover:not(:disabled) {
   gap: var(--space-1);
 }
 
+/* --- Shield alerts: when to be mentioned (0367) --------------------------- */
+
+.shield-alerts__steps {
+  border: 0;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.shield-alerts {
+  gap: var(--space-3);
+}
+
+.shield-alerts p {
+  margin: var(--space-1) 0 0;
+}
+
 .gift-key-qr__show {
   display: flex;
   flex-wrap: wrap;

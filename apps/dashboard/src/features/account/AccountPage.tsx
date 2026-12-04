@@ -19,6 +19,7 @@ import { EmailForm } from './EmailForm';
 import { GameSignInSetting } from './GameSignInSetting';
 import { GiftKeyForm } from './GiftKeyForm';
 import { PasswordForm } from './PasswordForm';
+import { ShieldAlertSetting } from './ShieldAlertSetting';
 
 /** Everything that is yours: what you wrote, what you kept, who you are.
  *
@@ -418,6 +419,13 @@ export function AccountPage() {
             <section aria-labelledby="game-sign-in-heading">
               <h2 id="game-sign-in-heading">{t('Sign in with the game')}</h2>
               <GameSignInSetting />
+            </section>
+
+            {/* Yours alone, and off until you turn it on: a mention in the
+                alliance channel before your own base's shield ends (0367). */}
+            <section aria-labelledby="shield-alerts-heading">
+              <h2 id="shield-alerts-heading">{t('Shield alerts')}</h2>
+              <ShieldAlertSetting />
             </section>
 
             {/* Optional, and yours alone: lets gift codes be sent to your own
