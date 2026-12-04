@@ -34,6 +34,43 @@ export interface SessionState {
   /** The role current_app_role() really returned. Differs from `role` only
    * while an admin is previewing another role (previewRole.ts). */
   realRole?: AppRole;
+  /** The account was made by signing in with the game (0365): its address is
+   * a placeholder nobody reads, and it signs in only with the game. Set by the
+   * game-login function in app_metadata, which only the service role writes. */
+  madeByGame?: boolean;
+  /** The character name such an account was made for, to call it by. */
+  gameName?: string | null;
+  /** Its character's game UID, as text: the code form starts from it. */
+  gameUid?: string | null;
+}
+
+/** What to call the signed-in account: its address, or for an account the game
+ * made, its character. */
+export function accountLabel(
+  session: Pick<SessionState, 'email' | 'madeByGame' | 'gameName'>,
+): string {
+  if (session.madeByGame && session.gameName) return session.gameName;
+  return session.email ?? '';
+}
+
+/** Whether the game made this account, and its character's name (0365). */
+export function gameAccount(
+  user:
+    | {
+        app_metadata?: Record<string, unknown>;
+        user_metadata?: Record<string, unknown>;
+      }
+    | null
+    | undefined,
+): { madeByGame: boolean; gameName: string | null; gameUid: string | null } {
+  const madeByGame = user?.app_metadata?.made_by_game === true;
+  const name = user?.user_metadata?.name;
+  const uid = user?.app_metadata?.game_uid;
+  return {
+    madeByGame,
+    gameName: madeByGame && typeof name === 'string' && name.trim() !== '' ? name.trim() : null,
+    gameUid: madeByGame && typeof uid === 'string' && /^[0-9]{6,19}$/.test(uid) ? uid : null,
+  };
 }
 
 /** Who the viewer is, as the database sees it.
@@ -77,6 +114,7 @@ export function useSession() {
         userId,
         playerId: row?.player_id ?? null,
         role: sessionRole(role),
+        ...gameAccount(data.session?.user),
       };
     },
   });

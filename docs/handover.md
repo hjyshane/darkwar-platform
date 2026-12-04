@@ -10,6 +10,7 @@
 
 ## 2. 사람 몫 / 막힌 것
 
+- **0365 대기 — 게임으로 로그인 (12-04).** 주인 몫: ① `db push` 0365 → ② `supabase functions deploy game-login`(저장소 첫 Edge Function, 비밀 값 불필요). 대시보드는 머지로 배포되니 ②가 늦으면 게임 로그인 버튼만 오류. 확인 절차 `runbooks/game-sign-in.md`, 사연 `log/2026-12.md` 12-04.
 - **0364 대기 — 순서가 있다 (12-03, Capital Clash 서버별 창 · Server Clash 텔레포트).** 11-29 Capital Clash는 수집기 인스턴스가 꺼져 있어 **복구 불가**(간부 체크만 남음); 11-28 Server Clash 텔레포트는 잡혔는데 읽는 곳이 없었고, 다른 서버 수도의 시각이 우리 것으로 저장돼 11-14 창이 10분 일찍 끝났다. 주인 몫: ① `db push` 0364 → ② 그 **뒤에** 두 Windows PC Ingest·Sync 재시작(파서 1.1.0이 `server_id`를 보냄; 거꾸로 하면 Sync 400) → ③ 이 PC에서 `dw-collector backfill --command get.king.info --table capital_clash_times`(26 GB 스캔; push는 다시 읽지 말 것). 확인: Capital Clash 11-14 끝 15:30:02, Server Clash 페이지에 11-28. 0353·0354는 프로덕션에 있다(주인이 돌린 쿼리, 0363까지 — 확인함). `log/2026-12.md` 12-03.
 - **대시보드 리뷰 후속 — 실사이트 확인 남음 (11-25).** #672–#684 머지(확인함). 주인 보고(11-25, 미확인): `db push` 0347–0352, #677 `translate` 정리,
   Supabase 백업 확인 끝. 남은 것: 로그인 상태로 메뉴 편집·캘린더 카테고리·Site values 저장·Change history Undo·댓글 제한(0352)·CSP(지도·이미지·실시간), 데스크톱 Chrome 번역, 폰 사이드바 — 주인이 실사이트 확인을 건너뜀. `log/2026-11.md` 11-24·25.
@@ -67,6 +68,7 @@
 | 시간 트리거가 죽은 작업을 되살림 | 11-19: 등록·`NextRunTime`까지 확인. 실제로 죽은 작업을 살린 적은 아직 없음 | `register-tasks.ps1` |
 | 기존 스와이프 스윕(`dw-ui-worker sweep`)의 줌 | 11-18: BlueStacks 터치가 프로토콜 B라 `zoom.py` 핀치 무효 | `traps.md` |
 | 아이폰(iOS) 클라이언트의 APS zstd 키 | 모름. Android APK에서만 뽑았다. 맥 `.env`에 `DW_APS_ZSTD_KEY_FILE`이 없으면 그 체인은 압축 응답을 버린다 | `C:\DW_data\aps\README.md` |
+| 게임 로그인 Edge Function(`game-login`) | 12-04: 단위 테스트·pgTAP 365만. 실제 스토어·Auth로 미실행(자리표시자 주소는 Auth가 형식만 봄 — 소스 확인) | `runbooks/game-sign-in.md` |
 
 ## 4. 문서가 서로 어긋난 곳
 
@@ -93,8 +95,6 @@
 - 11-18 게임 데이터가 Lua 5.5(패딩 기준·opcode 재번호) → 읽기 고침, `game-names` 1,000행 잘림 (#622) — `log/2026-11.md`
 - 11-17 게임 1.250.672의 APS zstd v1: 압축 응답 전부 유실 → 디코더·키 추출·백필 (#604) — `log/2026-11.md`
 - 11-16 수동 기간의 중도 가입자 점수 산정, 재적 비율로 보정 (0329, v11) — `log/2026-11.md`
-- 11-15 등급 측정 시각 월요일 00:00 UTC(리셋 2시간 전) + 듀얼 `days` 모드 (0328, v10) — `log/2026-11.md`
-- 11-13~15 이벤트 알람: 스펙·계획(`62f85e90`·`1b65faef`), DB 쪽 #596 머지(0322–0327, 프로덕션 pg_net 호출 버그 수정), 11-15 프로덕션 푸시와 Alarms 탭 #597 배포 — `log/2026-11.md`
 
 ## 7. 어디를 읽을지
 

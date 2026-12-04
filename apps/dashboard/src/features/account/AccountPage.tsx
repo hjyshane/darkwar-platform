@@ -16,6 +16,7 @@ import { FavouritesBlock } from '../overview/FavouritesBlock';
 import { SavedPlans, useSavedPlans } from '../planner/SavedPlans';
 import { PlayerPage } from '../player/PlayerPage';
 import { EmailForm } from './EmailForm';
+import { GameSignInSetting } from './GameSignInSetting';
 import { GiftKeyForm } from './GiftKeyForm';
 import { PasswordForm } from './PasswordForm';
 
@@ -392,15 +393,31 @@ export function AccountPage() {
         {tab === 'account' && (
           <>
             {/* Email first: it is the thing people come to check ("which
-                address is this account?") even when they do not change it. */}
-            <section aria-labelledby="email-heading">
-              <h2 id="email-heading">{t('Email')}</h2>
-              <EmailForm />
-            </section>
+                address is this account?") even when they do not change it.
+                Not for an account the game made (0365): its address is a
+                placeholder no mail reaches, so changing it could never be
+                confirmed, and it signs in with the game rather than a password. */}
+            {session?.madeByGame ? (
+              <p className="muted">
+                {t('This account was made with the game: sign in with the game to open it.')}
+              </p>
+            ) : (
+              <>
+                <section aria-labelledby="email-heading">
+                  <h2 id="email-heading">{t('Email')}</h2>
+                  <EmailForm />
+                </section>
 
-            <section aria-labelledby="password-heading">
-              <h2 id="password-heading">{t('Password')}</h2>
-              <PasswordForm />
+                <section aria-labelledby="password-heading">
+                  <h2 id="password-heading">{t('Password')}</h2>
+                  <PasswordForm />
+                </section>
+              </>
+            )}
+
+            <section aria-labelledby="game-sign-in-heading">
+              <h2 id="game-sign-in-heading">{t('Sign in with the game')}</h2>
+              <GameSignInSetting />
             </section>
 
             {/* Optional, and yours alone: lets gift codes be sent to your own

@@ -1819,6 +1819,26 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
       },
     ],
   ],
+  // Which of those characters sign in with the game (0365): one turned on.
+  [
+    ['my-game-sign-ins'],
+    [
+      {
+        game_uid: 1000000000000001,
+        name: 'Alpha',
+        enabled: true,
+        made_account: false,
+        last_used_at: '2026-12-03T09:00:00Z',
+      },
+      {
+        game_uid: 1000000000000005,
+        name: 'Alpha alt',
+        enabled: false,
+        made_account: false,
+        last_used_at: null,
+      },
+    ],
+  ],
   [
     ['game-icons', 'hero'],
     new Map([

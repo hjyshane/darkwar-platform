@@ -34,7 +34,7 @@ import {
 import { supabase } from './lib/supabase';
 import { useMayView } from './lib/useMayView';
 import { useActiveAlliance } from './lib/useMyAlliances';
-import { useSession } from './lib/useSession';
+import { accountLabel, useSession } from './lib/useSession';
 import { useSidewaysMouse } from './lib/useSidewaysMouse';
 import { RoutePage } from './pages';
 
@@ -279,7 +279,7 @@ function Shell({
           place somebody already signed in has no reason to visit. It is here for
           anybody with a session, including a signed-in non-member looking at
           the wall, who otherwise has no way out of it at all. */}
-      {session?.email != null && <SignOutButton email={session.email} />}
+      {session?.email != null && <SignOutButton email={accountLabel(session)} />}
       <EditModeToggle />
       <ThemeToggle />
       {/* After the theme toggle, whose auto margin pushes the pair to the right. */}

@@ -2607,6 +2607,21 @@ export const it: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     'I codici regalo per {names} sono in attesa: l’accesso allo store usato è scaduto. Collega di nuovo per riceverli.',
   'Link again': 'Collega di nuovo',
+  'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
+    "Questo personaggio è già collegato a un account. Accedi a quell'account come al solito e attiva «Accedi con il gioco» nella pagina del tuo account. Non è il tuo account? Chiedi a un ufficiale.",
+  'Signing in with the game failed: {problem}': 'Accesso con il gioco non riuscito: {problem}',
+  'Show the login QR': 'Mostra il QR di accesso',
+  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
+    "Non serve un account: viene creato la prima volta. Se sei nell'elenco di una delle nostre alleanze, entri come membro con il tuo personaggio già scelto, senza codice.",
+  'With the game': 'Con il gioco',
+  'With an email': "Con un'email",
+  'Sign in with the game': 'Accedi con il gioco',
+  'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
+    'Permette a un personaggio di accedere a questo account scansionando un QR in Dark War, senza password. Attivalo solo per un personaggio che nessun altro usa: chi può aprirlo nel gioco potrà aprire anche questo account.',
+  'Made with the game: it signs in with the game, always.':
+    'Creato con il gioco: accede sempre con il gioco.',
+  'This account was made with the game: sign in with the game to open it.':
+    'Questo account è stato creato con il gioco: accedi con il gioco per aprirlo.',
   'Stay signed in': 'Resta connesso',
   'Untick on a shared computer.': 'Togli la spunta su un computer condiviso.',
 };
