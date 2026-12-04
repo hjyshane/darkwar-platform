@@ -114,6 +114,24 @@ describe('Ctrl K for a member', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('still selects the first answer when an arrow was pressed before any arrived', async () => {
+    let answer: (value: unknown) => void = () => {};
+    rpc.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const { box } = open(true);
+    fireEvent.change(box, { target: { value: 'mira' } });
+    // Nothing on the list yet: no screen matches and the players are not back.
+    fireEvent.keyDown(box, { key: 'ArrowDown' });
+    await pause();
+    await act(async () => answer({ data: [MIRA, MIRADOR], error: null }));
+    await screen.findByText('Players');
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(window.location.hash).toBe(`#/player/${MIRA.id}`);
+  });
+
   it('leaves Enter to an input method that is still composing', async () => {
     rpc.mockResolvedValue({ data: [MIRA], error: null });
     const { box, onClose } = open(true);

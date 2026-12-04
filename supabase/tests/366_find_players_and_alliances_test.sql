@@ -8,7 +8,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(20);
 
 insert into auth.users (id, instance_id, aud, role, email) values
   ('00000000-0000-4000-8000-000000366001', '00000000-0000-0000-0000-000000000000',
@@ -37,7 +37,9 @@ values
   ('00000000-0000-4000-8000-000000366b03', 580, 9366000003, 'Shane366', null, 900),
   ('00000000-0000-4000-8000-000000366b04', 580, 9366000004, 'qz_ra', null, 50),
   ('00000000-0000-4000-8000-000000366b05', 580, 9366000005, 'Qzxra', null, 60),
-  ('00000000-0000-4000-8000-000000366b06', 580, 9366000006, '김뫄뫼', null, 70);
+  ('00000000-0000-4000-8000-000000366b06', 580, 9366000006, '김뫄뫼', null, 70),
+  -- A 19-digit UID, bigint's largest; the name matches no query below.
+  ('00000000-0000-4000-8000-000000366b07', 582, 9223372036854775807, 'Hollowpine', null, 10);
 -- The current name is in the history too, as the writers record it: finding
 -- Qzmira through both must still be one row.
 insert into public.player_names (player_id, name, first_seen_at, last_seen_at) values
@@ -80,6 +82,17 @@ select results_eq(
   $$ select id, rank from public.find_players_and_alliances('9366000002') $$,
   $$ values ('00000000-0000-4000-8000-000000366b02'::uuid, 0) $$,
   'a game UID finds that player and only that player');
+
+-- 6b. Nineteen digits are a UID too.
+select results_eq(
+  $$ select id, rank from public.find_players_and_alliances('9223372036854775807') $$,
+  $$ values ('00000000-0000-4000-8000-000000366b07'::uuid, 0) $$,
+  'a 19-digit game UID finds that player');
+
+-- 6c. One past bigint's top is no UID: nobody, and no overflow error.
+select is(
+  (select count(*)::int from public.find_players_and_alliances('9223372036854775808')),
+  0, 'a number too big for a UID finds nobody and does not raise');
 
 -- 7. `_` is a character, not a wildcard: Qzxra would match a wildcard.
 select results_eq(

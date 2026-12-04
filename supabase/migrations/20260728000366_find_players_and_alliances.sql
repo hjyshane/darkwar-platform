@@ -85,8 +85,13 @@ as $$
       -- More bytes than characters: something outside ASCII (Hangul, CJK).
       case when char_length(needle) >= 3 or octet_length(needle) > char_length(needle)
            then '%' || safe || '%' end as player_anywhere,
-      -- A UID is digits only; anything longer than 18 would not fit a bigint.
-      case when needle ~ '^[0-9]{1,18}$' then needle::bigint end as uid
+      -- A UID is digits only, up to 19 of them (the sign-in accepts 19). The
+      -- numeric test comes after the regex in its own arm, so a 19-digit
+      -- number past bigint's top finds nobody instead of raising.
+      case
+        when needle !~ '^[0-9]{1,19}$' then null
+        when needle::numeric <= 9223372036854775807 then needle::bigint
+      end as uid
     from (
       select
         lower(btrim(p_query)) as needle,

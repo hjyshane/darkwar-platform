@@ -61,7 +61,9 @@ export function CommandPalette({
         .map((found): Row => ({ kind, key: found.id, href: found.href, found })),
     ),
   ];
-  const current = Math.min(active, rows.length - 1);
+  // Never below the first row: an arrow pressed while the list was still
+  // empty (players not back yet) must not leave the answers unselected.
+  const current = Math.max(0, Math.min(active, rows.length - 1));
 
   useEffect(() => {
     if (open) {
@@ -138,7 +140,7 @@ export function CommandPalette({
               if (event.key === 'Escape') onClose();
               else if (event.key === 'ArrowDown') {
                 event.preventDefault();
-                setActive(Math.min(current + 1, rows.length - 1));
+                setActive(Math.max(0, Math.min(current + 1, rows.length - 1)));
               } else if (event.key === 'ArrowUp') {
                 event.preventDefault();
                 setActive(Math.max(current - 1, 0));
