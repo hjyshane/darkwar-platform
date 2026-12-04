@@ -1,0 +1,11 @@
+# Exact findings gitleaks may skip, one per line: commit:file:rule:line.
+# Not a pattern - each line names one finding in one commit, and anything else
+# still fails the scan.
+#
+# 8e8d6c49 (#703) named a test constant TOKEN and gave it the made-up sample QR
+# id the gift tests use (3f2b8c1e-...), which generic-api-key reads as a key.
+# Not a secret. The constant is SAMPLE_QR since 43f84cc7, but the scan reads
+# every commit and that one is pushed.
+8e8d6c49066b0d62f0cfd6c2faf2285a4390bc06:apps/dashboard/src/features/auth/GameSignIn.test.tsx:generic-api-key:10
+8e8d6c49066b0d62f0cfd6c2faf2285a4390bc06:apps/dashboard/src/features/auth/gameLogin.test.ts:generic-api-key:7
+8e8d6c49066b0d62f0cfd6c2faf2285a4390bc06:supabase/functions/game-login/game-login.test.ts:generic-api-key:15
