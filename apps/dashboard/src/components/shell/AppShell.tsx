@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { type Route, landsOnSection } from '../../lib/route';
 import { paletteEntries } from '../../lib/shellNav';
@@ -37,11 +37,20 @@ function storeCollapsed(collapsed: boolean): void {
  *
  * Below 900px the sidebar is a drawer behind a menu button, because a 220px
  * column beside a phone-width table is the layout the old header's scrolling
- * tab row existed to avoid. */
+ * tab row existed to avoid.
+ *
+ * Below 900px the controls go behind a ⋯ button too (2026-12-04). They used
+ * to wrap onto two rows of their own under the breadcrumb, and with the bar
+ * sticky that was 131px of a 812px phone held on every screen, for buttons
+ * (sign out, edit pages, theme) a phone reaches for once a month. `status`
+ * stays in the bar: whether data is arriving is worth a glance on every
+ * screen. Wider, the controls sit in the bar as they always did; the ⋯ button
+ * is not drawn there, so nothing changes on a desktop. */
 export function AppShell({
   route,
   allianceId,
   hash,
+  status,
   controls,
   children,
 }: {
@@ -49,6 +58,9 @@ export function AppShell({
   allianceId: string | null;
   /** The address, for the tabs the sidebar lists under the open screen. */
   hash: string;
+  /** Kept in the bar at every width. */
+  status?: ReactNode;
+  /** In the bar when there is room, behind the ⋯ button on a phone. */
   controls: ReactNode;
   children: ReactNode;
 }) {
@@ -57,12 +69,41 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
+  const [more, setMore] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
   // Pressing the guide button: Tour opens this screen's guide again.
   const [replay, setReplay] = useState(0);
 
   // A hash change is navigation: the drawer has done its job.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the route is the trigger
   useEffect(() => setDrawer(false), [route, allianceId]);
+
+  // So has the ⋯ panel, including when the change came from a link inside it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the address is the trigger
+  useEffect(() => setMore(false), [hash]);
+
+  // A press anywhere outside the panel and its button closes it, as a menu
+  // does. Only listened for while it is open.
+  useEffect(() => {
+    if (!more) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!(event.target instanceof Node) || end.current?.contains(event.target) !== true) {
+        setMore(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointer);
+    return () => document.removeEventListener('pointerdown', onPointer);
+  }, [more]);
+
+  // A button or link in the panel has done what it was pressed for, so the
+  // panel closes. Not the theme toggle, which cycles and is pressed until it
+  // lands where wanted, and not a select, whose value is chosen in a picker of
+  // its own. On a desktop there is no panel and this sets false to false.
+  const closeAfterChoice = (event: MouseEvent<HTMLDivElement>) => {
+    const pressed = event.target instanceof Element ? event.target.closest('a, button') : null;
+    if (pressed !== null && !pressed.classList.contains('theme-toggle')) setMore(false);
+  };
 
   // Moving to another page or tab starts at its top, not wherever the last one
   // was left scrolled. Except an address that lands on a section of its page:
@@ -79,6 +120,10 @@ export function AppShell({
         setPalette((open) => !open);
       } else if (event.key === 'Escape') {
         setDrawer(false);
+        // Focus inside the panel would be left on a control that is about to
+        // be hidden: hand it back to the button that opened it.
+        if (end.current?.contains(document.activeElement) === true) moreButton.current?.focus();
+        setMore(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -170,7 +215,30 @@ export function AppShell({
           >
             ?
           </button>
-          <div className="shell-controls">{controls}</div>
+          <div className="shell-end" ref={end}>
+            {status}
+            <button
+              aria-controls="shell-controls"
+              aria-expanded={more}
+              aria-label={t('More')}
+              className="shell-more"
+              data-tour="more"
+              onClick={() => setMore((open) => !open)}
+              ref={moreButton}
+              title={t('More')}
+              type="button"
+            >
+              <Icon name="more" size={18} />
+            </button>
+            {/* biome-ignore lint/a11y/useKeyWithClickEvents: a delegated listener; the buttons and links inside carry the keyboard */}
+            <div
+              className={`shell-controls${more ? ' shell-controls-open' : ''}`}
+              id="shell-controls"
+              onClick={closeAfterChoice}
+            >
+              {controls}
+            </div>
+          </div>
         </header>
         <StatusLine />
         <div className="shell-content">{children}</div>

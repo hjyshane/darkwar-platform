@@ -15,8 +15,10 @@ export const fr: Catalog = {
   'Changed {time} by {name}': 'Modifié {time} par {name}',
   'Close the menu': 'Fermer le menu',
   'Collapse the sidebar': 'Réduire la barre latérale',
+  'Colour theme: {current}': 'Thème de couleur : {current}',
   'Colour theme: {current}. Press for {next}.':
     'Thème de couleur : {current}. Appuyez pour {next}.',
+  More: 'Plus',
   'Continue with {provider}': 'Continuer avec {provider}',
   Copied: 'Copié',
   'Copy coordinates': 'Copier les coordonnées',

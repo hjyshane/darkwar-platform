@@ -62,7 +62,7 @@ export const SHELL_GUIDE: Guide = {
       body: 'Real-time sync means the collector is sending data now. If it says stopped, every figure is as of the last time it checked in; point at it to see when.',
     },
     {
-      anchor: ['language'],
+      anchor: ['language', 'more'],
       title: 'Your language',
       body: "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.",
     },

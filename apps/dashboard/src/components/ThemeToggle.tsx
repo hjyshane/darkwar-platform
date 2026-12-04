@@ -46,6 +46,12 @@ export function ThemeToggle() {
       type="button"
     >
       <ThemeIcon preference={preference} />
+      {/* Drawn only in the phone's ⋯ panel (shell.css), where a lone icon in
+          a list of worded buttons would say nothing. The start of the
+          sentence above, so what is read and what is seen agree. */}
+      <span className="theme-toggle-text">
+        {t('Colour theme: {current}', { current: t(themeLabel(preference)) })}
+      </span>
     </button>
   );
 }

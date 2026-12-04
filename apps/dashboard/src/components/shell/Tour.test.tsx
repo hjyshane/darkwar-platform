@@ -41,6 +41,15 @@ async function settle() {
 }
 
 describe('Tour', () => {
+  it('points the language step at the ⋯ button when the picker is behind it', async () => {
+    // A phone: the language picker is in the closed ⋯ panel, so only ⋯ is drawn.
+    placed('more');
+    render(<Tour replay={0} route="home" />);
+    await settle();
+
+    expect(screen.getByRole('dialog').textContent).toContain('Your language');
+  });
+
   it("walks the frame's guide over what is on screen and remembers it", async () => {
     // Only two of the frame's anchors are drawn; the rest are left out.
     placed('find');
