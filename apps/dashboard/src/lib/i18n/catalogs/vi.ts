@@ -492,6 +492,8 @@ export const vi: Catalog = {
   'Day, row {n}': 'Ngày, hàng {n}',
   "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts each round once its damage board was opened inside the event: round 1 is who was on the board when round 2 began, and round 2 is whoever's damage grew after that; a round whose board was not opened after it ended shows ?N. Hover a cell for the detail.":
     'Số ngày và sự kiện đọc là {ratio}: số ngày bảng được đọc cho liên minh, và thành viên ghi điểm trong bao nhiêu ngày đó. Ngày Duel là thứ Hai đến thứ Bảy: Duel không diễn ra vào Chủ nhật. Ngày không ai ghi nhận sẽ bị bỏ qua, nên khoảng trống trong dữ liệu của ta không bao giờ tính bất lợi cho ai; dấu gạch nghĩa là không có gì để đánh giá. ● đánh dấu dưới một nửa. Black Gold là đã chơi / có tên, từ các trận có ghi được báo cáo. Công trình là số cấp đã tăng theo những gì các lần quét bản đồ thấy được. Cột có dấu ✎ do sĩ quan đánh dấu, không phải ghi nhận tự động, và ?N là số ngày sự kiện không ai đánh dấu cho thành viên này. Capital Clash tính thành viên có mặt khi họ có trên bảng điểm (top 100 của cụm máy chủ), dịch chuyển vào thủ đô, hoặc có thành phố bên trong trong lúc trận diễn ra; vắng mặt khi họ được thấy ở bên ngoài trong 15 phút cuối của trận và không thuộc trường hợp nào ở trên; còn lại là ?N, tức không rõ. Frankie tính mỗi vòng khi bảng sát thương được mở trong sự kiện: vòng 1 là những ai có trên bảng khi vòng 2 bắt đầu, và vòng 2 là những ai có sát thương tăng sau đó; vòng mà bảng không được mở sau khi kết thúc sẽ hiện ?N. Rê chuột lên một ô để xem chi tiết.',
+  'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.':
+    'Server Clash tính một thành viên là có mặt khi họ dịch chuyển vào một thủ đô trong ngày đó, ngoài Capital Clash; một ngày thứ Bảy có từ ba thành viên trở lên làm vậy được tính là đã diễn ra dù không ai khai báo. Những người khác là ?N, không bao giờ là vắng mặt, trừ khi sĩ quan đã đánh dấu họ.',
   'Days captured': 'Số ngày đã ghi nhận',
   'Default colour': 'Màu mặc định',
   'Default for guides': 'Mặc định cho hướng dẫn',
@@ -982,8 +984,8 @@ export const vi: Catalog = {
     'Không có Large Treasure Spot nào trên máy chủ {server} theo những gì bản đồ đã thấy.',
   'No Ruby-shop entries yet. Open the shop in the game once.':
     'Chưa có mục Ruby-shop nào. Hãy mở cửa hàng trong game một lần.',
-  'No Server Clash is on record yet. Officers record who took part, with an optional score and damage, on Participation.':
-    'Chưa có Server Clash nào được ghi nhận. Sĩ quan ghi ai đã tham gia, kèm điểm và sát thương tùy chọn, ở mục Tham gia.',
+  'No Server Clash is on record yet. A Saturday appears once three or more members are seen teleporting into a capital, or once an officer records it on Participation.':
+    'Chưa có Server Clash nào được ghi nhận. Một ngày thứ Bảy sẽ hiện ra khi thấy từ ba thành viên trở lên dịch chuyển vào một thủ đô, hoặc khi sĩ quan ghi nó ở mục Tham gia.',
   "No account to plan for yet. A character's levels, items and buffs arrive with its next login the collector sees — or enter them by hand:":
     'Chưa có tài khoản để lập kế hoạch. Cấp, vật phẩm và buff của nhân vật sẽ đến với lần đăng nhập tiếp theo mà bộ thu thập thấy — hoặc nhập thủ công:',
   'No alliance here has been captured twice yet, so there is nothing to compare. The ranking boards are read when somebody opens them, not on a schedule.':
@@ -1122,8 +1124,8 @@ export const vi: Catalog = {
   'Nothing on the calendar for this day.': 'Không có gì trên lịch ngày này.',
   'Nothing posted yet.': 'Chưa có bài đăng nào.',
   'Nothing put down: {why}.': 'Không đặt được gì: {why}.',
-  'Nothing reads this event from the game yet, so every cell is what an officer recorded on Participation. Damage is the figure from the battle log, shown only when one has been typed.':
-    'Chưa có gì đọc sự kiện này từ game, nên mọi ô là do sĩ quan ghi ở mục Tham gia. Sát thương là số từ nhật ký trận, chỉ hiện khi đã được nhập.',
+  'Took part: teleported into a capital on a Server Clash day that is not a Capital Clash, or ticked by an officer, whose tick always wins. A Saturday when three or more members move in is counted as held without anybody declaring it. Nobody is marked not there from the map: only the moves that reached the collector are seen. Score and damage are what an officer typed on Participation.':
+    'Đã tham gia: dịch chuyển vào một thủ đô vào ngày Server Clash không phải Capital Clash, hoặc được sĩ quan đánh dấu, và dấu của sĩ quan luôn được ưu tiên. Một ngày thứ Bảy có từ ba thành viên trở lên vào thủ đô được tính là đã diễn ra dù không ai khai báo. Không ai bị coi là vắng mặt chỉ dựa vào bản đồ: chỉ thấy được những lần di chuyển đã đến bộ thu thập. Điểm và sát thương là do sĩ quan nhập ở mục Tham gia.',
   'Nothing saved yet.': 'Chưa lưu gì.',
   'Nothing starred yet. The ☆ beside a player, alliance or server adds it here.':
     'Chưa gắn sao gì. Dấu ☆ cạnh người chơi, liên minh hoặc máy chủ sẽ thêm nó vào đây.',
@@ -1424,8 +1426,8 @@ export const vi: Catalog = {
   'Saving…': 'Đang lưu…',
   'Scanned servers ({count})': 'Máy chủ đã quét ({count})',
   Score: 'Điểm',
-  'Score and damage per member per battle · recorded by officers':
-    'Điểm và sát thương mỗi thành viên mỗi trận · do sĩ quan ghi',
+  'Score and damage per member per battle · took part from teleports and officer ticks':
+    'Điểm và sát thương mỗi thành viên mỗi trận · tham gia theo dịch chuyển và dấu của sĩ quan',
   'Score for {name}': 'Điểm cho {name}',
   'Score per member per battle · took part from the board, teleports and the map':
     'Điểm mỗi thành viên mỗi trận · tham gia tính từ bảng, dịch chuyển và bản đồ',

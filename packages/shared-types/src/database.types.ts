@@ -3129,6 +3129,7 @@ export type Database = {
           occupy_alliance_external_id: string | null
           parser_version: string
           raw: Json
+          server_id: number | null
           snapshot_id: string
           source_command: string
         }
@@ -3145,6 +3146,7 @@ export type Database = {
           occupy_alliance_external_id?: string | null
           parser_version: string
           raw?: Json
+          server_id?: number | null
           snapshot_id: string
           source_command: string
         }
@@ -3161,6 +3163,7 @@ export type Database = {
           occupy_alliance_external_id?: string | null
           parser_version?: string
           raw?: Json
+          server_id?: number | null
           snapshot_id?: string
           source_command?: string
         }
@@ -3185,6 +3188,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "collectors"
             referencedColumns: ["collector_id"]
+          },
+          {
+            foreignKeyName: "capital_clash_times_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "capital_clash_times_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
           },
         ]
       }
@@ -10311,6 +10328,7 @@ export type Database = {
           ends_at: string | null
           held_on: string | null
           note: string | null
+          server_id: number | null
           starts_at: string | null
         }
         Relationships: []
