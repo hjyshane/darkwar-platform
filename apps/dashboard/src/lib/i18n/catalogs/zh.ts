@@ -2501,4 +2501,6 @@ export const zh: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     '{names} 的兑换码正在等待：所用的商城登录已过期。重新连接即可领取。',
   'Link again': '重新连接',
+  'Stay signed in': '保持登录',
+  'Untick on a shared computer.': '在公用电脑上请取消勾选。',
 };

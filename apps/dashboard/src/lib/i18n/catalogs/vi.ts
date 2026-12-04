@@ -2569,4 +2569,6 @@ export const vi: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     'Mã quà tặng cho {names} đang chờ: phiên đăng nhập cửa hàng đã hết hạn. Hãy liên kết lại để nhận.',
   'Link again': 'Liên kết lại',
+  'Stay signed in': 'Duy trì đăng nhập',
+  'Untick on a shared computer.': 'Bỏ chọn nếu dùng máy tính chung.',
 };

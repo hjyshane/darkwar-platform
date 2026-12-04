@@ -2594,4 +2594,6 @@ export const de: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     'Geschenkcodes für {names} warten: Der verwendete Store-Login ist abgelaufen. Verknüpfe erneut, um sie zu erhalten.',
   'Link again': 'Erneut verknüpfen',
+  'Stay signed in': 'Angemeldet bleiben',
+  'Untick on a shared computer.': 'Auf einem geteilten Computer das Häkchen entfernen.',
 };
