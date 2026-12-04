@@ -49,7 +49,7 @@ export const SHELL_GUIDE: Guide = {
     {
       anchor: ['find'],
       title: 'Jump to any screen',
-      body: 'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen or an alliance to go straight there.',
+      body: 'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen to go straight there.',
     },
     {
       anchor: ['status'],

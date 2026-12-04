@@ -2406,8 +2406,8 @@ export const fr: Catalog = {
   'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
     "Chaque écran est dans le menu : Accueil, votre alliance, Outils, Guides et Carte. Une entrée à plusieurs écrans se déplie pour les lister. Sur téléphone, le menu s'ouvre avec le bouton ☰.",
   'Jump to any screen': "Accéder à n'importe quel écran",
-  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen or an alliance to go straight there.':
-    "Appuyez sur Ctrl K (⌘ K sur Mac), ou sur ce champ, et tapez le nom d'un écran ou d'une alliance pour y aller directement.",
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen to go straight there.':
+    "Appuyez sur Ctrl K (⌘ K sur Mac), ou sur ce champ, et tapez le nom d'un écran pour y aller directement.",
   'Game time at a glance': "L'heure du jeu d'un coup d'œil",
   "The server's clock, the current season, and the next event your alliance has on, counting down.":
     "L'horloge du serveur, la saison en cours et le prochain événement de votre alliance, avec son compte à rebours.",

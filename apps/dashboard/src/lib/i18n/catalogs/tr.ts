@@ -2377,8 +2377,8 @@ export const tr: Catalog = {
   'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
     'Her ekran menüde: Ana Sayfa, ittifakın, Araçlar, Rehberler ve Harita. Birden fazla ekranı olan giriş, açılınca onları listeler. Telefonda menü ☰ düğmesiyle açılır.',
   'Jump to any screen': 'Herhangi bir ekrana atla',
-  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen or an alliance to go straight there.':
-    "Ctrl K tuşlarına bas (Mac'te ⌘ K) ya da bu kutuya tıkla; bir ekranın veya ittifakın adını yazıp doğrudan oraya git.",
+  'Press Ctrl K (⌘ K on a Mac), or this box, and type the name of a screen to go straight there.':
+    "Ctrl K tuşlarına bas (Mac'te ⌘ K) ya da bu kutuya tıkla; bir ekranın adını yazıp doğrudan oraya git.",
   'Game time at a glance': 'Oyun saati tek bakışta',
   "The server's clock, the current season, and the next event your alliance has on, counting down.":
     'Sunucunun saati, geçerli sezon ve ittifakının sıradaki etkinliği için geri sayım.',
