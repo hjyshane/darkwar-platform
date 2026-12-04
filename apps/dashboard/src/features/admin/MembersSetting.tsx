@@ -437,40 +437,46 @@ export function MembersSetting() {
           <p className="subtle">
             Signed up and asked for {active?.code ?? 'this alliance'}, with no invitation code.
           </p>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Email</th>
-                <th scope="col">Signed up</th>
-                <th scope="col">Decide</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(waiting ?? []).map((person) => (
-                <tr key={person.user_id}>
-                  <td className="label">{person.email}</td>
-                  <td className="label">
-                    {person.created_at === null ? (
-                      <span className="subtle">—</span>
-                    ) : (
-                      <time dateTime={person.created_at}>
-                        {joined.format(new Date(person.created_at))}
-                      </time>
-                    )}
-                  </td>
-                  <td>
-                    <button
-                      disabled={letIn.isPending}
-                      onClick={() => letIn.mutate(person.user_id)}
-                      type="button"
-                    >
-                      Let in
-                    </button>
-                  </td>
+          {/* Wrapped so the table scrolls on a phone instead of the page (it was
+              433px at 375). No `.label` cells here or in Claims below: inside
+              .table-wrap those are pinned, and two pinned columns slide over
+              each other — and an email clamped to 9rem is no use to decide on. */}
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Email</th>
+                  <th scope="col">Signed up</th>
+                  <th scope="col">Decide</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {(waiting ?? []).map((person) => (
+                  <tr key={person.user_id}>
+                    <td>{person.email}</td>
+                    <td>
+                      {person.created_at === null ? (
+                        <span className="subtle">—</span>
+                      ) : (
+                        <time dateTime={person.created_at}>
+                          {joined.format(new Date(person.created_at))}
+                        </time>
+                      )}
+                    </td>
+                    <td>
+                      <button
+                        disabled={letIn.isPending}
+                        onClick={() => letIn.mutate(person.user_id)}
+                        type="button"
+                      >
+                        Let in
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
 
@@ -481,49 +487,51 @@ export function MembersSetting() {
             What each account says it is. Approving is what writes <strong>Player</strong> below —
             the member cannot do it themselves.
           </p>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Account</th>
-                <th scope="col">Claims to be</th>
-                <th scope="col">Note</th>
-                <th scope="col">Decide</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(claims ?? []).map((claim) => {
-                const account = members.find((member) => member.user_id === claim.user_id);
-                const player = (players ?? []).find(
-                  (candidate) => candidate.player_id === claim.player_id,
-                );
-                return (
-                  <tr key={claim.user_id}>
-                    <td className="label">{account?.display_name ?? claim.user_id}</td>
-                    <td className="label">{player?.current_name ?? claim.player_id}</td>
-                    <td>{claim.note ?? '—'}</td>
-                    <td>
-                      <span className="actions">
-                        <button
-                          disabled={decide.isPending}
-                          onClick={() => decide.mutate({ userId: claim.user_id, approve: true })}
-                          type="button"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          disabled={decide.isPending}
-                          onClick={() => decide.mutate({ userId: claim.user_id, approve: false })}
-                          type="button"
-                        >
-                          Reject
-                        </button>
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Account</th>
+                  <th scope="col">Claims to be</th>
+                  <th scope="col">Note</th>
+                  <th scope="col">Decide</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(claims ?? []).map((claim) => {
+                  const account = members.find((member) => member.user_id === claim.user_id);
+                  const player = (players ?? []).find(
+                    (candidate) => candidate.player_id === claim.player_id,
+                  );
+                  return (
+                    <tr key={claim.user_id}>
+                      <td>{account?.display_name ?? claim.user_id}</td>
+                      <td>{player?.current_name ?? claim.player_id}</td>
+                      <td>{claim.note ?? '—'}</td>
+                      <td>
+                        <span className="actions">
+                          <button
+                            disabled={decide.isPending}
+                            onClick={() => decide.mutate({ userId: claim.user_id, approve: true })}
+                            type="button"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            disabled={decide.isPending}
+                            onClick={() => decide.mutate({ userId: claim.user_id, approve: false })}
+                            type="button"
+                          >
+                            Reject
+                          </button>
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
 

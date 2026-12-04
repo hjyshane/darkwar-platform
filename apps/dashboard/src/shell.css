@@ -1125,6 +1125,17 @@ button.shell-link {
   padding: var(--space-3);
 }
 
+/* Grids nested in <main>, and `main > *` (index.css) only reaches the outer
+ * one. Their items defaulted to min-width: auto, so the period picker and the
+ * toolbar set each column at their own width: 379px on a 375px phone, and the
+ * whole page slid sideways by 16px. Shrinking lets the picker's ellipsis and
+ * the table's own wrapper take the overflow, as everywhere else. */
+.roster-screen > *,
+.roster-board > *,
+.member-period > * {
+  min-width: 0;
+}
+
 .roster-board .table-wrap {
   margin: 0;
 }
@@ -1168,6 +1179,15 @@ button.shell-link {
 
 .participation-board .table-wrap {
   margin: 0;
+}
+
+/* As on Members: grids nested in <main>, out of reach of `main > *`. The
+ * by-event table set the column at its full width (860px at 375px on Server
+ * Clash), so the whole page slid sideways instead of the table scrolling in
+ * its wrapper. Frankie and both clashes draw this screen. */
+.participation-screen > *,
+.participation-board > * {
+  min-width: 0;
 }
 
 .entity-foot .subtle {

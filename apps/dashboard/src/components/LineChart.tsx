@@ -445,36 +445,44 @@ export function LineChart({
       </figcaption>
 
       {/* The same numbers as a table, for anything that cannot read an SVG.
-          One column per series; rows in time order. */}
-      <table className="visually-hidden">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('When')}</th>
-            {series.map((line) => (
-              <th key={line.name} scope="col">
-                {line.name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {times.map((time) => (
-            <tr key={time}>
-              <th scope="row">{formatTime(time)}</th>
-              {series.map((line) => {
-                const at = line.points.find((point) => point.t === time);
-                const format = (line.axis ?? 'left') === 'right' ? rightFormat : formatValue;
-                return (
-                  <td key={line.name}>
-                    {at === undefined || at.v === null ? t('not observed') : format(at.v)}
-                  </td>
-                );
-              })}
+          One column per series; rows in time order.
+
+          Hidden by a wrapper, not by putting the class on the table: a table
+          is never narrower than its cells whatever width it is given, so a
+          "1px" table of dates and figures stood 500-1,100px wide off the
+          chart's edge and slid the player page sideways on a phone. A div
+          honours the 1px and its overflow clips what is inside. */}
+      <div className="visually-hidden">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('When')}</th>
+              {series.map((line) => (
+                <th key={line.name} scope="col">
+                  {line.name}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {times.map((time) => (
+              <tr key={time}>
+                <th scope="row">{formatTime(time)}</th>
+                {series.map((line) => {
+                  const at = line.points.find((point) => point.t === time);
+                  const format = (line.axis ?? 'left') === 'right' ? rightFormat : formatValue;
+                  return (
+                    <td key={line.name}>
+                      {at === undefined || at.v === null ? t('not observed') : format(at.v)}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

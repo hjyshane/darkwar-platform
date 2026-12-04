@@ -798,6 +798,9 @@ tbody tr:hover {
 .toolbar {
   align-items: center;
   display: flex;
+  /* Search, count and the ★ chip are wider than a phone together; the chip
+   * takes the next line rather than pushing the page sideways. */
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
 }
@@ -6950,6 +6953,7 @@ button.calendar-bar:focus-visible,
 
 .select {
   display: inline-block;
+  max-width: 100%;
   position: relative;
 }
 
@@ -6963,7 +6967,11 @@ button.calendar-bar:focus-visible,
   background-position: calc(100% - 1rem) 55%, calc(100% - 0.7rem) 55%;
   background-repeat: no-repeat;
   background-size: 0.3rem 0.3rem;
+  box-sizing: border-box;
   display: inline-flex;
+  /* No wider than where it sits, so a long value ends in the ellipsis below
+   * instead of widening the page (the members' period picker on a phone). */
+  max-width: 100%;
   min-width: 6rem;
   padding: var(--space-2) 1.75rem var(--space-2) var(--space-3);
   text-align: left;
@@ -6986,6 +6994,9 @@ button.calendar-bar:focus-visible,
 }
 
 .select-value {
+  /* A flex item: without this it keeps its full text width and the ellipsis
+   * never shows. */
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
