@@ -21,10 +21,12 @@
 --          629's score board for that day is read
 --   11-29  (Sun) Alpha moves in during the clash
 --   12-05  (Sat) Alpha, Bravo, Delta move in; nobody declared anything
+--   12-19  (Sat) an officer declared a Capital Clash none of whose board or
+--          finish reached us; Alpha, Bravo, Charlie move in
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(23);
 
 insert into public.servers (server_id, server_group, is_tracked)
 values (629, 'unknown', false)
@@ -109,6 +111,9 @@ select pg_temp.moved('29a', 1, '2026-11-29 14:30Z', 495496);
 select pg_temp.moved('05a', 1, '2026-12-05 14:05Z', 495496);
 select pg_temp.moved('05b', 2, '2026-12-05 14:15Z', 495496);
 select pg_temp.moved('05d', 4, '2026-12-05 14:25Z', 495496);
+select pg_temp.moved('19a', 1, '2026-12-19 14:10Z', 495496);
+select pg_temp.moved('19b', 2, '2026-12-19 14:20Z', 495496);
+select pg_temp.moved('19c', 3, '2026-12-19 14:30Z', 495496);
 -- Going HOME on a Saturday is not taking part.
 select pg_temp.moved('05c', 3, '2026-12-05 16:30Z', 390441);
 
@@ -131,7 +136,8 @@ values (gen_random_uuid(), '00000000-0000-4000-8000-0000003640b5',
         '00000000-0000-4000-8000-000000000c01', 580, 629, 1187000000000629,
         '2026-11-28', 'SEN', 1, 900000);
 
-insert into public.attendance_event_days (kind, held_on) values ('server_clash', '2026-11-25');
+insert into public.attendance_event_days (kind, held_on) values
+  ('server_clash', '2026-11-25'), ('capital_clash', '2026-12-19');
 insert into public.event_attendance (kind, held_on, player_id, attended)
 values ('server_clash', '2026-11-28', '00000000-0000-4000-8000-000000364103', false);
 
@@ -153,7 +159,7 @@ $$;
 create function pg_temp.v(who text, k text, day date) returns text language sql as $$
   select coalesce(
     (select coalesce(v.attended::text, 'unknown')
-       from public.event_verdicts('2026-11-09 02:00Z', '2026-12-14 02:00Z') v
+       from public.event_verdicts('2026-11-09 02:00Z', '2026-12-21 02:00Z') v
        join public.players p on p.player_id = v.player_id
       where p.current_name = who and v.kind = k and v.held_on = day and v.round = 0),
     'no row');
@@ -209,11 +215,14 @@ select is(pg_temp.v('Alpha', 'server_clash', '2026-11-21'), 'no row',
 select is(pg_temp.v('Bravo', 'server_clash', '2026-11-25')
           || ' ' || pg_temp.v('Alpha', 'server_clash', '2026-11-25'), 'true unknown',
   'a declared Server Clash on a weekday counts its movers');
+select is(pg_temp.v('Alpha', 'server_clash', '2026-12-19')
+          || ' ' || pg_temp.v('Alpha', 'capital_clash', '2026-12-19'), 'no row true',
+  'a Saturday declared as Capital Clash is not a Server Clash, even with no board or finish');
 select is(pg_temp.v('Alpha', 'server_clash', '2026-11-14')
           || ' ' || pg_temp.v('Alpha', 'server_clash', '2026-11-29'), 'no row no row',
   'moves on a Capital Clash day are Capital Clash, not Server Clash');
 select is((select r.typed_events -> 'server_clash'
-             from public.member_participation('2026-11-09 02:00Z', '2026-12-14 02:00Z') r
+             from public.member_participation('2026-11-09 02:00Z', '2026-12-21 02:00Z') r
             where r.current_name = 'Bravo'),
   '{"held": 3, "attended": 3, "missed": 0, "score": null}'::jsonb,
   'the participation report counts the same three Server Clashes');

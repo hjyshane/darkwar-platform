@@ -43,7 +43,8 @@
 --    those moves were counted as a Capital Clash that was never fought.
 --
 --    Now a member who teleported into a capital block on a game day that is
---    not a Capital Clash (no board of our group, no window of our server) took
+--    not a Capital Clash (no board of our group, no window of our server, not
+--    declared or ticked as one -- Capital Clash is often a Saturday too) took
 --    part in that day's Server Clash. A SATURDAY with three or more of the
 --    alliance's members doing so is a Server Clash held, even when nobody
 --    declared it; one or two could be anything. A declared or ticked Server
@@ -295,6 +296,9 @@ as $$
        and public.in_capital_zone(r.point_id)
        and r.game_uid in (select m.game_uid from members m)
   ),
+  -- Capital Clash is fought on Saturdays too (10-17, 10-31, 11-14), so a day
+  -- an officer declared or ticked as one is not a Server Clash either, even
+  -- when neither its board nor its finish ever reached us.
   server_moves as (
     select s.game_uid, s.held_on
       from server_moved s
@@ -302,6 +306,10 @@ as $$
      where s.held_on >= b.first_day and s.held_on < b.end_day
        and s.held_on not in (select c.held_on from capital_boards c)
        and s.held_on not in (select w.held_on from capital_windows w)
+       and s.held_on not in (select d.held_on from public.attendance_event_days d
+                              where d.kind = 'capital_clash')
+       and s.held_on not in (select a.held_on from public.event_attendance a
+                              where a.kind = 'capital_clash')
   ),
   -- A Saturday with at least three of the alliance's members moving in is a
   -- Server Clash held, declared or not. Fewer could be anything.
