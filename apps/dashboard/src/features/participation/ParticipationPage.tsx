@@ -12,6 +12,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
+import { Explain } from '../../components/Explain';
 import { SortableTh } from '../../components/SortableTh';
 import { StatTile } from '../../components/StatTile';
 import { BarCell } from '../../components/ui/BarCell';
@@ -732,17 +733,19 @@ export function ParticipationPage() {
             </table>
           </div>
 
-          <p className="note">
-            {rich(
-              t(
-                "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts each round once its damage board was opened inside the event: round 1 is who was on the board when round 2 began, and round 2 is whoever's damage grew after that; a round whose board was not opened after it ended shows ?N. Hover a cell for the detail.",
-              ),
-              { ratio: <strong>{t('scored / read')}</strong> },
-            )}{' '}
-            {t(
-              'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.',
-            )}
-          </p>
+          <Explain>
+            <p className="note">
+              {rich(
+                t(
+                  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts each round once its damage board was opened inside the event: round 1 is who was on the board when round 2 began, and round 2 is whoever's damage grew after that; a round whose board was not opened after it ended shows ?N. Hover a cell for the detail.",
+                ),
+                { ratio: <strong>{t('scored / read')}</strong> },
+              )}{' '}
+              {t(
+                'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.',
+              )}
+            </p>
+          </Explain>
         </div>
       )}
 

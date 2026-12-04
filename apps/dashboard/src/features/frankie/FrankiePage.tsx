@@ -9,6 +9,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
+import { Explain } from '../../components/Explain';
 import { SortableTh } from '../../components/SortableTh';
 import { StatTile } from '../../components/StatTile';
 import { Sparkline } from '../../components/ui/Sparkline';
@@ -253,11 +254,13 @@ export function FrankiePage() {
             </table>
           </div>
           {previous !== undefined && latest !== undefined && (
-            <p className="note">
-              {t(
-                'Only events whose damage board was opened (or typed in by an officer) appear. A missing date is an event nobody captured, not a day without Frankie.',
-              )}
-            </p>
+            <Explain>
+              <p className="note">
+                {t(
+                  'Only events whose damage board was opened (or typed in by an officer) appear. A missing date is an event nobody captured, not a day without Frankie.',
+                )}
+              </p>
+            </Explain>
           )}
         </div>
       )}
@@ -302,14 +305,16 @@ export function FrankiePage() {
               </tbody>
             </table>
           </div>
-          <p className="note">
-            {rich(
-              t(
-                'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks under half. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.',
-              ),
-              { hit: <strong>{t('Hit')}</strong> },
-            )}
-          </p>
+          <Explain>
+            <p className="note">
+              {rich(
+                t(
+                  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks under half. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.',
+                ),
+                { hit: <strong>{t('Hit')}</strong> },
+              )}
+            </p>
+          </Explain>
         </div>
       )}
     </section>

@@ -787,7 +787,6 @@ export const es: Catalog = {
   'Its data does not match its kind, so the guide leaves it out. Delete it and write it again.':
     'Sus datos no coinciden con su tipo, así que la guía lo omite. Elimínalo y vuelve a escribirlo.',
   Join: 'Unirse',
-  'Join (raw)': 'Unirse (en bruto)',
   'Join your alliance': 'Únete a tu alianza',
   'Joining…': 'Uniéndote…',
   'Joins need approval': 'Unirse requiere aprobación',
@@ -1988,7 +1987,6 @@ export const es: Catalog = {
   'may have moved': 'puede haberse movido',
   'may have moved, and the shield may have changed':
     'puede haberse movido, y el escudo puede haber cambiado',
-  'meaning unconfirmed': 'significado sin confirmar',
   'measured from {day}': 'medido desde el {day}',
   members: 'miembros',
   'members with no damage on any event': 'miembros sin daño en ningún evento',
@@ -2659,4 +2657,7 @@ export const es: Catalog = {
     'Salió una prueba en los últimos diez minutos. Inténtalo más tarde.',
   'Last alert failed: {error}': 'Último aviso fallido: {error}',
   'That character is not linked to your account.': 'Ese personaje no está vinculado a tu cuenta.',
+  'How to read this': 'Cómo leer esto',
+  "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
+    'El juego indica {value} como ajuste de ingreso de esta alianza. Aún no está confirmado si significa que cualquiera puede unirse o que la solicitud necesita aprobación.',
 };

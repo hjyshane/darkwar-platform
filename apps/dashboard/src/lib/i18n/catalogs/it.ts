@@ -790,7 +790,6 @@ export const it: Catalog = {
   'Its data does not match its kind, so the guide leaves it out. Delete it and write it again.':
     'I suoi dati non corrispondono al suo tipo, quindi la guida lo esclude. Eliminalo e scrivilo di nuovo.',
   Join: 'Unisciti',
-  'Join (raw)': 'Ingresso (grezzo)',
   'Join your alliance': 'Unisciti alla tua alleanza',
   'Joining…': 'Adesione…',
   'Joins need approval': 'Gli ingressi richiedono approvazione',
@@ -1996,7 +1995,6 @@ export const it: Catalog = {
   'may have moved': 'potrebbe essersi spostato',
   'may have moved, and the shield may have changed':
     'potrebbe essersi spostato, e lo scudo potrebbe essere cambiato',
-  'meaning unconfirmed': 'significato non confermato',
   'measured from {day}': 'misurato dal {day}',
   members: 'membri',
   'members with no damage on any event': 'membri senza danni in nessun evento',
@@ -2668,4 +2666,7 @@ export const it: Catalog = {
   'Last alert failed: {error}': 'Ultimo avviso non riuscito: {error}',
   'That character is not linked to your account.':
     'Questo personaggio non è collegato al tuo account.',
+  'How to read this': 'Come leggerlo',
+  "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
+    "Il gioco riporta {value} come impostazione di adesione di quest'alleanza. Non è ancora confermato se significhi che chiunque può entrare o che una richiesta va approvata.",
 };

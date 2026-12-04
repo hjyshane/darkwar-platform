@@ -770,7 +770,6 @@ export const ko: Catalog = {
   'Its data does not match its kind, so the guide leaves it out. Delete it and write it again.':
     '데이터가 종류와 맞지 않아 가이드에서 제외됐어요. 삭제하고 다시 작성하세요.',
   Join: '가입',
-  'Join (raw)': '가입 (원본)',
   'Join your alliance': '연맹 가입',
   'Joining…': '가입 중…',
   'Joins need approval': '가입 승인 필요',
@@ -1951,7 +1950,6 @@ export const ko: Catalog = {
   max: '최대',
   'may have moved': '이동했을 수 있음',
   'may have moved, and the shield may have changed': '이동했거나 보호막 상태가 바뀌었을 수 있음',
-  'meaning unconfirmed': '의미 미확인',
   'measured from {day}': '{day}부터 측정',
   members: '멤버',
   'members with no damage on any event': '모든 이벤트에서 피해량이 없는 멤버',
@@ -2616,4 +2614,7 @@ export const ko: Catalog = {
     '최근 10분 안에 테스트를 보냈어요. 나중에 다시 해 보세요.',
   'Last alert failed: {error}': '마지막 알림 실패: {error}',
   'That character is not linked to your account.': '이 캐릭터는 이 계정에 연결되어 있지 않아요.',
+  'How to read this': '보는 법',
+  "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
+    '게임이 보내 주는 이 연맹의 가입 설정 값은 {value}예요. 누구나 가입할 수 있다는 뜻인지, 신청하면 승인이 필요하다는 뜻인지는 아직 확인되지 않았어요.',
 };

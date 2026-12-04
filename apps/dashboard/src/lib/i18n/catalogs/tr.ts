@@ -779,7 +779,6 @@ export const tr: Catalog = {
   'Its data does not match its kind, so the guide leaves it out. Delete it and write it again.':
     'Verisi türüyle uyuşmuyor, bu yüzden rehber onu dışarıda bırakıyor. Sil ve yeniden yaz.',
   Join: 'Katıl',
-  'Join (raw)': 'Katıl (ham)',
   'Join your alliance': 'İttifakına katıl',
   'Joining…': 'Katılınıyor…',
   'Joins need approval': 'Katılım onay gerektirir',
@@ -1971,7 +1970,6 @@ export const tr: Catalog = {
   'may have moved': 'taşınmış olabilir',
   'may have moved, and the shield may have changed':
     'taşınmış olabilir, kalkan da değişmiş olabilir',
-  'meaning unconfirmed': 'anlamı doğrulanmadı',
   'measured from {day}': 'ölçüm başlangıcı: {day}',
   members: 'üye',
   'members with no damage on any event': 'hiçbir etkinlikte hasarı olmayan üyeler',
@@ -2641,4 +2639,7 @@ export const tr: Catalog = {
     'Son on dakikada bir test gönderildi. Daha sonra tekrar dene.',
   'Last alert failed: {error}': 'Son uyarı başarısız: {error}',
   'That character is not linked to your account.': 'Bu karakter hesabına bağlı değil.',
+  'How to read this': 'Nasıl okunur',
+  "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
+    'Oyun bu ittifakın katılım ayarını {value} olarak bildiriyor. Bunun herkesin katılabileceği mi yoksa başvurunun onay gerektirdiği mi anlamına geldiği henüz doğrulanmadı.',
 };

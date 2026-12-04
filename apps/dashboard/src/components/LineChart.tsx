@@ -18,6 +18,7 @@ import {
   wholeNumbers,
 } from '../lib/series';
 import { ChartWidth } from './ChartFlow';
+import { Explain } from './Explain';
 
 /** A line chart, in SVG, with no charting library.
  *
@@ -57,8 +58,9 @@ export interface LineChartProps {
   /** Formats a moment for the axis and the readout. */
   formatTime: (t: number) => string;
   height?: number;
-  /** Drawn under the plot as a note. For "captured when somebody opened the
-   * board, so the gaps are ours and not theirs". */
+  /** How to read the chart, folded behind ⓘ at the end of the legend. For
+   * "captured when somebody opened the board, so the gaps are ours and not
+   * theirs". */
   note?: string;
 }
 
@@ -389,10 +391,10 @@ export function LineChart({
        * moment is the exception rather than the rule. A line with no reading
        * anywhere is the only dash. */}
       <figcaption>
-        <span className="chart-readout">
+        <div className="chart-readout">
           <strong>
             {activeTime === null
-              ? (note ?? t('Latest reading — hover the chart, or drag the slider.'))
+              ? t('Latest reading — hover the chart, or drag the slider.')
               : formatTime(activeTime)}
           </strong>
           {/* Said once, in words. The legend entries look like the text they
@@ -441,7 +443,15 @@ export function LineChart({
               </button>
             );
           })}
-        </span>
+          {/* It used to stand in for the readout's headline, in bold, until
+              the cursor moved: a paragraph between the reader and the lines.
+              Now it waits at the end of the legend (UI review P1-10). */}
+          {note && (
+            <Explain>
+              <p>{note}</p>
+            </Explain>
+          )}
+        </div>
       </figcaption>
 
       {/* The same numbers as a table, for anything that cannot read an SVG.

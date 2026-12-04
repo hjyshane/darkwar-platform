@@ -759,7 +759,6 @@ export const zh: Catalog = {
   'Its data does not match its kind, so the guide leaves it out. Delete it and write it again.':
     '其数据与类型不符，因此攻略未显示它。请删除后重新编写。',
   Join: '加入',
-  'Join (raw)': '加入（原始）',
   'Join your alliance': '加入你的联盟',
   'Joining…': '加入中…',
   'Joins need approval': '加入需审批',
@@ -1903,7 +1902,6 @@ export const zh: Catalog = {
   max: '最大',
   'may have moved': '可能已移动',
   'may have moved, and the shield may have changed': '可能已移动，护盾状态也可能已变化',
-  'meaning unconfirmed': '含义未确认',
   'measured from {day}': '自 {day} 起计算',
   members: '成员',
   'members with no damage on any event': '在任何活动中都没有伤害的成员',
@@ -2559,4 +2557,7 @@ export const zh: Catalog = {
     '最近十分钟内已发送过测试。请稍后再试。',
   'Last alert failed: {error}': '上次提醒失败：{error}',
   'That character is not linked to your account.': '该角色未关联到你的账号。',
+  'How to read this': '如何解读',
+  "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
+    '游戏报告该联盟的加入设置为 {value}。这表示任何人都可以加入，还是申请需要批准，目前尚未确认。',
 };
