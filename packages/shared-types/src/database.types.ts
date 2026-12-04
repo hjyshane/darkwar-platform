@@ -11574,6 +11574,34 @@ export type Database = {
         Args: { p_old_primary?: string }
         Returns: undefined
       }
+      game_login_attach: {
+        Args: {
+          p_key: string
+          p_name: string
+          p_token: string
+          p_user_id: string
+        }
+        Returns: {
+          alliance_id: string
+          linked: boolean
+        }[]
+      }
+      game_login_issue: {
+        Args: { p_store: string; p_token: string }
+        Returns: undefined
+      }
+      game_login_move: {
+        Args: { p_new_token: string; p_store: string; p_token: string }
+        Returns: boolean
+      }
+      game_login_resolve: {
+        Args: { p_game_uid: number; p_key: string; p_token: string }
+        Returns: {
+          outcome: string
+          user_id: string
+        }[]
+      }
+      game_login_ticket: { Args: { p_token: string }; Returns: string }
       gift_code_progress: {
         Args: never
         Returns: {
@@ -12018,6 +12046,16 @@ export type Database = {
           server_id: number
         }[]
       }
+      my_game_sign_ins: {
+        Args: never
+        Returns: {
+          enabled: boolean
+          game_uid: number
+          last_used_at: string
+          made_account: boolean
+          name: string
+        }[]
+      }
       my_gift_keys: {
         Args: never
         Returns: {
@@ -12364,6 +12402,10 @@ export type Database = {
           last_move_at: string
           server_id: number
         }[]
+      }
+      set_game_sign_in: {
+        Args: { p_enabled: boolean; p_game_uid: number }
+        Returns: undefined
       }
       set_gift_auto_claim: { Args: { p_enabled: boolean }; Returns: number }
       set_gift_auto_claim_player: {

@@ -2399,4 +2399,19 @@ export const de: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     'Geschenkcodes für {names} warten: Der verwendete Store-Login ist abgelaufen. Verknüpfe erneut, um sie zu erhalten.',
   'Link again': 'Erneut verknüpfen',
+  'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
+    'Dieser Charakter ist bereits mit einem Konto verknüpft. Melde dich wie gewohnt bei diesem Konto an und schalte auf deiner Kontoseite „Mit dem Spiel anmelden“ ein. Nicht dein Konto? Frag einen Offizier.',
+  'Signing in with the game failed: {problem}': 'Anmeldung mit dem Spiel fehlgeschlagen: {problem}',
+  'Show the login QR': 'Anmelde-QR anzeigen',
+  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
+    'Kein Konto nötig: Beim ersten Mal wird eines angelegt. Stehst du auf der Liste einer unserer Allianzen, wirst du ohne Code Mitglied, mit deinem Charakter ausgewählt.',
+  'With the game': 'Mit dem Spiel',
+  'With an email': 'Mit einer E-Mail',
+  'Sign in with the game': 'Mit dem Spiel anmelden',
+  'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
+    'Erlaubt einem Charakter, sich ohne Passwort bei diesem Konto anzumelden, indem in Dark War ein QR gescannt wird. Nur für einen Charakter einschalten, den niemand sonst spielt: Wer ihn im Spiel öffnen kann, kann dann dieses Konto öffnen.',
+  'Made with the game: it signs in with the game, always.':
+    'Mit dem Spiel erstellt: meldet sich immer mit dem Spiel an.',
+  'This account was made with the game: sign in with the game to open it.':
+    'Dieses Konto wurde mit dem Spiel erstellt: Melde dich mit dem Spiel an, um es zu öffnen.',
 };

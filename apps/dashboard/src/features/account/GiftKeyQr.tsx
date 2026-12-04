@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n';
 import {
   POLL_MS,
   QR_LIFETIME_MS,
-  type QrPoll,
   type Store,
   gameLoginLink,
   pollQrLogin,
@@ -42,8 +41,52 @@ export interface ScannedLogin {
   store: Store;
 }
 
+/** One answer about a QR being waited for, from wherever the waiting is done. */
+export type SourcePoll<T> =
+  | { state: 'waiting' }
+  /** Carry on with this token at the other store. */
+  | { state: 'moved'; store: Store; token: string }
+  /** The QR expired or was refused: offer a new one. */
+  | { state: 'refused' }
+  | { state: 'unreadable' }
+  /** Stop, and say this as it is. */
+  | { state: 'stopped'; message: string }
+  | { state: 'done'; value: T };
+
+/** Where a QR comes from and who is asked about it. The Gift Center key asks the
+ * store straight from this browser (storeSource); signing in with the game asks
+ * the game-login function, which asks the store itself (0365). */
+export interface QrSource<T> {
+  request(store: Store): Promise<string>;
+  poll(token: string, store: Store): Promise<SourcePoll<T>>;
+}
+
+export const storeSource: QrSource<ScannedLogin> = {
+  request: (store) => requestQrToken(undefined, store),
+  poll: async (token, store) => {
+    const poll = await pollQrLogin(token, undefined, store);
+    switch (poll.state) {
+      case 'linked':
+        return { state: 'done', value: { uid: poll.uid, key: poll.key, name: poll.name, store } };
+      case 'refused':
+        return { state: 'refused' };
+      default:
+        return poll;
+    }
+  },
+};
+
 interface GiftKeyQrProps {
   onScanned: (login: ScannedLogin) => void;
+}
+
+interface StoreQrProps<T> {
+  source: QrSource<T>;
+  onDone: (value: T) => void;
+  /** The button that asks for the QR. */
+  startLabel: string;
+  /** Said above the QR, before the warning. */
+  intro?: ReactNode;
 }
 
 type View =
@@ -51,7 +94,8 @@ type View =
   | { phase: 'loading' }
   | { phase: 'showing'; token: string; image: string; deadline: number; store: Store }
   | { phase: 'expired' }
-  | { phase: 'failed'; problem: string };
+  | { phase: 'failed'; problem: string }
+  | { phase: 'stopped'; message: string };
 
 function countdown(ms: number): string {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
@@ -62,6 +106,12 @@ function countdown(ms: number): string {
  * game (0357). The QR and the polling talk to the store straight from this
  * browser (storeQr.ts); the key only leaves through `onScanned`, which saves it. */
 export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
+  const t = useT();
+  return <StoreQr source={storeSource} onDone={onScanned} startLabel={t('Link with the game')} />;
+}
+
+/** The store's login QR, shown until the game scans it, from any source. */
+export function StoreQr<T>({ source, onDone, startLabel, intro }: StoreQrProps<T>) {
   const t = useT();
   const [view, setView] = useState<View>(resumedView);
   const [now, setNow] = useState(() => Date.now());
@@ -74,13 +124,15 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
   // An account from the VN build scans the VN store's QR (0361).
   const [store, setStore] = useState<Store>('global');
   // The latest callback, without restarting the poll whenever the parent renders.
-  const scanned = useRef(onScanned);
-  scanned.current = onScanned;
+  const scanned = useRef(onDone);
+  scanned.current = onDone;
+  const from = useRef(source);
+  from.current = source;
 
   async function start() {
     setView({ phase: 'loading' });
     try {
-      const token = await requestQrToken(undefined, store);
+      const token = await from.current.request(store);
       // Only this screen needs the QR drawer: load it when a QR is asked for.
       const { toDataURL } = await import('qrcode');
       const image = await toDataURL(token, { width: 240, margin: 2 });
@@ -106,9 +158,9 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
         setView({ phase: 'expired' });
         return;
       }
-      let poll: QrPoll;
+      let poll: SourcePoll<T>;
       try {
-        poll = await pollQrLogin(view.token, undefined, view.store);
+        poll = await from.current.poll(view.token, view.store);
       } catch {
         poll = { state: 'waiting' };
       }
@@ -141,9 +193,12 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
             problem: t('The store answered something this page cannot read.'),
           });
           return;
-        case 'linked':
+        case 'stopped':
+          setView({ phase: 'stopped', message: poll.message });
+          return;
+        case 'done':
           setView({ phase: 'idle' });
-          scanned.current({ uid: poll.uid, key: poll.key, name: poll.name, store: view.store });
+          scanned.current(poll.value);
           return;
       }
     };
@@ -167,6 +222,7 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
 
   return (
     <div className="gift-key-qr">
+      {intro}
       <p className="subtle">
         {t(
           'Only scan a login QR shown on this site or on the official store: whoever shows it gets a store login for that character.',
@@ -227,11 +283,12 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
               ? t('Loading…')
               : view.phase === 'expired'
                 ? t('New QR')
-                : t('Link with the game')}
+                : startLabel}
           </button>
         </p>
       )}
 
+      {view.phase === 'stopped' && <p className="error">{view.message}</p>}
       {view.phase === 'failed' && (
         <p className="error">
           {t('Could not get a QR from the store: {problem}', { problem: view.problem })}

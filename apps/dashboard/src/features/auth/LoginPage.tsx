@@ -5,7 +5,9 @@ import { takeReturnTo } from '../../lib/returnTo';
 import { supabase } from '../../lib/supabase';
 import { TERMS } from '../../lib/terms';
 import { useSession } from '../../lib/useSession';
+import { readResume } from '../account/storeQr';
 import { AllianceRequestForm } from './AllianceRequestForm';
+import { GameSignIn } from './GameSignIn';
 import { JoinCodeForm } from './JoinCodeForm';
 import { JoinForm, type Joined } from './JoinForm';
 import { LeaveAllianceForm } from './LeaveAllianceForm';
@@ -39,6 +41,21 @@ export function LoginPage() {
   // Set by this page's own sign-in and sign-up, so the effect below can tell
   // "just got in" from "was already signed in and came here on purpose".
   const [arriving, setArriving] = useState(false);
+  // Back from the game on a phone with a game sign-in QR still to finish: open
+  // where that QR is, so the wait it picks up is not hidden.
+  const [resuming] = useState(
+    () => typeof window !== 'undefined' && readResume(window.location.href) !== null,
+  );
+
+  /** Signed in by the game (0365), or by a new account: the same arrival as a
+   * password sign-in, decided by the effect below once the role is known. A
+   * member goes on; a viewer stays for the code. */
+  function arrive(signedInEmail: string) {
+    setCreating(false);
+    setSessionEmail(signedInEmail);
+    setArriving(true);
+    void queryClient.invalidateQueries();
+  }
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
@@ -156,8 +173,10 @@ export function LoginPage() {
         <section aria-labelledby="login-heading" className="signin-card">
           <h2 id="login-heading">{t(TERMS.signIn)}</h2>
           <p>
-            {t('Signed in as {email}', { email: sessionEmail })} —{' '}
-            <strong>{session?.role ?? 'viewer'}</strong>.
+            {t('Signed in as {email}', {
+              email: session?.madeByGame && session.gameName ? session.gameName : sessionEmail,
+            })}{' '}
+            — <strong>{session?.role ?? 'viewer'}</strong>.
           </p>
           {/* ONE SCREEN, ONE BUTTON (2026-11-18). The code and the character
               used to be two screens, the picker replacing the code form once
@@ -169,6 +188,7 @@ export function LoginPage() {
             <>
               <AllianceRequestForm />
               <JoinForm
+                gameUid={session.gameUid ?? undefined}
                 onJoined={(outcome) => {
                   setJoined(outcome);
                   refreshSession();
@@ -230,14 +250,12 @@ export function LoginPage() {
               back a session here, and sending that straight to the board would
               land a brand-new viewer on the wall — one step after creating the
               account, and one step before the code that would have let them in. */}
-          <SignUpForm
-            onSignedIn={(signedInEmail) => {
-              setCreating(false);
-              setSessionEmail(signedInEmail);
-              setArriving(true);
-              void queryClient.invalidateQueries();
-            }}
-          />
+          {/* The game first: it needs no address and no password, and for a
+              member of one of our alliances no code either (0365). */}
+          <h3>{t('With the game')}</h3>
+          <GameSignIn onSignedIn={arrive} />
+          <h3>{t('With an email')}</h3>
+          <SignUpForm onSignedIn={arrive} />
           <button onClick={() => setCreating(false)} type="button">
             {t('I already have an account')}
           </button>
@@ -335,6 +353,13 @@ export function LoginPage() {
             </button>
           </span>
         </p>
+        {/* The game is a way in of its own (0365), and the one way to make an
+            account without an address. Folded, so the email form stays the
+            plain main path. */}
+        <details className="signin-game" open={resuming || undefined}>
+          <summary>{t('Sign in with the game')}</summary>
+          <GameSignIn onSignedIn={arrive} />
+        </details>
         {/* Under every way in, including the provider buttons, because it
             applies to all of them. Google and Discord both require these two
             addresses to be reachable from the app they approve, and this is

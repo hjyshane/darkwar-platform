@@ -2309,4 +2309,18 @@ export const zh: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     '{names} 的兑换码正在等待：所用的商城登录已过期。重新连接即可领取。',
   'Link again': '重新连接',
+  'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
+    '这个角色已关联到一个账号。请用平常的方式登录该账号，并在账号页面打开“用游戏登录”。不是你的账号？请询问官员。',
+  'Signing in with the game failed: {problem}': '用游戏登录失败：{problem}',
+  'Show the login QR': '显示登录二维码',
+  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
+    '无需账号：第一次扫描时会自动创建。如果你在我们某个联盟的名单上，无需邀请码即可成为成员，并自动选好你的角色。',
+  'With the game': '用游戏',
+  'With an email': '用邮箱',
+  'Sign in with the game': '用游戏登录',
+  'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
+    '允许某个角色在 Dark War 中扫描二维码登录此账号，无需密码。只为没有其他人在玩的角色开启：能在游戏中打开该角色的人，也就能打开这个账号。',
+  'Made with the game: it signs in with the game, always.': '由游戏创建：始终用游戏登录。',
+  'This account was made with the game: sign in with the game to open it.':
+    '此账号由游戏创建：请用游戏登录来打开它。',
 };

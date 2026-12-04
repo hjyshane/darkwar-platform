@@ -2388,4 +2388,19 @@ export const tr: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     '{names} için hediye kodları bekliyor: kullanılan mağaza oturumunun süresi doldu. Almak için yeniden bağlayın.',
   'Link again': 'Yeniden bağla',
+  'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
+    'Bu karakter zaten bir hesaba bağlı. O hesaba her zamanki gibi giriş yapın ve hesap sayfanızda "Oyunla giriş yap" seçeneğini açın. Hesap sizin değil mi? Bir subaya sorun.',
+  'Signing in with the game failed: {problem}': 'Oyunla giriş yapılamadı: {problem}',
+  'Show the login QR': 'Giriş QR kodunu göster',
+  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
+    'Hesap gerekmez: ilk seferde oluşturulur. İttifaklarımızdan birinin listesindeyseniz, kod gerekmeden karakteriniz seçili olarak üye olursunuz.',
+  'With the game': 'Oyunla',
+  'With an email': 'E-postayla',
+  'Sign in with the game': 'Oyunla giriş yap',
+  'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
+    "Bir karakterin şifre olmadan, Dark War'da QR tarayarak bu hesaba girmesini sağlar. Yalnızca başka kimsenin oynamadığı bir karakter için açın: onu oyunda açabilen herkes bu hesabı da açabilir.",
+  'Made with the game: it signs in with the game, always.':
+    'Oyunla oluşturuldu: her zaman oyunla giriş yapar.',
+  'This account was made with the game: sign in with the game to open it.':
+    'Bu hesap oyunla oluşturuldu: açmak için oyunla giriş yapın.',
 };

@@ -1,0 +1,184 @@
+// What the game-login function does, apart from Deno and Supabase (0365), so it
+// can be tested with everything it talks to stood in for.
+//
+//   start  - ask the store for a login QR token and keep it as a ticket;
+//   poll   - ask the store about a ticket; once the game has scanned it, the
+//            database says where the character signs in (game_login_resolve),
+//            an account is made when there is none, and a one-time sign-in
+//            (a magic-link token hash, never sent anywhere) goes back to the
+//            browser, which trades it for a session.
+
+import { type Store, pollQrLogin, requestQrToken } from './store.ts';
+
+/** Where an account the game makes gets its placeholder address. */
+export const DEFAULT_EMAIL_DOMAIN = 'game.cbfw.us';
+
+// The format Supabase Auth checks, and the only check it makes on an address
+// when the admin API creates a user or issues a sign-in link: `validateEmail` in
+// supabase/auth internal/api/mail.go calls checkmail.ValidateFormat, read
+// 2026-12-04. The mail-server (MX) check runs only on the way to sending a mail,
+// and nothing here sends one - so a domain with no mail server is fine, and
+// game.cbfw.us has none on purpose: nothing written to it can arrive anywhere.
+export const EMAIL_FORMAT =
+  /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+
+/** The placeholder address for a character's account: never written to. A
+ * configured domain that would not pass the format check falls back to the
+ * default rather than failing every sign-up. */
+export function placeholderEmail(uid: number, domain?: string | null): string {
+  const asked = (domain ?? '').trim().toLowerCase();
+  const pick = asked !== '' && EMAIL_FORMAT.test(`game@${asked}`) ? asked : DEFAULT_EMAIL_DOMAIN;
+  return `game-${uid}@${pick}`;
+}
+
+export interface RpcResult {
+  data: unknown;
+  error: { message: string; code?: string } | null;
+}
+
+export interface Deps {
+  fetch: typeof fetch;
+  /** A database function, as the service role. */
+  rpc(fn: string, args: Record<string, unknown>): Promise<RpcResult>;
+  /** Make an account for a character, confirmed, with no password. */
+  createUser(input: { uid: number; name: string; store: Store }): Promise<{
+    id: string;
+    email: string;
+  }>;
+  deleteUser(id: string): Promise<void>;
+  /** The address of an existing account, or null when it has none. */
+  userEmail(id: string): Promise<string | null>;
+  /** A one-time sign-in for that address: the token hash, not a link. */
+  signInToken(email: string): Promise<string>;
+}
+
+export type Answer =
+  | { state: 'started'; token: string; store: Store }
+  | { state: 'waiting' }
+  | { state: 'moved'; token: string; store: Store }
+  | { state: 'expired' }
+  /** Linked to an account that has not turned game sign-in on. */
+  | { state: 'taken' }
+  | { state: 'signed_in'; tokenHash: string; created: boolean }
+  | { state: 'failed'; problem: string };
+
+function problem(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+export async function start(store: Store, deps: Deps): Promise<Answer> {
+  let token: string;
+  try {
+    token = await requestQrToken(deps.fetch, store);
+  } catch (e) {
+    return { state: 'failed', problem: problem(e) };
+  }
+  const issued = await deps.rpc('game_login_issue', { p_token: token, p_store: store });
+  if (issued.error) return { state: 'failed', problem: issued.error.message };
+  return { state: 'started', token, store };
+}
+
+export async function poll(token: string, deps: Deps): Promise<Answer> {
+  const ticket = await deps.rpc('game_login_ticket', { p_token: token });
+  if (ticket.error) return { state: 'failed', problem: ticket.error.message };
+  const store = ticket.data;
+  if (store !== 'global' && store !== 'vn') return { state: 'expired' };
+
+  let answer: Awaited<ReturnType<typeof pollQrLogin>>;
+  try {
+    answer = await pollQrLogin(deps.fetch, store, token);
+  } catch {
+    return { state: 'waiting' };
+  }
+
+  switch (answer.state) {
+    case 'waiting':
+      return { state: 'waiting' };
+    case 'refused':
+      return { state: 'expired' };
+    case 'unreadable':
+      return { state: 'failed', problem: 'the store answered something this page cannot read' };
+    case 'moved': {
+      const moved = await deps.rpc('game_login_move', {
+        p_token: token,
+        p_new_token: answer.token,
+        p_store: answer.store,
+      });
+      if (moved.error) return { state: 'failed', problem: moved.error.message };
+      return moved.data === true
+        ? { state: 'moved', token: answer.token, store: answer.store }
+        : { state: 'failed', problem: 'the store answered something this page cannot read' };
+    }
+    case 'linked':
+      return signIn(token, store, answer, deps);
+  }
+}
+
+async function signIn(
+  token: string,
+  store: Store,
+  scan: { uid: number; key: string; name: string },
+  deps: Deps,
+): Promise<Answer> {
+  const resolved = await deps.rpc('game_login_resolve', {
+    p_token: token,
+    p_game_uid: scan.uid,
+    p_key: scan.key,
+  });
+  if (resolved.error) return { state: 'failed', problem: resolved.error.message };
+  const row = (Array.isArray(resolved.data) ? resolved.data[0] : resolved.data) as
+    | { outcome?: string; user_id?: string | null }
+    | undefined;
+
+  switch (row?.outcome) {
+    case 'taken':
+      return { state: 'taken' };
+    case 'existing': {
+      if (typeof row.user_id !== 'string') return { state: 'expired' };
+      try {
+        const email = await deps.userEmail(row.user_id);
+        if (email === null) {
+          return { state: 'failed', problem: 'this account has no address to sign in with' };
+        }
+        return { state: 'signed_in', tokenHash: await deps.signInToken(email), created: false };
+      } catch (e) {
+        return { state: 'failed', problem: problem(e) };
+      }
+    }
+    case 'new':
+      return signUp(token, store, scan, deps);
+    default:
+      return { state: 'expired' };
+  }
+}
+
+async function signUp(
+  token: string,
+  store: Store,
+  scan: { uid: number; key: string; name: string },
+  deps: Deps,
+): Promise<Answer> {
+  let user: { id: string; email: string };
+  try {
+    user = await deps.createUser({ uid: scan.uid, name: scan.name, store });
+  } catch (e) {
+    return { state: 'failed', problem: problem(e) };
+  }
+  const attached = await deps.rpc('game_login_attach', {
+    p_token: token,
+    p_user_id: user.id,
+    p_key: scan.key,
+    p_name: scan.name,
+  });
+  if (attached.error) {
+    // Two scans of one character at once, or a stale ticket: the account made
+    // a moment ago is nobody's, so it goes.
+    await deps.deleteUser(user.id).catch(() => undefined);
+    return { state: 'failed', problem: attached.error.message };
+  }
+  try {
+    return { state: 'signed_in', tokenHash: await deps.signInToken(user.email), created: true };
+  } catch (e) {
+    return { state: 'failed', problem: problem(e) };
+  }
+}

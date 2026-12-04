@@ -2375,4 +2375,20 @@ export const vi: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     'Mã quà tặng cho {names} đang chờ: phiên đăng nhập cửa hàng đã hết hạn. Hãy liên kết lại để nhận.',
   'Link again': 'Liên kết lại',
+  'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
+    'Nhân vật này đã được liên kết với một tài khoản. Hãy đăng nhập tài khoản đó như bình thường và bật "Đăng nhập bằng trò chơi" trên trang tài khoản. Không phải tài khoản của bạn? Hãy hỏi một sĩ quan.',
+  'Signing in with the game failed: {problem}':
+    'Đăng nhập bằng trò chơi không thành công: {problem}',
+  'Show the login QR': 'Hiện mã QR đăng nhập',
+  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
+    'Không cần tài khoản: tài khoản được tạo ở lần đầu. Nếu bạn có trong danh sách của một liên minh của chúng tôi, bạn sẽ thành thành viên mà không cần mã, nhân vật được chọn sẵn.',
+  'With the game': 'Bằng trò chơi',
+  'With an email': 'Bằng email',
+  'Sign in with the game': 'Đăng nhập bằng trò chơi',
+  'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
+    'Cho phép một nhân vật đăng nhập vào tài khoản này bằng cách quét QR trong Dark War, không cần mật khẩu. Chỉ bật cho nhân vật không ai khác chơi: ai mở được nhân vật đó trong trò chơi cũng sẽ mở được tài khoản này.',
+  'Made with the game: it signs in with the game, always.':
+    'Tạo bằng trò chơi: luôn đăng nhập bằng trò chơi.',
+  'This account was made with the game: sign in with the game to open it.':
+    'Tài khoản này được tạo bằng trò chơi: hãy đăng nhập bằng trò chơi để mở.',
 };

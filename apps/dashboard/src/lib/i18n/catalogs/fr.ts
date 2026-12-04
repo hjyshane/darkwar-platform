@@ -2417,4 +2417,19 @@ export const fr: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     'Les codes cadeaux pour {names} attendent : la connexion à la boutique utilisée a expiré. Reliez à nouveau pour les recevoir.',
   'Link again': 'Relier à nouveau',
+  'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
+    "Ce personnage est déjà lié à un compte. Connectez-vous à ce compte comme d'habitude et activez « Se connecter avec le jeu » sur la page de votre compte. Ce n'est pas votre compte ? Demandez à un officier.",
+  'Signing in with the game failed: {problem}': 'La connexion avec le jeu a échoué : {problem}',
+  'Show the login QR': 'Afficher le QR de connexion',
+  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
+    "Pas besoin de compte : il est créé la première fois. Si vous êtes dans la liste de l'une de nos alliances, vous devenez membre avec votre personnage choisi, sans code.",
+  'With the game': 'Avec le jeu',
+  'With an email': 'Avec une adresse e-mail',
+  'Sign in with the game': 'Se connecter avec le jeu',
+  'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
+    "Permet à un personnage de se connecter à ce compte en scannant un QR dans Dark War, sans mot de passe. Ne l'activez que pour un personnage que personne d'autre ne joue : quiconque peut l'ouvrir dans le jeu pourra alors ouvrir ce compte.",
+  'Made with the game: it signs in with the game, always.':
+    'Créé avec le jeu : il se connecte toujours avec le jeu.',
+  'This account was made with the game: sign in with the game to open it.':
+    "Ce compte a été créé avec le jeu : connectez-vous avec le jeu pour l'ouvrir.",
 };

@@ -1,0 +1,46 @@
+# 게임으로 로그인 (0365)
+
+계정 없는 사람이 Dark War 게임으로 스토어 로그인 QR을 스캔해 계정을 만들고, 이후 같은 방법으로 로그인한다. 주인 요청 2026-12-04.
+
+## 무엇을 하나
+
+- **로그인 화면**: "게임으로 로그인"(접힘), **계정 만들기** 화면: "게임으로"가 이메일보다 먼저.
+- QR을 스캔하면 Edge Function `game-login`이 스토어(`getuser.php`)에 직접 물어 게임 UID를 확인한다. 브라우저는 QR만 그리고 기다린다.
+  - 캐릭터에 계정이 없으면 → **계정 생성**. 우리 연맹(`alliances.is_own`, 지금 CBFW·ACE) 최신 명단 배치에 있으면 **코드 없이 member**, 캐릭터 자동 연결(`claim_player`와 같은 줄). 명단에 없으면 viewer — 코드를 넣어야 하고, 코드 폼의 캐릭터 칸이 게임 UID로 미리 채워진다.
+    - 명단에 없을 때 만든 계정은 나중에 명단에 올라도 다시 로그인할 때 **자동 승격되지 않는다**(코드로). 로그인마다 명단으로 권한을 주면, 간부가 사이트에서 뺀 사람이 명단이 갱신되기 전에 게임으로 다시 들어온다.
+  - 게임 로그인이 켜진 계정이 있으면 → 그 계정으로 로그인.
+  - 다른 계정에 연결돼 있는데 그 계정이 게임 로그인을 **안 켰으면** → 거절, "평소 방법으로 로그인해서 계정 페이지에서 켜세요" 안내(주인 결정 2026-12-04: 공유 농장 캐릭터가 남의 계정 전체를 열면 안 된다).
+- **스캔한 토큰은 그 캐릭터의 Gift Center 키**이기도 해서, 키가 있던 연맹과 명단 연맹에 저장된다. 게임으로 다시 로그인하면 **만료된 키가 새로 바뀐다**(0358 트리거가 진행 중인 코드를 큐에 넣음).
+- **계정 페이지 › 내 계정 관리 › 게임으로 로그인**: 내 캐릭터마다 체크박스. 켜는 데 스캔은 필요 없다(계정 주인의 동의가 요점이고, 스캔은 로그인할 때 한다). 게임이 만든 계정은 그 캐릭터를 끌 수 없다(다른 로그인 수단이 없음).
+- 게임이 만든 계정: 이메일은 `game-<uid>@game.cbfw.us` 자리표시자 — 메일은 절대 안 보낸다. `game.cbfw.us`에는 메일 서버(MX)가 없고 그래도 된다: Supabase Auth는 관리자 API로 사용자를 만들거나 로그인 링크를 낼 때 **주소 형식만** 본다(`supabase/auth` `internal/api/mail.go`의 `validateEmail` → `checkmail.ValidateFormat`, 12-04 소스 확인). MX 검사는 메일을 실제로 보낼 때만 돈다. 이 형식 검사는 함수 테스트가 같은 정규식으로 고정한다. 계정 페이지에서 이메일·비밀번호 칸을 숨기고, 헤더·로그인 화면에는 캐릭터 이름을 보여 준다(`app_metadata.made_by_game`, 서비스 키만 씀).
+
+## 안전장치
+
+- **티켓**: 로그인할 수 있는 건 함수가 스토어에서 받아 `internal.game_login_tickets`에 넣은 토큰뿐, 6분 안에, 한 번. 옛 Gift Center 링크(같은 종류의 토큰)로는 로그인 못 한다.
+- VN 계정이 글로벌 QR을 스캔하면 스토어가 VN 쪽 토큰으로 넘긴다 — 같은 시계로 이어지고, 다른 스토어로만(돌 수 없음).
+- 함수용 SQL 다섯 개(`game_login_issue/ticket/move/resolve/attach`)는 **service_role만** 실행. anon·authenticated는 못 부른다(pgTAP 365 음성 테스트).
+- 스토어 요청은 분당 60 티켓까지.
+- 명단은 `alliance_roster_latest` **뷰를 쓰지 않고** 같은 규칙(연맹별 최신 `captured_at` 배치)으로 `alliance_member_snapshots`를 직접 읽는다. 뷰는 `current_app_role()`로 거르는데 서비스 롤 호출은 viewer로 보여 빈 결과가 된다.
+
+## 주인 몫 (머지 뒤, 순서 있음)
+
+1. `supabase db push`로 **0365** 적용.
+2. `supabase functions deploy game-login` — `supabase/config.toml`의 `[functions.game-login] verify_jwt = false`가 따라간다(로그인 전 호출이고, publishable 키는 JWT가 아니다). 비밀 값은 필요 없다: `SUPABASE_URL`·서비스 키는 런타임이 넣는다(옛 `SUPABASE_SERVICE_ROLE_KEY`, 없으면 `SUPABASE_SECRET_KEYS`의 `default`).
+3. (선택, 보통 필요 없음) 다른 도메인을 쓰려면 `supabase secrets set GAME_LOGIN_EMAIL_DOMAIN=...`. 형식에 안 맞는 값이면 기본값으로 돌아간다.
+4. 대시보드는 머지하면 deploy 잡이 배포한다. **함수 배포 전에 머지하면** 게임 로그인 버튼이 "Could not get a QR from the store: …" 오류만 낸다(다른 로그인은 영향 없음).
+
+## 확인 (한 번도 실제로 안 돌림)
+
+로컬 스택이 없어 Edge Function은 **실제 스토어·실제 Auth로 한 번도 안 돌렸다.** 단위 테스트(스토어·DB를 흉내)와 pgTAP 365만 통과. 배포 뒤:
+
+1. 시크릿 창에서 로그인 화면 › 게임으로 로그인 › 로그인 QR 보기 → QR이 나오는지(함수 → `getindex.php`).
+2. 계정 없는 부캐로 스캔 → 로그인되고 member, 캐릭터 연결, Gift codes 페이지에서 그 캐릭터 키가 저장됐는지.
+3. 로그아웃 → 같은 캐릭터로 다시 → 같은 계정으로 들어오는지.
+4. 이메일 계정에 연결된 캐릭터로 스캔 → 거절 문구 → 그 계정으로 로그인해 체크박스를 켜고 다시 → 들어오는지.
+5. 실패하면 Supabase 대시보드 › Edge Functions › game-login › Logs.
+
+## 파일
+
+- `supabase/migrations/20260728000365_game_sign_in.sql`, `supabase/tests/365_game_sign_in_test.sql`
+- `supabase/functions/game-login/` — `store.ts`(스토어 응답 해석, 대시보드 `storeQr.ts`의 쌍둥이), `login.ts`(흐름, 의존성 주입), `index.ts`(Deno·Auth admin), 테스트는 CI web 잡에서 `node --experimental-strip-types --test`.
+- 대시보드: `features/auth/GameSignIn.tsx`·`gameLogin.ts`, `features/account/GameSignInSetting.tsx`, `GiftKeyQr.tsx`의 `StoreQr`(QR 화면을 Gift Center 키와 공유).

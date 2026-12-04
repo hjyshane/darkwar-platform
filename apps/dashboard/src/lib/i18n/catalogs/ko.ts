@@ -2363,4 +2363,19 @@ export const ko: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     '{names}의 기프트 코드가 대기 중이에요. 사용하던 스토어 로그인이 만료됐어요. 다시 연결하면 받을 수 있어요.',
   'Link again': '다시 연결',
+  'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
+    '이 캐릭터는 이미 다른 계정에 연결돼 있어요. 평소 방법으로 그 계정에 로그인한 뒤 계정 페이지에서 "게임으로 로그인"을 켜세요. 내 계정이 아니면 오피서에게 문의하세요.',
+  'Signing in with the game failed: {problem}': '게임으로 로그인하지 못했어요: {problem}',
+  'Show the login QR': '로그인 QR 보기',
+  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
+    '계정이 없어도 돼요. 처음 스캔하면 계정이 만들어져요. 우리 연맹 명단에 있으면 코드 없이 멤버로 가입되고 캐릭터도 자동으로 선택돼요.',
+  'With the game': '게임으로',
+  'With an email': '이메일로',
+  'Sign in with the game': '게임으로 로그인',
+  'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
+    '비밀번호 없이 Dark War에서 QR을 스캔해 이 계정에 로그인할 수 있게 해요. 다른 사람이 함께 플레이하지 않는 캐릭터만 켜세요. 게임에서 그 캐릭터를 열 수 있는 사람은 이 계정도 열 수 있어요.',
+  'Made with the game: it signs in with the game, always.':
+    '게임으로 만든 계정: 항상 게임으로 로그인해요.',
+  'This account was made with the game: sign in with the game to open it.':
+    '게임으로 만든 계정이에요. 게임으로 로그인해서 여세요.',
 };

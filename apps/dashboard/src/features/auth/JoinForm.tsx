@@ -29,12 +29,20 @@ interface RosterEntry {
  * in-game name or game uid — for somebody who joined after the last roster
  * scan. One button redeems the code, then links the character (see
  * joinAndClaim.ts for why that order is forced). */
-export function JoinForm({ onJoined }: { onJoined: (outcome: Joined) => void }) {
+export function JoinForm({
+  onJoined,
+  gameUid,
+}: {
+  onJoined: (outcome: Joined) => void;
+  /** An account the game made (0365) already knows its character: start from
+   * its game UID, typed, rather than an empty pick. */
+  gameUid?: string;
+}) {
   const t = useT();
   const [first, setFirst] = useState('');
   const [second, setSecond] = useState('');
-  const [picked, setPicked] = useState('');
-  const [typed, setTyped] = useState('');
+  const [picked, setPicked] = useState(gameUid ? TYPE_IT : '');
+  const [typed, setTyped] = useState(gameUid ?? '');
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
 

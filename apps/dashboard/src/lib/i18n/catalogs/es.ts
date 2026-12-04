@@ -2405,4 +2405,19 @@ export const es: Catalog = {
   'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.':
     'Los códigos de regalo para {names} están esperando: el inicio de sesión de la tienda que usan ha caducado. Vuelve a vincular para recibirlos.',
   'Link again': 'Volver a vincular',
+  'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
+    'Este personaje ya está vinculado a una cuenta. Inicia sesión en ella como siempre y activa «Iniciar sesión con el juego» en la página de tu cuenta. ¿No es tu cuenta? Pregunta a un oficial.',
+  'Signing in with the game failed: {problem}': 'No se pudo iniciar sesión con el juego: {problem}',
+  'Show the login QR': 'Mostrar el QR de inicio de sesión',
+  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
+    'No hace falta cuenta: se crea la primera vez. Si estás en la lista de una de nuestras alianzas, entras como miembro con tu personaje elegido, sin código.',
+  'With the game': 'Con el juego',
+  'With an email': 'Con un correo',
+  'Sign in with the game': 'Iniciar sesión con el juego',
+  'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
+    'Permite que un personaje inicie sesión en esta cuenta escaneando un QR en Dark War, sin contraseña. Actívalo solo para un personaje que nadie más juegue: quien pueda abrirlo en el juego podrá abrir esta cuenta.',
+  'Made with the game: it signs in with the game, always.':
+    'Creada con el juego: siempre inicia sesión con el juego.',
+  'This account was made with the game: sign in with the game to open it.':
+    'Esta cuenta se creó con el juego: inicia sesión con el juego para abrirla.',
 };
