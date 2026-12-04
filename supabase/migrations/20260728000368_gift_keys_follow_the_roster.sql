@@ -1,4 +1,4 @@
--- 0367: a member's Gift Center key is filed where the character is.
+-- 0368: a member's Gift Center key is filed where the character is.
 --
 -- Codes go out per alliance: gift_auto_enqueue (0360) and enqueue_gift_claims
 -- (0255) take an alliance's latest roster plus its saved IDs
@@ -69,7 +69,7 @@ as $$
 $$;
 
 comment on function internal.gift_key_home(bigint, uuid) is
-  'The alliance a member''s Gift Center key for this character is filed under (0367): '
+  'The alliance a member''s Gift Center key for this character is filed under (0368): '
   'the own alliance whose latest roster holds it (primary first), else an own alliance '
   'keeping it as a saved ID (p_screen first), else p_screen.';
 
@@ -128,7 +128,7 @@ $$;
 comment on function public.save_my_gift_key(bigint, uuid, text) is
   'Saves the Gift Center key of a character linked to the calling account (0273), with '
   'the store it came from (0361), under the alliance that sends that character''s codes '
-  '(0367, internal.gift_key_home). The key is a store login token: write-only.';
+  '(0368, internal.gift_key_home). The key is a store login token: write-only.';
 
 -- ------------------------------------------------------------------ reading
 drop function public.my_gift_keys();
@@ -171,7 +171,7 @@ $$;
 
 comment on function public.my_gift_keys() is
   'The calling account''s characters and whether each has a Gift Center key where its '
-  'codes are sent from (0367): never the key itself. alliance_code names that alliance.';
+  'codes are sent from (0368): never the key itself. alliance_code names that alliance.';
 
 -- --------------------------------------------------- keys filed in the wrong place
 create function internal.gift_refile_member_keys()
@@ -218,7 +218,7 @@ $$;
 
 comment on function internal.gift_refile_member_keys() is
   'Moves member-saved Gift Center keys that nothing sends with to the alliance '
-  'gift_key_home names, only where it has no key for that character yet (0367).';
+  'gift_key_home names, only where it has no key for that character yet (0368).';
 
 -- ---------------------------------------------------------------------- grants
 revoke all on function internal.gift_key_home(bigint, uuid) from public, anon, authenticated;

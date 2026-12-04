@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabase';
 import type { Store } from './storeQr';
 
 /** One of your characters and its Gift Center key, from `my_gift_keys` (0273,
- * 0357, 0361, 0367). The key itself never comes back - only whether there is
+ * 0357, 0361, 0368). The key itself never comes back - only whether there is
  * one, read from the alliance that sends that character's codes. */
 export interface MyKey {
   game_uid: number;
@@ -14,7 +14,7 @@ export interface MyKey {
   expired_at: string | null;
   /** The web store the key came from (0361); null without a key. */
   store: Store | null;
-  /** The alliance whose gift codes use this key (0367): the one of ours whose
+  /** The alliance whose gift codes use this key (0368): the one of ours whose
    * roster holds the character, else the one on screen. Its tag, else its name;
    * null with no alliance of ours at all. */
   alliance_code: string | null;

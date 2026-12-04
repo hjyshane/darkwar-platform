@@ -336,7 +336,7 @@ Follow로 복사된 공식 코드 글이 없었다(Follow는 지난 글을 복�
 - **간부·어드민**: Gift codes 화면 위쪽에 "N keys have expired" 상자(Leave out 된 사람 제외, 이름 8명 + "and N more").
   어드민은 연맹 탭마다 그 연맹 것.
 
-## 0367: 우리 다른 연맹에 있는 부계정의 키가 쓰이지 않던 것
+## 0368: 우리 다른 연맹에 있는 부계정의 키가 쓰이지 않던 것
 
 - **증상 (2026-12-04).** CBFW 화면의 계정 페이지에서 ACE에 있는 부계정 키를 저장하면 "key saved"가 뜨지만 그 키로는
   한 번도 보내지 않았다. `save_my_gift_key`가 키를 **화면의 연맹** 아래(CBFW, 부계정)에 넣었는데 코드는 연맹별로 나간다:
@@ -347,13 +347,13 @@ Follow로 복사된 공식 코드 글이 없었다(Follow는 지난 글을 복�
   그 연맹 명단에 없으면(남의 연맹에 있는 농장 계정) 저장 ID에 먼저 넣는다 — 초대 링크(0363)와 같은 규칙.
   `my_gift_keys`도 같은 곳에서 읽고 `alliance_code`·`alliance_on_screen`을 준다. 계정 페이지는 화면 연맹이 아니면
   "· sent through ACE"를 붙인다. `remove_my_gift_key`는 0273부터 모든 연맹에서 지우므로 그대로.
-- **0367이 옮기는 것.** 멤버가 자기 캐릭터로 저장한 키(`added_by`가 그 캐릭터를 가진 계정) 중 저장된 연맹의 최신 명단에도
+- **0368이 옮기는 것.** 멤버가 자기 캐릭터로 저장한 키(`added_by`가 그 캐릭터를 가진 계정) 중 저장된 연맹의 최신 명단에도
   저장 ID에도 없는 것을 위 규칙의 연맹으로 — **그 연맹에 그 캐릭터의 키가 아직 없을 때만**. 옮긴 키에는 지금 살아 있는
   코드가 그 연맹의 자동 수령 조건대로 큐에 들어간다(거기서 저장했을 때와 같다). 그대로 두는 것: 간부가 입력한 키, 초대 링크 키,
   대상 연맹에 이미 키가 있는 사본(쓰이지 않는 채로 남는다), 우리 명단·저장 ID 어디에도 없는 캐릭터의 키.
-- **push 전에 세어 보기** (읽기 전용; SQL 편집기나 `supabase db query --linked`). `moves`가 0367이 옮길 수다(같은
+- **push 전에 세어 보기** (읽기 전용; SQL 편집기나 `supabase db query --linked`). `moves`가 0368이 옮길 수다(같은
   캐릭터의 사본 둘이 한 연맹으로 가면 최신 하나만). `stays: none of our rosters…`는 남의 연맹에 있는 캐릭터의 이미 저장된
-  키 — 화면 연맹 저장 ID로 넣을지는 **주인 결정**이고 0367은 손대지 않는다(새로 저장하는 것은 넣는다).
+  키 — 화면 연맹 저장 ID로 넣을지는 **주인 결정**이고 0368은 손대지 않는다(새로 저장하는 것은 넣는다).
 
 ```sql
 with member_keys as (
@@ -370,7 +370,7 @@ with member_keys as (
                       where e.alliance_id = k.alliance_id and e.game_uid = k.game_uid)
 ),
 homed as (
-  -- Where 0367 files it: our roster that holds it (primary first), else our
+  -- Where 0368 files it: our roster that holds it (primary first), else our
   -- alliance that keeps it as a saved ID.
   select m.*,
          coalesce(

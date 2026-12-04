@@ -67,7 +67,7 @@ function show() {
 }
 
 describe('GiftKeyForm', () => {
-  it('names the alliance a key is sent through when it is not the one on screen (0367)', () => {
+  it('names the alliance a key is sent through when it is not the one on screen (0368)', () => {
     show();
     expect(row('Alt')).toContain('key saved 2 Dec 2026');
     expect(row('Alt')).toContain('sent through BBB');
