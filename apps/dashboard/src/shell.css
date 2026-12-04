@@ -299,6 +299,17 @@ button.shell-link {
   padding: 0 0.3rem;
 }
 
+/* The right end of the bar: the sync badge, the ⋯ button (phones only) and the
+ * controls. One box, so the three move together when the bar wraps. */
+.shell-end {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
 .shell-controls {
   align-items: center;
   display: flex;
@@ -306,6 +317,48 @@ button.shell-link {
   gap: var(--space-2);
   justify-content: flex-end;
   margin-left: auto;
+}
+
+/* Not drawn until the bar is phone-width (below). */
+.shell-more {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--fg);
+  cursor: pointer;
+  display: none;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+}
+
+.shell-more[aria-expanded="true"] {
+  background: var(--bg-raised);
+}
+
+.shell-more:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Unread replies: the account link carries the dot, and on a phone that link
+ * is behind ⋯, so ⋯ carries it too. Never the only signal — the reply banner
+ * above the screen lists them. */
+.shell-top:has(.header-dot) .shell-more::after {
+  background: var(--bad);
+  border-radius: 50%;
+  content: "";
+  height: 0.5rem;
+  position: absolute;
+  right: 0.45rem;
+  top: 0.45rem;
+  width: 0.5rem;
+}
+
+/* The theme toggle's words: only in the ⋯ panel. */
+.theme-toggle-text {
+  display: none;
 }
 
 /* Buttons keep their words on one line; when the bar is too narrow the whole
@@ -557,39 +610,149 @@ button.shell-link {
     flex: none;
   }
 
+  /* One row: ☰, where you are, search, guide, the sync dot and ⋯. The
+   * controls used to drop to rows of their own here, two of them at 375px,
+   * and with the bar sticky that was 131px held on every screen. */
+  .shell-top {
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+    padding-bottom: var(--space-1);
+    padding-top: var(--space-1);
+  }
+
+  /* Just the screen you are on: the drawer shows where it sits. */
   .shell-crumbs {
     flex: 1;
     min-width: 0;
+    overflow: hidden;
   }
 
-  /* Controls drop to a row of their own: beside the breadcrumb they squeezed
-   * it to two letters. */
-  .shell-top {
-    flex-wrap: wrap;
+  .shell-crumb:not([aria-current="page"]) {
+    display: none;
   }
 
-  .shell-controls {
-    flex: 1 1 100%;
-    flex-wrap: wrap;
+  .shell-crumbs .shell-crumb::before {
+    content: none;
+  }
+
+  .shell-crumb[aria-current="page"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A thumb's width each: 44px is what a finger can be trusted to hit. Scoped
+   * to the bar so it outranks `.shell-guide`, which is declared further down. */
+  .shell-top .shell-menu,
+  .shell-top .shell-find,
+  .shell-top .shell-guide,
+  .shell-top .shell-more {
+    align-items: center;
+    flex: none;
+    height: 2.75rem;
+    justify-content: center;
+    min-width: 2.75rem;
+    padding: 0;
+    width: 2.75rem;
+  }
+
+  .shell-top .shell-more {
+    display: inline-flex;
+  }
+
+  .shell-end {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: var(--space-1);
     margin-left: 0;
   }
 
-  /* One row of controls instead of two. The healthy sync state shrinks to its
-   * dot (the title still says when the collector last checked in); a STOPPED
-   * feed keeps its words, because that is the state worth noticing. */
-  .shell-controls .sync-live {
-    font-size: 0;
+  /* The healthy sync state shrinks to its dot (the title still says when the
+   * collector last checked in); a STOPPED feed keeps its words, because that
+   * is the state worth noticing — on two short lines, so the bar stays one. */
+  .shell-end .sync-status {
     margin-inline-start: 0;
   }
 
-  .shell-controls .sync-live .sync-dot {
+  .shell-end .sync-live {
+    font-size: 0;
+    padding: 0 var(--space-1);
+  }
+
+  .shell-end .sync-live .sync-dot {
     height: 0.6rem;
     width: 0.6rem;
   }
+
+  .shell-end .sync-stopped {
+    font-size: var(--text-xs);
+    line-height: 1.2;
+    max-width: 6.5rem;
+    white-space: normal;
+  }
+
+  /* Behind ⋯: a panel under the bar's right end, one control per row. */
+  .shell-controls {
+    display: none;
+  }
+
+  .shell-controls.shell-controls-open {
+    align-items: stretch;
+    background: var(--bg-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+    padding: var(--space-2);
+    position: absolute;
+    right: var(--space-3);
+    top: calc(100% + var(--space-1));
+    width: min(16rem, calc(100vw - 2 * var(--space-3)));
+    z-index: 30;
+  }
+
+  /* Rows of a menu: full width, words at the left. */
+  .shell-controls-open > *,
+  .shell-controls-open button {
+    box-sizing: border-box;
+    margin: 0;
+    min-height: 2.75rem;
+    text-align: left;
+    width: 100%;
+  }
+
+  .shell-controls-open > :is(a, button) {
+    align-items: center;
+    display: flex;
+    justify-content: flex-start;
+    padding: 0 var(--space-3);
+  }
+
+  .shell-controls-open .theme-toggle {
+    border: 1px solid var(--border);
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--text-sm);
+    gap: var(--space-2);
+  }
+
+  .shell-controls-open .theme-toggle-text {
+    display: inline;
+  }
+
+  .shell-controls-open .language-picker {
+    max-width: none;
+  }
 }
 
-@media (max-width: 72rem) {
-  .shell-controls {
+/* Between a phone and a wide screen the bar's right end takes a row of its
+ * own; beside the breadcrumb it squeezed it to two letters. */
+@media (56rem < width <= 72rem) {
+  .shell-end {
     flex: 1 1 100%;
   }
 }

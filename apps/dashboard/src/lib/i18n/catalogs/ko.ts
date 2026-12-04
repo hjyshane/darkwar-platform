@@ -15,8 +15,10 @@ export const ko: Catalog = {
   'Changed {time} by {name}': '{time} 변경 · {name}',
   'Close the menu': '메뉴 닫기',
   'Collapse the sidebar': '사이드바 접기',
+  'Colour theme: {current}': '색상 테마: {current}',
   'Colour theme: {current}. Press for {next}.':
     '색상 테마: {current}. 누르면 {next}(으)로 바뀌어요.',
+  More: '더 보기',
   'Continue with {provider}': '{provider}(으)로 계속하기',
   Copied: '복사됨',
   'Copy coordinates': '좌표 복사',

@@ -4,7 +4,7 @@ import type { IconName } from '../../lib/shellNav';
  * CSP and the 150 kB budget both say no). One stroke each, on a 24px grid, in
  * the colour of the text beside them. */
 const PATHS: Record<
-  IconName | 'search' | 'menu' | 'clock' | 'collapse' | 'close' | 'chevron',
+  IconName | 'search' | 'menu' | 'more' | 'clock' | 'collapse' | 'close' | 'chevron',
   string
 > = {
   overview: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -29,6 +29,8 @@ const PATHS: Record<
   account: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
   menu: 'M4 6h16M4 12h16M4 18h16',
+  // Three dots: rings small enough that the stroke fills them.
+  more: 'M5 10.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zM12 10.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zM19 10.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z',
   clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2',
   collapse: 'M15 6l-6 6 6 6',
   close: 'M6 6l12 12M18 6L6 18',

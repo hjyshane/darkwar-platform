@@ -15,8 +15,10 @@ export const vi: Catalog = {
   'Changed {time} by {name}': '{name} đã thay đổi {time}',
   'Close the menu': 'Đóng menu',
   'Collapse the sidebar': 'Thu gọn thanh bên',
+  'Colour theme: {current}': 'Giao diện màu: {current}',
   'Colour theme: {current}. Press for {next}.':
     'Giao diện màu: {current}. Nhấn để chuyển sang {next}.',
+  More: 'Thêm',
   'Continue with {provider}': 'Tiếp tục với {provider}',
   Copied: 'Đã sao chép',
   'Copy coordinates': 'Sao chép tọa độ',

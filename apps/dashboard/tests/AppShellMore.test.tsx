@@ -1,0 +1,121 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { AppShell } from '../src/components/shell/AppShell';
+
+// The ⋯ panel the phone-width bar puts the controls behind (2026-12-04). jsdom
+// applies no stylesheet, so what is checked is the state the CSS keys on —
+// aria-expanded and the open class — not what is drawn; the layout itself was
+// measured at 375px in a browser.
+
+function view(hash: string) {
+  return (
+    <AppShell
+      allianceId={null}
+      controls={
+        <>
+          <button type="button">Refresh</button>
+          <a href="#/account">My account</a>
+          <button className="theme-toggle" type="button">
+            Theme
+          </button>
+          <select aria-label="Language">
+            <option>English</option>
+          </select>
+        </>
+      }
+      hash={hash}
+      route="home"
+      status={<span data-testid="sync">Real-time sync</span>}
+    >
+      <p>Page</p>
+    </AppShell>
+  );
+}
+
+/** A wrapper rather than renderWithQuery: `rerender` keeps a wrapper, so the
+ * address can change under the same shell. */
+function shell(hash = '#/home') {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  const result = render(view(hash), { wrapper });
+  return { go: (next: string) => result.rerender(view(next)) };
+}
+
+const more = () => screen.getByRole('button', { name: 'More' });
+const panel = () => document.getElementById('shell-controls') as HTMLElement;
+const isOpen = () => more().getAttribute('aria-expanded') === 'true';
+
+afterEach(cleanup);
+
+describe('the bar on a phone', () => {
+  it('keeps the sync status out of the panel and the controls in it', () => {
+    shell();
+    expect(panel().contains(screen.getByTestId('sync'))).toBe(false);
+    expect(panel().contains(screen.getByRole('button', { name: 'Refresh' }))).toBe(true);
+    expect(more().getAttribute('aria-controls')).toBe('shell-controls');
+  });
+
+  it('opens and closes from the ⋯ button', () => {
+    shell();
+    expect(isOpen()).toBe(false);
+    expect(panel().classList.contains('shell-controls-open')).toBe(false);
+
+    fireEvent.click(more());
+    expect(isOpen()).toBe(true);
+    expect(panel().classList.contains('shell-controls-open')).toBe(true);
+
+    fireEvent.click(more());
+    expect(isOpen()).toBe(false);
+  });
+
+  it('closes once a button or link in it has been pressed, but not for the theme toggle', () => {
+    shell();
+    fireEvent.click(more());
+    fireEvent.click(screen.getByRole('button', { name: 'Theme' }));
+    expect(isOpen()).toBe(true);
+
+    fireEvent.click(screen.getByRole('combobox', { name: 'Language' }));
+    expect(isOpen()).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(isOpen()).toBe(false);
+
+    fireEvent.click(more());
+    // The sidebar's footer has a My account link of its own.
+    fireEvent.click(within(panel()).getByRole('link', { name: 'My account' }));
+    expect(isOpen()).toBe(false);
+  });
+
+  it('closes on a press outside it, and not on one inside it', () => {
+    shell();
+    fireEvent.click(more());
+    fireEvent.pointerDown(screen.getByRole('combobox', { name: 'Language' }));
+    expect(isOpen()).toBe(true);
+
+    fireEvent.pointerDown(screen.getByText('Page'));
+    expect(isOpen()).toBe(false);
+  });
+
+  it('closes on Escape and hands focus back to the ⋯ button', () => {
+    shell();
+    fireEvent.click(more());
+    screen.getByRole('button', { name: 'Refresh' }).focus();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(isOpen()).toBe(false);
+    expect(document.activeElement).toBe(more());
+  });
+
+  it('closes when the address changes', () => {
+    const { go } = shell('#/home');
+    fireEvent.click(more());
+    expect(isOpen()).toBe(true);
+
+    act(() => go('#/map'));
+    expect(isOpen()).toBe(false);
+  });
+});

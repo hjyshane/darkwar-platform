@@ -266,13 +266,14 @@ function Shell({
 
   // The controls that sat in the title row. They keep their own behaviour; the
   // shell only decides where they go.
+  // In the bar rather than on a panel: it is about the whole board, not one
+  // table's data. Only for members: it reads sync_status, which 0065 closed
+  // like everything else. Apart from the rest because on a phone the rest go
+  // behind a ⋯ button and this stays in sight (AppShell).
+  const status = isMember && !isCommunity && !mustPick ? <SyncStatus /> : null;
   const controls = (
     <>
       <HeaderAllianceSwitcher />
-      {/* In the bar rather than on a panel: it is about the whole board, not one
-          table's data. Only for members: it reads sync_status, which 0065
-          closed like everything else. */}
-      {isMember && !isCommunity && !mustPick && <SyncStatus />}
       {isMember && !isCommunity && !mustPick && <RefreshButton />}
       {isMember && !mustPick && <AccountLink />}
       {/* Signing out was only reachable from the login screen, which is the one
@@ -326,7 +327,13 @@ function Shell({
       <DataChangeSubscriber />
       <PreviewBanner />
       {inShell ? (
-        <AppShell allianceId={allianceId} controls={controls} hash={hash} route={route}>
+        <AppShell
+          allianceId={allianceId}
+          controls={controls}
+          hash={hash}
+          route={route}
+          status={status}
+        >
           {/* Above whatever screen the reader came for, because the whole problem
               it solves is that the answer is somewhere they are not (0117). */}
           <ReplyAlerts />
@@ -343,6 +350,7 @@ function Shell({
               <a className="app-home" href="#/">
                 Dark War dashboard
               </a>
+              {status}
               {controls}
             </h1>
           </header>
