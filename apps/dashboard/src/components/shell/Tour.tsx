@@ -296,16 +296,24 @@ function TourCard({
     );
   }, [hole, step]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each step takes the focus afresh
+  // Each step takes the focus afresh, once the card is shown: it is drawn
+  // hidden until placed, and a browser will not focus a hidden button — the
+  // focus would stay on the page, where Enter presses whatever had it.
+  const shown = place !== null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new step takes the focus again
   useEffect(() => {
-    primary.current?.focus({ preventScroll: true });
-  }, [index]);
+    if (shown) primary.current?.focus({ preventScroll: true });
+  }, [index, shown]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // No key reaches the page under the guide. Its shortcuts listen on
+      // window too, and this listener runs first (capture): Ctrl K would
+      // otherwise open the palette beneath the dimming and take the typing.
+      // Only propagation stops — a focused card button still answers Enter.
+      event.stopPropagation();
       if (event.key === 'Escape') {
         event.preventDefault();
-        event.stopPropagation();
         onFinish('done');
       } else if (event.key === 'ArrowRight' && !last) {
         event.preventDefault();

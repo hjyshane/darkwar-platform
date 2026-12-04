@@ -98,6 +98,27 @@ describe('Tour', () => {
     expect(readSeen()).toEqual(NOTHING_SEEN);
   });
 
+  it("keeps the page's own shortcuts from firing underneath it", async () => {
+    // AppShell opens the palette on Ctrl K from a window listener; under the
+    // guide it would open out of sight and take the typing.
+    const shortcut = vi.fn();
+    window.addEventListener('keydown', shortcut);
+    try {
+      placed('find');
+      render(<Tour replay={0} route="home" />);
+      await settle();
+      fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
+      expect(shortcut).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+      expect(screen.queryByRole('dialog')).toBeNull();
+      fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
+      expect(shortcut).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener('keydown', shortcut);
+    }
+  });
+
   it('closes on Escape, and stops opening by itself when told to', async () => {
     placed('find');
     const { rerender } = render(<Tour replay={0} route="home" />);
