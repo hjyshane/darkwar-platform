@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(29);
+select plan(35);
 
 update public.alliances set is_own = false where is_own;
 insert into public.alliances (alliance_id, server_id, external_id, current_name, is_own, member_count)
@@ -217,6 +217,72 @@ set local role anon;
 select is((select usable from public.gift_invite_info(pg_temp.secret('old'))), false,
   'an expired link is not usable');
 reset role;
+
+-- ------------------------------------------ settled by pg_cron: no signed-in user
+-- In production gift_invite_tick settles scans from pg_cron, with no JWT, so
+-- current_app_role() is 'viewer' and alliance_roster_latest's role check alone
+-- would hide every row. The roster still answers because these functions are
+-- security definer, owned by postgres, and the view's is_service_request()
+-- (0077, restored by 0152 after 0150 dropped it) is true for postgres. Every
+-- settle above ran with an officer's claims still set, so none of them would
+-- notice that breaking: a roster member would then also be saved as an extra
+-- ID, and keep getting codes after leaving the alliance.
+--
+-- Two roster batches, ONE captured_at each (CLAUDE.md): Kept is on both, Gone
+-- only on the older one, so Gone has left.
+insert into public.players (player_id, server_id, game_uid, current_name, power, hq_level) values
+  ('00000000-0000-4000-8000-000000363b01', 580, 9363000000000009, 'Kept', 90, 30),
+  ('00000000-0000-4000-8000-000000363b02', 580, 9363000000000010, 'Gone', 80, 29);
+insert into public.alliance_member_snapshots
+  (observation_id, source_command, parser_version, idempotency_key, captured_at,
+   collector_id, collected_from_server_id, alliance_id, server_id, player_id,
+   game_uid, name, member_rank, hq_level, power, presence_redacted, online_state)
+select '00000000-0000-4000-8000-000000363c01', 'al.rank', 'test',
+       'test:363:roster:' || v.batch || ':' || v.game_uid, v.captured_at,
+       '00000000-0000-4000-8000-000000000c01', 580,
+       '00000000-0000-4000-8000-000000363a01', 580, v.player_id,
+       v.game_uid, v.name, 3, 30, 1, false, 'online'
+from (values
+    ('old', now() - interval '2 days', '00000000-0000-4000-8000-000000363b01'::uuid, 9363000000000009::bigint, 'Kept'),
+    ('old', now() - interval '2 days', '00000000-0000-4000-8000-000000363b02'::uuid, 9363000000000010::bigint, 'Gone'),
+    ('new', now() - interval '1 hour', '00000000-0000-4000-8000-000000363b01'::uuid, 9363000000000009::bigint, 'Kept')
+  ) as v(batch, captured_at, player_id, game_uid, name);
+
+insert into public.gift_invites (invite_id, alliance_id, secret_hash, expires_at)
+values ('00000000-0000-4000-8000-000000363e01', '00000000-0000-4000-8000-000000363a01',
+        'settled-by-cron', now() + interval '1 day');
+insert into internal.gift_invite_links
+  (link_id, invite_id, game_uid, player_uuid, store, name, status, sent_at)
+values
+  ('00000000-0000-4000-8000-000000363f01', '00000000-0000-4000-8000-000000363e01',
+   9363000000000009, '55555555-6666-4777-8888-999999999999', 'global', 'Kept', 'verifying', now()),
+  ('00000000-0000-4000-8000-000000363f02', '00000000-0000-4000-8000-000000363e01',
+   9363000000000010, '66666666-7777-4888-8999-aaaaaaaaaaaa', 'global', 'Gone', 'verifying', now());
+
+-- '{}' rather than '': the harness stub's auth.uid() casts without nullif.
+select set_config('request.jwt.claims', '{}', true);
+select ok(auth.uid() is null and public.current_app_role() = 'viewer',
+  'what follows runs as the cron job does: nobody signed in');
+select is(
+  internal.gift_invite_settle('00000000-0000-4000-8000-000000363f01', 200,
+    '{"code":0,"result":{"token":"9363000000000009"}}', false),
+  'saved', 'a confirmed scan for a player on the newest roster is saved');
+select is(
+  (select player_uuid::text from public.gift_player_keys
+    where alliance_id = '00000000-0000-4000-8000-000000363a01' and game_uid = 9363000000000009),
+  '55555555-6666-4777-8888-999999999999', 'with their key');
+select is(
+  (select count(*)::int from public.gift_extra_players
+    where alliance_id = '00000000-0000-4000-8000-000000363a01' and game_uid = 9363000000000009),
+  0, 'but not also as a saved ID: the roster already lists them');
+select is(
+  internal.gift_invite_settle('00000000-0000-4000-8000-000000363f02', 200,
+    '{"code":0,"result":{"token":"9363000000000010"}}', false),
+  'saved', 'a confirmed scan for a player only on an older roster is saved');
+select is(
+  (select label from public.gift_extra_players
+    where alliance_id = '00000000-0000-4000-8000-000000363a01' and game_uid = 9363000000000010),
+  'Gone', 'as a saved ID: only the newest roster counts');
 
 select * from finish();
 rollback;
