@@ -1,6 +1,6 @@
 # 인수인계
 
-**갱신 2026-11-25** (`main` `1a5eebbc` 기준; 재작성 11-15, 전체 재구성은 11-12). 이 문서는 일지가 아니라 **덮어쓰는 현재 상태**다 — 해결된 항목은 지우고, 사연은 `docs/log/`에 남긴다. 4,243줄이던 이전 버전은 달별로 `docs/log/`에 옮겼다(내용 수정 없음). 분할 근거: [handover-split-proposal.md](handover-split-proposal.md).
+**갱신 2026-12-03** (`main` `0628eb0a` 기준; 재작성 11-15, 전체 재구성은 11-12). 이 문서는 일지가 아니라 **덮어쓰는 현재 상태**다 — 해결된 항목은 지우고, 사연은 `docs/log/`에 남긴다. 4,243줄이던 이전 버전은 달별로 `docs/log/`에 옮겼다(내용 수정 없음). 분할 근거: [handover-split-proposal.md](handover-split-proposal.md).
 
 > 줄마다 **확인함**(이 문서를 쓰며 파일·git으로 봄) / **미확인**(일지·PR 제목에서 가져옴, 지금 상태를 모름)을 구분한다.
 
@@ -10,7 +10,7 @@
 
 ## 2. 사람 몫 / 막힌 것
 
-- **0353·0354 대기 (11-28, Capital Clash 날짜·Frankie 표).** 주인 몫: `db push` → ① Capital Clash 페이지에서 11-28이 사라졌는지 ② Alarms에 11-29 14:00 UTC Capital Clash 항목이 5분 안에 생기는지(`alarms-calendar` cron) ③ Frankie 페이지에 11-28 열. pgTAP 353·354는 이 PC에서 못 돌림(미확인) — CI `db`를 읽을 것. 629 계정의 Frankie 보드가 580으로 라벨되는 것은 안 고침. `log/2026-11.md` 11-28.
+- **0364 대기 — 순서가 있다 (12-03, Capital Clash 서버별 창 · Server Clash 텔레포트).** 11-29 Capital Clash는 수집기 인스턴스가 꺼져 있어 **복구 불가**(간부 체크만 남음); 11-28 Server Clash 텔레포트는 잡혔는데 읽는 곳이 없었고, 다른 서버 수도의 시각이 우리 것으로 저장돼 11-14 창이 10분 일찍 끝났다. 주인 몫: ① `db push` 0364 → ② 그 **뒤에** 두 Windows PC Ingest·Sync 재시작(파서 1.1.0이 `server_id`를 보냄; 거꾸로 하면 Sync 400) → ③ 이 PC에서 `dw-collector backfill --command get.king.info --table capital_clash_times`(26 GB 스캔; push는 다시 읽지 말 것). 확인: Capital Clash 11-14 끝 15:30:02, Server Clash 페이지에 11-28. 0353·0354는 프로덕션에 있다(주인이 돌린 쿼리, 0363까지 — 확인함). `log/2026-12.md` 12-03.
 - **대시보드 리뷰 후속 — 실사이트 확인 남음 (11-25).** #672–#684 머지(확인함). 주인 보고(11-25, 미확인): `db push` 0347–0352, #677 `translate` 정리,
   Supabase 백업 확인 끝. 남은 것: 로그인 상태로 메뉴 편집·캘린더 카테고리·Site values 저장·Change history Undo·댓글 제한(0352)·CSP(지도·이미지·실시간), 데스크톱 Chrome 번역, 폰 사이드바 — 주인이 실사이트 확인을 건너뜀. `log/2026-11.md` 11-24·25.
 - **메인 PC Ingest — 키 들어감, 경계 손실 고침 (11-24, 확인함).** 11-20부터 이 PC의 `.env`에 `DW_APS_ZSTD_KEY_FILE`이

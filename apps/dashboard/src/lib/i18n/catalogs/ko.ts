@@ -488,6 +488,8 @@ export const ko: Catalog = {
   'Day, row {n}': '일, {n}행',
   "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts each round once its damage board was opened inside the event: round 1 is who was on the board when round 2 began, and round 2 is whoever's damage grew after that; a round whose board was not opened after it ended shows ?N. Hover a cell for the detail.":
     '일수와 이벤트는 {ratio} 형식이에요: 연맹의 보드를 읽은 날 수와 그중 멤버가 점수를 얻은 날 수예요. 결투일은 월요일부터 토요일까지이며 일요일에는 결투가 없어요. 아무도 수집하지 않은 날은 제외되므로, 수집 공백이 누구에게도 불리하게 작용하지 않아요. 대시는 판단할 자료가 없었다는 뜻이에요. ●는 절반 미만을 뜻해요. Black Gold는 보고서가 수집된 전투 기준으로 참전/명단 수예요. 건물은 지도 탐색에서 확인된 만큼의 레벨 상승이에요. ✎ 표시 열은 수집이 아니라 간부가 체크한 것이며, ?N은 이 멤버를 아무도 체크하지 않은 이벤트 일수예요. Capital Clash는 멤버가 점수 보드(서버 그룹 상위 100명)에 있거나, 수도로 텔레포트했거나, 전투 중 수도 안에 도시가 있었으면 참석으로 셉니다. 전투 마지막 15분 동안 밖에서 목격되었고 위 조건에 하나도 해당하지 않으면 불참이며, 그 외에는 알 수 없는 ?N이에요. Frankie는 이벤트 중 피해 보드가 열렸을 때 각 라운드를 셉니다: 1라운드는 2라운드가 시작될 때 보드에 있던 사람, 2라운드는 그 이후 피해가 늘어난 사람이에요. 끝난 뒤 보드가 열리지 않은 라운드는 ?N으로 표시돼요. 칸에 마우스를 올리면 자세한 내용이 보여요.',
+  'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.':
+    'Server Clash는 그날 Capital Clash 밖에서 수도로 텔레포트한 멤버를 참여로 쳐요. 멤버 3명 이상이 그렇게 한 토요일은 아무도 지정하지 않았어도 열린 것으로 쳐요. 그 외에는 간부가 체크하지 않는 한 불참이 아니라 ?N이에요.',
   'Days captured': '수집된 일수',
   'Default colour': '기본 색상',
   'Default for guides': '가이드 기본값',
@@ -976,8 +978,8 @@ export const ko: Catalog = {
     '지도에서 확인한 범위 안에는 {server} 서버에 남아 있는 대형 보물 위치가 없어요.',
   'No Ruby-shop entries yet. Open the shop in the game once.':
     '아직 루비 상점 항목이 없어요. 게임에서 상점을 한 번 열어 주세요.',
-  'No Server Clash is on record yet. Officers record who took part, with an optional score and damage, on Participation.':
-    '아직 기록된 Server Clash가 없어요. 간부가 참여 화면에서 참여자를 기록하며, 점수와 피해량은 선택 사항이에요.',
+  'No Server Clash is on record yet. A Saturday appears once three or more members are seen teleporting into a capital, or once an officer records it on Participation.':
+    '아직 기록된 Server Clash가 없어요. 토요일에 멤버 3명 이상이 수도로 텔레포트하는 것이 보이거나, 간부가 참여 화면에 기록하면 나타나요.',
   "No account to plan for yet. A character's levels, items and buffs arrive with its next login the collector sees — or enter them by hand:":
     '아직 계획할 계정이 없어요. 캐릭터의 레벨, 아이템, 버프는 수집기가 다음 로그인을 볼 때 들어와요. 또는 직접 입력하세요:',
   'No alliance here has been captured twice yet, so there is nothing to compare. The ranking boards are read when somebody opens them, not on a schedule.':
@@ -1114,8 +1116,8 @@ export const ko: Catalog = {
   'Nothing on the calendar for this day.': '이날은 캘린더에 일정이 없어요.',
   'Nothing posted yet.': '아직 올라온 글이 없어요.',
   'Nothing put down: {why}.': '놓지 못함: {why}.',
-  'Nothing reads this event from the game yet, so every cell is what an officer recorded on Participation. Damage is the figure from the battle log, shown only when one has been typed.':
-    '아직 이 이벤트를 게임에서 읽어 오지 않으므로, 모든 칸은 간부가 참여 화면에 기록한 내용이에요. 피해량은 전투 기록의 수치이며, 입력된 경우에만 표시돼요.',
+  'Took part: teleported into a capital on a Server Clash day that is not a Capital Clash, or ticked by an officer, whose tick always wins. A Saturday when three or more members move in is counted as held without anybody declaring it. Nobody is marked not there from the map: only the moves that reached the collector are seen. Score and damage are what an officer typed on Participation.':
+    '참여: Capital Clash가 아닌 Server Clash 날에 수도로 텔레포트했거나, 간부가 체크했음(간부 체크가 항상 우선). 멤버 3명 이상이 들어간 토요일은 아무도 지정하지 않아도 열린 것으로 쳐요. 지도만으로 불참 처리하지는 않아요: 수집기에 도달한 이동만 보이기 때문이에요. 점수와 피해량은 간부가 참여 화면에 입력한 값이에요.',
   'Nothing saved yet.': '아직 저장된 것이 없어요.',
   'Nothing starred yet. The ☆ beside a player, alliance or server adds it here.':
     '아직 즐겨찾기가 없어요. 플레이어, 연맹, 서버 옆의 ☆를 누르면 여기에 추가돼요.',
@@ -1415,8 +1417,8 @@ export const ko: Catalog = {
   'Saving…': '저장 중…',
   'Scanned servers ({count})': '스캔한 서버 ({count})',
   Score: '점수',
-  'Score and damage per member per battle · recorded by officers':
-    '전투별 멤버 점수와 피해량 · 간부 기록',
+  'Score and damage per member per battle · took part from teleports and officer ticks':
+    '전투별 멤버 점수와 피해량 · 참여는 텔레포트와 간부 체크로 판단',
   'Score for {name}': '{name}의 점수',
   'Score per member per battle · took part from the board, teleports and the map':
     '전투별 멤버 점수 · 참여는 보드, 텔레포트, 지도 기준',

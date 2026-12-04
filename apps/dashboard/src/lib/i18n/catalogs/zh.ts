@@ -482,6 +482,8 @@ export const zh: Catalog = {
   'Day, row {n}': '日，第 {n} 行',
   "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts each round once its damage board was opened inside the event: round 1 is who was on the board when round 2 began, and round 2 is whoever's damage grew after that; a round whose board was not opened after it ended shows ?N. Hover a cell for the detail.":
     '天数和活动显示为 {ratio}：为联盟读取榜单的天数，以及该成员有得分的天数。Duel 日为周一至周六：周日不进行 Duel。没有人抓取的日子不计入，因此我们抓取的空缺绝不会对任何人不利；短横表示没有可判断的数据。● 表示不足一半。Black Gold 为参战 / 名单数，来自已抓取战报的战斗。建筑为我们地图扫描所见的已提升等级。标有 ✎ 的列由官员勾选，而非抓取；?N 表示没有人为该成员勾选的活动天数。Capital Clash 中，成员出现在其积分榜（服务器组前 100）上、传送进首都，或在战斗期间城市位于首都内，即计为出席；在战斗最后 15 分钟内被看到位于首都外且不满足上述任一条件，计为缺席；否则为 ?N，即未知。Frankie 在活动中打开伤害榜后计入每一轮：第 1 轮为第 2 轮开始时在榜上的人，第 2 轮为此后伤害有增长的人；结束后未打开榜单的轮次显示 ?N。将鼠标悬停在单元格上可查看详情。',
+  'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.':
+    'Server Clash：成员在当天（非 Capital Clash）传送进首都即算参加；有三名或以上成员这样做的周六，即使无人声明也算作已举行。其他人为 ?N，绝不算缺席，除非官员勾选了他们。',
   'Days captured': '已抓取天数',
   'Default colour': '默认颜色',
   'Default for guides': '攻略默认',
@@ -961,8 +963,8 @@ export const zh: Catalog = {
     '根据地图所见，{server} 服没有现存的大型宝藏点。',
   'No Ruby-shop entries yet. Open the shop in the game once.':
     '尚无红宝石商店条目。请在游戏中打开一次商店。',
-  'No Server Clash is on record yet. Officers record who took part, with an optional score and damage, on Participation.':
-    '尚无 Server Clash 记录。官员在参与度中记录参与者，可选填分数和伤害。',
+  'No Server Clash is on record yet. A Saturday appears once three or more members are seen teleporting into a capital, or once an officer records it on Participation.':
+    '尚无 Server Clash 记录。当看到三名或以上成员传送进某个首都，或官员在参与度中记录后，该周六就会出现。',
   "No account to plan for yet. A character's levels, items and buffs arrive with its next login the collector sees — or enter them by hand:":
     '尚无可规划的账号。角色的等级、物品和增益会在采集器下次看到其登录时获取——也可以手动输入：',
   'No alliance here has been captured twice yet, so there is nothing to compare. The ranking boards are read when somebody opens them, not on a schedule.':
@@ -1091,8 +1093,8 @@ export const zh: Catalog = {
   'Nothing on the calendar for this day.': '这一天日历上没有安排。',
   'Nothing posted yet.': '尚未发布任何内容。',
   'Nothing put down: {why}.': '未放置任何内容：{why}。',
-  'Nothing reads this event from the game yet, so every cell is what an officer recorded on Participation. Damage is the figure from the battle log, shown only when one has been typed.':
-    '目前没有从游戏中读取此活动的数据，因此每个单元格都是官员在参与度中的记录。伤害为战斗日志中的数值，仅在有人输入时显示。',
+  'Took part: teleported into a capital on a Server Clash day that is not a Capital Clash, or ticked by an officer, whose tick always wins. A Saturday when three or more members move in is counted as held without anybody declaring it. Nobody is marked not there from the map: only the moves that reached the collector are seen. Score and damage are what an officer typed on Participation.':
+    '已参加：在非 Capital Clash 的 Server Clash 日传送进首都，或由官员勾选（官员勾选始终优先）。有三名或以上成员进入的周六，即使无人声明也算作已举行。不会根据地图判定任何人不在场：只能看到传到采集器的移动。分数和伤害为官员在参与度中输入的数值。',
   'Nothing saved yet.': '尚未保存任何内容。',
   'Nothing starred yet. The ☆ beside a player, alliance or server adds it here.':
     '尚未收藏任何内容。点击玩家、联盟或服务器旁的 ☆ 即可添加到这里。',
@@ -1386,8 +1388,8 @@ export const zh: Catalog = {
   'Saving…': '保存中…',
   'Scanned servers ({count})': '已扫描服务器（{count}）',
   Score: '分数',
-  'Score and damage per member per battle · recorded by officers':
-    '每位成员每场战斗的分数和伤害 · 由官员记录',
+  'Score and damage per member per battle · took part from teleports and officer ticks':
+    '每位成员每场战斗的分数和伤害 · 参加情况来自传送和官员勾选',
   'Score for {name}': '{name} 的分数',
   'Score per member per battle · took part from the board, teleports and the map':
     '每位成员每场战斗的分数 · 参与情况来自榜单、传送和地图',

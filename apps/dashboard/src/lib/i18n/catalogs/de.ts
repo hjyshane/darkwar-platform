@@ -494,6 +494,8 @@ export const de: Catalog = {
   'Day, row {n}': 'Tag, Zeile {n}',
   "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts each round once its damage board was opened inside the event: round 1 is who was on the board when round 2 began, and round 2 is whoever's damage grew after that; a round whose board was not opened after it ended shows ?N. Hover a cell for the detail.":
     'Tage und Events zeigen {ratio}: die Tage, an denen die Tafel für die Allianz gelesen wurde, und an wie vielen davon das Mitglied gepunktet hat. Duelltage sind Montag bis Samstag: Sonntags läuft kein Duell. Ein Tag, den niemand erfasst hat, wird ausgelassen, also zählt eine Lücke in unserer Erfassung nie gegen jemanden; ein Strich heißt, es gab nichts zu bewerten. ● markiert unter der Hälfte. Black Gold ist gespielt / gelistet, aus Schlachten, deren Bericht erfasst wurde. Gebäude sind gewonnene Stufen, soweit unsere Kartenscans sie gesehen haben. Mit ✎ markierte Spalten werden von Offizieren abgehakt, nicht erfasst, und ?N sind Event-Tage, an denen niemand dieses Mitglied abgehakt hat. Capital Clash zählt ein Mitglied als anwesend, wenn es auf der Punktetafel steht (die Top 100 der Servergruppe), in die Hauptstadt teleportiert ist oder während der Schlacht eine Stadt darin hatte; als abwesend, wenn es in den letzten 15 Minuten der Schlacht außerhalb gesehen wurde und nichts davon zutrifft; sonst ?N, also unbekannt. Frankie zählt jede Runde, sobald ihre Schadenstafel im Event geöffnet wurde: Runde 1 ist, wer auf der Tafel stand, als Runde 2 begann, und Runde 2 ist, wessen Schaden danach gestiegen ist; eine Runde, deren Tafel nach ihrem Ende nicht geöffnet wurde, zeigt ?N. Fahr über eine Zelle für Details.',
+  'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.':
+    'Server Clash zählt ein Mitglied als anwesend, wenn es an seinem Tag außerhalb eines Capital Clash in eine Hauptstadt teleportiert ist; ein Samstag, an dem drei oder mehr Mitglieder das tun, zählt als ausgetragen, auch wenn ihn niemand angesetzt hat. Alle anderen sind ?N, nie abwesend, außer ein Offizier hat sie abgehakt.',
   'Days captured': 'Erfasste Tage',
   'Default colour': 'Standardfarbe',
   'Default for guides': 'Standard für Guides',
@@ -992,8 +994,8 @@ export const de: Catalog = {
     'Kein Großer Schatzort auf Server {server}, soweit die Karte gesehen hat.',
   'No Ruby-shop entries yet. Open the shop in the game once.':
     'Noch keine Rubin-Shop-Einträge. Öffne den Shop einmal im Spiel.',
-  'No Server Clash is on record yet. Officers record who took part, with an optional score and damage, on Participation.':
-    'Noch kein Server Clash erfasst. Offiziere tragen unter Teilnahme ein, wer teilgenommen hat, optional mit Punkten und Schaden.',
+  'No Server Clash is on record yet. A Saturday appears once three or more members are seen teleporting into a capital, or once an officer records it on Participation.':
+    'Noch kein Server Clash erfasst. Ein Samstag erscheint, sobald drei oder mehr Mitglieder beim Teleport in eine Hauptstadt gesehen werden oder ein Offizier ihn unter Teilnahme einträgt.',
   "No account to plan for yet. A character's levels, items and buffs arrive with its next login the collector sees — or enter them by hand:":
     'Noch kein Konto zum Planen. Stufen, Items und Buffs eines Charakters kommen mit seinem nächsten Login, den der Collector sieht — oder gib sie von Hand ein:',
   'No alliance here has been captured twice yet, so there is nothing to compare. The ranking boards are read when somebody opens them, not on a schedule.':
@@ -1136,8 +1138,8 @@ export const de: Catalog = {
   'Nothing on the calendar for this day.': 'Für diesen Tag steht nichts im Kalender.',
   'Nothing posted yet.': 'Noch nichts gepostet.',
   'Nothing put down: {why}.': 'Nichts gesetzt: {why}.',
-  'Nothing reads this event from the game yet, so every cell is what an officer recorded on Participation. Damage is the figure from the battle log, shown only when one has been typed.':
-    'Noch liest nichts dieses Event aus dem Spiel, also ist jede Zelle das, was ein Offizier unter Teilnahme eingetragen hat. Schaden ist der Wert aus dem Kampflog, nur angezeigt, wenn einer eingegeben wurde.',
+  'Took part: teleported into a capital on a Server Clash day that is not a Capital Clash, or ticked by an officer, whose tick always wins. A Saturday when three or more members move in is counted as held without anybody declaring it. Nobody is marked not there from the map: only the moves that reached the collector are seen. Score and damage are what an officer typed on Participation.':
+    'Teilgenommen: an einem Server-Clash-Tag, der kein Capital Clash ist, in eine Hauptstadt teleportiert, oder von einem Offizier abgehakt – sein Häkchen gilt immer. Ein Samstag, an dem drei oder mehr Mitglieder hineinziehen, zählt als ausgetragen, auch ohne dass ihn jemand angesetzt hat. Niemand wird anhand der Karte als nicht da markiert: Wir sehen nur die Teleports, die den Collector erreicht haben. Punkte und Schaden sind, was ein Offizier unter Teilnahme eingegeben hat.',
   'Nothing saved yet.': 'Noch nichts gespeichert.',
   'Nothing starred yet. The ☆ beside a player, alliance or server adds it here.':
     'Noch nichts markiert. Der ☆ neben einem Spieler, einer Allianz oder einem Server fügt ihn hier hinzu.',
@@ -1439,8 +1441,8 @@ export const de: Catalog = {
   'Saving…': 'Speichere…',
   'Scanned servers ({count})': 'Gescannte Server ({count})',
   Score: 'Punkte',
-  'Score and damage per member per battle · recorded by officers':
-    'Punkte und Schaden pro Mitglied pro Schlacht · von Offizieren eingetragen',
+  'Score and damage per member per battle · took part from teleports and officer ticks':
+    'Punkte und Schaden pro Mitglied pro Schlacht · Teilnahme aus Teleports und Offiziers-Häkchen',
   'Score for {name}': 'Punkte für {name}',
   'Score per member per battle · took part from the board, teleports and the map':
     'Punkte pro Mitglied pro Schlacht · Teilnahme aus Tafel, Teleports und Karte',

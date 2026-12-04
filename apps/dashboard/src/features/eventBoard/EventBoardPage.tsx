@@ -4,8 +4,9 @@
 // One row per current member, one column per event on record, a trend line and
 // the totals. A cell is the score where there is one, otherwise a mark:
 // ✓ took part, ✗ was not there, ? not known. Not known is never an absence:
-// Capital Clash's board is only the top 100 and Server Clash is typed by an
-// officer, so nobody recording a member says nothing about them.
+// Capital Clash's board is only the top 100 and Server Clash is read from the
+// teleports that reached the collector (0364), so nobody recording a member
+// says nothing about them.
 
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -475,8 +476,8 @@ export const SERVER_CLASH: EventBoardConfig = {
   kind: 'server_clash',
   code: 'SC',
   title: 'Server Clash',
-  subtitle: 'Score and damage per member per battle · recorded by officers',
+  subtitle: 'Score and damage per member per battle · took part from teleports and officer ticks',
   emptyText:
-    'No Server Clash is on record yet. Officers record who took part, with an optional score and damage, on Participation.',
-  rule: 'Nothing reads this event from the game yet, so every cell is what an officer recorded on Participation. Damage is the figure from the battle log, shown only when one has been typed.',
+    'No Server Clash is on record yet. A Saturday appears once three or more members are seen teleporting into a capital, or once an officer records it on Participation.',
+  rule: 'Took part: teleported into a capital on a Server Clash day that is not a Capital Clash, or ticked by an officer, whose tick always wins. A Saturday when three or more members move in is counted as held without anybody declaring it. Nobody is marked not there from the map: only the moves that reached the collector are seen. Score and damage are what an officer typed on Participation.',
 };

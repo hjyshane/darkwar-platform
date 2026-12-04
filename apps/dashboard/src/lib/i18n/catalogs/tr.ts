@@ -493,6 +493,8 @@ export const tr: Catalog = {
   'Day, row {n}': 'Gün, satır {n}',
   "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts each round once its damage board was opened inside the event: round 1 is who was on the board when round 2 began, and round 2 is whoever's damage grew after that; a round whose board was not opened after it ended shows ?N. Hover a cell for the detail.":
     "Günler ve etkinlikler {ratio} olarak okunur: tablonun ittifak için okunduğu günler ve üyenin bunların kaçında puan aldığı. Duel günleri Pazartesi'den Cumartesi'ye kadardır: duel Pazar günü yapılmaz. Kimsenin kaydetmediği gün dışarıda bırakılır, böylece kayıtlarımızdaki bir boşluk kimsenin aleyhine sayılmaz; tire, değerlendirilecek bir şey olmadığı anlamına gelir. ● yarının altını işaretler. Black Gold, raporu kaydedilen savaşlardan oynanan / listelenen olarak gösterilir. Binalar, harita taramalarımızın gördüğü kadarıyla kazanılan seviyelerdir. ✎ işaretli sütunlar kaydedilmez, yetkililer tarafından işaretlenir; ?N, kimsenin bu üyeyi işaretlemediği etkinlik günleridir. Capital Clash, bir üyeyi skor tablosundaysa (sunucu grubunun ilk 100'ü), başkente ışınlandıysa veya savaş sürerken içinde bir şehri varsa katılmış sayar; savaşın son 15 dakikasında dışarıda görüldüyse ve bunların hiçbirinde yoksa katılmamış sayar; aksi halde ?N, yani bilinmiyor. Frankie, her turu hasar tablosu etkinlik içinde açıldığında sayar: 1. tur, 2. tur başladığında tabloda olanlardır; 2. tur ise ondan sonra hasarı artanlardır; bittikten sonra tablosu açılmayan bir tur ?N gösterir. Ayrıntı için bir hücrenin üzerine gel.",
+  'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.':
+    "Server Clash, o gün bir Capital Clash dışında bir başkente ışınlanan üyeyi katılmış sayar; üç veya daha fazla üyenin bunu yaptığı bir cumartesi, kimse ilan etmese de yapılmış sayılır. Diğer herkes, bir yetkili işaretlemedikçe yok değil, ?N'dir.",
   'Days captured': 'Kaydedilen günler',
   'Default colour': 'Varsayılan renk',
   'Default for guides': 'Rehberler için varsayılan',
@@ -986,8 +988,8 @@ export const tr: Catalog = {
     'Haritanın gördüğü kadarıyla {server} sunucusunda duran bir Large Treasure Spot yok.',
   'No Ruby-shop entries yet. Open the shop in the game once.':
     'Henüz Ruby mağazası kaydı yok. Oyunda mağazayı bir kez aç.',
-  'No Server Clash is on record yet. Officers record who took part, with an optional score and damage, on Participation.':
-    "Henüz kayıtlı Server Clash yok. Yetkililer katılanları, isteğe bağlı skor ve hasarla birlikte Katılım'a kaydeder.",
+  'No Server Clash is on record yet. A Saturday appears once three or more members are seen teleporting into a capital, or once an officer records it on Participation.':
+    "Henüz kayıtlı Server Clash yok. Üç veya daha fazla üyenin bir başkente ışınlandığı görüldüğünde ya da bir yetkili Katılım'a kaydettiğinde bir cumartesi görünür.",
   "No account to plan for yet. A character's levels, items and buffs arrive with its next login the collector sees — or enter them by hand:":
     'Henüz planlanacak hesap yok. Bir karakterin seviyeleri, öğeleri ve bonusları, toplayıcının gördüğü bir sonraki girişiyle gelir — ya da elle gir:',
   'No alliance here has been captured twice yet, so there is nothing to compare. The ranking boards are read when somebody opens them, not on a schedule.':
@@ -1126,8 +1128,8 @@ export const tr: Catalog = {
   'Nothing on the calendar for this day.': 'Bu gün için takvimde bir şey yok.',
   'Nothing posted yet.': 'Henüz bir şey yayımlanmadı.',
   'Nothing put down: {why}.': 'Hiçbir şey yerleştirilmedi: {why}.',
-  'Nothing reads this event from the game yet, so every cell is what an officer recorded on Participation. Damage is the figure from the battle log, shown only when one has been typed.':
-    "Bu etkinlik henüz oyundan okunmuyor, bu yüzden her hücre bir yetkilinin Katılım'a kaydettiğidir. Hasar, savaş kaydındaki değerdir ve yalnızca yazıldığında gösterilir.",
+  'Took part: teleported into a capital on a Server Clash day that is not a Capital Clash, or ticked by an officer, whose tick always wins. A Saturday when three or more members move in is counted as held without anybody declaring it. Nobody is marked not there from the map: only the moves that reached the collector are seen. Score and damage are what an officer typed on Participation.':
+    "Katıldı: Capital Clash olmayan bir Server Clash gününde bir başkente ışınlandı ya da bir yetkili işaretledi; yetkilinin işareti her zaman geçerlidir. Üç veya daha fazla üyenin girdiği bir cumartesi, kimse ilan etmese de yapılmış sayılır. Haritaya bakarak kimse yok sayılmaz: yalnızca toplayıcıya ulaşan hareketler görülür. Skor ve hasar, bir yetkilinin Katılım'a yazdığıdır.",
   'Nothing saved yet.': 'Henüz hiçbir şey kaydedilmedi.',
   'Nothing starred yet. The ☆ beside a player, alliance or server adds it here.':
     'Henüz yıldızlanan yok. Bir oyuncu, ittifak veya sunucunun yanındaki ☆ onu buraya ekler.',
@@ -1429,8 +1431,8 @@ export const tr: Catalog = {
   'Saving…': 'Kaydediliyor…',
   'Scanned servers ({count})': 'Taranan sunucular ({count})',
   Score: 'Skor',
-  'Score and damage per member per battle · recorded by officers':
-    'Savaş başına üye başı skor ve hasar · yetkililer tarafından kaydedilir',
+  'Score and damage per member per battle · took part from teleports and officer ticks':
+    'Savaş başına üye başı skor ve hasar · katılım ışınlanmalardan ve yetkili işaretlerinden',
   'Score for {name}': 'Skor: {name}',
   'Score per member per battle · took part from the board, teleports and the map':
     'Savaş başına üye başı skor · katılım tablodan, ışınlanmalardan ve haritadan',

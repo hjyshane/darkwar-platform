@@ -83,6 +83,52 @@ def test_seeing_the_same_fact_again_keeps_the_key_and_a_moved_start_is_a_new_row
     assert start_key(first) != start_key(moved)
 
 
+def test_a_fact_names_the_server_whose_capital_it_is_not_the_reader() -> None:
+    """The 580 account opened 582's king (2026-11-21): the facts are 582's.
+
+    Stored under the reading account's server they set 580's Capital Clash to
+    582's times; 0364 builds windows per server from this column.
+    """
+    rows = capital_clash_times.normalize_king_info(
+        load_observation(f"{KING}/king_other_server_v1.json")
+    )
+
+    assert {r.row["kind"] for r in rows} == {"start", "finish"}
+    assert {r.row["server_id"] for r in rows} == {582}
+    assert {r.row["collected_from_server_id"] for r in rows} == {580}
+
+
+def test_without_a_king_the_occupying_server_names_the_capital() -> None:
+    observation = load_observation(f"{KING}/king_other_server_v1.json")
+    observation.payload["kingInfo"].pop("serverId")
+
+    rows = capital_clash_times.normalize_king_info(observation)
+
+    assert {r.row["server_id"] for r in rows} == {582}
+
+
+def test_the_same_instant_on_two_servers_is_two_facts() -> None:
+    """Every server of a group is told the same start. One row for all of them
+    would carry whichever server was read first, and filtering by server would
+    lose the others."""
+    ours = load_observation(f"{KING}/king_v1.json")
+    theirs = ours.model_copy(deep=True)
+    theirs.payload["kingInfo"]["serverId"] = 582
+    theirs.payload["occupyServerId"] = 582
+
+    def start_key(observation):  # type: ignore[no-untyped-def]
+        rows = capital_clash_times.normalize_king_info(observation)
+        return next(r for r in rows if r.row["kind"] == "start").idempotency_key
+
+    assert start_key(ours) != start_key(theirs)
+
+
+def test_a_finish_push_names_no_server_so_it_is_the_readers() -> None:
+    rows = capital_clash_times.normalize_fight_finish(load_observation(f"{FINISH}/finish_v1.json"))
+
+    assert rows[0].row["server_id"] == 580
+
+
 def test_a_payload_handed_over_as_the_live_path_does_parses_the_same() -> None:
     """The live path hands the parser the decoded payload, not the journal's
     JSON text. These fields are plain numbers either way."""
