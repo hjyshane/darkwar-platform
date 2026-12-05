@@ -8,6 +8,12 @@
       "port": 5173
     },
     {
+      "name": "dashboard-win",
+      "runtimeExecutable": "C:\\Users\\hyoju\\AppData\\Local\\Programs\\nodejs\\node.exe",
+      "runtimeArgs": ["apps/dashboard/node_modules/vite/bin/vite.js", "apps/dashboard"],
+      "port": 5173
+    },
+    {
       "name": "dashboard-local",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@dw/dashboard", "dev"],
