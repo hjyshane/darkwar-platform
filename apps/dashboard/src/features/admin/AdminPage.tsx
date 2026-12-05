@@ -1,12 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { StatTile } from '../../components/StatTile';
 import { ViewAsPicker } from '../../components/ViewAs';
 import {
   canWriteAnything,
   describe,
   missingIn,
   sectionSlug,
-  sectionsIn,
   usableSectionsIn,
 } from '../../lib/adminAccess';
 import { fieldsOf } from '../../lib/memberFormulas';
@@ -48,7 +46,6 @@ import { SettingsSearch } from './SettingsSearch';
 import { SiteValuesSetting } from './SiteValuesSetting';
 import { TabVisibilitySetting } from './TabVisibilitySetting';
 import { TableLayoutSetting } from './TableLayoutSetting';
-import { settingsStrip } from './strip';
 
 /** Settings an admin can change without a deploy.
  *
@@ -114,26 +111,12 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
               </p>
             </div>
           </header>
-          <div className="strip">
-            {settingsStrip({
-              groupLabel: ADMIN_GROUPS.find((entry) => entry.group === group)?.label ?? group,
-              usable: sections.length,
-              total: sectionsIn(group).length,
-              alliance: active ? allianceLabel(active.name, active.code) : null,
-              shared: group === 'catalogue',
-              role: role ?? null,
-              signedIn: session?.email != null,
-              missing: missing.length,
-            }).map((cell, index) => (
-              <StatTile
-                hero={index === 0}
-                key={cell.label}
-                label={cell.label}
-                note={cell.note}
-                value={cell.value}
-              />
-            ))}
-          </div>
+          {/* No figures under the name (owner, 2026-12-04). There were four:
+              the group (a fourth "Display" on a screen already naming it in
+              the header and both tab bars), "8 of 8" sections, the alliance
+              ("—" until one is chosen) and the role. The two that could say
+              something, a missing permission and the alliance, are said in a
+              sentence just below. */}
         </div>
         {/* Which alliance these are for (0200). Every group but Shared follows
             the alliance on screen, and with two pinned the same screen showed
