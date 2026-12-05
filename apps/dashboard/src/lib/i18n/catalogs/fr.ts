@@ -102,7 +102,6 @@ export const fr: Catalog = {
   Roster: 'Effectif',
   Sat: 'sam.',
   Screens: 'Écrans',
-  Seasons: 'Saisons',
   'See the plan': 'Voir le plan',
   Server: 'Serveur',
   'Server overview': 'Vue du serveur',

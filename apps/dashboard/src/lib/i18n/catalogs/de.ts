@@ -101,7 +101,6 @@ export const de: Catalog = {
   Roster: 'Aufstellung',
   Sat: 'Sa',
   Screens: 'Ansichten',
-  Seasons: 'Saisons',
   'See the plan': 'Plan ansehen',
   Server: 'Server',
   'Server overview': 'Serverübersicht',

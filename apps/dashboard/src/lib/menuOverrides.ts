@@ -11,13 +11,13 @@
 //   - moving an entry to another group (owner: not wanted);
 //   - a screen's own tabs (Members' two rankings, the calculator's pages): the
 //     page draws the same names in its own strip, and the two would disagree;
-//   - the event screens under the alliance: the strip above them is where they
-//     are arranged (EventsTabs, scope 'events-hub'), and the sidebar follows it;
+//   - the event screens: they are not in the sidebar by name since 2026-12-04
+//     (one Events line, shellNav eventsEntry); the strip above them is where
+//     they are arranged (EventsTabs, scope 'events-hub');
 //   - the footer (Settings, My account): the way back to all of this.
 //
 // Pure, so the rules are tested once and the sidebar only draws the result.
 
-import { EVENTS_HUB_TABS } from './route';
 import type { NavChild, NavGroup, NavItem } from './shellNav';
 import { type Overrides, arrange, isHidden, labelOf, overrideKey } from './uiOverrides';
 
@@ -60,11 +60,9 @@ export function menuKey(key: string): string {
   return slug === '' ? 'root' : slug;
 }
 
-const EVENT_SCREENS: ReadonlySet<string> = new Set(EVENTS_HUB_TABS.map((tab) => tab.hash));
-
-/** A screen filed under an entry, other than an event screen. */
+/** A screen filed under an entry. */
 function editableChild(child: NavChild): boolean {
-  return child.screen === true && !EVENT_SCREENS.has(child.key);
+  return child.screen === true;
 }
 
 /** Reorder only the editable entries, each moving among the places editable

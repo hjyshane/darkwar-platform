@@ -101,7 +101,6 @@ export const it: Catalog = {
   Roster: 'Organico',
   Sat: 'sab',
   Screens: 'Schermate',
-  Seasons: 'Stagioni',
   'See the plan': 'Vedi il piano',
   Server: 'Server',
   'Server overview': 'Panoramica server',

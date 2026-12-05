@@ -24,7 +24,8 @@ const admin: NavContext = { ...base, isAdmin: true };
 
 const OWN = { alliance_id: '22222222-2222-4222-8222-222222222201', label: 'CBFW' };
 
-/** The screens behind Events, as an officer is offered them. */
+/** The screens behind Events, as an officer is offered them: the tabs of the
+ * one Events line (2026-12-04), in the strip's order, the season last. */
 const EVENT_SCREENS = [
   'Black Gold',
   'Frankie',
@@ -36,8 +37,8 @@ const EVENT_SCREENS = [
 ];
 
 /** What an officer finds under the alliance after its own page (2026-11-24):
- * the hive plan, the Merchant tester, then the event screens. */
-const FILED = ['Hive', 'Merchant tester', ...EVENT_SCREENS];
+ * the hive plan, the Merchant tester, then one Events line (2026-12-04). */
+const FILED = ['Hive', 'Merchant tester', 'Events'];
 
 const labels = (ctx: NavContext) => buildNav(ctx).flatMap((g) => g.items.map((i) => i.label));
 const item = (ctx: NavContext, label: string): NavItem | undefined =>
@@ -48,11 +49,9 @@ const childLabels = (ctx: NavContext, label: string) =>
   (item(ctx, label)?.children ?? []).map((c) => c.label);
 const child = (ctx: NavContext, label: string, under: string) =>
   item(ctx, label)?.children?.find((c) => c.label === under);
-/** The captions drawn under an entry, each with the screen it opens. */
-const headings = (ctx: NavContext, label: string) =>
-  (item(ctx, label)?.children ?? [])
-    .filter((c) => c.heading !== undefined)
-    .map((c) => [c.heading, c.label]);
+/** The event screens behind the Events line under an entry. */
+const eventTabs = (ctx: NavContext, label: string) =>
+  child(ctx, label, 'Events')?.tabs?.map((tab) => tab.label);
 
 describe('buildNav tab visibility (0295)', () => {
   test('without rules every tab the role is entitled to is drawn', () => {
@@ -98,6 +97,7 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
 
   test("the alliance page is the entry's Overview, its views kept as tabs, with Hive and the events after it", () => {
     expect(childLabels(withOwn, 'CBFW')).toEqual(['Overview', ...FILED]);
+    expect(eventTabs(withOwn, 'CBFW')).toEqual(EVENT_SCREENS);
     expect(item(withOwn, 'CBFW')?.href).toBe(`#/alliance/${OWN.alliance_id}`);
     expect(ownPage(withOwn)?.href).toBe(`#/alliance/${OWN.alliance_id}`);
     // Every view but past names (whether there are any is a fact about the
@@ -164,7 +164,7 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
     expect(ownPage(other)?.tabs?.some((t) => t.current)).toBe(false);
   });
 
-  test('Hive is under the alliance entry, Members is in the officer’s own group, and no single Events entry is left', () => {
+  test('Hive is under the alliance entry, Members is in the officer’s own group, and Events is one line', () => {
     expect(labels(withOwn)).toEqual(['Home', 'CBFW', 'Tools', 'Guides', 'Map', 'Members']);
     // Members is the Officer menu's, not the Menu's.
     expect(buildNav(withOwn)[0]?.items.map((i) => i.label)).not.toContain('Members');
@@ -177,22 +177,16 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
       expect(childLabels(ctx, 'CBFW').slice(0, 2)).toEqual(['Overview', 'Hive']);
       expect(child(ctx, 'CBFW', 'Hive')).toMatchObject({ href: '#/hive', screen: true });
     }
-    // Neither of these is filed under the alliance: it holds its page, the
-    // hive, and the event screens, each on its own.
-    for (const gone of ['Members', 'Events']) {
-      expect(childLabels(withOwn, 'CBFW')).not.toContain(gone);
-      expect(childLabels(adminOwn, 'CBFW')).not.toContain(gone);
+    // Members is not filed under the alliance.
+    expect(childLabels(withOwn, 'CBFW')).not.toContain('Members');
+    expect(childLabels(adminOwn, 'CBFW')).not.toContain('Members');
+    // The event screens are ONE line since 2026-12-04, opening the first of
+    // them; the page's strip lists the rest, and the line keeps them as tabs.
+    for (const ctx of [withOwn, adminOwn]) {
+      expect(child(ctx, 'CBFW', 'Events')).toMatchObject({ href: '#/black-gold', screen: true });
+      for (const screen of EVENT_SCREENS) expect(childLabels(ctx, 'CBFW')).not.toContain(screen);
     }
-    // "Events" and "Seasons" are captions over the two runs, not screens.
-    expect(headings(withOwn, 'CBFW')).toEqual([
-      ['Events', 'Black Gold'],
-      ['Seasons', 'Season 3'],
-    ]);
-    expect(headings(adminOwn, 'CBFW')).toEqual([
-      ['Events', 'Black Gold'],
-      ['Seasons', 'Season 3'],
-    ]);
-    expect(childLabels(adminOwn, 'CBFW').slice(-2)).toEqual(['Season 3', 'Season 2']);
+    expect(eventTabs(adminOwn, 'CBFW')?.slice(-2)).toEqual(['Season 3', 'Season 2']);
     // Members is in the admin's Roster.
     expect(childLabels(adminOwn, 'Roster')).toContain('Members');
     expect(child(adminOwn, 'Roster', 'Members')?.href).toBe('#/members');
@@ -232,10 +226,7 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
     expect(labels(base)).not.toContain('CBFW');
     expect(childLabels(base, 'Alliance')).toEqual(FILED);
     expect(item(base, 'Alliance')?.href).toBe('#/hive');
-    expect(headings(base, 'Alliance')).toEqual([
-      ['Events', 'Black Gold'],
-      ['Seasons', 'Season 3'],
-    ]);
+    expect(eventTabs(base, 'Alliance')).toEqual(EVENT_SCREENS);
   });
 
   test('the entry is current on any screen under it', () => {
@@ -251,11 +242,13 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
     ] as const) {
       expect(item({ ...withOwn, route }, 'CBFW')?.current).toBe(true);
     }
-    // The bare `#/events` address opens the first of them.
+    // The Events line is current on each of them, and the bare `#/events`
+    // address opens the first.
+    expect(child({ ...withOwn, route: 'frankie' }, 'CBFW', 'Events')?.current).toBe(true);
     expect(
-      childLabels({ ...withOwn, route: 'events' }, 'CBFW').filter(
-        (label) => child({ ...withOwn, route: 'events' }, 'CBFW', label)?.current,
-      ),
+      child({ ...withOwn, route: 'events' }, 'CBFW', 'Events')
+        ?.tabs?.filter((tab) => tab.current)
+        .map((tab) => tab.label),
     ).toEqual(['Black Gold']);
     // Hive is one of them since 2026-11-24, and so is the Merchant tester;
     // Members is not under the alliance at all.
@@ -274,14 +267,13 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
     // "Hive" hides the hive plan and the Merchant tester with it; the entries
     // are the same five, since Hive is not one of them (2026-11-24).
     expect(labels(noHive)).toEqual(['Home', 'CBFW', 'Tools', 'Guides', 'Map', 'Members']);
-    expect(childLabels(noHive, 'CBFW')).toEqual(['Overview', ...EVENT_SCREENS]);
+    expect(childLabels(noHive, 'CBFW')).toEqual(['Overview', 'Events']);
     // "Our alliance" hides the page.
     const noPage = { ...withOwn, tabShown: (tab: string) => tab !== 'alliance' };
     expect(childLabels(noPage, 'CBFW')).toEqual(FILED);
-    // "Events" hides every event screen together, captions included.
+    // "Events" hides every event screen together, and so the line.
     const noEvents = { ...withOwn, tabShown: (tab: string) => tab !== 'events' };
     expect(childLabels(noEvents, 'CBFW')).toEqual(['Overview', 'Hive', 'Merchant tester']);
-    expect(headings(noEvents, 'CBFW')).toEqual([]);
     // Members leaves the admin's Roster.
     const noMembers = {
       ...adminOwn,
@@ -322,8 +314,12 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
     expect(breadcrumb(buildNav(onMembers), [], 'alliance')).toEqual(['Menu', 'CBFW', 'Members']);
     const onActivity: NavContext = { ...onPage, tabs: { alliance: 'activity' } };
     expect(breadcrumb(buildNav(onActivity), [], 'alliance')).toEqual(['Menu', 'CBFW', 'Activity']);
+    // Events is one line for eight screens: the bar names the screen, which
+    // on a phone is all it shows.
     const onGold: NavContext = { ...withOwn, route: 'blackMoney' };
     expect(breadcrumb(buildNav(onGold), [], 'blackMoney')).toEqual(['Menu', 'CBFW', 'Black Gold']);
+    const onSeason: NavContext = { ...withOwn, route: 'season' };
+    expect(breadcrumb(buildNav(onSeason), [], 'season')).toEqual(['Menu', 'CBFW', 'Season 3']);
     // A screen's own tabs are not named: the page shows them.
     const onDuel: NavContext = { ...withOwn, route: 'eventGuide', eventGuideTab: 'duel' };
     expect(breadcrumb(buildNav(onDuel), [], 'eventGuide')).toEqual([
@@ -342,8 +338,9 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
   test('Ctrl+K still finds the event screens, the hive steps and each screen’s tabs', () => {
     const planner = { ...adminOwn, mayPlanHive: true };
     const found = paletteEntries(buildNav(planner).flatMap((g) => g.items)).map((e) => e.label);
-    expect(found).toContain('CBFW › Black Gold');
-    expect(found).toContain('CBFW › Season 2');
+    expect(found).toContain('CBFW › Events');
+    expect(found).toContain('CBFW › Events › Black Gold');
+    expect(found).toContain('CBFW › Events › Season 2');
     expect(found).toContain('CBFW › Hive');
     expect(found).toContain('CBFW › Hive › Draw the shape');
     expect(found).not.toContain('Hive › Draw the shape');
@@ -351,19 +348,16 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
     expect(found).toContain('CBFW › Overview › Activity');
     expect(found).toContain('CBFW › Overview › Moves');
     expect(found).toContain('Guides › Game guide › Alliance Duel');
-    // The captions are drawn, not listed.
-    expect(found).not.toContain('CBFW › Events');
-    expect(found).not.toContain('CBFW › Seasons');
     expect(found).toContain('Servers › Rankings › Player Ranking');
     expect(found).not.toContain('CBFW › Overview › Power and towers');
     // Not a planner: the hive has no tabs to find. Not an admin: no Season 2,
     // no Moves, and nothing from the Admin menu.
     const reader = paletteEntries(buildNav(withOwn).flatMap((g) => g.items)).map((e) => e.label);
-    expect(reader).toContain('CBFW › Black Gold');
+    expect(reader).toContain('CBFW › Events › Black Gold');
     expect(reader).toContain('CBFW › Overview › Activity');
     expect(reader).toContain('CBFW › Hive');
     expect(reader).not.toContain('CBFW › Hive › Draw the shape');
-    expect(reader).not.toContain('CBFW › Season 2');
+    expect(reader).not.toContain('CBFW › Events › Season 2');
     expect(reader).not.toContain('CBFW › Overview › Moves');
     expect(reader).not.toContain('Roster › Members › This ranking · weekly');
   });

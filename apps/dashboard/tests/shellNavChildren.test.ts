@@ -162,33 +162,49 @@ describe('sidebar tabs: rankings', () => {
   });
 });
 
-describe('sidebar tabs: settings', () => {
+// Changed on 2026-12-04 (UI review item 9): Settings is one line. The five
+// groups were drawn under it as well as on the page's own group bar, so the
+// sidebar draws none and keeps them as `tabs` for Ctrl+K alone.
+describe('settings: one line, its groups for Ctrl+K', () => {
   const settings = (route: 'admin' | 'overview', group: 'catalogue' | null) =>
     buildFooter(route, true, group).find((entry) => entry.label === 'Settings');
 
-  it('lists the five groups, Access first', () => {
-    expect(settings('admin', null)?.children?.map((child) => child.label)).toEqual([
+  it('draws no groups under it in the sidebar', () => {
+    expect(settings('admin', null)?.children).toBeUndefined();
+    expect(settings('admin', null)?.href).toBe('#/admin');
+    expect(settings('admin', null)?.current).toBe(true);
+    expect(settings('overview', null)?.current).toBe(false);
+  });
+
+  it('keeps the five groups, Access first, for Ctrl+K', () => {
+    expect(settings('admin', null)?.tabs?.map((tab) => tab.label)).toEqual([
       'Access',
       'Alliance',
       'Display',
       'Operations',
       'Shared',
     ]);
-    expect(settings('admin', null)?.children?.[0]?.href).toBe('#/admin/access');
+    expect(settings('admin', null)?.tabs?.[0]?.href).toBe('#/admin/access');
+    const found = paletteEntries(buildFooter('overview', true)).map((entry) => [
+      entry.label,
+      entry.href,
+    ]);
+    expect(found).toContainEqual(['Settings › Display', '#/admin/display']);
+    expect(found).toContainEqual(['Settings › Shared', '#/admin/catalogue']);
   });
 
   it('marks the group in the address, and Access for the bare address', () => {
     const open = (group: 'catalogue' | null) =>
       settings('admin', group)
-        ?.children?.filter((child) => child.current)
-        .map((child) => child.label);
+        ?.tabs?.filter((tab) => tab.current)
+        .map((tab) => tab.label);
 
     expect(open('catalogue')).toEqual(['Shared']);
     expect(open(null)).toEqual(['Access']);
   });
 
   it('marks no group when another screen is open, and is absent for a non-admin', () => {
-    expect(settings('overview', null)?.children?.some((child) => child.current)).toBe(false);
+    expect(settings('overview', null)?.tabs?.some((tab) => tab.current)).toBe(false);
     expect(buildFooter('admin', false).some((entry) => entry.label === 'Settings')).toBe(false);
   });
 });

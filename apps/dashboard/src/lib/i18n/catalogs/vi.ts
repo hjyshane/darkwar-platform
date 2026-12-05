@@ -101,7 +101,6 @@ export const vi: Catalog = {
   Roster: 'Danh sách thành viên',
   Sat: 'T7',
   Screens: 'Màn hình',
-  Seasons: 'Mùa giải',
   'See the plan': 'Xem kế hoạch',
   Server: 'Máy chủ',
   'Server overview': 'Tổng quan máy chủ',

@@ -100,7 +100,6 @@ export const tr: Catalog = {
   Roster: 'Kadro',
   Sat: 'Cmt',
   Screens: 'Ekranlar',
-  Seasons: 'Sezonlar',
   'See the plan': 'Planı gör',
   Server: 'Sunucu',
   'Server overview': 'Sunucu genel bakışı',

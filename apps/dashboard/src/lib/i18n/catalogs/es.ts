@@ -101,7 +101,6 @@ export const es: Catalog = {
   Roster: 'Plantilla',
   Sat: 'sáb',
   Screens: 'Pantallas',
-  Seasons: 'Temporadas',
   'See the plan': 'Ver el plan',
   Server: 'Servidor',
   'Server overview': 'Resumen del servidor',
