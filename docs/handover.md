@@ -10,7 +10,7 @@
 
 ## 2. 사람 몫 / 막힌 것
 
-- **`db push` 0364–0369 들어감 (12-04).** 0367은 확인함(계정 페이지 쉴드 칸이 실데이터로 뜬 주인 스크린샷 — 함수가 없으면 오류가 뜬다), 그래서 앞 번호 0364–0366도 들어갔다(push는 순서대로 적용); 0368·0369는 주인 보고. 남은 것: ① 0365 게임 로그인 — `supabase functions deploy game-login` 했는지 모름(안 했으면 게임 로그인 버튼만 오류, `runbooks/game-sign-in.md`) ② 0364 — 아래 줄의 재시작·백필 ③ 0366 Ctrl K 검색의 실데이터 속도 미확인(로컬 20만 행에서 15 ms 미만) ④ 0368·0369 선물 키 — push가 다른 연맹 아래 있던 키를 옮기고 농장 계정을 저장 ID로 넣었다(주인 보고, 수는 `runbooks/gift-codes.md`의 쿼리로).
+- **`db push` 0364–0369 들어감 (12-04).** 0364–0368은 확인함 — 0367은 계정 페이지 쉴드 칸이 실데이터로 뜬 주인 스크린샷, 다섯 다 공개 키로 PostgREST에 물어 마이그레이션마다 만든 열·함수가 있음(방법은 `log/2026-12.md` 12-04); 0369는 `internal`이라 밖에서 안 보여 주인 보고. 남은 것: ① 0365 게임 로그인 — 함수 `game-login`도 배포됨(확인함: GET에 `405 POST only`), 실제 스토어·Auth로는 미실행(`runbooks/game-sign-in.md` 「확인」 1–5) ② 0364 — 아래 줄의 재시작·백필 ③ 0366 Ctrl K 검색의 실데이터 속도 미확인(로컬 20만 행에서 15 ms 미만) ④ 0368·0369 선물 키 — push가 다른 연맹 아래 있던 키를 옮기고 농장 계정을 저장 ID로 넣었다(주인 보고, 수는 `runbooks/gift-codes.md`의 쿼리로).
 - **쉴드 만료 알림 (0367, 12-04) — 설정 남음.** 머지·push 끝. 알림 설정 화면에서 On 칸이 가려져 켤 수 없던 것(#715)과 채널 테스트가 채널당 한 번뿐이던 것(#717)도 고쳐 배포됨(확인함, `deploy` 성공). 주인 몫: ① 두 Windows PC `dw-notify` 재시작 — 했는지 모름(옛 것이면 `shield_alert`를 pg_net과 **두 번** 보냄) ② Supabase Auth **Allow manual linking**(Discord로 로그인한 계정은 상관없음) ③ Settings › Operations › Discord notifications › Shield ending **On**(채널 `kill-day`는 골라 둠, 12-04 기준 꺼져 있음) ④ 계정 페이지 **테스트 보내기** → 폰 푸시. PR 2(관리자의 Discord 명단 매칭)는 아직 없음. `runbooks/shield-alerts.md`.
 - **0364 — push 됨(12-04), 재시작·백필은 모름 (12-03, Capital Clash 서버별 창 · Server Clash 텔레포트).** 11-29 Capital Clash는 수집기 인스턴스가 꺼져 있어 **복구 불가**(간부 체크만 남음); 11-28 Server Clash 텔레포트는 잡혔는데 읽는 곳이 없었고, 다른 서버 수도의 시각이 우리 것으로 저장돼 11-14 창이 10분 일찍 끝났다. 주인 몫: ① `db push` 0364(끝) → ② 그 **뒤에** 두 Windows PC Ingest·Sync 재시작(파서 1.1.0이 `server_id`를 보냄; 거꾸로 하면 Sync 400) → ③ 이 PC에서 `dw-collector backfill --command get.king.info --table capital_clash_times`(26 GB 스캔; push는 다시 읽지 말 것). 확인: Capital Clash 11-14 끝 15:30:02, Server Clash 페이지에 11-28. 0353·0354는 프로덕션에 있다(주인이 돌린 쿼리, 0363까지 — 확인함). `log/2026-12.md` 12-03.
 - **대시보드 리뷰 후속 — 실사이트 확인 남음 (11-25).** #672–#684 머지(확인함). 주인 보고(11-25, 미확인): `db push` 0347–0352, #677 `translate` 정리,
@@ -69,7 +69,7 @@
 | 시간 트리거가 죽은 작업을 되살림 | 11-19: 등록·`NextRunTime`까지 확인. 실제로 죽은 작업을 살린 적은 아직 없음 | `register-tasks.ps1` |
 | 기존 스와이프 스윕(`dw-ui-worker sweep`)의 줌 | 11-18: BlueStacks 터치가 프로토콜 B라 `zoom.py` 핀치 무효 | `traps.md` |
 | 아이폰(iOS) 클라이언트의 APS zstd 키 | 모름. Android APK에서만 뽑았다. 맥 `.env`에 `DW_APS_ZSTD_KEY_FILE`이 없으면 그 체인은 압축 응답을 버린다 | `C:\DW_data\aps\README.md` |
-| 게임 로그인 Edge Function(`game-login`) | 12-04: 단위 테스트·pgTAP 365만. 실제 스토어·Auth로 미실행(자리표시자 주소는 Auth가 형식만 봄 — 소스 확인) | `runbooks/game-sign-in.md` |
+| 게임 로그인 Edge Function(`game-login`) | 12-04: 단위 테스트·pgTAP 365만, 배포는 됨. 실제 스토어·Auth로 미실행(자리표시자 주소는 Auth가 형식만 봄 — 소스 확인) | `runbooks/game-sign-in.md` |
 | 쉴드 알림: 웹훅 **사용자** 멘션 푸시, `linkIdentity` 왕복, 지도 쉴드 값의 신선도 | 12-04: 계정 페이지는 실데이터로 뜸(주인 캐릭터 "쉴드 8 Dec 20:07까지 · 11분 전 확인", Discord 연결 표시 — 주인 스크린샷). 테스트 보내기·실제 알림은 아직 | `runbooks/shield-alerts.md` |
 
 ## 4. 문서가 서로 어긋난 곳
