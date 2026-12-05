@@ -356,8 +356,9 @@ Follow로 복사된 공식 코드 글이 없었다(Follow는 지난 글을 복�
   코드가 그 연맹의 자동 수령 조건대로 큐에 들어간다(거기서 저장했을 때와 같다). 그대로 두는 것: 간부가 입력한 키, 초대 링크 키,
   대상 연맹에 이미 키가 있는 사본(쓰이지 않는 채로 남는다), 우리 명단·저장 ID 어디에도 없는 캐릭터의 키.
 - **push 전에 세어 보기** (읽기 전용; SQL 편집기나 `supabase db query --linked`). `moves`가 0368이 옮길 수다(같은
-  캐릭터의 사본 둘이 한 연맹으로 가면 최신 하나만). `stays: none of our rosters…`는 남의 연맹에 있는 캐릭터의 이미 저장된
-  키 — 화면 연맹 저장 ID로 넣을지는 **주인 결정**이고 0368은 손대지 않는다(새로 저장하는 것은 넣는다).
+  캐릭터의 사본 둘이 한 연맹으로 가면 최신 하나만). `listed where it is (0369)`는 남의 연맹에 있는 캐릭터(농장 계정)의
+  이미 저장된 키 — 0368은 손대지 않고 0369가 그 연맹의 저장 ID로 넣는다(아래). `stays: filed under an alliance not ours`는
+  우리 연맹이 아니게 된 곳에 남은 키로, 둘 다 손대지 않는다.
 
 ```sql
 with member_keys as (
@@ -392,7 +393,8 @@ homed as (
     from member_keys m
 )
 select case
-         when h.home is null then 'stays: none of our rosters or saved IDs holds it'
+         when h.home is null and fa.is_own then 'listed where it is (0369)'
+         when h.home is null then 'stays: filed under an alliance not ours'
          when exists (select 1 from public.gift_player_keys t
                        where t.alliance_id = h.home and t.game_uid = h.game_uid)
            then 'stays: that alliance already has a key for it'
@@ -407,3 +409,16 @@ select case
  group by 1, 2, 3
  order by 1, 2, 3;
 ```
+
+## 0369: 남의 연맹 농장 계정의 이미 저장된 키도 쓴다
+
+- **주인 결정 (2026-12-04).** 0368은 새로 저장하는 농장 계정(우리 명단 어디에도 없는 캐릭터)만 화면 연맹 저장 ID에 넣고, 이미
+  저장된 키는 그대로 뒀다 — 그 키들은 여전히 아무도 안 보냈다. 주인이 이것도 넣기로 했다.
+- **0369가 바꾸는 것** (`internal.gift_list_member_farm_keys`, push 때 한 번): 멤버가 자기 캐릭터로 저장한 키가 **우리 연맹** 아래
+  있고 그 캐릭터가 우리 명단·저장 ID 어디에도 없으면, 그 연맹의 저장 ID에 넣는다(라벨은 캐릭터 이름, `added_by`는 키를 저장한
+  멤버 — 간부의 Gift codes 목록에 누구 것인지 보인다). 그 캐릭터의 대기 claim 중 쓸 수 있는 키가 없는 연맹에 걸린 것은 그리로
+  옮기고(0368 규칙), 지금 살아 있는 코드를 그 연맹의 자동 수령 조건대로 큐에 넣는다.
+- 한 캐릭터가 우리 두 연맹에 그런 키를 가지면 **최신 키** 쪽 한 곳에만 넣는다(다른 사본은 안 쓰인 채 남음).
+  그대로 두는 것: 간부가 입력한 키, 초대 링크 키(0363이 이미 넣음), 우리 연맹이 아닌 곳의 키, 우리 명단에 있거나 이미 저장 ID인
+  캐릭터(0368 몫).
+- 몇 개인지는 위 0368 절의 세는 쿼리에서 `listed where it is (0369)` 줄이다(0368·0369 push 전에 돌린다).
