@@ -1919,6 +1919,46 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ],
   ],
   [['my-discord-identity'], { linked: true, name: 'Alpha' }],
+  // Settings › Operations › Discord notifications: one event of each state the
+  // routing list names — posting, picked but off, on with no channel, off.
+  [
+    ['discord-notifications'],
+    {
+      channels: [
+        {
+          channel: 'alarm',
+          webhook_url: 'https://discord.invalid/alarm',
+          enabled: true,
+          last_delivered_at: ago(40),
+          last_error: null,
+        },
+        {
+          channel: 'kill-day',
+          webhook_url: 'https://discord.invalid/kill-day',
+          enabled: true,
+          last_delivered_at: null,
+          last_error: null,
+        },
+      ],
+      routing: {
+        rank_period: { channel: 'alarm', enabled: true },
+        shield_alert: { channel: 'kill-day', enabled: false },
+        new_signup: { channel: '', enabled: true },
+      },
+      outbox: [
+        {
+          notification_id: 1,
+          channel: 'alarm',
+          event: 'rank_period',
+          title: 'Rank period built',
+          created_at: ago(40),
+          delivered_at: ago(39),
+          attempts: 1,
+          last_error: null,
+        },
+      ],
+    },
+  ],
   [
     ['game-icons', 'hero'],
     new Map([

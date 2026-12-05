@@ -117,6 +117,19 @@ const EVENTS: { event: string; label: string; note: string }[] = [
   },
 ];
 
+/** What a row's switch and channel add up to, when that is "nothing is sent"
+ * for a reason the row does not show at a glance. Null when it posts, or when
+ * it is plainly off (no channel, no tick). */
+function routeState(route: { channel: string; enabled: boolean }): string | null {
+  if (route.enabled && route.channel === '') {
+    return 'On, but no channel picked: nothing is sent.';
+  }
+  if (!route.enabled && route.channel !== '') {
+    return `Off: nothing is sent to ${route.channel}.`;
+  }
+  return null;
+}
+
 interface Outbox {
   notification_id: number;
   channel: string;
@@ -391,66 +404,66 @@ export function NotificationsSetting() {
       </div>
 
       <h4>What gets announced</h4>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th className="label" scope="col">
-                Event
-              </th>
-              <th scope="col">On</th>
-              <th className="label" scope="col">
-                Channel
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {EVENTS.map((entry) => {
-              const current = routing[entry.event] ?? { channel: '', enabled: false };
-              return (
-                <tr key={entry.event}>
-                  <td className="label">
-                    {entry.label}
-                    <div className="stat-note">{entry.note}</div>
-                  </td>
-                  <td>
-                    <input
-                      aria-label={`Announce ${entry.label}`}
-                      checked={current.enabled}
-                      onChange={() =>
-                        saveRouting.mutate({
-                          ...routing,
-                          [entry.event]: { ...current, enabled: !current.enabled },
-                        })
-                      }
-                      type="checkbox"
-                    />
-                  </td>
-                  <td className="label">
-                    <Select
-                      aria-label={`Channel for ${entry.label}`}
-                      onChange={(chosen) =>
-                        saveRouting.mutate({
-                          ...routing,
-                          [entry.event]: { ...current, channel: chosen },
-                        })
-                      }
-                      value={current.channel}
-                    >
-                      <option value="">— pick a channel —</option>
-                      {channels.map((row) => (
-                        <option key={row.channel} value={row.channel}>
-                          {row.channel}
-                        </option>
-                      ))}
-                    </Select>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      {/* A list, not a table. As a table the event column was a pinned,
+          unwrapped name column (`td.label`) holding a paragraph of notes: it
+          grew wider than the screen and the pinned cell covered the On column,
+          so an admin could pick a channel but never switch the event on — and
+          picking a channel alone saved it switched off (2026-12-04). */}
+      <p className="subtle">
+        Picking a channel switches the event on. Untick it to keep the channel and stop posting.
+      </p>
+      <ul className="announce-list">
+        {EVENTS.map((entry) => {
+          const current = routing[entry.event] ?? { channel: '', enabled: false };
+          const state = routeState(current);
+          return (
+            <li key={entry.event}>
+              <div className="announce-list__head">
+                <label className="check">
+                  <input
+                    aria-label={`Announce ${entry.label}`}
+                    checked={current.enabled}
+                    disabled={saveRouting.isPending}
+                    onChange={() =>
+                      saveRouting.mutate({
+                        ...routing,
+                        [entry.event]: { ...current, enabled: !current.enabled },
+                      })
+                    }
+                    type="checkbox"
+                  />{' '}
+                  <strong>{entry.label}</strong>
+                </label>
+                <Select
+                  aria-label={`Channel for ${entry.label}`}
+                  disabled={saveRouting.isPending}
+                  onChange={(chosen) =>
+                    saveRouting.mutate({
+                      ...routing,
+                      // Choosing where an event goes is asking for it to go
+                      // there; clearing the channel leaves the switch alone.
+                      [entry.event]: {
+                        channel: chosen,
+                        enabled: chosen === '' ? current.enabled : true,
+                      },
+                    })
+                  }
+                  value={current.channel}
+                >
+                  <option value="">— pick a channel —</option>
+                  {channels.map((row) => (
+                    <option key={row.channel} value={row.channel}>
+                      {row.channel}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              {state && <p className="announce-list__state">{state}</p>}
+              <p className="stat-note">{entry.note}</p>
+            </li>
+          );
+        })}
+      </ul>
 
       {/* Why there is no "collector offline" event here: the process that would
           report a dead collector runs on the same machine, so it is dead too. An

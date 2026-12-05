@@ -408,7 +408,7 @@ h1 {
 .refresh {
   background: none;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm, 4px);
+  border-radius: var(--radius-sm);
   color: var(--fg-muted);
   cursor: pointer;
   font-size: var(--text-sm);
@@ -758,6 +758,48 @@ tbody tr:hover {
 
 .board-list .post-meta {
   margin-top: var(--space-1);
+}
+
+/* --- Discord routing: one row per event (Settings › Discord notifications) --
+ *
+ * A list for the same reason as the boards above: each event is a name, a
+ * switch, a channel and a paragraph of notes. As a table the notes sat in a
+ * pinned, unwrapped name cell that grew wider than the screen and covered the
+ * On column. Here the switch sits on the name, the channel beside it, and
+ * the notes wrap underneath; on a phone the channel drops below the name. */
+.announce-list {
+  border-top: 1px solid var(--border);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.announce-list li {
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-3) 0;
+}
+
+.announce-list__head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  justify-content: space-between;
+}
+
+.announce-list__state {
+  background: var(--warn-bg);
+  border-radius: var(--radius-sm);
+  color: var(--warn-fg);
+  display: inline-block;
+  font-size: var(--text-sm);
+  margin: var(--space-1) 0 0;
+  padding: 0 var(--space-2);
+}
+
+.announce-list .stat-note {
+  margin-bottom: 0;
+  max-width: 72ch;
 }
 
 /* Where one family of figures ends and the next begins. The roster carries
@@ -2561,7 +2603,7 @@ kbd {
 .sign-out {
   background: none;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm, 4px);
+  border-radius: var(--radius-sm);
   color: var(--fg-muted);
   cursor: pointer;
   font-size: var(--text-sm);
