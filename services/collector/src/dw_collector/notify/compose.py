@@ -775,9 +775,10 @@ def wiring_check_message(channel: str) -> Message:
     Not named `test_*`: pytest collects anything so named from any imported
     module and then fails trying to inject `channel` as a fixture. It did.
 
-    The key carries no timestamp, deliberately: pressing the button twice should
-    post once, so a reader who is not sure whether it worked cannot spam the
-    channel finding out. Rows can be deleted by an admin to test again.
+    The key carries no timestamp, so this helper posts once per channel, ever.
+    The settings screen no longer uses it: its button adds a ten-minute window
+    (`test:<channel>:<window>`) so a channel can be tested again later, since
+    nobody can delete an outbox row from the site.
     """
     return Message(
         channel=channel,

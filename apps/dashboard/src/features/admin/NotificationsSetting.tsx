@@ -268,17 +268,20 @@ export function NotificationsSetting() {
       const { error: testError } = await supabase.from('notification_outbox').insert({
         channel,
         event: 'test',
-        // The same key the worker's own helper uses, and it carries no
-        // timestamp: pressing this twice must post once, or somebody unsure
-        // whether it worked fills the channel finding out.
-        idempotency_key: `test:${channel}`,
+        // A ten-minute window: pressing this twice must post once, or somebody
+        // unsure whether it worked fills the channel finding out. It used to
+        // carry no window at all, which let a channel be tested exactly once,
+        // ever — the key outlives delivery, and nobody can delete an outbox row
+        // from the site (only insert, 0076), so every later press answered
+        // "already queued" for a test long since posted (2026-12-04).
+        idempotency_key: `test:${channel}:${Math.floor(Date.now() / 600_000)}`,
         title: 'Dark War dashboard',
         body: `Notifications for **${channel}** are wired up.`,
       });
       if (testError) {
         throw new Error(
           testError.code === '23505'
-            ? 'Already queued a test for this channel. Delete that row, or just wait — the collector sends it within five minutes.'
+            ? 'A test for this channel was queued in the last ten minutes. The collector posts it within five minutes; press again after that to send another.'
             : testError.message,
         );
       }
