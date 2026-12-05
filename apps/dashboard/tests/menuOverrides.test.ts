@@ -50,14 +50,20 @@ describe('the admin arranging the menu', () => {
       [scope, 'own-page', 'hidden', 'true'],
     ]);
     const alliance = under(ctx(o), 'CBFW');
-    expect(alliance?.children?.slice(0, 2).map((c) => c.label)).toEqual(['Hive', 'Black Gold']);
+    expect(alliance?.children?.slice(0, 2).map((c) => c.label)).toEqual(['Hive', 'Events']);
     expect(alliance?.href).toBe('#/hive');
   });
 
-  it('leaves the event screens to the strip above them, and a screen’s own tabs alone', () => {
+  it('arranges the Events line like any filed screen, and leaves the event screens to the strip', () => {
     const alliance = under(ctx(stored([])), 'CBFW');
-    const blackGold = alliance?.children?.find((c) => c.key === '#/black-gold');
-    expect(blackGold?.edit).toBeUndefined();
+    // One line since 2026-12-04: renamed, moved or hidden like Hive. The
+    // screens behind it are arranged on the strip above them (scope
+    // 'events-hub'), never here.
+    const events = alliance?.children?.find((c) => c.key === '#/events');
+    expect(events?.edit).toMatchObject({ key: 'events', defaultLabel: 'Events' });
+    expect(events?.tabs?.length).toBeGreaterThan(0);
+    expect(events?.tabs?.every((tab) => tab.edit === undefined)).toBe(true);
+    expect(alliance?.children?.find((c) => c.key === '#/black-gold')).toBeUndefined();
     expect(alliance?.children?.find((c) => c.key === '#/hive')?.edit).toBeDefined();
     const tools = under(ctx(stored([])), 'Tools');
     // The calculator's pages are the page's own tabs; the planner is a screen.

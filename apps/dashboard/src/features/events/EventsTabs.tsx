@@ -9,7 +9,7 @@
 // In edit mode an admin renames, reorders or hides a tab right here (0279).
 // That changes what is drawn and nothing else: addresses never move.
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useEditMode } from '../../lib/editMode';
 import { useT } from '../../lib/i18n';
 import { type Translate, english } from '../../lib/i18n/core';
@@ -93,6 +93,25 @@ export function EventsTabs({ route }: { route: Route }) {
   const shown = tabs.filter((tab) => !tab.hidden);
   // `events` is the bare address and shows the first tab.
   const active = route === 'events' ? shown[0]?.route : route;
+
+  // ONE ROW THAT SLIDES (owner, 2026-12-04). This strip is the only list of the
+  // event screens since the sidebar shows one Events line for them, and on a
+  // phone it wrapped into three rows of 44px tabs: 210px above every event
+  // page. It scrolls sideways now, like every other `.tabs`; this brings the
+  // open screen into view when it starts past the edge (Season 3 on a 375px
+  // phone), moving the strip only and never the page.
+  const strip = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = strip.current;
+    const tab =
+      active === undefined ? null : nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !tab) return;
+    const box = nav.getBoundingClientRect();
+    const at = tab.getBoundingClientRect();
+    if (at.left < box.left || at.right > box.right) {
+      nav.scrollLeft += at.left - box.left - (box.width - at.width) / 2;
+    }
+  }, [active]);
   const order = tabs.map((tab) => tab.route);
 
   function move(key: string, direction: -1 | 1) {
@@ -143,7 +162,7 @@ export function EventsTabs({ route }: { route: Route }) {
 
   if (!editing) {
     return (
-      <nav aria-label={t('Events')} className="tabs row" data-tour="events-strip">
+      <nav aria-label={t('Events')} className="tabs" data-tour="events-strip" ref={strip}>
         {shown.map((tab) => (
           <a
             aria-current={tab.route === active ? 'page' : undefined}

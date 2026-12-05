@@ -8,6 +8,10 @@
 // Merchant tester after it); Calculator is called Tools; "Event guide" is
 // "Game guide"; and the event screens under the alliance are two captioned
 // runs, Events and then Seasons.
+//
+// Changed on 2026-12-04: the event screens are ONE line, Events, opening the
+// first of them. Each event page carries the same list as its strip, so the
+// sidebar listing them too drew every name twice (UI review item 9).
 import { describe, expect, it } from 'vitest';
 import { type NavContext, buildNav } from '../src/lib/shellNav';
 
@@ -35,11 +39,11 @@ const allianceScreens = (ctx: NavContext) =>
   buildNav(ctx)
     .flatMap((g) => g.items)
     .find((i) => i.label === 'CBFW')?.children ?? [];
-/** The captions drawn under the alliance entry, each with the screen it opens. */
-const headings = (ctx: NavContext) =>
+/** The event screens behind the Events line, in the strip's order. */
+const eventScreens = (ctx: NavContext) =>
   allianceScreens(ctx)
-    .filter((c) => c.heading !== undefined)
-    .map((c) => [c.heading, c.label]);
+    .find((c) => c.label === 'Events')
+    ?.tabs?.map((tab) => tab.label);
 
 describe('the member menu', () => {
   it('is exactly Home, the alliance, Tools, Guides and Map, in one group', () => {
@@ -47,13 +51,12 @@ describe('the member menu', () => {
     expect(buildNav(member()).map((g) => [g.id, g.label])).toEqual([['watch', 'Menu']]);
   });
 
-  it('files notices and both guides under Guides, and the alliance page, Hive and every event screen under the alliance', () => {
+  it('files notices and both guides under Guides, and the alliance page, Hive and one Events line under the alliance', () => {
     expect(children(member(), 'Guides')).toEqual(['Notices', 'Alliance guides', 'Game guide']);
     // No Alarms: a member has no alarm to set. No Season 2: that is the admins'.
     // No Merchant tester: that is the officers'.
-    expect(children(member(), 'CBFW')).toEqual([
-      'Overview',
-      'Hive',
+    expect(children(member(), 'CBFW')).toEqual(['Overview', 'Hive', 'Events']);
+    expect(eventScreens(member())).toEqual([
       'Black Gold',
       'Frankie',
       'Capital Clash',
@@ -66,11 +69,6 @@ describe('the member menu', () => {
       .flatMap((g) => g.items)
       .find((i) => i.label === 'CBFW')?.children;
     expect(filed?.every((c) => c.screen === true)).toBe(true);
-    // Two captioned runs: the events, then the seasons.
-    expect(headings(member())).toEqual([
-      ['Events', 'Black Gold'],
-      ['Seasons', 'Season 3'],
-    ]);
     // Tools (Calculator until 2026-11-24) carries the calculator's three pages
     // and the planner (2026-11-20).
     expect(children(member(), 'Tools')).toEqual([
@@ -105,12 +103,11 @@ describe('the member menu', () => {
     const items = buildNav(member({ route: 'blackMoney' })).flatMap((g) => g.items);
     expect(items.find((i) => i.label === 'CBFW')?.current).toBe(true);
     expect(items.find((i) => i.label === 'Home')?.current).toBe(false);
-    expect(
-      items
-        .find((i) => i.label === 'CBFW')
-        ?.children?.filter((c) => c.current)
-        .map((c) => c.label),
-    ).toEqual(['Black Gold']);
+    const events = items.find((i) => i.label === 'CBFW')?.children?.find((c) => c.current);
+    expect(events?.label).toBe('Events');
+    expect(events?.tabs?.filter((tab) => tab.current).map((tab) => tab.label)).toEqual([
+      'Black Gold',
+    ]);
   });
 
   it('leaves out what an admin hid for members, and an empty entry altogether', () => {
@@ -142,10 +139,8 @@ describe('the member menu', () => {
     ]);
     expect(buildNav(member({ mayManageGiftCodes: true })).map((g) => g.id)).toEqual(['watch']);
     expect(children(officer, 'Guides')).toEqual(children(member(), 'Guides'));
-    expect(children(officer, 'CBFW')).toEqual([
-      'Overview',
-      'Hive',
-      'Merchant tester',
+    expect(children(officer, 'CBFW')).toEqual(['Overview', 'Hive', 'Merchant tester', 'Events']);
+    expect(eventScreens(officer)).toEqual([
       'Black Gold',
       'Frankie',
       'Capital Clash',
@@ -153,10 +148,6 @@ describe('the member menu', () => {
       'Participation',
       'Alarms',
       'Season 3',
-    ]);
-    expect(headings(officer)).toEqual([
-      ['Events', 'Black Gold'],
-      ['Seasons', 'Season 3'],
     ]);
   });
 
@@ -167,10 +158,8 @@ describe('the member menu', () => {
       ['admin', 'Admin menu'],
     ]);
     expect(top(admin)).toEqual([...FIVE, 'Servers', 'Roster', 'Game data']);
-    expect(children(admin, 'CBFW')).toEqual([
-      'Overview',
-      'Hive',
-      'Merchant tester',
+    expect(children(admin, 'CBFW')).toEqual(['Overview', 'Hive', 'Merchant tester', 'Events']);
+    expect(eventScreens(admin)).toEqual([
       'Black Gold',
       'Frankie',
       'Capital Clash',
@@ -179,11 +168,6 @@ describe('the member menu', () => {
       'Alarms',
       'Season 3',
       'Season 2',
-    ]);
-    // One caption for both seasons: on the first of them only.
-    expect(headings(admin)).toEqual([
-      ['Events', 'Black Gold'],
-      ['Seasons', 'Season 3'],
     ]);
     expect(children(admin, 'Servers')).toEqual(['Server overview', 'Rankings', 'Migration']);
     expect(children(admin, 'Roster')).toEqual(['Members', 'Gift codes']);

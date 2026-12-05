@@ -99,7 +99,6 @@ export const zh: Catalog = {
   Roster: '名单',
   Sat: '周六',
   Screens: '页面',
-  Seasons: '赛季',
   'See the plan': '查看规划',
   Server: '服务器',
   'Server overview': '服务器概览',

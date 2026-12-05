@@ -5,6 +5,10 @@
 // alliance (after Overview, the Merchant tester after it) instead of an entry;
 // Calculator is labelled Tools; "Event guide" is "Game guide"; and the event
 // screens under the alliance are two captioned runs, Events then Seasons.
+//
+// Changed on 2026-12-04 (owner, UI review item 9): the event screens are one
+// line, Events, which opens the first of them; the page's strip lists them
+// all, and the line keeps them as its tabs for Ctrl+K and the top bar.
 import { describe, expect, it } from 'vitest';
 import { type Route, routeFromHash } from '../src/lib/route';
 import type { Season } from '../src/lib/seasons';
@@ -60,16 +64,12 @@ const under = (ctx: NavContext, key: string) =>
  * page, the hive plan, and the officers' Merchant tester. */
 const OWN_SCREENS = ['own-page', '#/hive', '#/base-placement'];
 
-/** The Events screens, each filed under our alliance's entry (2026-11-19):
- * everything there but the alliance's own screens. */
-const eventsOf = (ctx: NavContext) =>
-  under(ctx, 'own-alliance').filter((child) => !OWN_SCREENS.includes(child.key));
+/** The one Events line under our alliance's entry (2026-12-04). */
+const eventsLine = (ctx: NavContext) =>
+  under(ctx, 'own-alliance').find((child) => !OWN_SCREENS.includes(child.key));
 
-/** The captions drawn under the alliance entry, each with the screen it opens. */
-const headingsOf = (ctx: NavContext) =>
-  under(ctx, 'own-alliance')
-    .filter((child) => child.heading !== undefined)
-    .map((child) => [child.heading, child.label]);
+/** The Events screens: the line's tabs, in the strip's order. */
+const eventsOf = (ctx: NavContext) => eventsLine(ctx)?.tabs ?? [];
 
 describe('buildNav', () => {
   it('lists the groups in the order the sidebar draws them', () => {
@@ -172,7 +172,7 @@ describe('buildNav', () => {
     expect(sub(base({ isOfficer: false, isAdmin: true }))).toContain('Alarms');
   });
 
-  it('files Black Gold, Frankie, the clashes, Participation and Alarms under the alliance as Events, then the seasons as Seasons, each a screen', () => {
+  it('files Black Gold, Frankie, the clashes, Participation, Alarms and the seasons under the alliance as one Events line', () => {
     expect(eventsOf(admin()).map((child) => child.href)).toEqual([
       '#/black-gold',
       '#/frankie',
@@ -184,15 +184,15 @@ describe('buildNav', () => {
       '#/season2',
     ]);
     expect(eventsOf(admin()).every((child) => child.screen === true)).toBe(true);
-    // Two runs, each captioned on its first screen and nowhere else.
-    expect(headingsOf(admin())).toEqual([
-      ['Events', 'Black Gold'],
-      ['Seasons', 'Season 3'],
-    ]);
-    expect(headingsOf(base({ isOfficer: false }))).toEqual([
-      ['Events', 'Black Gold'],
-      ['Seasons', 'Season 3'],
-    ]);
+    // One line, opening the first of them, and current on any of them.
+    expect(eventsLine(admin())).toMatchObject({
+      key: '#/events',
+      label: 'Events',
+      href: '#/black-gold',
+      screen: true,
+      current: false,
+    });
+    expect(eventsLine(admin({ route: 'season2' }))?.current).toBe(true);
     // The alliance's own page comes first, before any of them.
     expect(under(admin(), 'own-alliance')[0]).toMatchObject({
       key: 'own-page',
@@ -200,19 +200,18 @@ describe('buildNav', () => {
       href: '#/alliance/a1',
       screen: true,
     });
-    // Then Hive and the Merchant tester (2026-11-24), each a screen, uncaptioned.
+    // Then Hive and the Merchant tester (2026-11-24), each a screen, and
+    // Events last: four lines, not eleven.
     expect(
       under(admin(), 'own-alliance')
         .slice(1, 3)
-        .map((child) => [child.label, child.href, child.screen, child.heading]),
+        .map((child) => [child.label, child.href, child.screen]),
     ).toEqual([
-      ['Hive', '#/hive', true, undefined],
-      ['Merchant tester', '#/base-placement', true, undefined],
+      ['Hive', '#/hive', true],
+      ['Merchant tester', '#/base-placement', true],
     ]);
-    expect(under(admin(), 'own-alliance')).toHaveLength(3 + eventsOf(admin()).length);
-    // There is no single Events screen holding them, and they are not
-    // top-level entries either.
-    expect(under(admin(), 'own-alliance').map((child) => child.label)).not.toContain('Events');
+    expect(under(admin(), 'own-alliance')).toHaveLength(4);
+    // None of them is a top-level entry.
     const top = buildNav(admin()).flatMap((group) => group.items.map((item) => item.key));
     for (const hash of [
       '#/events',
@@ -229,7 +228,7 @@ describe('buildNav', () => {
     }
   });
 
-  it('draws the event screens in the arrangement an admin set, seasons still last, and hides them together', () => {
+  it('keeps the event screens in the arrangement an admin set on the strip, and hides them together', () => {
     const overrides = overridesFromRows([
       { scope: 'events-hub', key: 'participation', kind: 'order', value: '0' },
       { scope: 'events-hub', key: 'frankie', kind: 'hidden', value: 'true' },
@@ -243,31 +242,24 @@ describe('buildNav', () => {
       ['Alarms', '#/alarms'],
       ['Season 3', '#/season'],
     ]);
-    // The captions follow the arrangement: each is on the first of its run.
-    expect(headingsOf(base({ overrides }))).toEqual([
-      ['Events', 'Participation'],
-      ['Seasons', 'Season 3'],
-    ]);
-    // An arrangement that puts a season first does not lift it out of its run
-    // (2026-11-24): the order holds within each run, seasons after the rest.
+    // The line opens the first as arranged.
+    expect(eventsLine(base({ overrides }))?.href).toBe('#/participation');
+    // The strip's order exactly, seasons first if the admin put them there:
+    // the sidebar no longer draws them, so it has no runs of its own to keep.
     const seasonsFirst = overridesFromRows([
       { scope: 'events-hub', key: 'season2', kind: 'order', value: '0' },
       { scope: 'events-hub', key: 'season', kind: 'order', value: '1' },
       { scope: 'events-hub', key: 'participation', kind: 'order', value: '2' },
     ]);
     expect(eventsOf(admin({ overrides: seasonsFirst })).map((child) => child.label)).toEqual([
+      'Season 2',
+      'Season 3',
       'Participation',
       'Black Gold',
       'Frankie',
       'Capital Clash',
       'Server Clash',
       'Alarms',
-      'Season 2',
-      'Season 3',
-    ]);
-    expect(headingsOf(admin({ overrides: seasonsFirst }))).toEqual([
-      ['Events', 'Participation'],
-      ['Seasons', 'Season 2'],
     ]);
     // The bare `#/events` address opens the first as arranged.
     expect(
@@ -282,7 +274,7 @@ describe('buildNav', () => {
       'Hive',
       'Merchant tester',
     ]);
-    expect(headingsOf(hidden)).toEqual([]);
+    expect(eventsLine(hidden)).toBeUndefined();
   });
 
   it('waits for the permission grid before showing Members', () => {

@@ -74,9 +74,6 @@ function Entry({
         <ul className="shell-sub">
           {item.children.map((child) => (
             <li className={child.hidden === true ? 'menu-hidden' : undefined} key={child.key}>
-              {child.heading !== undefined && (
-                <span className="shell-subhead">{child.heading}</span>
-              )}
               <a
                 aria-current={child.current ? 'page' : undefined}
                 className="shell-sublink"

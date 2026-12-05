@@ -101,7 +101,6 @@ export const ko: Catalog = {
   Roster: '명단',
   Sat: '토',
   Screens: '화면',
-  Seasons: '시즌',
   'See the plan': '계획 보기',
   Server: '서버',
   'Server overview': '서버 개요',

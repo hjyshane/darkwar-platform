@@ -86,10 +86,6 @@ export interface NavChild {
   /** A screen of its own filed under the entry, not one of the entry's tabs:
    * the top bar names it after the entry (`Menu › CBFW › Black Gold`). */
   screen?: boolean;
-  /** A caption the sidebar draws above this child, opening a run of children
-   * that belong together ("Events", "Seasons" under the alliance). Drawn only:
-   * it is not a link and Ctrl+K does not list it. */
-  heading?: string;
   /** The screen's own tabs, for a child that is a screen. The sidebar has two
    * levels and does not draw them — the page carries its own strip — but
    * Ctrl+K still finds each (`Guides › Event guide › Alliance Duel`). */
@@ -110,6 +106,10 @@ export interface NavItem {
    * screen is current: clicking the screen opens its main page, and the tabs
    * unfold beneath it. */
   children?: NavChild[];
+  /** The places a page lists in its own tab bar, kept for Ctrl+K only: the
+   * sidebar does not draw them, since the page already does (Settings' five
+   * groups, since 2026-12-04). */
+  tabs?: NavChild[];
   edit?: MenuEditRef;
   hidden?: boolean;
 }
@@ -361,10 +361,20 @@ function buildCommunityNav(ctx: NavContext): NavGroup[] {
   ].filter((group) => group.items.length > 0);
 }
 
-/** The screens behind Events, as the strip above them draws them: the admin's
- * arrangement (0279) — renamed, reordered, hidden ones left out — and only the
- * ones this reader is offered (`eventsTabOffered`). */
-function eventScreens(ctx: NavContext): NavChild[] {
+/** Events, under the alliance: ONE line, opening the first event screen this
+ * reader is offered (owner, 2026-12-04, UI review item 9).
+ *
+ * It used to list every one of them, captioned Events and Seasons (owner,
+ * 2026-11-19 and 11-24), so that no event read as missing. But every event
+ * page already opens on a strip of the same screens (EventsTabs), so on a
+ * desktop the same eight names stood twice, side by side; and on a phone the
+ * sidebar is folded away, which left the strip as the only list anybody used.
+ * The strip is now the one list. It is still the admin's arrangement (0279)
+ * — renamed, reordered, hidden ones left out — and only what this reader is
+ * offered (`eventsTabOffered`). The screens are kept as the line's tabs, so
+ * Ctrl+K still finds each (`CBFW › Events › Frankie`) and the top bar still
+ * names the one you are on (`screenCrumb`). */
+function eventsEntry(ctx: NavContext): NavChild[] {
   const t = ctx.t ?? english;
   const o = ctx.overrides ?? NO_OVERRIDES;
   const offered = arrange(
@@ -373,8 +383,7 @@ function eventScreens(ctx: NavContext): NavChild[] {
     o,
     'events-hub',
   ).filter((entry) => !isHidden(o, 'events-hub', entry.route));
-  const screens = offered.map((entry, index) => ({
-    route: entry.route,
+  const screens: NavChild[] = offered.map((entry, index) => ({
     key: entry.hash,
     href: entry.hash,
     label: labelOf(o, 'events-hub', entry.route, ctx.seasonNames[entry.hash] ?? t(entry.label)),
@@ -382,26 +391,18 @@ function eventScreens(ctx: NavContext): NavChild[] {
     current: entry.route === ctx.route || (ctx.route === 'events' && index === 0),
     screen: true,
   }));
-  // Two runs, each under its own caption (owner, 2026-11-24): the events that
-  // come round whatever the season, then the season boards. The admin's order
-  // holds inside each run; the strip above the pages still lists them as one.
-  const captioned = (run: typeof screens, heading: string): NavChild[] =>
-    run.map(({ route: _route, ...child }, index) => (index === 0 ? { ...child, heading } : child));
+  const first = screens[0];
+  if (first === undefined) return [];
   return [
-    ...captioned(
-      screens.filter((entry) => !isSeasonRoute(entry.route)),
-      t('Events'),
-    ),
-    ...captioned(
-      screens.filter((entry) => isSeasonRoute(entry.route)),
-      t('Seasons'),
-    ),
+    {
+      key: '#/events',
+      href: first.href,
+      label: t('Events'),
+      current: screens.some((screen) => screen.current),
+      screen: true,
+      tabs: screens,
+    },
   ];
-}
-
-/** The season boards among the Events screens: this season's and the last. */
-function isSeasonRoute(route: Route): boolean {
-  return route === 'season' || route === 'season2';
 }
 
 /** The five entries everybody in the alliance sees (owner, 2026-11-24): Home,
@@ -411,9 +412,9 @@ function isSeasonRoute(route: Route): boolean {
  * Admin menu). An admin's Tab visibility (0295) still hides any of these, and
  * the alliance's page waits for the alliance to be known.
  *
- * UNDER THE ALLIANCE: its page ("Overview"), then EVERY event screen the reader
- * is offered (owner, 2026-11-19). It used to list Participation and Black Gold
- * and no other event, which read as the other events not existing. */
+ * UNDER THE ALLIANCE: its page ("Overview"), Hive, and one Events line whose
+ * page lists every event screen the reader is offered (owner, 2026-12-04; see
+ * eventsEntry for why it is no longer every screen by name). */
 export function buildMemberNav(ctx: NavContext): NavGroup[] {
   const t = ctx.t ?? english;
   const shown = ctx.tabShown ?? (() => true);
@@ -528,7 +529,7 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
           },
         ]
       : []),
-    ...(shown('events') ? eventScreens(ctx) : []),
+    ...(shown('events') ? eventsEntry(ctx) : []),
   ];
 
   const single = (key: string, label: string, icon: IconName, current: boolean): NavItem => ({
@@ -685,9 +686,12 @@ export function buildFooter(
             label: t('Settings'),
             icon: 'settings' as const,
             current: route === 'admin',
-            // The five groups. Sections inside a group stay a tab bar on the
-            // page: which of them a reader may use depends on their permissions.
-            children: ADMIN_GROUPS.map((entry) => ({
+            // ONE LINE (owner, 2026-12-04, UI review item 9). The five groups
+            // were drawn under it too, so Display appeared three times: in the
+            // sidebar, as the page's group tab, and over the section tabs. The
+            // page's own two tab bars are the list now; the groups stay here as
+            // `tabs` only so Ctrl+K still finds `Settings › Display`.
+            tabs: ADMIN_GROUPS.map((entry) => ({
               key: adminHash(entry.group),
               href: adminHash(entry.group),
               label: t(entry.label),
@@ -739,13 +743,17 @@ export function breadcrumb(
 }
 
 /** A screen's crumb is its own name, and its tabs are left to the page's strip
- * — except for a screen named after one of its tabs. Our alliance's page is
- * "Overview" in the sidebar, which is also its first tab, so on Members the
- * bar said "Overview": the name of a tab you are not on. That screen names
- * the tab you are on instead. */
+ * — with two exceptions that name the one you are on instead:
+ *   - a screen named after one of its tabs. Our alliance's page is "Overview"
+ *     in the sidebar, which is also its first tab, so on Members the bar said
+ *     "Overview": the name of a tab you are not on;
+ *   - a line whose "tabs" are screens of their own. Events is one line for
+ *     eight screens (eventsEntry); on a phone the crumb is all the bar shows,
+ *     and "Events" would not say which. */
 function screenCrumb(screen: NavChild): string {
   const tabs = screen.tabs ?? [];
   const here = tabs.find((tab) => tab.current);
+  if (here?.screen === true) return here.label;
   const namedAfterATab = tabs.some((tab) => tab.label === screen.label);
   return namedAfterATab && here !== undefined ? here.label : screen.label;
 }
@@ -822,11 +830,20 @@ export function nextUp(
 
 /** What Ctrl+K searches: every screen, then each of its tabs as
  * `Event guide › Alliance Duel`, so typing "duel" finds the tab itself, and a
- * filed screen's own tabs as `CBFW › Overview › Activity`. A tab takes its
- * screen's icon and its own address; the open one is marked. */
+ * filed screen's own tabs as `CBFW › Overview › Activity`. An entry's `tabs`,
+ * which the sidebar does not draw, are listed the same way (`Settings ›
+ * Display`). A tab takes its screen's icon and its own address; the open one
+ * is marked. */
 export function paletteEntries(items: readonly NavItem[]): NavItem[] {
   return items.flatMap((item) => [
     item,
+    ...(item.tabs ?? []).map((tab) => ({
+      key: `${item.key} > ${tab.key}`,
+      href: tab.href,
+      label: `${item.label} › ${tab.label}`,
+      icon: item.icon,
+      current: tab.current,
+    })),
     ...(item.children ?? []).flatMap((child) => [
       {
         // Not the child's own key: its first tab shares the screen's address, and
