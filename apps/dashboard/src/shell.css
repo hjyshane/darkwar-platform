@@ -223,7 +223,10 @@ button.shell-link {
   background: var(--bg-top);
   border-bottom: 1px solid var(--border);
   display: flex;
-  flex-wrap: wrap;
+  /* One row at every width: what does not fit goes behind ⋯ (useFoldedBar.ts)
+   * instead of onto a second row. Not wrapping is also what makes "does not
+   * fit" measurable, as the bar's scroll width running past its own. */
+  flex-wrap: nowrap;
   gap: var(--space-2) var(--space-3);
   padding: var(--space-2) var(--space-6);
   position: sticky;
@@ -277,7 +280,10 @@ button.shell-link {
   font-size: var(--text-sm);
   gap: var(--space-2);
   max-width: 28rem;
-  min-width: 9rem;
+  /* Room for "Find a screen, player…" beside Ctrl K. Narrower than this and
+   * the controls fold behind ⋯ instead (useFoldedBar): at 9rem the box read
+   * "Find a…", which no longer says that it finds people. */
+  min-width: 14rem;
   padding: 0.3rem var(--space-2);
   text-align: left;
   white-space: nowrap;
@@ -302,27 +308,41 @@ button.shell-link {
   padding: 0 0.3rem;
 }
 
-/* The right end of the bar: the sync badge, the ⋯ button (phones only) and the
- * controls. One box, so the three move together when the bar wraps. */
+/* The right end of the bar: the sync badge, the ⋯ button (when folded) and the
+ * controls. One box, kept on one line like the bar it ends. */
 .shell-end {
   align-items: center;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-2);
   justify-content: flex-end;
   margin-left: auto;
+}
+
+/* None of the end's pieces gives way. A shrinking one does not run past the
+ * bar, it gets taller: "Real-time sync" stood three lines high in a 59px
+ * column, a two-row bar that measured as fitting. Kept whole, a bar that is
+ * short of room overflows, and overflowing is what folds it. */
+.shell-end > *,
+.shell-controls > * {
+  flex-shrink: 0;
+}
+
+.shell-end .sync-status {
+  white-space: nowrap;
 }
 
 .shell-controls {
   align-items: center;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-2);
   justify-content: flex-end;
   margin-left: auto;
 }
 
-/* Not drawn until the bar is phone-width (below). */
+/* Not drawn until the controls are folded (below). The guide button's size
+ * beside it; a phone makes both a thumb's width. */
 .shell-more {
   align-items: center;
   background: none;
@@ -331,9 +351,11 @@ button.shell-link {
   color: var(--fg);
   cursor: pointer;
   display: none;
+  height: 2rem;
   justify-content: center;
   padding: 0;
   position: relative;
+  width: 2rem;
 }
 
 .shell-more[aria-expanded="true"] {
@@ -365,7 +387,7 @@ button.shell-link {
 }
 
 /* Buttons keep their words on one line; when the bar is too narrow the whole
- * control cluster wraps to its own row instead of each button breaking. */
+ * control cluster goes behind ⋯ instead of each button breaking. */
 .shell-controls > *,
 .shell-controls button {
   white-space: nowrap;
@@ -724,70 +746,89 @@ button.shell-link {
     white-space: normal;
   }
 
-  /* Behind ⋯: a panel under the bar's right end, one control per row. */
+  /* Behind ⋯ on a phone whatever the measure says (useFoldedBar folds here
+   * too; these two hold before it has run). */
   .shell-controls {
     display: none;
   }
-
-  .shell-controls.shell-controls-open {
-    align-items: stretch;
-    background: var(--bg-raised);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    display: flex;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: var(--space-1);
-    max-height: calc(100dvh - 4.5rem);
-    overflow-y: auto;
-    padding: var(--space-2);
-    position: absolute;
-    right: var(--space-3);
-    top: calc(100% + var(--space-1));
-    width: min(16rem, calc(100vw - 2 * var(--space-3)));
-    z-index: 30;
-  }
-
-  /* Rows of a menu: full width, words at the left. */
-  .shell-controls-open > *,
-  .shell-controls-open button {
-    box-sizing: border-box;
-    margin: 0;
-    min-height: 2.75rem;
-    text-align: left;
-    width: 100%;
-  }
-
-  .shell-controls-open > :is(a, button) {
-    align-items: center;
-    display: flex;
-    justify-content: flex-start;
-    padding: 0 var(--space-3);
-  }
-
-  .shell-controls-open .theme-toggle {
-    border: 1px solid var(--border);
-    color: var(--fg);
-    font: inherit;
-    font-size: var(--text-sm);
-    gap: var(--space-2);
-  }
-
-  .shell-controls-open .theme-toggle-text {
-    display: inline;
-  }
-
-  .shell-controls-open .language-picker {
-    max-width: none;
-  }
 }
 
-/* Between a phone and a wide screen the bar's right end takes a row of its
- * own; beside the breadcrumb it squeezed it to two letters. */
-@media (56rem < width <= 72rem) {
-  .shell-end {
-    flex: 1 1 100%;
-  }
+/* --------------------------------------------------------------- folded bar */
+/* The controls behind ⋯ (useFoldedBar.ts): always on a phone, and on a wider
+ * screen whenever they do not fit on the bar's one row. This replaced a
+ * 56-72rem rule that gave them a second row of their own: two rows of a sticky
+ * bar on every screen, and above 72rem they wrapped anyway when the labels
+ * ran long (an admin's two alliances, German). */
+.shell-top[data-folded] .shell-more {
+  display: inline-flex;
+}
+
+.shell-top[data-folded] .shell-controls {
+  display: none;
+}
+
+/* With the controls folded the breadcrumb is what gives way, with an ellipsis,
+ * rather than the bar taking a second row. Unfolded it never shrinks: a bar
+ * that does not fit folds first, so the crumb is not squeezed to two letters
+ * beside a full set of buttons. */
+.shell-top[data-folded] .shell-crumbs {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Behind ⋯: a panel under the bar's right end, one control per row. */
+.shell-top[data-folded] .shell-controls.shell-controls-open {
+  align-items: stretch;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  max-height: calc(100dvh - 4.5rem);
+  overflow-y: auto;
+  padding: var(--space-2);
+  position: absolute;
+  right: var(--space-3);
+  top: calc(100% + var(--space-1));
+  width: min(16rem, calc(100vw - 2 * var(--space-3)));
+  z-index: 30;
+}
+
+/* Rows of a menu: full width, words at the left. */
+.shell-top[data-folded] .shell-controls-open > *,
+.shell-top[data-folded] .shell-controls-open button {
+  box-sizing: border-box;
+  margin: 0;
+  min-height: 2.75rem;
+  text-align: left;
+  width: 100%;
+}
+
+.shell-top[data-folded] .shell-controls-open > :is(a, button) {
+  align-items: center;
+  display: flex;
+  justify-content: flex-start;
+  padding: 0 var(--space-3);
+}
+
+.shell-top[data-folded] .shell-controls-open .theme-toggle {
+  border: 1px solid var(--border);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-sm);
+  gap: var(--space-2);
+}
+
+.shell-top[data-folded] .shell-controls-open .theme-toggle-text {
+  display: inline;
+}
+
+.shell-top[data-folded] .shell-controls-open .language-picker {
+  max-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

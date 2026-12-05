@@ -7,6 +7,7 @@ import { Sidebar } from './Sidebar';
 import { StatusLine } from './StatusLine';
 import { Tour } from './Tour';
 import { Icon } from './icons';
+import { useFoldedBar } from './useFoldedBar';
 import { useShellNav } from './useShellNav';
 
 const KEY = 'dw-sidebar';
@@ -44,8 +45,9 @@ function storeCollapsed(collapsed: boolean): void {
  * sticky that was 131px of a 812px phone held on every screen, for buttons
  * (sign out, edit pages, theme) a phone reaches for once a month. `status`
  * stays in the bar: whether data is arriving is worth a glance on every
- * screen. Wider, the controls sit in the bar as they always did; the ⋯ button
- * is not drawn there, so nothing changes on a desktop. */
+ * screen. Wider, the controls sit in the bar while they fit on its one row
+ * and go behind the same ⋯ when they do not (useFoldedBar); on a wide screen
+ * the ⋯ button is never drawn. */
 export function AppShell({
   route,
   allianceId,
@@ -60,7 +62,8 @@ export function AppShell({
   hash: string;
   /** Kept in the bar at every width. */
   status?: ReactNode;
-  /** In the bar when there is room, behind the ⋯ button on a phone. */
+  /** In the bar when there is room on its one row, behind the ⋯ button when
+   * there is not (always on a phone). */
   controls: ReactNode;
   children: ReactNode;
 }) {
@@ -74,8 +77,12 @@ export function AppShell({
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   const [more, setMore] = useState(false);
+  const bar = useRef<HTMLElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
+  // The controls fold behind ⋯ whenever they do not fit; coming back into the
+  // bar, an open panel has nothing left to be.
+  useFoldedBar(bar, () => setMore(false));
   // Pressing the guide button: Tour opens this screen's guide again.
   const [replay, setReplay] = useState(0);
 
@@ -177,7 +184,7 @@ export function AppShell({
         type="button"
       />
       <div className="shell-main">
-        <header className="shell-top">
+        <header className="shell-top" ref={bar}>
           <button
             aria-expanded={drawer}
             aria-label={t('Open the menu')}
