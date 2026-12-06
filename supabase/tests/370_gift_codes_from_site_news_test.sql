@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(34);
 
 -- --------------------------------------------------------------- fixtures
 insert into auth.users (id, instance_id, aud, role, email) values
@@ -128,6 +128,23 @@ select is(
     '[{"id":"1370000000000000001","flags":2,"content":"Code: `websurpriseii`","embeds":[]}]',
     false, null),
   0, 'and the Discord feed does not add a code the site already found, in any case');
+select ok(
+  exists (select 1 from pg_locks
+           where locktype = 'advisory' and pid = pg_backend_pid() and granted
+             and classid = hashtext('gift_codes.code')::oid
+             and objid = hashtext('websurpriseii')::oid and objsubid = 2),
+  'checking holds a lock on the lower-cased code to commit, so the other feed waits for this one');
+
+-- ------------------------------------- a post left waiting while the feed was off
+insert into internal.gift_site_posts (post_id, posted_at)
+values ('d0000000000000000000000000000370', now() - interval '10 days');
+select internal.gift_site_tick();
+select is(
+  (select status from internal.gift_site_posts where post_id = 'd0000000000000000000000000000370'),
+  'skipped', 'a post that waited past a week is skipped when the feed comes back');
+select ok(
+  (select inflight_request is null and inflight_post_id is null from internal.gift_site_feed),
+  'and not opened: with the list not yet due, nothing is asked');
 
 -- ----------------------------------------------- the list when nothing waits
 update internal.gift_site_feed set last_polled_at = null where singleton;

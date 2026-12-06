@@ -99,6 +99,13 @@ comment on table internal.gift_site_posts is
 -- -------------------------------------------------- one code found, any feed
 -- Adds a code found by a feed unless the list already has it in any spelling.
 -- True when it was added.
+--
+-- The two feeds tick in separate transactions and lock separate feed rows, and
+-- gift_codes_code_key is case-sensitive, so two spellings of one new code
+-- found at the same moment would both pass the check below and both insert,
+-- and the auto-claim trigger would queue every claim twice. The lock, per
+-- lower-cased code and held to commit, makes the second feed wait; its check
+-- then runs on a fresh snapshot and sees the first feed's row.
 create function internal.gift_code_add_found(p_code text, p_source text, p_note text)
 returns boolean
 language plpgsql
@@ -106,6 +113,7 @@ security definer
 set search_path = ''
 as $$
 begin
+  perform pg_advisory_xact_lock(hashtext('gift_codes.code'), hashtext(lower(p_code)));
   if exists (select 1 from public.gift_codes g where lower(g.code) = lower(p_code)) then
     return false;
   end if;
@@ -524,6 +532,14 @@ begin
   if not f.enabled then
     return v_out;
   end if;
+
+  -- A post found and then left waiting (the feed was turned off or stopped
+  -- before opening it) ages like any other: past a week it is skipped, not
+  -- opened, or its expired code would go on the list and be claimed.
+  update internal.gift_site_posts p
+     set status = 'skipped'
+   where p.status = 'pending'
+     and coalesce(p.posted_at, p.first_seen_at) < now() - interval '7 days';
 
   -- A new post first, newest first, one a minute.
   select p.post_id into v_next
