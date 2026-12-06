@@ -5085,6 +5085,56 @@ export type Database = {
           },
         ]
       }
+      gift_code_hidden: {
+        Row: {
+          alliance_id: string
+          code_id: string
+          hidden_at: string
+          hidden_by: string | null
+        }
+        Insert: {
+          alliance_id?: string
+          code_id: string
+          hidden_at?: string
+          hidden_by?: string | null
+        }
+        Update: {
+          alliance_id?: string
+          code_id?: string
+          hidden_at?: string
+          hidden_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_code_hidden_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "gift_code_hidden_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "gift_code_hidden_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "gift_code_hidden_code_id_fkey"
+            columns: ["code_id"]
+            isOneToOne: false
+            referencedRelation: "gift_codes"
+            referencedColumns: ["code_id"]
+          },
+        ]
+      }
       gift_codes: {
         Row: {
           added_by: string | null
