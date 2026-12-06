@@ -355,6 +355,7 @@ export function GiftCodesPage() {
     toggleAuto,
     toggleFeed,
     toggleSite,
+    toggleDaily,
   ].find((m) => m.error)?.error;
 
   const groups = rankGroups(people);
