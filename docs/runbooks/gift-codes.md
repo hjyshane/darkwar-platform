@@ -461,3 +461,32 @@ select case
 - 0371: `gift_code_hidden`(연맹, 코드). Delete는 0253대로 지운 뒤 줄이 남으면 우리 연맹에서 숨김. 목록은 숨긴 코드를 빼고, auto-claim은 그 연맹에 다시 넣지 않는다. 같은 코드를 Add로 다시 넣으면 숨김이 풀리고 auto-claim 대상이면 바로 큐에 들어간다. 피드(Discord·사이트)가 같은 코드를 다시 찾아도 줄이 있으니 그대로 숨김.
 - 확인: push 뒤 Delete → 목록에서 사라짐. `select * from public.gift_code_hidden;`에 (우리 연맹, 그 코드).
 
+
+## 0372: 공식 상점 일일 보상 — 1단계, 읽기만
+
+- 목적: 상점(darkwar-survival.com, 로그인 상태)의 7일 출석·임무 보상(일일/주간/업적)·멤버 센터의 주간 특권/회원 등급 패키지를
+  매일 리셋 뒤 자동으로 받기. 상점 번들(assets_v2026-12-4)을 보면 버튼 하나하나가 `POST pay.darkwar-survival.com/<x>.php`
+  — 헤더 `Usertoken: <uid>`, 본문 `{uid, uuid:<상점 키>, fromkoc:"", lang}`. Gift Center와 **같은 키**, 서명·캡차 없음.
+  엔드포인트 지도는 메모리 `gift-sender-runs-in-postgres`(2026-12-06 절).
+- **1단계는 수령하지 않는다.** 답의 값(출석 status, 임무 status 0/1/2)과 "페이지 둘러보기" 임무가 페이지 데이터 호출로
+  완료되는지는 번들만으로는 추측이고, pay.darkwar-survival.com이 Supabase 주소에 답하는지도 모른다. 그래서 주인이 고른
+  선수만, 하루 한 번 읽어서 답을 남긴다. 수령은 실제 답을 본 다음 마이그레이션에서.
+- 한 번 실행 = 선수마다 1분에 하나씩 7개: `gettask_new`(전) → `getuser`(GET) → `getuserhome` → `getvip` → `getshop` →
+  `getday7_new` → `gettask_new`(후). 전·후 임무 status를 비교하면 둘러보기 임무가 데이터 호출로 완료되는지 보인다.
+  `internal.site_daily_http`가 이 다섯 이름 밖은 거부 — `send*.php`(수령), `sendshop.php`(포인트 상점 구매), 결제는 보낼 수 없다.
+- 키는 남기지 않는다: 답에서 키(대소문자 무관)와 이름에 token·uuid·sign·pass·mail·phone·jwt가 든 필드 값을 `<removed>`로.
+  기록은 30일.
+- 매일 00:10 UTC 이후 첫 tick에 시작(상점 임무는 서버 시간 0시 갱신 — 서버 시간을 UTC로 가정, 답의 `finishtime`으로 확인).
+  403·429면 바로 멈춤(이유는 `halted_reason`).
+- **기본 꺼짐, 켜기는 SQL로 주인이**(멤버 키는 기프트 코드용으로 받은 것 — 멤버에게 켜는 것은 별도 결정·별도 스위치):
+  ```
+  supabase db query --linked --workdir C:\darkwar-platform "select internal.site_daily_add_player(<내 게임 UID>)"
+  supabase db query --linked --workdir C:\darkwar-platform "select internal.set_site_daily_running(true)"
+  ```
+  오늘 00:10 UTC가 지났으면 1분 안에 첫 실행이 시작된다. 다시 돌리기: `select internal.site_daily_run_now();`
+  끄기: `select internal.set_site_daily_running(false, 'off');` 빼기: `delete from internal.site_daily_players where game_uid = <UID>;`
+- **결과 보기**(7분쯤 뒤):
+  `select enabled, last_run_day, last_ok_at, last_error, halted_reason from internal.site_daily;`
+  `select seq, endpoint, status, http_status, error, coalesce(answer::text, answer_text) from internal.site_daily_steps order by step_id desc limit 7;`
+  보는 것: ① HTTP 200에 JSON인지(HTML이면 차단 페이지) ② 1번과 7번 `gettask_new`의 둘러보기 임무 status 변화
+  ③ `getday7_new`의 `reward[].status`/`n` ④ `getvip`의 `vlevel`, `rewardWeekConfig[vlevel].status`. 이 답을 붙여 주면 2단계(수령)를 쓴다.
