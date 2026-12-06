@@ -2560,4 +2560,9 @@ export const zh: Catalog = {
   'How to read this': '如何解读',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     '游戏报告该联盟的加入设置为 {value}。这表示任何人都可以加入，还是申请需要批准，目前尚未确认。',
+  // Store daily rewards (0373)
+  'Store daily rewards': '商店每日奖励',
+  'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':
+    '每天服务器重置后，本站会用上面关联的 Gift Center 密钥读取你在官方网页商店的奖励页面（签到、任务、会员中心），前提是你的官员已将其开启。目前只读取，还不会领取任何东西。你可以随时在这里关闭。',
+  'Needs a working Gift Center key (above).': '需要一个可用的 Gift Center 密钥（见上方）。',
 };

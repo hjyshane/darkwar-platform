@@ -1,0 +1,87 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SiteDailySetting } from './SiteDailySetting';
+import type { SiteDailyRow } from './siteDaily';
+
+// Made-up characters: nothing real in this file.
+const rows: SiteDailyRow[] = [
+  { game_uid: 1100000000000001, name: 'Keyed', usable: true, joined: false },
+  { game_uid: 1100000000000002, name: 'In', usable: true, joined: true },
+  { game_uid: 1100000000000003, name: 'Unkeyed', usable: false, joined: false },
+  { game_uid: 1100000000000004, name: 'Expired', usable: false, joined: true },
+];
+
+const api = vi.hoisted(() => ({
+  fetchMySiteDaily: vi.fn(),
+  setMySiteDaily: vi.fn(),
+}));
+vi.mock('./siteDaily', async (actual) => ({
+  ...(await actual<typeof import('./siteDaily')>()),
+  fetchMySiteDaily: api.fetchMySiteDaily,
+  setMySiteDaily: api.setMySiteDaily,
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+function show() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <SiteDailySetting />
+    </QueryClientProvider>,
+  );
+}
+
+function box(name: string): HTMLInputElement {
+  return screen.getByRole('checkbox', { name }) as HTMLInputElement;
+}
+
+describe('SiteDailySetting', () => {
+  it('shows nothing at all before 0373 is pushed', async () => {
+    api.fetchMySiteDaily.mockResolvedValue(null);
+    const { container } = show();
+    await waitFor(() => expect(api.fetchMySiteDaily).toHaveBeenCalled());
+    await waitFor(() => expect(container.innerHTML).toBe(''));
+  });
+
+  it('lists each character with its choice, and says it only reads for now', async () => {
+    api.fetchMySiteDaily.mockResolvedValue(rows);
+    show();
+    await screen.findByRole('checkbox', { name: 'Keyed' });
+    expect(screen.getByRole('heading', { name: 'Store daily rewards' })).toBeTruthy();
+    expect(screen.getByText(/nothing is claimed yet/)).toBeTruthy();
+    expect(box('Keyed').checked).toBe(false);
+    expect(box('In').checked).toBe(true);
+  });
+
+  it('cannot opt in without a working key, but can always opt out', async () => {
+    api.fetchMySiteDaily.mockResolvedValue(rows);
+    show();
+    await screen.findByRole('checkbox', { name: 'Keyed' });
+    expect(box('Unkeyed').disabled).toBe(true);
+    expect(box('Expired').disabled).toBe(false);
+    expect(screen.getAllByText(/Needs a working Gift Center key/)).toHaveLength(2);
+  });
+
+  it('ticking a character opts it in', async () => {
+    api.fetchMySiteDaily.mockResolvedValue(rows);
+    api.setMySiteDaily.mockResolvedValue(undefined);
+    show();
+    await screen.findByRole('checkbox', { name: 'Keyed' });
+    fireEvent.click(box('Keyed'));
+    await waitFor(() => expect(api.setMySiteDaily).toHaveBeenCalledWith(1100000000000001, true));
+  });
+
+  it("shows the database's refusal", async () => {
+    api.fetchMySiteDaily.mockResolvedValue(rows);
+    api.setMySiteDaily.mockRejectedValue(new Error('link a working store key first'));
+    show();
+    await screen.findByRole('checkbox', { name: 'Keyed' });
+    fireEvent.click(box('Keyed'));
+    expect(await screen.findByText('link a working store key first')).toBeTruthy();
+  });
+});

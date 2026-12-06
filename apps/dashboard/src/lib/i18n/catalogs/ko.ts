@@ -2617,4 +2617,9 @@ export const ko: Catalog = {
   'How to read this': '보는 법',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     '게임이 보내 주는 이 연맹의 가입 설정 값은 {value}예요. 누구나 가입할 수 있다는 뜻인지, 신청하면 승인이 필요하다는 뜻인지는 아직 확인되지 않았어요.',
+  // Store daily rewards (0373)
+  'Store daily rewards': '스토어 일일 보상',
+  'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':
+    '매일 서버 리셋 후, 위에 연결한 Gift Center 키로 공식 웹 스토어의 보상 페이지(출석, 미션, 멤버 센터)를 읽어요. 운영진이 켜 두었을 때만 돌아가요. 지금은 읽기만 하고 아직 아무것도 수령하지 않아요. 여기서 언제든 끌 수 있어요.',
+  'Needs a working Gift Center key (above).': '사용 가능한 Gift Center 키가 필요해요(위).',
 };

@@ -1,4 +1,4 @@
-import type { GiftCode, GiftFeed, GiftMember, GiftRunner } from './data';
+import type { GiftCode, GiftFeed, GiftMember, GiftRunner, SiteDaily } from './data';
 
 /** What one (code, player) pair is, in words. Unknown statuses are shown as
  * they come: a status this page does not know yet is the worker's news, not
@@ -212,6 +212,34 @@ export function siteFeedView(feed: GiftFeed, now: Date): RunnerView | null {
     kind: 'off',
     text: "Off: the weekly code in the official site's news is not read.",
   };
+}
+
+/** What the store's daily reward reader is doing (0372, 0373), in words. It
+ * only READS the reward pages for now; claiming is a later step, so the line
+ * says so rather than letting "On" sound like rewards are being collected. */
+export function siteDailyView(daily: SiteDaily, now: Date): RunnerView {
+  const who = `${daily.players} ${daily.players === 1 ? 'character' : 'characters'} opted in here`;
+  if (daily.enabled) {
+    if (daily.last_error) {
+      return { kind: 'paused', text: `On, but the last read failed: ${daily.last_error}` };
+    }
+    return {
+      kind: 'on',
+      text: `On: once a day after the reset, reads the store's reward pages of members who opted in on their account page (${who}); ${lastRun(daily, now)}. Nothing is claimed yet.`,
+    };
+  }
+  if (daily.halted_reason && daily.halted_reason !== 'turned off by an officer') {
+    return { kind: 'stopped', text: `Stopped itself: ${daily.halted_reason}` };
+  }
+  return { kind: 'off', text: `Off: the store's daily reward pages are not read (${who}).` };
+}
+
+function lastRun(daily: SiteDaily, now: Date): string {
+  if (!daily.last_run_at) return 'no run yet';
+  const parts = [`${daily.last_run_done} ${daily.last_run_done === 1 ? 'read' : 'reads'} done`];
+  if (daily.last_run_failed > 0) parts.push(`${daily.last_run_failed} failed`);
+  if (daily.last_run_waiting > 0) parts.push(`${daily.last_run_waiting} waiting`);
+  return `last run ${ago(daily.last_run_at, now)}: ${parts.join(', ')}`;
 }
 
 /** The label a scanned account is saved under: its store name, cut to the 40

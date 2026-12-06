@@ -20,6 +20,7 @@ import { GameSignInSetting } from './GameSignInSetting';
 import { GiftKeyForm } from './GiftKeyForm';
 import { PasswordForm } from './PasswordForm';
 import { ShieldAlertSetting } from './ShieldAlertSetting';
+import { SiteDailySetting } from './SiteDailySetting';
 
 /** Everything that is yours: what you wrote, what you kept, who you are.
  *
@@ -435,6 +436,10 @@ export function AccountPage() {
               <h2 id="gift-key-heading">{t('Gift Center key')}</h2>
               <GiftKeyForm />
             </section>
+
+            {/* Off until you tick a character: the store's daily reward pages,
+                read with the key above (0372, 0373). */}
+            <SiteDailySetting />
 
             {/* LEAVING IS LAST AND UNDER A RULE, because it is the only thing
                 on this page that cannot be undone by clicking again. The form

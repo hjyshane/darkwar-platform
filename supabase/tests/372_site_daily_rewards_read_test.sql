@@ -46,22 +46,25 @@ select ok((select not enabled from internal.site_daily),
 -- ---------------------------------------------------------- only these pages
 select throws_ok(
   $$ select internal.site_daily_http('sendvip.php', 9372000000000001,
-       '5d0c1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e01', 'en') $$,
+       '5d0c1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e01', 'en', 'global') $$,
   '22023', null, 'a claim cannot be sent from here');
 select throws_ok(
   $$ select internal.site_daily_http('sendday7_new.php', 9372000000000001,
-       '5d0c1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e01', 'en') $$,
+       '5d0c1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e01', 'en', 'global') $$,
   '22023', null, 'nor a check-in');
 select throws_ok(
   $$ select internal.site_daily_http('sendshop.php', 9372000000000001,
-       '5d0c1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e01', 'en') $$,
+       '5d0c1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e01', 'en', 'global') $$,
   '22023', null, 'nor a point-shop purchase');
 
 -- --------------------------------------------------------------- who is read
 select throws_ok($$ select internal.site_daily_add_player(9372000000000009) $$,
   '22023', null, 'a player with no saved key cannot be added');
-select throws_ok($$ select internal.site_daily_add_player(9372000000000002) $$,
-  '22023', null, 'nor one whose key is from the VN store');
+-- Since 0373 a VN-store key is read too, on the VN store; taken off again so
+-- the run below is the one player's.
+select is(internal.site_daily_add_player(9372000000000002),
+  '00000000-0000-4000-8000-000000372a01'::uuid, 'a player with a VN-store key can be added (0373)');
+delete from internal.site_daily_players where game_uid = 9372000000000002;
 select is(internal.site_daily_add_player(9372000000000001),
   '00000000-0000-4000-8000-000000372a01'::uuid, 'a player with a global key is added');
 select internal.site_daily_add_player(9372000000000003);
@@ -69,7 +72,8 @@ update public.gift_player_keys set expired_at = now()
  where game_uid = 9372000000000003;
 
 -- No network here: the request is recorded instead of sent (rolled back).
-create or replace function internal.site_daily_http(p_endpoint text, p_uid bigint, p_key uuid, p_lang text)
+create or replace function internal.site_daily_http(
+  p_endpoint text, p_uid bigint, p_key uuid, p_lang text, p_store text)
 returns bigint language sql as $$
   select set_config('test.daily_request', p_endpoint || ' ' || p_uid || ' ' || p_key || ' ' || p_lang, true);
   select 3720001::bigint;

@@ -20,6 +20,7 @@ import {
   fetchGiftFeed,
   fetchGiftMembers,
   fetchGiftRunner,
+  fetchSiteDaily,
   getGiftAlliance,
   removeGiftExtraPlayer,
   setGiftAlliance,
@@ -33,6 +34,7 @@ import {
   setGiftPlayerKeys,
   setGiftRunner,
   setGiftSiteFeed,
+  setSiteDaily,
 } from './data';
 import {
   type RunnerView,
@@ -50,6 +52,7 @@ import {
   rankLabel,
   runnerView,
   scannedLabel,
+  siteDailyView,
   siteFeedView,
   summarise,
   toggleGroup,
@@ -99,6 +102,11 @@ export function GiftCodesPage() {
   const feed = useQuery({
     queryKey: ['gift', scope, 'feed'],
     queryFn: fetchGiftFeed,
+    refetchInterval: REFRESH_MS,
+  });
+  const daily = useQuery({
+    queryKey: ['gift', scope, 'site-daily'],
+    queryFn: fetchSiteDaily,
     refetchInterval: REFRESH_MS,
   });
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
@@ -264,6 +272,11 @@ export function GiftCodesPage() {
     onSuccess: refresh,
     onError,
   });
+  const toggleDaily = useMutation({
+    mutationFn: (enabled: boolean) => setSiteDaily(enabled),
+    onSuccess: refresh,
+    onError,
+  });
   const exclude = useMutation({
     mutationFn: ({ uid, excluded }: { uid: number; excluded: boolean }) =>
       setGiftExclusion(uid, excluded),
@@ -342,6 +355,7 @@ export function GiftCodesPage() {
     toggleAuto,
     toggleFeed,
     toggleSite,
+    toggleDaily,
   ].find((m) => m.error)?.error;
 
   const groups = rankGroups(people);
@@ -481,10 +495,22 @@ export function GiftCodesPage() {
               )}
             </>
           )}
+          {/* One switch for the whole site (0373): who is read is each member's
+              own choice, on their account page. */}
+          {daily.data && (
+            <RunnerPanel
+              label="Store rewards"
+              view={siteDailyView(daily.data, new Date())}
+              enabled={daily.data.enabled}
+              busy={toggleDaily.isPending}
+              onToggle={() => toggleDaily.mutate(!daily.data?.enabled)}
+            />
+          )}
         </section>
       )}
       {runner.error && <p className="error">{runner.error.message}</p>}
       {feed.error && <p className="error">{feed.error.message}</p>}
+      {daily.error && <p className="error">{daily.error.message}</p>}
 
       <section aria-label="Add a code" className="panel" data-tour="gift-add">
         <form className="migration-form" onSubmit={submit}>

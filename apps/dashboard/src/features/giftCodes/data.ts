@@ -357,6 +357,43 @@ export async function setGiftSiteFeed(enabled: boolean): Promise<void> {
   }
 }
 
+/** The store's daily reward reader (0372, 0373), from `site_daily_status`. One
+ * switch for the whole site; `players` counts the opted-in characters of the
+ * alliance on screen, the last run's counts are every alliance's together.
+ * Never anyone's answers: those stay in the database for the owner. */
+export interface SiteDaily {
+  enabled: boolean;
+  last_run_day: string | null;
+  last_ok_at: string | null;
+  last_error: string | null;
+  halted_reason: string | null;
+  players: number;
+  last_run_at: string | null;
+  last_run_done: number;
+  last_run_failed: number;
+  last_run_waiting: number;
+}
+
+/** Null before 0373 is pushed (PGRST202: no such function), so the page shows
+ * no line for the reader rather than an error on every refresh. */
+export async function fetchSiteDaily(): Promise<SiteDaily | null> {
+  const { data, error } = await scoped(supabase.rpc('site_daily_status'));
+  if (error?.code === 'PGRST202') {
+    return null;
+  }
+  if (error) {
+    throw new Error(`store reward reader query failed: ${error.message}`);
+  }
+  return ((data ?? [])[0] as SiteDaily | undefined) ?? null;
+}
+
+export async function setSiteDaily(enabled: boolean): Promise<void> {
+  const { error } = await scoped(supabase.rpc('set_site_daily_enabled', { p_enabled: enabled }));
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
 /** An invite link (0363), as officers see it: never its secret. */
 export interface GiftInvite {
   invite_id: string;
