@@ -16,11 +16,6 @@ insert into public.gift_player_keys (alliance_id, game_uid, player_uuid, store) 
   ('00000000-0000-4000-8000-000000372a01', 9372000000000002, '5d0c1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e02', 'vn'),
   ('00000000-0000-4000-8000-000000372a01', 9372000000000003, '5d0c1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e03', 'global');
 
-create function pg_temp.clear_inflight() returns void language sql as $$
-  update internal.site_daily
-     set inflight_request = null, inflight_sent_at = null, inflight_step = null
-   where singleton;
-$$;
 create function pg_temp.step(p_seq int, p_status text) returns bigint language sql as $$
   select step_id from internal.site_daily_steps
    where game_uid = 9372000000000001 and seq = p_seq and status = p_status
@@ -119,7 +114,6 @@ select ok(
 select ok((select last_ok_at is not null and last_error is null from internal.site_daily),
   'a good answer is a good read');
 
-select pg_temp.clear_inflight();
 select is(internal.site_daily_tick(), 1, 'the next tick sends the next read');
 select is(current_setting('test.daily_request', true),
   'getuser.php 9372000000000001 5d0c1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e01 en',
@@ -132,7 +126,6 @@ select is(
   'none/<html>blocked</html>', 'an answer that is not JSON is kept as text');
 
 -- ------------------------------------------------------- the store says no
-select pg_temp.clear_inflight();
 select internal.site_daily_tick();
 select internal.site_daily_settle(pg_temp.step(3, 'sent'), 403, 'Forbidden', false, null);
 select ok(
@@ -162,7 +155,6 @@ values (now() - interval '2 days', '00000000-0000-4000-8000-000000372a01', 93720
         'gettask_new.php');
 update public.gift_player_keys set expired_at = now()
  where game_uid = 9372000000000001;
-select pg_temp.clear_inflight();
 select is(internal.site_daily_tick(), 0, 'nothing is sent with a key that expired');
 select is(
   (select count(*)::int from internal.site_daily_steps
