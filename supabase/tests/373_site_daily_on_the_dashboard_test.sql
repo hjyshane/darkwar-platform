@@ -108,9 +108,6 @@ select is(current_setting('test.daily_request', true), 'gettask_new.php 93730000
 select internal.site_daily_settle(
   (select step_id from internal.site_daily_steps where game_uid = 9373000000000001 and seq = 1),
   200, '{"code":0}', false, null);
-update internal.site_daily
-   set inflight_request = null, inflight_sent_at = null, inflight_step = null
- where singleton;
 
 set local role authenticated;
 select pg_temp.act_as('00000000-0000-4000-8000-000000373d01');

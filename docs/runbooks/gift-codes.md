@@ -506,3 +506,15 @@ select case
   ② 0368이 키를 다른 연맹으로 옮기면(UPDATE alliance_id) opt-in도 함께 옮겨짐(FK `on update cascade`) — 전엔 옮기기가 실패했다.
 - 주인 순서: `db push`(0373) → Gift codes에서 Store rewards 켜기 → 계정 페이지에서 내 캐릭터 체크.
   결과 보기는 0372의 SQL 그대로(VN 캐릭터는 `limit 6`).
+
+## 0374: 상점 일일 보상 — 동시에 여러 캐릭터, 15초마다, 02:10 UTC 시작
+
+- 왜: 0372는 사이트 전체에 **1분에 요청 하나**, 캐릭터를 차례로 — 첫날(12-06) 4명이 27분, 50명이면 6시간. 수령이 붙으면 더 길다.
+- 이제: 캐릭터마다 요청은 **한 번에 하나**(답을 받은 다음 tick에 다음 것), 동시에 최대 `max_parallel`(기본 10)명. tick은 15초마다
+  (gift sender는 0252부터 '5 seconds'). 한 계정에는 약 15초에 요청 하나 — 7개 읽기 ≈ 2분, 4명도 ≈ 2분.
+  요청 id는 `internal.site_daily_steps.request_id`(단일 행의 `inflight_*` 열은 없어짐). 오래 기다린 캐릭터부터.
+- 시작은 **02:10 UTC**(`start_after_minutes` 기본 130): 상점의 하루는 02:00 UTC에 바뀐다(포인트 상점 기간 1일 02:00,
+  VIP 주간 골드 월요일 02:00). 주인이 12-06에 손으로 130을 넣었고, 0374가 기본값으로 만든다(아직 10인 곳만 130으로).
+- 이미 켜져 있으면 push 때 cron이 바로 15초로 바뀐다. 동시 수 조정: `update internal.site_daily set max_parallel = 5 where singleton;`
+- 진행 보기(캐릭터별):
+  `select game_uid::text, count(*) filter (where status = 'done') done, count(*) filter (where status in ('pending','sent')) waiting, max(done_at) from internal.site_daily_steps where run_at > now() - interval '3 hours' group by game_uid;`
