@@ -11692,6 +11692,12 @@ export type Database = {
           last_error: string
           last_ok_at: string
           last_polled_at: string
+          site_codes_found: number
+          site_enabled: boolean
+          site_halted_reason: string
+          site_last_error: string
+          site_last_ok_at: string
+          site_last_polled_at: string
         }[]
       }
       gift_invite_info: {
@@ -12519,6 +12525,10 @@ export type Database = {
         Returns: number
       }
       set_gift_runner_enabled: {
+        Args: { p_enabled: boolean }
+        Returns: undefined
+      }
+      set_gift_site_feed_enabled: {
         Args: { p_enabled: boolean }
         Returns: undefined
       }

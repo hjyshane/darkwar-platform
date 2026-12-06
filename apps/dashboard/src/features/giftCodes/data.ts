@@ -90,6 +90,14 @@ export interface GiftFeed {
   last_error: string | null;
   halted_reason: string | null;
   codes_found: number;
+  /** The official site's news reader (0370). Absent until 0370 is pushed, so
+   * the page shows no line for it rather than a wrong one. */
+  site_enabled?: boolean;
+  site_last_polled_at?: string | null;
+  site_last_ok_at?: string | null;
+  site_last_error?: string | null;
+  site_halted_reason?: string | null;
+  site_codes_found?: number;
 }
 
 // The generated types call every returned column non-null, which is what the
@@ -333,6 +341,16 @@ export async function setGiftAutoClaimPlayer(gameUid: number, enabled: boolean):
 export async function setGiftDiscordFeed(enabled: boolean): Promise<void> {
   const { error } = await scoped(
     supabase.rpc('set_gift_discord_feed_enabled', { p_enabled: enabled }),
+  );
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+/** Turn the official site's news reader (0370) on or off. */
+export async function setGiftSiteFeed(enabled: boolean): Promise<void> {
+  const { error } = await scoped(
+    supabase.rpc('set_gift_site_feed_enabled', { p_enabled: enabled }),
   );
   if (error) {
     throw new Error(error.message);

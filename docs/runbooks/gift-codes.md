@@ -62,8 +62,8 @@ E005 만료, E006 이미 받음, E007 한도, E009 `in cd`(잠시 후 재시도)
    `DW_GIFT_REDEEMER`로 연결한다.
 4. **한 사람에게 먼저**: 본인 UID와 쓰지 않은 코드 하나로 한 건만 보내서 우편이 오는지 본다.
    그다음 한 연맹원, 그다음 전원.
-5. 코드 찾기(스캔): 공개 사이트에서 새 코드를 주기적으로 읽어 `gift_codes`에 `source='scan'`으로
-   넣는 별도 작업. 아직 없다.
+5. ~~코드 찾기(스캔)~~ (끝: 0370, 공식 사이트 뉴스. 아래 「0370」)
+   원래 절차: 공개 사이트에서 새 코드를 주기적으로 읽어 `gift_codes`에 `source='scan'`으로 넣는 별도 작업.
 
 ## 확인 못 한 것
 
@@ -190,6 +190,7 @@ QR 그리는 `qrcode`는 QR을 열 때만 불러온다(따로 10 kB gzip 조각)
 ## 0358: 공식 Discord에서 코드 찾기, 자동 Claim
 
 코드는 공식 Discord에 먼저(때로는 거기에만) 올라온다. 공식 사이트 번들에는 Gift Center 코드 목록이 없다
+(**12-06 정정: 사이트 뉴스에는 매주 코드가 있다 — 0370**)
 (`code.php`는 사용만, 뉴스는 `getsite.php`). 우리 봇은 공식 서버에 들어갈 수 없지만, 코드 채널이 공지 채널이라
 **Follow**로 우리 서버 채널에 복사된다. 우리 봇은 슬래시 명령만 받는 Worker라 메시지를 못 듣는다 → **Postgres가
 읽는다** (Sender와 같은 방식): pg_cron 1분마다 `internal.gift_discord_tick()`, 약 10분마다 pg_net으로
@@ -422,3 +423,33 @@ select case
   그대로 두는 것: 간부가 입력한 키, 초대 링크 키(0363이 이미 넣음), 우리 연맹이 아닌 곳의 키, 우리 명단에 있거나 이미 저장 ID인
   캐릭터(0368 몫).
 - 몇 개인지는 위 0368 절의 세는 쿼리에서 `listed where it is (0369)` 줄이다(0368·0369 push 전에 돌린다).
+
+## 0370: 공식 사이트 뉴스의 주간 코드 (Website codes)
+
+- **증상 (2026-12-05).** WEBSURPRISEII가 자동으로 안 들어와 주인이 손으로 넣었다. Discord 피드는 멀쩡했다(오류 없음) — 그 코드는
+  Discord에 올라오지 않았다. 따라가는 채널의 마지막 메시지가 12-03 14:34:52Z(FROST2 공지로 보임)이고 그 뒤로 아무것도 없었다.
+- **코드는 사이트 뉴스에 있다.** 공식 사이트(darkwar-survival.com › 뉴스)에 매주 토요일 "공식 홈페이지 전용 교환 코드" 글
+  (WEBSURPRISEII 12-05, WEBCOUPON 11-28, WEBNEWINVITE …, 10-10부터 거의 매주). 0358의 "공식 사이트에 코드 목록이 없다"는 틀렸다 —
+  Gift Center가 아니라 **뉴스**에 있다. 로그인 없이 읽힌다(브라우저 창에서 사이트 자신의 요청을 보고 확인):
+  - 목록: `POST https://pay.darkwar-survival.com/getsite_new.php` `{"lang":"en","fromkoc":""}` →
+    `{version_announce:[…], latest_content:[{id, title, createTime, imageUrl, like_count, dislike_count}]}` (약 50개, 본문 없음)
+  - 글: `POST …/getsite.php` `{"lang":"en","id":"<글 id>","uid":"","fromkoc":"detail"}` →
+    `{title, content:"…Redemption Code: WEBSURPRISEII\n\nValid Period: 12/05, 00:00–12/12, 00:00 (Server Time)…"}`
+- **0370이 하는 것** (Discord 피드와 같은 방식, pg_cron + pg_net): `internal.gift_site_tick()` 1분마다. 30분마다 목록을 묻고,
+  처음 보는 글을 1분에 하나씩 연다. 본문은 0358의 `gift_extract_codes`로 읽고, 새 코드는 `source='scan'`,
+  `note='Official site news <글 id>'`. 자동 수령(0358·0360)은 출처와 무관하게 그대로 큐에 넣는다.
+  - `internal.gift_site_posts`: 본 글 id와 결과. **7일 넘은 글은 열지 않는다**(코드는 일주일) — 처음 켤 때 50개가 아니라 1~2개만 연다.
+  - **대소문자 무시**: 이미 목록에 있는 코드(다른 대소문자 포함)는 새 코드가 아니다. Discord 피드도 이제 같다(`internal.gift_code_add_found`).
+    12-05에 Gift Center가 `Websurpriseii`를 WEBSURPRISEII로 받았다 — 두 번 올라가면 모두에게 claim이 두 번 나간다.
+  - 403·429 → 바로 멈춤("The site refused us"). 그 밖의 실패(JSON 아님 — 앞 80자를 `last_error`에 남김, HTTP 오류, 무응답)는
+    기록하고 계속, **8번 연속**이면 멈춤. 한 글이 3번 실패하면 그 글은 포기(`failed`).
+- **기본은 꺼짐**(Sender처럼). 마이그레이션에서 켜면 CI·로컬 DB까지 실제 사이트에 묻고, CI 테스트가 그 답과 경주한다.
+  켜기: Gift codes 화면 Sender 아래 **Website codes › Turn on**(간부, `giftcodes.manage`), 또는
+  `supabase db query --linked --workdir C:\darkwar-platform "select internal.set_gift_site_feed_running(true)"`.
+- **상태 보기**: 화면의 Website codes 줄("last read … / N codes found"), 또는
+  `select enabled, last_polled_at, last_ok_at, last_error, halted_reason, failures, codes_found from internal.gift_site_feed;`
+  `select post_id, title, posted_at, status, attempts, codes from internal.gift_site_posts order by posted_at desc limit 10;`
+- **확인 못 한 것**: 사이트가 Supabase(클라우드) 주소의 요청에 답하는지(pgTAP에는 pg_net이 없다). 켠 뒤 몇 분 안에 위 두 쿼리로
+  본다 — 12-05 글이 `read`이고 `codes`에 WEBSURPRISEII, `gift_codes`엔 새 줄이 **없어야** 맞다(이미 `Websurpriseii`가 있다).
+  `last_error`에 HTML이 보이면 차단 페이지다. 그 경우 보낼 헤더를 바꾸기 전에 주인과 정한다.
+- 배포: `db push`(0370) → PR 머지(대시보드 줄) → Turn on. 화면은 0370 전 DB에서도 깨지지 않는다(줄이 안 보일 뿐).

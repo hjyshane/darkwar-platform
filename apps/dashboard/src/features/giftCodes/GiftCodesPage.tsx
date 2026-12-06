@@ -32,6 +32,7 @@ import {
   setGiftExclusions,
   setGiftPlayerKeys,
   setGiftRunner,
+  setGiftSiteFeed,
 } from './data';
 import {
   type RunnerView,
@@ -49,6 +50,7 @@ import {
   rankLabel,
   runnerView,
   scannedLabel,
+  siteFeedView,
   summarise,
   toggleGroup,
 } from './status';
@@ -257,6 +259,11 @@ export function GiftCodesPage() {
     onSuccess: refresh,
     onError,
   });
+  const toggleSite = useMutation({
+    mutationFn: (enabled: boolean) => setGiftSiteFeed(enabled),
+    onSuccess: refresh,
+    onError,
+  });
   const exclude = useMutation({
     mutationFn: ({ uid, excluded }: { uid: number; excluded: boolean }) =>
       setGiftExclusion(uid, excluded),
@@ -334,12 +341,14 @@ export function GiftCodesPage() {
     toggleRunner,
     toggleAuto,
     toggleFeed,
+    toggleSite,
   ].find((m) => m.error)?.error;
 
   const groups = rankGroups(people);
   const everyone = pickableUids(people);
   const claimingFor = claimFor === null ? undefined : people.find((m) => m.game_uid === claimFor);
   const expired = expiredKeys(byRank(people));
+  const siteView = feed.data ? siteFeedView(feed.data, new Date()) : null;
 
   function toggle(uid: number) {
     setSelected((now) => {
@@ -461,6 +470,15 @@ export function GiftCodesPage() {
                 busy={toggleFeed.isPending || !feed.data.feed_ready}
                 onToggle={() => toggleFeed.mutate(!feed.data?.feed_enabled)}
               />
+              {siteView && (
+                <RunnerPanel
+                  label="Website codes"
+                  view={siteView}
+                  enabled={feed.data.site_enabled === true}
+                  busy={toggleSite.isPending}
+                  onToggle={() => toggleSite.mutate(feed.data?.site_enabled !== true)}
+                />
+              )}
             </>
           )}
         </section>

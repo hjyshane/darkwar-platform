@@ -190,6 +190,30 @@ export function feedView(feed: GiftFeed, now: Date): RunnerView {
   return { kind: 'off', text: 'Off: codes posted on Discord are not read.' };
 }
 
+/** What the official site's news reader is doing (0370), from the site_* columns
+ * of `gift_feed_status`. Null before 0370 is pushed, when they are absent. */
+export function siteFeedView(feed: GiftFeed, now: Date): RunnerView | null {
+  if (feed.site_enabled === undefined) return null;
+  if (feed.site_enabled) {
+    const count = feed.site_codes_found ?? 0;
+    const found = `${count} ${count === 1 ? 'code' : 'codes'} found so far`;
+    if (feed.site_last_error) {
+      return { kind: 'paused', text: `On, but the last read failed: ${feed.site_last_error}` };
+    }
+    const read = feed.site_last_ok_at
+      ? `last read ${ago(feed.site_last_ok_at, now)}`
+      : 'not read yet';
+    return { kind: 'on', text: `On: reading the official site's news, ${read}; ${found}.` };
+  }
+  if (feed.site_halted_reason && feed.site_halted_reason !== 'turned off by an officer') {
+    return { kind: 'stopped', text: `Stopped itself: ${feed.site_halted_reason}` };
+  }
+  return {
+    kind: 'off',
+    text: "Off: the weekly code in the official site's news is not read.",
+  };
+}
+
 /** The label a scanned account is saved under: its store name, cut to the 40
  * characters a saved ID's label allows (0255); none when the store gave none. */
 export function scannedLabel(name: string): string | undefined {
