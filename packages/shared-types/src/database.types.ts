@@ -12204,6 +12204,15 @@ export type Database = {
           steps: number[]
         }[]
       }
+      my_site_daily: {
+        Args: never
+        Returns: {
+          game_uid: number
+          joined: boolean
+          name: string
+          usable: boolean
+        }[]
+      }
       name_unnamed_season_buildings: {
         Args: { p_season_id: number }
         Returns: number
@@ -12590,6 +12599,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_my_site_daily: {
+        Args: { p_enabled: boolean; p_game_uid: number }
+        Returns: boolean
+      }
       set_participation_threshold: {
         Args: { p_board: string; p_daily_min: number }
         Returns: undefined
@@ -12606,6 +12619,10 @@ export type Database = {
         Args: { p_enabled: boolean; p_player_id: string; p_steps?: number[] }
         Returns: undefined
       }
+      set_site_daily_enabled: {
+        Args: { p_enabled: boolean }
+        Returns: undefined
+      }
       set_ui_override: {
         Args: {
           p_key: string
@@ -12614,6 +12631,21 @@ export type Database = {
           p_value: string
         }
         Returns: undefined
+      }
+      site_daily_status: {
+        Args: never
+        Returns: {
+          enabled: boolean
+          halted_reason: string
+          last_error: string
+          last_ok_at: string
+          last_run_at: string
+          last_run_day: string
+          last_run_done: number
+          last_run_failed: number
+          last_run_waiting: number
+          players: number
+        }[]
       }
       storage_report: {
         Args: { p_limit?: number }

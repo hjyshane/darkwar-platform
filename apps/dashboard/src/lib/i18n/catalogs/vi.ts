@@ -2632,4 +2632,9 @@ export const vi: Catalog = {
   'How to read this': 'Cách đọc',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     'Trò chơi báo cài đặt gia nhập của liên minh này là {value}. Chưa xác nhận được điều đó nghĩa là ai cũng có thể vào hay đơn xin cần được duyệt.',
+  // Store daily rewards (0373)
+  'Store daily rewards': 'Phần thưởng hằng ngày của cửa hàng',
+  'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':
+    'Mỗi ngày một lần, sau khi máy chủ đặt lại, trang này đọc các trang phần thưởng của bạn trên cửa hàng web chính thức (điểm danh, nhiệm vụ, trung tâm thành viên) bằng khóa Gift Center đã liên kết ở trên, khi các sĩ quan của bạn đang bật nó. Hiện tại nó chỉ đọc: chưa nhận gì cả. Bạn có thể tắt ở đây bất cứ lúc nào.',
+  'Needs a working Gift Center key (above).': 'Cần một khóa Gift Center còn dùng được (ở trên).',
 };

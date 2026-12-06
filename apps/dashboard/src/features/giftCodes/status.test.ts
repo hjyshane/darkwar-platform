@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { GiftCode, GiftFeed, GiftMember, GiftRunner } from './data';
+import type { GiftCode, GiftFeed, GiftMember, GiftRunner, SiteDaily } from './data';
 import {
   allSelected,
   byRank,
@@ -18,6 +18,7 @@ import {
   rankLabel,
   runnerView,
   scannedLabel,
+  siteDailyView,
   siteFeedView,
   summarise,
   toggleGroup,
@@ -602,5 +603,68 @@ describe('scannedLabel', () => {
 
   test('gives no label when the store gave no name', () => {
     expect(scannedLabel('   ')).toBeUndefined();
+  });
+});
+
+describe('siteDailyView', () => {
+  const now = new Date('2026-12-06T12:00:00Z');
+  const base: SiteDaily = {
+    enabled: false,
+    last_run_day: null,
+    last_ok_at: null,
+    last_error: null,
+    halted_reason: null,
+    players: 0,
+    last_run_at: null,
+    last_run_done: 0,
+    last_run_failed: 0,
+    last_run_waiting: 0,
+  };
+
+  test('off says nothing is read, and how many opted in', () => {
+    expect(siteDailyView({ ...base, players: 1 }, now)).toEqual({
+      kind: 'off',
+      text: "Off: the store's daily reward pages are not read (1 character opted in here).",
+    });
+  });
+
+  test('on before any run says so, and that nothing is claimed', () => {
+    const view = siteDailyView({ ...base, enabled: true, players: 3 }, now);
+    expect(view.kind).toBe('on');
+    expect(view.text).toContain('3 characters opted in here');
+    expect(view.text).toContain('no run yet');
+    expect(view.text).toContain('Nothing is claimed yet.');
+  });
+
+  test('on after a run counts how its reads ended, leaving out empty counts', () => {
+    const view = siteDailyView(
+      {
+        ...base,
+        enabled: true,
+        players: 2,
+        last_run_at: '2026-12-06T09:00:00Z',
+        last_run_done: 12,
+        last_run_failed: 1,
+      },
+      now,
+    );
+    expect(view.text).toContain('last run 3 h ago: 12 reads done, 1 failed');
+    expect(view.text).not.toContain('waiting');
+  });
+
+  test('a failed last read shows as paused, with the error', () => {
+    expect(siteDailyView({ ...base, enabled: true, last_error: 'HTTP 500' }, now)).toEqual({
+      kind: 'paused',
+      text: 'On, but the last read failed: HTTP 500',
+    });
+  });
+
+  test('stopping itself needs a person; an officer turning it off does not', () => {
+    expect(siteDailyView({ ...base, halted_reason: 'the store answered HTTP 403' }, now).kind).toBe(
+      'stopped',
+    );
+    expect(siteDailyView({ ...base, halted_reason: 'turned off by an officer' }, now).kind).toBe(
+      'off',
+    );
   });
 });

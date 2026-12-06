@@ -2642,4 +2642,10 @@ export const tr: Catalog = {
   'How to read this': 'Nasıl okunur',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     'Oyun bu ittifakın katılım ayarını {value} olarak bildiriyor. Bunun herkesin katılabileceği mi yoksa başvurunun onay gerektirdiği mi anlamına geldiği henüz doğrulanmadı.',
+  // Store daily rewards (0373)
+  'Store daily rewards': 'Mağaza günlük ödülleri',
+  'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':
+    'Günde bir kez, sunucu sıfırlamasından sonra bu site, yukarıda bağladığın Gift Center anahtarıyla resmî web mağazasındaki ödül sayfalarını (yoklama, görevler, üye merkezi) okur; subayların açık tuttuğu sürece. Şimdilik yalnızca okur: henüz hiçbir şey alınmaz. Buradan istediğin zaman kapatabilirsin.',
+  'Needs a working Gift Center key (above).':
+    'Çalışan bir Gift Center anahtarı gerekir (yukarıda).',
 };

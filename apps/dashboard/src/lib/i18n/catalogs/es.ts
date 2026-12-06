@@ -2660,4 +2660,10 @@ export const es: Catalog = {
   'How to read this': 'Cómo leer esto',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     'El juego indica {value} como ajuste de ingreso de esta alianza. Aún no está confirmado si significa que cualquiera puede unirse o que la solicitud necesita aprobación.',
+  // Store daily rewards (0373)
+  'Store daily rewards': 'Recompensas diarias de la tienda',
+  'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':
+    'Una vez al día, tras el reinicio del servidor, este sitio lee tus páginas de recompensas en la tienda web oficial (asistencia, misiones, centro de miembros) con la clave del Gift Center vinculada arriba, mientras tus oficiales lo tengan activado. Por ahora solo las lee: todavía no se reclama nada. Puedes desactivarlo aquí en cualquier momento.',
+  'Needs a working Gift Center key (above).':
+    'Necesita una clave del Gift Center que funcione (arriba).',
 };

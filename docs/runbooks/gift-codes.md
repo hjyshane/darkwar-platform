@@ -490,3 +490,19 @@ select case
   `select seq, endpoint, status, http_status, error, coalesce(answer::text, answer_text) from internal.site_daily_steps order by step_id desc limit 7;`
   보는 것: ① HTTP 200에 JSON인지(HTML이면 차단 페이지) ② 1번과 7번 `gettask_new`의 둘러보기 임무 status 변화
   ③ `getday7_new`의 `reward[].status`/`n` ④ `getvip`의 `vlevel`, `rewardWeekConfig[vlevel].status`. 이 답을 붙여 주면 2단계(수령)를 쓴다.
+
+## 0373: 상점 일일 보상 — 대시보드 스위치, 멤버 본인 opt-in, VN 상점
+
+- **스위치(임원)**: Gift codes 화면의 Gift sender 칸에 "Store rewards" 줄. 사이트 전체에 스위치 하나(`set_site_daily_enabled`,
+  `giftcodes.manage`), 줄에는 켜짐/꺼짐·이 연맹에서 opt-in한 캐릭터 수·마지막 실행의 읽기 결과 수(모든 연맹 합계)만.
+  답(answer)은 대시보드 어디에도 안 나온다 — 아래 SQL로 주인만.
+- **opt-in(멤버 본인)**: 계정 페이지 Gift Center key 아래 "Store daily rewards". 자기 캐릭터만 체크/해제(`set_my_site_daily`;
+  남의 캐릭터는 42501). 체크하려면 저장된 키가 만료 전이어야 함(22023 'link a working store key first'). 키가 만료돼도
+  해제는 된다. 키 기본값이 멤버 동의가 아니라는 0372의 결정을 이것으로 푼다 — 읽을지는 멤버가 고른다.
+- **VN 상점 키도 읽는다**: `store-vn.darkwar-survival.com/<x>.php`(VN 번들 assets_2026-12-4, 같은 호출·같은 본문).
+  VN엔 `getuserhome.php`가 없어 한 번 실행이 6개. 주소는 `internal.site_daily_url(store, endpoint)`.
+  `internal.site_daily_add_player(uid)`도 이제 상점 상관없이 만료 안 된 키면 받는다.
+- **0372 수정 둘**: ① 목록에서 빠진(해제·키 삭제) 선수의 이미 큐에 든 읽기는 보내지 않고 `skipped`('taken off the list').
+  ② 0368이 키를 다른 연맹으로 옮기면(UPDATE alliance_id) opt-in도 함께 옮겨짐(FK `on update cascade`) — 전엔 옮기기가 실패했다.
+- 주인 순서: `db push`(0373) → Gift codes에서 Store rewards 켜기 → 계정 페이지에서 내 캐릭터 체크.
+  결과 보기는 0372의 SQL 그대로(VN 캐릭터는 `limit 6`).
