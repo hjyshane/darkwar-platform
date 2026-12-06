@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(34);
 
 -- --------------------------------------------------------------- fixtures
 insert into public.alliances (alliance_id, server_id, external_id, current_name, is_own, member_count)
@@ -168,6 +168,19 @@ select is(
 select is(
   (select status from internal.site_daily_steps where run_at < now() - interval '1 day'),
   'skipped', 'and a read left from an earlier day is never sent late');
+
+-- ----------------------------------------------- taken off the list mid-run
+insert into public.gift_player_keys (alliance_id, game_uid, player_uuid, store) values
+  ('00000000-0000-4000-8000-000000372a01', 9372000000000004, '5d0c1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e04', 'global');
+select internal.site_daily_add_player(9372000000000004);
+select is(internal.site_daily_run_now(), 7, 'a run is queued for a second player');
+delete from internal.site_daily_players where game_uid = 9372000000000004;
+select pg_temp.clear_inflight();
+select is(internal.site_daily_tick(), 0, 'nothing is sent for a player taken off the list');
+select is(
+  (select count(*)::int from internal.site_daily_steps
+    where game_uid = 9372000000000004 and status = 'skipped' and error = 'taken off the list'),
+  7, 'their queued reads are skipped at once, saying why');
 
 delete from public.gift_player_keys where game_uid = 9372000000000001;
 select is((select count(*)::int from internal.site_daily_players where game_uid = 9372000000000001), 0,

@@ -392,20 +392,28 @@ begin
     perform internal.site_daily_enqueue();
   end if;
 
-  -- The next request whose key still works; one whose key went is skipped.
+  -- The next request for a player still on the list whose key still works. A
+  -- read queued before the player was taken off the list, or before the key
+  -- went, is skipped: removing a player stops their reads at once, not after
+  -- the run.
   loop
-    select s.step_id, s.endpoint, s.game_uid, k.player_uuid, k.expired_at
+    select s.step_id, s.endpoint, s.game_uid, k.player_uuid, k.expired_at,
+           (p.game_uid is not null) as listed
       into v_step
       from internal.site_daily_steps s
+      left join internal.site_daily_players p
+        on p.alliance_id = s.alliance_id and p.game_uid = s.game_uid
       left join public.gift_player_keys k
         on k.alliance_id = s.alliance_id and k.game_uid = s.game_uid
      where s.status = 'pending'
      order by s.step_id
      limit 1;
     exit when v_step.step_id is null;
-    exit when v_step.player_uuid is not null and v_step.expired_at is null;
+    exit when v_step.listed and v_step.player_uuid is not null and v_step.expired_at is null;
     update internal.site_daily_steps
-       set status = 'skipped', error = 'the key is gone or expired'
+       set status = 'skipped',
+           error = case when v_step.listed then 'the key is gone or expired'
+                        else 'taken off the list' end
      where step_id = v_step.step_id;
   end loop;
 
