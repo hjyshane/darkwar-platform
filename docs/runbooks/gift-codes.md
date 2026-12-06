@@ -453,3 +453,11 @@ select case
   본다 — 12-05 글이 `read`이고 `codes`에 WEBSURPRISEII, `gift_codes`엔 새 줄이 **없어야** 맞다(이미 `Websurpriseii`가 있다).
   `last_error`에 HTML이 보이면 차단 페이지다. 그 경우 보낼 헤더를 바꾸기 전에 주인과 정한다.
 - 배포: `db push`(0370) → PR 머지(대시보드 줄) → Turn on. 화면은 0370 전 DB에서도 깨지지 않는다(줄이 안 보일 뿐).
+
+## 0371: Delete를 눌러도 목록에 남던 코드
+
+- 증상(12-06 주인 보고): invalid/retired 코드에 Delete를 눌러도 목록에서 안 사라짐.
+- 원인(코드로 확인, 프로덕션 데이터는 안 봄): 0253의 `delete_gift_code`는 **우리 연맹의** claim만 지우고, 코드 줄은 **어느 연맹에도** claim이 없을 때만 지운다(다른 연맹 기록 보호, 254 테스트가 못박음). 그런데 목록(`gift_code_progress`)은 `gift_codes` 전체를 보여 준다 → 다른 연맹 claim이 남은 코드는 카운트 0으로 그대로 다시 나왔다. 0360 이후 auto-claim이 켜진 연맹(한 명만 체크해도)마다 새 코드에 claim이 생기므로 흔한 경우.
+- 0371: `gift_code_hidden`(연맹, 코드). Delete는 0253대로 지운 뒤 줄이 남으면 우리 연맹에서 숨김. 목록은 숨긴 코드를 빼고, auto-claim은 그 연맹에 다시 넣지 않는다. 같은 코드를 Add로 다시 넣으면 숨김이 풀리고 auto-claim 대상이면 바로 큐에 들어간다. 피드(Discord·사이트)가 같은 코드를 다시 찾아도 줄이 있으니 그대로 숨김.
+- 확인: push 뒤 Delete → 목록에서 사라짐. `select * from public.gift_code_hidden;`에 (우리 연맹, 그 코드).
+
