@@ -1,6 +1,6 @@
 # 인수인계
 
-**갱신 2026-12-03** (`main` `0628eb0a` 기준; 재작성 11-15, 전체 재구성은 11-12). 이 문서는 일지가 아니라 **덮어쓰는 현재 상태**다 — 해결된 항목은 지우고, 사연은 `docs/log/`에 남긴다. 4,243줄이던 이전 버전은 달별로 `docs/log/`에 옮겼다(내용 수정 없음). 분할 근거: [handover-split-proposal.md](handover-split-proposal.md).
+**갱신 2026-12-06** (0370 줄 추가; 그 밖은 2026-12-03 `main` `0628eb0a` 기준; 재작성 11-15, 전체 재구성은 11-12). 이 문서는 일지가 아니라 **덮어쓰는 현재 상태**다 — 해결된 항목은 지우고, 사연은 `docs/log/`에 남긴다. 4,243줄이던 이전 버전은 달별로 `docs/log/`에 옮겼다(내용 수정 없음). 분할 근거: [handover-split-proposal.md](handover-split-proposal.md).
 
 > 줄마다 **확인함**(이 문서를 쓰며 파일·git으로 봄) / **미확인**(일지·PR 제목에서 가져옴, 지금 상태를 모름)을 구분한다.
 
@@ -10,6 +10,7 @@
 
 ## 2. 사람 몫 / 막힌 것
 
+- **0370 사이트 뉴스 코드 — push·켜기 남음 (12-06).** 주간 WEB* 코드는 Discord가 아니라 공식 사이트 뉴스에만 올라온다(WEBSURPRISEII를 손으로 넣은 이유). 0370이 뉴스를 30분마다 읽는다. 주인 몫: ① `db push` 0370 → ② PR 머지 → ③ Gift codes › **Website codes › Turn on**(기본 꺼짐) → ④ 몇 분 뒤 `internal.gift_site_posts`에서 12-05 글이 `read`·`codes`=WEBSURPRISEII인지, `gift_codes`에 중복 줄이 없는지(이미 `Websurpriseii`). 사이트가 Supabase 주소에 답하는지는 미확인. `runbooks/gift-codes.md` 「0370」.
 - **`db push` 0364–0369 들어감 (12-04).** 0364–0367은 확인함 — 0367은 계정 페이지 쉴드 칸이 실데이터로 뜬 주인 스크린샷, 넷 다 공개 키로 PostgREST에 물어 마이그레이션마다 새로 만든 열·함수가 있음(방법은 `log/2026-12.md` 12-04); 0368·0369는 밖에서 구별되는 것이 없어 주인 보고(0368은 이미 있던 함수를 같은 이름·인자로 바꾸고, 0369는 `internal`만 건드림). 남은 것: ① 0365 게임 로그인 — 함수 `game-login`도 배포됨(확인함: GET에 `405 POST only`), 실제 스토어·Auth로는 미실행(`runbooks/game-sign-in.md` 「확인」 1–5) ② 0364 — 아래 줄의 재시작·백필 ③ 0366 Ctrl K 검색의 실데이터 속도 미확인(로컬 20만 행에서 15 ms 미만) ④ 0368·0369 선물 키 — push가 다른 연맹 아래 있던 키를 옮기고 농장 계정을 저장 ID로 넣었다(주인 보고, 수는 `runbooks/gift-codes.md`의 쿼리로).
 - **쉴드 만료 알림 (0367, 12-04) — 설정 남음.** 머지·push 끝. 알림 설정 화면에서 On 칸이 가려져 켤 수 없던 것(#715)과 채널 테스트가 채널당 한 번뿐이던 것(#717)도 고쳐 배포됨(확인함, `deploy` 성공). 주인 몫: ① 두 Windows PC `dw-notify` 재시작 — 했는지 모름(옛 것이면 `shield_alert`를 pg_net과 **두 번** 보냄) ② Supabase Auth **Allow manual linking**(Discord로 로그인한 계정은 상관없음) ③ Settings › Operations › Discord notifications › Shield ending **On**(채널 `kill-day`는 골라 둠, 12-04 기준 꺼져 있음) ④ 계정 페이지 **테스트 보내기** → 폰 푸시. PR 2(관리자의 Discord 명단 매칭)는 아직 없음. `runbooks/shield-alerts.md`.
 - **0364 — push 됨(12-04), 재시작·백필은 모름 (12-03, Capital Clash 서버별 창 · Server Clash 텔레포트).** 11-29 Capital Clash는 수집기 인스턴스가 꺼져 있어 **복구 불가**(간부 체크만 남음); 11-28 Server Clash 텔레포트는 잡혔는데 읽는 곳이 없었고, 다른 서버 수도의 시각이 우리 것으로 저장돼 11-14 창이 10분 일찍 끝났다. 주인 몫: ① `db push` 0364(끝) → ② 그 **뒤에** 두 Windows PC Ingest·Sync 재시작(파서 1.1.0이 `server_id`를 보냄; 거꾸로 하면 Sync 400) → ③ 이 PC에서 `dw-collector backfill --command get.king.info --table capital_clash_times`(26 GB 스캔; push는 다시 읽지 말 것). 확인: Capital Clash 11-14 끝 15:30:02, Server Clash 페이지에 11-28. 0353·0354는 프로덕션에 있다(주인이 돌린 쿼리, 0363까지 — 확인함). `log/2026-12.md` 12-03.
@@ -106,10 +107,9 @@
 | 마이그레이션 / 명령 승격 절차 | 스킬 `new-migration`, `promote-command` (`.claude/skills/`) |
 | 자동 가드(legacy·PCAP·.env 차단, 번호 검사) | `.claude/hooks/guard.mjs`, `.claude/settings.json` |
 | DB가 느릴 때 | `docs/runbooks/db-performance.md` |
-| 수집기 운영 | `collector-operations.md`, `continuous-collection.md`, `season-4-capture.md`, 맵 스윕 `map-sweep.md` |
-| 클라우드 | `cloud-unattended.md`, `cloud-actions.md` |
+| 수집기 운영 · 클라우드 | `collector-operations.md`, `continuous-collection.md`, `season-4-capture.md`, 맵 스윕 `map-sweep.md`; `cloud-unattended.md`, `cloud-actions.md` |
 | 주간 자동 점검(CI·마이그레이션·handover 신선도) | `docs/runbooks/scheduled-routines.md` |
-| 일지 | `docs/log/2026-08.md` … `2026-11.md` |
+| 일지 | `docs/log/2026-08.md` … `2026-12.md` |
 | 옛 TODO 목록(08-02, 낡음) | `docs/log/2026-08-and-earlier-tail.md` |
 | 작업 방식 | `docs/runbooks/working-agreements.md` |
 

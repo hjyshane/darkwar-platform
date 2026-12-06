@@ -18,6 +18,7 @@ import {
   rankLabel,
   runnerView,
   scannedLabel,
+  siteFeedView,
   summarise,
   toggleGroup,
 } from './status';
@@ -279,6 +280,81 @@ describe('feedView', () => {
       feedView({ ...base, halted_reason: 'Discord refused the bot token (401).' }, now).kind,
     ).toBe('stopped');
     expect(feedView({ ...base, halted_reason: 'turned off by an officer' }, now).kind).toBe('off');
+  });
+});
+
+describe('siteFeedView', () => {
+  const now = new Date('2026-12-06T12:00:00Z');
+  const base: GiftFeed = {
+    auto_claim: false,
+    feed_enabled: false,
+    feed_ready: true,
+    last_polled_at: null,
+    last_ok_at: null,
+    last_error: null,
+    halted_reason: null,
+    codes_found: 0,
+    site_enabled: false,
+    site_last_polled_at: null,
+    site_last_ok_at: null,
+    site_last_error: null,
+    site_halted_reason: null,
+    site_codes_found: 0,
+  };
+
+  test('shows nothing before 0370 is pushed, when the columns are absent', () => {
+    const {
+      site_enabled,
+      site_last_polled_at,
+      site_last_ok_at,
+      site_last_error,
+      site_halted_reason,
+      site_codes_found,
+      ...before
+    } = base;
+    expect(siteFeedView(before, now)).toBeNull();
+  });
+
+  test('off says what is not being read', () => {
+    expect(siteFeedView(base, now)).toEqual({
+      kind: 'off',
+      text: "Off: the weekly code in the official site's news is not read.",
+    });
+  });
+
+  test('reports when it last read the news and what it found', () => {
+    expect(
+      siteFeedView(
+        {
+          ...base,
+          site_enabled: true,
+          site_last_ok_at: '2026-12-06T11:30:00Z',
+          site_codes_found: 2,
+        },
+        now,
+      ),
+    ).toEqual({
+      kind: 'on',
+      text: "On: reading the official site's news, last read 30 min ago; 2 codes found so far.",
+    });
+  });
+
+  test('puts a failed read first, while staying on', () => {
+    expect(
+      siteFeedView(
+        { ...base, site_enabled: true, site_last_error: 'the site answered HTTP 502' },
+        now,
+      ),
+    ).toEqual({ kind: 'paused', text: 'On, but the last read failed: the site answered HTTP 502' });
+  });
+
+  test('a refusal is a stop that needs a person; an officer turning it off is not', () => {
+    expect(
+      siteFeedView({ ...base, site_halted_reason: 'The site refused us (HTTP 403).' }, now)?.kind,
+    ).toBe('stopped');
+    expect(
+      siteFeedView({ ...base, site_halted_reason: 'turned off by an officer' }, now)?.kind,
+    ).toBe('off');
   });
 });
 
