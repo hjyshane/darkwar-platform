@@ -518,3 +518,25 @@ select case
 - 이미 켜져 있으면 push 때 cron이 바로 15초로 바뀐다. 동시 수 조정: `update internal.site_daily set max_parallel = 5 where singleton;`
 - 진행 보기(캐릭터별):
   `select game_uid::text, count(*) filter (where status = 'done') done, count(*) filter (where status in ('pending','sent')) waiting, max(done_at) from internal.site_daily_steps where run_at > now() - interval '3 hours' group by game_uid;`
+
+## 0375: 상점 일일 보상 — 2단계, 받을 수 있는 것 수령
+
+- 근거: 12-07(월) 02:10 UTC 첫 리셋 뒤 읽기(4명, 손으로 안 받음)와 상점 번들의 버튼 코드.
+  임무 `status` 0=미완료 **1=받을 수 있음** 2=받음(번들 `{1:"can",2:"done",0:"undo"}`, 1일 때만 `sendtask_new {type:id}`).
+  둘러보기 임무(`viewshop`·`viewucenter`)는 1번과 7번 읽기 사이에 0→1 — 우리 읽기가 완료시킨다.
+  출석 `n`=오늘(1–7), 오늘 칸 **1=받을 수 있음** 2=받음 -1=놓침(번들: -1이면 `dtype 1` = 포인트로 보충 — 절대 안 보냄).
+  멤버 센터: 패키지 **0=받을 수 있음** 1=받음(버튼이 `status === 0`일 때 켜짐). 주간은 **자기 레벨만**, 등급(4–15)은 도달한 레벨 전부.
+  주간 골드: `getgoldtime === 0`이고 `ptgold > 0`일 때 `sendptgold`(인자 없음).
+- **캐릭터마다 두 번째 선택**: 계정 페이지 「Store daily rewards」에서 opt-in한 캐릭터 아래 **Also claim**(기본 꺼짐,
+  `set_my_site_daily_claim`; 남의 캐릭터 42501, opt-in 안 한 캐릭터 22023, 끄기는 언제나). 0373 opt-in 문구가 "아직 수령 안 함"
+  이었으므로 기존 opt-in을 수령으로 바꾸지 않는다. 웹 계정 없는 부계는 SQL로:
+  `update internal.site_daily_players set claim = true where game_uid = <UID>;`
+- 흐름: 캐릭터의 마지막 읽기(seq 7)가 오면 그 실행의 답으로 수령을 계획 → seq 8(출석 → 임무 → 주간 → 등급 → 골드), 그 뒤 seq 9
+  읽기 셋(임무·출석·멤버 센터)으로 결과 확인. 읽기와 같은 속도(캐릭터마다 하나씩, 15초). 실행마다 한 번만 계획.
+  수령 본문은 `internal.site_daily_claim_body`가 검사한 값으로만 만든다 — `sendshop`·결제·`dtype 1`은 보낼 수 없다.
+  `internal.site_daily_http`는 여전히 읽기 전용. 수령 도중 Also claim을 끄면 남은 seq 8·9는 `skipped`('claiming turned off').
+- 임원 줄(Gift codes › Store rewards): "N characters opted in here, M claiming", 마지막 실행 "X reads done, Y rewards claimed, Z failed".
+  상점이 거절한 수령(HTTP 200, `code` ≠ 0)은 failed에 센다.
+- 첫 확인(push 뒤): 계정 페이지에서 Also claim 체크 → `select internal.site_daily_run_now();` → 3–4분 뒤
+  `select game_uid::text, seq, endpoint, params::text, http_status, answer->>'code' code, left(answer::text, 120) from internal.site_daily_steps where seq >= 8 and run_at > now() - interval '1 hour' order by step_id;`
+  `code` 0이 받은 것. seq 9의 답이 2(임무·출석)/1(멤버 센터)로 바뀌었는지 본다.

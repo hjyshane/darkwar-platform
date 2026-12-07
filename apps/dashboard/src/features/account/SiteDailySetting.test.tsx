@@ -12,14 +12,24 @@ const rows: SiteDailyRow[] = [
   { game_uid: 1100000000000004, name: 'Expired', usable: false, joined: true },
 ];
 
+// After 0375: each row says whether the character also claims.
+const withClaims: SiteDailyRow[] = [
+  { game_uid: 1100000000000001, name: 'Keyed', usable: true, joined: false, claim: false },
+  { game_uid: 1100000000000002, name: 'In', usable: true, joined: true, claim: false },
+  { game_uid: 1100000000000003, name: 'Claiming', usable: true, joined: true, claim: true },
+  { game_uid: 1100000000000004, name: 'Expired', usable: false, joined: true, claim: false },
+];
+
 const api = vi.hoisted(() => ({
   fetchMySiteDaily: vi.fn(),
   setMySiteDaily: vi.fn(),
+  setMySiteDailyClaim: vi.fn(),
 }));
 vi.mock('./siteDaily', async (actual) => ({
   ...(await actual<typeof import('./siteDaily')>()),
   fetchMySiteDaily: api.fetchMySiteDaily,
   setMySiteDaily: api.setMySiteDaily,
+  setMySiteDailyClaim: api.setMySiteDailyClaim,
 }));
 
 afterEach(() => {
@@ -56,6 +66,36 @@ describe('SiteDailySetting', () => {
     expect(screen.getByText(/nothing is claimed yet/)).toBeTruthy();
     expect(box('Keyed').checked).toBe(false);
     expect(box('In').checked).toBe(true);
+    expect(screen.queryByRole('checkbox', { name: /Also claim/ })).toBeNull();
+  });
+
+  it('after 0375, offers claiming under each opted-in character only', async () => {
+    api.fetchMySiteDaily.mockResolvedValue(withClaims);
+    show();
+    await screen.findByRole('checkbox', { name: 'Keyed' });
+    expect(screen.getByText(/never buys anything or spends points/)).toBeTruthy();
+    expect(screen.queryByText(/nothing is claimed yet/)).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Also claim: Keyed' })).toBeNull();
+    expect(box('Also claim: In').checked).toBe(false);
+    expect(box('Also claim: Claiming').checked).toBe(true);
+    // A key that stopped working cannot start claiming.
+    expect(box('Also claim: Expired').disabled).toBe(true);
+  });
+
+  it('ticking "Also claim" turns claiming on for that character', async () => {
+    api.fetchMySiteDaily.mockResolvedValue(withClaims);
+    api.setMySiteDailyClaim.mockResolvedValue(undefined);
+    show();
+    await screen.findByRole('checkbox', { name: 'Keyed' });
+    fireEvent.click(box('Also claim: In'));
+    await waitFor(() =>
+      expect(api.setMySiteDailyClaim).toHaveBeenCalledWith(1100000000000002, true),
+    );
+    await waitFor(() => expect(box('Also claim: Claiming').disabled).toBe(false));
+    fireEvent.click(box('Also claim: Claiming'));
+    await waitFor(() =>
+      expect(api.setMySiteDailyClaim).toHaveBeenCalledWith(1100000000000003, false),
+    );
   });
 
   it('cannot opt in without a working key, but can always opt out', async () => {

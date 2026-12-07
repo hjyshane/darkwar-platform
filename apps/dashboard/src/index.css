@@ -5774,6 +5774,12 @@ button.tile-grid:hover:not(:disabled) {
   gap: var(--space-1);
 }
 
+/* Store daily rewards (0375): "Also claim" sits under the character it belongs to. */
+.site-daily__claim {
+  display: block;
+  margin-left: var(--space-6);
+}
+
 /* --- Shield alerts: when to be mentioned (0367) --------------------------- */
 
 .shield-alerts__steps {

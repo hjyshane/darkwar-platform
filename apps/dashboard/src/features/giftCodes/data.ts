@@ -357,7 +357,7 @@ export async function setGiftSiteFeed(enabled: boolean): Promise<void> {
   }
 }
 
-/** The store's daily reward reader (0372, 0373), from `site_daily_status`. One
+/** The store's daily reward reader (0372-0375), from `site_daily_status`. One
  * switch for the whole site; `players` counts the opted-in characters of the
  * alliance on screen, the last run's counts are every alliance's together.
  * Never anyone's answers: those stay in the database for the owner. */
@@ -368,8 +368,14 @@ export interface SiteDaily {
   last_error: string | null;
   halted_reason: string | null;
   players: number;
+  /** Of `players`, how many also claim. Absent before 0375 is pushed. */
+  claimers?: number;
   last_run_at: string | null;
+  /** Reads that came back. */
   last_run_done: number;
+  /** Claims the store accepted. Absent before 0375 is pushed. */
+  last_run_claimed?: number;
+  /** Reads that failed and claims the store refused. */
   last_run_failed: number;
   last_run_waiting: number;
 }
