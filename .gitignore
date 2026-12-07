@@ -107,3 +107,8 @@ apps/desktop/src-tauri/binaries/
 
 # brainstorming visual companion sessions
 .superpowers/
+
+# The member guide cards: PNG renders and the labels render.mjs makes from the
+# dashboard catalogs on every run (docs/guides/member-start).
+docs/guides/member-start/out/
+docs/guides/member-start/labels.js

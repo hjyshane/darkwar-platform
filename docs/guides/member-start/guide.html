@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Member guide</title>
+    <!--
+      Three phone-sized cards (1080 x 1920) for new members: link a character,
+      the Gift Center key, the store daily rewards. One card per load:
+        guide.html?lang=ko&card=2
+      render.mjs saves every language x card as PNG. Mock screens are drawn in
+      the dashboard's own colours with the dashboard's own words (labels.js), so
+      they look like what the member sees; the game steps are teal, the site's
+      amber, so each step says where it happens. The QR codes are decoration:
+      random squares that no scanner can read.
+    -->
+    <style>
+      :root {
+        --bg: #15161a;
+        --panel: #1c1d22;
+        --panel-2: #22242a;
+        --line: #2c2e34;
+        --line-2: #3a3d45;
+        --text: #e8e6e1;
+        --muted: #a3a19b;
+        --faint: #6d6c68;
+        --accent: #e0b452;
+        --accent-soft: rgba(224, 180, 82, 0.16);
+        --game: #5cc8c2;
+        --game-soft: rgba(92, 200, 194, 0.14);
+        --game-bg: #142023;
+        --game-line: #2b4a4b;
+        --ok: #72cf8f;
+        --ok-soft: rgba(114, 207, 143, 0.13);
+        --warn: #ef8a5f;
+        --warn-soft: rgba(239, 138, 95, 0.13);
+        font-size: 24px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      :lang(ko) body,
+      body:lang(ko) {
+        font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+      }
+      :lang(zh) body,
+      body:lang(zh) {
+        font-family: 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+      }
+      .card {
+        position: relative;
+        width: 1080px;
+        min-height: 1920px;
+        padding: 2.6rem 3rem 2.2rem;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background:
+          radial-gradient(900px 620px at 0% 0%, rgba(224, 180, 82, 0.1), transparent 70%),
+          radial-gradient(700px 520px at 100% 100%, rgba(92, 200, 194, 0.07), transparent 70%),
+          var(--bg);
+      }
+      .card::before {
+        /* A faint survey grid: the dashboard is a map-and-numbers site. */
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: linear-gradient(180deg, #000 0%, transparent 55%);
+        pointer-events: none;
+      }
+      .card > * {
+        position: relative;
+      }
+
+      /* ------------------------------------------------------------ header */
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 0.55rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .brand b {
+        color: var(--accent);
+        font-size: 1.35rem;
+      }
+      .brand span {
+        color: var(--muted);
+        font-size: 0.95rem;
+        font-weight: 500;
+      }
+      .index {
+        font-size: 1.1rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .index b {
+        color: var(--text);
+        font-size: 2rem;
+        font-weight: 800;
+      }
+      .progress {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.4rem;
+        margin: 1rem 0 1.6rem;
+      }
+      .progress i {
+        height: 0.32rem;
+        border-radius: 0.2rem;
+        background: var(--line-2);
+      }
+      .progress i.on {
+        background: var(--accent);
+      }
+      .progress i.done {
+        background: rgba(224, 180, 82, 0.45);
+      }
+      h1 {
+        margin: 0;
+        font-size: 3.05rem;
+        line-height: 1.08;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .sub {
+        margin: 0.7rem 0 0;
+        font-size: 1.32rem;
+        line-height: 1.38;
+        color: var(--muted);
+        max-width: 40rem;
+      }
+
+      /* ------------------------------------------------------------- steps */
+      .steps {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+        gap: 1.1rem;
+        margin: 1.6rem 0 1.2rem;
+      }
+      .step {
+        display: grid;
+        grid-template-columns: 3.4rem 1fr;
+        gap: 0 1.1rem;
+        position: relative;
+      }
+      .step:not(:last-child)::before {
+        /* The trail from one number to the next. */
+        content: '';
+        position: absolute;
+        left: 1.7rem;
+        top: 3.3rem;
+        bottom: -1.3rem;
+        width: 2px;
+        background: linear-gradient(var(--line-2), transparent);
+      }
+      .num {
+        width: 3.4rem;
+        height: 3.4rem;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--accent);
+        border: 3px solid var(--accent);
+        background: var(--bg);
+      }
+      .step.in-game .num {
+        color: var(--game);
+        border-color: var(--game);
+      }
+      .step.result .num {
+        color: var(--bg);
+        background: var(--ok);
+        border-color: var(--ok);
+      }
+      .where {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0.15rem 0 0.3rem;
+      }
+      .where svg {
+        width: 1.05rem;
+        height: 1.05rem;
+      }
+      .in-game .where {
+        color: var(--game);
+      }
+      .say {
+        margin: 0;
+        font-size: 1.42rem;
+        line-height: 1.42;
+        font-weight: 500;
+      }
+      .aside {
+        margin: 0.6rem 0 0;
+        font-size: 1.12rem;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+      .aside .ui {
+        font-size: 1rem;
+      }
+
+      /* Words that are on a screen: amber for the site, teal for the game. */
+      .ui,
+      .gm {
+        display: inline-block;
+        padding: 0.02em 0.42em 0.06em;
+        border-radius: 0.3rem;
+        font-weight: 700;
+        white-space: nowrap;
+        line-height: 1.25;
+      }
+      .ui {
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 2px solid rgba(224, 180, 82, 0.55);
+      }
+      .gm {
+        color: var(--game);
+        background: var(--game-soft);
+        border: 2px solid rgba(92, 200, 194, 0.5);
+      }
+
+      /* -------------------------------------------------------- mock bits */
+      .mock {
+        margin-top: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        font-size: 1.02rem;
+      }
+      .arrow {
+        flex: none;
+        width: 1.6rem;
+        height: 1.6rem;
+        color: var(--faint);
+      }
+      .screen {
+        background: var(--panel);
+        border: 2px solid var(--line);
+        border-radius: 0.7rem;
+        padding: 0.8rem 1rem;
+        box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.35);
+      }
+      .screen.grow {
+        flex: 1;
+      }
+      .s-title {
+        font-weight: 700;
+        font-size: 1.08rem;
+        margin-bottom: 0.5rem;
+      }
+      .s-input {
+        height: 1.25rem;
+        border: 2px solid var(--line-2);
+        border-radius: 0.2rem;
+        margin: 0 0 0.4rem;
+        width: 14rem;
+      }
+      .s-btn {
+        display: inline-block;
+        padding: 0.38rem 0.9rem;
+        border-radius: 0.2rem;
+        background: var(--accent);
+        color: var(--bg);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .s-btn.ghost {
+        background: var(--panel-2);
+        color: var(--text);
+        border: 2px solid var(--line-2);
+      }
+      .s-btn.dim {
+        opacity: 0.35;
+        width: 14rem;
+        text-align: center;
+      }
+      .s-summary {
+        margin-top: 0.55rem;
+        font-weight: 600;
+        display: inline-block;
+        padding: 0.2rem 0.4rem;
+      }
+      .s-check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0.35rem;
+        white-space: nowrap;
+      }
+      .s-check.small {
+        font-size: 0.82rem;
+        color: var(--muted);
+        white-space: normal;
+        max-width: 17rem;
+      }
+      .box {
+        flex: none;
+        width: 1.1rem;
+        height: 1.1rem;
+        border-radius: 0.2rem;
+        border: 2px solid var(--line-2);
+        display: grid;
+        place-items: center;
+      }
+      .box.on {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .box.on svg {
+        width: 0.85rem;
+        height: 0.85rem;
+        color: var(--bg);
+      }
+      .indent {
+        margin-left: 1.9rem;
+      }
+
+      /* What to tap: a ring, and a ripple at its corner. */
+      .hl {
+        position: relative;
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 0.3rem;
+        box-shadow: 0 0 0 0.6rem var(--accent-soft);
+      }
+      .in-game .hl,
+      .g .hl {
+        outline-color: var(--game);
+        box-shadow: 0 0 0 0.6rem var(--game-soft);
+      }
+      /* Beside the ring, not on it, so it never covers the words. */
+      .hl:has(.tap) {
+        margin-right: 2.1rem;
+      }
+      /* The avatar tile is too narrow to put it beside: on its corner. */
+      .g-avatar .hl:has(.tap) {
+        margin-right: 0;
+      }
+      .g-avatar .tap {
+        right: -0.55rem;
+        top: auto;
+        bottom: -0.55rem;
+        margin-top: 0;
+      }
+      .nw {
+        white-space: nowrap;
+      }
+      .tap {
+        position: absolute;
+        right: -2.05rem;
+        top: 50%;
+        margin-top: -0.6rem;
+        width: 1.2rem;
+        height: 1.2rem;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow:
+          0 0 0 0.35rem rgba(255, 255, 255, 0.28),
+          0 0 0 0.75rem rgba(255, 255, 255, 0.1);
+      }
+
+      .qr {
+        background: #f4f2ec;
+        padding: 0.35rem;
+        border-radius: 0.3rem;
+        line-height: 0;
+      }
+      .qr svg {
+        display: block;
+      }
+      .qr-box {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+      }
+      .qr-meta {
+        font-size: 0.85rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .qr-meta b {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      /* The game: teal, steel, nothing borrowed from its art. */
+      .g {
+        background: linear-gradient(180deg, #18282b, var(--game-bg));
+        border: 2px solid var(--game-line);
+        border-radius: 0.7rem;
+        padding: 0.7rem 0.8rem;
+        color: #d9efec;
+        box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.35);
+      }
+      .g-avatar {
+        position: relative;
+        width: 4.6rem;
+        height: 4.6rem;
+        display: grid;
+        place-items: center;
+      }
+      .g-avatar .face {
+        position: relative;
+        width: 3rem;
+        height: 3rem;
+        border-radius: 0.5rem;
+        background: linear-gradient(160deg, #3c6265, #20393b);
+        display: grid;
+        place-items: center;
+        color: #9fd8d3;
+      }
+      .g-avatar .face svg {
+        width: 2rem;
+        height: 2rem;
+      }
+      .g-avatar .corner {
+        position: absolute;
+        top: 0.45rem;
+        left: 0.45rem;
+        width: 1.1rem;
+        height: 1.1rem;
+        border-top: 3px solid var(--game);
+        border-left: 3px solid var(--game);
+      }
+      .g-panel {
+        min-width: 13rem;
+      }
+      .g-head {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding-bottom: 0.45rem;
+        margin-bottom: 0.5rem;
+        border-bottom: 2px solid var(--game-line);
+        white-space: nowrap;
+      }
+      .g-head svg,
+      .g-row svg {
+        width: 1.1rem;
+        height: 1.1rem;
+        flex: none;
+      }
+      .g-bar {
+        height: 0.9rem;
+        border-radius: 0.2rem;
+        background: rgba(159, 216, 211, 0.12);
+        margin: 0 0 0.4rem;
+      }
+      .g-row {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.3rem 0.45rem;
+        font-weight: 700;
+        font-size: 0.92rem;
+        color: var(--game);
+        background: rgba(92, 200, 194, 0.12);
+        white-space: nowrap;
+      }
+      .g-cam {
+        position: relative;
+        padding: 0.7rem;
+      }
+      .g-cam::before,
+      .g-cam::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 3px solid var(--game);
+        clip-path: polygon(
+          0 0,
+          28% 0,
+          28% 3px,
+          3px 3px,
+          3px 28%,
+          0 28%,
+          0 72%,
+          3px 72%,
+          3px calc(100% - 3px),
+          28% calc(100% - 3px),
+          28% 100%,
+          72% 100%,
+          72% calc(100% - 3px),
+          calc(100% - 3px) calc(100% - 3px),
+          calc(100% - 3px) 72%,
+          100% 72%,
+          100% 28%,
+          calc(100% - 3px) 28%,
+          calc(100% - 3px) 3px,
+          72% 3px,
+          72% 0,
+          100% 0,
+          100% 100%,
+          0 100%
+        );
+      }
+      .g-cam::after {
+        border: 0;
+        clip-path: none;
+        top: 50%;
+        bottom: auto;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, var(--game), transparent);
+      }
+
+      /* Results. */
+      .notice {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.7rem 0.9rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      .notice svg {
+        width: 1.6rem;
+        height: 1.6rem;
+        flex: none;
+      }
+      .notice.ok {
+        background: var(--ok-soft);
+        border: 2px solid rgba(114, 207, 143, 0.45);
+        color: #c8efd4;
+      }
+      .notice.ok svg {
+        color: var(--ok);
+      }
+      .notice.warn {
+        background: var(--warn-soft);
+        border: 2px solid rgba(239, 138, 95, 0.5);
+        color: #f6d2c2;
+        justify-content: space-between;
+      }
+      .notice.warn svg {
+        color: var(--warn);
+      }
+      .notice.warn .grow {
+        flex: 1;
+      }
+      .keyrow {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-weight: 600;
+      }
+      .keyrow .ok {
+        color: var(--ok);
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      .keyrow .ok svg {
+        width: 1.1rem;
+        height: 1.1rem;
+      }
+
+      /* My account › Manage account › section, drawn small. */
+      .path {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0;
+        padding: 0;
+        overflow: hidden;
+        flex: 1;
+      }
+      .path .side {
+        background: var(--panel-2);
+        border-right: 2px solid var(--line);
+        padding: 0.7rem 0.8rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 0.45rem;
+      }
+      .path .side .bar {
+        height: 0.75rem;
+        width: 6.5rem;
+        border-radius: 0.2rem;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .path .side .me {
+        font-weight: 700;
+        padding: 0.2rem 0.4rem;
+        white-space: nowrap;
+        margin-top: 0.4rem;
+      }
+      .path .main {
+        padding: 0.7rem 1rem 0.8rem;
+      }
+      .tabs {
+        display: flex;
+        gap: 0.9rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+        border-bottom: 2px solid var(--line);
+        margin-bottom: 0.65rem;
+        white-space: nowrap;
+      }
+      .tabs span {
+        padding-bottom: 0.35rem;
+      }
+      .tabs .tab-on {
+        color: var(--text);
+        font-weight: 700;
+        border-bottom: 3px solid var(--accent);
+        margin-bottom: -2px;
+      }
+      .tabs .faint {
+        width: 3.2rem;
+        height: 0.6rem;
+        margin-top: 0.3rem;
+        border-radius: 0.2rem;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .h2 {
+        font-weight: 800;
+        font-size: 1.05rem;
+        margin: 0 0 0.45rem;
+        display: inline-block;
+        padding: 0.1rem 0.3rem;
+      }
+
+      .rewards {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.7rem;
+        margin-top: 0.8rem;
+      }
+      .reward {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.75rem 0.85rem;
+        border-radius: 0.55rem;
+        background: var(--panel);
+        border: 2px solid var(--line);
+        font-weight: 600;
+        font-size: 1.1rem;
+        line-height: 1.25;
+      }
+      .reward svg {
+        flex: none;
+        width: 2rem;
+        height: 2rem;
+        color: var(--accent);
+      }
+
+      /* ------------------------------------------------------------ footer */
+      .foot {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+      }
+      .callout {
+        display: flex;
+        gap: 0.8rem;
+        align-items: flex-start;
+        padding: 0.9rem 1.05rem;
+        border-radius: 0.6rem;
+        font-size: 1.05rem;
+        line-height: 1.42;
+      }
+      .callout svg {
+        flex: none;
+        width: 1.7rem;
+        height: 1.7rem;
+        margin-top: 0.05rem;
+      }
+      .callout.warn {
+        background: var(--warn-soft);
+        border: 2px solid rgba(239, 138, 95, 0.4);
+      }
+      .callout.warn svg {
+        color: var(--warn);
+      }
+      .callout.safe {
+        background: var(--ok-soft);
+        border: 2px solid rgba(114, 207, 143, 0.4);
+      }
+      .callout.safe svg {
+        color: var(--ok);
+      }
+      .callout.plain {
+        background: var(--panel);
+        border: 2px solid var(--line);
+        color: var(--muted);
+      }
+      .callout.plain svg {
+        color: var(--muted);
+      }
+      .bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 0.9rem;
+        border-top: 2px solid var(--line);
+        font-size: 1rem;
+        color: var(--muted);
+      }
+      .bottom b {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .bottom .next {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .bottom code {
+        font-family: 'Cascadia Mono', Consolas, monospace;
+        color: var(--accent);
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="card" class="card"></div>
+    <script src="labels.js"></script>
+    <script src="text.js"></script>
+    <script>
+      const ICON = {
+        site: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>',
+        game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="18" cy="13.8" r="1" fill="currentColor"/></svg>',
+        arrow: '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+        okCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
+        warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.2"/></svg>',
+        shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.6-3.4 8.2-8 9-4.6-.8-8-4.4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+        info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.2"/></svg>',
+        gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg>',
+        qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-7M17.5 17.5h.1"/></svg>',
+        person: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4.2"/><path d="M3.8 21c.9-4.4 4.2-6.6 8.2-6.6s7.3 2.2 8.2 6.6z"/></svg>',
+        calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
+        tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l1.6 1.6L8.5 5M4 12.5l1.6 1.6L8.5 11M4 18.5l1.6 1.6L8.5 17M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5"/></svg>',
+        gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v8h14v-8M12 8.5v12M12 8.5C10.5 5 7 4.5 7 6.6S10 8.5 12 8.5zM12 8.5c1.5-3.5 5-4 5-1.9S14 8.5 12 8.5z"/></svg>',
+        coins: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7"/><ellipse cx="15" cy="15" rx="5.5" ry="2.5"/><path d="M9.5 15v3.5C9.5 19.9 12 21 15 21s5.5-1.1 5.5-2.5V15"/></svg>',
+      };
+
+      const params = new URLSearchParams(location.search);
+      const LANGS = Object.keys(window.GUIDE_TEXT);
+      const lang = LANGS.includes(params.get('lang')) ? params.get('lang') : 'en';
+      const cardNo = ['1', '2', '3'].includes(params.get('card')) ? Number(params.get('card')) : 1;
+      const T = window.GUIDE_TEXT[lang];
+      const L = (window.GUIDE_LABELS && window.GUIDE_LABELS[lang]) || {};
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
+
+      function esc(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        );
+      }
+      /** A dashboard label in this language (the English key when a catalog lacks it). */
+      function label(key) {
+        return L[key] || key;
+      }
+      /** Guide prose with [[site label]] and {{game label}} turned into chips.
+       * A Korean particle or a punctuation mark right after a chip stays on its
+       * line ("[[...]]을", "[[...]]."), never alone at the start of the next. */
+      function prose(s) {
+        const chip = (m) =>
+          m.startsWith('[[')
+            ? `<span class="ui">${esc(label(m.slice(2, -2)))}</span>`
+            : `<span class="gm">${esc(T.game[m.slice(2, -2)])}</span>`;
+        return s
+          .split(/(\[\[.+?\]\][가-힣]{0,3}[.,:;!?)）。，：、]?|\{\{\w+\}\}[가-힣]{0,3}[.,:;!?)）。，：、]?)/)
+          .map((part, i) => {
+            if (i % 2 === 0) return esc(part);
+            const m = part.match(/^(\[\[.+?\]\]|\{\{\w+\}\})(.*)$/);
+            return `<span class="nw">${chip(m[1])}${esc(m[2])}</span>`;
+          })
+          .join('');
+      }
+
+      /** Decorative QR: finder squares plus seeded noise. Not a real code. */
+      function fakeQr(px, seed) {
+        const n = 21;
+        let x = seed;
+        const rnd = () => {
+          x = (x * 1103515245 + 12345) % 2147483648;
+          return x / 2147483648;
+        };
+        const finder = (r, c) => r < 8 && c < 8;
+        const isFinder = (r, c) => finder(r, c) || finder(r, n - 1 - c) || finder(n - 1 - r, c);
+        let cells = '';
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (!isFinder(r, c) && rnd() < 0.47) cells += `M${c} ${r}h1v1h-1z`;
+          }
+        }
+        const eye = (r, c) =>
+          `M${c} ${r}h7v7h-7zM${c + 1} ${r + 1}v5h5v-5zM${c + 2} ${r + 2}h3v3h-3z`;
+        const eyes = eye(0, 0) + eye(0, n - 7) + eye(n - 7, 0);
+        return `<div class="qr"><svg width="${px}" height="${px}" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path fill="#15161a" fill-rule="evenodd" d="${eyes}${cells}"/></svg></div>`;
+      }
+
+      const tap = '<span class="tap"></span>';
+
+      function step(n, kind, say, mock = '', aside = '') {
+        const where =
+          kind === 'game'
+            ? `<div class="where">${ICON.game} Dark War</div>`
+            : `<div class="where">${ICON.site} ${esc(T.site)}</div>`;
+        const cls = kind === 'game' ? 'step in-game' : kind === 'result' ? 'step result' : 'step';
+        const badge = kind === 'result' ? ICON.check.replace('<svg', '<svg width="30" height="30"') : n;
+        return `<section class="${cls}">
+          <div class="num">${badge}</div>
+          <div>
+            ${kind === 'result' ? '' : where}
+            <p class="say">${say}</p>
+            ${mock ? `<div class="mock">${mock}</div>` : ''}
+            ${aside ? `<p class="aside">${aside}</p>` : ''}
+          </div>
+        </section>`;
+      }
+
+      /** Avatar › Settings › Scan QR Code › camera, in the game's colours. */
+      function gamePath(withAvatar, withCamera = true) {
+        const avatar = `<div class="g g-avatar"><div class="face hl">${ICON.person}${tap}</div><span class="corner"></span></div>${ICON.arrow}`;
+        return `${withAvatar ? avatar : ''}
+          <div class="g g-panel">
+            <div class="g-head">${ICON.gear} ${esc(T.game.settings)}</div>
+            <div class="g-bar"></div>
+            <div class="g-row hl">${ICON.qr} ${esc(T.game.scan)}${tap}</div>
+            <div class="g-bar" style="margin-top:.4rem;width:70%"></div>
+          </div>
+          ${withCamera ? `${ICON.arrow}<div class="g g-cam">${fakeQr(78, 7)}</div>` : ''}`;
+      }
+
+      /** My account (sidebar foot) › Manage account › one section. */
+      function accountPath(section, body) {
+        return `<div class="screen path">
+          <div class="side">
+            <div class="bar"></div><div class="bar" style="width:5rem"></div><div class="bar" style="width:5.8rem"></div>
+            <div class="me hl">${esc(label('My account'))}${tap}</div>
+          </div>
+          <div class="main">
+            <div class="tabs"><span class="faint"></span><span class="faint"></span><span class="tab-on">${esc(label('Manage account'))}</span></div>
+            <div class="h2">${esc(label(section))}</div>
+            ${body}
+          </div>
+        </div>`;
+      }
+
+      function keyRow() {
+        return `<div class="keyrow">${esc(T.sample)} <span class="ok">${ICON.check} ${esc(label('key saved'))}</span></div>`;
+      }
+
+      // ------------------------------------------------------------- cards
+      function card1() {
+        const c = T.c1;
+        const signin = `<div class="screen">
+            <div class="s-title">${esc(label('Sign In'))}</div>
+            <div class="s-input"></div><div class="s-input"></div>
+            <div class="s-btn dim">${esc(label('Sign In'))}</div><br />
+            <div class="s-summary hl">▸ ${esc(label('Sign in with the game'))}${tap}</div>
+          </div>`;
+        const qr = `<div class="screen">
+            <div class="s-check small"><span class="box"></span>${esc(label('Account from the VN store (the Dark War: Survival VN app)'))}</div>
+            <div style="margin-top:.6rem"><span class="s-btn ghost hl">${esc(label('Show the login QR'))}${tap}</span></div>
+          </div>
+          ${ICON.arrow}
+          <div class="screen qr-box">${fakeQr(118, 42)}
+            <div class="qr-meta"><b>${esc(label('Expires in {time}').replace('{time}', '4:59'))}</b><br />${esc(label('Waiting for Dark War to log in…'))}</div>
+          </div>`;
+        return {
+          steps: [
+            step(1, 'site', prose(c.s1), signin, prose(c.s1note)),
+            step(2, 'site', prose(c.s2), qr),
+            step(3, 'game', prose(c.s3), gamePath(true), prose(c.s3alt)),
+            step(4, 'result', prose(c.s4)),
+          ],
+          foot: [
+            `<div class="callout warn">${ICON.warn}<div>${esc(label('Only scan a login QR shown on this site or on the official store: whoever shows it gets a store login for that character.'))}</div></div>`,
+            `<div class="callout plain">${ICON.info}<div>${prose(c.foot)}</div></div>`,
+          ],
+          next: T.c2.title,
+        };
+      }
+
+      function card2() {
+        const c = T.c2;
+        const path = accountPath('Gift Center key', keyRow());
+        const link = `<span class="s-btn ghost hl">${esc(label('Link with the game'))}${tap}</span>${ICON.arrow}${gamePath(false, false)}`;
+        const linked = `<div class="notice ok grow">${ICON.okCircle}<span>${esc(label('Linked {name}. Gift codes sent for you will use this login.').replace('{name}', T.sample))}</span></div>`;
+        const expired = `<div class="notice warn" style="flex:1">${ICON.warn}<span class="grow">${esc(label('Gift Center key expired'))}</span><span class="s-btn hl">${esc(label('Link again'))}${tap}</span></div>`;
+        return {
+          steps: [
+            step(1, 'site', prose(c.s1), path, prose(c.s1note)),
+            step(2, 'site', prose(c.s2), link),
+            step(3, 'result', prose(c.s3), linked),
+            step(4, 'site', prose(c.s4), expired),
+          ],
+          foot: [
+            `<div class="callout warn">${ICON.warn}<div>${esc(label('Only scan a login QR shown on this site or on the official store: whoever shows it gets a store login for that character.'))}</div></div>`,
+          ],
+          next: T.c3.title,
+        };
+      }
+
+      function card3() {
+        const c = T.c3;
+        const box = `<span class="box on">${ICON.check}</span>`;
+        const path = accountPath('Store daily rewards', '');
+        const tickMe = `<div class="screen grow">
+            <div class="s-check hl" style="display:inline-flex">${box}<b>${esc(T.sample)}</b>${tap}</div>
+            <div class="s-check indent" style="opacity:.45"><span class="box"></span>${esc(label('Also claim'))}</div>
+          </div>`;
+        const tickClaim = `<div class="screen grow">
+            <div class="s-check">${box}<b>${esc(T.sample)}</b></div>
+            <div class="s-check indent hl" style="display:inline-flex">${box}${esc(label('Also claim'))}${tap}</div>
+          </div>`;
+        const rewards = `<div class="rewards">
+            <div class="reward">${ICON.calendar}${esc(c.l1)}</div>
+            <div class="reward">${ICON.tasks}${esc(c.l2)}</div>
+            <div class="reward">${ICON.gift}${esc(c.l3)}</div>
+            <div class="reward">${ICON.coins}${esc(c.l4)}</div>
+          </div>`;
+        return {
+          steps: [
+            step(1, 'site', prose(c.s1), path),
+            step(2, 'site', prose(c.s2), tickMe),
+            step(3, 'site', prose(c.s3), tickClaim),
+            `<section class="step result"><div class="num">${ICON.check.replace('<svg', '<svg width="30" height="30"')}</div><div><p class="say">${esc(c.list)}</p>${rewards}</div></section>`,
+          ],
+          foot: [
+            `<div class="callout safe">${ICON.shield}<div>${esc(c.safe)}</div></div>`,
+            `<div class="callout plain">${ICON.clock}<div>${esc(c.when)}</div></div>`,
+          ],
+          next: null,
+        };
+      }
+
+      function render() {
+        const content = [card1, card2, card3][cardNo - 1]();
+        const title = T[`c${cardNo}`].title;
+        const sub = T[`c${cardNo}`].sub;
+        const bars = [1, 2, 3]
+          .map((i) => `<i class="${i === cardNo ? 'on' : i < cardNo ? 'done' : ''}"></i>`)
+          .join('');
+        // No address anywhere: every alliance's dashboard has its own.
+        const right = content.next
+          ? `<span class="next">${esc(T.next)} ${cardNo + 1} · ${esc(content.next)} →</span>`
+          : '<span></span>';
+        document.getElementById('card').innerHTML = `
+          <div class="top">
+            <div class="brand"><b>${esc(label('Dark War dashboard'))}</b></div>
+            <div class="index"><b>${cardNo}</b> / 3</div>
+          </div>
+          <div class="progress">${bars}</div>
+          <h1>${esc(title)}</h1>
+          <p class="sub">${esc(sub)}</p>
+          <div class="steps">${content.steps.join('')}</div>
+          <div class="foot">${content.foot.join('')}
+            <div class="bottom"><span>${esc(label('Dark War dashboard'))}</span>${right}</div>
+          </div>`;
+      }
+
+      /** Shrink everything (it is all rem) until the card fits 1920 px. */
+      function fit() {
+        const card = document.getElementById('card');
+        const root = document.documentElement;
+        let size = 24;
+        root.style.fontSize = `${size}px`;
+        card.style.minHeight = '0';
+        while (card.scrollHeight > 1920 && size > 14) {
+          size -= 0.25;
+          root.style.fontSize = `${size}px`;
+        }
+        card.style.minHeight = '1920px';
+        card.style.height = '1920px';
+        document.body.dataset.fit = String(size);
+        document.body.dataset.overflow = String(card.scrollHeight > 1920);
+        // Nothing may run off the right edge either (nowrap chips, mock rows).
+        const wide = [...card.querySelectorAll('*')].filter(
+          (el) => el.getBoundingClientRect().right > 1080 - 24,
+        );
+        document.body.dataset.wide = String(wide.length);
+      }
+
+      render();
+      fit();
+      document.fonts.ready.then(fit);
+    </script>
+  </body>
+</html>
