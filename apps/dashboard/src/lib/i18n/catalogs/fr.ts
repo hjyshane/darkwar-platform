@@ -2679,4 +2679,8 @@ export const fr: Catalog = {
     "Une fois par jour, après la réinitialisation du serveur, ce site lit vos pages de récompenses sur la boutique web officielle (présence, missions, centre des membres) avec la clé Gift Center liée ci-dessus, tant que vos officiers l'ont activé. Pour l'instant, il ne fait que les lire : rien n'est encore réclamé. Vous pouvez le désactiver ici à tout moment.",
   'Needs a working Gift Center key (above).':
     'Il faut une clé Gift Center qui fonctionne (ci-dessus).',
+  // Store daily rewards: claims (0375)
+  'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
+    "Une fois par jour, après la réinitialisation du serveur, ce site lit vos pages de récompenses sur la boutique web officielle (présence, missions, centre des membres) avec la clé Gift Center liée ci-dessus, tant que vos officiers l'ont activé. Cochez « Réclamer aussi » pour un personnage afin qu'il réclame aussi ce qui est prêt : la présence du jour, les missions terminées, ainsi que les packs et l'or hebdomadaire du centre des membres. Il n'achète jamais rien et ne dépense aucun point. Vous pouvez désactiver l'un ou l'autre ici à tout moment.",
+  'Also claim': 'Réclamer aussi',
 };

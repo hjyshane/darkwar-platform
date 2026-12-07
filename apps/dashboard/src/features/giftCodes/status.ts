@@ -214,18 +214,25 @@ export function siteFeedView(feed: GiftFeed, now: Date): RunnerView | null {
   };
 }
 
-/** What the store's daily reward reader is doing (0372, 0373), in words. It
- * only READS the reward pages for now; claiming is a later step, so the line
- * says so rather than letting "On" sound like rewards are being collected. */
+/** What the store's daily reward reader is doing (0372-0375), in words. It
+ * reads the reward pages of every opted-in character and claims only for those
+ * whose owners also chose that, so the line counts both rather than letting
+ * "On" sound like everyone's rewards are being collected. */
 export function siteDailyView(daily: SiteDaily, now: Date): RunnerView {
   const who = `${daily.players} ${daily.players === 1 ? 'character' : 'characters'} opted in here`;
   if (daily.enabled) {
     if (daily.last_error) {
       return { kind: 'paused', text: `On, but the last read failed: ${daily.last_error}` };
     }
+    if (daily.claimers === undefined) {
+      return {
+        kind: 'on',
+        text: `On: once a day after the reset, reads the store's reward pages of members who opted in on their account page (${who}); ${lastRun(daily, now)}. Nothing is claimed yet.`,
+      };
+    }
     return {
       kind: 'on',
-      text: `On: once a day after the reset, reads the store's reward pages of members who opted in on their account page (${who}); ${lastRun(daily, now)}. Nothing is claimed yet.`,
+      text: `On: once a day after the reset, reads the store's reward pages of members who opted in on their account page, and claims what is ready for those who also chose that (${who}, ${daily.claimers} claiming); ${lastRun(daily, now)}.`,
     };
   }
   if (daily.halted_reason && daily.halted_reason !== 'turned off by an officer') {
@@ -237,6 +244,8 @@ export function siteDailyView(daily: SiteDaily, now: Date): RunnerView {
 function lastRun(daily: SiteDaily, now: Date): string {
   if (!daily.last_run_at) return 'no run yet';
   const parts = [`${daily.last_run_done} ${daily.last_run_done === 1 ? 'read' : 'reads'} done`];
+  const claimed = daily.last_run_claimed ?? 0;
+  if (claimed > 0) parts.push(`${claimed} ${claimed === 1 ? 'reward' : 'rewards'} claimed`);
   if (daily.last_run_failed > 0) parts.push(`${daily.last_run_failed} failed`);
   if (daily.last_run_waiting > 0) parts.push(`${daily.last_run_waiting} waiting`);
   return `last run ${ago(daily.last_run_at, now)}: ${parts.join(', ')}`;

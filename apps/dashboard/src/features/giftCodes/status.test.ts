@@ -652,6 +652,43 @@ describe('siteDailyView', () => {
     expect(view.text).not.toContain('waiting');
   });
 
+  test('after 0375, on says how many also claim, and the run counts its claims', () => {
+    const view = siteDailyView(
+      {
+        ...base,
+        enabled: true,
+        players: 3,
+        claimers: 2,
+        last_run_at: '2026-12-07T02:10:00Z',
+        last_run_done: 27,
+        last_run_claimed: 9,
+        last_run_failed: 1,
+      },
+      new Date('2026-12-07T04:10:00Z'),
+    );
+    expect(view.text).toContain('claims what is ready for those who also chose that');
+    expect(view.text).toContain('3 characters opted in here, 2 claiming');
+    expect(view.text).toContain('last run 2 h ago: 27 reads done, 9 rewards claimed, 1 failed');
+    expect(view.text).not.toContain('Nothing is claimed yet.');
+  });
+
+  test('a run that claimed nothing does not mention claims', () => {
+    const view = siteDailyView(
+      {
+        ...base,
+        enabled: true,
+        players: 1,
+        claimers: 0,
+        last_run_at: '2026-12-06T09:00:00Z',
+        last_run_done: 7,
+        last_run_claimed: 0,
+      },
+      now,
+    );
+    expect(view.text).toContain('1 character opted in here, 0 claiming');
+    expect(view.text).toContain('last run 3 h ago: 7 reads done.');
+  });
+
   test('a failed last read shows as paused, with the error', () => {
     expect(siteDailyView({ ...base, enabled: true, last_error: 'HTTP 500' }, now)).toEqual({
       kind: 'paused',

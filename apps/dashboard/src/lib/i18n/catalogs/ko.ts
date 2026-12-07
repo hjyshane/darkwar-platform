@@ -2622,4 +2622,8 @@ export const ko: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':
     '매일 서버 리셋 후, 위에 연결한 Gift Center 키로 공식 웹 스토어의 보상 페이지(출석, 미션, 멤버 센터)를 읽어요. 운영진이 켜 두었을 때만 돌아가요. 지금은 읽기만 하고 아직 아무것도 수령하지 않아요. 여기서 언제든 끌 수 있어요.',
   'Needs a working Gift Center key (above).': '사용 가능한 Gift Center 키가 필요해요(위).',
+  // Store daily rewards: claims (0375)
+  'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
+    '매일 서버 리셋 후, 위에 연결한 Gift Center 키로 공식 웹 스토어의 보상 페이지(출석, 미션, 멤버 센터)를 읽어요. 운영진이 켜 두었을 때만 돌아가요. 캐릭터의 "수령도 하기"를 체크하면 받을 수 있는 보상도 수령해요: 출석 체크, 완료한 미션, 멤버 센터 패키지와 주간 골드. 아무것도 구매하지 않고 포인트도 쓰지 않아요. 여기서 언제든 둘 다 끌 수 있어요.',
+  'Also claim': '수령도 하기',
 };

@@ -9,6 +9,9 @@ export interface SiteDailyRow {
   usable: boolean;
   /** Opted in: read once a day while the officers have the reader on. */
   joined: boolean;
+  /** Also claims what is ready after the reads (0375). Absent before 0375 is
+   * pushed, which hides the choice. */
+  claim?: boolean;
 }
 
 /** Under the Gift Center key query's own key, so linking or removing a key
@@ -34,6 +37,19 @@ export async function setMySiteDaily(gameUid: number, enabled: boolean): Promise
   const { error } = await supabase.rpc('set_my_site_daily', {
     p_game_uid: gameUid,
     p_enabled: enabled,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+/** Turn claiming on or off for one of your own characters (0375). The
+ * database refuses a character that is not linked to you, and turning it on
+ * for one that is not opted in to the reads. */
+export async function setMySiteDailyClaim(gameUid: number, claim: boolean): Promise<void> {
+  const { error } = await supabase.rpc('set_my_site_daily_claim', {
+    p_game_uid: gameUid,
+    p_claim: claim,
   });
   if (error) {
     throw new Error(error.message);

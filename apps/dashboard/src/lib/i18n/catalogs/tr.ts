@@ -2648,4 +2648,8 @@ export const tr: Catalog = {
     'Günde bir kez, sunucu sıfırlamasından sonra bu site, yukarıda bağladığın Gift Center anahtarıyla resmî web mağazasındaki ödül sayfalarını (yoklama, görevler, üye merkezi) okur; subayların açık tuttuğu sürece. Şimdilik yalnızca okur: henüz hiçbir şey alınmaz. Buradan istediğin zaman kapatabilirsin.',
   'Needs a working Gift Center key (above).':
     'Çalışan bir Gift Center anahtarı gerekir (yukarıda).',
+  // Store daily rewards: claims (0375)
+  'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
+    'Günde bir kez, sunucu sıfırlamasından sonra bu site, yukarıda bağladığın Gift Center anahtarıyla resmî web mağazasındaki ödül sayfalarını (yoklama, görevler, üye merkezi) okur; subayların açık tuttuğu sürece. Bir karakter için "Ayrıca al" kutusunu işaretlersen hazır olanları da alır: günlük yoklama, tamamlanan görevler ve üye merkezindeki paketlerle haftalık altın. Asla bir şey satın almaz ve puan harcamaz. İkisini de buradan istediğin zaman kapatabilirsin.',
+  'Also claim': 'Ayrıca al',
 };

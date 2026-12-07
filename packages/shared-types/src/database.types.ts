@@ -12207,6 +12207,7 @@ export type Database = {
       my_site_daily: {
         Args: never
         Returns: {
+          claim: boolean
           game_uid: number
           joined: boolean
           name: string
@@ -12603,6 +12604,10 @@ export type Database = {
         Args: { p_enabled: boolean; p_game_uid: number }
         Returns: boolean
       }
+      set_my_site_daily_claim: {
+        Args: { p_claim: boolean; p_game_uid: number }
+        Returns: boolean
+      }
       set_participation_threshold: {
         Args: { p_board: string; p_daily_min: number }
         Returns: undefined
@@ -12635,11 +12640,13 @@ export type Database = {
       site_daily_status: {
         Args: never
         Returns: {
+          claimers: number
           enabled: boolean
           halted_reason: string
           last_error: string
           last_ok_at: string
           last_run_at: string
+          last_run_claimed: number
           last_run_day: string
           last_run_done: number
           last_run_failed: number
