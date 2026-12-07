@@ -540,3 +540,14 @@ select case
 - 첫 확인(push 뒤): 계정 페이지에서 Also claim 체크 → `select internal.site_daily_run_now();` → 3–4분 뒤
   `select game_uid::text, seq, endpoint, params::text, http_status, answer->>'code' code, left(answer::text, 120) from internal.site_daily_steps where seq >= 8 and run_at > now() - interval '1 hour' order by step_id;`
   `code` 0이 받은 것. seq 9의 답이 2(임무·출석)/1(멤버 센터)로 바뀌었는지 본다.
+- **첫 실제 수령(12-07, 0375 push 직후 `run_now`)**: 전역 2명 × 5개(출석 1일, `login`·`viewshop`·`viewucenter`, 주간 패키지) 전부
+  `code` 0 — 답 모양: 출석 `{"1": <시각>, "code": 0}`, 임무 `{"code": 0, "<id>": <시각>}`, 주간 `{"vip": 8, "code": 0, "type": "week", "status": 1}`.
+
+## 0376: 상점 일일 보상 — 캐릭터마다 실행은 한 번에 하나
+
+- 왜: 첫 수령 때 `run_now`가 두 번 돌아, 두 번째 실행의 읽기가 첫 실행의 수령보다 먼저 나가(캐릭터마다 낮은 step부터) 여전히
+  "받을 수 있음"을 보고 같은 수령을 또 계획했다. 중복 수령은 HTTP 200에 JSON 아닌 답(`code` 0 아님) — 대시보드엔 failed로 셈.
+- 이제: `site_daily_enqueue`(매일 시작·`run_now`)는 queued/sent 요청이 남은 캐릭터를 건너뛰고, `site_daily_plan_claims`는 그 캐릭터의
+  다른 실행 수령이 남아 있으면 계획하지 않는다. 그러니 `run_now`를 연달아 눌러도 진행 중인 캐릭터는 그대로.
+- 주의: 02:10 UTC 직전에 `run_now`를 돌려 그 실행이 02:10을 넘기면 그 캐릭터는 그날 정기 실행에서 빠진다 — 끝난 뒤 `run_now` 한 번 더.
+
