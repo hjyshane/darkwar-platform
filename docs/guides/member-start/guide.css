@@ -1,0 +1,725 @@
+:root {
+  --bg: #15161a;
+  --panel: #1c1d22;
+  --panel-2: #22242a;
+  --line: #2c2e34;
+  --line-2: #3a3d45;
+  --text: #e8e6e1;
+  --muted: #a3a19b;
+  --faint: #6d6c68;
+  --accent: #e0b452;
+  --accent-soft: rgba(224, 180, 82, 0.16);
+  --game: #5cc8c2;
+  --game-soft: rgba(92, 200, 194, 0.14);
+  --game-bg: #142023;
+  --game-line: #2b4a4b;
+  --ok: #72cf8f;
+  --ok-soft: rgba(114, 207, 143, 0.13);
+  --warn: #ef8a5f;
+  --warn-soft: rgba(239, 138, 95, 0.13);
+  font-size: 24px;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+:lang(ko) body,
+body:lang(ko) {
+  font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+}
+:lang(zh) body,
+body:lang(zh) {
+  font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+}
+.card {
+  position: relative;
+  width: 1080px;
+  min-height: 1920px;
+  padding: 2.6rem 3rem 2.2rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: radial-gradient(900px 620px at 0% 0%, rgba(224, 180, 82, 0.1), transparent 70%),
+    radial-gradient(700px 520px at 100% 100%, rgba(92, 200, 194, 0.07), transparent 70%), var(--bg);
+}
+.card::before {
+  /* A faint survey grid: the dashboard is a map-and-numbers site. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 55%);
+  pointer-events: none;
+}
+.card > * {
+  position: relative;
+}
+
+/* ------------------------------------------------------------ header */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.brand b {
+  color: var(--accent);
+  font-size: 1.35rem;
+}
+.brand span {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.index {
+  font-size: 1.1rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.index b {
+  color: var(--text);
+  font-size: 2rem;
+  font-weight: 800;
+}
+.progress {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.4rem;
+  margin: 1rem 0 1.6rem;
+}
+.progress i {
+  height: 0.32rem;
+  border-radius: 0.2rem;
+  background: var(--line-2);
+}
+.progress i.on {
+  background: var(--accent);
+}
+.progress i.done {
+  background: rgba(224, 180, 82, 0.45);
+}
+h1 {
+  margin: 0;
+  font-size: 3.05rem;
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.sub {
+  margin: 0.7rem 0 0;
+  font-size: 1.32rem;
+  line-height: 1.38;
+  color: var(--muted);
+  max-width: 40rem;
+}
+
+/* ------------------------------------------------------------- steps */
+.steps {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 1.1rem;
+  margin: 1.6rem 0 1.2rem;
+}
+.step {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr;
+  gap: 0 1.1rem;
+  position: relative;
+}
+.step:not(:last-child)::before {
+  /* The trail from one number to the next. */
+  content: "";
+  position: absolute;
+  left: 1.7rem;
+  top: 3.3rem;
+  bottom: -1.3rem;
+  width: 2px;
+  background: linear-gradient(var(--line-2), transparent);
+}
+.num {
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--accent);
+  border: 3px solid var(--accent);
+  background: var(--bg);
+}
+.step.in-game .num {
+  color: var(--game);
+  border-color: var(--game);
+}
+.step.result .num {
+  color: var(--bg);
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.where {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0.15rem 0 0.3rem;
+}
+.where svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.in-game .where {
+  color: var(--game);
+}
+.say {
+  margin: 0;
+  font-size: 1.42rem;
+  line-height: 1.42;
+  font-weight: 500;
+}
+.aside {
+  margin: 0.6rem 0 0;
+  font-size: 1.12rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.aside .ui {
+  font-size: 1rem;
+}
+
+/* Words that are on a screen: amber for the site, teal for the game. */
+.ui,
+.gm {
+  display: inline-block;
+  padding: 0.02em 0.42em 0.06em;
+  border-radius: 0.3rem;
+  font-weight: 700;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+.ui {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 2px solid rgba(224, 180, 82, 0.55);
+}
+.gm {
+  color: var(--game);
+  background: var(--game-soft);
+  border: 2px solid rgba(92, 200, 194, 0.5);
+}
+
+/* -------------------------------------------------------- mock bits */
+.mock {
+  margin-top: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 1.02rem;
+}
+.arrow {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--faint);
+}
+.screen {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 0.7rem;
+  padding: 0.8rem 1rem;
+  box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.35);
+}
+.screen.grow {
+  flex: 1;
+}
+.s-title {
+  font-weight: 700;
+  font-size: 1.08rem;
+  margin-bottom: 0.5rem;
+}
+.s-input {
+  height: 1.25rem;
+  border: 2px solid var(--line-2);
+  border-radius: 0.2rem;
+  margin: 0 0 0.4rem;
+  width: 14rem;
+}
+.s-btn {
+  display: inline-block;
+  padding: 0.38rem 0.9rem;
+  border-radius: 0.2rem;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.s-btn.ghost {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 2px solid var(--line-2);
+}
+.s-btn.dim {
+  opacity: 0.35;
+  width: 14rem;
+  text-align: center;
+}
+.s-summary {
+  margin-top: 0.55rem;
+  font-weight: 600;
+  display: inline-block;
+  padding: 0.2rem 0.4rem;
+}
+.s-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.35rem;
+  white-space: nowrap;
+}
+.s-check.small {
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: normal;
+  max-width: 17rem;
+}
+.box {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 0.2rem;
+  border: 2px solid var(--line-2);
+  display: grid;
+  place-items: center;
+}
+.box.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.box.on svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--bg);
+}
+.indent {
+  margin-left: 1.9rem;
+}
+
+/* What to tap: a ring, and a ripple at its corner. */
+.hl {
+  position: relative;
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 0.3rem;
+  box-shadow: 0 0 0 0.6rem var(--accent-soft);
+}
+.in-game .hl,
+.g .hl {
+  outline-color: var(--game);
+  box-shadow: 0 0 0 0.6rem var(--game-soft);
+}
+/* Beside the ring, not on it, so it never covers the words. */
+.hl:has(.tap) {
+  margin-right: 2.1rem;
+}
+/* The avatar tile is too narrow to put it beside: on its corner. */
+.g-avatar .hl:has(.tap) {
+  margin-right: 0;
+}
+.g-avatar .tap {
+  right: -0.55rem;
+  top: auto;
+  bottom: -0.55rem;
+  margin-top: 0;
+}
+.nw {
+  white-space: nowrap;
+}
+.tap {
+  position: absolute;
+  right: -2.05rem;
+  top: 50%;
+  margin-top: -0.6rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 0.35rem rgba(255, 255, 255, 0.28), 0 0 0 0.75rem rgba(255, 255, 255, 0.1);
+}
+
+.qr {
+  background: #f4f2ec;
+  padding: 0.35rem;
+  border-radius: 0.3rem;
+  line-height: 0;
+}
+.qr svg {
+  display: block;
+}
+.qr-box {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.qr-meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.qr-meta b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* The game: teal, steel, nothing borrowed from its art. */
+.g {
+  background: linear-gradient(180deg, #18282b, var(--game-bg));
+  border: 2px solid var(--game-line);
+  border-radius: 0.7rem;
+  padding: 0.7rem 0.8rem;
+  color: #d9efec;
+  box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.35);
+}
+.g-avatar {
+  position: relative;
+  width: 4.6rem;
+  height: 4.6rem;
+  display: grid;
+  place-items: center;
+}
+.g-avatar .face {
+  position: relative;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(160deg, #3c6265, #20393b);
+  display: grid;
+  place-items: center;
+  color: #9fd8d3;
+}
+.g-avatar .face svg {
+  width: 2rem;
+  height: 2rem;
+}
+.g-avatar .corner {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-top: 3px solid var(--game);
+  border-left: 3px solid var(--game);
+}
+.g-panel {
+  min-width: 13rem;
+}
+.g-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 2px solid var(--game-line);
+  white-space: nowrap;
+}
+.g-head svg,
+.g-row svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+}
+.g-bar {
+  height: 0.9rem;
+  border-radius: 0.2rem;
+  background: rgba(159, 216, 211, 0.12);
+  margin: 0 0 0.4rem;
+}
+.g-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.45rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--game);
+  background: rgba(92, 200, 194, 0.12);
+  white-space: nowrap;
+}
+.g-cam {
+  position: relative;
+  padding: 0.7rem;
+}
+.g-cam::before,
+.g-cam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--game);
+  clip-path: polygon(
+    0 0,
+    28% 0,
+    28% 3px,
+    3px 3px,
+    3px 28%,
+    0 28%,
+    0 72%,
+    3px 72%,
+    3px calc(100% - 3px),
+    28% calc(100% - 3px),
+    28% 100%,
+    72% 100%,
+    72% calc(100% - 3px),
+    calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 3px) 72%,
+    100% 72%,
+    100% 28%,
+    calc(100% - 3px) 28%,
+    calc(100% - 3px) 3px,
+    72% 3px,
+    72% 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+.g-cam::after {
+  border: 0;
+  clip-path: none;
+  top: 50%;
+  bottom: auto;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--game), transparent);
+}
+
+/* Results. */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.notice svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
+}
+.notice.ok {
+  background: var(--ok-soft);
+  border: 2px solid rgba(114, 207, 143, 0.45);
+  color: #c8efd4;
+}
+.notice.ok svg {
+  color: var(--ok);
+}
+.notice.warn {
+  background: var(--warn-soft);
+  border: 2px solid rgba(239, 138, 95, 0.5);
+  color: #f6d2c2;
+  justify-content: space-between;
+}
+.notice.warn svg {
+  color: var(--warn);
+}
+.notice.warn .grow {
+  flex: 1;
+}
+.keyrow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+.keyrow .ok {
+  color: var(--ok);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.keyrow .ok svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* My account › Manage account › section, drawn small. */
+.path {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  flex: 1;
+}
+.path .side {
+  background: var(--panel-2);
+  border-right: 2px solid var(--line);
+  padding: 0.7rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+.path .side .bar {
+  height: 0.75rem;
+  width: 6.5rem;
+  border-radius: 0.2rem;
+  background: rgba(255, 255, 255, 0.06);
+}
+.path .side .me {
+  font-weight: 700;
+  padding: 0.2rem 0.4rem;
+  white-space: nowrap;
+  margin-top: 0.4rem;
+}
+.path .main {
+  padding: 0.7rem 1rem 0.8rem;
+}
+.tabs {
+  display: flex;
+  gap: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  border-bottom: 2px solid var(--line);
+  margin-bottom: 0.65rem;
+  white-space: nowrap;
+}
+.tabs span {
+  padding-bottom: 0.35rem;
+}
+.tabs .tab-on {
+  color: var(--text);
+  font-weight: 700;
+  border-bottom: 3px solid var(--accent);
+  margin-bottom: -2px;
+}
+.tabs .faint {
+  width: 3.2rem;
+  height: 0.6rem;
+  margin-top: 0.3rem;
+  border-radius: 0.2rem;
+  background: rgba(255, 255, 255, 0.06);
+}
+.h2 {
+  font-weight: 800;
+  font-size: 1.05rem;
+  margin: 0 0 0.45rem;
+  display: inline-block;
+  padding: 0.1rem 0.3rem;
+}
+
+.rewards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+}
+.reward {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.55rem;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  font-weight: 600;
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+.reward svg {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  color: var(--accent);
+}
+
+/* ------------------------------------------------------------ footer */
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.callout {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  padding: 0.9rem 1.05rem;
+  border-radius: 0.6rem;
+  font-size: 1.05rem;
+  line-height: 1.42;
+}
+.callout svg {
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-top: 0.05rem;
+}
+.callout.warn {
+  background: var(--warn-soft);
+  border: 2px solid rgba(239, 138, 95, 0.4);
+}
+.callout.warn svg {
+  color: var(--warn);
+}
+.callout.safe {
+  background: var(--ok-soft);
+  border: 2px solid rgba(114, 207, 143, 0.4);
+}
+.callout.safe svg {
+  color: var(--ok);
+}
+.callout.plain {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  color: var(--muted);
+}
+.callout.plain svg {
+  color: var(--muted);
+}
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.9rem;
+  border-top: 2px solid var(--line);
+  font-size: 1rem;
+  color: var(--muted);
+}
+.bottom b {
+  color: var(--accent);
+  font-weight: 700;
+}
+.bottom .next {
+  color: var(--text);
+  font-weight: 600;
+}
+.bottom code {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  color: var(--accent);
+  font-size: 0.95rem;
+}
