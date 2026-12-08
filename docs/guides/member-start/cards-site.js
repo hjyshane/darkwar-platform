@@ -102,33 +102,34 @@ function homeCard() {
   };
 }
 
+/* Event alarms are an officer's screen (route.ts eventsTabOffered): a member
+ * is not offered it and has nothing to set there. What a member does is be in
+ * the Discord channel, and set up their own shield alert, whose timing boxes
+ * and test button only appear once their character's box is ticked
+ * (ShieldAlertSetting.tsx). */
 function alarmsCard() {
   const c = S.c3;
-  const row = (name, time, sent) => `<div class="alarm">
-      <div><b>${esc(name)}</b><div class="when">${esc(fill('{time} your time', { time }))}</div></div>
-      <div class="chips"><span class="chip ${sent ? 'sent' : ''}">12h${sent ? ' ✓' : ''}</span><span class="chip">1h</span><span class="chip">5m</span></div>
-    </div>`;
-  const list = `<div class="screen grow">
-      <div class="tabs"><span>Black Gold</span><span>Frankie</span><span class="tab-on">${esc(label('Alarms'))}</span></div>
-      ${row('Black Gold', '14:00', true)}${row('Frankie', '21:30', false)}
-    </div>`;
-  const zone = `<div class="screen"><span class="select hl">${ICON.globe} ${esc(S.zone)} ▾${tap}</span></div>`;
-  const times = ['3 h before', '1 h before', '30 min before', '10 min before', 'When it ends'];
-  const on = [true, false, true, false, true];
+  const channel = `<div class="screen chan">${ICON.bell}<span class="hash">#</span>${grey(8)}${grey(3)}</div>`;
   const shield = accountPath(
     'Shield alerts',
     `<div><span class="s-btn ghost">${esc(label('Connect Discord'))}</span></div>
-      <div class="ticks">${times.map((k, i) => `<span class="s-check">${on[i] ? tick : untick}${esc(label(k))}</span>`).join('')}</div>
-      <span class="s-btn ghost">${esc(label('Send a test'))}</span>`,
+      <div class="s-check hl char">${tick}<b>${esc(T.sample)}</b>${tap}</div>`,
   );
+  const times = ['3 h before', '1 h before', '30 min before', '10 min before', 'When it ends'];
+  const on = [true, false, true, false, true];
+  const timing = `<div class="screen grow nested">
+      <div class="s-check">${tick}<b>${esc(T.sample)}</b></div>
+      <div class="ticks">${times.map((k, i) => `<span class="s-check">${on[i] ? tick : untick}${esc(label(k))}</span>`).join('')}</div>
+      <span class="s-btn ghost hl">${esc(label('Send a test'))}${tap}</span>
+    </div>`;
   return {
     title: c.title,
     sub: c.sub,
     steps: [
-      step(1, 'site', prose(c.s1), list, esc(c.s1note)),
-      step(2, 'site', prose(c.s2), zone),
-      step(3, 'site', prose(c.s3)),
-      step(4, 'site', prose(c.s4), shield),
+      step(1, 'discord', prose(c.s1), channel),
+      step(2, 'site', prose(c.s2)),
+      step(3, 'site', prose(c.s3), shield),
+      step(4, 'site', prose(c.s4), timing),
     ],
     foot: [
       callout(

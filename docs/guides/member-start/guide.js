@@ -108,10 +108,9 @@ const tick = `<span class="box on">${ICON.check}</span>`;
 const untick = '<span class="box"></span>';
 
 function step(n, kind, say, mock = '', aside = '') {
-  const where =
-    kind === 'game'
-      ? `<div class="where">${ICON.game} Dark War</div>`
-      : `<div class="where">${ICON.site} ${esc(T.site)}</div>`;
+  // Where the step happens. Dark War and Discord are names, never translated.
+  const place = { game: `${ICON.game} Dark War`, discord: `${ICON.bell} Discord` }[kind];
+  const where = `<div class="where">${place ?? `${ICON.site} ${esc(T.site)}`}</div>`;
   const cls = kind === 'game' ? 'step in-game' : kind === 'result' ? 'step result' : 'step';
   const badge = kind === 'result' ? ICON.check.replace('<svg', '<svg width="30" height="30"') : n;
   return `<section class="${cls}">

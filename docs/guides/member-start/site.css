@@ -236,42 +236,31 @@ kbd {
   padding: 0.1rem 0.35rem;
 }
 
-/* Alarms. */
+/* Alarms and shield alerts. */
 .screen .tabs {
   flex-wrap: wrap;
 }
-.alarm {
+.chan {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.8rem;
-  padding: 0.4rem 0;
-  border-bottom: 2px solid var(--line);
+  gap: 0.5rem;
 }
-.alarm:last-child {
-  border-bottom: 0;
+.chan svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  color: var(--accent);
 }
-.alarm .when {
+.chan .hash {
   color: var(--muted);
-  font-size: 0.88rem;
+  font-weight: 800;
+  font-size: 1.2rem;
 }
-.chips {
-  display: flex;
-  gap: 0.35rem;
+.s-check.char {
+  display: inline-flex;
+  margin-top: 0.5rem;
 }
-.chip {
-  padding: 0.05rem 0.5rem;
-  border-radius: 1rem;
-  border: 2px solid var(--line-2);
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.chip.sent {
-  color: var(--ok);
-  border-color: rgba(114, 207, 143, 0.45);
-  background: var(--ok-soft);
+.nested .ticks {
+  margin-left: 1.9rem;
 }
 .ticks {
   display: grid;

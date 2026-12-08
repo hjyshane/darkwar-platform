@@ -4,7 +4,6 @@
 // values drawn in the mock screens.
 window.GUIDE_TEXT_SITE = {
   en: {
-    zone: 'America/New_York',
     dur: '3d 4h',
     c1: {
       title: 'Get started on the website',
@@ -26,12 +25,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Event alarms and shield alerts',
-      sub: "Before each event, an alarm goes to the alliance's Discord. The site shows what is coming, on your own clock.",
-      s1: 'In the menu, open your alliance › [[Events]] › [[Alarms]]: every event in the next 14 days, and the Discord alarms set for it.',
-      s1note: 'Each chip is one alarm; ✓ means it has gone out.',
-      s2: 'Times are in the time zone you pick at the top of that page. This browser remembers it.',
-      s3: 'What runs right now, and what scores most: [[Guides]] › [[Game guide]] › [[Now]].',
-      s4: 'A mention before your own shield ends: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], tick when, then [[Send a test]].',
+      sub: "Officers set an alarm for each event, and it arrives in the alliance's Discord. One alert is yours to set up: a mention before your shield ends.",
+      s1: "Event alarms come in the alliance's Discord channel. There is nothing to switch on: keep that channel's notifications on.",
+      s2: 'What runs right now, and what scores most: [[Guides]] › [[Game guide]] › [[Now]].',
+      s3: 'For your shield: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], then tick the box beside your character.',
+      s4: 'Its options open underneath. Tick when you want the mention, then [[Send a test]].',
     },
     c4: {
       title: 'The calculator',
@@ -44,7 +42,6 @@ window.GUIDE_TEXT_SITE = {
     },
   },
   de: {
-    zone: 'Europe/Berlin',
     dur: '3 T. 4 Std.',
     c1: {
       title: 'Los geht’s auf der Website',
@@ -66,12 +63,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Event-Alarme und Schild-Warnungen',
-      sub: 'Vor jedem Event geht ein Alarm an den Discord der Allianz. Die Website zeigt, was ansteht – nach deiner eigenen Uhr.',
-      s1: 'Öffne im Menü deine Allianz › [[Events]] › [[Alarms]]: jedes Event der nächsten 14 Tage und die Discord-Alarme dafür.',
-      s1note: 'Jeder Chip ist ein Alarm; ✓ heißt, er ist raus.',
-      s2: 'Die Zeiten stehen in der Zeitzone, die du oben auf dieser Seite wählst. Dieser Browser merkt sie sich.',
-      s3: 'Was gerade läuft und was am meisten zählt: [[Guides]] › [[Game guide]] › [[Now]].',
-      s4: 'Eine Erwähnung, bevor dein eigener Schild endet: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], Zeiten anhaken, dann [[Send a test]].',
+      sub: 'Offiziere stellen für jedes Event einen Alarm ein; er kommt im Discord der Allianz an. Eine Meldung richtest du selbst ein: eine Erwähnung, bevor dein Schild endet.',
+      s1: 'Event-Alarme kommen im Discord-Kanal der Allianz an. Einschalten musst du nichts – lass nur die Benachrichtigungen für diesen Kanal an.',
+      s2: 'Was gerade läuft und was am meisten zählt: [[Guides]] › [[Game guide]] › [[Now]].',
+      s3: 'Für deinen Schild: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], dann das Kästchen neben deinem Charakter anhaken.',
+      s4: 'Darunter öffnen sich die Optionen. Hake an, wann du erwähnt werden willst, dann [[Send a test]].',
     },
     c4: {
       title: 'Der Rechner',
@@ -84,7 +80,6 @@ window.GUIDE_TEXT_SITE = {
     },
   },
   es: {
-    zone: 'Europe/Madrid',
     dur: '3 d 4 h',
     c1: {
       title: 'Empieza en la web',
@@ -106,12 +101,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Alarmas de eventos y avisos de escudo',
-      sub: 'Antes de cada evento, una alarma llega al Discord de la alianza. La web muestra lo que viene, en tu propio horario.',
-      s1: 'En el menú, abre tu alianza › [[Events]] › [[Alarms]]: cada evento de los próximos 14 días y las alarmas de Discord puestas para él.',
-      s1note: 'Cada chip es una alarma; ✓ significa que ya salió.',
-      s2: 'Las horas van en la zona horaria que eliges arriba en esa página. Este navegador la recuerda.',
-      s3: 'Qué está activo ahora y qué puntúa más: [[Guides]] › [[Game guide]] › [[Now]].',
-      s4: 'Una mención antes de que acabe tu propio escudo: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], marca cuándo y luego [[Send a test]].',
+      sub: 'Los oficiales ponen una alarma para cada evento y llega al Discord de la alianza. Una alerta la configuras tú: una mención antes de que acabe tu escudo.',
+      s1: 'Las alarmas de eventos llegan al canal de Discord de la alianza. No hay nada que activar: solo deja activadas las notificaciones de ese canal.',
+      s2: 'Qué está activo ahora y qué puntúa más: [[Guides]] › [[Game guide]] › [[Now]].',
+      s3: 'Para tu escudo: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]] y luego marca la casilla junto a tu personaje.',
+      s4: 'Debajo se abren sus opciones. Marca cuándo quieres la mención y luego [[Send a test]].',
     },
     c4: {
       title: 'La calculadora',
@@ -124,7 +118,6 @@ window.GUIDE_TEXT_SITE = {
     },
   },
   fr: {
-    zone: 'Europe/Paris',
     dur: '3 j 4 h',
     c1: {
       title: 'Bien démarrer sur le site',
@@ -146,12 +139,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Alarmes d’événements et alertes de bouclier',
-      sub: 'Avant chaque événement, une alarme part sur le Discord de l’alliance. Le site montre ce qui arrive, à votre heure.',
-      s1: 'Dans le menu, ouvrez votre alliance › [[Events]] › [[Alarms]] : chaque événement des 14 prochains jours, et les alarmes Discord prévues pour lui.',
-      s1note: 'Chaque pastille est une alarme ; ✓ veut dire qu’elle est partie.',
-      s2: 'Les heures sont dans le fuseau choisi en haut de cette page. Ce navigateur s’en souvient.',
-      s3: 'Ce qui tourne en ce moment, et ce qui rapporte le plus : [[Guides]] › [[Game guide]] › [[Now]].',
-      s4: 'Une mention avant la fin de votre propre bouclier : [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], cochez quand, puis [[Send a test]].',
+      sub: 'Les officiers règlent une alarme pour chaque événement ; elle arrive sur le Discord de l’alliance. Une alerte est à régler vous-même : une mention avant la fin de votre bouclier.',
+      s1: 'Les alarmes d’événement arrivent dans le salon Discord de l’alliance. Rien à activer : gardez simplement les notifications de ce salon.',
+      s2: 'Ce qui tourne en ce moment, et ce qui rapporte le plus : [[Guides]] › [[Game guide]] › [[Now]].',
+      s3: 'Pour votre bouclier : [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], puis cochez la case à côté de votre personnage.',
+      s4: 'Ses options s’ouvrent en dessous. Cochez quand vous voulez la mention, puis [[Send a test]].',
     },
     c4: {
       title: 'Le calculateur',
@@ -164,7 +156,6 @@ window.GUIDE_TEXT_SITE = {
     },
   },
   it: {
-    zone: 'Europe/Rome',
     dur: '3 g 4 h',
     c1: {
       title: 'Inizia sul sito',
@@ -186,12 +177,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Allarmi degli eventi e avvisi scudo',
-      sub: 'Prima di ogni evento, un allarme arriva sul Discord dell’alleanza. Il sito mostra cosa arriva, sul tuo orario.',
-      s1: 'Nel menu, apri la tua alleanza › [[Events]] › [[Alarms]]: ogni evento dei prossimi 14 giorni e gli allarmi Discord impostati.',
-      s1note: 'Ogni chip è un allarme; ✓ vuol dire che è già partito.',
-      s2: 'Gli orari sono nel fuso scelto in cima a quella pagina. Questo browser lo ricorda.',
-      s3: 'Cosa è attivo adesso e cosa rende di più: [[Guides]] › [[Game guide]] › [[Now]].',
-      s4: 'Una menzione prima che finisca il tuo scudo: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], spunta quando, poi [[Send a test]].',
+      sub: 'Gli ufficiali impostano un allarme per ogni evento e arriva sul Discord dell’alleanza. Un avviso lo imposti tu: una menzione prima che finisca il tuo scudo.',
+      s1: 'Gli allarmi degli eventi arrivano nel canale Discord dell’alleanza. Non c’è niente da attivare: tieni solo attive le notifiche di quel canale.',
+      s2: 'Cosa è attivo adesso e cosa rende di più: [[Guides]] › [[Game guide]] › [[Now]].',
+      s3: 'Per il tuo scudo: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], poi spunta la casella accanto al tuo personaggio.',
+      s4: 'Sotto si aprono le opzioni. Spunta quando vuoi la menzione, poi [[Send a test]].',
     },
     c4: {
       title: 'Il calcolatore',
@@ -204,7 +194,6 @@ window.GUIDE_TEXT_SITE = {
     },
   },
   ko: {
-    zone: 'Asia/Seoul',
     dur: '3일 4시간',
     c1: {
       title: '웹사이트 시작하기',
@@ -226,12 +215,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: '이벤트 알람과 쉴드 알림',
-      sub: '이벤트 전마다 연맹 Discord로 알람이 가요. 사이트에서는 다가오는 일정을 내 시간으로 볼 수 있어요.',
-      s1: '메뉴에서 내 연맹 › [[Events]] › [[Alarms]]: 앞으로 14일의 이벤트와 각각에 걸린 Discord 알람.',
-      s1note: '칩 하나가 알람 하나예요. ✓는 이미 보낸 알람.',
-      s2: '시간은 그 페이지 위에서 고른 시간대로 나와요. 이 브라우저가 기억해요.',
-      s3: '지금 진행 중인 것과 점수 많이 주는 것: [[Guides]] › [[Game guide]] › [[Now]].',
-      s4: '내 쉴드가 끝나기 전에 태그 받기: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]] 후 시점을 고르고 [[Send a test]].',
+      sub: '이벤트 알람은 운영진이 설정하고 연맹 Discord로 와요. 내가 직접 설정할 알림은 하나, 쉴드가 끝나기 전에 태그 받기예요.',
+      s1: '이벤트 알람은 연맹 Discord 채널로 와요. 따로 켤 건 없고, 그 채널 알림만 켜 두면 돼요.',
+      s2: '지금 진행 중인 것과 점수 많이 주는 것: [[Guides]] › [[Game guide]] › [[Now]].',
+      s3: '쉴드 알림: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]] 후 내 캐릭터 옆 칸을 체크.',
+      s4: '그 아래로 옵션이 열려요. 태그 받을 시점을 고르고 [[Send a test]].',
     },
     c4: {
       title: '계산기',
@@ -244,7 +232,6 @@ window.GUIDE_TEXT_SITE = {
     },
   },
   tr: {
-    zone: 'Europe/Istanbul',
     dur: '3 g 4 sa',
     c1: {
       title: 'Web sitesine başla',
@@ -266,12 +253,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Etkinlik alarmları ve kalkan uyarıları',
-      sub: 'Her etkinlikten önce ittifakın Discord’una bir alarm gider. Site, gelenleri kendi saatinle gösterir.',
-      s1: 'Menüde ittifakını aç › [[Events]] › [[Alarms]]: önümüzdeki 14 günün her etkinliği ve onun için kurulan Discord alarmları.',
-      s1note: 'Her çip bir alarmdır; ✓ gönderildiği anlamına gelir.',
-      s2: 'Saatler, o sayfanın üstünde seçtiğin saat dilimindedir. Bu tarayıcı onu hatırlar.',
-      s3: 'Şu an neler var ve en çok puanı ne veriyor: [[Guides]] › [[Game guide]] › [[Now]].',
-      s4: 'Kendi kalkanın bitmeden etiketlenmek için: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], zamanları işaretle, sonra [[Send a test]].',
+      sub: 'Her etkinliğin alarmını yöneticiler kurar; ittifakın Discord’una gelir. Bir uyarıyı kendin kurarsın: kalkanın bitmeden etiketlenmek.',
+      s1: 'Etkinlik alarmları ittifakın Discord kanalına gelir. Açman gereken bir şey yok; sadece o kanalın bildirimlerini açık tut.',
+      s2: 'Şu an neler var ve en çok puanı ne veriyor: [[Guides]] › [[Game guide]] › [[Now]].',
+      s3: 'Kalkanın için: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], sonra karakterinin yanındaki kutuyu işaretle.',
+      s4: 'Altında seçenekler açılır. Ne zaman etiketlenmek istediğini işaretle, sonra [[Send a test]].',
     },
     c4: {
       title: 'Hesaplayıcı',
@@ -284,7 +270,6 @@ window.GUIDE_TEXT_SITE = {
     },
   },
   vi: {
-    zone: 'Asia/Ho_Chi_Minh',
     dur: '3 ngày 4 giờ',
     c1: {
       title: 'Bắt đầu với trang web',
@@ -306,12 +291,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Báo thức sự kiện và cảnh báo khiên',
-      sub: 'Trước mỗi sự kiện, một báo thức được gửi vào Discord của liên minh. Trang web cho thấy những gì sắp đến, theo giờ của bạn.',
-      s1: 'Trong menu, mở liên minh của bạn › [[Events]] › [[Alarms]]: mọi sự kiện trong 14 ngày tới, và các báo thức Discord đặt cho nó.',
-      s1note: 'Mỗi chip là một báo thức; ✓ nghĩa là đã gửi.',
-      s2: 'Giờ hiển thị theo múi giờ bạn chọn ở đầu trang đó. Trình duyệt này sẽ nhớ.',
-      s3: 'Đang diễn ra gì và cái gì nhiều điểm nhất: [[Guides]] › [[Game guide]] › [[Now]].',
-      s4: 'Được nhắc tên trước khi khiên của bạn hết: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], chọn thời điểm, rồi [[Send a test]].',
+      sub: 'Ban quản lý đặt báo thức cho từng sự kiện, và nó được gửi vào Discord của liên minh. Có một thông báo bạn tự cài: được nhắc tên trước khi khiên hết.',
+      s1: 'Báo thức sự kiện được gửi vào kênh Discord của liên minh. Không cần bật gì cả: chỉ cần để thông báo của kênh đó luôn bật.',
+      s2: 'Đang diễn ra gì và cái gì nhiều điểm nhất: [[Guides]] › [[Game guide]] › [[Now]].',
+      s3: 'Cho khiên của bạn: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], rồi tích ô cạnh nhân vật của bạn.',
+      s4: 'Các tùy chọn mở ra bên dưới. Chọn thời điểm muốn được nhắc, rồi [[Send a test]].',
     },
     c4: {
       title: 'Máy tính',
@@ -324,7 +308,6 @@ window.GUIDE_TEXT_SITE = {
     },
   },
   zh: {
-    zone: 'Asia/Shanghai',
     dur: '3天4小时',
     c1: {
       title: '开始使用网站',
@@ -346,12 +329,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: '活动提醒与护盾提醒',
-      sub: '每个活动开始前，提醒会发到联盟的 Discord。网站按你的时间显示即将到来的活动。',
-      s1: '在菜单中打开你的联盟 › [[Events]] › [[Alarms]]：未来 14 天的每个活动，以及为它设置的 Discord 提醒。',
-      s1note: '每个标签是一条提醒；✓ 表示已发送。',
-      s2: '时间按你在该页面顶部选的时区显示，这个浏览器会记住。',
-      s3: '现在在进行什么、什么得分最多：[[Guides]] › [[Game guide]] › [[Now]]。',
-      s4: '护盾结束前被提及：[[My account]] › [[Manage account]] › [[Shield alerts]]。先 [[Connect Discord]]，勾选时间，再 [[Send a test]]。',
+      sub: '每个活动的提醒由官员设置，会发到联盟的 Discord。有一个提醒要你自己设置：护盾结束前被提及。',
+      s1: '活动提醒会发到联盟的 Discord 频道。无需开启任何东西：只要保持该频道的通知开着。',
+      s2: '现在在进行什么、什么得分最多：[[Guides]] › [[Game guide]] › [[Now]]。',
+      s3: '护盾提醒：[[My account]] › [[Manage account]] › [[Shield alerts]]。先 [[Connect Discord]]，再勾选你角色旁边的方框。',
+      s4: '下面会展开选项。勾选想被提及的时间，再 [[Send a test]]。',
     },
     c4: {
       title: '计算器',
