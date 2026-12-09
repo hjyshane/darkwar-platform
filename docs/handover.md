@@ -1,6 +1,6 @@
 # 인수인계
 
-**갱신 2026-12-07** (0370–0376 줄; 그 밖은 2026-12-03 `main` `0628eb0a` 기준; 재작성 11-15, 전체 재구성은 11-12). 이 문서는 일지가 아니라 **덮어쓰는 현재 상태**다 — 해결된 항목은 지우고, 사연은 `docs/log/`에 남긴다. 4,243줄이던 이전 버전은 달별로 `docs/log/`에 옮겼다(내용 수정 없음). 분할 근거: [handover-split-proposal.md](handover-split-proposal.md).
+**갱신 2026-12-09** (0378 줄; 0370–0376 줄은 12-07; 그 밖은 2026-12-03 `main` `0628eb0a` 기준; 재작성 11-15, 전체 재구성은 11-12). 이 문서는 일지가 아니라 **덮어쓰는 현재 상태**다 — 해결된 항목은 지우고, 사연은 `docs/log/`에 남긴다. 4,243줄이던 이전 버전은 달별로 `docs/log/`에 옮겼다(내용 수정 없음). 분할 근거: [handover-split-proposal.md](handover-split-proposal.md).
 
 > 줄마다 **확인함**(이 문서를 쓰며 파일·git으로 봄) / **미확인**(일지·PR 제목에서 가져옴, 지금 상태를 모름)을 구분한다.
 
@@ -10,6 +10,7 @@
 
 ## 2. 사람 몫 / 막힌 것
 
+- **0378 (최소치 `both` 규칙, 스코어링 v13) PR (12-09).** 활동하는데 R1이라는 민원: 11-30 기간 R1 30명 중 14명이 바닥 하나만 놓쳐 R2에서 떨어짐(`log/2026-12.md` 12-09, `runbooks/rank-report.md` 「0378」). 머지 뒤 주인 몫: ① `db push` ② 어드민 › Rank tiers에서 "Which floors cost the step" = Both, 원하면 R2를 65%로(R1은 부재·최소치로만) ③ 해당 기간 Rebuild — v13 행이 새로 생기고 v12는 남는다. 기본값이 `any`라 ②까지는 아무 등급도 안 바뀐다.
 - **0370–0375 머지·push됨, 0376(실행 겹침 방지) PR (12-07).** 상점 일일 보상: opt-in한 캐릭터를 매일 02:10 UTC부터 읽고, **Also claim**까지 고른 캐릭터는 받을 수 있는 것을 수령(출석 오늘 칸, 임무 1, 멤버 센터 주간·등급 0, 주간 골드) — 그 뒤 다시 읽어 결과를 남김. 임원은 Gift codes › **Store rewards** 스위치, 멤버는 계정 페이지 「Store daily rewards」(VN 키도 됨, Also claim은 기본 꺼짐), 웹 계정 없는 부계는 주인이 `site_daily_add_player(uid)` + `update internal.site_daily_players set claim = true`. 값의 뜻은 12-07 리셋 뒤 읽기 + 번들로 확인(`runbooks/gift-codes.md` 「0375」). 12-07 첫 실제 수령: 주인 부계 2명 × 5개 전부 `code` 0(확인함, 주인이 붙인 결과). `run_now`가 겹쳐 같은 수령이 한 번 더 나갔던 것을 0376이 막는다. 미해결: VN 본계는 02:10에 이미 받은 상태(VN 하루가 다른 시각에 바뀌는 듯, 미확인). 0370: 주간 WEB* 코드는 공식 사이트 뉴스에만 → Gift codes › **Website codes** 켜기, `internal.gift_site_posts`로 확인. 0371: Delete한 코드가 목록에서 사라짐.
 - **`db push` 0364–0369 들어감 (12-04).** 0364–0367은 확인함 — 0367은 계정 페이지 쉴드 칸이 실데이터로 뜬 주인 스크린샷, 넷 다 공개 키로 PostgREST에 물어 마이그레이션마다 새로 만든 열·함수가 있음(방법은 `log/2026-12.md` 12-04); 0368·0369는 밖에서 구별되는 것이 없어 주인 보고(0368은 이미 있던 함수를 같은 이름·인자로 바꾸고, 0369는 `internal`만 건드림). 남은 것: ① 0365 게임 로그인 — 함수 `game-login`도 배포됨(확인함: GET에 `405 POST only`), 실제 스토어·Auth로는 미실행(`runbooks/game-sign-in.md` 「확인」 1–5) ② 0364 — 아래 줄의 재시작·백필 ③ 0366 Ctrl K 검색의 실데이터 속도 미확인(로컬 20만 행에서 15 ms 미만) ④ 0368·0369 선물 키 — push가 다른 연맹 아래 있던 키를 옮기고 농장 계정을 저장 ID로 넣었다(주인 보고, 수는 `runbooks/gift-codes.md`의 쿼리로).
 - **쉴드 만료 알림 (0367, 12-04) — 설정 남음.** 머지·push 끝. 알림 설정 화면에서 On 칸이 가려져 켤 수 없던 것(#715)과 채널 테스트가 채널당 한 번뿐이던 것(#717)도 고쳐 배포됨(확인함, `deploy` 성공). 주인 몫: ① 두 Windows PC `dw-notify` 재시작 — 했는지 모름(옛 것이면 `shield_alert`를 pg_net과 **두 번** 보냄) ② Supabase Auth **Allow manual linking**(Discord로 로그인한 계정은 상관없음) ③ Settings › Operations › Discord notifications › Shield ending **On**(채널 `kill-day`는 골라 둠, 12-04 기준 꺼져 있음) ④ 계정 페이지 **테스트 보내기** → 폰 푸시. PR 2(관리자의 Discord 명단 매칭)는 아직 없음. `runbooks/shield-alerts.md`.
@@ -95,7 +96,6 @@
 - 11-19 `database is locked` 하나에 ingest가 16시간 죽음 — 잠금 재시도, 무장 안 된 되살리기 트리거 (#628·#631) — `log/2026-11.md`
 - 11-19 끝난 등급 기간을 다시 빌드하면 부재가 사라지던 버그 (0335, v12); CBFW 등급 대거 변동의 진단 — `log/2026-11.md`
 - 11-18 맵 스윕을 게임의 좌표 이동 창으로(`goto-sweep`), 직접 요청·딥링크는 안 됨, BlueStacks 터치 사고 — `log/2026-11.md`
-- 11-18 게임 데이터가 Lua 5.5(패딩 기준·opcode 재번호) → 읽기 고침, `game-names` 1,000행 잘림 (#622) — `log/2026-11.md`
 
 ## 7. 어디를 읽을지
 

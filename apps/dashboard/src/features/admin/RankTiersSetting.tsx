@@ -69,11 +69,27 @@ const METHODS = [
  * WEEKLY, NOT DAILY. The daily boards are only as present as the collector's
  * day, and a member nobody captured on a Tuesday would be indistinguishable
  * from one who did nothing — so a daily floor demotes people for our own gaps.
+ *
+ * WHICH FLOORS COST THE STEP (0378). `any` is 0155: one floor missed is a
+ * step. `both` asks for every floor that is set to have been missed. On the
+ * fortnight to 2026-11-30, `any` sent 14 members from R2 to R1 and 12 of them
+ * had missed one floor only — mostly strong duellers donating a little under
+ * the donation floor, which their donation percentile had already counted.
  */
+export type MinimumRule = 'any' | 'both';
+
 interface Minimums {
   enabled: boolean;
   donation_weekly: number;
   duel_weekly: number;
+  rule: MinimumRule;
+}
+
+/** What the scorer does with the stored value: `both` only when it says
+ * exactly that, `any` for anything else, a missing key included — a typo must
+ * score as before, not as the lenient rule. */
+export function minimumRule(stored: unknown): MinimumRule {
+  return stored === 'both' ? 'both' : 'any';
 }
 
 /** The season rule (0159).
@@ -160,7 +176,9 @@ const FALLBACK: Tiers = {
   weights: { donation: 0.4, duel: 0.6, power_growth: 0 },
   // Off, with no numbers. A floor that shipped with a default would demote
   // people for a rule the alliance never agreed.
-  minimums: { enabled: false, donation_weekly: 0, duel_weekly: 0 },
+  // The rule is the one the alliance had before 0378, so a setting saved
+  // without it opens on what the scorer actually did.
+  minimums: { enabled: false, donation_weekly: 0, duel_weekly: 0, rule: 'any' },
   // Off, with no dates and no sizes, for the same reason: a season rule that
   // shipped with defaults would move people for a rule nobody agreed.
   season_lab: {
@@ -194,7 +212,11 @@ async function fetchTiers(): Promise<Tiers> {
     ...FALLBACK,
     ...stored,
     weights: { ...FALLBACK.weights, ...(stored.weights ?? {}) },
-    minimums: { ...FALLBACK.minimums, ...(stored.minimums ?? {}) },
+    minimums: {
+      ...FALLBACK.minimums,
+      ...(stored.minimums ?? {}),
+      rule: minimumRule(stored.minimums?.rule),
+    },
     season_lab: { ...FALLBACK.season_lab, ...(stored.season_lab ?? {}) },
     // Anything but 'days' is points, which is also what the scorer does with
     // a value it does not recognise.
@@ -377,9 +399,10 @@ export function RankTiersSetting() {
 
         <p className="subtle">
           <strong>Weekly minimums.</strong> The score above is relative — it says who did more than
-          whom, never whether anybody did enough. A member whose weekly donation or duel reading
-          comes in under these drops one rank (R3 → R2, R2 → R1) and is marked in red on the members
-          table. R1 has nothing below it in the game, so an R1 keeps the rank and the mark.
+          whom, never whether anybody did enough. A member whose weekly reading comes in under these
+          — under either floor, or only under both, as chosen below — drops one rank (R3 → R2, R2 →
+          R1) and is marked in red on the members table. R1 has nothing below it in the game, so an
+          R1 keeps the rank and the mark.
           <br />
           Weekly, not daily, and on purpose: a daily figure is only as present as the collector's
           day, so a daily floor would demote people for our own gaps. A week with no reading is
@@ -432,6 +455,26 @@ export function RankTiersSetting() {
             value={draft.minimums.duel_weekly}
           />
         </label>
+
+        <label htmlFor="minimums-rule">
+          Which floors cost the step
+          <Select
+            id="minimums-rule"
+            onChange={(chosen) =>
+              setDraft({ ...draft, minimums: { ...draft.minimums, rule: minimumRule(chosen) } })
+            }
+            value={draft.minimums.rule}
+          >
+            <option value="any">Either floor — missing one is enough</option>
+            <option value="both">Both floors — only a member under every floor that is set</option>
+          </Select>
+        </label>
+        {draft.minimums.rule === 'both' && (
+          <p className="subtle">
+            A member under one floor alone keeps their rank; the report still says which floor they
+            missed. With only one floor set, the two choices are the same.
+          </p>
+        )}
 
         <p className="subtle">
           <strong>Duel scoring.</strong> The duel weight above is applied to the weekly duel points
