@@ -9,7 +9,10 @@
 --   Bravo   not there in round 1, 400 by the end
 --   Charlie both rounds: 100, then 300
 --   Delta   on the board at 0 all event
---   Echo    never on the board (and an officer's tick must not matter here)
+--   Echo    never on the board, ticked present by an officer
+--
+-- Since 0377 the report counts a Frankie day once, not per round: the round
+-- assertions are frankie_rounds' own, the report's tallies are 0377's.
 begin;
 create extension if not exists pgtap with schema extensions;
 
@@ -103,7 +106,7 @@ select pg_temp.hit('c-end', '00000000-0000-4000-8000-00000000d103', 926000000000
 -- Alpha's 100 and Delta's 0 were not re-sent at the end: nothing changed.
 select pg_temp.hit('x-a', '00000000-0000-4000-8000-00000000d101', 9260000000000101, '2026-10-20 15:10Z', 70);
 
--- An officer's tick on a day that has rounds is ignored for Echo.
+-- An officer's tick: frankie_rounds ignores it, the report (0377) does not.
 insert into public.event_attendance (kind, held_on, player_id, attended)
 values ('frankie', '2026-10-17', '00000000-0000-4000-8000-00000000d105', true);
 
@@ -150,17 +153,17 @@ select is(pg_temp.round('2026-10-17', 2, 'Charlie'), 'true 200',
   'round 2: somebody who hit both rounds is present, with the growth only');
 select is(pg_temp.round('2026-10-17', 2, 'Echo'), 'false -', 'round 2: never on the board is absent');
 
--- 11-14. The report: held counts rounds; a day with only a live read can only
--- say who hit, never who did not.
+-- The report (0377): held counts event days; a day with only a live
+-- read can only say who hit, never who did not.
 select is(pg_temp.tally('Alpha'),
-  '{"held": 3, "attended": 2, "missed": 1, "score": 170}'::jsonb,
-  'Alpha: round 1 of 10-17, round 1 of 10-20 (live), missed round 2');
+  '{"held": 2, "attended": 2, "missed": 0, "score": 170}'::jsonb,
+  'Alpha: hit 10-17 (round 1 only is still the day) and 10-20 (live)');
 select is(pg_temp.tally('Charlie'),
-  '{"held": 3, "attended": 2, "missed": 0, "score": 300}'::jsonb,
-  'Charlie: both rounds of 10-17; 10-20''s round 1 is not known');
+  '{"held": 2, "attended": 1, "missed": 0, "score": 300}'::jsonb,
+  'Charlie: 10-17 once, with the board''s total; 10-20 not known');
 select is(pg_temp.tally('Echo'),
-  '{"held": 3, "attended": 0, "missed": 2, "score": null}'::jsonb,
-  'Echo: absent twice on 10-17 whatever the tick says; 10-20 not known');
+  '{"held": 2, "attended": 1, "missed": 0, "score": null}'::jsonb,
+  'Echo: the officer''s tick wins on 10-17; 10-20 not known');
 
 select pg_temp.act_as('00000000-0000-4000-8000-00000000d302');
 select is((select count(*)::int from public.boss_damage_reads), 0, 'a viewer reads no read rows');
