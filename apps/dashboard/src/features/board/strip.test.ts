@@ -14,6 +14,8 @@ const post = (id: string, over: Partial<BoardPost> = {}): BoardPost => ({
   updatedAt: '2026-10-09T12:00:00Z',
   createdBy: null,
   tag: null,
+  categoryId: null,
+  archivedAt: null,
   ...over,
 });
 

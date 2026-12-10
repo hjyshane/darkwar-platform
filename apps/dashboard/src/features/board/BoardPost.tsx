@@ -14,6 +14,7 @@ import {
   useMarkRead,
   useNeighbours,
 } from './board';
+import { boardOf, labelLookup, usePostCategories } from './categories';
 import { useScraps, useToggleScrap } from './scraps';
 import { useRecordView } from './views';
 
@@ -39,6 +40,7 @@ export function BoardPostPage({
   backLabel,
   tagLabel,
   hrefFor,
+  actions,
   children,
 }: {
   config: BoardConfig;
@@ -49,12 +51,17 @@ export function BoardPostPage({
   /** The address of a sibling post, for the previous/next links. Passed in for
    * the same reason `backHref` is: the route belongs to the board, not here. */
   hrefFor: (id: string) => string;
-  /** Editor controls, when the reader may write. Passed in rather than decided
-   * here: which capability applies differs between the two boards. */
+  /** Edit, archive, delete — for the reader who may. In the masthead, under
+   * the facts, where somebody who came to change the post is already looking;
+   * they used to be at the very bottom, under the comments. Passed in rather
+   * than decided here: which capability applies differs between the boards. */
+  actions?: (post: Post) => React.ReactNode;
+  /** Anything else the board's page adds under the post — errors, so far. */
   children?: React.ReactNode;
 }) {
   const t = useT();
   const markRead = useMarkRead(config);
+  const { data: categories } = usePostCategories(boardOf(config));
   // Every open counts (0119), unlike the read mark above which is once per
   // account. The function refuses viewers and drafts, so this is safe to fire
   // before we know whether the post loaded.
@@ -149,6 +156,7 @@ export function BoardPostPage({
 
   const { post, author } = found;
   const tag = tagLabel(post.tag);
+  const category = labelLookup(categories, t)(post.categoryId);
   return (
     <main>
       <article>
@@ -162,8 +170,12 @@ export function BoardPostPage({
             <RichTitle title={translated?.title ?? post.title} />
             {post.pinned && <span className="badge badge-fresh">{t('pinned')}</span>}
             {post.liveAt === null && <span className="badge badge-missing">{t('draft')}</span>}
+            {post.archivedAt !== null && (
+              <span className="badge badge-missing">{t('archived')}</span>
+            )}
           </h2>
           <div className="post-meta">
+            {category !== null && <span className="post-tag">{category}</span>}
             {tag !== null && <span className="post-tag">{tag}</span>}
             {author !== null && <span className="post-author">{author}</span>}
             <time dateTime={post.liveAt ?? post.createdAt}>
@@ -180,6 +192,7 @@ export function BoardPostPage({
               </span>
             )}
           </div>
+          {actions !== undefined && <div className="post-actions">{actions(post)}</div>}
         </header>
         <p className="post-translate">
           <TranslateControl
@@ -201,6 +214,7 @@ export function BoardPostPage({
           comments has not. */}
       <Comments config={config} postId={post.id} />
       <PostNav
+        archived={post.archivedAt !== null}
         backHref={backHref}
         backLabel={backLabel}
         config={config}
@@ -273,6 +287,7 @@ function PostNav({
   config,
   postId,
   createdAt,
+  archived,
   backHref,
   backLabel,
   hrefFor,
@@ -280,12 +295,13 @@ function PostNav({
   config: BoardConfig;
   postId: string;
   createdAt: string;
+  archived: boolean;
   backHref: string;
   backLabel: string;
   hrefFor: (id: string) => string;
 }) {
   const t = useT();
-  const { data } = useNeighbours(config, postId, createdAt);
+  const { data } = useNeighbours(config, postId, createdAt, archived);
   const newer = data?.newer ?? null;
   const older = data?.older ?? null;
   return (

@@ -406,9 +406,13 @@ def guide_message(
     re-states the pre-0133 keys in this shape so the change does not re-announce
     the board.
     """
+    # Since 0382 `category` is the label the writer picked, snapshotted when the
+    # guide was saved; the three keys below are rows written before that. An
+    # uncategorised guide carries '', and gets no kind line rather than an empty
+    # pair of underscores, which Discord prints as they are.
     kind = {"info": "Information", "strategy": "Strategy", "tip": "Tip"}.get(category, category)
     text, images = split_images(body)
-    lines = [f"_{kind}_", "", text.strip()]
+    lines = [f"_{kind}_", "", text.strip()] if kind.strip() else [text.strip()]
     if len(images) > 1:
         lines += ["", f"_{len(images)} pictures — the rest are on the dashboard._"]
     if dashboard_url is not None:

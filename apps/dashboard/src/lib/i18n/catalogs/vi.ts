@@ -498,8 +498,6 @@ export const vi: Catalog = {
   'Delete this plan': 'Xóa kế hoạch này',
   'Delete this section? This cannot be undone.': 'Xóa mục này? Không thể hoàn tác.',
   'Delete {name}? It can be restored for 30 days.': 'Xóa {name}? Có thể khôi phục trong 30 ngày.',
-  'Delete {name}? This cannot be undone. To only hide it, use Edit → Unpublish.':
-    'Xóa {name}? Không thể hoàn tác. Nếu chỉ muốn ẩn, dùng Sửa → Hủy xuất bản.',
   'Deleted.': 'Đã xóa.',
   'Deleting…': 'Đang xóa…',
   'Deliver Rare Earth Alloy here: 100,000 alliance / 10,000 personal points each.':
@@ -1505,7 +1503,6 @@ export const vi: Catalog = {
   'Since {when}': 'Từ {when}',
   'Six four-hour slots a day; each runs one of the themes below.':
     'Sáu khung bốn giờ mỗi ngày; mỗi khung chạy một trong các chủ đề bên dưới.',
-  Size: 'Kích thước',
   'Size of the picture the caret is on — normal, wide, small':
     'Kích thước hình ảnh tại con trỏ — bình thường, rộng, nhỏ',
   'Size {size}': 'Kích thước {size}',
@@ -2059,7 +2056,6 @@ export const vi: Catalog = {
   'the next alliance': 'liên minh kế tiếp',
   'the one members are told to follow': 'cái mà thành viên được bảo làm theo',
   'the season': 'mùa giải',
-  'this guide': 'hướng dẫn này',
   'this one is ours': 'cái này là của ta',
   'this week': 'tuần này',
   to: 'đến',
@@ -2643,6 +2639,98 @@ export const vi: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     'Mỗi ngày một lần, sau khi máy chủ đặt lại, trang này đọc các trang phần thưởng của bạn trên cửa hàng web chính thức (điểm danh, nhiệm vụ, trung tâm thành viên) bằng khóa Gift Center đã liên kết ở trên, khi các sĩ quan của bạn đang bật nó. Đánh dấu "Nhận luôn" cho một nhân vật để nó nhận luôn những gì đã sẵn sàng: điểm danh, nhiệm vụ đã hoàn thành, các gói và vàng hằng tuần ở trung tâm thành viên. Nó không bao giờ mua gì hay tiêu điểm. Bạn có thể tắt cả hai ở đây bất cứ lúc nào.',
   'Also claim': 'Nhận luôn',
+  // Boards: categories, archive, multi-select, editor screen (0382)
+  '(removed category)': '(danh mục đã xóa)',
+  '+ New category': '+ Danh mục mới',
+  'A draft is visible only to people who may post a notice. Posting puts it on the board and in Discord.':
+    'Bản nháp chỉ những người được đăng thông báo mới thấy. Đăng sẽ đưa nó lên bảng và Discord.',
+  Add: 'Thêm',
+  'All on this page': 'Tất cả trên trang này',
+  Archive: 'Lưu trữ',
+  Archived: 'Đã lưu trữ',
+  'Back to the guide': 'Quay lại hướng dẫn',
+  'Back to the notice': 'Quay lại thông báo',
+  Categories: 'Danh mục',
+  Colour: 'Màu',
+  'Ctrl+B bold, Ctrl+I italic, Ctrl+K link — ⌘ on a Mac.':
+    'Ctrl+B in đậm, Ctrl+I in nghiêng, Ctrl+K liên kết — trên Mac dùng ⌘.',
+  'Default for notices': 'Mặc định cho thông báo',
+  'Delete {count} posts? This cannot be undone. Archive keeps them instead.':
+    'Xóa {count} bài? Không thể hoàn tác. Lưu trữ thì sẽ giữ lại chúng.',
+  'Delete {name}? This cannot be undone. Archive keeps it off the board instead.':
+    'Xóa {name}? Không thể hoàn tác. Lưu trữ thì chỉ gỡ nó khỏi bảng.',
+  Discord: 'Discord',
+  'Done selecting': 'Xong chọn',
+  Drafts: 'Bản nháp',
+  'Editor view': 'Chế độ xem trình soạn thảo',
+  Filing: 'Phân loại',
+  'Formatting help': 'Trợ giúp định dạng',
+  'From (UTC)': 'Từ (UTC)',
+  'To (UTC)': 'Đến (UTC)',
+  'Guide categories': 'Danh mục hướng dẫn',
+  'Notice categories': 'Danh mục thông báo',
+  'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
+    'Để trống ngày cho thông báo cố định. Giờ tính theo UTC, cùng đồng hồ với lúc tuần game được đặt lại.',
+  'Leave without saving? What you changed here will be lost.':
+    'Rời đi mà không lưu? Những gì bạn đã thay đổi ở đây sẽ mất.',
+  'Move down': 'Chuyển xuống',
+  'Move up': 'Chuyển lên',
+  'Move to category': 'Chuyển sang danh mục',
+  'Move to…': 'Chuyển đến…',
+  'Move “{label}” down': 'Chuyển “{label}” xuống',
+  'Move “{label}” up': 'Chuyển “{label}” lên',
+  'Name of “{label}”': 'Tên của “{label}”',
+  'New category name': 'Tên danh mục mới',
+  'New notice': 'Thông báo mới',
+  'No categories yet. Add the first below.':
+    'Chưa có danh mục nào. Thêm danh mục đầu tiên bên dưới.',
+  'No category': 'Không có danh mục',
+  'No changes yet': 'Chưa có thay đổi',
+  'Nothing here with that address.': 'Không có gì ở địa chỉ này.',
+  'Nothing matches.': 'Không có kết quả phù hợp.',
+  'Nothing to preview yet.': 'Chưa có gì để xem trước.',
+  'Nothing was changed. That needs the edit capability.':
+    'Không có gì thay đổi. Việc đó cần quyền sửa.',
+  'Nothing was removed. That needs the edit capability.':
+    'Không có gì bị gỡ. Việc đó cần quyền sửa.',
+  'Off the board, still readable at its address and under Archived':
+    'Gỡ khỏi bảng, vẫn đọc được tại địa chỉ của nó và trong mục Đã lưu trữ',
+  'On the board': 'Trên bảng',
+  'On the board, and posted to Discord': 'Trên bảng và đã đăng lên Discord',
+  'Pin it — pinned notices are the only ones the landing screen shows':
+    'Ghim — màn hình chính chỉ hiện các thông báo được ghim',
+  'Post a notice': 'Đăng thông báo',
+  'Post notice': 'Đăng thông báo này',
+  'Posting a notice needs an admin.': 'Đăng thông báo cần quản trị viên.',
+  Published: 'Đã xuất bản',
+  'Remove “{label}”? Posts filed under it stay, without a category. Nothing is deleted.':
+    'Gỡ “{label}”? Các bài trong danh mục này vẫn còn, chỉ không có danh mục. Không có gì bị xóa.',
+  'Restore to the board': 'Đưa lại lên bảng',
+  'Saved {time}': 'Đã lưu lúc {time}',
+  'Search titles and text': 'Tìm trong tiêu đề và nội dung',
+  'Select text first, then press a button; press it again to take it off.':
+    'Chọn văn bản trước, rồi bấm nút; bấm lại để bỏ.',
+  'Select “{title}”': 'Chọn “{title}”',
+  'Selected posts': 'Bài đã chọn',
+  'Show everything': 'Hiện tất cả',
+  'Side by side': 'Song song',
+  Unpin: 'Bỏ ghim',
+  'Unsaved changes': 'Có thay đổi chưa lưu',
+  'Which posts': 'Bài nào',
+  'Who sees it': 'Ai thấy được',
+  Write: 'Viết',
+  'Writers pick from this list. Renaming changes the chip on every post filed under it; removing one leaves its posts without a category.':
+    'Người viết chọn từ danh sách này. Đổi tên sẽ đổi nhãn trên mọi bài thuộc danh mục đó; gỡ một danh mục thì các bài của nó sẽ không còn danh mục.',
+  'Writing guides needs the guide capability. An officer can.':
+    'Viết hướng dẫn cần quyền hướng dẫn. Sĩ quan thì viết được.',
+  archived: 'đã lưu trữ',
+  'e.g. Zombie Siege': 'vd: Vây thành zombie',
+  'this post': 'bài này',
+  '{done} of {total} changed. The rest need the edit capability.':
+    'Đã đổi {done}/{total}. Số còn lại cần quyền sửa.',
+  '{done} of {total} deleted. The rest need the delete capability.':
+    'Đã xóa {done}/{total}. Số còn lại cần quyền xóa.',
+  '“{label}” is already on the list.': '“{label}” đã có trong danh sách.',
   // Participation: who to count on (0381)
   'Who to count on': 'Thành viên đáng tin cậy',
   Core: 'Nòng cốt',
