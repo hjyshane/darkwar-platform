@@ -2669,7 +2669,7 @@ export const de: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     'Einmal am Tag, nach dem Server-Reset, liest diese Seite deine Belohnungsseiten im offiziellen Web-Store (Anwesenheit, Missionen, Mitgliedercenter) mit dem oben verknüpften Gift-Center-Schlüssel, solange deine Offiziere es eingeschaltet haben. Setze bei einem Charakter den Haken bei „Auch abholen“, damit dort auch abgeholt wird, was bereitliegt: der Check-in, erledigte Missionen sowie die Pakete und das wöchentliche Gold im Mitgliedercenter. Es wird nie etwas gekauft und es werden keine Punkte ausgegeben. Du kannst beides hier jederzeit ausschalten.',
   'Also claim': 'Auch abholen',
-  // Participation: who to count on (0380)
+  // Participation: who to count on (0381)
   'Who to count on': 'Auf wen Verlass ist',
   Core: 'Kern',
   '[activity] Active': 'Aktiv',

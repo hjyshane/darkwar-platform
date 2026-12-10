@@ -2672,7 +2672,7 @@ export const es: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     'Una vez al día, tras el reinicio del servidor, este sitio lee tus páginas de recompensas en la tienda web oficial (asistencia, misiones, centro de miembros) con la clave del Gift Center vinculada arriba, mientras tus oficiales lo tengan activado. Marca «Reclamar también» en un personaje para que además reclame lo que esté listo: el registro diario, las misiones completadas y los paquetes y el oro semanal del centro de miembros. Nunca compra nada ni gasta puntos. Puedes desactivar cualquiera de los dos aquí en cualquier momento.',
   'Also claim': 'Reclamar también',
-  // Participation: who to count on (0380)
+  // Participation: who to count on (0381)
   'Who to count on': 'Con quién contar',
   Core: 'Núcleo',
   '[activity] Active': 'Activo',

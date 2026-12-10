@@ -1,4 +1,4 @@
--- 0380: member_activity, the roster's own evidence of play.
+-- 0381: member_activity, the roster's own evidence of play.
 --
 -- Fixed dates, game days 2026-09-14 to 09-17, so nothing depends on the day
 -- the suite runs. Four members, one of each kind the function has to tell

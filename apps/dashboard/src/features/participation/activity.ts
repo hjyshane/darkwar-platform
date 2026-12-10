@@ -1,5 +1,5 @@
 // Who to count on (2026-12-10): one standing per member from two sources —
-// the roster's own evidence of play (`member_activity`, 0380) and the events
+// the roster's own evidence of play (`member_activity`, 0381) and the events
 // they took part in (`member_participation`, 0204/0290).
 //
 // PLAY is a step between two game days the member was seen on the roster
@@ -7,7 +7,7 @@
 // online. A fall counts like a rise: troops die and go to the hospital on a
 // kill day or in an event, which is play. A fall while the member stayed
 // offline does not: that is a city being hit, and in production it was the
-// two biggest falls on the roster (0380's header).
+// two biggest falls on the roster (0381's header).
 //
 // Where the lines sit is judgement, set once here so the screen, its
 // explanation and the tests agree. They were checked against CBFW's
@@ -17,7 +17,7 @@
 import { supabase } from '../../lib/supabase';
 import { type ParticipationRow, blackGoldExpected, tallyCounts } from './data';
 
-/** One row of `member_activity` (0380). One per current member. */
+/** One row of `member_activity` (0381). One per current member. */
 export interface ActivityRow {
   player_id: string;
   current_name: string | null;

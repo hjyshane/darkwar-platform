@@ -77,7 +77,7 @@ export const BOARDS: ReadonlyArray<[Board, string]> = [
  * form, which sat under the table where it took a scroll to the bottom to
  * reach. Only people with data.enter get the second. The third (2026-12-10),
  * who to count on, is for officers and admins: it reads roster history only
- * they may read (0380). */
+ * they may read (0381). */
 type View = 'report' | 'record' | 'active';
 
 /** The period tabs. Inside a season: this season, the one before it, then the

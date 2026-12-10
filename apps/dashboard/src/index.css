@@ -5736,7 +5736,7 @@ button.tile-grid:hover:not(:disabled) {
   white-space: nowrap;
 }
 
-/* Who to count on (0380). Core and dormant reuse .badge-fresh and
+/* Who to count on (0381). Core and dormant reuse .badge-fresh and
  * .badge-loss; these are the two between. The standing is always written, so
  * the colour only reinforces it. Both tokens have dark values. */
 .activity-active {

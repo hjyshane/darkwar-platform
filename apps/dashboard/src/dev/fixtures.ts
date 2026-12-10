@@ -1118,10 +1118,10 @@ const PARTICIPATION_ROWS = [
   }),
 ];
 
-/** Who to count on (0380), over the 14 days the view opens on — computed by the
+/** Who to count on (0381), over the 14 days the view opens on — computed by the
  *  same function so the keys match. Shane plays daily and turns up: core. Mira
  *  fought (power down, kills up) and is under half on the duel: low. Kova lost
- *  power while offline for nine days: dormant, the case 0380 exists for. Dex
+ *  power while offline for nine days: dormant, the case 0381 exists for. Dex
  *  plays daily but skipped every event: active. */
 const ACTIVITY_WINDOW = activityWindow(new Date(NOW), 14);
 

@@ -1,6 +1,6 @@
 // Who to count on when planning an event (2026-12-10): every current member
 // with a standing — core, active, low, dormant — and the figures behind it.
-// Officers only: the roster history it reads is theirs (0066, 0380).
+// Officers only: the roster history it reads is theirs (0066, 0381).
 //
 // The verdict is activity.ts's; this screen only shows it, says why, and lets
 // an officer copy the names of one standing into chat.

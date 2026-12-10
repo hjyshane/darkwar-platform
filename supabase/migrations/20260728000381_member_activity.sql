@@ -1,4 +1,4 @@
--- 0380: member_activity - who is actually playing, read off the roster's own
+-- 0381: member_activity - who is actually playing, read off the roster's own
 -- power, kills and presence. One row per current member.
 --
 -- Asked for on 2026-12-10: the members to count on when planning an event,
@@ -230,7 +230,7 @@ comment on function public.member_activity(timestamptz, timestamptz) is
   'One row per current member over [p_from, p_to): game days seen on the '
   'roster, steps between them across which power or kills changed in either '
   'direction, and how many of those the member was online for, with the last '
-  'evidence of being online (0380). Officers and admins only; anybody else, a '
+  'evidence of being online (0381). Officers and admins only; anybody else, a '
   'reversed range or one over 92 days gets nothing.';
 
 revoke all on function public.member_activity(timestamptz, timestamptz) from public, anon;
