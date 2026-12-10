@@ -19,6 +19,7 @@ export function TableSearch({
   unit,
   shown,
   total,
+  filtered = false,
   children,
 }: {
   value: string;
@@ -28,6 +29,9 @@ export function TableSearch({
   unit: string;
   shown: number;
   total: number;
+  /** Other filters beside the search are narrowing the table too (chips, say),
+   * so "{shown} of {total}" is the honest count even with the box empty. */
+  filtered?: boolean;
   /** Extra controls for this table — the favourites filter, so far. */
   children?: React.ReactNode;
 }) {
@@ -47,7 +51,7 @@ export function TableSearch({
         />
       </label>
       <output className="count" htmlFor={id}>
-        {value.trim() === ''
+        {value.trim() === '' && !filtered
           ? t('{total} {unit}', { total, unit })
           : t('{shown} of {total} {unit}', { shown, total, unit })}
       </output>

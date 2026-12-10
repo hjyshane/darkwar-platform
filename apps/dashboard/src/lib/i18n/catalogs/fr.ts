@@ -2721,4 +2721,10 @@ export const fr: Catalog = {
     "Noyau : a joué sur {core_play} % des intervalles, en ligne depuis moins de {core_hours} heures, a marqué sur {core_duel} % des jours de duel et a participé à la moitié des événements où il était attendu. Actif : joue régulièrement mais manque l'un de ces critères. Faible : a joué sur moins de {active_play} % des intervalles, hors ligne depuis {active_hours} heures, ou a marqué sur moins de {active_duel} % des jours de duel. Inactif : a joué sur moins de {dormant_play} % des intervalles, ou hors ligne depuis une semaine. Pas assez de données : vu dans la liste moins de quatre jours.",
   'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
     "Les jours de duel et les événements n'ont pas pu être chargés ({error}) : ces statuts reposent seulement sur les jours joués et la dernière connexion.",
+  '[activity] Rank': 'Rang',
+  'No rank': 'Sans rang',
+  'Clear filters': 'Effacer les filtres',
+  'Then by': 'Puis par',
+  'Reverse the order': "Inverser l'ordre",
+  'No member matches these filters.': 'Aucun membre ne correspond à ces filtres.',
 };

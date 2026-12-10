@@ -2708,4 +2708,10 @@ export const es: Catalog = {
     'Núcleo: jugó en el {core_play}% de los tramos, en línea en las últimas {core_hours} horas, puntuó en el {core_duel}% de los días de Duel y participó en la mitad de los eventos en que se le esperaba. Activo: juega con regularidad pero falla en uno de esos. Bajo: jugó en menos del {active_play}% de los tramos, desconectado durante {active_hours} horas, o puntuó en menos del {active_duel}% de los días de Duel. Inactivo: jugó en menos del {dormant_play}% de los tramos, o desconectado durante una semana. Datos insuficientes: visto en la lista menos de cuatro días.',
   'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
     'No se pudieron cargar los días de Duel ni los eventos ({error}), así que estos estados se basan solo en los días jugados y la última conexión.',
+  '[activity] Rank': 'Rango',
+  'No rank': 'Sin rango',
+  'Clear filters': 'Borrar filtros',
+  'Then by': 'Luego por',
+  'Reverse the order': 'Invertir el orden',
+  'No member matches these filters.': 'Ningún miembro coincide con estos filtros.',
 };

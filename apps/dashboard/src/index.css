@@ -5736,6 +5736,47 @@ button.tile-grid:hover:not(:disabled) {
   white-space: nowrap;
 }
 
+/* Who to count on: the filter chips. One group per line, its name first; the
+ * chips are .server-link buttons, whose pressed state the stylesheet already
+ * draws. A chip with nothing behind it under the other filters is dimmed, not
+ * removed, so the row does not reflow under the reader's finger. */
+.activity-filters {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.activity-filter {
+  align-items: center;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+/* Floated, so it is an ordinary flex item at the start of the row rather than
+ * the fieldset's rendered legend drawn above it. */
+.activity-filter-label {
+  color: var(--fg-muted);
+  float: left;
+  padding: 0;
+  font-size: var(--text-sm);
+  margin-right: var(--space-2);
+  min-width: 4.5rem;
+}
+
+.activity-filter .server-link:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.activity-sort {
+  margin-bottom: var(--space-3);
+}
+
 /* Who to count on (0381). Core and dormant reuse .badge-fresh and
  * .badge-loss; these are the two between. The standing is always written, so
  * the colour only reinforces it. Both tokens have dark values. */

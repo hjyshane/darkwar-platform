@@ -2705,4 +2705,10 @@ export const de: Catalog = {
     'Kern: in {core_play} % der Abschnitte gespielt, in den letzten {core_hours} Stunden online, an {core_duel} % der Duelltage gepunktet und bei der Hälfte der erwarteten Events dabei. Aktiv: spielt regelmäßig, verfehlt aber eines davon. Schwach: in weniger als {active_play} % der Abschnitte gespielt, seit {active_hours} Stunden offline oder an weniger als {active_duel} % der Duelltage gepunktet. Inaktiv: in weniger als {dormant_play} % der Abschnitte gespielt oder seit einer Woche offline. Zu wenig Daten: an weniger als vier Tagen in der Liste gesehen.',
   'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
     'Duelltage und Events konnten nicht geladen werden ({error}), daher beruhen diese Einstufungen nur auf gespielten Tagen und zuletzt online.',
+  '[activity] Rank': 'Rang',
+  'No rank': 'Kein Rang',
+  'Clear filters': 'Filter zurücksetzen',
+  'Then by': 'Dann nach',
+  'Reverse the order': 'Reihenfolge umkehren',
+  'No member matches these filters.': 'Kein Mitglied passt zu diesen Filtern.',
 };

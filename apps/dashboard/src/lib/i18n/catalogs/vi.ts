@@ -2679,4 +2679,10 @@ export const vi: Catalog = {
     'Nòng cốt: chơi ở {core_play}% số khoảng, trực tuyến trong {core_hours} giờ qua, có điểm ở {core_duel}% số ngày Duel và tham gia một nửa số sự kiện được kỳ vọng. Hoạt động: chơi đều nhưng thiếu một trong các điều đó. Thấp: chơi ở dưới {active_play}% số khoảng, ngoại tuyến {active_hours} giờ, hoặc có điểm ở dưới {active_duel}% số ngày Duel. Ngủ đông: chơi ở dưới {dormant_play}% số khoảng, hoặc ngoại tuyến một tuần. Không đủ dữ liệu: thấy trong danh sách dưới bốn ngày.',
   'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
     'Không tải được ngày Duel và sự kiện ({error}), nên các xếp loại này chỉ dựa trên ngày đã chơi và lần trực tuyến cuối.',
+  '[activity] Rank': 'Cấp bậc',
+  'No rank': 'Không có cấp bậc',
+  'Clear filters': 'Xóa bộ lọc',
+  'Then by': 'Sau đó theo',
+  'Reverse the order': 'Đảo thứ tự',
+  'No member matches these filters.': 'Không có thành viên nào khớp các bộ lọc này.',
 };

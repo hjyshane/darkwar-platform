@@ -2690,4 +2690,10 @@ export const tr: Catalog = {
     'Çekirdek: aralıkların %{core_play} kadarında oynadı, son {core_hours} saat içinde çevrimiçi oldu, duel günlerinin %{core_duel} kadarında puan aldı ve beklendiği etkinliklerin yarısına katıldı. Aktif: düzenli oynuyor ama bunlardan birini kaçırıyor. Düşük: aralıkların %{active_play} kadarından azında oynadı, {active_hours} saattir çevrimdışı ya da duel günlerinin %{active_duel} kadarından azında puan aldı. Pasif: aralıkların %{dormant_play} kadarından azında oynadı ya da bir haftadır çevrimdışı. Yeterli veri yok: kadroda dört günden az görüldü.',
   'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
     'Duel günleri ve etkinlikler yüklenemedi ({error}), bu yüzden bu durumlar yalnızca oynanan günlere ve son çevrimiçi zamana dayanıyor.',
+  '[activity] Rank': 'Rütbe',
+  'No rank': 'Rütbe yok',
+  'Clear filters': 'Filtreleri temizle',
+  'Then by': 'Sonra',
+  'Reverse the order': 'Sırayı ters çevir',
+  'No member matches these filters.': 'Bu filtrelere uyan üye yok.',
 };
