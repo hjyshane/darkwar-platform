@@ -134,8 +134,9 @@ export function WatchGameEvent({
       </div>
       <p className="subtle">
         Makes a window board for it: an alarm when it opens and before it closes, each time the game
-        lists it. Zombie Siege and Frankie are not listed: their alarms follow the times the
-        alliance picks.
+        lists it. Shops, packs and passes are left out. Zombie Siege, Frankie and the Black Gold
+        battles are not listed either: their alarms follow the times the alliance picks. Server
+        Clash, Kill Day and Arena are added by hand, with "Add an entry".
       </p>
       {problem !== null && <p className="error">{problem}</p>}
     </div>

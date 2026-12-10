@@ -19,6 +19,8 @@ const mock = vi.hoisted(() => ({
   channels: [] as string[],
   routing: null as unknown,
   picks: [] as unknown[],
+  hidden: [] as unknown[],
+  orphaned: [] as string[],
   calls: [] as string[],
   inputs: {} as Record<string, unknown[]>,
 }));
@@ -66,12 +68,16 @@ vi.mock('./alarms', () => {
     useGameEventsForServer: () => ({ data: [] }),
     useReminderRouting: () => ({ data: mock.routing }),
     useUnplacedPicks: () => ({ data: mock.picks }),
+    useHiddenEntries: () => ({ data: mock.hidden }),
+    useUnhideEntry: mutation('unhide'),
+    useRestoreGameBoard: mutation('restore'),
+    useOrphanedGameEntries: () => ({ data: mock.orphaned }),
     useSaveEntryAlarms: mutation('save'),
     useSendOnce: mutation('send'),
     useHideEntry: mutation('hide'),
     useReleaseEntryTimes: mutation('release'),
     useSaveBoard: mutation('save-board'),
-    useSavePingRole: mutation('ping'),
+    useSavePing: mutation('ping'),
     useWatchGameEvent: mutation('watch'),
     useCreateBoard: mutation('create-board'),
     useDeleteBoard: mutation('delete-board'),
@@ -89,6 +95,7 @@ function board(patch: Partial<AlarmBoard>): AlarmBoard {
     kind: 'point',
     channel: null,
     pingRoleId: null,
+    pingEveryone: false,
     startReminders: [720, 60, 5],
     closeReminders: [720, 60, 5],
     alarmOnOpen: true,
@@ -120,6 +127,7 @@ function siege(): AlarmEntry {
     sourceKey: 'pick:siege:1',
     alarmMessage: 'Shields up before {start}',
     timesLocked: false,
+    ping: null,
     steps: [step(720), step(60), step(5)],
   };
 }
@@ -131,6 +139,12 @@ function sent(entry: AlarmEntry): Delivery {
     deliveredAt: iso(Date.now() - 9 * HOUR),
     expiredAt: null,
   };
+}
+
+/** Pick an option of the themed Select labelled `label`. */
+function choose(label: string, option: string) {
+  fireEvent.click(screen.getByLabelText(label));
+  fireEvent.click(screen.getByRole('option', { name: option }));
 }
 
 function renderPage() {
@@ -152,6 +166,8 @@ beforeEach(() => {
   mock.channels = ['general'];
   mock.routing = { enabled: true, channel: 'general' };
   mock.picks = [];
+  mock.hidden = [];
+  mock.orphaned = [];
   mock.calls = [];
   mock.inputs = {};
 });
@@ -202,6 +218,8 @@ describe('AlarmsPage', () => {
     await waitFor(() => expect(mock.calls).toEqual(['save']));
     // The message on screen may be hours old; null means "not edited, leave it".
     expect(mock.inputs.save?.[0]).toMatchObject({ entryId: 'ev-siege', message: null });
+    // Nor its ping: untouched, it is not in the write at all.
+    expect(mock.inputs.save?.[0]).not.toHaveProperty('ping');
   });
 
   test('"back to board defaults" then Save leaves the message alone too', async () => {
@@ -283,7 +301,7 @@ describe('AlarmsPage', () => {
     expect(mock.calls).toEqual([]);
   });
 
-  test('"use for every board" sets only the ping role on the other boards, in one call', async () => {
+  test('"use for every board" sets only the ping on the other boards, in one call', async () => {
     mock.role = 'officer';
     mock.boards = [
       board({}),
@@ -292,18 +310,133 @@ describe('AlarmsPage', () => {
     ];
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'Edit: Zombie Siege' }));
-    fireEvent.change(screen.getByLabelText('Ping role ID (optional)'), {
+    choose('Ping', 'A role');
+    fireEvent.change(screen.getByLabelText('Role ID'), {
       target: { value: '123456789012345678' },
     });
-    fireEvent.click(screen.getByLabelText('Use for every board'));
+    fireEvent.click(screen.getByLabelText('Use this ping for every board'));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mock.calls).toEqual(['save-board', 'ping']));
-    // The whole-board save touched this board only; the others got the role alone.
+    // The whole-board save touched this board only; the others got the ping alone.
     expect(mock.inputs['save-board']).toHaveLength(1);
     expect(mock.inputs['save-board']?.[0]).toMatchObject({ category: 'game_zombie_siege' });
     expect(mock.inputs.ping).toEqual([
-      { pingRoleId: '123456789012345678', categories: ['game_bio_mutant', 'server_clash'] },
+      {
+        pingRoleId: '123456789012345678',
+        pingEveryone: false,
+        categories: ['game_bio_mutant', 'server_clash'],
+      },
     ]);
+  });
+
+  test('a board can ping @everyone instead of a role', async () => {
+    mock.role = 'officer';
+    mock.boards = [board({ pingRoleId: '123456789012345678' })];
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit: Zombie Siege' }));
+    choose('Ping', '@everyone');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mock.calls).toEqual(['save-board']));
+    expect(mock.inputs['save-board']?.[0]).toMatchObject({
+      pingRoleId: null,
+      pingEveryone: true,
+    });
+  });
+
+  test('whom an entry pings is on its row', () => {
+    mock.boards = [board({ pingEveryone: true })];
+    renderPage();
+    expect(screen.getByText('pings @everyone')).toBeTruthy();
+  });
+
+  test("an entry's own ping is saved with its alarms, and only when changed", async () => {
+    mock.role = 'officer';
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: /Alarms and message/ }));
+    choose('Ping', '@everyone');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mock.calls).toEqual(['save']));
+    expect(mock.inputs.save?.[0]).toMatchObject({ entryId: 'ev-siege', ping: 'everyone' });
+  });
+
+  test('adding Server Clash names the entry and makes its board', async () => {
+    mock.role = 'officer';
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Add an entry' }));
+    choose('Game event', 'Server Clash');
+    expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe('Server Clash');
+    expect(screen.getByLabelText('Board').textContent).toBe('Server Clash (new board)');
+    choose('Ping', '@everyone');
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mock.calls).toEqual(['add']));
+    expect(mock.inputs.add?.[0]).toMatchObject({
+      title: 'Server Clash',
+      category: 'server-clash',
+      ping: 'everyone',
+      newBoard: { category: 'server-clash', label: 'Server Clash' },
+    });
+  });
+
+  test('adding a game event the alliance has a board for uses that board', async () => {
+    mock.role = 'officer';
+    mock.boards = [board({}), board({ category: 'kill', label: 'Kill day' })];
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Add an entry' }));
+    choose('Game event', 'Kill Day');
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mock.calls).toEqual(['add']));
+    expect(mock.inputs.add?.[0]).toMatchObject({ title: 'Kill Day', category: 'kill', ping: null });
+    expect(mock.inputs.add?.[0]).not.toHaveProperty('newBoard');
+  });
+
+  test('the add form lists the game events, not the calendar', () => {
+    mock.role = 'officer';
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Add an entry' }));
+    fireEvent.click(screen.getByLabelText('Game event'));
+    const names = screen.getAllByRole('option').map((option) => option.textContent);
+    for (const name of ['Frankie', 'Black Gold', 'Kill Day', 'Arena', 'Capital Clash']) {
+      expect(names).toContain(name);
+    }
+    expect(names).toContain('Server Clash');
+    expect(names).toContain('Zombie Siege');
+    expect(names).toContain('Season event');
+  });
+
+  test('a game board the picks made again is offered while its entries are off it', async () => {
+    mock.role = 'officer';
+    mock.boards = [board({}), board({ category: 'game_black_gold', label: 'Black Gold' })];
+    mock.orphaned = ['black_gold:1:2026-12-13', 'black_gold:2:2026-12-13'];
+    renderPage();
+    const offered = screen.getByRole('group', { name: 'Game boards to restore' });
+    expect(within(offered).getByText('board here · 2 entries off it')).toBeTruthy();
+    fireEvent.click(within(offered).getByRole('button', { name: 'Restore: Black Gold' }));
+    await waitFor(() => expect(mock.calls).toEqual(['restore']));
+    expect(mock.inputs.restore?.[0]).toMatchObject({ category: 'game_black_gold' });
+  });
+
+  test('a deleted game board can be restored', async () => {
+    mock.role = 'officer';
+    renderPage();
+    const missing = screen.getByRole('group', { name: 'Game boards to restore' });
+    // Zombie Siege is there; the rest of the game's boards are not.
+    expect(within(missing).queryByText('Zombie Siege')).toBeNull();
+    fireEvent.click(within(missing).getByRole('button', { name: 'Restore: Black Gold' }));
+    await waitFor(() => expect(mock.calls).toEqual(['restore']));
+    expect(mock.inputs.restore?.[0]).toMatchObject({
+      category: 'game_black_gold',
+      sourceKeyPrefix: 'black_gold:',
+    });
+  });
+
+  test('a hidden game entry can be shown again', async () => {
+    mock.role = 'officer';
+    mock.hidden = [{ id: 'ev-bg', title: 'Black Gold, team A', startsAt: iso(Date.now() + HOUR) }];
+    renderPage();
+    expect(screen.getByText('Hidden game entries (1)')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show again: Black Gold, team A' }));
+    await waitFor(() => expect(mock.calls).toEqual(['unhide']));
+    expect(mock.inputs.unhide).toEqual(['ev-bg']);
   });
 
   test('an officer is told a board on a switched-off channel sends nothing', () => {
