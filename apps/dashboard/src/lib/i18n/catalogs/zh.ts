@@ -2691,4 +2691,10 @@ export const zh: Catalog = {
     '核心：{core_play}% 的区间在玩，{core_hours} 小时内上线过，{core_duel}% 的 Duel 日有得分，并参加了一半被期待参加的活动。活跃：经常在玩，但其中一项不足。偏低：在玩的区间不足 {active_play}%，离线已 {active_hours} 小时，或 Duel 日得分不足 {active_duel}%。休眠：在玩的区间不足 {dormant_play}%，或离线一周。数据不足：在名单上出现不足四天。',
   'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
     '无法加载 Duel 天数和活动（{error}），因此这些评定仅基于游戏天数和最后在线。',
+  '[activity] Rank': '等级',
+  'No rank': '无等级',
+  'Clear filters': '清除筛选',
+  'Then by': '其次',
+  'Reverse the order': '反转顺序',
+  'No member matches these filters.': '没有符合这些筛选条件的成员。',
 };

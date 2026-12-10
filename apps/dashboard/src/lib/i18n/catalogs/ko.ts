@@ -2752,4 +2752,10 @@ export const ko: Catalog = {
     '주력: 구간의 {core_play}% 이상 플레이, {core_hours}시간 안에 접속, 결투일의 {core_duel}% 이상 점수, 기대된 이벤트의 절반 이상 참여. 활동: 꾸준히 플레이하지만 이 중 하나가 모자람. 저조: 플레이한 구간이 {active_play}% 미만이거나, {active_hours}시간 이상 미접속, 또는 결투일 점수가 {active_duel}% 미만. 휴면: 플레이한 구간이 {dormant_play}% 미만이거나 일주일 이상 미접속. 자료 부족: 명단에서 본 날이 4일 미만.',
   'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
     '결투 일수와 이벤트를 불러오지 못해서({error}) 이 판정은 플레이한 날과 마지막 접속만으로 낸 거예요.',
+  '[activity] Rank': '등급',
+  'No rank': '등급 없음',
+  'Clear filters': '필터 지우기',
+  'Then by': '그다음',
+  'Reverse the order': '순서 뒤집기',
+  'No member matches these filters.': '이 필터에 맞는 멤버가 없어요.',
 };

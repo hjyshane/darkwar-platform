@@ -1,14 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   type ActivityRow,
+  type JudgedMember,
+  NO_FILTER,
   RULES,
+  type Reason,
+  type Standing,
   activityWindow,
   countByStanding,
   eventShare,
+  facetCounts,
   fetchActivity,
+  filterMembers,
+  isFiltered,
   judge,
   judgeAll,
   namesOf,
+  rankKeysOf,
+  toggled,
 } from './activity';
 import type { ParticipationRow } from './data';
 
@@ -304,5 +313,88 @@ describe('fetchActivity', () => {
     await expect(fetchActivity('2026-11-26T02:00:00.000Z')).rejects.toThrow(
       'activity query failed: not allowed',
     );
+  });
+});
+
+describe('filtering', () => {
+  // Built by hand rather than judged, so each case says exactly what it is.
+  function member(
+    name: string,
+    rank: number | null,
+    standing: Standing,
+    reasons: Reason[] = [],
+  ): JudgedMember {
+    return {
+      activity: activity(name, { member_rank: rank, game_uid: name.charCodeAt(0) * 1000 + 7 }),
+      participation: undefined,
+      judged: {
+        standing,
+        reasons,
+        play: { done: 14, of: 14 },
+        duel: null,
+        events: null,
+        hoursOffline: 3,
+      },
+    };
+  }
+  const roster = [
+    member('Ace', 5, 'core'),
+    member('Bea', 4, 'core'),
+    member('Cid', 4, 'active', ['events']),
+    member('Dee', 3, 'low', ['play', 'duel']),
+    member('Eve', 4, 'dormant', ['play', 'online']),
+    member('Fox', null, 'unknown'),
+  ];
+  const names = (members: JudgedMember[]) => members.map((m) => m.activity.current_name);
+
+  it('shows everyone with nothing chosen', () => {
+    expect(filterMembers(roster, NO_FILTER)).toHaveLength(6);
+    expect(isFiltered(NO_FILTER)).toBe(false);
+  });
+
+  it('reads choices in one group as alternatives', () => {
+    const filter = { ...NO_FILTER, standings: ['low', 'dormant'] as Standing[] };
+    expect(names(filterMembers(roster, filter))).toEqual(['Dee', 'Eve']);
+  });
+
+  it('needs every group to hold at once', () => {
+    const filter = { ...NO_FILTER, ranks: ['R4'], standings: ['core', 'dormant'] as Standing[] };
+    expect(names(filterMembers(roster, filter))).toEqual(['Bea', 'Eve']);
+  });
+
+  it('keeps a member whose reasons include any chosen one', () => {
+    const filter = { ...NO_FILTER, reasons: ['online', 'events'] as Reason[] };
+    expect(names(filterMembers(roster, filter))).toEqual(['Cid', 'Eve']);
+  });
+
+  it('filters the unranked as a rank of their own', () => {
+    expect(names(filterMembers(roster, { ...NO_FILTER, ranks: ['none'] }))).toEqual(['Fox']);
+  });
+
+  it('searches the name, any case, and the game id', () => {
+    expect(names(filterMembers(roster, { ...NO_FILTER, query: ' be ' }))).toEqual(['Bea']);
+    // Fox's game_uid is 70007 ('F' is 70); nobody's name contains it.
+    expect(names(filterMembers(roster, { ...NO_FILTER, query: '70007' }))).toEqual(['Fox']);
+    expect(isFiltered({ ...NO_FILTER, query: '  ' })).toBe(false);
+  });
+
+  it('counts each chip under the other groups, not its own', () => {
+    const filter = { ...NO_FILTER, ranks: ['R4'], standings: ['core'] as Standing[] };
+    const counts = facetCounts(roster, filter);
+    // Standings: the R4s by standing — choosing core does not zero the others.
+    expect(counts.standings).toEqual({ core: 1, active: 1, low: 0, dormant: 1, unknown: 0 });
+    // Ranks: the core members by rank — choosing R4 does not zero R5.
+    expect(counts.ranks).toEqual({ R5: 1, R4: 1 });
+    // Reasons: the core R4s, who have none.
+    expect(counts.reasons).toEqual({ play: 0, online: 0, duel: 0, events: 0 });
+  });
+
+  it('orders ranks R5 first and the unranked last', () => {
+    expect(rankKeysOf(roster)).toEqual(['R5', 'R4', 'R3', 'none']);
+  });
+
+  it('toggles a choice in and out', () => {
+    expect(toggled(['R4'], 'R5')).toEqual(['R4', 'R5']);
+    expect(toggled(['R4', 'R5'], 'R4')).toEqual(['R5']);
   });
 });

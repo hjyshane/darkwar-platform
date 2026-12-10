@@ -187,6 +187,105 @@ export function namesOf(members: readonly JudgedMember[]): string {
     .join(', ');
 }
 
+export const REASONS: readonly Reason[] = ['play', 'online', 'duel', 'events'];
+
+/** The game's R1–R5 as the roster reported it, or 'none' when it did not. This
+ * is the IN-GAME rank (`member_rank`), not the site's decided one: it is what
+ * an officer sees in the game while planning, and where the two differ the
+ * roster screen already flags it as work to do. */
+export function rankKey(rank: number | null): string {
+  return rank === null ? 'none' : `R${rank}`;
+}
+
+/** R5 first, 'none' last: the order the chips and the column read in. */
+export function rankKeysOf(members: readonly JudgedMember[]): string[] {
+  const ranks = [...new Set(members.map((member) => member.activity.member_rank))];
+  return ranks.sort((a, b) => (a === null ? 1 : b === null ? -1 : b - a)).map(rankKey);
+}
+
+/** What the officer narrowed the list to. Within one group the choices are
+ * alternatives (R4 or R5); across groups they all have to hold (R4 or R5, AND
+ * dormant). An empty group does not filter. */
+export interface MemberFilter {
+  standings: readonly Standing[];
+  ranks: readonly string[];
+  /** A member matches when ANY of their reasons is chosen. */
+  reasons: readonly Reason[];
+  query: string;
+}
+
+export const NO_FILTER: MemberFilter = { standings: [], ranks: [], reasons: [], query: '' };
+
+type Facet = 'standings' | 'ranks' | 'reasons';
+
+export function isFiltered(filter: MemberFilter): boolean {
+  return (
+    filter.standings.length > 0 ||
+    filter.ranks.length > 0 ||
+    filter.reasons.length > 0 ||
+    filter.query.trim() !== ''
+  );
+}
+
+/** Whether a member passes the filter, leaving one group out when asked: the
+ * count on a chip is what choosing it would show given everything else. */
+function passes(member: JudgedMember, filter: MemberFilter, skip?: Facet): boolean {
+  const { activity, judged } = member;
+  if (skip !== 'standings' && filter.standings.length > 0) {
+    if (!filter.standings.includes(judged.standing)) return false;
+  }
+  if (skip !== 'ranks' && filter.ranks.length > 0) {
+    if (!filter.ranks.includes(rankKey(activity.member_rank))) return false;
+  }
+  if (skip !== 'reasons' && filter.reasons.length > 0) {
+    if (!judged.reasons.some((reason) => filter.reasons.includes(reason))) return false;
+  }
+  const needle = filter.query.trim().toLocaleLowerCase();
+  if (needle !== '') {
+    const name = (activity.current_name ?? '').toLocaleLowerCase();
+    if (!name.includes(needle) && !String(activity.game_uid).includes(needle)) return false;
+  }
+  return true;
+}
+
+export function filterMembers(
+  members: readonly JudgedMember[],
+  filter: MemberFilter,
+): JudgedMember[] {
+  return members.filter((member) => passes(member, filter));
+}
+
+export interface FacetCounts {
+  standings: Record<Standing, number>;
+  ranks: Record<string, number>;
+  reasons: Record<Reason, number>;
+}
+
+/** The number on each chip: members that would show if it were chosen, with
+ * every OTHER group (and the search) as it stands. */
+export function facetCounts(members: readonly JudgedMember[], filter: MemberFilter): FacetCounts {
+  const standings = countByStanding(
+    members.filter((member) => passes(member, filter, 'standings')),
+  );
+  const ranks: Record<string, number> = {};
+  for (const member of members) {
+    if (!passes(member, filter, 'ranks')) continue;
+    const key = rankKey(member.activity.member_rank);
+    ranks[key] = (ranks[key] ?? 0) + 1;
+  }
+  const reasons: Record<Reason, number> = { play: 0, online: 0, duel: 0, events: 0 };
+  for (const member of members) {
+    if (!passes(member, filter, 'reasons')) continue;
+    for (const reason of member.judged.reasons) reasons[reason] += 1;
+  }
+  return { standings, ranks, reasons };
+}
+
+/** Add a choice to a group, or take it out if it is there. */
+export function toggled<T>(chosen: readonly T[], value: T): T[] {
+  return chosen.includes(value) ? chosen.filter((item) => item !== value) : [...chosen, value];
+}
+
 /** The windows offered: the last N whole game days. */
 export const WINDOW_DAYS = [7, 14, 28] as const;
 export type WindowDays = (typeof WINDOW_DAYS)[number];
