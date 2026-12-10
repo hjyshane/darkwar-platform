@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { Select } from '../../components/ui/Select';
 import { useT } from '../../lib/i18n';
 import { type BoardName, categoryName, useCategoryEdits, usePostCategories } from './categories';
@@ -47,16 +47,8 @@ export function PostEditorFrame({
 }) {
   const t = useT();
 
-  // Closing the tab with unsaved words in it asks first. Only while there is
-  // something to lose: a prompt on every exit teaches people to click through it.
-  useEffect(() => {
-    if (!dirty) return;
-    const hold = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-    };
-    window.addEventListener('beforeunload', hold);
-    return () => window.removeEventListener('beforeunload', hold);
-  }, [dirty]);
+  // Leaving with unsaved words is guarded by the page (useLeaveGuard), which
+  // owns the exits that need no question: after a save, after Cancel asked.
 
   return (
     <main className="post-editor-screen">

@@ -22,6 +22,11 @@ function refreshBoard(queryClient: ReturnType<typeof useQueryClient>, config: Bo
   void queryClient.invalidateQueries({ queryKey: ['board', config.table] });
   void queryClient.invalidateQueries({ queryKey: ['post', config.table] });
   void queryClient.invalidateQueries({ queryKey: ['board-neighbours', config.table] });
+  // An editor opened after this must start from the moved, pinned or archived
+  // row, or saving it would put the old values back (Codex on #738).
+  void queryClient.invalidateQueries({
+    queryKey: config.table === 'guides' ? ['guide-editable'] : ['notice-editable'],
+  });
   // The landing screen's pinned blocks read the same rows.
   void queryClient.invalidateQueries({
     queryKey: config.table === 'guides' ? ['overview-guides'] : ['announcements'],

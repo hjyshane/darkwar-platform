@@ -7,6 +7,7 @@ import { isAllowed, usePermissions } from '../../lib/permissions';
 import { guideEditHash, guideHash } from '../../lib/route';
 import { supabase } from '../../lib/supabase';
 import { replaceHash } from '../../lib/useHash';
+import { useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useSession } from '../../lib/useSession';
 import { CategoryPicker, EditorSide, PostEditorFrame } from '../board/PostEditorFrame';
 
@@ -85,6 +86,8 @@ function useEditableGuide(guideId: string | null, enabled: boolean) {
   return useQuery({
     queryKey: ['guide-editable', guideId],
     enabled: enabled && guideId !== null,
+    // Never trust a cached copy to be what is stored: see the sync below.
+    refetchOnMount: 'always',
     queryFn: async (): Promise<Draft | null> => {
       const { data, error } = await supabase
         .from('guides')
@@ -111,7 +114,10 @@ function useEditableGuide(guideId: string | null, enabled: boolean) {
   });
 }
 
-const same = (a: Draft, b: Draft) => JSON.stringify(a) === JSON.stringify(b);
+/** Equal as values. Key order differs between a loaded row and a saved draft,
+ * so plain JSON.stringify would call two identical drafts different. */
+const same = (a: Draft, b: Draft) =>
+  JSON.stringify(a, Object.keys(a).sort()) === JSON.stringify(b, Object.keys(b).sort());
 
 export function GuideEditPage({ guideId }: { guideId: string | null }) {
   const t = useT();
@@ -129,15 +135,25 @@ export function GuideEditPage({ guideId }: { guideId: string | null }) {
   const [base, setBase] = useState<Draft | null>(guideId === null ? EMPTY_GUIDE : null);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
 
-  // Filled once, when the stored guide arrives — not on every refetch, which
-  // would throw away what is being typed. After a first save the address moves
-  // to this guide's own and the draft is already here.
+  // The draft follows the stored guide while nothing has been typed: opening the
+  // editor shows the cached copy at once, and the fresh read that always
+  // follows (refetchOnMount) replaces it — so a move, pin or archive made from
+  // the list since is what gets saved back, not undone (Codex on #738). Once
+  // something is typed the draft is the writer's, and a refetch never touches it.
   useEffect(() => {
-    if (draft === null && stored.data != null) {
-      setDraft(stored.data);
-      setBase(stored.data);
+    const fresh = stored.data;
+    if (fresh == null) return;
+    if (draft === null || (base !== null && same(draft, base) && !same(fresh, base))) {
+      setDraft(fresh);
+      setBase(fresh);
     }
-  }, [draft, stored.data]);
+  }, [draft, base, stored.data]);
+
+  const dirty = draft !== null && base !== null && !same(draft, base);
+  const settle = useLeaveGuard(
+    dirty,
+    t('Leave without saving? What you changed here will be lost.'),
+  );
 
   // Undecided until both have loaded: refusing first and then opening the
   // editor a beat later reads as having loaded wrong.
@@ -169,7 +185,6 @@ export function GuideEditPage({ guideId }: { guideId: string | null }) {
     );
   }
 
-  const dirty = !same(draft, base);
   const live = base.published_at !== null;
   const canSave = !save.isPending && draft.title.trim() !== '';
 
@@ -183,11 +198,14 @@ export function GuideEditPage({ guideId }: { guideId: string | null }) {
           setBase(saved);
           setSavedAt(new Date());
           if (saved.guide_id === undefined) return;
+          // Saved, so these moves need no question.
           if (then === 'read') {
+            settle(guideHash(saved.guide_id));
             window.location.hash = guideHash(saved.guide_id);
           } else if (draft.guide_id === undefined) {
             // A new guide now has an address of its own. Replaced, not pushed:
             // Back from here should leave the editor, not reopen a blank one.
+            settle(guideEditHash(saved.guide_id));
             replaceHash(guideEditHash(saved.guide_id));
           }
         },
@@ -198,6 +216,7 @@ export function GuideEditPage({ guideId }: { guideId: string | null }) {
   const leave = draft.guide_id === undefined ? '#/guides' : guideHash(draft.guide_id);
   const cancel = () => {
     if (!dirty || window.confirm(t('Leave without saving? What you changed here will be lost.'))) {
+      settle(leave);
       window.location.hash = leave;
     }
   };

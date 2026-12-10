@@ -7,6 +7,7 @@ import { useT } from '../../lib/i18n';
 import { noticeEditHash, noticeHash } from '../../lib/route';
 import { supabase } from '../../lib/supabase';
 import { replaceHash } from '../../lib/useHash';
+import { useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useSession } from '../../lib/useSession';
 import { CategoryPicker, EditorSide, PostEditorFrame } from '../board/PostEditorFrame';
 
@@ -110,6 +111,8 @@ function useEditableNotice(noticeId: string | null, enabled: boolean) {
   return useQuery({
     queryKey: ['notice-editable', noticeId],
     enabled: enabled && noticeId !== null,
+    // Never trust a cached copy to be what is stored: see the sync below.
+    refetchOnMount: 'always',
     queryFn: async (): Promise<NoticeDraft | null> => {
       const { data, error } = await supabase
         .from('announcements')
@@ -141,7 +144,10 @@ function useEditableNotice(noticeId: string | null, enabled: boolean) {
   });
 }
 
-const same = (a: NoticeDraft, b: NoticeDraft) => JSON.stringify(a) === JSON.stringify(b);
+/** Equal as values. Key order differs between a loaded row and a saved draft,
+ * so plain JSON.stringify would call two identical drafts different. */
+const same = (a: NoticeDraft, b: NoticeDraft) =>
+  JSON.stringify(a, Object.keys(a).sort()) === JSON.stringify(b, Object.keys(b).sort());
 
 export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
   const t = useT();
@@ -154,12 +160,25 @@ export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
   const [base, setBase] = useState<NoticeDraft | null>(noticeId === null ? EMPTY_NOTICE : null);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
 
+  // The draft follows the stored notice while nothing has been typed: opening the
+  // editor shows the cached copy at once, and the fresh read that always
+  // follows (refetchOnMount) replaces it — so a move, pin or archive made from
+  // the list since is what gets saved back, not undone (Codex on #738). Once
+  // something is typed the draft is the writer's, and a refetch never touches it.
   useEffect(() => {
-    if (draft === null && stored.data != null) {
-      setDraft(stored.data);
-      setBase(stored.data);
+    const fresh = stored.data;
+    if (fresh == null) return;
+    if (draft === null || (base !== null && same(draft, base) && !same(fresh, base))) {
+      setDraft(fresh);
+      setBase(fresh);
     }
-  }, [draft, stored.data]);
+  }, [draft, base, stored.data]);
+
+  const dirty = draft !== null && base !== null && !same(draft, base);
+  const settle = useLeaveGuard(
+    dirty,
+    t('Leave without saving? What you changed here will be lost.'),
+  );
 
   if (session === undefined) {
     return (
@@ -189,7 +208,6 @@ export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
     );
   }
 
-  const dirty = !same(draft, base);
   const live = base.published_at !== null;
   const canSave = !save.isPending && draft.title.trim() !== '';
 
@@ -202,9 +220,12 @@ export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
           setBase(saved);
           setSavedAt(new Date());
           if (saved.announcement_id === undefined) return;
+          // Saved, so these moves need no question.
           if (then === 'read') {
+            settle(noticeHash(saved.announcement_id));
             window.location.hash = noticeHash(saved.announcement_id);
           } else if (draft.announcement_id === undefined) {
+            settle(noticeEditHash(saved.announcement_id));
             replaceHash(noticeEditHash(saved.announcement_id));
           }
         },
@@ -216,6 +237,7 @@ export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
     draft.announcement_id === undefined ? '#/notices' : noticeHash(draft.announcement_id);
   const cancel = () => {
     if (!dirty || window.confirm(t('Leave without saving? What you changed here will be lost.'))) {
+      settle(leave);
       window.location.hash = leave;
     }
   };
