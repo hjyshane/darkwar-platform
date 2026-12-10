@@ -2628,4 +2628,40 @@ export const ko: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     '매일 서버 리셋 후, 위에 연결한 Gift Center 키로 공식 웹 스토어의 보상 페이지(출석, 미션, 멤버 센터)를 읽어요. 운영진이 켜 두었을 때만 돌아가요. 캐릭터의 "수령도 하기"를 체크하면 받을 수 있는 보상도 수령해요: 출석 체크, 완료한 미션, 멤버 센터 패키지와 주간 골드. 아무것도 구매하지 않고 포인트도 쓰지 않아요. 여기서 언제든 둘 다 끌 수 있어요.',
   'Also claim': '수령도 하기',
+  // Participation: who to count on (0381)
+  'Who to count on': '활동 멤버',
+  Core: '주력',
+  '[activity] Active': '활동',
+  Low: '저조',
+  Dormant: '휴면',
+  'Not enough data': '자료 부족',
+  'plays on few days': '플레이한 날이 적음',
+  'not online lately': '최근 접속 없음',
+  'few duel days': '결투 참여일 적음',
+  'skips events': '이벤트 불참',
+  Window: '기간',
+  'Last {days} days': '최근 {days}일',
+  '{from} to now': '{from}부터 지금까지',
+  'Could not load activity: {error}': '활동 정보를 불러오지 못했어요: {error}',
+  Standing: '판정',
+  'Copy {count} names': '이름 {count}개 복사',
+  'Days played': '플레이한 날',
+  'Last online': '마지막 접속',
+  'Power change': '전투력 변화',
+  'Kills gained': '처치 증가',
+  Why: '이유',
+  'Played across {played} of the {steps} steps between days seen on the roster. Power or kills moved on {moved}; online for {online}.':
+    '명단에서 본 날 사이 {steps}구간 중 {played}구간에서 플레이했어요. 전투력이나 처치 수가 움직인 구간 {moved}, 접속한 구간 {online}.',
+  'Rose on {rose} steps and fell on {fell}. Largest fall in one step: {fall}.':
+    '{rose}구간에서 오르고 {fell}구간에서 내려갔어요. 한 구간 최대 하락: {fall}.',
+  'Scored on {scored} of the {read} days the duel board was read.':
+    '결투 보드를 읽은 {read}일 중 {scored}일에 점수를 냈어요.',
+  'Took part in {done} of the {of} event days or battles they were expected at: Black Gold, Frankie, Capital Clash and the other events on the report.':
+    '참여가 기대된 이벤트 날·전투 {of}번 중 {done}번 참여했어요: Black Gold, Frankie, Capital Clash와 보고서의 다른 이벤트.',
+  'A day played is a step between two days the member was seen on the roster across which their power or kills changed, up or down, while they were online. Power falls when troops die or go to the hospital on a kill day, and that counts; power that fell while the member stayed offline is their city being hit, and does not. Duel days and events count whole game days up to today; power and last online run to the latest sweep.':
+    '플레이한 날은 명단에서 본 두 날 사이의 구간 중, 접속한 상태에서 전투력이나 처치 수가 오르거나 내린 구간이에요. 킬데이에 병력이 죽거나 병원에 가면 전투력이 내려가는데, 그것도 플레이로 쳐요. 접속하지 않은 채 전투력이 내려간 건 도시가 공격당한 것이라 치지 않아요. 결투 일수와 이벤트는 오늘 전까지의 온전한 게임일만 세고, 전투력과 마지막 접속은 가장 최근 수집까지 반영해요.',
+  'Core: played on {core_play}% of steps, online within {core_hours} hours, scored on {core_duel}% of duel days and took part in half the events they were expected at. Active: plays regularly but misses one of those. Low: played on under {active_play}% of steps, offline for {active_hours} hours, or scored on under {active_duel}% of duel days. Dormant: played on under {dormant_play}% of steps, or offline for a week. Not enough data: seen on the roster on fewer than four days.':
+    '주력: 구간의 {core_play}% 이상 플레이, {core_hours}시간 안에 접속, 결투일의 {core_duel}% 이상 점수, 기대된 이벤트의 절반 이상 참여. 활동: 꾸준히 플레이하지만 이 중 하나가 모자람. 저조: 플레이한 구간이 {active_play}% 미만이거나, {active_hours}시간 이상 미접속, 또는 결투일 점수가 {active_duel}% 미만. 휴면: 플레이한 구간이 {dormant_play}% 미만이거나 일주일 이상 미접속. 자료 부족: 명단에서 본 날이 4일 미만.',
+  'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
+    '결투 일수와 이벤트를 불러오지 못해서({error}) 이 판정은 플레이한 날과 마지막 접속만으로 낸 거예요.',
 };

@@ -5736,6 +5736,19 @@ button.tile-grid:hover:not(:disabled) {
   white-space: nowrap;
 }
 
+/* Who to count on (0381). Core and dormant reuse .badge-fresh and
+ * .badge-loss; these are the two between. The standing is always written, so
+ * the colour only reinforces it. Both tokens have dark values. */
+.activity-active {
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+
+.activity-low {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
 /* The three ticks for one member: a group for assistive tech, not a box. */
 .attendance-marks {
   border: 0;
