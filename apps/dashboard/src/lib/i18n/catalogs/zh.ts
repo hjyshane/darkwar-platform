@@ -488,8 +488,6 @@ export const zh: Catalog = {
   'Delete this plan': '删除此规划',
   'Delete this section? This cannot be undone.': '删除此段落？此操作无法撤销。',
   'Delete {name}? It can be restored for 30 days.': '删除 {name}？可在 30 天内恢复。',
-  'Delete {name}? This cannot be undone. To only hide it, use Edit → Unpublish.':
-    '删除 {name}？此操作无法撤销。若只想隐藏，请使用“编辑 → 取消发布”。',
   'Deleted.': '已删除。',
   'Deleting…': '删除中…',
   'Deliver Rare Earth Alloy here: 100,000 alliance / 10,000 personal points each.':
@@ -1464,7 +1462,6 @@ export const zh: Catalog = {
   'Since {when}': '自 {when} 起',
   'Six four-hour slots a day; each runs one of the themes below.':
     '每天六个四小时时段；每个时段进行下列主题之一。',
-  Size: '大小',
   'Size of the picture the caret is on — normal, wide, small': '光标所在图片的大小——普通、宽、小',
   'Size {size}': '大小 {size}',
   Slot: '槽位',
@@ -1999,7 +1996,6 @@ export const zh: Catalog = {
   'the next alliance': '下一个联盟',
   'the one members are told to follow': '成员被要求遵循的那个',
   'the season': '该赛季',
-  'this guide': '本攻略',
   'this one is ours': '这是我方的',
   'this week': '本周',
   to: '到',
@@ -2571,4 +2567,92 @@ export const zh: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     '每天服务器重置后，本站会用上面关联的 Gift Center 密钥读取你在官方网页商店的奖励页面（签到、任务、会员中心），前提是你的官员已将其开启。为角色勾选“同时领取”后，还会领取那里已可领取的奖励：当天签到、已完成的任务，以及会员中心的礼包和每周金币。它从不购买任何东西，也不消耗积分。你可以随时在这里关闭其中任何一项。',
   'Also claim': '同时领取',
+  // Boards: categories, archive, multi-select, editor screen (0380)
+  '(removed category)': '（已删除的类别）',
+  '+ New category': '+ 新建类别',
+  'A draft is visible only to people who may post a notice. Posting puts it on the board and in Discord.':
+    '草稿只有能发布公告的人可见。发布后会出现在公告板和 Discord 中。',
+  Add: '添加',
+  'All on this page': '本页全部',
+  Archive: '归档',
+  Archived: '已归档',
+  'Back to the guide': '返回攻略',
+  'Back to the notice': '返回公告',
+  Categories: '类别',
+  Colour: '颜色',
+  'Ctrl+B bold, Ctrl+I italic, Ctrl+K link — ⌘ on a Mac.':
+    'Ctrl+B 加粗，Ctrl+I 斜体，Ctrl+K 链接——Mac 上用 ⌘。',
+  'Default for notices': '公告默认',
+  'Delete {count} posts? This cannot be undone. Archive keeps them instead.':
+    '删除 {count} 篇帖子？此操作无法撤销。归档则会保留它们。',
+  'Delete {name}? This cannot be undone. Archive keeps it off the board instead.':
+    '删除 {name}？此操作无法撤销。归档则只是把它从公告板上撤下。',
+  Discord: 'Discord',
+  'Done selecting': '完成选择',
+  Drafts: '草稿',
+  'Editor view': '编辑器视图',
+  Filing: '发布设置',
+  'Formatting help': '格式帮助',
+  'From (UTC)': '开始（UTC）',
+  'To (UTC)': '结束（UTC）',
+  'Guide categories': '攻略类别',
+  'Notice categories': '公告类别',
+  'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
+    '常驻公告请把日期留空。时间为 UTC，与游戏周重置使用同一时钟。',
+  'Leave without saving? What you changed here will be lost.':
+    '不保存就离开？在这里所做的更改将会丢失。',
+  'Move down': '下移',
+  'Move up': '上移',
+  'Move to category': '移动到类别',
+  'Move to…': '移动到…',
+  'Move “{label}” down': '下移“{label}”',
+  'Move “{label}” up': '上移“{label}”',
+  'Name of “{label}”': '“{label}”的名称',
+  'New category name': '新类别名称',
+  'New notice': '新建公告',
+  'No categories yet. Add the first below.': '还没有类别。在下方添加第一个。',
+  'No category': '无类别',
+  'No changes yet': '尚无更改',
+  'Nothing here with that address.': '此地址下没有内容。',
+  'Nothing matches.': '没有匹配的内容。',
+  'Nothing to preview yet.': '还没有可预览的内容。',
+  'Nothing was changed. That needs the edit capability.': '未更改任何内容。这需要编辑权限。',
+  'Nothing was removed. That needs the edit capability.': '未移除任何内容。这需要编辑权限。',
+  'Off the board, still readable at its address and under Archived':
+    '从公告板撤下，仍可通过其地址和“已归档”阅读',
+  'On the board': '公告板上',
+  'On the board, and posted to Discord': '已在公告板上，并已发布到 Discord',
+  'Pin it — pinned notices are the only ones the landing screen shows':
+    '置顶——首页只显示置顶的公告',
+  'Post a notice': '发布公告',
+  'Post notice': '发布此公告',
+  'Posting a notice needs an admin.': '发布公告需要管理员。',
+  Published: '已发布',
+  'Remove “{label}”? Posts filed under it stay, without a category. Nothing is deleted.':
+    '移除“{label}”？其下的帖子会保留，只是没有类别。不会删除任何内容。',
+  'Restore to the board': '恢复到公告板',
+  'Saved {time}': '已于 {time} 保存',
+  'Search titles and text': '搜索标题和正文',
+  'Select text first, then press a button; press it again to take it off.':
+    '先选中文字，再按按钮；再按一次即可取消。',
+  'Select “{title}”': '选择“{title}”',
+  'Selected posts': '已选帖子',
+  'Show everything': '显示全部',
+  'Side by side': '并排',
+  Unpin: '取消置顶',
+  'Unsaved changes': '有未保存的更改',
+  'Which posts': '显示哪些帖子',
+  'Who sees it': '可见范围',
+  Write: '编写',
+  'Writers pick from this list. Renaming changes the chip on every post filed under it; removing one leaves its posts without a category.':
+    '作者从这个列表中选择。重命名会改变其下每篇帖子的标签；移除类别后，其帖子将没有类别。',
+  'Writing guides needs the guide capability. An officer can.': '撰写攻略需要攻略权限。干部可以。',
+  archived: '已归档',
+  'e.g. Zombie Siege': '例如：僵尸围城',
+  'this post': '这篇帖子',
+  '{done} of {total} changed. The rest need the edit capability.':
+    '已更改 {total} 项中的 {done} 项。其余需要编辑权限。',
+  '{done} of {total} deleted. The rest need the delete capability.':
+    '已删除 {total} 项中的 {done} 项。其余需要删除权限。',
+  '“{label}” is already on the list.': '“{label}”已在列表中。',
 };

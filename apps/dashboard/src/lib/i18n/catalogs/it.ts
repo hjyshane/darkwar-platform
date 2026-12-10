@@ -505,8 +505,6 @@ export const it: Catalog = {
     "Eliminare questa sezione? L'operazione non può essere annullata.",
   'Delete {name}? It can be restored for 30 days.':
     'Eliminare {name}? Potrà essere ripristinato per 30 giorni.',
-  'Delete {name}? This cannot be undone. To only hide it, use Edit → Unpublish.':
-    "Eliminare {name}? L'operazione non può essere annullata. Per nasconderlo soltanto, usa Modifica → Ritira.",
   'Deleted.': 'Eliminato.',
   'Deleting…': 'Eliminazione…',
   'Deliver Rare Earth Alloy here: 100,000 alliance / 10,000 personal points each.':
@@ -1528,7 +1526,6 @@ export const it: Catalog = {
   'Since {when}': 'Da {when}',
   'Six four-hour slots a day; each runs one of the themes below.':
     'Sei fasce di quattro ore al giorno; ognuna ha uno dei temi qui sotto.',
-  Size: 'Dimensione',
   'Size of the picture the caret is on — normal, wide, small':
     "Dimensione dell'immagine su cui è il cursore: normale, larga, piccola",
   'Size {size}': 'Dimensione {size}',
@@ -2092,7 +2089,6 @@ export const it: Catalog = {
   'the next alliance': "l'alleanza successiva",
   'the one members are told to follow': 'quella che i membri devono seguire',
   'the season': 'la stagione',
-  'this guide': 'questa guida',
   'this one is ours': 'questa è la nostra',
   'this week': 'questa settimana',
   to: 'a',
@@ -2680,4 +2676,96 @@ export const it: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     "Una volta al giorno, dopo il reset del server, questo sito legge le tue pagine delle ricompense sullo store web ufficiale (presenze, missioni, centro membri) con la chiave Gift Center collegata sopra, finché i tuoi ufficiali lo tengono attivo. Spunta «Riscatta anche» per un personaggio perché riscatti anche ciò che è pronto: la presenza del giorno, le missioni completate e i pacchetti e l'oro settimanale del centro membri. Non compra mai nulla e non spende punti. Puoi disattivare entrambe le cose qui in qualsiasi momento.",
   'Also claim': 'Riscatta anche',
+  // Boards: categories, archive, multi-select, editor screen (0380)
+  '(removed category)': '(categoria rimossa)',
+  '+ New category': '+ Nuova categoria',
+  'A draft is visible only to people who may post a notice. Posting puts it on the board and in Discord.':
+    'Una bozza è visibile solo a chi può pubblicare un avviso. Pubblicarla la mette in bacheca e su Discord.',
+  Add: 'Aggiungi',
+  'All on this page': 'Tutti in questa pagina',
+  Archive: 'Archivia',
+  Archived: 'Archiviati',
+  'Back to the guide': 'Torna alla guida',
+  'Back to the notice': "Torna all'avviso",
+  Categories: 'Categorie',
+  Colour: 'Colore',
+  'Ctrl+B bold, Ctrl+I italic, Ctrl+K link — ⌘ on a Mac.':
+    'Ctrl+B grassetto, Ctrl+I corsivo, Ctrl+K link — ⌘ su Mac.',
+  'Default for notices': 'Predefinito per gli avvisi',
+  'Delete {count} posts? This cannot be undone. Archive keeps them instead.':
+    "Eliminare {count} post? L'operazione non può essere annullata. Archiviarli invece li conserva.",
+  'Delete {name}? This cannot be undone. Archive keeps it off the board instead.':
+    "Eliminare {name}? L'operazione non può essere annullata. Archiviarlo invece lo toglie solo dalla bacheca.",
+  Discord: 'Discord',
+  'Done selecting': 'Fine selezione',
+  Drafts: 'Bozze',
+  'Editor view': "Vista dell'editor",
+  Filing: 'Classificazione',
+  'Formatting help': 'Guida alla formattazione',
+  'From (UTC)': 'Dal (UTC)',
+  'To (UTC)': 'Al (UTC)',
+  'Guide categories': 'Categorie delle guide',
+  'Notice categories': 'Categorie degli avvisi',
+  'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
+    'Lascia vuote le date per un avviso permanente. Gli orari sono in UTC, lo stesso orologio del reset della settimana di gioco.',
+  'Leave without saving? What you changed here will be lost.':
+    'Uscire senza salvare? Le modifiche fatte qui andranno perse.',
+  'Move down': 'Sposta giù',
+  'Move up': 'Sposta su',
+  'Move to category': 'Sposta in una categoria',
+  'Move to…': 'Sposta in…',
+  'Move “{label}” down': 'Sposta giù “{label}”',
+  'Move “{label}” up': 'Sposta su “{label}”',
+  'Name of “{label}”': 'Nome di “{label}”',
+  'New category name': 'Nome della nuova categoria',
+  'New notice': 'Nuovo avviso',
+  'No categories yet. Add the first below.':
+    'Ancora nessuna categoria. Aggiungi la prima qui sotto.',
+  'No category': 'Nessuna categoria',
+  'No changes yet': 'Ancora nessuna modifica',
+  'Nothing here with that address.': 'Niente a questo indirizzo.',
+  'Nothing matches.': 'Nessun risultato.',
+  'Nothing to preview yet.': 'Ancora niente da visualizzare in anteprima.',
+  'Nothing was changed. That needs the edit capability.':
+    'Non è stato cambiato nulla. Serve il permesso di modifica.',
+  'Nothing was removed. That needs the edit capability.':
+    'Non è stato rimosso nulla. Serve il permesso di modifica.',
+  'Off the board, still readable at its address and under Archived':
+    'Fuori dalla bacheca, ancora leggibile al suo indirizzo e in Archiviati',
+  'On the board': 'In bacheca',
+  'On the board, and posted to Discord': 'In bacheca e pubblicato su Discord',
+  'Pin it — pinned notices are the only ones the landing screen shows':
+    'Fissa — la schermata iniziale mostra solo gli avvisi fissati',
+  'Post a notice': 'Pubblica un avviso',
+  'Post notice': "Pubblica l'avviso",
+  'Posting a notice needs an admin.': 'Per pubblicare un avviso serve un admin.',
+  Published: 'Pubblicato',
+  'Remove “{label}”? Posts filed under it stay, without a category. Nothing is deleted.':
+    'Rimuovere “{label}”? I post in questa categoria restano, senza categoria. Non si elimina nulla.',
+  'Restore to the board': 'Riporta in bacheca',
+  'Saved {time}': 'Salvato alle {time}',
+  'Search titles and text': 'Cerca in titoli e testo',
+  'Select text first, then press a button; press it again to take it off.':
+    'Prima seleziona il testo, poi premi un pulsante; premilo di nuovo per toglierlo.',
+  'Select “{title}”': 'Seleziona “{title}”',
+  'Selected posts': 'Post selezionati',
+  'Show everything': 'Mostra tutto',
+  'Side by side': 'Affiancati',
+  Unpin: 'Togli fissaggio',
+  'Unsaved changes': 'Modifiche non salvate',
+  'Which posts': 'Quali post',
+  'Who sees it': 'Chi lo vede',
+  Write: 'Scrivi',
+  'Writers pick from this list. Renaming changes the chip on every post filed under it; removing one leaves its posts without a category.':
+    "Chi scrive sceglie da questo elenco. Rinominare cambia l'etichetta su ogni post della categoria; rimuoverne una lascia i suoi post senza categoria.",
+  'Writing guides needs the guide capability. An officer can.':
+    "Per scrivere guide serve il permesso guide. Un ufficiale ce l'ha.",
+  archived: 'archiviato',
+  'e.g. Zombie Siege': 'es. Assedio zombie',
+  'this post': 'questo post',
+  '{done} of {total} changed. The rest need the edit capability.':
+    '{done} su {total} modificati. Per gli altri serve il permesso di modifica.',
+  '{done} of {total} deleted. The rest need the delete capability.':
+    '{done} su {total} eliminati. Per gli altri serve il permesso di eliminazione.',
+  '“{label}” is already on the list.': "“{label}” è già nell'elenco.",
 };

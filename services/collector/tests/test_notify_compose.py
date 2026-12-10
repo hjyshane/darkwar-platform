@@ -278,6 +278,27 @@ def test_a_guide_is_keyed_on_when_it_was_published() -> None:
     assert first.idempotency_key != republished.idempotency_key
 
 
+def test_a_guide_prints_the_label_it_was_filed_under() -> None:
+    """0380: categories are named by the alliance, and the label rides on the row.
+
+    A label the old three-key map does not know passes through as written, and
+    an uncategorised guide ('') gets no kind line at all — an empty `__` is
+    what Discord would otherwise print.
+    """
+    args = {
+        "channel": "reports",
+        "guide_id": "g1",
+        "title": "T",
+        "body": "Tanks first.",
+        "published_at": "2026-08-06T10:00:00+00:00",
+    }
+    assert guide_message(**args, category="Zombie Siege").body.startswith("_Zombie Siege_\n\n")
+    assert guide_message(**args, category="Strategy").body.startswith("_Strategy_\n\n")
+    bare = guide_message(**args, category="")
+    assert bare.body.startswith("Tanks first.")
+    assert "__" not in bare.body
+
+
 def test_a_guide_body_goes_through_unchanged() -> None:
     """The subset was chosen so it survives the trip.
 

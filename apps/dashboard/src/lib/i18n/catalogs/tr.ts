@@ -500,8 +500,6 @@ export const tr: Catalog = {
   'Delete this section? This cannot be undone.': 'Bu bölüm silinsin mi? Bu geri alınamaz.',
   'Delete {name}? It can be restored for 30 days.':
     'Silinsin mi: {name}? 30 gün içinde geri yüklenebilir.',
-  'Delete {name}? This cannot be undone. To only hide it, use Edit → Unpublish.':
-    "Silinsin mi: {name}? Bu geri alınamaz. Yalnızca gizlemek için Düzenle → Yayından kaldır'ı kullan.",
   'Deleted.': 'Silindi.',
   'Deleting…': 'Siliniyor…',
   'Deliver Rare Earth Alloy here: 100,000 alliance / 10,000 personal points each.':
@@ -1510,7 +1508,6 @@ export const tr: Catalog = {
   'Since {when}': 'Başlangıç: {when}',
   'Six four-hour slots a day; each runs one of the themes below.':
     'Günde dört saatlik altı dilim; her biri aşağıdaki temalardan birini yürütür.',
-  Size: 'Boyut',
   'Size of the picture the caret is on — normal, wide, small':
     'İmlecin üzerinde olduğu resmin boyutu — normal, geniş, küçük',
   'Size {size}': 'Boyut {size}',
@@ -2067,7 +2064,6 @@ export const tr: Catalog = {
   'the next alliance': 'sonraki ittifak',
   'the one members are told to follow': 'üyelere izlenmesi söylenen',
   'the season': 'sezon',
-  'this guide': 'bu rehber',
   'this one is ours': 'bu bizimki',
   'this week': 'bu hafta',
   to: 'bitiş',
@@ -2654,4 +2650,95 @@ export const tr: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     'Günde bir kez, sunucu sıfırlamasından sonra bu site, yukarıda bağladığın Gift Center anahtarıyla resmî web mağazasındaki ödül sayfalarını (yoklama, görevler, üye merkezi) okur; subayların açık tuttuğu sürece. Bir karakter için "Ayrıca al" kutusunu işaretlersen hazır olanları da alır: günlük yoklama, tamamlanan görevler ve üye merkezindeki paketlerle haftalık altın. Asla bir şey satın almaz ve puan harcamaz. İkisini de buradan istediğin zaman kapatabilirsin.',
   'Also claim': 'Ayrıca al',
+  // Boards: categories, archive, multi-select, editor screen (0380)
+  '(removed category)': '(kaldırılmış kategori)',
+  '+ New category': '+ Yeni kategori',
+  'A draft is visible only to people who may post a notice. Posting puts it on the board and in Discord.':
+    "Taslağı yalnızca duyuru yayınlayabilenler görür. Yayınlamak onu panoya ve Discord'a koyar.",
+  Add: 'Ekle',
+  'All on this page': 'Bu sayfadakilerin tümü',
+  Archive: 'Arşivle',
+  Archived: 'Arşivlenenler',
+  'Back to the guide': 'Rehbere dön',
+  'Back to the notice': 'Duyuruya dön',
+  Categories: 'Kategoriler',
+  Colour: 'Renk',
+  'Ctrl+B bold, Ctrl+I italic, Ctrl+K link — ⌘ on a Mac.':
+    "Ctrl+B kalın, Ctrl+I italik, Ctrl+K bağlantı — Mac'te ⌘.",
+  'Default for notices': 'Duyurular için varsayılan',
+  'Delete {count} posts? This cannot be undone. Archive keeps them instead.':
+    '{count} gönderi silinsin mi? Bu geri alınamaz. Arşivlemek ise onları saklar.',
+  'Delete {name}? This cannot be undone. Archive keeps it off the board instead.':
+    'Silinsin mi: {name}? Bu geri alınamaz. Arşivlemek ise onu silmeden panodan kaldırır.',
+  Discord: 'Discord',
+  'Done selecting': 'Seçimi bitir',
+  Drafts: 'Taslaklar',
+  'Editor view': 'Düzenleyici görünümü',
+  Filing: 'Sınıflandırma',
+  'Formatting help': 'Biçimlendirme yardımı',
+  'From (UTC)': 'Başlangıç (UTC)',
+  'To (UTC)': 'Bitiş (UTC)',
+  'Guide categories': 'Rehber kategorileri',
+  'Notice categories': 'Duyuru kategorileri',
+  'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
+    "Kalıcı bir duyuru için tarihleri boş bırak. Saatler UTC'dir; oyun haftasının sıfırlandığı saatle aynı.",
+  'Leave without saving? What you changed here will be lost.':
+    'Kaydetmeden çıkılsın mı? Burada yaptığın değişiklikler kaybolacak.',
+  'Move down': 'Aşağı taşı',
+  'Move up': 'Yukarı taşı',
+  'Move to category': 'Kategoriye taşı',
+  'Move to…': 'Şuraya taşı…',
+  'Move “{label}” down': '“{label}” aşağı taşı',
+  'Move “{label}” up': '“{label}” yukarı taşı',
+  'Name of “{label}”': '“{label}” adı',
+  'New category name': 'Yeni kategori adı',
+  'New notice': 'Yeni duyuru',
+  'No categories yet. Add the first below.': 'Henüz kategori yok. İlkini aşağıdan ekle.',
+  'No category': 'Kategorisiz',
+  'No changes yet': 'Henüz değişiklik yok',
+  'Nothing here with that address.': 'Bu adreste bir şey yok.',
+  'Nothing matches.': 'Eşleşen bir şey yok.',
+  'Nothing to preview yet.': 'Henüz önizlenecek bir şey yok.',
+  'Nothing was changed. That needs the edit capability.':
+    'Hiçbir şey değişmedi. Bunun için düzenleme yetkisi gerekir.',
+  'Nothing was removed. That needs the edit capability.':
+    'Hiçbir şey kaldırılmadı. Bunun için düzenleme yetkisi gerekir.',
+  'Off the board, still readable at its address and under Archived':
+    'Panodan kalkar; adresinden ve Arşivlenenler altında okunmaya devam eder',
+  'On the board': 'Panoda',
+  'On the board, and posted to Discord': "Panoda ve Discord'a gönderildi",
+  'Pin it — pinned notices are the only ones the landing screen shows':
+    'Sabitle — giriş ekranı yalnızca sabitlenmiş duyuruları gösterir',
+  'Post a notice': 'Duyuru yayınla',
+  'Post notice': 'Duyuruyu yayınla',
+  'Posting a notice needs an admin.': 'Duyuru yayınlamak için yönetici olmak gerekir.',
+  Published: 'Yayında',
+  'Remove “{label}”? Posts filed under it stay, without a category. Nothing is deleted.':
+    '“{label}” kaldırılsın mı? Altındaki gönderiler kategorisiz olarak kalır. Hiçbir şey silinmez.',
+  'Restore to the board': 'Panoya geri al',
+  'Saved {time}': '{time} kaydedildi',
+  'Search titles and text': 'Başlık ve metinde ara',
+  'Select text first, then press a button; press it again to take it off.':
+    'Önce metni seç, sonra bir düğmeye bas; kaldırmak için tekrar bas.',
+  'Select “{title}”': '“{title}” seç',
+  'Selected posts': 'Seçilen gönderiler',
+  'Show everything': 'Hepsini göster',
+  'Side by side': 'Yan yana',
+  Unpin: 'Sabitlemeyi kaldır',
+  'Unsaved changes': 'Kaydedilmemiş değişiklikler',
+  'Which posts': 'Hangi gönderiler',
+  'Who sees it': 'Kimler görür',
+  Write: 'Yaz',
+  'Writers pick from this list. Renaming changes the chip on every post filed under it; removing one leaves its posts without a category.':
+    'Yazanlar bu listeden seçer. Yeniden adlandırmak altındaki her gönderinin etiketini değiştirir; birini kaldırmak gönderilerini kategorisiz bırakır.',
+  'Writing guides needs the guide capability. An officer can.':
+    'Rehber yazmak için rehber yetkisi gerekir. Bir subay yazabilir.',
+  archived: 'arşivlendi',
+  'e.g. Zombie Siege': 'ör. Zombi Kuşatması',
+  'this post': 'bu gönderi',
+  '{done} of {total} changed. The rest need the edit capability.':
+    '{total} öğeden {done} tanesi değişti. Kalanlar için düzenleme yetkisi gerekir.',
+  '{done} of {total} deleted. The rest need the delete capability.':
+    '{total} öğeden {done} tanesi silindi. Kalanlar için silme yetkisi gerekir.',
+  '“{label}” is already on the list.': '“{label}” zaten listede.',
 };

@@ -495,8 +495,6 @@ export const ko: Catalog = {
   'Delete this section? This cannot be undone.': '이 섹션을 삭제할까요? 되돌릴 수 없어요.',
   'Delete {name}? It can be restored for 30 days.':
     '{name}을(를) 삭제할까요? 30일 동안 복원할 수 있어요.',
-  'Delete {name}? This cannot be undone. To only hide it, use Edit → Unpublish.':
-    '{name}을(를) 삭제할까요? 되돌릴 수 없어요. 숨기기만 하려면 편집 → 게시 취소를 사용하세요.',
   'Deleted.': '삭제됨.',
   'Deleting…': '삭제 중…',
   'Deliver Rare Earth Alloy here: 100,000 alliance / 10,000 personal points each.':
@@ -1495,7 +1493,6 @@ export const ko: Catalog = {
   'Since {when}': '{when}부터',
   'Six four-hour slots a day; each runs one of the themes below.':
     '하루 6개의 4시간 구간이 있고, 각 구간에서 아래 테마 중 하나가 진행돼요.',
-  Size: '크기',
   'Size of the picture the caret is on — normal, wide, small':
     '커서가 있는 그림의 크기 — 보통, 넓게, 작게',
   'Size {size}': '크기 {size}',
@@ -2047,7 +2044,6 @@ export const ko: Catalog = {
   'the next alliance': '다음 연맹',
   'the one members are told to follow': '멤버들에게 따르라고 안내한 계획',
   'the season': '시즌',
-  'this guide': '이 가이드',
   'this one is ours': '이게 우리 쪽',
   'this week': '이번 주',
   to: '~',
@@ -2628,4 +2624,96 @@ export const ko: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     '매일 서버 리셋 후, 위에 연결한 Gift Center 키로 공식 웹 스토어의 보상 페이지(출석, 미션, 멤버 센터)를 읽어요. 운영진이 켜 두었을 때만 돌아가요. 캐릭터의 "수령도 하기"를 체크하면 받을 수 있는 보상도 수령해요: 출석 체크, 완료한 미션, 멤버 센터 패키지와 주간 골드. 아무것도 구매하지 않고 포인트도 쓰지 않아요. 여기서 언제든 둘 다 끌 수 있어요.',
   'Also claim': '수령도 하기',
+  // Boards: categories, archive, multi-select, editor screen (0380)
+  '(removed category)': '(삭제된 카테고리)',
+  '+ New category': '+ 새 카테고리',
+  'A draft is visible only to people who may post a notice. Posting puts it on the board and in Discord.':
+    '초안은 공지를 올릴 수 있는 사람만 볼 수 있어요. 게시하면 게시판과 Discord에 올라가요.',
+  Add: '추가',
+  'All on this page': '이 페이지 전체',
+  Archive: '보관',
+  Archived: '보관됨',
+  'Back to the guide': '가이드로 돌아가기',
+  'Back to the notice': '공지로 돌아가기',
+  Categories: '카테고리',
+  Colour: '색상',
+  'Ctrl+B bold, Ctrl+I italic, Ctrl+K link — ⌘ on a Mac.':
+    'Ctrl+B 굵게, Ctrl+I 기울임, Ctrl+K 링크 — Mac에서는 ⌘.',
+  'Default for notices': '공지 기본값',
+  'Delete {count} posts? This cannot be undone. Archive keeps them instead.':
+    '글 {count}개를 삭제할까요? 되돌릴 수 없어요. 보관하면 지우지 않고 남겨 둬요.',
+  'Delete {name}? This cannot be undone. Archive keeps it off the board instead.':
+    '{name}을(를) 삭제할까요? 되돌릴 수 없어요. 보관하면 지우지 않고 게시판에서만 내려요.',
+  Discord: 'Discord',
+  'Done selecting': '선택 끝내기',
+  Drafts: '초안',
+  'Editor view': '편집기 보기',
+  Filing: '게시 설정',
+  'Formatting help': '서식 도움말',
+  'From (UTC)': '시작 (UTC)',
+  'To (UTC)': '종료 (UTC)',
+  'Guide categories': '가이드 카테고리',
+  'Notice categories': '공지 카테고리',
+  'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
+    '상시 공지라면 날짜를 비워 두세요. 시간은 게임 주간 리셋과 같은 UTC 기준이에요.',
+  'Leave without saving? What you changed here will be lost.':
+    '저장하지 않고 나갈까요? 여기서 바꾼 내용은 사라져요.',
+  'Move down': '아래로',
+  'Move up': '위로',
+  'Move to category': '카테고리 옮기기',
+  'Move to…': '옮길 곳…',
+  'Move “{label}” down': '“{label}” 아래로',
+  'Move “{label}” up': '“{label}” 위로',
+  'Name of “{label}”': '“{label}” 이름',
+  'New category name': '새 카테고리 이름',
+  'New notice': '새 공지',
+  'No categories yet. Add the first below.':
+    '아직 카테고리가 없어요. 아래에서 첫 카테고리를 추가하세요.',
+  'No category': '카테고리 없음',
+  'No changes yet': '아직 바뀐 내용 없음',
+  'Nothing here with that address.': '이 주소에는 아무것도 없어요.',
+  'Nothing matches.': '일치하는 글이 없어요.',
+  'Nothing to preview yet.': '아직 미리 볼 내용이 없어요.',
+  'Nothing was changed. That needs the edit capability.':
+    '아무것도 바뀌지 않았어요. 편집 권한이 필요해요.',
+  'Nothing was removed. That needs the edit capability.':
+    '아무것도 제거되지 않았어요. 편집 권한이 필요해요.',
+  'Off the board, still readable at its address and under Archived':
+    '게시판에서는 내려가지만, 주소와 ‘보관됨’에서 계속 읽을 수 있어요',
+  'On the board': '게시 중',
+  'On the board, and posted to Discord': '게시판에 올라가 있고 Discord에도 게시됐어요',
+  'Pin it — pinned notices are the only ones the landing screen shows':
+    '고정 — 첫 화면에는 고정된 공지만 보여요',
+  'Post a notice': '공지 올리기',
+  'Post notice': '공지 게시',
+  'Posting a notice needs an admin.': '공지를 올리려면 관리자여야 해요.',
+  Published: '게시됨',
+  'Remove “{label}”? Posts filed under it stay, without a category. Nothing is deleted.':
+    '“{label}”을(를) 없앨까요? 이 카테고리의 글은 카테고리 없이 그대로 남아요. 삭제되는 글은 없어요.',
+  'Restore to the board': '게시판으로 복원',
+  'Saved {time}': '{time}에 저장됨',
+  'Search titles and text': '제목과 본문 검색',
+  'Select text first, then press a button; press it again to take it off.':
+    '먼저 텍스트를 선택한 뒤 버튼을 누르세요. 다시 누르면 해제돼요.',
+  'Select “{title}”': '“{title}” 선택',
+  'Selected posts': '선택한 글',
+  'Show everything': '전체 보기',
+  'Side by side': '나란히 보기',
+  Unpin: '고정 해제',
+  'Unsaved changes': '저장하지 않은 변경 사항',
+  'Which posts': '표시할 글',
+  'Who sees it': '공개 범위',
+  Write: '작성',
+  'Writers pick from this list. Renaming changes the chip on every post filed under it; removing one leaves its posts without a category.':
+    '글쓴이는 이 목록에서 골라요. 이름을 바꾸면 그 카테고리의 모든 글에 붙은 표시가 바뀌고, 없애면 그 글들은 카테고리 없이 남아요.',
+  'Writing guides needs the guide capability. An officer can.':
+    '가이드를 쓰려면 가이드 권한이 필요해요. 운영진은 쓸 수 있어요.',
+  archived: '보관됨',
+  'e.g. Zombie Siege': '예: 좀비 공성전',
+  'this post': '이 글',
+  '{done} of {total} changed. The rest need the edit capability.':
+    '{total}개 중 {done}개를 바꿨어요. 나머지는 편집 권한이 필요해요.',
+  '{done} of {total} deleted. The rest need the delete capability.':
+    '{total}개 중 {done}개를 삭제했어요. 나머지는 삭제 권한이 필요해요.',
+  '“{label}” is already on the list.': '“{label}”은(는) 이미 목록에 있어요.',
 };

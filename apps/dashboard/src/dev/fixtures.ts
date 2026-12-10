@@ -24,7 +24,8 @@ import {
   wholeSecond,
 } from '../features/alarms/alarmLogic';
 import { overviewWindow } from '../features/alliance/overview';
-import type { BoardPage } from '../features/board/board';
+import { ALL_POSTS, type BoardPage } from '../features/board/board';
+import type { PostCategory } from '../features/board/categories';
 import { labelSubjects } from '../features/calculator/data';
 import { planWithPrerequisites } from '../features/calculator/prereqs';
 import type { CalculatorKind } from '../features/calculator/url';
@@ -463,6 +464,20 @@ const GUIDE_TITLES = [
   'Radar missions worth the march time',
 ];
 
+/** The guide board's categories (0380): 0078's three as seeded, and two an
+ * officer added — enough for the chip row to wrap on a phone. */
+const GUIDE_CATEGORIES: PostCategory[] = [
+  { id: '33333333-3333-4333-8333-3333333c0001', label: 'Information', sortOrder: 1 },
+  { id: '33333333-3333-4333-8333-3333333c0002', label: 'Strategy', sortOrder: 2 },
+  { id: '33333333-3333-4333-8333-3333333c0003', label: 'Tip', sortOrder: 3 },
+  { id: '33333333-3333-4333-8333-3333333c0004', label: 'Zombie Siege', sortOrder: 4 },
+  { id: '33333333-3333-4333-8333-3333333c0005', label: 'Arena', sortOrder: 5 },
+];
+const NOTICE_CATEGORIES: PostCategory[] = [
+  { id: '44444444-4444-4444-8444-4444444c0001', label: 'Rules', sortOrder: 1 },
+  { id: '44444444-4444-4444-8444-4444444c0002', label: 'Events', sortOrder: 2 },
+];
+
 function guidePost(index: number, read: boolean) {
   const id = `33333333-3333-4333-8333-3333333333${String(index).padStart(2, '0')}`;
   return {
@@ -477,7 +492,12 @@ function guidePost(index: number, read: boolean) {
       // the Edited column carry a badge rather than a dash.
       updatedAt: index % 4 === 0 ? ago(60 * 3) : ago(60 * 24 * (index + 1)),
       createdBy: index % 3 === 0 ? PLAYER.shane : index % 3 === 1 ? PLAYER.mira : null,
-      tag: (['tip', 'strategy', 'info'] as const)[index % 3] ?? null,
+      tag: null,
+      // Every seventh is unfiled, the way a board looks after a category was
+      // removed; the rest cycle through the list.
+      categoryId:
+        index % 7 === 6 ? null : (GUIDE_CATEGORIES[index % GUIDE_CATEGORIES.length]?.id ?? null),
+      archivedAt: null,
     },
     read,
   };
@@ -499,7 +519,9 @@ function guideBoard(page: number): BoardPage {
         createdAt: ago(60 * 24 * 30),
         updatedAt: ago(60 * 24 * 30),
         createdBy: PLAYER.shane,
-        tag: 'info',
+        tag: null,
+        categoryId: GUIDE_CATEGORIES[0]?.id ?? null,
+        archivedAt: null,
       },
     ],
     total,
@@ -534,6 +556,8 @@ function noticeBoard(): BoardPage {
     createdBy: index % 2 === 0 ? PLAYER.shane : null,
     visibility,
     tag: visibility,
+    categoryId: index === 1 ? (NOTICE_CATEGORIES[0]?.id ?? null) : null,
+    archivedAt: null,
   });
   return {
     posts: [
@@ -4341,9 +4365,40 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   // The two boards. Enough rows to put the pager on screen (22 unpinned at 20
   // a page), a pinned one above them, and a mix of read and unread — the three
   // things about a board list that can only be judged by looking at it.
-  [['board', 'guides', 1], guideBoard(1)],
-  [['board', 'guides', 2], guideBoard(2)],
-  [['board', 'announcements', 1], noticeBoard()],
+  [['board', 'guides', 1, ALL_POSTS], guideBoard(1)],
+  [['board', 'guides', 2, ALL_POSTS], guideBoard(2)],
+  [['board', 'announcements', 1, ALL_POSTS], noticeBoard()],
+  // The shelf, with two guides on it — so the Archived tab shows its badge and
+  // its Restore button rather than an empty list.
+  [
+    ['board', 'guides', 1, { ...ALL_POSTS, status: 'archived' }],
+    {
+      ...guideBoard(1),
+      pinned: [],
+      posts: guideBoard(1)
+        .posts.slice(0, 2)
+        .map((post) => ({ ...post, archivedAt: ago(60 * 24 * 2) })),
+      total: 2,
+      pageCount: 1,
+    },
+  ],
+  [['post-categories', 'guides'], GUIDE_CATEGORIES],
+  [['post-categories', 'notices'], NOTICE_CATEGORIES],
+  // A guide open in the editor (`#/guides/<id>/edit`).
+  [
+    ['guide-editable', '33333333-3333-4333-8333-333333333399'],
+    {
+      guide_id: '33333333-3333-4333-8333-333333333399',
+      title: 'Start here — what this dashboard is',
+      body: ['## What this is', '', 'Everything left of the Guides tab is **observed**.'].join(
+        '\n',
+      ),
+      category_id: GUIDE_CATEGORIES[0]?.id ?? null,
+      pinned: true,
+      channels: [],
+      published_at: ago(60 * 24 * 30),
+    },
+  ],
 
   // One post open, so the reader — the body through the safe markup subset, the
   // author line, the back link — can be looked at as well as the list.
@@ -4631,6 +4686,8 @@ FIXTURES.push(
         updatedAt: ago(60 * 6),
         createdBy: '33333333-3333-4333-8333-333333333301',
         tag: 'member',
+        categoryId: '44444444-4444-4444-8444-4444444c0002',
+        archivedAt: null,
       },
       author: 'you',
     },
@@ -4658,7 +4715,7 @@ FIXTURES.push(
     },
   ],
   [
-    ['board-neighbours', 'announcements', '44444444-4444-4444-8444-444444444401'],
+    ['board-neighbours', 'announcements', '44444444-4444-4444-8444-444444444401', false],
     { newer: null, older: null },
   ],
 );
@@ -4725,6 +4782,8 @@ FIXTURES.push([
       updatedAt: ago(60),
       createdBy: '33333333-3333-4333-8333-333333333301',
       tag: 'member',
+      categoryId: null,
+      archivedAt: null,
     },
     author: 'you',
   },

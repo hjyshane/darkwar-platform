@@ -36,11 +36,14 @@ function seed(neighbours: {
           updatedAt: '2026-08-05T10:00:00Z',
           createdBy: 'u1',
           tag: 'combat',
+          categoryId: null,
+          archivedAt: null,
         },
         author: 'Hyoju',
       },
     ],
-    [['board-neighbours', 'guides', POST_ID], neighbours],
+    // The last part is the shelf: a live post's neighbours are live ones (0380).
+    [['board-neighbours', 'guides', POST_ID, false], neighbours],
   ] as const;
 }
 

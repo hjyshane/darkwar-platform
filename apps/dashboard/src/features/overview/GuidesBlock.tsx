@@ -3,6 +3,7 @@ import { RichTitle } from '../../components/RichText';
 import { useT } from '../../lib/i18n';
 import { guideHash } from '../../lib/route';
 import { supabase } from '../../lib/supabase';
+import { labelLookup, usePostCategories } from '../board/categories';
 
 /** Pinned guides, on the landing screen.
  *
@@ -21,19 +22,23 @@ import { supabase } from '../../lib/supabase';
 interface PinnedGuide {
   guide_id: string;
   title: string;
-  category: string | null;
+  category_id: string | null;
 }
 
 export function GuidesBlock() {
   const t = useT();
+  const { data: categories } = usePostCategories('guides');
   const { data, error } = useQuery({
     queryKey: ['overview-guides'],
     queryFn: async (): Promise<PinnedGuide[]> => {
       const { data: rows, error: queryError } = await supabase
         .from('guides')
-        .select('guide_id, title, category')
+        .select('guide_id, title, category_id')
         .eq('pinned', true)
         .not('published_at', 'is', null)
+        // Archived is off the board (0380), and the front page is the board's
+        // shop window: a pinned guide somebody shelved does not belong in it.
+        .is('archived_at', null)
         .order('created_at', { ascending: false })
         .limit(10);
       if (queryError) {
@@ -48,6 +53,7 @@ export function GuidesBlock() {
   if (error || data === undefined || data.length === 0) {
     return null;
   }
+  const category = labelLookup(categories, t);
 
   return (
     <section aria-labelledby="overview-guides-heading">
@@ -58,7 +64,9 @@ export function GuidesBlock() {
             <a href={guideHash(guide.guide_id)}>
               <RichTitle title={guide.title} />
             </a>
-            {guide.category !== null && <span className="post-tag">{guide.category}</span>}
+            {category(guide.category_id) !== null && (
+              <span className="post-tag">{category(guide.category_id)}</span>
+            )}
           </li>
         ))}
       </ul>

@@ -22,9 +22,13 @@ export interface BoardPost {
   createdAt: string;
   updatedAt: string;
   createdBy: string | null;
-  /** The category for a guide, the visibility for a notice. One label either
-   * way, because the list has one column for it. */
+  /** The visibility for a notice; null for a guide, whose filing is
+   * `categoryId`. A free-standing label the list prints as it is. */
   tag: string | null;
+  /** The `post_categories` row it is filed under (0380), or null. */
+  categoryId: string | null;
+  /** When it was taken off the board (0380). Still published, still readable. */
+  archivedAt: string | null;
 }
 
 export interface BoardConfig {
@@ -42,9 +46,47 @@ export const NOTICES: BoardConfig = { table: 'announcements', readColumn: 'annou
  * over there did not, and every notice on its own page read as a draft. One
  * list per board, in the file that owns the mapping. */
 export const GUIDE_COLUMNS =
-  'guide_id, title, body, category, pinned, published_at, created_at, updated_at, created_by';
+  'guide_id, title, body, category_id, archived_at, pinned, published_at, created_at, updated_at, created_by';
 export const NOTICE_COLUMNS =
-  'announcement_id, title, body, visibility, pinned, starts_at, ends_at, published_at, created_at, updated_at, created_by';
+  'announcement_id, title, body, visibility, category_id, archived_at, pinned, starts_at, ends_at, published_at, created_at, updated_at, created_by';
+
+/** Which slice of a board the list shows.
+ *
+ * `active` is the board as it always was — published posts and, for a writer,
+ * drafts — minus whatever was archived. `drafts` is the writers' pile on its
+ * own. `archived` is the shelf (0380): still published, out of the way.
+ */
+export type BoardStatus = 'active' | 'drafts' | 'archived';
+
+export interface BoardFilter {
+  status: BoardStatus;
+  /** A category id, `NO_CATEGORY` for the unfiled, or null for every one. */
+  category: string | null;
+  /** Words to find in the title or the body. */
+  search: string;
+}
+
+export const NO_CATEGORY = 'none';
+export const ALL_POSTS: BoardFilter = { status: 'active', category: null, search: '' };
+
+export function isAllPosts(filter: BoardFilter): boolean {
+  return filter.status === 'active' && filter.category === null && filter.search.trim() === '';
+}
+
+/** A search term made safe for a PostgREST `or=(…)` filter.
+ *
+ * The term goes inside double quotes in the filter, so a quote or a backslash
+ * would end it early; `*` and `%` are the wildcard; commas and brackets are the
+ * filter's own grammar. None of them is something a member searches a board
+ * for, so they are dropped rather than escaped — an escape that is wrong in
+ * one layer of URL, PostgREST and LIKE is a search that silently finds
+ * nothing. */
+export function searchTerm(raw: string): string {
+  return raw
+    .replace(/["\\*%_(),]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 /** A notice's live moment, or null while it is a draft.
  *
@@ -83,7 +125,9 @@ export function toPost(config: BoardConfig, row: Record<string, unknown>): Board
     createdAt: String(row.created_at ?? ''),
     updatedAt: String(row.updated_at ?? ''),
     createdBy: (row.created_by as string | null) ?? null,
-    tag: String((isGuide ? row.category : row.visibility) ?? '') || null,
+    tag: isGuide ? null : String(row.visibility ?? '') || null,
+    categoryId: (row.category_id as string | null) ?? null,
+    archivedAt: (row.archived_at as string | null) ?? null,
   };
 }
 
@@ -104,35 +148,75 @@ export interface BoardPage {
   views: Record<string, ViewStat>;
 }
 
+/** The filter methods `useBoard` narrows with. Spelled out rather than taken
+ * from supabase-js's builder type, whose generics name the table: the board
+ * serves two, and these columns are the ones they share. */
+interface Narrowable<Q> {
+  is(column: 'archived_at' | 'published_at' | 'category_id', value: null): Q;
+  not(column: 'archived_at', operator: 'is', value: null): Q;
+  eq(column: 'category_id' | 'pinned', value: string | boolean): Q;
+  or(filters: string): Q;
+}
+
 /** One page of a board, with its pinned posts, author names and read marks.
  *
  * The count comes from PostgREST's `Prefer: count=exact` rather than from
  * fetching everything and measuring it — the point of a pager is not to download
  * the whole board.
+ *
+ * The filter narrows the database query, not the page after it arrives: a
+ * category with three posts on page four is three posts on page one of that
+ * category, and a pager over a client-side filter would say otherwise.
  */
-export function useBoard(config: BoardConfig, page: number) {
+export function useBoard(config: BoardConfig, page: number, filter: BoardFilter = ALL_POSTS) {
   return useQuery({
-    queryKey: ['board', config.table, page],
+    queryKey: ['board', config.table, page, filter],
     queryFn: async (): Promise<BoardPage> => {
       const columns = config.table === 'guides' ? GUIDE_COLUMNS : NOTICE_COLUMNS;
+      const term = searchTerm(filter.search);
+      // Every query below narrowed the same way. The columns named here exist
+      // on both tables, which is what lets one function serve the union.
+      const narrow = <Q extends Narrowable<Q>>(query: Q): Q => {
+        let next = query;
+        next =
+          filter.status === 'archived'
+            ? next.not('archived_at', 'is', null)
+            : next.is('archived_at', null);
+        if (filter.status === 'drafts') {
+          next = next.is('published_at', null);
+        }
+        if (filter.category === NO_CATEGORY) {
+          next = next.is('category_id', null);
+        } else if (filter.category !== null) {
+          next = next.eq('category_id', filter.category);
+        }
+        if (term !== '') {
+          next = next.or(`title.ilike."*${term}*",body.ilike."*${term}*"`);
+        }
+        return next;
+      };
+
       // Pinned first, then newest. Asked for as a separate query rather than
       // sorted into the same page: a pinned post has to stay visible on page 3,
       // and sorting it to the top of page 1 only pins it for people who never
-      // turn a page.
-      const pinnedResult = await supabase
-        .from(config.table)
-        .select(columns)
-        .eq('pinned', true)
-        .order('created_at', { ascending: false })
-        .limit(10);
+      // turn a page. Only on the board proper — the drafts pile and the shelf
+      // are lists to work through, where a pinned post is just another row.
+      const pinnedResult =
+        filter.status === 'active'
+          ? await narrow(supabase.from(config.table).select(columns))
+              .eq('pinned', true)
+              .order('created_at', { ascending: false })
+              .limit(10)
+          : { data: [], error: null };
       if (pinnedResult.error) {
         throw new Error(`${config.table} pinned query failed: ${pinnedResult.error.message}`);
       }
+      const unpinned = <Q extends Narrowable<Q>>(query: Q): Q =>
+        filter.status === 'active' ? query.eq('pinned', false) : query;
 
-      const counted = await supabase
-        .from(config.table)
-        .select(columns, { count: 'exact' })
-        .eq('pinned', false)
+      const counted = await unpinned(
+        narrow(supabase.from(config.table).select(columns, { count: 'exact' })),
+      )
         .order('created_at', { ascending: false })
         .range(0, 0);
       if (counted.error) {
@@ -141,10 +225,7 @@ export function useBoard(config: BoardConfig, page: number) {
       const total = counted.count ?? 0;
       const window = pageOf(total, page, PAGE_SIZE);
 
-      const rows = await supabase
-        .from(config.table)
-        .select(columns)
-        .eq('pinned', false)
+      const rows = await unpinned(narrow(supabase.from(config.table).select(columns)))
         .order('created_at', { ascending: false })
         .range(window.from, window.to);
       if (rows.error) {
@@ -227,26 +308,32 @@ export interface PostNeighbours {
   older: { id: string; title: string } | null;
 }
 
-export function useNeighbours(config: BoardConfig, postId: string, createdAt: string) {
+export function useNeighbours(
+  config: BoardConfig,
+  postId: string,
+  createdAt: string,
+  /** Walk the shelf from an archived post and the board from a live one: the
+   * reader is in one or the other, and stepping from this week's tips into a
+   * season-old guide is the clutter the archive exists to remove (0380). */
+  archived = false,
+) {
   const isGuide = config.table === 'guides';
   const idColumn = isGuide ? 'guide_id' : 'announcement_id';
   return useQuery({
-    queryKey: ['board-neighbours', config.table, postId],
+    queryKey: ['board-neighbours', config.table, postId, archived],
     // The neighbours of a post only change when somebody writes or deletes one,
     // which is rare enough that refetching them on every visit is waste.
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<PostNeighbours> => {
       const select = `${idColumn}, title, created_at`;
+      const shelf = <Q extends Narrowable<Q>>(query: Q): Q =>
+        archived ? query.not('archived_at', 'is', null) : query.is('archived_at', null);
       const [newer, older] = await Promise.all([
-        supabase
-          .from(config.table)
-          .select(select)
+        shelf(supabase.from(config.table).select(select))
           .gt('created_at', createdAt)
           .order('created_at', { ascending: true })
           .limit(1),
-        supabase
-          .from(config.table)
-          .select(select)
+        shelf(supabase.from(config.table).select(select))
           .lt('created_at', createdAt)
           .order('created_at', { ascending: false })
           .limit(1),

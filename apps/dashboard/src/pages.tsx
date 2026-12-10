@@ -30,9 +30,11 @@ import {
   calculatorTabFromHash,
   eventGuideTabFromHash,
   giftInviteSecretFromHash,
+  guideEditFromHash,
   guideIdFromHash,
   inEventsHub,
   mapServerIdFromHash,
+  noticeEditFromHash,
   noticeIdFromHash,
   playerIdFromHash,
   serverIdFromHash,
@@ -89,6 +91,9 @@ const GiftInvitePage = lazyPage(() =>
 const GuidePostPage = lazyPage(() =>
   import('./features/guides/GuidePostPage').then((m) => m.GuidePostPage),
 );
+const GuideEditPage = lazyPage(() =>
+  import('./features/guides/GuideEditPage').then((m) => m.GuideEditPage),
+);
 const GuidesPanel = lazyPage(() =>
   import('./features/guides/GuidesPanel').then((m) => m.GuidesPanel),
 );
@@ -106,6 +111,9 @@ const MonthCardsPage = lazyPage(() =>
 );
 const NoticePostPage = lazyPage(() =>
   import('./features/notices/NoticePostPage').then((m) => m.NoticePostPage),
+);
+const NoticeEditPage = lazyPage(() =>
+  import('./features/notices/NoticeEditPage').then((m) => m.NoticeEditPage),
 );
 const NoticesPanel = lazyPage(() =>
   import('./features/notices/NoticesPanel').then((m) => m.NoticesPanel),
@@ -323,11 +331,20 @@ function AllianceScreen({ hash }: PageProps) {
   );
 }
 
-function withId(read: (hash: string) => string | null, draw: (id: string) => ReactElement) {
-  return function WithId({ hash }: PageProps) {
-    const id = read(hash);
-    return id === null ? <Fallback /> : draw(id);
-  };
+/** A post, or its editor: `#/guides/<id>` reads it, `/edit` and `#/guides/new`
+ * write. One route each, because they are one place in the menu. */
+function GuideScreen({ hash }: PageProps) {
+  const edit = guideEditFromHash(hash);
+  if (edit !== null) return <GuideEditPage guideId={edit.id} />;
+  const id = guideIdFromHash(hash);
+  return id === null ? <Fallback /> : <GuidePostPage guideId={id} />;
+}
+
+function NoticeScreen({ hash }: PageProps) {
+  const edit = noticeEditFromHash(hash);
+  if (edit !== null) return <NoticeEditPage noticeId={edit.id} />;
+  const id = noticeIdFromHash(hash);
+  return id === null ? <Fallback /> : <NoticePostPage noticeId={id} />;
 }
 
 function ServerScreen({ hash }: PageProps) {
@@ -393,9 +410,9 @@ export const PAGES = {
   monthCards: page(() => <MonthCardsPage />),
   account: page(() => <AccountPage />),
   guides: page(() => <GuidesPanel />),
-  guide: page(withId(guideIdFromHash, (id) => <GuidePostPage guideId={id} />)),
+  guide: page(GuideScreen),
   notices: page(() => <NoticesPanel />),
-  notice: page(withId(noticeIdFromHash, (id) => <NoticePostPage noticeId={id} />)),
+  notice: page(NoticeScreen),
   server: page(ServerScreen),
   player: page(PlayerScreen),
   alliance: page(AllianceScreen),

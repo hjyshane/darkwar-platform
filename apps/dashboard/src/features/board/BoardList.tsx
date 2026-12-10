@@ -25,6 +25,7 @@ const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'U
 function Row({
   post,
   hrefFor,
+  editHrefFor,
   authors,
   commentCount,
   viewCount,
@@ -32,9 +33,13 @@ function Row({
   top,
   read,
   tagLabel,
+  categoryLabel,
+  selection,
 }: {
   post: BoardPost;
   hrefFor: (id: string) => string;
+  /** The editor's address, for somebody who may edit; absent for the rest. */
+  editHrefFor?: (id: string) => string;
   authors: Record<string, string>;
   /** Live comments on this post (0115). Zero prints nothing — "0" in a column
    * of counts reads as a measurement, and "nobody has answered" is better said
@@ -49,14 +54,37 @@ function Row({
   top: boolean;
   read: boolean;
   tagLabel: (tag: string | null) => string | null;
+  categoryLabel: (id: string | null) => string | null;
+  selection?: Selection;
 }) {
   const t = useT();
   const tag = tagLabel(post.tag);
+  const category = categoryLabel(post.categoryId);
+  const picked = selection?.selected.has(post.id) ?? false;
   // Not "Unknown": a post written before 0079, or by an account with no
   // character linked, has an author we genuinely cannot name.
   const author = post.createdBy !== null ? authors[post.createdBy] : undefined;
+  const classes = [
+    read ? '' : 'board-unread',
+    selection ? 'board-selectable' : '',
+    picked ? 'board-picked' : '',
+  ]
+    .filter((name) => name !== '')
+    .join(' ');
   return (
-    <li className={read ? undefined : 'board-unread'}>
+    <li className={classes === '' ? undefined : classes}>
+      {/* A checkbox per row while selecting. Its own label, with the title in
+          it, so a screen reader hears what is being picked rather than "check
+          box" forty times. */}
+      {selection && (
+        <input
+          aria-label={t('Select “{title}”', { title: post.title })}
+          checked={picked}
+          className="board-pick"
+          onChange={() => selection.onToggle(post.id)}
+          type="checkbox"
+        />
+      )}
       <a href={hrefFor(post.id)}>
         <RichTitle title={post.title} />
       </a>
@@ -75,12 +103,14 @@ function Row({
       {hot && <span className="badge badge-hot">{t('hot')}</span>}
       {post.pinned && <span className="badge badge-fresh">{t('pinned')}</span>}
       {post.liveAt === null && <span className="badge badge-missing">{t('draft')}</span>}
+      {post.archivedAt !== null && <span className="badge badge-missing">{t('archived')}</span>}
       {/* Unread said in words as well as in weight, because bold alone is not
           something everybody can see. */}
       {!read && <span className="badge badge-missing">{t('new')}</span>}
       {/* The post page's own meta block (`post-meta`), so the list shows the
           facts in the same clothes the opened post does. */}
       <div className="post-meta">
+        {category !== null && <span className="post-tag">{category}</span>}
         {tag !== null && <span className="post-tag">{tag}</span>}
         {author !== undefined && <span className="post-author">{author}</span>}
         <time dateTime={post.liveAt ?? post.createdAt}>
@@ -104,22 +134,41 @@ function Row({
             {t('edited {date}', { date: day.format(new Date(post.updatedAt)) })}
           </span>
         )}
+        {/* Straight to the editor from the list, for the writer tidying a
+            dozen posts — rather than open, scroll, Edit, for each. */}
+        {editHrefFor !== undefined && (
+          <a className="board-edit" href={editHrefFor(post.id)}>
+            {t('Edit')}
+          </a>
+        )}
       </div>
     </li>
   );
 }
 
+/** Rows a writer has ticked, for the bulk bar. */
+export interface Selection {
+  selected: ReadonlySet<string>;
+  onToggle: (id: string) => void;
+}
+
 export function BoardList({
   data,
   hrefFor,
+  editHrefFor,
   onGo,
   tagLabel,
+  categoryLabel = () => null,
+  selection,
   empty,
 }: {
   data: BoardPage;
   hrefFor: (id: string) => string;
+  editHrefFor?: (id: string) => string;
   onGo: (page: number) => void;
   tagLabel: (tag: string | null) => string | null;
+  categoryLabel?: (id: string | null) => string | null;
+  selection?: Selection;
   empty: React.ReactNode;
 }) {
   const hotScore = useSiteSetting(BOARD_HOT_SCORE);
@@ -143,10 +192,13 @@ export function BoardList({
             key={post.id}
             authors={data.authors}
             commentCount={data.commentCounts[post.id] ?? 0}
+            categoryLabel={categoryLabel}
+            editHrefFor={editHrefFor}
             hot={hot.has(post.id)}
             hrefFor={hrefFor}
             post={post}
             read={data.read.has(post.id)}
+            selection={selection}
             tagLabel={tagLabel}
             top={top === post.id}
             viewCount={data.views[post.id]?.total ?? 0}
@@ -157,10 +209,13 @@ export function BoardList({
             key={post.id}
             authors={data.authors}
             commentCount={data.commentCounts[post.id] ?? 0}
+            categoryLabel={categoryLabel}
+            editHrefFor={editHrefFor}
             hot={hot.has(post.id)}
             hrefFor={hrefFor}
             post={post}
             read={data.read.has(post.id)}
+            selection={selection}
             tagLabel={tagLabel}
             top={top === post.id}
             viewCount={data.views[post.id]?.total ?? 0}
