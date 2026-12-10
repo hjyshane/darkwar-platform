@@ -152,3 +152,27 @@ button.alarm-chip:focus-visible {
 .alarm-boards .alarm-toolbar h3 {
   margin: 0;
 }
+
+/* Hidden game entries, with Show again: folded until wanted. */
+.alarm-hidden {
+  margin-top: var(--space-3);
+}
+
+.alarm-hidden summary {
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+
+/* Game boards that are not here, each with Restore: the cell border, not the
+ * browser's fieldset frame. */
+.alarm-restore {
+  border: 1px solid var(--border);
+  margin: 0;
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+.alarm-restore legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}

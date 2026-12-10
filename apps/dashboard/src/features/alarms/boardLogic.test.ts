@@ -55,6 +55,20 @@ describe('watchableEvents', () => {
     );
     expect(offered.map((e) => e.activityId)).toEqual(['40748', '55519']);
   });
+
+  test('nothing to buy is offered: passes and premium are left out', () => {
+    const offered = watchableEvents(
+      [
+        { ...event('40748', 'Maple Isle Clash'), category: 'season' },
+        { ...event('90001', 'Battle Pass'), category: 'pass' },
+        { ...event('90002', 'Lucky Draw'), category: 'premium' },
+        { ...event('90003', 'Unfiled'), category: null },
+        { ...event('90004', 'Officer category'), category: 'clan-war' },
+      ],
+      [],
+    );
+    expect(offered.map((e) => e.activityId)).toEqual(['40748', '90003', '90004']);
+  });
 });
 
 describe('removeBoardText', () => {
@@ -76,6 +90,13 @@ describe('removeBoardText', () => {
     expect(text.action).toBe('Stop watching');
     expect(text.yes).toBe('Yes, stop watching');
     expect(text.confirm).toMatch(/keep their alarms/);
+  });
+
+  test('a game board says Restore brings it back; a board of its own does not', () => {
+    expect(removeBoardText(board('game_black_gold_signup', '80002')).confirm).toMatch(/Restore/);
+    expect(removeBoardText(board('game_black_gold', null)).confirm).toMatch(/Restore/);
+    expect(removeBoardText(board('game_40748', '40748')).confirm).not.toMatch(/Restore/);
+    expect(removeBoardText(board('bear-hunt', null)).confirm).not.toMatch(/Restore/);
   });
 
   test('a pick board says the game will put it back', () => {

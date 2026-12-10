@@ -9,7 +9,9 @@ import {
   silenceReason,
   stepLabel,
 } from './alarmLogic';
-import { useReminderRouting } from './alarms';
+import { useOrphanedGameEntries, useReminderRouting, useRestoreGameBoard } from './alarms';
+import { type BoardSeed, type GameBoardToRestore, gameBoardsToRestore } from './gameEvents';
+import { pingText } from './ping';
 
 /** Boards, for an officer (spec §1, §4, §8): each kind of event, where its
  * alarms go, the role they ping, when they go out and what they say.
@@ -44,6 +46,8 @@ export function AlarmBoardsPanel({
   const [adding, setAdding] = useState(false);
   const { data: channels } = useChannelNames();
   const { data: routing } = useReminderRouting();
+  // Still loading or failed: only the boards that are gone are offered.
+  const { data: orphanKeys } = useOrphanedGameEntries(!failed && !loading);
 
   const steps = (board: AlarmBoard) => {
     const labels = boardDefaultSteps(board).map((step) => stepLabel(step, zone));
@@ -78,7 +82,7 @@ export function AlarmBoardsPanel({
               </span>
               <span className="subtle">
                 {steps(board)} ·{' '}
-                {board.pingRoleId === null ? 'no ping' : `pings ${board.pingRoleId}`}
+                {pingText({ everyone: board.pingEveryone, role: board.pingRoleId })}
               </span>
               <button
                 aria-expanded={editing === board.category}
@@ -108,6 +112,10 @@ export function AlarmBoardsPanel({
       </ul>
       {loading && <p className="empty loading">Loading…</p>}
       {!failed && !loading && boards.length === 0 && <p className="empty">No boards yet.</p>}
+      {/* Judged on a loaded list only: one still loading lacks every board. */}
+      {!failed && !loading && (
+        <RestoreGameBoards offered={gameBoardsToRestore(boards, orphanKeys ?? [])} />
+      )}
       {serverId === null ? (
         <p className="subtle">
           The alliance's server is not known yet, so the game's events cannot be listed to watch.
@@ -116,5 +124,63 @@ export function AlarmBoardsPanel({
         <WatchGameEvent boards={boards} serverId={serverId} zone={zone} />
       )}
     </section>
+  );
+}
+
+/** The game's boards this alliance no longer has — deleted, or "stopped
+ * watching" — and those it has again whose entries are still off them, each
+ * with Restore. A deleted board cannot be undone any other way: the picks make
+ * it again on their next reading but leave its entries off it, and nothing
+ * makes the calendar's again. */
+function RestoreGameBoards({ offered }: { offered: readonly GameBoardToRestore[] }) {
+  const [problem, setProblem] = useState<string | null>(null);
+  const restore = useRestoreGameBoard();
+
+  if (offered.length === 0) {
+    return null;
+  }
+
+  const entries = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
+
+  async function commit(seed: BoardSeed) {
+    setProblem(null);
+    try {
+      await restore.mutateAsync(seed);
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  return (
+    <fieldset className="alarm-panel alarm-restore">
+      <legend>Game boards to restore</legend>
+      <ul className="alarm-board-list">
+        {offered.map(({ seed, missing, orphans }) => (
+          <li className="alarm-head" key={seed.category}>
+            <span className="alarm-title">{seed.label}</span>
+            <span className="subtle">
+              {missing ? 'board deleted' : 'board here'}
+              {orphans > 0 && ` · ${entries(orphans)} off it`}
+            </span>
+            <button
+              aria-label={`Restore: ${seed.label}`}
+              disabled={restore.isPending}
+              onClick={() => commit(seed)}
+              type="button"
+            >
+              {restore.isPending && restore.variables?.category === seed.category
+                ? 'Restoring…'
+                : 'Restore'}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="subtle">
+        Restore makes the board again if it is gone, and puts back on it the game's entries that
+        lost it, each with the alarms it has. A board made again starts with the usual alarms, the
+        alliance reminder channel and no ping: set those with Edit.
+      </p>
+      {problem !== null && <p className="error">{problem}</p>}
+    </fieldset>
   );
 }
