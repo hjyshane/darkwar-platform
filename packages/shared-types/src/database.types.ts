@@ -12335,6 +12335,7 @@ export type Database = {
         }
         Returns: Json
       }
+      reattach_alarm_entries: { Args: { p_category: string }; Returns: number }
       rebuild_rank_period: {
         Args: { p_apply_to_assigned?: boolean; p_period_start: string }
         Returns: number

@@ -96,7 +96,7 @@ export function removeBoardText(
     'Entries already listed keep their alarms; with no board, they go to the alliance reminder channel.';
   // The game's own boards can be put back with Restore (`gameEvents.ts`).
   const restore = isGameBoard(board.category)
-    ? ' Restore under "Game boards not here" puts it back, with default settings.'
+    ? ' Restore under "Game boards to restore" puts it back, with default settings.'
     : '';
   if (board.activityId !== null) {
     return {

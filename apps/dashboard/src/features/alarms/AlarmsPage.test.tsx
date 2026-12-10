@@ -20,6 +20,7 @@ const mock = vi.hoisted(() => ({
   routing: null as unknown,
   picks: [] as unknown[],
   hidden: [] as unknown[],
+  orphaned: [] as string[],
   calls: [] as string[],
   inputs: {} as Record<string, unknown[]>,
 }));
@@ -70,6 +71,7 @@ vi.mock('./alarms', () => {
     useHiddenEntries: () => ({ data: mock.hidden }),
     useUnhideEntry: mutation('unhide'),
     useRestoreGameBoard: mutation('restore'),
+    useOrphanedGameEntries: () => ({ data: mock.orphaned }),
     useSaveEntryAlarms: mutation('save'),
     useSendOnce: mutation('send'),
     useHideEntry: mutation('hide'),
@@ -165,6 +167,7 @@ beforeEach(() => {
   mock.routing = { enabled: true, channel: 'general' };
   mock.picks = [];
   mock.hidden = [];
+  mock.orphaned = [];
   mock.calls = [];
   mock.inputs = {};
 });
@@ -400,10 +403,22 @@ describe('AlarmsPage', () => {
     expect(names).toContain('Season event');
   });
 
+  test('a game board the picks made again is offered while its entries are off it', async () => {
+    mock.role = 'officer';
+    mock.boards = [board({}), board({ category: 'game_black_gold', label: 'Black Gold' })];
+    mock.orphaned = ['black_gold:1:2026-12-13', 'black_gold:2:2026-12-13'];
+    renderPage();
+    const offered = screen.getByRole('group', { name: 'Game boards to restore' });
+    expect(within(offered).getByText('board here · 2 entries off it')).toBeTruthy();
+    fireEvent.click(within(offered).getByRole('button', { name: 'Restore: Black Gold' }));
+    await waitFor(() => expect(mock.calls).toEqual(['restore']));
+    expect(mock.inputs.restore?.[0]).toMatchObject({ category: 'game_black_gold' });
+  });
+
   test('a deleted game board can be restored', async () => {
     mock.role = 'officer';
     renderPage();
-    const missing = screen.getByRole('group', { name: 'Game boards not here' });
+    const missing = screen.getByRole('group', { name: 'Game boards to restore' });
     // Zombie Siege is there; the rest of the game's boards are not.
     expect(within(missing).queryByText('Zombie Siege')).toBeNull();
     fireEvent.click(within(missing).getByRole('button', { name: 'Restore: Black Gold' }));

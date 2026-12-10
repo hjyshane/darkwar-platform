@@ -460,30 +460,51 @@ async function insertSeedBoard(seed: BoardSeed): Promise<void> {
   }
 }
 
-/** A deleted game board made again, and the entries the game filed for it put
- * back on it.
+/** A game board made again if it is gone, and the entries the game filed for
+ * it put back on it.
  *
  * Deleting a board left its entries with no board (0203: `on delete set null`)
- * and the game's next reading does not put that back: its upserts touch only
- * the times. So the entries the board's readings filed (`sourceKeyPrefix`)
- * that have no board are given it again. Their alarms were copied when they
- * were filed (0322) and are untouched. The board itself starts at the
- * defaults, as when it was first seeded: its channel and ping are set again
- * with Edit.
+ * and the game's next reading does not put that back: the pick trigger (0344)
+ * may make the BOARD again, but its upserts touch only the entries' times. So
+ * this runs whether or not the board is there now.
+ *
+ * THE DATABASE PUTS THEM BACK (0379's `reattach_alarm_entries`), not an
+ * UPDATE from here: changing an entry's category re-seeds its steps from the
+ * board (0322), which would add the restored board's default 12 h / 1 h / 5 min
+ * to every entry. The function keeps each entry's steps as they are. The board
+ * itself starts at the defaults, as when it was first seeded: its channel and
+ * ping are set again with Edit.
  */
 export function useRestoreGameBoard() {
   return useAlarmMutation(async (seed: BoardSeed) => {
     await insertSeedBoard(seed);
-    if (seed.sourceKeyPrefix === undefined) {
-      return;
-    }
-    const { error } = await supabase
-      .from('schedule_events')
-      .update({ category: seed.category })
-      .is('category', null)
-      .eq('source', 'captured')
-      .like('source_key', `${seed.sourceKeyPrefix}%`);
+    const { error } = await supabase.rpc('reattach_alarm_entries', {
+      p_category: seed.category,
+    });
     throwIf(error);
+  });
+}
+
+/** The `source_key`s of the game's entries that have no board, over the
+ * same 14 days the list shows: what `orphansByBoard` counts per game board.
+ * Read for an officer only — it decides whether a Restore is offered. */
+export function useOrphanedGameEntries(enabled: boolean) {
+  return useQuery({
+    queryKey: [...KEY, 'orphaned'],
+    enabled,
+    queryFn: async (): Promise<string[]> => {
+      const now = new Date();
+      const nowIso = now.toISOString();
+      const { data, error } = await supabase
+        .from('schedule_events')
+        .select('source_key')
+        .is('category', null)
+        .eq('source', 'captured')
+        .lt('starts_at', new Date(now.getTime() + AHEAD_MS).toISOString())
+        .or(`starts_at.gte.${nowIso},ends_at.gte.${nowIso}`);
+      throwIf(error);
+      return (data ?? []).flatMap((row) => (row.source_key === null ? [] : [row.source_key]));
+    },
   });
 }
 

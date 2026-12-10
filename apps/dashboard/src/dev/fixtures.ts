@@ -2681,6 +2681,9 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ['alarms', 'hidden'],
     [{ id: 'alarm-bg-a', title: 'Black Gold, team A', startsAt: inHours(30) }],
   ],
+  // A Zombie Siege entry left without its board: the board is here, so
+  // "Game boards to restore" offers it for the entry alone.
+  [['alarms', 'orphaned'], ['zombie_siege:1:2026-12-12']],
   // Keyed by the alliance's server; null here, as this build has no alliance
   // list to name one (no `my-alliances` fixture), which asks for every server.
   [

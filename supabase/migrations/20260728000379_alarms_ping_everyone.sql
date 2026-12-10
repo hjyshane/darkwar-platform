@@ -21,6 +21,15 @@
 -- schedule_reminders_due (0323), detect_schedule_reminders (0323),
 -- announce_alarm_move (0327), alert_payload + next_alerts (0367).
 --
+-- ALSO: putting a deleted game board's entries back on it. Owner, same day:
+-- the Black Gold alarm was deleted by mistake. Deleting a board clears its
+-- entries' category (0203: on delete set null) and nothing sets it back —
+-- the pick trigger (0344) re-creates the board on its next reading but only
+-- moves the entries' times. public.reattach_alarm_entries puts the game's
+-- entries back WITHOUT the step seeding an `update of category` fires (0322):
+-- an entry keeps the steps it already has (codex review on #737 — re-seeding
+-- would add a restored board's default 12 h / 1 h / 5 min to every entry).
+--
 -- NOT done: @here, and more than one role per alarm. Nothing else reads the
 -- new columns. Existing RLS (0124 + 0194) covers them: managers write, members
 -- read; no policy changes.
@@ -324,3 +333,81 @@ as $$
   order by o.created_at, o.notification_id
   limit p_limit
 $$;
+
+-- ------------------------------------------- a game board's entries put back
+
+-- 0322's trigger function, which now leaves an entry's steps alone while
+-- reattach_alarm_entries runs. Every other insert or board change seeds as
+-- before.
+create or replace function internal.schedule_events_seed_alarm_steps()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'UPDATE' and current_setting('dw.alarm_reattach', true) = 'on' then
+    return new;
+  end if;
+  perform internal.seed_alarm_steps(new.schedule_event_id);
+  return new;
+exception when others then
+  raise warning 'seed_alarm_steps: % (%)', sqlerrm, sqlstate;
+  return new;
+end;
+$$;
+
+-- SECURITY INVOKER: RLS decides, as for any write from the tab. An officer
+-- reaches the alliance being viewed (0194); a member's update matches no row.
+-- The game's own key says which entries are the board's: a calendar board's
+-- are cal:<activity>:<stage>:… (0325), a pick board game_<event>'s are
+-- <event>:… (0344). Only captured entries with no board are touched — never
+-- a manual one, never one an officer filed elsewhere.
+create function public.reattach_alarm_entries(p_category text)
+returns int
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_cat record;
+  v_prefix text;
+  v_n int;
+  v_total int := 0;
+begin
+  perform set_config('dw.alarm_reattach', 'on', true);
+  for v_cat in
+    select c.alliance_id, c.category, c.activity_id, c.activity_stage
+      from public.schedule_categories c
+     where c.category = p_category
+  loop
+    v_prefix := case
+      when v_cat.activity_id is not null
+        then 'cal:' || v_cat.activity_id || ':' || v_cat.activity_stage || ':'
+      when v_cat.category like 'game\_%'
+        then substr(v_cat.category, 6) || ':'
+    end;
+    continue when v_prefix is null;
+
+    update public.schedule_events e
+       set category = v_cat.category,
+           updated_at = now()
+     where e.category is null
+       and e.source = 'captured'
+       and e.alliance_id is not distinct from v_cat.alliance_id
+       and left(e.source_key, length(v_prefix)) = v_prefix;
+    get diagnostics v_n = row_count;
+    v_total := v_total + v_n;
+  end loop;
+  perform set_config('dw.alarm_reattach', 'off', true);
+  return v_total;
+end;
+$$;
+
+comment on function public.reattach_alarm_entries(text) is
+  'Puts the game''s entries for a game board that lost it (deleted, then '
+  'restored or re-made by the next reading) back on it, keeping each entry''s '
+  'steps (0379). Captured entries with no board only. Returns how many.';
+
+revoke all on function public.reattach_alarm_entries(text) from public, anon;
+grant execute on function public.reattach_alarm_entries(text) to authenticated;

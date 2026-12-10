@@ -10,7 +10,8 @@ type Op = [method: string, args: unknown[]];
 // `vi.hoisted` because `vi.mock` is lifted above the imports.
 const db = vi.hoisted(() => {
   const calls: Array<{ table: string; ops: Op[] }> = [];
-  const state = { data: [] as unknown, error: null as unknown };
+  // `rpcError` answers RPCs alone, so a table write can fail while one succeeds.
+  const state = { data: [] as unknown, error: null as unknown, rpcError: null as unknown };
   function from(table: string) {
     const entry = { table, ops: [] as Op[] };
     calls.push(entry);
@@ -32,10 +33,15 @@ const db = vi.hoisted(() => {
     );
     return chain;
   }
-  return { calls, state, from };
+  // An RPC is recorded as a call on `rpc:<name>` with its arguments.
+  function rpc(name: string, args: unknown) {
+    calls.push({ table: `rpc:${name}`, ops: [['args', [args]]] });
+    return Promise.resolve({ data: state.data, error: state.rpcError });
+  }
+  return { calls, state, from, rpc };
 });
 
-vi.mock('../../lib/supabase', () => ({ supabase: { from: db.from } }));
+vi.mock('../../lib/supabase', () => ({ supabase: { from: db.from, rpc: db.rpc } }));
 
 import type { AlarmStep } from './alarmLogic';
 import {
@@ -68,6 +74,7 @@ beforeEach(() => {
   db.calls.length = 0;
   db.state.data = [];
   db.state.error = null;
+  db.state.rpcError = null;
 });
 
 describe('useSaveEntryAlarms', () => {
@@ -190,7 +197,7 @@ describe('game events', () => {
     });
   });
 
-  test('restoring a calendar board follows its activity and takes back its entries', async () => {
+  test('restoring a calendar board follows its activity, then the database takes back its entries', async () => {
     const roster = GAME_BOARDS.find((seed) => seed.category === 'game_black_gold_roster');
     if (roster === undefined) {
       throw new Error('no roster board');
@@ -213,12 +220,31 @@ describe('game events', () => {
         ],
       ],
     ]);
-    // Only the game's entries for it that lost their board: never a manual one.
-    expect(ops('schedule_events')[0]).toEqual([
-      ['update', [{ category: 'game_black_gold_roster' }]],
-      ['is', ['category', null]],
-      ['eq', ['source', 'captured']],
-      ['like', ['source_key', 'cal:80002:roster:%']],
+    // Board first, then 0379's function: never an UPDATE of category from
+    // here, which would re-seed every entry's steps from the board (0322).
+    expect(db.calls.map((call) => call.table)).toEqual([
+      'schedule_categories',
+      'rpc:reattach_alarm_entries',
+    ]);
+    expect(ops('rpc:reattach_alarm_entries')[0]).toEqual([
+      ['args', [{ p_category: 'game_black_gold_roster' }]],
+    ]);
+    expect(ops('schedule_events')).toEqual([]);
+  });
+
+  test('a board the game already made again is still asked to take back its entries', async () => {
+    const blackGold = GAME_BOARDS.find((seed) => seed.category === 'game_black_gold');
+    if (blackGold === undefined) {
+      throw new Error('no Black Gold board');
+    }
+    // The insert meets the board the pick trigger re-made: a duplicate, not a
+    // failure. The entries are still put back.
+    db.state.error = { code: '23505', message: 'duplicate key' };
+    const { result } = renderHook(() => useRestoreGameBoard(), { wrapper });
+    await act(() => result.current.mutateAsync(blackGold));
+    expect(db.calls.map((call) => call.table)).toEqual([
+      'schedule_categories',
+      'rpc:reattach_alarm_entries',
     ]);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { categoryKey } from './boardLogic';
-import { GAME_BOARDS, GAME_EVENTS, boardFor, isGameBoard, missingGameBoards } from './gameEvents';
+import { GAME_BOARDS, GAME_EVENTS, boardFor, gameBoardsToRestore, isGameBoard } from './gameEvents';
 
 describe('the game events an officer adds by hand', () => {
   test('are the ones the alliance asked for', () => {
@@ -56,18 +56,60 @@ describe('boardFor', () => {
   });
 });
 
-describe('missingGameBoards', () => {
-  test('lists the game boards not there, by key alone', () => {
-    const missing = missingGameBoards([
-      { category: 'game_zombie_siege' },
-      { category: 'game_bio_mutant' },
-      { category: 'black-gold' },
-      { category: 'game_black_gold_signup' },
-      { category: 'game_black_gold_roster' },
-      { category: 'game_capital_clash' },
+const ALL_BUT_BLACK_GOLD = [
+  { category: 'game_zombie_siege' },
+  { category: 'game_bio_mutant' },
+  { category: 'game_black_gold_signup' },
+  { category: 'game_black_gold_roster' },
+  { category: 'game_capital_clash' },
+];
+
+describe('gameBoardsToRestore', () => {
+  test('offers a board that is here again while its entries are still off it', () => {
+    const offered = gameBoardsToRestore(
+      [...ALL_BUT_BLACK_GOLD, { category: 'game_black_gold' }],
+      ['black_gold:1:2026-12-13', 'black_gold:2:2026-12-13', 'cal:111001:main:1765'],
+    );
+    expect(offered).toEqual([
+      expect.objectContaining({ missing: false, orphans: 2 }),
+      expect.objectContaining({ missing: false, orphans: 1 }),
     ]);
+    expect(offered.map((row) => row.seed.category)).toEqual([
+      'game_black_gold',
+      'game_capital_clash',
+    ]);
+  });
+
+  test("a time-selection entry is not counted as the roster board's", () => {
+    const offered = gameBoardsToRestore(ALL_BUT_BLACK_GOLD, ['cal:80002:signup:1765']);
+    expect(offered.map((row) => [row.seed.category, row.orphans])).toEqual([
+      ['game_black_gold', 0],
+      ['game_black_gold_signup', 1],
+    ]);
+  });
+
+  test('nothing is offered when every board is here and every entry on one', () => {
+    expect(
+      gameBoardsToRestore([...ALL_BUT_BLACK_GOLD, { category: 'game_black_gold' }], []),
+    ).toEqual([]);
+  });
+
+  test('lists the game boards not there, by key alone', () => {
+    const missing = gameBoardsToRestore(
+      [
+        { category: 'game_zombie_siege' },
+        { category: 'game_bio_mutant' },
+        { category: 'black-gold' },
+        { category: 'game_black_gold_signup' },
+        { category: 'game_black_gold_roster' },
+        { category: 'game_capital_clash' },
+      ],
+      [],
+    );
     // A board an officer named "Black Gold" is not the one the picks file on.
-    expect(missing.map((seed) => seed.category)).toEqual(['game_black_gold']);
+    expect(missing.map((row) => [row.seed.category, row.missing])).toEqual([
+      ['game_black_gold', true],
+    ]);
     expect(isGameBoard('game_black_gold')).toBe(true);
     expect(isGameBoard('black-gold')).toBe(false);
   });

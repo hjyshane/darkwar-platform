@@ -133,12 +133,36 @@ export function boardFor(
   )?.category;
 }
 
-/** The game boards this alliance no longer has: deleted, or "stopped
- *  watching". Matched by key alone — a board an officer named "Black Gold" is
- *  not the one the picks are filed on. */
-export function missingGameBoards(boards: readonly Pick<AlarmBoard, 'category'>[]): BoardSeed[] {
+/** A game board Restore is offered for. */
+export interface GameBoardToRestore {
+  seed: BoardSeed;
+  /** The board is gone: deleted, or "stopped watching". */
+  missing: boolean;
+  /** Listed game entries of this board that have no board. */
+  orphans: number;
+}
+
+/** The game boards to offer Restore for: each one this alliance no longer
+ * has, and each one it has again whose entries are still without it.
+ *
+ * THE SECOND KIND IS NOT RARE. The pick trigger (0344) makes a deleted pick
+ * board again on its next reading but never puts its entries back on it, so
+ * by the time an officer looks, Black Gold may be on the list with its
+ * entries still off it (codex review on #737). Boards are matched by key
+ * alone — one an officer named "Black Gold" is not the one the picks file on;
+ * entries by `sourceKeyPrefix`, the key the game files them under. */
+export function gameBoardsToRestore(
+  boards: readonly Pick<AlarmBoard, 'category'>[],
+  orphanKeys: readonly string[],
+): GameBoardToRestore[] {
   const have = new Set(boards.map((board) => board.category));
-  return GAME_BOARDS.filter((seed) => !have.has(seed.category));
+  return GAME_BOARDS.flatMap((seed) => {
+    const prefix = seed.sourceKeyPrefix;
+    const orphans =
+      prefix === undefined ? 0 : orphanKeys.filter((key) => key.startsWith(prefix)).length;
+    const missing = !have.has(seed.category);
+    return missing || orphans > 0 ? [{ seed, missing, orphans }] : [];
+  });
 }
 
 /** Whether removing this board can be undone with Restore. */
