@@ -294,6 +294,11 @@ const ALLIANCE_HASH = new RegExp(
 // somebody a link to the thing itself rather than to the list it is on.
 const GUIDE_HASH = new RegExp(`^#/guides/(${UUID})$`, 'i');
 const NOTICE_HASH = new RegExp(`^#/notices/(${UUID})$`, 'i');
+// Writing one: `#/<board>/new`, or `#/<board>/<uuid>/edit`. Their own
+// addresses rather than a form under the post, so the editor gets the whole
+// screen and the post it replaces is not drawn above it a second time.
+const GUIDE_EDIT_HASH = new RegExp(`^#/guides/(?:new|(${UUID})/edit)$`, 'i');
+const NOTICE_EDIT_HASH = new RegExp(`^#/notices/(?:new|(${UUID})/edit)$`, 'i');
 
 export function routeFromHash(fullHash: string): Route {
   // A query (`#/calculator?kind=…`, the calculator's state) rides on an
@@ -333,10 +338,10 @@ export function routeFromHash(fullHash: string): Route {
   if (ALLIANCE_HASH.test(hash)) {
     return 'alliance';
   }
-  if (GUIDE_HASH.test(hash)) {
+  if (GUIDE_HASH.test(hash) || GUIDE_EDIT_HASH.test(hash)) {
     return 'guide';
   }
-  if (NOTICE_HASH.test(hash)) {
+  if (NOTICE_HASH.test(hash) || NOTICE_EDIT_HASH.test(hash)) {
     return 'notice';
   }
   return ADDRESS_TO_ROUTE.get(hash) ?? 'overview';
@@ -386,6 +391,31 @@ export function guideHash(guideId: string): string {
 
 export function noticeHash(noticeId: string): string {
   return `#/notices/${noticeId}`;
+}
+
+/** What an editor address asks for: a new post (`id` null) or an existing one;
+ * null when the address is not an editor's. */
+export interface EditTarget {
+  id: string | null;
+}
+
+export function guideEditFromHash(hash: string): EditTarget | null {
+  const match = GUIDE_EDIT_HASH.exec(hash);
+  return match === null ? null : { id: match[1] ?? null };
+}
+
+export function noticeEditFromHash(hash: string): EditTarget | null {
+  const match = NOTICE_EDIT_HASH.exec(hash);
+  return match === null ? null : { id: match[1] ?? null };
+}
+
+/** The editor for a guide, or for a new one when no id is given. */
+export function guideEditHash(guideId?: string): string {
+  return guideId === undefined ? '#/guides/new' : `#/guides/${guideId}/edit`;
+}
+
+export function noticeEditHash(noticeId?: string): string {
+  return noticeId === undefined ? '#/notices/new' : `#/notices/${noticeId}/edit`;
 }
 
 /** An alliance's address, and with a view one of its tabs. Members, the page's

@@ -2925,7 +2925,8 @@ kbd {
 }
 
 /* Attached to the top of the textarea, so it reads as part of the box rather
- * than as a floating row of unexplained letters. */
+ * than as a floating row of unexplained letters. The tools on the left, the
+ * Write / Preview / Side by side switch on the right. */
 .markup-toolbar {
   align-items: center;
   background: var(--bg-raised);
@@ -2936,34 +2937,177 @@ kbd {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  justify-content: space-between;
   padding: var(--space-2);
+}
+
+/* A fieldset only so the preview can disable every tool at once. */
+.markup-tools {
+  align-items: center;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.markup-tools:disabled {
+  opacity: 0.45;
+}
+
+.markup-views[role="tablist"] {
+  margin: 0;
+}
+
+/* Side by side needs room for two columns of prose; under that it would be
+ * two slivers, so the choice is not offered. */
+@media (max-width: 1100px) {
+  .markup-view-split-tab {
+    display: none;
+  }
+}
+
+.markup-panes {
+  display: grid;
+  gap: 0;
+}
+
+.markup-view-split .markup-panes {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* The preview takes the textarea's place, in its frame, rather than sitting
+ * under it as a second copy of the post. */
+.markup-panes > .markup-preview {
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  border-top: 0;
+  min-height: 16rem;
+}
+
+.markup-view-split .markup-panes > textarea {
+  border-bottom-right-radius: 0;
+  border-right: 0;
+}
+
+.markup-view-split .markup-panes > .markup-preview {
+  border-bottom-left-radius: 0;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+/* Grows with its text (MarkupEditor measures it), up to most of a screen;
+ * past that it scrolls, so the toolbar above stays in reach. */
+.markup-editor textarea {
+  max-height: 70vh;
+  min-height: 16rem;
+  resize: vertical;
+}
+
+/* The help that used to be two standing paragraphs under every editor. */
+.markup-help {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  margin-top: var(--space-2);
+}
+
+.markup-help summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.markup-help ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+}
+
+/* The colours, behind one button. The A carries a band of the colours it
+ * opens, so it reads as "colour" without a word. */
+.colour-menu {
+  position: relative;
+}
+
+.colour-menu-glyph {
+  border-bottom: 3px solid;
+  border-image: linear-gradient(
+      90deg,
+      var(--ink-red),
+      var(--ink-orange),
+      var(--ink-green),
+      var(--ink-blue),
+      var(--ink-purple)
+    )
+    1;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.colour-grid {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  display: flex;
+  gap: var(--space-1);
+  left: 0;
+  margin: 0;
+  padding: var(--space-2);
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  z-index: 5;
+}
+
+/* Inside the title's frame the menus open leftwards: the frame's end is the
+ * page's right edge on a phone. */
+.title-tools .colour-grid,
+.title-tools .emoji-grid {
+  left: auto;
+  right: 0;
 }
 
 /* Buttons that belong together, joined into one segment with hairlines between
  * them. Nine separate pills in a row read as a wall of unrelated symbols; three
  * segments read as three kinds of thing. */
+/* The hairlines are the group's own background showing through a 1px gap,
+ * so a button that opens a menu (colour, emoji) is divided off like any other
+ * without the menu's own buttons inheriting a border. Not overflow: hidden —
+ * that would clip the menus. */
 .markup-group {
+  background: var(--border);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   display: flex;
-  overflow: hidden;
+  gap: 1px;
 }
 
-.markup-group button {
+.markup-group > button,
+.markup-group > .colour-menu > button,
+.markup-group > .emoji-palette > button {
   background: var(--bg);
   border: 0;
   border-radius: 0;
-  border-right: 1px solid var(--border);
   font-size: var(--text-sm);
+  height: 100%;
   min-width: 2.25rem;
   padding: var(--space-2);
 }
 
-.markup-group button:last-child {
-  border-right: 0;
+.markup-group > :first-child,
+.markup-group > :first-child > button {
+  border-bottom-left-radius: calc(var(--radius-sm) - 1px);
+  border-top-left-radius: calc(var(--radius-sm) - 1px);
 }
 
-.markup-group button:hover:not(:disabled) {
+.markup-group > :last-child,
+.markup-group > :last-child > button {
+  border-bottom-right-radius: calc(var(--radius-sm) - 1px);
+  border-top-right-radius: calc(var(--radius-sm) - 1px);
+}
+
+.markup-group > button:hover:not(:disabled),
+.markup-group > .colour-menu > button:hover:not(:disabled),
+.markup-group > .emoji-palette > button:hover:not(:disabled) {
   background: var(--bg-hover);
 }
 
@@ -3039,17 +3183,62 @@ kbd {
 
 /* --- the title field ------------------------------------------------------- */
 
-.title-field input {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  font-size: var(--text-lg, 1.125rem);
-  font-weight: 600;
-  padding: var(--space-3) var(--space-4);
-  width: 100%;
+/* One frame around the input and its four buttons, so the title reads as one
+ * field with tools at its end rather than as a second editor with a toolbar of
+ * its own. The frame takes the border and the focus ring; the input inside
+ * has neither. */
+.title-frame {
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding-right: var(--space-1);
 }
 
-.title-field .markup-toolbar {
-  border-bottom: 0;
+.title-frame:focus-within {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.title-frame > input,
+.title-field .title-frame > input:not([type]) {
+  background: transparent;
+  border: 0;
+  flex: 1 1 16rem;
+  font-size: var(--text-lg, 1.125rem);
+  font-weight: 600;
+  min-width: 0;
+  outline: none;
+  padding: var(--space-3) var(--space-4);
+}
+
+.title-tools {
+  align-items: center;
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.title-tools > button,
+.title-tools .colour-menu-button,
+.title-tools .emoji-palette > button {
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--fg-muted);
+  min-width: 2rem;
+  padding: var(--space-1) var(--space-2);
+}
+
+.title-tools > button:hover:not(:disabled),
+.title-tools .colour-menu-button:hover:not(:disabled),
+.title-tools .emoji-palette > button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--fg);
 }
 
 /* What the title will look like, at the size it will be. Markers in a box do
@@ -3058,10 +3247,9 @@ kbd {
   background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  border-top: 0;
   font-size: var(--text-lg, 1.125rem);
   font-weight: 600;
-  margin: 0;
+  margin: var(--space-1) 0 0;
   padding: var(--space-2) var(--space-4);
 }
 
@@ -9324,4 +9512,419 @@ button.server-link {
 
 .site-categories table {
   width: auto;
+}
+
+/* --- boards: finding, filing and tidying (0382) ----------------------------
+ *
+ * The board list grew a filter row (board / drafts / archive, a search, the
+ * category chips), a selection mode with a bar of actions, and a category list
+ * that lives on the board. The post editor moved to a page of its own, with
+ * what the post says on the left and how it is filed on the right. */
+
+/* A link that leads to a form — "Write a guide", "Edit" — dressed as the
+ * button it sits beside. A link because it goes somewhere with an address. */
+.button-link {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--fg);
+  display: inline-block;
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-3);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button-link:hover {
+  background: var(--bg-hover);
+}
+
+.button-link.primary {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-fill-fg);
+  font-weight: 600;
+}
+
+.button-link.primary:hover {
+  border-color: var(--fg);
+}
+
+.board-browser-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.board-screen > .board-browser .board-browser-head > h3 {
+  font-size: var(--text-base);
+  font-weight: 600;
+  margin: 0;
+}
+
+.board-browser-tools {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.board-browser-tools button {
+  font-size: var(--text-sm);
+  padding: var(--space-1) var(--space-3);
+}
+
+.board-browser-tools button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.board-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.board-filters-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  justify-content: space-between;
+}
+
+.board-status[role="tablist"] {
+  margin: 0;
+}
+
+.board-search input {
+  width: 16rem;
+}
+
+.board-categories .filter-chip {
+  font-size: var(--text-sm);
+  padding: 2px var(--space-3);
+}
+
+/* While selecting, the checkbox sits in a gutter of its own so the titles stay
+ * in one line down the page instead of being pushed along by the box. */
+.board-list li.board-selectable {
+  padding-left: 2rem;
+  position: relative;
+}
+
+.board-list li.board-selectable > .board-pick {
+  left: var(--space-2);
+  position: absolute;
+  top: calc(var(--space-3) + 0.25em);
+}
+
+.board-list li.board-picked {
+  background: var(--bg-hover);
+}
+
+.board-edit {
+  font-size: var(--text-sm);
+  margin-left: auto;
+}
+
+/* Stuck to the bottom of the screen while there is a list under it, so the
+ * actions are in reach wherever the ticking stopped. */
+.bulk-bar {
+  align-items: center;
+  margin-inline: 0;
+  min-width: 0;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  bottom: var(--space-2);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 12%);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  position: sticky;
+  z-index: 10;
+}
+
+.bulk-all {
+  align-items: center;
+  display: flex;
+  font-size: var(--text-sm);
+  gap: var(--space-2);
+}
+
+.bulk-count {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.bulk-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.bulk-actions button,
+.bulk-actions .select-trigger {
+  font-size: var(--text-sm);
+  padding: var(--space-1) var(--space-3);
+}
+
+.bulk-bar > .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+button.danger {
+  border-color: var(--danger-fg);
+  color: var(--danger-fg);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+/* The category list, kept on the board. */
+.category-manager {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+
+.category-manager-head {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.category-manager-head p {
+  margin: 0;
+}
+
+.category-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  max-width: 32rem;
+  padding-left: var(--space-5);
+}
+
+.category-row {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.category-row > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.category-row-tools {
+  align-items: center;
+  display: flex;
+  gap: var(--space-1);
+}
+
+.category-row-tools button:not(.linklike) {
+  min-width: 2rem;
+  padding: var(--space-1) var(--space-2);
+}
+
+.category-row-tools .linklike {
+  font-size: var(--text-sm);
+  margin-left: var(--space-2);
+}
+
+.category-add {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: 32rem;
+}
+
+.category-add > input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.category-picker > .linklike {
+  align-self: flex-start;
+  font-size: var(--text-sm);
+}
+
+/* Edit / Archive / delete, in the post's masthead. */
+.post-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.post-actions button,
+.post-actions .button-link {
+  font-size: var(--text-sm);
+  padding: var(--space-1) var(--space-3);
+}
+
+.post-actions .linklike {
+  padding: 0;
+}
+
+.post-actions > .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* --- the post editor page ------------------------------------------------- */
+
+.post-editor-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.post-editor-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.post-editor-head h2 {
+  margin: 0;
+}
+
+.post-editor-back {
+  flex-basis: 100%;
+  font-size: var(--text-sm);
+}
+
+/* Writing on the left, filing on the right; one column under 56rem, with the
+ * filing after the writing, which is the order a writer needs them in. A form
+ * for Ctrl/⌘ S, so the global `form` width (sized for the sign-in box) is
+ * lifted. */
+.post-editor {
+  align-items: start;
+  display: grid;
+  gap: var(--space-4) var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+}
+
+@media (min-width: 56rem) {
+  .post-editor {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+
+  .post-editor-side {
+    position: sticky;
+    top: 4.5rem;
+  }
+}
+
+.post-editor-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.post-editor-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.post-editor-side > .subtle {
+  margin: 0;
+}
+
+.post-editor-block {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.post-editor-block > h3 {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+/* The channel picker brings its own legend; inside a block that already has a
+ * heading, the fieldset's frame is a box in a box and the legend says the
+ * heading twice. Kept for a screen reader, hidden from the eye. */
+.post-editor-block fieldset.field {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.post-editor-block fieldset.field > legend {
+  clip: rect(0 0 0 0);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.post-editor-block .subtle {
+  margin: 0;
+}
+
+/* Saving, from wherever the writer has scrolled to. Spans both columns. */
+.post-editor-bar {
+  align-items: center;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  bottom: var(--space-2);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 12%);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  position: sticky;
+  z-index: 10;
+}
+
+.post-editor-status {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  margin: 0;
+}
+
+.post-editor-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }

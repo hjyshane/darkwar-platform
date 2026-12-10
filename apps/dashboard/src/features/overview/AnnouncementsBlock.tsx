@@ -54,6 +54,8 @@ async function fetchAnnouncements(): Promise<Announcement[]> {
     // they check the front page looks right, and a pinned half-sentence sitting
     // on it is exactly what they would be checking for.
     .not('published_at', 'is', null)
+    // Archived is off the board (0382), so off the landing screen too.
+    .is('archived_at', null)
     .or(`ends_at.is.null,ends_at.gt.${nowIso}`)
     .order('starts_at', { ascending: false, nullsFirst: false });
   if (error) {
