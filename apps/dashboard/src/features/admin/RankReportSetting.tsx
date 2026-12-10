@@ -39,9 +39,11 @@ export interface RankRow {
   offline_hours: number | null;
   tier: string | null;
   tier_reason: string | null;
-  /** 0155: a week that WAS read came in under the alliance floor. Recorded for
-   * everyone, including the officers and newcomers it cannot demote. */
+  /** 0155: the weekly floor cost this member a step. Recorded for everyone,
+   * including the officers and newcomers it cannot demote. */
   below_minimum: boolean | null;
+  /** Which floors had a read week under them. Under the `both` rule (0378) it
+   * can be set with `below_minimum` false: a floor missed alone. */
   minimum_missed: string | null;
   /** 0159: the season building's level as it stood at the END of this period,
    * and the points it moved the score by. Null level means no sighting at or
@@ -105,15 +107,27 @@ export function whyLabel(row: RankRow): string {
   }
   const lab = row.lab_adjustment ?? 0;
   if (lab !== 0) {
-    return withShare(row, `score, season building ${lab > 0 ? '+' : ''}${lab}`);
+    return withShare(row, withFloor(row, `score, season building ${lab > 0 ? '+' : ''}${lab}`));
   }
   // 0329 writes its own sentence ("score, over the 90% of the period on the
   // roster"); the share is printed from the column instead, so it reads the
   // same whichever reason came first.
   if (reason.startsWith('score, over the')) {
-    return withShare(row, 'score');
+    return withShare(row, withFloor(row, 'score'));
   }
-  return withShare(row, reason === '' ? 'score' : reason);
+  return withShare(row, withFloor(row, reason === '' ? 'score' : reason));
+}
+
+/** "…, under weekly donation only" when a floor was missed but did not cost a
+ * step. Only the `both` rule (0378) produces that row — under `any` a missed
+ * floor is always a demotion and is labelled above — and it is the line an
+ * officer needs when that member asks why the floor did not move them, or
+ * when the alliance wants to warn them before it does. */
+function withFloor(row: RankRow, label: string): string {
+  if (row.below_minimum === true || row.minimum_missed === null) {
+    return label;
+  }
+  return `${label}, under weekly ${row.minimum_missed} only`;
 }
 
 /** "…, 90% of period" after a scored member's label when they joined during a
