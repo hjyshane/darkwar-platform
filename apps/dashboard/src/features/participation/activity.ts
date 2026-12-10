@@ -198,27 +198,41 @@ export interface ActivityWindow {
   /** The first game day's 02:00 UTC. */
   from: string;
   /** Today's 02:00 UTC: events and the duel count whole days only, so a duel
-   * still running today is not counted as missed. */
+   * still running today is not counted as missed. Power and presence run on
+   * past it, up to the moment they are fetched (`fetchActivity`). */
   eventsTo: string;
-  /** Now: power and presence run up to the latest sweep. */
-  activityTo: string;
 }
 
-/** The last `days` whole game days, plus today's sweeps for power and presence. */
+/** The last `days` whole game days. */
 export function activityWindow(now: Date, days: WindowDays): ActivityWindow {
   const today = Math.floor((now.getTime() - RESET_HOUR_MS) / DAY_MS) * DAY_MS + RESET_HOUR_MS;
   return {
     from: new Date(today - days * DAY_MS).toISOString(),
     eventsTo: new Date(today).toISOString(),
-    activityTo: now.toISOString(),
   };
 }
 
-/** One member per row: a roster is far under PostgREST's 1,000. */
-export async function fetchActivity(from: string, to: string): Promise<ActivityRow[]> {
-  const { data, error } = await supabase.rpc('member_activity', { p_from: from, p_to: to });
+/** The roster's evidence, and the instant it was asked up to. */
+export interface ActivitySnapshot {
+  rows: ActivityRow[];
+  asOf: string;
+}
+
+/** One member per row: a roster is far under PostgREST's 1,000.
+ *
+ * The cutoff is taken HERE, on every call, not handed in by the page. The page
+ * keeps one clock for its whole life; a refresh that asked up to that instant
+ * again would never see a sweep that landed after it, and the screen would sit
+ * frozen through every Refresh (Codex review on #739). `asOf` goes back with the
+ * rows so the last-online ages are measured from the same instant. */
+export async function fetchActivity(
+  from: string,
+  clock: () => Date = () => new Date(),
+): Promise<ActivitySnapshot> {
+  const asOf = clock().toISOString();
+  const { data, error } = await supabase.rpc('member_activity', { p_from: from, p_to: asOf });
   if (error) {
     throw new Error(`activity query failed: ${error.message}`);
   }
-  return (data ?? []) as unknown as ActivityRow[];
+  return { rows: (data ?? []) as unknown as ActivityRow[], asOf };
 }

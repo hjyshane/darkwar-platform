@@ -136,13 +136,15 @@ export function ActiveMembers({ now }: { now: Date }) {
   const [copied, setCopied] = useState(false);
   const range = useMemo(() => activityWindow(now, days), [now, days]);
 
-  // Keyed by the window's whole days, not by the instant it runs to: the data
-  // is "as of when it was fetched", and staleTime refreshes it.
+  // Keyed by the window's whole days, not by the instant it runs to: each fetch
+  // asks up to its own moment and says which (`asOf`), so a refresh sees the
+  // sweeps since the page opened.
   const activity = useQuery({
     queryKey: ['member-activity', range.from, range.eventsTo],
-    queryFn: () => fetchActivity(range.from, range.activityTo),
+    queryFn: () => fetchActivity(range.from),
     staleTime: STALE_TIME,
   });
+  const asOf = activity.data ? new Date(activity.data.asOf) : now;
   // The report's own call, over whole game days only, without the bars: only
   // the days scored are read here, never the days over a bar.
   const participation = useQuery({
@@ -158,9 +160,9 @@ export function ActiveMembers({ now }: { now: Date }) {
   const members = useMemo(
     () =>
       activity.data && (participation.data || eventsFailed)
-        ? judgeAll(activity.data, participation.data ?? [], new Date(range.activityTo))
+        ? judgeAll(activity.data.rows, participation.data ?? [], new Date(activity.data.asOf))
         : [],
-    [activity.data, participation.data, eventsFailed, range.activityTo],
+    [activity.data, participation.data, eventsFailed],
   );
   const counts = countByStanding(members);
   const rows = sortRows(
@@ -301,7 +303,7 @@ export function ActiveMembers({ now }: { now: Date }) {
                         {a.last_online_at === null ? (
                           <span className="muted">—</span>
                         ) : (
-                          formatAge(a.last_online_at, new Date(range.activityTo), t)
+                          formatAge(a.last_online_at, asOf, t)
                         )}
                       </td>
                       <td

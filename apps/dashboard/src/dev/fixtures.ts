@@ -2682,7 +2682,10 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ['participation', PARTICIPATION_RANGE.from, PARTICIPATION_RANGE.to, null, null],
     PARTICIPATION_ROWS,
   ],
-  [['member-activity', ACTIVITY_WINDOW.from, ACTIVITY_WINDOW.eventsTo], ACTIVITY_ROWS],
+  [
+    ['member-activity', ACTIVITY_WINDOW.from, ACTIVITY_WINDOW.eventsTo],
+    { rows: ACTIVITY_ROWS, asOf: new Date(NOW).toISOString() },
+  ],
   [
     ['participation', ACTIVITY_WINDOW.from, ACTIVITY_WINDOW.eventsTo, null, null],
     ACTIVITY_PARTICIPATION,

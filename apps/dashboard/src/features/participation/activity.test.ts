@@ -1,15 +1,19 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   type ActivityRow,
   RULES,
   activityWindow,
   countByStanding,
   eventShare,
+  fetchActivity,
   judge,
   judgeAll,
   namesOf,
 } from './activity';
 import type { ParticipationRow } from './data';
+
+const rpc = vi.hoisted(() => vi.fn());
+vi.mock('../../lib/supabase', () => ({ supabase: { rpc } }));
 
 const AS_OF = new Date('2026-12-10T16:00:00Z');
 const hoursAgo = (hours: number) => new Date(AS_OF.getTime() - hours * 3_600_000).toISOString();
@@ -258,11 +262,10 @@ describe('namesOf', () => {
 });
 
 describe('activityWindow', () => {
-  it('ends events at the start of today and activity now', () => {
+  it('ends events at the start of today', () => {
     expect(activityWindow(AS_OF, 14)).toEqual({
       from: '2026-11-26T02:00:00.000Z',
       eventsTo: '2026-12-10T02:00:00.000Z',
-      activityTo: '2026-12-10T16:00:00.000Z',
     });
   });
 
@@ -271,5 +274,35 @@ describe('activityWindow', () => {
       from: '2026-12-02T02:00:00.000Z',
       eventsTo: '2026-12-09T02:00:00.000Z',
     });
+  });
+});
+
+describe('fetchActivity', () => {
+  // The page keeps one clock for its whole life. A refresh must still ask up
+  // to the moment it runs, or no sweep after the page opened ever shows.
+  it('asks up to the moment of each call, and says which', async () => {
+    rpc.mockResolvedValue({ data: [activity('Ace')], error: null });
+    const times = ['2026-12-10T16:00:00.000Z', '2026-12-10T18:30:00.000Z'];
+    const first = await fetchActivity(
+      '2026-11-26T02:00:00.000Z',
+      () => new Date(times[0] as string),
+    );
+    const second = await fetchActivity(
+      '2026-11-26T02:00:00.000Z',
+      () => new Date(times[1] as string),
+    );
+    expect(rpc.mock.calls.map((call) => call[1])).toEqual([
+      { p_from: '2026-11-26T02:00:00.000Z', p_to: times[0] },
+      { p_from: '2026-11-26T02:00:00.000Z', p_to: times[1] },
+    ]);
+    expect([first.asOf, second.asOf]).toEqual(times);
+    expect(second.rows).toHaveLength(1);
+  });
+
+  it('throws what the database said', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'not allowed' } });
+    await expect(fetchActivity('2026-11-26T02:00:00.000Z')).rejects.toThrow(
+      'activity query failed: not allowed',
+    );
   });
 });
