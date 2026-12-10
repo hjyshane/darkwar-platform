@@ -1735,6 +1735,8 @@ export const es: Catalog = {
   'This plan was deleted. Restore it from “Recently deleted” to keep working on it.':
     'Este plan se eliminó. Restáuralo desde «Eliminados recientemente» para seguir trabajando en él.',
   'This range alone': 'Solo este rango',
+  'This ranking has not been captured on server {server} yet. Open it in the game on an account there and it appears here.':
+    'Este ranking aún no se ha capturado en el servidor {server}. Ábrelo en el juego con una cuenta de allí y aparecerá aquí.',
   'This ranking has not been captured since {season} began. Open it in the game and it appears here; the last capture was from the season before.':
     'Este ranking no se ha capturado desde que empezó {season}. Ábrelo en el juego y aparecerá aquí; la última captura era de la temporada anterior.',
   'This section cannot be read.': 'Esta sección no se puede leer.',

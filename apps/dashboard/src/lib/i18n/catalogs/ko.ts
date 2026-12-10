@@ -1702,6 +1702,8 @@ export const ko: Catalog = {
   'This plan was deleted. Restore it from “Recently deleted” to keep working on it.':
     '이 계획은 삭제됐어요. 계속 작업하려면 “최근 삭제됨”에서 복원하세요.',
   'This range alone': '이 범위만',
+  'This ranking has not been captured on server {server} yet. Open it in the game on an account there and it appears here.':
+    '{server} 서버에서 이 랭킹이 아직 수집되지 않았어요. 그 서버 계정으로 게임에서 열면 여기에 나타나요.',
   'This ranking has not been captured since {season} began. Open it in the game and it appears here; the last capture was from the season before.':
     '{season} 시작 이후 이 랭킹이 수집되지 않았어요. 게임에서 열면 여기에 나타나요. 마지막 수집은 지난 시즌이에요.',
   'This section cannot be read.': '이 섹션을 읽을 수 없어요.',

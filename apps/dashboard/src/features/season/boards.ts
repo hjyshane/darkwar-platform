@@ -8,6 +8,24 @@
 // Both are "the board as last seen": one capture is one observation is one
 // captured_at, so `latestBatch` is the whole of the freshness logic. History
 // stays in the table; the panel is not a history view.
+//
+// "Last seen" means last seen FROM THE VIEWED ALLIANCE'S SERVER. Since the
+// collector started capturing every BlueStacks instance (2026-11-24: 579 and
+// 629 beside 580), the newest capture of a board can come from another
+// server's account, and the panel showed whichever account opened it last:
+// an ACE reader on 629 got 629's Soul Stone board beside 580's influence
+// board. Neither response carries a groupId (0136), so the capture's own
+// server is the scope. It is the right one for both boards: the influence
+// board is server-local, and the alliance board is the season group of the
+// server it was opened on. A capture from a groupmate's account is left out;
+// that costs a fresher board now and then, never a wrong one.
+//
+// The label is checked against the rows, because it is the collector's guess
+// at which server a connection logged into and it has been wrong (a 629
+// account's push arrived labelled 580 on 2026-11-28). A capture that names
+// nobody on the viewed server is somebody else's board, whatever its label.
+// Both boards always name their own server: the influence board is all of
+// it, and the group board lists every server that has an alliance ranked.
 
 import { supabase } from '../../lib/supabase';
 import { latestBatch } from '../crossRankings/latestBatch';
@@ -54,19 +72,32 @@ export interface SeasonPlayerRow {
 // board inside the window, which is what latestBatch needs to find it.
 const WINDOW = 1000;
 
-export async function fetchAllianceScoreBoard(): Promise<SeasonAllianceRow[]> {
+/** The newest capture among those that name a subject on `serverId`. */
+function latestBatchOn<T extends { captured_at: string; server_id: number }>(
+  rows: T[],
+  serverId: number,
+): T[] {
+  const naming = new Set(
+    rows.filter((row) => row.server_id === serverId).map((row) => row.captured_at),
+  );
+  return latestBatch(rows.filter((row) => naming.has(row.captured_at)));
+}
+
+/** The Soul Stone board as last captured on `serverId`. */
+export async function fetchAllianceScoreBoard(serverId: number): Promise<SeasonAllianceRow[]> {
   const { data, error } = await supabase
     .from('alliance_season_score_snapshots')
     .select(
       'snapshot_id, alliance_id, alliance_external_id, alliance_name, alliance_abbr, server_id, score, power, rank, previous_rank, captured_at',
     )
+    .eq('collected_from_server_id', serverId)
     .order('captured_at', { ascending: false })
     .order('rank', { ascending: true, nullsFirst: false })
     .limit(WINDOW);
   if (error) {
     throw new Error(`season alliance board query failed: ${error.message}`);
   }
-  return latestBatch(data ?? []).map((row) => ({
+  return latestBatchOn(data ?? [], serverId).map((row) => ({
     id: row.snapshot_id,
     allianceId: row.alliance_id,
     externalId: row.alliance_external_id,
@@ -81,19 +112,21 @@ export async function fetchAllianceScoreBoard(): Promise<SeasonAllianceRow[]> {
   }));
 }
 
-export async function fetchPlayerForceBoard(): Promise<SeasonPlayerRow[]> {
+/** The influence board as last captured on `serverId`. */
+export async function fetchPlayerForceBoard(serverId: number): Promise<SeasonPlayerRow[]> {
   const { data, error } = await supabase
     .from('player_season_force_snapshots')
     .select(
       'snapshot_id, player_id, name, game_uid, server_id, alliance_name, alliance_abbr, force, rank, captured_at',
     )
+    .eq('collected_from_server_id', serverId)
     .order('captured_at', { ascending: false })
     .order('rank', { ascending: true, nullsFirst: false })
     .limit(WINDOW);
   if (error) {
     throw new Error(`season player board query failed: ${error.message}`);
   }
-  return latestBatch(data ?? []).map((row) => ({
+  return latestBatchOn(data ?? [], serverId).map((row) => ({
     id: row.snapshot_id,
     playerId: row.player_id,
     rank: row.rank,
