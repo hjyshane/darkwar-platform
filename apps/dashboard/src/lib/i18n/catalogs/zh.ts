@@ -1659,6 +1659,8 @@ export const zh: Catalog = {
   'This plan was deleted. Restore it from “Recently deleted” to keep working on it.':
     '此规划已被删除。请从“最近删除”中恢复后继续编辑。',
   'This range alone': '仅此区间',
+  'This ranking has not been captured on server {server} yet. Open it in the game on an account there and it appears here.':
+    '尚未在 {server} 服务器抓取此排行。用该服务器上的账号在游戏中打开它即可显示在这里。',
   'This ranking has not been captured since {season} began. Open it in the game and it appears here; the last capture was from the season before.':
     '自 {season} 开始以来尚未抓取此排行。在游戏中打开它即可显示在这里；上次抓取来自上一赛季。',
   'This section cannot be read.': '无法读取此段落。',

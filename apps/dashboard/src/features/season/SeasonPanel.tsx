@@ -8,6 +8,7 @@ import { rich, useT } from '../../lib/i18n';
 import { floorsFor, useSeasonBuildingAlert } from '../../lib/seasonBuildingAlert';
 import { FALLBACK_SEASONS, currentSeason, sinceSeasonStart, useSeasons } from '../../lib/seasons';
 import { TERMS } from '../../lib/terms';
+import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { serverWhen } from '../calendar/data';
 import { SeasonAllianceTable } from './SeasonAllianceTable';
 import { SeasonBuildingTable } from './SeasonBuildingTable';
@@ -45,17 +46,22 @@ export function SeasonPanel() {
   const [boardId, setBoardId] = useState<SeasonBoardId>('buildings');
   const { data: alert } = useSeasonBuildingAlert();
 
+  // The two rankings are read as captured on the viewed alliance's server
+  // (boards.ts says why). Keyed by it, so switching alliance can never show
+  // one server's board under the other's name.
+  const { active: viewing } = useActiveAlliance();
+  const serverId = viewing?.server_id ?? null;
   const alliance = useQuery({
-    queryKey: ['seasonBoard', 'alliance_score'],
-    queryFn: fetchAllianceScoreBoard,
+    queryKey: ['seasonBoard', 'alliance_score', serverId],
+    queryFn: () => (serverId === null ? [] : fetchAllianceScoreBoard(serverId)),
     staleTime: STALE_TIME,
-    enabled: boardId === 'alliance_score',
+    enabled: boardId === 'alliance_score' && serverId !== null,
   });
   const players = useQuery({
-    queryKey: ['seasonBoard', 'player_force'],
-    queryFn: fetchPlayerForceBoard,
+    queryKey: ['seasonBoard', 'player_force', serverId],
+    queryFn: () => (serverId === null ? [] : fetchPlayerForceBoard(serverId)),
     staleTime: STALE_TIME,
-    enabled: boardId === 'player_force',
+    enabled: boardId === 'player_force' && serverId !== null,
   });
   // The season on screen and its buildings come from the seasons table (0242);
   // the constants answer until it loads or when it holds nothing.
@@ -85,9 +91,14 @@ export function SeasonPanel() {
   // they show), so a capture from before this season began is the last one's.
   const allianceRows = sinceSeasonStart(alliance.data ?? [], season);
   const playerRows = sinceSeasonStart(players.data ?? [], season);
+  // Nothing at all from this server, against something from before the season.
+  const neverCaptured =
+    (boardId === 'alliance_score' && alliance.data?.length === 0) ||
+    (boardId === 'player_force' && players.data?.length === 0);
   const oldBoard =
-    (boardId === 'alliance_score' && alliance.data && allianceRows.length === 0) ||
-    (boardId === 'player_force' && players.data && playerRows.length === 0);
+    !neverCaptured &&
+    ((boardId === 'alliance_score' && alliance.data && allianceRows.length === 0) ||
+      (boardId === 'player_force' && players.data && playerRows.length === 0));
   const capturedAt =
     buildings.data?.capturedAt ?? allianceRows[0]?.captured_at ?? playerRows[0]?.captured_at;
   // Per building (0158), against the catalogue this board is rendering — so a
@@ -176,6 +187,14 @@ export function SeasonPanel() {
 
         {boardId === 'buildings' && buildings.data && (
           <SeasonBuildingTable floors={floors} grid={buildings.data} />
+        )}
+        {neverCaptured && serverId !== null && (
+          <p className="empty">
+            {t(
+              'This ranking has not been captured on server {server} yet. Open it in the game on an account there and it appears here.',
+              { server: serverId },
+            )}
+          </p>
         )}
         {oldBoard && (
           <p className="empty">

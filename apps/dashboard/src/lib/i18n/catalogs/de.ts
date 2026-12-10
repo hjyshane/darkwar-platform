@@ -1731,6 +1731,8 @@ export const de: Catalog = {
   'This plan was deleted. Restore it from “Recently deleted” to keep working on it.':
     'Dieser Plan wurde gelöscht. Stelle ihn unter „Kürzlich gelöscht“ wieder her, um weiter daran zu arbeiten.',
   'This range alone': 'Nur dieser Bereich',
+  'This ranking has not been captured on server {server} yet. Open it in the game on an account there and it appears here.':
+    'Diese Rangliste wurde auf Server {server} noch nicht erfasst. Öffne sie im Spiel mit einem Konto dort, dann erscheint sie hier.',
   'This ranking has not been captured since {season} began. Open it in the game and it appears here; the last capture was from the season before.':
     'Diese Rangliste wurde seit Beginn von {season} nicht erfasst. Öffne sie im Spiel, dann erscheint sie hier; die letzte Erfassung stammt aus der Saison davor.',
   'This section cannot be read.': 'Dieser Abschnitt kann nicht gelesen werden.',

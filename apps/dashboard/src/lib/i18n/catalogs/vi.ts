@@ -1713,6 +1713,8 @@ export const vi: Catalog = {
   'This plan was deleted. Restore it from “Recently deleted” to keep working on it.':
     'Kế hoạch này đã bị xóa. Khôi phục từ “Đã xóa gần đây” để tiếp tục làm.',
   'This range alone': 'Chỉ khoảng này',
+  'This ranking has not been captured on server {server} yet. Open it in the game on an account there and it appears here.':
+    'Bảng xếp hạng này chưa được ghi nhận trên máy chủ {server}. Mở nó trong game bằng một tài khoản ở đó và nó sẽ hiện ở đây.',
   'This ranking has not been captured since {season} began. Open it in the game and it appears here; the last capture was from the season before.':
     'Bảng xếp hạng này chưa được ghi nhận từ khi {season} bắt đầu. Mở nó trong game và nó sẽ hiện ở đây; lần ghi nhận cuối là từ mùa trước.',
   'This section cannot be read.': 'Không đọc được mục này.',

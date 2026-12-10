@@ -8,6 +8,24 @@
 // Both are "the board as last seen": one capture is one observation is one
 // captured_at, so `latestBatch` is the whole of the freshness logic. History
 // stays in the table; the panel is not a history view.
+//
+// "Last seen" means the VIEWED ALLIANCE'S board. Since the collector started
+// capturing every BlueStacks instance (2026-11-24), the newest capture of a
+// board can come from another server's account, and the panel showed
+// whichever account opened it last: an ACE (579) reader got another group's
+// Soul Stone board beside 580's influence board. Neither response carries a
+// groupId (0136), so each board is scoped by what it is:
+//
+// - Soul Stone ranks every alliance in the SEASON GROUP, so the board is the
+//   newest capture that ranks an alliance on the viewed server, whichever
+//   account took it. Groups do not overlap, so naming the server is naming
+//   the group. The collector's server label is not used: it is a guess at
+//   which server a connection logged into, and it has been wrong (a push from
+//   another server's account arrived labelled 580 on 2026-11-28).
+// - Influence ranks ONE server's players, but its server_id is decoded from
+//   each uid, and a player who migrated in still decodes to the server they
+//   came from. So the capture must be taken on the viewed server, AND name
+//   someone on it, which is what catches a wrong label.
 
 import { supabase } from '../../lib/supabase';
 import { latestBatch } from '../crossRankings/latestBatch';
@@ -49,24 +67,53 @@ export interface SeasonPlayerRow {
   captured_at: string;
 }
 
-// A season alliance board is 89 rows and a player board 149. The limit is
-// wide enough that several captures of each still leave the newest whole
-// board inside the window, which is what latestBatch needs to find it.
+// An influence board is 149 rows. The limit is wide enough that several
+// captures still leave the newest whole board inside the window, which is
+// what latestBatchOn needs to find it.
 const WINDOW = 1000;
 
-export async function fetchAllianceScoreBoard(): Promise<SeasonAllianceRow[]> {
+/** The newest capture among those that name a subject on `serverId`. */
+function latestBatchOn<T extends { captured_at: string; server_id: number }>(
+  rows: T[],
+  serverId: number,
+): T[] {
+  const naming = new Set(
+    rows.filter((row) => row.server_id === serverId).map((row) => row.captured_at),
+  );
+  return latestBatch(rows.filter((row) => naming.has(row.captured_at)));
+}
+
+/** The Soul Stone board of `serverId`'s season group, as last captured by
+ * any account: the newest capture that ranks an alliance on that server.
+ *
+ * Two reads. The first finds that capture through the
+ * (server_id, captured_at desc) index; the second reads the whole of it,
+ * every server in the group. */
+export async function fetchAllianceScoreBoard(serverId: number): Promise<SeasonAllianceRow[]> {
+  const newest = await supabase
+    .from('alliance_season_score_snapshots')
+    .select('observation_id')
+    .eq('server_id', serverId)
+    .order('captured_at', { ascending: false })
+    .limit(1);
+  if (newest.error) {
+    throw new Error(`season alliance board query failed: ${newest.error.message}`);
+  }
+  const observationId = newest.data?.[0]?.observation_id;
+  if (observationId === undefined) {
+    return [];
+  }
   const { data, error } = await supabase
     .from('alliance_season_score_snapshots')
     .select(
       'snapshot_id, alliance_id, alliance_external_id, alliance_name, alliance_abbr, server_id, score, power, rank, previous_rank, captured_at',
     )
-    .order('captured_at', { ascending: false })
-    .order('rank', { ascending: true, nullsFirst: false })
-    .limit(WINDOW);
+    .eq('observation_id', observationId)
+    .order('rank', { ascending: true, nullsFirst: false });
   if (error) {
     throw new Error(`season alliance board query failed: ${error.message}`);
   }
-  return latestBatch(data ?? []).map((row) => ({
+  return (data ?? []).map((row) => ({
     id: row.snapshot_id,
     allianceId: row.alliance_id,
     externalId: row.alliance_external_id,
@@ -81,19 +128,21 @@ export async function fetchAllianceScoreBoard(): Promise<SeasonAllianceRow[]> {
   }));
 }
 
-export async function fetchPlayerForceBoard(): Promise<SeasonPlayerRow[]> {
+/** The influence board as last captured on `serverId` by an account there. */
+export async function fetchPlayerForceBoard(serverId: number): Promise<SeasonPlayerRow[]> {
   const { data, error } = await supabase
     .from('player_season_force_snapshots')
     .select(
       'snapshot_id, player_id, name, game_uid, server_id, alliance_name, alliance_abbr, force, rank, captured_at',
     )
+    .eq('collected_from_server_id', serverId)
     .order('captured_at', { ascending: false })
     .order('rank', { ascending: true, nullsFirst: false })
     .limit(WINDOW);
   if (error) {
     throw new Error(`season player board query failed: ${error.message}`);
   }
-  return latestBatch(data ?? []).map((row) => ({
+  return latestBatchOn(data ?? [], serverId).map((row) => ({
     id: row.snapshot_id,
     playerId: row.player_id,
     rank: row.rank,

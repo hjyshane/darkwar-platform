@@ -1720,6 +1720,8 @@ export const tr: Catalog = {
   'This plan was deleted. Restore it from “Recently deleted” to keep working on it.':
     'Bu plan silindi. Üzerinde çalışmaya devam etmek için onu “Yakın zamanda silinenler”den geri yükle.',
   'This range alone': 'Yalnızca bu aralık',
+  'This ranking has not been captured on server {server} yet. Open it in the game on an account there and it appears here.':
+    'Bu sıralama {server} sunucusunda henüz kaydedilmedi. Oradaki bir hesapla oyunda aç, burada görünsün.',
   'This ranking has not been captured since {season} began. Open it in the game and it appears here; the last capture was from the season before.':
     'Bu sıralama {season} başladığından beri kaydedilmedi. Oyunda aç, burada görünsün; son kayıt bir önceki sezondandı.',
   'This section cannot be read.': 'Bu bölüm okunamıyor.',

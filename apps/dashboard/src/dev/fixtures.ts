@@ -2400,6 +2400,8 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     })),
   ],
   // The season boards: a building grid, and the two rankings (newest capture each).
+  // The rankings are keyed by the viewed alliance's server; null here, as this
+  // build has no `my-alliances` fixture to name one.
   [
     ['seasonBoard', 'buildings', 3, SEASON3_BUILDINGS.map((kind) => kind.id).join(',')],
     {
@@ -2427,7 +2429,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     },
   ],
   [
-    ['seasonBoard', 'alliance_score'],
+    ['seasonBoard', 'alliance_score', null],
     [
       ['HELLBOUND', 'CBFW', 1_480_000],
       ['GARUDAKU', 'GAR7', 1_390_000],
@@ -2447,7 +2449,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     })),
   ],
   [
-    ['seasonBoard', 'player_force'],
+    ['seasonBoard', 'player_force', null],
     [
       ['Mira', 8200],
       ['Kova', 7400],
