@@ -21,7 +21,7 @@ import { type EntryPingMode, type PingChoice, entryColumn, pingText, roleIsBad }
  *
  * ADDING STARTS FROM THE GAME'S EVENTS (`GAME_EVENTS`): picking one names the
  * entry and puts it on that event's board, made on Add when the alliance has
- * none. Its ping (0379) is picked here too; editing an entry's ping is in its
+ * none. Its ping (0380) is picked here too; editing an entry's ping is in its
  * alarm panel, beside the message, so changing it never locks a game entry's
  * times.
  */

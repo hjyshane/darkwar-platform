@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Select } from '../../components/ui/Select';
 import { type EntryPingMode, type PingChoice, roleIsBad } from './ping';
 
-/** Whom an alarm pings (0379): nobody, @everyone, or a role by its ID — and,
+/** Whom an alarm pings (0380): nobody, @everyone, or a role by its ID — and,
  *  for an entry, its board's ping. Used by the board editor, the add form and
  *  an entry's alarm panel. */
 

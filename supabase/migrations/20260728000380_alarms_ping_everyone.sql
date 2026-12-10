@@ -1,4 +1,4 @@
--- 0379: alarms_ping_everyone - an alarm can ping @everyone, and an entry can
+-- 0380: alarms_ping_everyone - an alarm can ping @everyone, and an entry can
 -- choose its own ping.
 --
 -- WHY. Owner, 2026-12-10: "let an alarm carry an @everyone tag or a role tag".
@@ -40,7 +40,7 @@ alter table public.schedule_categories
   add column ping_everyone boolean not null default false;
 
 comment on column public.schedule_categories.ping_everyone is
-  'Every alarm from this board pings @everyone (0379), as well as ping_role_id '
+  'Every alarm from this board pings @everyone (0380), as well as ping_role_id '
   'when that is set. An entry''s own ping (schedule_events.ping) overrides both.';
 
 alter table public.schedule_events
@@ -49,14 +49,14 @@ alter table public.schedule_events
     check (ping is null or ping in ('none', 'everyone') or ping ~ '^[0-9]{17,20}$');
 
 comment on column public.schedule_events.ping is
-  'Whom this entry''s alarms ping (0379). Null: its board''s ping_role_id and '
+  'Whom this entry''s alarms ping (0380). Null: its board''s ping_role_id and '
   'ping_everyone. ''none'': nobody. ''everyone'': @everyone. Digits: that role ID.';
 
 alter table public.notification_outbox
   add column ping_everyone boolean not null default false;
 
 comment on column public.notification_outbox.ping_everyone is
-  'The message mentions @everyone and allowed_mentions lets it notify (0379).';
+  'The message mentions @everyone and allowed_mentions lets it notify (0380).';
 
 -- ---------------------------------------------------------------- the view
 
@@ -105,7 +105,7 @@ comment on view public.schedule_reminders_due is
   'Every reminder with the time it is anchored to (anchor_at: the entry''s '
   'start or end), the moment it should be said (fire_at), its board''s channel '
   'and alarm settings, and whom it pings (the entry''s ping, else the board''s; '
-  '0379). Does NOT decide which are due. security_invoker because the tables '
+  '0380). Does NOT decide which are due. security_invoker because the tables '
   'under it carry real RLS policies (0124).';
 
 -- ------------------------------------------------------------ the detector
@@ -173,7 +173,7 @@ $$;
 
 -- ---------------------------------------------------------- the moved notice
 
--- 0327's body. The notice pings whom the entry's alarms ping (0379), not the
+-- 0327's body. The notice pings whom the entry's alarms ping (0380), not the
 -- board's role alone.
 create or replace function internal.announce_alarm_move()
 returns trigger
@@ -292,7 +292,7 @@ as $$
 $$;
 
 comment on function internal.alert_payload(text, text, text, text, boolean) is
-  'The JSON posted to a Discord webhook (0379). content carries the mentions, and '
+  'The JSON posted to a Discord webhook (0380). content carries the mentions, and '
   'allowed_mentions opens exactly those: @everyone only when the row says so, the '
   'role and the user only by ID. Nothing typed in a title or message can notify '
   'anybody else.';
@@ -407,7 +407,7 @@ $$;
 comment on function public.reattach_alarm_entries(text) is
   'Puts the game''s entries for a game board that lost it (deleted, then '
   'restored or re-made by the next reading) back on it, keeping each entry''s '
-  'steps (0379). Captured entries with no board only. Returns how many.';
+  'steps (0380). Captured entries with no board only. Returns how many.';
 
 revoke all on function public.reattach_alarm_entries(text) from public, anon;
 grant execute on function public.reattach_alarm_entries(text) to authenticated;

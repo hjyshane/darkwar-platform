@@ -1,6 +1,6 @@
 # 인수인계
 
-**갱신 2026-12-10** (0379 줄; 0378 줄은 12-09; 0370–0376 줄은 12-07; 그 밖은 2026-12-03 `main` `0628eb0a` 기준; 재작성 11-15, 전체 재구성은 11-12). 이 문서는 일지가 아니라 **덮어쓰는 현재 상태**다 — 해결된 항목은 지우고, 사연은 `docs/log/`에 남긴다. 4,243줄이던 이전 버전은 달별로 `docs/log/`에 옮겼다(내용 수정 없음). 분할 근거: [handover-split-proposal.md](handover-split-proposal.md).
+**갱신 2026-12-10** (0379·0380 줄; 0378 줄은 12-09; 0370–0376 줄은 12-07; 그 밖은 2026-12-03 `main` `0628eb0a` 기준; 재작성 11-15, 전체 재구성은 11-12). 이 문서는 일지가 아니라 **덮어쓰는 현재 상태**다 — 해결된 항목은 지우고, 사연은 `docs/log/`에 남긴다. 4,243줄이던 이전 버전은 달별로 `docs/log/`에 옮겼다(내용 수정 없음). 분할 근거: [handover-split-proposal.md](handover-split-proposal.md).
 
 > 줄마다 **확인함**(이 문서를 쓰며 파일·git으로 봄) / **미확인**(일지·PR 제목에서 가져옴, 지금 상태를 모름)을 구분한다.
 
@@ -10,7 +10,7 @@
 
 ## 2. 사람 몫 / 막힌 것
 
-- **0379 (알람 @everyone·항목별 멘션, 게임 이벤트 목록, 게임 보드 Restore) PR (12-10) — `db push`를 머지보다 먼저.** 대시보드가 새 열(`schedule_events.ping`, `schedule_categories.ping_everyone`)을 읽으니, 머지가 먼저면 push 전까지 Alarms 탭이 400. 주인이 실수로 지운 블랙골드 알람: 배포 뒤 Alarms › Boards › 「Game boards to restore」에서 Restore(보드를 지웠거나, 다음 읽기가 보드만 다시 만들고 항목은 떨어져 있을 때) 또는 목록 아래 「Hidden game entries」에서 Show again(항목을 숨겼을 때) — 어느 쪽이었는지는 프로덕션을 못 봐서 모름. Restore한 보드는 기본 설정이라 채널·Ping을 다시 넣어야 한다. 웹훅 `@everyone`이 실제로 푸시되는지는 미확인. `log/2026-12.md` 12-10.
+- **0380 (알람 @everyone·항목별 멘션, 게임 이벤트 목록, 게임 보드 Restore) PR (12-10) — `db push`를 머지보다 먼저.** 대시보드가 새 열(`schedule_events.ping`, `schedule_categories.ping_everyone`)을 읽으니, 머지가 먼저면 push 전까지 Alarms 탭이 400. 주인이 실수로 지운 블랙골드 알람: 배포 뒤 Alarms › Boards › 「Game boards to restore」에서 Restore(보드를 지웠거나, 다음 읽기가 보드만 다시 만들고 항목은 떨어져 있을 때) 또는 목록 아래 「Hidden game entries」에서 Show again(항목을 숨겼을 때) — 어느 쪽이었는지는 프로덕션을 못 봐서 모름. Restore한 보드는 기본 설정이라 채널·Ping을 다시 넣어야 한다. 웹훅 `@everyone`이 실제로 푸시되는지는 미확인. `log/2026-12.md` 12-10.
 - **0379 (선물 키 만료 → Discord) PR (12-10).** Gift Center 키가 만료(10006)되면 Discord가 연결된 멤버는 키의 연맹 채널에서 태그, 나머지(초대 링크 키·Discord 미연결)는 15분 모아 간부 채널에 이름 목록. DB가 보냄(`alerts-detect`). pgTAP 379만, 실제 전송 미확인. 머지 뒤 주인 몫: ① 두 Windows PC `dw-notify` 재시작(옛 것은 두 번 보냄) ② `db push` ③ 연맹마다 Settings › Notifications에서 **Gift Center key expired**·**… for officers** 켜고 채널 고르기(기본 꺼짐). `runbooks/gift-codes.md` 「0379」.
 - **0378 (최소치 `both` 규칙, 스코어링 v13) PR (12-09).** 활동하는데 R1이라는 민원: 11-30 기간 R1 30명 중 14명이 바닥 하나만 놓쳐 R2에서 떨어짐(`log/2026-12.md` 12-09, `runbooks/rank-report.md` 「0378」). 머지 뒤 주인 몫: ① `db push` ② 어드민 › Rank tiers에서 "Which floors cost the step" = Both, 원하면 R2를 65%로(R1은 부재·최소치로만) ③ 해당 기간 Rebuild — v13 행이 새로 생기고 v12는 남는다. 기본값이 `any`라 ②까지는 아무 등급도 안 바뀐다.
 - **0370–0375 머지·push됨, 0376(실행 겹침 방지) PR (12-07).** 상점 일일 보상: opt-in한 캐릭터를 매일 02:10 UTC부터 읽고, **Also claim**까지 고른 캐릭터는 받을 수 있는 것을 수령(출석 오늘 칸, 임무 1, 멤버 센터 주간·등급 0, 주간 골드) — 그 뒤 다시 읽어 결과를 남김. 임원은 Gift codes › **Store rewards** 스위치, 멤버는 계정 페이지 「Store daily rewards」(VN 키도 됨, Also claim은 기본 꺼짐), 웹 계정 없는 부계는 주인이 `site_daily_add_player(uid)` + `update internal.site_daily_players set claim = true`. 값의 뜻은 12-07 리셋 뒤 읽기 + 번들로 확인(`runbooks/gift-codes.md` 「0375」). 12-07 첫 실제 수령: 주인 부계 2명 × 5개 전부 `code` 0(확인함, 주인이 붙인 결과). `run_now`가 겹쳐 같은 수령이 한 번 더 나갔던 것을 0376이 막는다. 미해결: VN 본계는 02:10에 이미 받은 상태(VN 하루가 다른 시각에 바뀌는 듯, 미확인). 0370: 주간 WEB* 코드는 공식 사이트 뉴스에만 → Gift codes › **Website codes** 켜기, `internal.gift_site_posts`로 확인. 0371: Delete한 코드가 목록에서 사라짐.

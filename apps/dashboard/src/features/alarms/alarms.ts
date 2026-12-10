@@ -468,7 +468,7 @@ async function insertSeedBoard(seed: BoardSeed): Promise<void> {
  * may make the BOARD again, but its upserts touch only the entries' times. So
  * this runs whether or not the board is there now.
  *
- * THE DATABASE PUTS THEM BACK (0379's `reattach_alarm_entries`), not an
+ * THE DATABASE PUTS THEM BACK (0380's `reattach_alarm_entries`), not an
  * UPDATE from here: changing an entry's category re-seeds its steps from the
  * board (0322), which would add the restored board's default 12 h / 1 h / 5 min
  * to every entry. The function keeps each entry's steps as they are. The board
@@ -569,7 +569,7 @@ export function useDeleteBoard() {
 
 export interface NewEntryDraft extends EntryTimesDraft {
   category: string | null;
-  /** `schedule_events.ping`: null follows the board (0379). */
+  /** `schedule_events.ping`: null follows the board (0380). */
   ping: string | null;
   /** The board to make first, when the event picked has none yet. */
   newBoard?: BoardSeed;

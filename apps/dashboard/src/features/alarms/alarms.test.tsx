@@ -118,7 +118,7 @@ describe('useSaveEntryAlarms', () => {
   });
 });
 
-describe("an entry's ping (0379)", () => {
+describe("an entry's ping (0380)", () => {
   test('a changed ping alone is written, with the message left alone', async () => {
     const { result } = renderHook(() => useSaveEntryAlarms(), { wrapper });
     await act(() =>
@@ -220,7 +220,7 @@ describe('game events', () => {
         ],
       ],
     ]);
-    // Board first, then 0379's function: never an UPDATE of category from
+    // Board first, then 0380's function: never an UPDATE of category from
     // here, which would re-seed every entry's steps from the board (0322).
     expect(db.calls.map((call) => call.table)).toEqual([
       'schedule_categories',

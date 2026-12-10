@@ -728,7 +728,7 @@ const ALARM_BOARDS: AlarmBoard[] = [
     kind: 'point',
     channel: null,
     pingRoleId: null,
-    // Pings @everyone (0379): the row and the board both say so.
+    // Pings @everyone (0380): the row and the board both say so.
     pingEveryone: true,
     sortOrder: 20,
   },

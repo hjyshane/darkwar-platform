@@ -59,7 +59,7 @@ describe('an entry', () => {
     expect(entryChoice(null).mode).toBe('board');
   });
 
-  test("pings what 0379's view resolves", () => {
+  test("pings what 0380's view resolves", () => {
     const board = { pingRoleId: ROLE, pingEveryone: false };
     expect(effectivePing(null, board)).toEqual({ everyone: false, role: ROLE });
     expect(effectivePing('none', board)).toEqual({ everyone: false, role: null });

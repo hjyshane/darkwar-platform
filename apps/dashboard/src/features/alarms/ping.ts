@@ -1,11 +1,11 @@
 import { PING_ROLE_ID, pingRole } from './alarmLogic';
 
-/** Whom an alarm pings (0379), with no database in sight.
+/** Whom an alarm pings (0380), with no database in sight.
  *
  * A BOARD pings a role (`ping_role_id`), @everyone (`ping_everyone`), or
  * nobody. An ENTRY follows its board unless it says otherwise in
  * `schedule_events.ping`: null follows, 'none' pings nobody, 'everyone' pings
- * @everyone, digits ping that role. The view 0379 rewrites resolves exactly
+ * @everyone, digits ping that role. The view 0380 rewrites resolves exactly
  * this, and `effectivePing` restates it so the tab says what Discord will see.
  *
  * @everyone is a SETTING. Typed into a message it stays text: the payload
@@ -87,7 +87,7 @@ export function entryColumn(choice: PingChoice<EntryPingMode>): string | null {
   }
 }
 
-/** Whom an entry's alarms ping: 0379's view, restated. No board pings nobody. */
+/** Whom an entry's alarms ping: 0380's view, restated. No board pings nobody. */
 export function effectivePing(
   entryPing: string | null,
   board: { pingRoleId: string | null; pingEveryone: boolean } | undefined,

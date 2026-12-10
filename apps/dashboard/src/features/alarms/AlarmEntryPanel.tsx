@@ -46,7 +46,7 @@ import {
  * message typed and sent without saving would go out as the old one. An
  * UNTOUCHED message is never written back — not by Send, and not by a Save of
  * changed steps: the cached message may be older than one another officer
- * saved since, and writing it would overwrite theirs. The ping (0379) is
+ * saved since, and writing it would overwrite theirs. The ping (0380) is
  * treated the same way: written only when it was changed here.
  */
 

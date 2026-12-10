@@ -52,7 +52,7 @@ export interface AlarmEntry extends EntryTimes {
   alarmMessage: string | null;
   /** An officer set a game entry's times by hand; the game's readings leave them (0344). */
   timesLocked: boolean;
-  /** Whom its alarms ping, when not its board's: 'none', 'everyone' or a role ID (0379). */
+  /** Whom its alarms ping, when not its board's: 'none', 'everyone' or a role ID (0380). */
   ping: string | null;
   steps: AlarmStep[];
 }
@@ -64,7 +64,7 @@ export interface AlarmBoard {
   kind: 'point' | 'window';
   channel: string | null;
   pingRoleId: string | null;
-  /** Its alarms ping @everyone (0379). */
+  /** Its alarms ping @everyone (0380). */
   pingEveryone: boolean;
   startReminders: number[];
   closeReminders: number[];
