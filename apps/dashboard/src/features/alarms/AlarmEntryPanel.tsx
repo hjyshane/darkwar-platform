@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { useChannelNames } from '../../lib/channels';
 import { fromInputValue, zoneLabel } from '../../lib/timezone';
 import { AlarmEntryForm } from './AlarmEntryForm';
+import { PingPicker } from './PingPicker';
 import {
   type AlarmBoard,
   type AlarmEntry,
@@ -24,6 +25,14 @@ import {
   useSaveEntryAlarms,
   useSendOnce,
 } from './alarms';
+import {
+  type EntryPingMode,
+  type PingChoice,
+  entryChoice,
+  entryColumn,
+  pingText,
+  roleIsBad,
+} from './ping';
 
 /** One entry's alarms, for an officer (spec §5, §8).
  *
@@ -37,7 +46,8 @@ import {
  * message typed and sent without saving would go out as the old one. An
  * UNTOUCHED message is never written back — not by Send, and not by a Save of
  * changed steps: the cached message may be older than one another officer
- * saved since, and writing it would overwrite theirs.
+ * saved since, and writing it would overwrite theirs. The ping (0379) is
+ * treated the same way: written only when it was changed here.
  */
 
 export interface AlarmEntryPanelProps {
@@ -63,6 +73,7 @@ export function AlarmEntryPanel({
   const formId = useId();
   const [message, setMessage] = useState<string | null>(null);
   const [steps, setSteps] = useState<AlarmStep[] | null>(null);
+  const [ping, setPing] = useState<PingChoice<EntryPingMode> | null>(null);
   const [later, setLater] = useState('');
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -77,7 +88,8 @@ export function AlarmEntryPanel({
 
   const text = message ?? entry.alarmMessage ?? '';
   const desired = steps ?? entry.steps;
-  const dirty = message !== null || steps !== null;
+  const shownPing = ping ?? entryChoice(entry.ping);
+  const dirty = message !== null || steps !== null || ping !== null;
   const busy = save.isPending || send.isPending || hide.isPending || release.isPending;
   const manual = entry.source === 'manual';
   // Judged only once both answers are in: a channel list still loading is not
@@ -99,9 +111,16 @@ export function AlarmEntryPanel({
 
   async function persist() {
     // `message`, not `text`: null when untouched, so the saved one stays.
-    await save.mutateAsync({ entryId: entry.id, message, current: entry.steps, desired });
+    await save.mutateAsync({
+      entryId: entry.id,
+      message,
+      ...(ping === null ? {} : { ping: entryColumn(ping) }),
+      current: entry.steps,
+      desired,
+    });
     setMessage(null);
     setSteps(null);
+    setPing(null);
   }
 
   const toggle = (step: AlarmStep) =>
@@ -154,6 +173,16 @@ export function AlarmEntryPanel({
         </p>
       )}
 
+      <PingPicker
+        boardText={
+          board === undefined
+            ? 'no board, no ping'
+            : pingText({ everyone: board.pingEveryone, role: board.pingRoleId })
+        }
+        onChange={setPing}
+        value={shownPing}
+      />
+
       <fieldset className="field">
         <legend>Alarms: press one to turn it off or back on</legend>
         {desired.length === 0 ? (
@@ -180,7 +209,11 @@ export function AlarmEntryPanel({
       </fieldset>
 
       <div className="alarm-actions">
-        <button disabled={busy || !dirty} onClick={() => run(persist)} type="button">
+        <button
+          disabled={busy || !dirty || roleIsBad(shownPing)}
+          onClick={() => run(persist)}
+          type="button"
+        >
           {save.isPending ? 'Saving…' : 'Save'}
         </button>
         {board !== undefined && (

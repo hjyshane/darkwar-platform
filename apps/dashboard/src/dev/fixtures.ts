@@ -716,6 +716,7 @@ const ALARM_BOARDS: AlarmBoard[] = [
     kind: 'point',
     channel: 'alarm',
     pingRoleId: '123456789012345678',
+    pingEveryone: false,
     messageTemplate: 'Capital Clash {in}. Teleport to the capital before {start}.',
     activityId: '111001',
     sortOrder: 10,
@@ -727,6 +728,8 @@ const ALARM_BOARDS: AlarmBoard[] = [
     kind: 'point',
     channel: null,
     pingRoleId: null,
+    // Pings @everyone (0379): the row and the board both say so.
+    pingEveryone: true,
     sortOrder: 20,
   },
   // A board on a channel that is no longer switched on: the warning case.
@@ -737,6 +740,7 @@ const ALARM_BOARDS: AlarmBoard[] = [
     kind: 'point',
     channel: 'old-alarms',
     pingRoleId: null,
+    pingEveryone: false,
     sortOrder: 30,
   },
   {
@@ -746,6 +750,7 @@ const ALARM_BOARDS: AlarmBoard[] = [
     kind: 'window',
     channel: 'alarm',
     pingRoleId: '123456789012345678',
+    pingEveryone: false,
     startReminders: [],
     activityId: '80002',
     activityStage: 'signup',
@@ -764,6 +769,7 @@ const ALARM_ENTRIES: AlarmEntry[] = [
     sourceKey: 'cal:80002:signup:1',
     alarmMessage: null,
     timesLocked: false,
+    ping: null,
     steps: [
       alarmStep('start', 0),
       alarmStep('end', 720),
@@ -783,6 +789,7 @@ const ALARM_ENTRIES: AlarmEntry[] = [
     sourceKey: 'pick:zombie_siege:1',
     alarmMessage: 'Shields up before {start} — it starts {in}.',
     timesLocked: false,
+    ping: null,
     steps: [
       alarmStep('start', 720),
       alarmStep('start', 60),
@@ -801,6 +808,7 @@ const ALARM_ENTRIES: AlarmEntry[] = [
     sourceKey: null,
     alarmMessage: null,
     timesLocked: false,
+    ping: null,
     steps: [alarmStep('start', 720), alarmStep('start', 60), alarmStep('start', 5)],
   },
   {
@@ -813,6 +821,7 @@ const ALARM_ENTRIES: AlarmEntry[] = [
     sourceKey: 'cal:111001:main:1',
     alarmMessage: null,
     timesLocked: false,
+    ping: null,
     steps: [alarmStep('start', 720), alarmStep('start', 60), alarmStep('start', 5)],
   },
 ];
@@ -2667,6 +2676,11 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   [['alarms', 'boards'], ALARM_BOARDS],
   [ALARM_DELIVERIES_KEY, ALARM_DELIVERIES],
   [['alarms', 'reminder-routing'], { enabled: true, channel: 'alarm' }],
+  // A game entry an officer hid: listed under "Hidden game entries" with Show again.
+  [
+    ['alarms', 'hidden'],
+    [{ id: 'alarm-bg-a', title: 'Black Gold, team A', startsAt: inHours(30) }],
+  ],
   // Keyed by the alliance's server; null here, as this build has no alliance
   // list to name one (no `my-alliances` fixture), which asks for every server.
   [

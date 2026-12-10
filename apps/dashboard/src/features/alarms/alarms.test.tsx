@@ -39,12 +39,16 @@ vi.mock('../../lib/supabase', () => ({ supabase: { from: db.from } }));
 
 import type { AlarmStep } from './alarmLogic';
 import {
+  useAddEntry,
   useCreateBoard,
   useDeleteBoard,
   useEditEntry,
+  useRestoreGameBoard,
   useSaveEntryAlarms,
+  useSavePing,
   useUnplacedPicks,
 } from './alarms';
+import { GAME_BOARDS, GAME_EVENTS } from './gameEvents';
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -103,6 +107,118 @@ describe('useSaveEntryAlarms', () => {
         ['update', [{ alarm_message: 'Rally {in}' }]],
         ['eq', ['schedule_event_id', 'ev-1']],
       ],
+    ]);
+  });
+});
+
+describe("an entry's ping (0379)", () => {
+  test('a changed ping alone is written, with the message left alone', async () => {
+    const { result } = renderHook(() => useSaveEntryAlarms(), { wrapper });
+    await act(() =>
+      result.current.mutateAsync({
+        entryId: 'ev-1',
+        message: null,
+        ping: 'everyone',
+        current: [step(60)],
+        desired: [step(60)],
+      }),
+    );
+    expect(ops('schedule_events')).toEqual([
+      [
+        ['update', [{ ping: 'everyone' }]],
+        ['eq', ['schedule_event_id', 'ev-1']],
+      ],
+    ]);
+  });
+
+  test('back to the board is a null ping, in the same write as the message', async () => {
+    const { result } = renderHook(() => useSaveEntryAlarms(), { wrapper });
+    await act(() =>
+      result.current.mutateAsync({
+        entryId: 'ev-1',
+        message: 'Go',
+        ping: null,
+        current: [],
+        desired: [],
+      }),
+    );
+    expect(ops('schedule_events')[0]?.[0]).toEqual([
+      'update',
+      [{ alarm_message: 'Go', ping: null }],
+    ]);
+  });
+
+  test('"use for every board" writes the role and @everyone together', async () => {
+    const { result } = renderHook(() => useSavePing(), { wrapper });
+    await act(() =>
+      result.current.mutateAsync({ pingRoleId: null, pingEveryone: true, categories: ['a', 'b'] }),
+    );
+    expect(ops('schedule_categories')).toEqual([
+      [
+        ['update', [{ ping_role_id: null, ping_everyone: true }]],
+        ['in', ['category', ['a', 'b']]],
+      ],
+    ]);
+  });
+});
+
+describe('game events', () => {
+  const future = new Date(Date.now() + 3_600_000).toISOString();
+
+  test("an event's missing board is made BEFORE the entry, so the entry gets its steps", async () => {
+    const serverClash = GAME_EVENTS.find((event) => event.key === 'server_clash');
+    const { result } = renderHook(() => useAddEntry(), { wrapper });
+    await act(() =>
+      result.current.mutateAsync({
+        title: 'Server Clash',
+        startsAt: future,
+        endsAt: null,
+        category: 'server-clash',
+        ping: 'everyone',
+        ...(serverClash === undefined ? {} : { newBoard: serverClash.board }),
+      }),
+    );
+    expect(db.calls.map((call) => call.table)).toEqual(['schedule_categories', 'schedule_events']);
+    expect(ops('schedule_categories')[0]).toEqual([
+      ['insert', [{ category: 'server-clash', label: 'Server Clash', kind: 'point' }]],
+    ]);
+    expect(ops('schedule_events')[0]?.[0]?.[1][0]).toMatchObject({
+      title: 'Server Clash',
+      category: 'server-clash',
+      ping: 'everyone',
+      source: 'manual',
+    });
+  });
+
+  test('restoring a calendar board follows its activity and takes back its entries', async () => {
+    const roster = GAME_BOARDS.find((seed) => seed.category === 'game_black_gold_roster');
+    if (roster === undefined) {
+      throw new Error('no roster board');
+    }
+    const { result } = renderHook(() => useRestoreGameBoard(), { wrapper });
+    await act(() => result.current.mutateAsync(roster));
+    expect(ops('schedule_categories')[0]).toEqual([
+      [
+        'insert',
+        [
+          {
+            category: 'game_black_gold_roster',
+            label: 'Black Gold roster selection',
+            kind: 'window',
+            start_reminders: [],
+            activity_id: '80002',
+            activity_stage: 'roster',
+            sort_order: 100,
+          },
+        ],
+      ],
+    ]);
+    // Only the game's entries for it that lost their board: never a manual one.
+    expect(ops('schedule_events')[0]).toEqual([
+      ['update', [{ category: 'game_black_gold_roster' }]],
+      ['is', ['category', null]],
+      ['eq', ['source', 'captured']],
+      ['like', ['source_key', 'cal:80002:roster:%']],
     ]);
   });
 });

@@ -25,13 +25,17 @@ import {
   stepKey,
 } from './alarmLogic';
 import {
+  type HiddenEntry,
   type UnplacedPick,
   useAlarmBoards,
   useAlarmDeliveries,
   useAlarmEntries,
+  useHiddenEntries,
+  useUnhideEntry,
   useUnplacedPicks,
 } from './alarms';
 import './alarms.css';
+import { effectivePing, pingText } from './ping';
 
 /** The Alarms tab (spec 2026-11-14 §8): the next 14 days of the alliance's
  * events, and what each of their Discord alarms has done or will do.
@@ -115,6 +119,7 @@ function AlarmRow({
   open,
   onToggle,
 }: RowProps) {
+  const ping = effectivePing(entry.ping, board);
   return (
     <li className="alarm-entry">
       <div className="alarm-head">
@@ -122,6 +127,9 @@ function AlarmRow({
         {/* The game names most entries after their board; say it once. */}
         {board?.label !== entry.title && <span>{board?.label ?? 'No board'}</span>}
         <span className="alarm-source">{SOURCE_LABEL[entrySource(entry)]}</span>
+        {(ping.everyone || ping.role !== null) && (
+          <span className="alarm-source">{pingText(ping)}</span>
+        )}
         <When entry={entry} zone={zone} />
       </div>
       {/* The panel draws the same chips as switches, so they are not drawn twice. */}
@@ -196,6 +204,46 @@ function UnplacedPicks({
   );
 }
 
+/** Game entries an officer hid, with Show again: a hide by mistake is undone
+ *  here (spec §8 had no way back). Nothing is drawn while there are none. */
+function HiddenEntries({ entries, zone }: { entries: readonly HiddenEntry[]; zone: string }) {
+  const [problem, setProblem] = useState<string | null>(null);
+  const unhide = useUnhideEntry();
+  if (entries.length === 0) {
+    return null;
+  }
+  return (
+    <details className="alarm-hidden">
+      <summary>Hidden game entries ({entries.length})</summary>
+      <ul className="alarm-picks">
+        {entries.map((entry) => (
+          <li key={entry.id}>
+            {entry.title}, {dayTime(entry.startsAt, zone)}{' '}
+            <button
+              aria-label={`Show again: ${entry.title}`}
+              className="linklike"
+              disabled={unhide.isPending}
+              onClick={async () => {
+                setProblem(null);
+                try {
+                  await unhide.mutateAsync(entry.id);
+                } catch (error) {
+                  setProblem(error instanceof Error ? error.message : String(error));
+                }
+              }}
+              type="button"
+            >
+              Show again
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="subtle">Shown again, it sends the alarms it has left.</p>
+      {problem !== null && <p className="error">{problem}</p>}
+    </details>
+  );
+}
+
 export function AlarmsPage() {
   // Per browser, not per account: the same person wants a different answer on
   // a laptop at home and a phone abroad.
@@ -219,6 +267,7 @@ export function AlarmsPage() {
   const boardList = boards.data ?? [];
   const byCategory = new Map(boardList.map((board) => [board.category, board]));
   const unplaced = picks.data ?? [];
+  const hidden = useHiddenEntries(mayManage);
   const now = useMinuteClock();
 
   return (
@@ -300,6 +349,7 @@ export function AlarmsPage() {
             />
           ))}
         </ol>
+        {mayManage && <HiddenEntries entries={hidden.data ?? []} zone={zone} />}
       </div>
 
       {mayManage && (
