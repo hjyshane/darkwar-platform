@@ -79,7 +79,7 @@ select is(
 select is(
   internal.database_owned_events(),
   array['sync_stalled', 'player_claim', 'new_signup', 'schedule_reminder', 'disk_high',
-        'shield_alert']::text[],
+        'shield_alert', 'gift_key_expired', 'gift_key_expired_officers']::text[],
   'the database owns exactly the events dw-notify skips');
 
 select * from finish();

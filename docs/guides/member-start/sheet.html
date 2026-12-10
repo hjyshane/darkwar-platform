@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Member guide sheet</title>
+    <!--
+      One set's cards side by side, to post as a single image:
+        sheet.html?images=ko/1-link-character.png,ko/2-gift-codes.png,...
+      The paths are under out/, where render.mjs has just saved the cards. The
+      40 px padding and gutter match GAP in render.mjs.
+    -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0c0d10;
+      }
+      .sheet {
+        display: flex;
+        gap: 40px;
+        padding: 40px;
+        width: max-content;
+      }
+      .sheet img {
+        display: block;
+        width: 1080px;
+        height: 1920px;
+        border-radius: 28px;
+        box-shadow: 0 0 0 2px #24262c;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sheet" id="sheet"></div>
+    <script>
+      const images = (new URLSearchParams(location.search).get('images') || '')
+        .split(',')
+        .filter((path) => /^[a-z]{2}\/[a-z0-9-]+\.png$/.test(path));
+      document.getElementById('sheet').innerHTML = images
+        .map((path) => `<img alt="" src="out/${path}" />`)
+        .join('');
+    </script>
+  </body>
+</html>
