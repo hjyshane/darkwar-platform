@@ -30,6 +30,7 @@ import { planWithPrerequisites } from '../features/calculator/prereqs';
 import type { CalculatorKind } from '../features/calculator/url';
 import { vacateDeparted } from '../features/hive/hiveFormations';
 import { parseAtlas } from '../features/map/atlas';
+import { activityWindow } from '../features/participation/activity';
 import { gameDate, seasonPeriod } from '../features/participation/periods';
 import type { Goal, Step, StepBook } from '../features/planner/plan';
 import { SEASON3_BUILDINGS, levelKey } from '../features/season/buildings';
@@ -1114,6 +1115,90 @@ const PARTICIPATION_ROWS = [
     season_levels_gained: 2,
     watchtower_level: 27,
     watchtower_gained: 1,
+  }),
+];
+
+/** Who to count on (0380), over the 14 days the view opens on — computed by the
+ *  same function so the keys match. Shane plays daily and turns up: core. Mira
+ *  fought (power down, kills up) and is under half on the duel: low. Kova lost
+ *  power while offline for nine days: dormant, the case 0380 exists for. Dex
+ *  plays daily but skipped every event: active. */
+const ACTIVITY_WINDOW = activityWindow(new Date(NOW), 14);
+
+function activityRow(
+  playerId: string,
+  name: string,
+  memberRank: number | null,
+  over: Record<string, unknown> = {},
+) {
+  return {
+    player_id: playerId,
+    current_name: name,
+    game_uid: 9100000000000580,
+    member_rank: memberRank,
+    days_seen: 15,
+    steps: 14,
+    steps_moved: 14,
+    steps_played: 14,
+    steps_online: 14,
+    steps_presence_known: 14,
+    power_rose: 11,
+    power_fell: 3,
+    power_first: 180_400_000,
+    power_last: 214_900_000,
+    largest_fall: 6_100_000,
+    kills_gained: 182_000,
+    last_online_at: ago(25),
+    ...over,
+  };
+}
+
+const ACTIVITY_ROWS = [
+  activityRow(PLAYER.shane, 'Shane', 5),
+  activityRow(PLAYER.mira, 'Mira', 4, {
+    power_rose: 6,
+    power_fell: 8,
+    power_first: 152_000_000,
+    power_last: 97_300_000,
+    largest_fall: 41_800_000,
+    kills_gained: 611_000,
+    last_online_at: ago(190),
+  }),
+  activityRow(PLAYER.kova, 'Kova', 1, {
+    steps_moved: 2,
+    steps_played: 0,
+    steps_online: 0,
+    power_rose: 0,
+    power_fell: 2,
+    power_first: 171_000_000,
+    power_last: 6_200_000,
+    largest_fall: 160_300_000,
+    kills_gained: 2_490,
+    last_online_at: ago(9 * 24 * 60),
+  }),
+  activityRow(PLAYER.dex, 'Dex', null, { last_online_at: ago(400) }),
+];
+
+const ACTIVITY_PARTICIPATION = [
+  participation(PLAYER.shane, 'Shane', 5, { duel_days_read: 12, duel_days_scored: 12 }),
+  participation(PLAYER.mira, 'Mira', 4, {
+    duel_days_read: 12,
+    duel_days_scored: 5,
+    typed_events: { frankie: { held: 3, attended: 2, missed: 0 } },
+  }),
+  participation(PLAYER.kova, 'Kova', 1, {
+    duel_days_read: 12,
+    duel_days_scored: 0,
+    black_gold_listed: 0,
+    black_gold_played: 0,
+    typed_events: { frankie: { held: 3, attended: 0, missed: 3 } },
+  }),
+  participation(PLAYER.dex, 'Dex', null, {
+    duel_days_read: 12,
+    duel_days_scored: 11,
+    black_gold_listed: 0,
+    black_gold_played: 0,
+    typed_events: { frankie: { held: 3, attended: 0, missed: 0 } },
   }),
 ];
 
@@ -2587,6 +2672,11 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   [
     ['participation', PARTICIPATION_RANGE.from, PARTICIPATION_RANGE.to, null, null],
     PARTICIPATION_ROWS,
+  ],
+  [['member-activity', ACTIVITY_WINDOW.from, ACTIVITY_WINDOW.eventsTo], ACTIVITY_ROWS],
+  [
+    ['participation', ACTIVITY_WINDOW.from, ACTIVITY_WINDOW.eventsTo, null, null],
+    ACTIVITY_PARTICIPATION,
   ],
   [['attendance-kinds'], ATTENDANCE_KINDS],
   // The days 0212 declares for the event the recorder opens on.

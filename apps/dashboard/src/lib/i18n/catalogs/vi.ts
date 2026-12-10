@@ -2643,4 +2643,40 @@ export const vi: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     'Mỗi ngày một lần, sau khi máy chủ đặt lại, trang này đọc các trang phần thưởng của bạn trên cửa hàng web chính thức (điểm danh, nhiệm vụ, trung tâm thành viên) bằng khóa Gift Center đã liên kết ở trên, khi các sĩ quan của bạn đang bật nó. Đánh dấu "Nhận luôn" cho một nhân vật để nó nhận luôn những gì đã sẵn sàng: điểm danh, nhiệm vụ đã hoàn thành, các gói và vàng hằng tuần ở trung tâm thành viên. Nó không bao giờ mua gì hay tiêu điểm. Bạn có thể tắt cả hai ở đây bất cứ lúc nào.',
   'Also claim': 'Nhận luôn',
+  // Participation: who to count on (0380)
+  'Who to count on': 'Thành viên đáng tin cậy',
+  Core: 'Nòng cốt',
+  '[activity] Active': 'Hoạt động',
+  Low: 'Thấp',
+  Dormant: 'Ngủ đông',
+  'Not enough data': 'Không đủ dữ liệu',
+  'plays on few days': 'ít ngày chơi',
+  'not online lately': 'gần đây không trực tuyến',
+  'few duel days': 'ít ngày Duel',
+  'skips events': 'bỏ sự kiện',
+  Window: 'Khoảng thời gian',
+  'Last {days} days': '{days} ngày gần nhất',
+  '{from} to now': 'từ {from} đến nay',
+  'Could not load activity: {error}': 'Không tải được hoạt động: {error}',
+  Standing: 'Xếp loại',
+  'Copy {count} names': 'Sao chép {count} tên',
+  'Days played': 'Ngày đã chơi',
+  'Last online': 'Trực tuyến lần cuối',
+  'Power change': 'Thay đổi sức mạnh',
+  'Kills gained': 'Tiêu diệt tăng thêm',
+  Why: 'Lý do',
+  'Played across {played} of the {steps} steps between days seen on the roster. Power or kills moved on {moved}; online for {online}.':
+    'Đã chơi ở {played} trên {steps} khoảng giữa các ngày thấy trong danh sách. Sức mạnh hoặc tiêu diệt thay đổi ở {moved}; trực tuyến ở {online}.',
+  'Rose on {rose} steps and fell on {fell}. Largest fall in one step: {fall}.':
+    'Tăng ở {rose} khoảng, giảm ở {fell}. Mức giảm lớn nhất trong một khoảng: {fall}.',
+  'Scored on {scored} of the {read} days the duel board was read.':
+    'Có điểm vào {scored} trên {read} ngày bảng Duel được đọc.',
+  'Took part in {done} of the {of} event days or battles they were expected at: Black Gold, Frankie, Capital Clash and the other events on the report.':
+    'Đã tham gia {done} trên {of} ngày sự kiện hoặc trận được kỳ vọng: Black Gold, Frankie, Capital Clash và các sự kiện khác trong báo cáo.',
+  'A day played is a step between two days the member was seen on the roster across which their power or kills changed, up or down, while they were online. Power falls when troops die or go to the hospital on a kill day, and that counts; power that fell while the member stayed offline is their city being hit, and does not. Duel days and events count whole game days up to today; power and last online run to the latest sweep.':
+    'Một ngày đã chơi là một khoảng giữa hai ngày thành viên được thấy trong danh sách, trong đó sức mạnh hoặc tiêu diệt thay đổi, tăng hay giảm, khi họ đang trực tuyến. Sức mạnh giảm khi quân chết hoặc vào bệnh viện trong ngày chiến, và điều đó được tính; sức mạnh giảm khi thành viên vẫn ngoại tuyến là thành bị tấn công, và không được tính. Ngày Duel và sự kiện chỉ tính các ngày chơi trọn vẹn đến hôm nay; sức mạnh và lần trực tuyến cuối tính đến lần quét mới nhất.',
+  'Core: played on {core_play}% of steps, online within {core_hours} hours, scored on {core_duel}% of duel days and took part in half the events they were expected at. Active: plays regularly but misses one of those. Low: played on under {active_play}% of steps, offline for {active_hours} hours, or scored on under {active_duel}% of duel days. Dormant: played on under {dormant_play}% of steps, or offline for a week. Not enough data: seen on the roster on fewer than four days.':
+    'Nòng cốt: chơi ở {core_play}% số khoảng, trực tuyến trong {core_hours} giờ qua, có điểm ở {core_duel}% số ngày Duel và tham gia một nửa số sự kiện được kỳ vọng. Hoạt động: chơi đều nhưng thiếu một trong các điều đó. Thấp: chơi ở dưới {active_play}% số khoảng, ngoại tuyến {active_hours} giờ, hoặc có điểm ở dưới {active_duel}% số ngày Duel. Ngủ đông: chơi ở dưới {dormant_play}% số khoảng, hoặc ngoại tuyến một tuần. Không đủ dữ liệu: thấy trong danh sách dưới bốn ngày.',
+  'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
+    'Không tải được ngày Duel và sự kiện ({error}), nên các xếp loại này chỉ dựa trên ngày đã chơi và lần trực tuyến cuối.',
 };

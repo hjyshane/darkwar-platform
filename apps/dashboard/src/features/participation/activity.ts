@@ -1,0 +1,224 @@
+// Who to count on (2026-12-10): one standing per member from two sources —
+// the roster's own evidence of play (`member_activity`, 0380) and the events
+// they took part in (`member_participation`, 0204/0290).
+//
+// PLAY is a step between two game days the member was seen on the roster
+// across which power or kills CHANGED, in either direction, while they were
+// online. A fall counts like a rise: troops die and go to the hospital on a
+// kill day or in an event, which is play. A fall while the member stayed
+// offline does not: that is a city being hit, and in production it was the
+// two biggest falls on the roster (0380's header).
+//
+// Where the lines sit is judgement, set once here so the screen, its
+// explanation and the tests agree. They were checked against CBFW's
+// 2026-11-26 to 12-10 fortnight: 60 core, 21 active, 3 low, 7 dormant, and
+// every dormant member had last logged in more than four days earlier.
+
+import { supabase } from '../../lib/supabase';
+import { type ParticipationRow, blackGoldExpected, tallyCounts } from './data';
+
+/** One row of `member_activity` (0380). One per current member. */
+export interface ActivityRow {
+  player_id: string;
+  current_name: string | null;
+  game_uid: number;
+  member_rank: number | null;
+  days_seen: number;
+  steps: number;
+  steps_moved: number;
+  steps_played: number;
+  steps_online: number;
+  steps_presence_known: number;
+  power_rose: number;
+  power_fell: number;
+  power_first: number | null;
+  power_last: number | null;
+  largest_fall: number | null;
+  kills_gained: number | null;
+  last_online_at: string | null;
+}
+
+export type Standing = 'core' | 'active' | 'low' | 'dormant' | 'unknown';
+
+/** Best first: the order the screen lists and counts them in. */
+export const STANDINGS: readonly Standing[] = ['core', 'active', 'low', 'dormant', 'unknown'];
+
+/** What kept a member out of the standing above theirs. */
+export type Reason = 'play' | 'online' | 'duel' | 'events';
+
+export const RULES = {
+  /** Fewer steps than this is too little to judge. */
+  minSteps: 3,
+  /** Share of steps played. */
+  playCore: 0.85,
+  playActive: 0.6,
+  playDormant: 0.3,
+  /** Share of read duel days scored on, once at least `duelMinRead` were read. */
+  duelCore: 0.8,
+  duelActive: 0.5,
+  duelMinRead: 3,
+  /** Share of the events a member was expected at that they attended, once
+   * there were at least `eventsMin` of them. Events gate core only: somebody
+   * who plays every day and skips Frankie is still active. */
+  eventsCore: 0.5,
+  eventsMin: 2,
+  /** Hours since last online, at the end of the range. */
+  onlineCoreHours: 48,
+  onlineActiveHours: 72,
+  onlineDormantHours: 168,
+} as const;
+
+export interface Share {
+  done: number;
+  of: number;
+}
+
+export interface Judged {
+  standing: Standing;
+  reasons: Reason[];
+  play: Share;
+  /** Null when too few duel days were read to judge by. */
+  duel: Share | null;
+  /** Null when the member was expected at too few events to judge by. */
+  events: Share | null;
+  /** Null when no unredacted sighting says when they were last online. */
+  hoursOffline: number | null;
+}
+
+/** Events the member was expected at, and attended. Black Gold counts the
+ * battles a member was expected at (`blackGoldExpected`); each typed event
+ * counts its present and absent days, not the ones nobody knows about
+ * (Capital Clash's ?N), with each event's own rule for a blank (`tallyCounts`). */
+export function eventShare(row: ParticipationRow | undefined): Share {
+  if (row === undefined) return { done: 0, of: 0 };
+  let done = row.black_gold_played;
+  let of = blackGoldExpected(row);
+  for (const [kind, tally] of Object.entries(row.typed_events)) {
+    const counts = tallyCounts(kind, tally);
+    done += counts.attended;
+    of += counts.attended + counts.missed;
+  }
+  return { done, of };
+}
+
+function ratio(share: Share): number {
+  return share.of === 0 ? 0 : share.done / share.of;
+}
+
+/** One member's standing. `asOf` is the end of the range, for last online. */
+export function judge(
+  activity: ActivityRow,
+  participation: ParticipationRow | undefined,
+  asOf: Date,
+): Judged {
+  const play: Share = { done: activity.steps_played, of: activity.steps };
+  const duelRead = participation?.duel_days_read ?? 0;
+  const duel: Share | null =
+    participation !== undefined && duelRead >= RULES.duelMinRead
+      ? { done: participation.duel_days_scored, of: duelRead }
+      : null;
+  const allEvents = eventShare(participation);
+  const events = allEvents.of >= RULES.eventsMin ? allEvents : null;
+  const hoursOffline =
+    activity.last_online_at === null
+      ? null
+      : Math.max(0, (asOf.getTime() - Date.parse(activity.last_online_at)) / 3_600_000);
+  const base = { play, duel, events, hoursOffline };
+
+  if (activity.steps < RULES.minSteps) {
+    return { ...base, standing: 'unknown', reasons: [] };
+  }
+  const playShare = ratio(play);
+  const gone: Reason[] = [];
+  if (playShare < RULES.playDormant) gone.push('play');
+  if (hoursOffline !== null && hoursOffline >= RULES.onlineDormantHours) gone.push('online');
+  if (gone.length > 0) {
+    return { ...base, standing: 'dormant', reasons: gone };
+  }
+
+  // Low: any one of these. No last login at all (presence always redacted)
+  // is not held against anybody: play already counted their steps.
+  const low: Reason[] = [];
+  if (playShare < RULES.playActive) low.push('play');
+  if (hoursOffline !== null && hoursOffline >= RULES.onlineActiveHours) low.push('online');
+  if (duel !== null && ratio(duel) < RULES.duelActive) low.push('duel');
+  if (low.length > 0) {
+    return { ...base, standing: 'low', reasons: low };
+  }
+
+  // Core: all of these. Whatever misses is why they are active instead.
+  const short: Reason[] = [];
+  if (playShare < RULES.playCore) short.push('play');
+  if (hoursOffline !== null && hoursOffline >= RULES.onlineCoreHours) short.push('online');
+  if (duel !== null && ratio(duel) < RULES.duelCore) short.push('duel');
+  if (events !== null && ratio(events) < RULES.eventsCore) short.push('events');
+  return { ...base, standing: short.length === 0 ? 'core' : 'active', reasons: short };
+}
+
+export interface JudgedMember {
+  activity: ActivityRow;
+  participation: ParticipationRow | undefined;
+  judged: Judged;
+}
+
+/** Every member of the activity read, joined to their participation row. */
+export function judgeAll(
+  activity: readonly ActivityRow[],
+  participation: readonly ParticipationRow[],
+  asOf: Date,
+): JudgedMember[] {
+  const byPlayer = new Map(participation.map((row) => [row.player_id, row]));
+  return activity.map((row) => {
+    const match = byPlayer.get(row.player_id);
+    return { activity: row, participation: match, judged: judge(row, match, asOf) };
+  });
+}
+
+export function countByStanding(members: readonly JudgedMember[]): Record<Standing, number> {
+  const counts: Record<Standing, number> = { core: 0, active: 0, low: 0, dormant: 0, unknown: 0 };
+  for (const member of members) counts[member.judged.standing] += 1;
+  return counts;
+}
+
+/** Names to paste into chat, in the order shown. */
+export function namesOf(members: readonly JudgedMember[]): string {
+  return members
+    .map((member) => member.activity.current_name ?? String(member.activity.game_uid))
+    .join(', ');
+}
+
+/** The windows offered: the last N whole game days. */
+export const WINDOW_DAYS = [7, 14, 28] as const;
+export type WindowDays = (typeof WINDOW_DAYS)[number];
+
+const DAY_MS = 86_400_000;
+const RESET_HOUR_MS = 2 * 3_600_000;
+
+export interface ActivityWindow {
+  /** The first game day's 02:00 UTC. */
+  from: string;
+  /** Today's 02:00 UTC: events and the duel count whole days only, so a duel
+   * still running today is not counted as missed. */
+  eventsTo: string;
+  /** Now: power and presence run up to the latest sweep. */
+  activityTo: string;
+}
+
+/** The last `days` whole game days, plus today's sweeps for power and presence. */
+export function activityWindow(now: Date, days: WindowDays): ActivityWindow {
+  const today = Math.floor((now.getTime() - RESET_HOUR_MS) / DAY_MS) * DAY_MS + RESET_HOUR_MS;
+  return {
+    from: new Date(today - days * DAY_MS).toISOString(),
+    eventsTo: new Date(today).toISOString(),
+    activityTo: now.toISOString(),
+  };
+}
+
+/** One member per row: a roster is far under PostgREST's 1,000. */
+export async function fetchActivity(from: string, to: string): Promise<ActivityRow[]> {
+  const { data, error } = await supabase.rpc('member_activity', { p_from: from, p_to: to });
+  if (error) {
+    throw new Error(`activity query failed: ${error.message}`);
+  }
+  return (data ?? []) as unknown as ActivityRow[];
+}
