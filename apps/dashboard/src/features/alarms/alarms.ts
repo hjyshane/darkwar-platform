@@ -17,6 +17,7 @@ import {
   wholeSecond,
 } from './alarmLogic';
 import { categoryKey } from './boardLogic';
+import type { BoardSeed } from './gameEvents';
 
 /** The Alarms tab's reads and writes (spec §1, §5, §8).
  *
@@ -81,7 +82,7 @@ export function useAlarmEntries() {
       const { data, error } = await supabase
         .from('schedule_events')
         .select(
-          'schedule_event_id, title, category, starts_at, ends_at, source, source_key, alarm_message, times_locked, schedule_reminders(reminder_id, anchor, minutes_before, send_at, enabled)',
+          'schedule_event_id, title, category, starts_at, ends_at, source, source_key, alarm_message, times_locked, ping, schedule_reminders(reminder_id, anchor, minutes_before, send_at, enabled)',
         )
         .eq('hidden', false)
         .lt('starts_at', new Date(now.getTime() + AHEAD_MS).toISOString())
@@ -98,9 +99,54 @@ export function useAlarmEntries() {
         sourceKey: row.source_key,
         alarmMessage: row.alarm_message,
         timesLocked: row.times_locked,
+        ping: row.ping,
         steps: orderSteps(row.schedule_reminders.map(toStep)),
       }));
     },
+  });
+}
+
+export interface HiddenEntry {
+  id: string;
+  title: string;
+  startsAt: string;
+}
+
+/** Game entries an officer hid, over the same 14 days the list shows: how an
+ *  entry hidden by mistake gets back. A manual entry is deleted, not hidden,
+ *  so only the game's are here. */
+export function useHiddenEntries(enabled: boolean) {
+  return useQuery({
+    queryKey: [...KEY, 'hidden'],
+    enabled,
+    queryFn: async (): Promise<HiddenEntry[]> => {
+      const now = new Date();
+      const nowIso = now.toISOString();
+      const { data, error } = await supabase
+        .from('schedule_events')
+        .select('schedule_event_id, title, starts_at')
+        .eq('hidden', true)
+        .lt('starts_at', new Date(now.getTime() + AHEAD_MS).toISOString())
+        .or(`starts_at.gte.${nowIso},ends_at.gte.${nowIso}`)
+        .order('starts_at');
+      throwIf(error);
+      return (data ?? []).map((row) => ({
+        id: row.schedule_event_id,
+        title: row.title,
+        startsAt: row.starts_at,
+      }));
+    },
+  });
+}
+
+/** A hidden game entry back on the list, with the alarms it still has. */
+export function useUnhideEntry() {
+  return useAlarmMutation(async (entryId: string) => {
+    const { error } = await supabase
+      .from('schedule_events')
+      .update({ hidden: false })
+      .eq('schedule_event_id', entryId);
+    throwIf(error);
   });
 }
 
@@ -111,7 +157,7 @@ export function useAlarmBoards() {
       const { data, error } = await supabase
         .from('schedule_categories')
         .select(
-          'category, label, kind, channel, ping_role_id, start_reminders, close_reminders, alarm_on_open, message_template, activity_id, activity_stage, sort_order',
+          'category, label, kind, channel, ping_role_id, ping_everyone, start_reminders, close_reminders, alarm_on_open, message_template, activity_id, activity_stage, sort_order',
         )
         .order('sort_order')
         .order('label');
@@ -122,6 +168,7 @@ export function useAlarmBoards() {
         kind: row.kind === 'window' ? 'window' : 'point',
         channel: row.channel,
         pingRoleId: row.ping_role_id,
+        pingEveryone: row.ping_everyone,
         startReminders: row.start_reminders,
         closeReminders: row.close_reminders,
         alarmOnOpen: row.alarm_on_open,
@@ -167,6 +214,8 @@ export function useAlarmDeliveries(eventIds: readonly string[]) {
 export interface GameEvent {
   activityId: string;
   name: string | null;
+  /** The calendar's category (0211/0351): 'pass' and 'premium' are things to buy. */
+  category: string | null;
   startsAt: string | null;
   endsAt: string | null;
 }
@@ -179,14 +228,14 @@ export function useGameEventsForServer(serverId: number) {
     queryFn: async (): Promise<GameEvent[]> => {
       const { data, error } = await supabase
         .from('event_schedule_current')
-        .select('activity_id, name, starts_at, ends_at')
+        .select('activity_id, name, category, starts_at, ends_at')
         .eq('server_id', serverId)
         .order('starts_at');
       throwIf(error);
-      return (data ?? []).flatMap(({ activity_id, name, starts_at, ends_at }) =>
+      return (data ?? []).flatMap(({ activity_id, name, category, starts_at, ends_at }) =>
         activity_id === null
           ? []
-          : [{ activityId: activity_id, name, startsAt: starts_at, endsAt: ends_at }],
+          : [{ activityId: activity_id, name, category, startsAt: starts_at, endsAt: ends_at }],
       );
     },
   });
@@ -258,6 +307,9 @@ export interface EntryAlarmsDraft {
   entryId: string;
   /** The message as the officer edited it; null when it was not touched. */
   message: string | null;
+  /** The entry's ping as the officer set it (`schedule_events.ping`, null
+   *  following the board); undefined when it was not touched. */
+  ping?: string | null;
   current: readonly AlarmStep[];
   desired: readonly AlarmStep[];
 }
@@ -272,11 +324,14 @@ export interface EntryAlarmsDraft {
  */
 export function useSaveEntryAlarms() {
   return useAlarmMutation(async (draft: EntryAlarmsDraft) => {
-    if (draft.message !== null) {
-      const message = draft.message.trim();
+    const message = draft.message?.trim() ?? null;
+    if (message !== null || draft.ping !== undefined) {
       const saved = await supabase
         .from('schedule_events')
-        .update({ alarm_message: message === '' ? null : message })
+        .update({
+          ...(message === null ? {} : { alarm_message: message === '' ? null : message }),
+          ...(draft.ping === undefined ? {} : { ping: draft.ping }),
+        })
         .eq('schedule_event_id', draft.entryId);
       throwIf(saved.error);
     }
@@ -353,6 +408,7 @@ export function useSaveBoard() {
         kind: draft.kind,
         channel: draft.channel === '' ? null : draft.channel,
         ping_role_id: pingRole(draft.pingRoleId),
+        ping_everyone: draft.pingEveryone,
         start_reminders: stepMinutes(draft.startReminders),
         close_reminders: stepMinutes(draft.closeReminders),
         alarm_on_open: draft.alarmOnOpen,
@@ -363,22 +419,93 @@ export function useSaveBoard() {
   });
 }
 
-/** "Use for every board": the ping role ALONE on the boards named, in one
- *  statement. Never a whole-board save from this page's copy, which would put
- *  back whatever another officer changed on those boards since it loaded. */
-export function useSavePingRole() {
+/** "Use for every board": the ping ALONE (role and @everyone) on the boards
+ *  named, in one statement. Never a whole-board save from this page's copy,
+ *  which would put back whatever another officer changed on those boards
+ *  since it loaded. */
+export function useSavePing() {
   return useAlarmMutation(
-    async ({ pingRoleId, categories }: { pingRoleId: string | null; categories: string[] }) => {
+    async ({
+      pingRoleId,
+      pingEveryone,
+      categories,
+    }: { pingRoleId: string | null; pingEveryone: boolean; categories: string[] }) => {
       if (categories.length === 0) {
         return;
       }
       const { error } = await supabase
         .from('schedule_categories')
-        .update({ ping_role_id: pingRole(pingRoleId) })
+        .update({ ping_role_id: pingRole(pingRoleId), ping_everyone: pingEveryone })
         .in('category', categories);
       throwIf(error);
     },
   );
+}
+
+/** A board made from a seed (`gameEvents.ts`), unless the alliance already has
+ *  it. Another officer making it first is not an error: it is there. */
+async function insertSeedBoard(seed: BoardSeed): Promise<void> {
+  const { error } = await supabase.from('schedule_categories').insert({
+    category: seed.category,
+    label: seed.label,
+    kind: seed.kind,
+    ...(seed.startReminders === undefined ? {} : { start_reminders: seed.startReminders }),
+    ...(seed.activityId === undefined
+      ? {}
+      : { activity_id: seed.activityId, activity_stage: seed.activityStage ?? 'main' }),
+    ...(seed.category.startsWith('game_') ? { sort_order: 100 } : {}),
+  });
+  if (error !== null && error.code !== '23505') {
+    throw error;
+  }
+}
+
+/** A game board made again if it is gone, and the entries the game filed for
+ * it put back on it.
+ *
+ * Deleting a board left its entries with no board (0203: `on delete set null`)
+ * and the game's next reading does not put that back: the pick trigger (0344)
+ * may make the BOARD again, but its upserts touch only the entries' times. So
+ * this runs whether or not the board is there now.
+ *
+ * THE DATABASE PUTS THEM BACK (0380's `reattach_alarm_entries`), not an
+ * UPDATE from here: changing an entry's category re-seeds its steps from the
+ * board (0322), which would add the restored board's default 12 h / 1 h / 5 min
+ * to every entry. The function keeps each entry's steps as they are. The board
+ * itself starts at the defaults, as when it was first seeded: its channel and
+ * ping are set again with Edit.
+ */
+export function useRestoreGameBoard() {
+  return useAlarmMutation(async (seed: BoardSeed) => {
+    await insertSeedBoard(seed);
+    const { error } = await supabase.rpc('reattach_alarm_entries', {
+      p_category: seed.category,
+    });
+    throwIf(error);
+  });
+}
+
+/** The `source_key`s of the game's entries that have no board, over the
+ * same 14 days the list shows: what `orphansByBoard` counts per game board.
+ * Read for an officer only — it decides whether a Restore is offered. */
+export function useOrphanedGameEntries(enabled: boolean) {
+  return useQuery({
+    queryKey: [...KEY, 'orphaned'],
+    enabled,
+    queryFn: async (): Promise<string[]> => {
+      const now = new Date();
+      const nowIso = now.toISOString();
+      const { data, error } = await supabase
+        .from('schedule_events')
+        .select('source_key')
+        .is('category', null)
+        .eq('source', 'captured')
+        .lt('starts_at', new Date(now.getTime() + AHEAD_MS).toISOString())
+        .or(`starts_at.gte.${nowIso},ends_at.gte.${nowIso}`);
+      throwIf(error);
+      return (data ?? []).flatMap((row) => (row.source_key === null ? [] : [row.source_key]));
+    },
+  });
 }
 
 /** A window board following one game activity: 0325 then files its windows.
@@ -440,18 +567,33 @@ export function useDeleteBoard() {
   });
 }
 
+export interface NewEntryDraft extends EntryTimesDraft {
+  category: string | null;
+  /** `schedule_events.ping`: null follows the board (0380). */
+  ping: string | null;
+  /** The board to make first, when the event picked has none yet. */
+  newBoard?: BoardSeed;
+}
+
 /** A manual entry — how Server Clash is covered until the game lists it. The
- *  board's steps are added by 0322's trigger, not here. Returns its id. */
+ * board's steps are added by 0322's trigger, not here, so a board the event
+ * needs is made FIRST: an entry filed before its board exists gets no steps.
+ * Returns its id. */
 export function useAddEntry() {
-  return useAlarmMutation(async (draft: EntryTimesDraft & { category: string | null }) => {
+  return useAlarmMutation(async (draft: NewEntryDraft) => {
+    const title = checkEntry(draft);
+    if (draft.newBoard !== undefined) {
+      await insertSeedBoard(draft.newBoard);
+    }
     const { data, error } = await supabase
       .from('schedule_events')
       .insert({
-        title: checkEntry(draft),
+        title,
         category: draft.category,
         starts_at: draft.startsAt,
         ends_at: draft.endsAt,
         source: 'manual',
+        ping: draft.ping,
       })
       .select('schedule_event_id')
       .single();

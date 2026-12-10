@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
 import { Select } from '../../components/ui/Select';
-import { type AlarmBoard, MESSAGE_MAX, PING_ROLE_ID, pingRole } from './alarmLogic';
-import { useDeleteBoard, useSaveBoard, useSavePingRole } from './alarms';
+import { PingPicker } from './PingPicker';
+import { type AlarmBoard, MESSAGE_MAX } from './alarmLogic';
+import { useDeleteBoard, useSaveBoard, useSavePing } from './alarms';
 import { removeBoardText } from './boardLogic';
+import { boardChoice, boardColumns, roleIsBad } from './ping';
 
 /** One board's settings, for an officer (spec §1, §4, §8): its kind, where its
  * alarms go, the role they ping, when they go out and what they say — and
@@ -71,7 +73,7 @@ export function AlarmBoardEditor({ board, boards, channels, onDone }: AlarmBoard
   const formId = useId();
   const [kind, setKind] = useState(board.kind);
   const [channel, setChannel] = useState(board.channel ?? '');
-  const [role, setRole] = useState(board.pingRoleId ?? '');
+  const [ping, setPing] = useState(() => boardChoice(board));
   const [everyBoard, setEveryBoard] = useState(false);
   const [start, setStart] = useState(minutesText(board.startReminders));
   const [close, setClose] = useState(minutesText(board.closeReminders));
@@ -79,26 +81,26 @@ export function AlarmBoardEditor({ board, boards, channels, onDone }: AlarmBoard
   const [template, setTemplate] = useState(board.messageTemplate ?? '');
   const [problem, setProblem] = useState<string | null>(null);
   const save = useSaveBoard();
-  const saveRole = useSavePingRole();
-  const roleIsBad = role.trim() !== '' && !PING_ROLE_ID.test(role.trim());
+  const savePing = useSavePing();
+  const badRole = roleIsBad(ping);
 
   async function commit() {
     setProblem(null);
     try {
-      const pinged = pingRole(role);
+      const pinged = boardColumns(ping);
       await save.mutateAsync({
         category: board.category,
         kind,
         channel: channel === '' ? null : channel,
-        pingRoleId: pinged,
+        ...pinged,
         startReminders: minutesOf(start),
         closeReminders: minutesOf(close),
         alarmOnOpen: onOpen,
         messageTemplate: template,
       });
       if (everyBoard) {
-        await saveRole.mutateAsync({
-          pingRoleId: pinged,
+        await savePing.mutateAsync({
+          ...pinged,
           categories: boards.map((b) => b.category).filter((c) => c !== board.category),
         });
       }
@@ -139,31 +141,19 @@ export function AlarmBoardEditor({ board, boards, channels, onDone }: AlarmBoard
         </div>
       </div>
 
-      <div className="row">
-        <div className="field">
-          <label htmlFor={`${formId}-role`}>Ping role ID (optional)</label>
-          <input
-            id={`${formId}-role`}
-            inputMode="numeric"
-            maxLength={20}
-            onChange={(e) => setRole(e.target.value)}
-            value={role}
-          />
-        </div>
-        <label>
-          <input
-            checked={everyBoard}
-            onChange={(e) => setEveryBoard(e.target.checked)}
-            type="checkbox"
-          />{' '}
-          Use for every board
-        </label>
-      </div>
+      <PingPicker onChange={setPing} value={ping} />
+      <label>
+        <input
+          checked={everyBoard}
+          onChange={(e) => setEveryBoard(e.target.checked)}
+          type="checkbox"
+        />{' '}
+        Use this ping for every board
+      </label>
       <p className="subtle">
-        In Discord: Settings → Advanced → Developer Mode on, then right-click the role → Copy Role
-        ID. Every alarm from this board pings it. Blank for no ping.
+        Every alarm from this board pings it, unless an entry picks its own. "@everyone" typed in a
+        message stays plain text: only this setting notifies.
       </p>
-      {roleIsBad && <p className="error">A role ID is 17 to 20 digits.</p>}
 
       <div className="row">
         <div className="field">
@@ -213,11 +203,11 @@ export function AlarmBoardEditor({ board, boards, channels, onDone }: AlarmBoard
       {problem !== null && <p className="error">{problem}</p>}
       <div className="alarm-actions">
         <button
-          disabled={save.isPending || saveRole.isPending || roleIsBad}
+          disabled={save.isPending || savePing.isPending || badRole}
           onClick={commit}
           type="button"
         >
-          {save.isPending || saveRole.isPending ? 'Saving…' : 'Save'}
+          {save.isPending || savePing.isPending ? 'Saving…' : 'Save'}
         </button>
         <button onClick={onDone} type="button">
           Cancel

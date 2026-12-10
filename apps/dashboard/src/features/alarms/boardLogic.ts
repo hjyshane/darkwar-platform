@@ -1,4 +1,5 @@
 import type { AlarmBoard } from './alarmLogic';
+import { isGameBoard } from './gameEvents';
 
 /** The boards panel's rules, with no database in sight: a new board's key,
  * which game events may be watched, and what removing a board does. */
@@ -51,9 +52,15 @@ const PICK_BOARDS: ReadonlySet<string> = new Set([
   'game_black_gold',
 ]);
 
+/** The calendar's categories that are things to BUY (0211): battle passes,
+ * packs, shops, markets, draws. Owner, 2026-12-10: the watch list was mostly
+ * these. An event nobody has filed (null) or one in an admin's own category
+ * (0351) is still offered — it may well be played. */
+const SHOP_CATEGORIES: ReadonlySet<string> = new Set(['pass', 'premium']);
+
 /** "Watch a game event": one option per activity (the calendar lists one per
- *  window), none already watched, none the picks cover. */
-export function watchableEvents<T extends { activityId: string }>(
+ *  window), none already watched, none the picks cover, nothing to buy. */
+export function watchableEvents<T extends { activityId: string; category?: string | null }>(
   events: readonly T[],
   boards: readonly Pick<AlarmBoard, 'activityId'>[],
 ): T[] {
@@ -63,6 +70,7 @@ export function watchableEvents<T extends { activityId: string }>(
       events
         .filter((event) => !watched.has(event.activityId))
         .filter((event) => !PICKED_ACTIVITIES.has(event.activityId))
+        .filter((event) => !SHOP_CATEGORIES.has(event.category ?? ''))
         .map((event) => [event.activityId, event]),
     ).values(),
   ];
@@ -86,19 +94,23 @@ export function removeBoardText(
 ): RemoveBoardText {
   const entries =
     'Entries already listed keep their alarms; with no board, they go to the alliance reminder channel.';
+  // The game's own boards can be put back with Restore (`gameEvents.ts`).
+  const restore = isGameBoard(board.category)
+    ? ' Restore under "Game boards to restore" puts it back, with default settings.'
+    : '';
   if (board.activityId !== null) {
     return {
       action: 'Stop watching',
-      confirm: `Stop watching ${board.label}? The game's calendar files no new entries for it. ${entries}`,
+      confirm: `Stop watching ${board.label}? The game's calendar files no new entries for it. ${entries}${restore}`,
       yes: 'Yes, stop watching',
     };
   }
   const back = PICK_BOARDS.has(board.category)
-    ? " The game puts it back, with default settings, the next time it reads the alliance's picks."
+    ? " The game puts it back, with default settings, the next time it reads the alliance's picks, but the entries already listed stay off it until it is restored."
     : '';
   return {
     action: 'Delete board',
-    confirm: `Delete the board ${board.label}? ${entries}${back}`,
+    confirm: `Delete the board ${board.label}? ${entries}${back}${restore}`,
     yes: 'Yes, delete',
   };
 }

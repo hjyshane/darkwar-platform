@@ -6440,6 +6440,7 @@ export type Database = {
           image_url: string | null
           last_error: string | null
           notification_id: number
+          ping_everyone: boolean
           ping_role_id: string | null
           ping_user_id: string | null
           player_id: string | null
@@ -6462,6 +6463,7 @@ export type Database = {
           image_url?: string | null
           last_error?: string | null
           notification_id?: never
+          ping_everyone?: boolean
           ping_role_id?: string | null
           ping_user_id?: string | null
           player_id?: string | null
@@ -6484,6 +6486,7 @@ export type Database = {
           image_url?: string | null
           last_error?: string | null
           notification_id?: never
+          ping_everyone?: boolean
           ping_role_id?: string | null
           ping_user_id?: string | null
           player_id?: string | null
@@ -8337,6 +8340,7 @@ export type Database = {
           kind: string
           label: string
           message_template: string | null
+          ping_everyone: boolean
           ping_role_id: string | null
           sort_order: number
           start_reminders: number[]
@@ -8355,6 +8359,7 @@ export type Database = {
           kind?: string
           label: string
           message_template?: string | null
+          ping_everyone?: boolean
           ping_role_id?: string | null
           sort_order?: number
           start_reminders?: number[]
@@ -8373,6 +8378,7 @@ export type Database = {
           kind?: string
           label?: string
           message_template?: string | null
+          ping_everyone?: boolean
           ping_role_id?: string | null
           sort_order?: number
           start_reminders?: number[]
@@ -8426,6 +8432,7 @@ export type Database = {
           created_by: string | null
           ends_at: string | null
           hidden: boolean
+          ping: string | null
           schedule_event_id: string
           series_id: string | null
           source: string
@@ -8444,6 +8451,7 @@ export type Database = {
           created_by?: string | null
           ends_at?: string | null
           hidden?: boolean
+          ping?: string | null
           schedule_event_id?: string
           series_id?: string | null
           source?: string
@@ -8462,6 +8470,7 @@ export type Database = {
           created_by?: string | null
           ends_at?: string | null
           hidden?: boolean
+          ping?: string | null
           schedule_event_id?: string
           series_id?: string | null
           source?: string
@@ -11277,6 +11286,7 @@ export type Database = {
           kind: string | null
           message_template: string | null
           minutes_before: number | null
+          ping_everyone: boolean | null
           ping_role_id: string | null
           reminder_id: string | null
           schedule_event_id: string | null
@@ -12403,6 +12413,7 @@ export type Database = {
         }
         Returns: Json
       }
+      reattach_alarm_entries: { Args: { p_category: string }; Returns: number }
       rebuild_rank_period: {
         Args: { p_apply_to_assigned?: boolean; p_period_start: string }
         Returns: number
