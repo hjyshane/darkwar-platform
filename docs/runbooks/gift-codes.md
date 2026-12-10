@@ -551,3 +551,34 @@ select case
   다른 실행 수령이 남아 있으면 계획하지 않는다. 그러니 `run_now`를 연달아 눌러도 진행 중인 캐릭터는 그대로.
 - 주의: 02:10 UTC 직전에 `run_now`를 돌려 그 실행이 02:10을 넘기면 그 캐릭터는 그날 정기 실행에서 빠진다 — 끝난 뒤 `run_now` 한 번 더.
 
+
+## 0379: 키가 만료되면 Discord로 알림
+
+- 2026-12-10 주인 요청("gift code expire되면 디스코드로 알림"). 뜻은 **멤버의 키** 만료(코드 만료가 아님). 고른 방식: 본인 태그 + 간부 목록.
+  위 「만료된 키 알림」 배너는 사이트에 로그인해야 보이고, 초대 링크로만 연결한 사람은 못 봤다.
+- **DB가 한다** (`alerts-detect` 매분 → `internal.detect_gift_key_expiry()`, 발송은 쉴드 알림과 같은 pg_net 경로). 이벤트 둘:
+  - `gift_key_expired` — 그 캐릭터가 **Discord가 연결된 사이트 계정**에 붙어 있으면, 키의 연맹 채널에서 그 사람을 태그하고
+    `#/account/gift-key` 링크를 준다. 바로(다음 분).
+  - `gift_key_expired_officers` — 태그하지 못한 나머지(사이트 계정 없음 = 초대 링크 키, Discord 미연결, 위 이벤트가 꺼짐)를 연맹마다
+    **한 목록**으로, 이름 옆에 이유. 마지막 만료 뒤 **15분 조용하면** 보낸다(코드 하나가 나가는 몇 분 동안 만료가 몰려서). 가장 오래된
+    것이 1시간이 되면 기다리지 않는다. 30명까지 이름, 나머지는 "…and N more".
+- **어떤 만료를 알리나** (`internal.gift_expired_keys_unannounced()`): 그 연맹이 아직 코드를 보내는 사람(최신 명단 또는 저장 ID), Leave out
+  아님, **최근 하루** 안의 만료(켜는 순간 옛 만료가 쏟아지지 않게), VN 키가 저장 첫날 거절된 것은 빼기(0361 — 다시 연결해도 안 됨).
+  만료 하나에 한 번: `internal.gift_key_expiry_notices`(연맹·UID·`expired_at`)가 기억한다. 새 키를 저장하면 `expired_at`이 지워지니
+  다음 만료는 새로 알린다. 하루가 지나도록 두 이벤트가 다 꺼져 있었으면 그 만료는 조용히 넘어간다(간부 화면 상자에는 남는다).
+- 만료는 **코드를 보낼 때만** 알려진다(0357, 10006). 그래서 알림은 새 코드가 나갈 때 몰려 온다. "만료 하루 전" 알림은 없다 — 날짜를 모른다.
+
+**주인 몫 (머지 뒤, 순서 있음)**
+1. **두 Windows PC `dw-notify`를 새 코드로 재시작**(`collector-operations.md` §4-2, `DarkWar-Notify`). 옛 것은 새 두 이벤트를 자기 것으로
+   알고 pg_net과 **함께 보낸다**(두 번). 3번 전에 끝낸다.
+2. `db push`로 0379.
+3. 관리자로 Settings › Notifications(연맹마다): **Gift Center key expired**(멤버가 보는 채널, 예: `#gift-codes`)와 **Gift Center keys
+   expired — for officers**(간부 채널) 켜고 채널 고르기. 둘 다 기본 꺼짐. 두 번째만 켜면 모두 간부 목록으로 간다.
+4. 확인: 다음 코드가 나간 뒤
+   `select event, title, ping_user_id, created_at, delivered_at, last_error from notification_outbox where event like 'gift_key_expired%' order by created_at desc limit 20;`
+   그리고 `select how, count(*) from internal.gift_key_expiry_notices group by 1;`
+
+**확인 못 한 것**: 실제 Discord로 안 보냄(pgTAP 379, 34개만). 사용자 멘션 푸시는 쉴드 알림의 테스트 보내기가 첫 확인이다.
+
+파일: `supabase/migrations/20260728000379_gift_key_expiry_alerts.sql`, `supabase/tests/379_gift_key_expiry_alerts_test.sql`(76번의 소유 이벤트 목록도),
+`notify/worker.py` `DATABASE_OWNED`(+ 테스트), `features/admin/NotificationsSetting.tsx` 두 줄.
