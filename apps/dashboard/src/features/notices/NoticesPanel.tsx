@@ -13,7 +13,7 @@ import { boardStrip } from '../board/strip';
  * linking to on its own. The landing screen now shows only the pinned ones, so
  * this is where the rest of them live — including the ones that have expired,
  * which the overview stops showing but which somebody still has to be able to
- * find. The ones nobody needs any more go to the archive (0380).
+ * find. The ones nobody needs any more go to the archive (0381).
  *
  * Writing is admin-only — that is RLS on `announcements`, not this file — and
  * happens on its own page (`#/notices/new`).

@@ -2567,7 +2567,7 @@ export const zh: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     '每天服务器重置后，本站会用上面关联的 Gift Center 密钥读取你在官方网页商店的奖励页面（签到、任务、会员中心），前提是你的官员已将其开启。为角色勾选“同时领取”后，还会领取那里已可领取的奖励：当天签到、已完成的任务，以及会员中心的礼包和每周金币。它从不购买任何东西，也不消耗积分。你可以随时在这里关闭其中任何一项。',
   'Also claim': '同时领取',
-  // Boards: categories, archive, multi-select, editor screen (0380)
+  // Boards: categories, archive, multi-select, editor screen (0381)
   '(removed category)': '（已删除的类别）',
   '+ New category': '+ 新建类别',
   'A draft is visible only to people who may post a notice. Posting puts it on the board and in Discord.':

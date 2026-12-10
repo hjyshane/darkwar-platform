@@ -36,7 +36,7 @@ export function GuidesBlock() {
         .select('guide_id, title, category_id')
         .eq('pinned', true)
         .not('published_at', 'is', null)
-        // Archived is off the board (0380), and the front page is the board's
+        // Archived is off the board (0381), and the front page is the board's
         // shop window: a pinned guide somebody shelved does not belong in it.
         .is('archived_at', null)
         .order('created_at', { ascending: false })

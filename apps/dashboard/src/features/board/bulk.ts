@@ -10,7 +10,7 @@ import type { BoardConfig } from './board';
  * post per room, and a button that announces twelve guides at once is a button
  * somebody presses by accident exactly once.
  *
- * None of these reads as an edit: 0380 moved `updated_at` to the words only, so
+ * None of these reads as an edit: 0381 moved `updated_at` to the words only, so
  * archiving a season's worth of guides does not stamp every one "edited today".
  */
 export type BulkPatch =

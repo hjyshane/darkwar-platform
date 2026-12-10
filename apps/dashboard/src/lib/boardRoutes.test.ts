@@ -9,7 +9,7 @@ import {
 
 const ID = '33333333-3333-4333-8333-333333333399';
 
-// The editors moved off the list onto their own addresses (0380). Each board
+// The editors moved off the list onto their own addresses (0381). Each board
 // has two: /new for a blank one and /<id>/edit for an existing post. A post's
 // own address must stay a post, and neither editor may read as the other.
 describe('the board editors', () => {

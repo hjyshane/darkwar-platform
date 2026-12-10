@@ -25,9 +25,9 @@ export interface BoardPost {
   /** The visibility for a notice; null for a guide, whose filing is
    * `categoryId`. A free-standing label the list prints as it is. */
   tag: string | null;
-  /** The `post_categories` row it is filed under (0380), or null. */
+  /** The `post_categories` row it is filed under (0381), or null. */
   categoryId: string | null;
-  /** When it was taken off the board (0380). Still published, still readable. */
+  /** When it was taken off the board (0381). Still published, still readable. */
   archivedAt: string | null;
 }
 
@@ -54,7 +54,7 @@ export const NOTICE_COLUMNS =
  *
  * `active` is the board as it always was — published posts and, for a writer,
  * drafts — minus whatever was archived. `drafts` is the writers' pile on its
- * own. `archived` is the shelf (0380): still published, out of the way.
+ * own. `archived` is the shelf (0381): still published, out of the way.
  */
 export type BoardStatus = 'active' | 'drafts' | 'archived';
 
@@ -314,7 +314,7 @@ export function useNeighbours(
   createdAt: string,
   /** Walk the shelf from an archived post and the board from a live one: the
    * reader is in one or the other, and stepping from this week's tips into a
-   * season-old guide is the clutter the archive exists to remove (0380). */
+   * season-old guide is the clutter the archive exists to remove (0381). */
   archived = false,
 ) {
   const isGuide = config.table === 'guides';

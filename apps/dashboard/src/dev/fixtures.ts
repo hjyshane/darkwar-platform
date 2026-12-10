@@ -464,7 +464,7 @@ const GUIDE_TITLES = [
   'Radar missions worth the march time',
 ];
 
-/** The guide board's categories (0380): 0078's three as seeded, and two an
+/** The guide board's categories (0381): 0078's three as seeded, and two an
  * officer added — enough for the chip row to wrap on a phone. */
 const GUIDE_CATEGORIES: PostCategory[] = [
   { id: '33333333-3333-4333-8333-3333333c0001', label: 'Information', sortOrder: 1 },

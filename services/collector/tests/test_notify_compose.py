@@ -279,7 +279,7 @@ def test_a_guide_is_keyed_on_when_it_was_published() -> None:
 
 
 def test_a_guide_prints_the_label_it_was_filed_under() -> None:
-    """0380: categories are named by the alliance, and the label rides on the row.
+    """0381: categories are named by the alliance, and the label rides on the row.
 
     A label the old three-key map does not know passes through as written, and
     an uncategorised guide ('') gets no kind line at all — an empty `__` is

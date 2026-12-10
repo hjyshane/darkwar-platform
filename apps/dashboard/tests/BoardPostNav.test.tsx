@@ -42,7 +42,7 @@ function seed(neighbours: {
         author: 'Hyoju',
       },
     ],
-    // The last part is the shelf: a live post's neighbours are live ones (0380).
+    // The last part is the shelf: a live post's neighbours are live ones (0381).
     [['board-neighbours', 'guides', POST_ID, false], neighbours],
   ] as const;
 }

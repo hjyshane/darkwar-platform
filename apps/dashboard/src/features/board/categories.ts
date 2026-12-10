@@ -4,7 +4,7 @@ import type { Translate } from '../../lib/i18n/core';
 import { supabase } from '../../lib/supabase';
 import type { BoardConfig } from './board';
 
-/** The categories a board's posts are filed under (0380).
+/** The categories a board's posts are filed under (0381).
  *
  * A list the alliance keeps, per board: the people who edit the board add to
  * it, rename and reorder it, and every writer picks from it. Picking rather
@@ -24,7 +24,7 @@ export interface PostCategory {
   sortOrder: number;
 }
 
-/** The three kinds 0078 had, which 0380 seeded as rows under these names.
+/** The three kinds 0078 had, which 0381 seeded as rows under these names.
  * Translated while they still carry them — they were translated before, and a
  * Korean reader should not lose that the day the list became editable. A
  * renamed one is the writer's own words and is printed as written. */
@@ -91,7 +91,7 @@ export function useCategoryEdits(board: BoardName) {
     mutationFn: async ({ label, after }: { label: string; after: number }) => {
       const { data, error } = await supabase
         .from('post_categories')
-        // alliance_id is the column default: the alliance being viewed (0380).
+        // alliance_id is the column default: the alliance being viewed (0381).
         .insert({ board, label: label.trim(), sort_order: after + 1 })
         .select('category_id, label, sort_order')
         .single();

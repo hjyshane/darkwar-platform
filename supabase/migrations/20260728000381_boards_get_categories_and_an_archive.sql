@@ -1,4 +1,4 @@
--- 0380: boards get categories the alliance names, and an archive.
+-- 0381: boards get categories the alliance names, and an archive.
 --
 -- Three things the two boards (guides, notices) were asked for, and one that
 -- had to change for them to be honest.
@@ -148,17 +148,17 @@ create index announcements_category_idx on public.announcements (category_id);
 
 comment on column public.guides.category_id is
   'The post_categories row it is filed under; null is uncategorised. The source '
-  'of truth — `category` is a snapshot of its label for dw-notify (0380).';
+  'of truth — `category` is a snapshot of its label for dw-notify (0381).';
 comment on column public.guides.category is
   'The label of category_id as it was when the guide was last saved, or '''' '
   'for none. Kept because dw-notify selects it by name; read category_id '
-  'everywhere else (0380).';
+  'everywhere else (0381).';
 comment on column public.guides.archived_at is
   'Set: off the board, still published and readable at its own address and '
-  'under the Archived filter. Not a draft and not a delete (0380).';
+  'under the Archived filter. Not a draft and not a delete (0381).';
 comment on column public.announcements.archived_at is
   'Set: off the board and off the landing screen, still readable at its own '
-  'address and under the Archived filter (0380).';
+  'address and under the Archived filter (0381).';
 
 alter table public.guides drop constraint guides_category_check;
 alter table public.guides alter column category set default '';
