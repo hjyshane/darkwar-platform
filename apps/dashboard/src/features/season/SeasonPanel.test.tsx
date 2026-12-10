@@ -1,13 +1,13 @@
 // The season screen with its data layer mocked: which server's ranking it asks
 // for, and what it says when that server has none. The two rankings used to
-// show whichever account opened them last, anywhere — an ACE reader got 629's
-// Soul Stone board beside 580's influence board.
+// show whichever account opened them last, anywhere — an ACE (579) reader got
+// another group's Soul Stone board beside 580's influence board.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mock = vi.hoisted(() => ({
-  serverId: 629,
+  serverId: 579,
   allianceBoard: vi.fn(),
   playerBoard: vi.fn(),
 }));
@@ -56,7 +56,7 @@ function show() {
 }
 
 beforeEach(() => {
-  mock.serverId = 629;
+  mock.serverId = 579;
   mock.allianceBoard.mockReset().mockResolvedValue([]);
   mock.playerBoard.mockReset().mockResolvedValue([]);
 });
@@ -65,7 +65,7 @@ describe('the season rankings', () => {
   it("asks for the Soul Stone board from the viewed alliance's server", async () => {
     show();
     fireEvent.click(screen.getByRole('tab', { name: 'Soul Stone' }));
-    await waitFor(() => expect(mock.allianceBoard).toHaveBeenCalledWith(629));
+    await waitFor(() => expect(mock.allianceBoard).toHaveBeenCalledWith(579));
   });
 
   it("asks for the influence board from the viewed alliance's server", async () => {
@@ -80,7 +80,7 @@ describe('the season rankings', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Influence' }));
     expect(
       await screen.findByText(
-        'This ranking has not been captured on server 629 yet. Open it in the game on an account there and it appears here.',
+        'This ranking has not been captured on server 579 yet. Open it in the game on an account there and it appears here.',
       ),
     ).toBeTruthy();
     // Not the "captured last season" message: there is no capture at all.
