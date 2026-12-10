@@ -24,7 +24,7 @@ export interface Draft {
   channels: string[];
   title: string;
   body: string;
-  /** A `post_categories` row (0381), or null for none. */
+  /** A `post_categories` row (0382), or null for none. */
   category_id: string | null;
   pinned: boolean;
   /** Carried so re-saving a published guide keeps its original date rather than

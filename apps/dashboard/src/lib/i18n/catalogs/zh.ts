@@ -2567,7 +2567,7 @@ export const zh: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     '每天服务器重置后，本站会用上面关联的 Gift Center 密钥读取你在官方网页商店的奖励页面（签到、任务、会员中心），前提是你的官员已将其开启。为角色勾选“同时领取”后，还会领取那里已可领取的奖励：当天签到、已完成的任务，以及会员中心的礼包和每周金币。它从不购买任何东西，也不消耗积分。你可以随时在这里关闭其中任何一项。',
   'Also claim': '同时领取',
-  // Boards: categories, archive, multi-select, editor screen (0381)
+  // Boards: categories, archive, multi-select, editor screen (0382)
   '(removed category)': '（已删除的类别）',
   '+ New category': '+ 新建类别',
   'A draft is visible only to people who may post a notice. Posting puts it on the board and in Discord.':
@@ -2655,4 +2655,40 @@ export const zh: Catalog = {
   '{done} of {total} deleted. The rest need the delete capability.':
     '已删除 {total} 项中的 {done} 项。其余需要删除权限。',
   '“{label}” is already on the list.': '“{label}”已在列表中。',
+  // Participation: who to count on (0381)
+  'Who to count on': '可以依靠的成员',
+  Core: '核心',
+  '[activity] Active': '活跃',
+  Low: '偏低',
+  Dormant: '休眠',
+  'Not enough data': '数据不足',
+  'plays on few days': '游戏天数少',
+  'not online lately': '最近未上线',
+  'few duel days': 'Duel 天数少',
+  'skips events': '缺席活动',
+  Window: '时间范围',
+  'Last {days} days': '最近 {days} 天',
+  '{from} to now': '{from} 至今',
+  'Could not load activity: {error}': '无法加载活跃度：{error}',
+  Standing: '评定',
+  'Copy {count} names': '复制 {count} 个名字',
+  'Days played': '游戏天数',
+  'Last online': '最后在线',
+  'Power change': '战力变化',
+  'Kills gained': '新增击杀',
+  Why: '原因',
+  'Played across {played} of the {steps} steps between days seen on the roster. Power or kills moved on {moved}; online for {online}.':
+    '在名单上出现的日子之间的 {steps} 个区间中，有 {played} 个区间在玩。战力或击杀变化的区间 {moved} 个；在线的区间 {online} 个。',
+  'Rose on {rose} steps and fell on {fell}. Largest fall in one step: {fall}.':
+    '{rose} 个区间上升，{fell} 个区间下降。单个区间最大降幅：{fall}。',
+  'Scored on {scored} of the {read} days the duel board was read.':
+    '在 Duel 榜被读取的 {read} 天中，有 {scored} 天得分。',
+  'Took part in {done} of the {of} event days or battles they were expected at: Black Gold, Frankie, Capital Clash and the other events on the report.':
+    '在被期待参加的 {of} 个活动日或战斗中参加了 {done} 个：Black Gold、Frankie、Capital Clash 及报告中的其他活动。',
+  'A day played is a step between two days the member was seen on the roster across which their power or kills changed, up or down, while they were online. Power falls when troops die or go to the hospital on a kill day, and that counts; power that fell while the member stayed offline is their city being hit, and does not. Duel days and events count whole game days up to today; power and last online run to the latest sweep.':
+    '“游戏的一天”是成员在名单上出现的两天之间的区间，在此期间成员在线，且战力或击杀发生了变化（上升或下降）。击杀日部队阵亡或进入医院会使战力下降，这也算；成员一直离线时战力下降，是城市被攻击，不算。Duel 天数和活动只计算到今天为止的完整游戏日；战力和最后在线计算到最新一次采集。',
+  'Core: played on {core_play}% of steps, online within {core_hours} hours, scored on {core_duel}% of duel days and took part in half the events they were expected at. Active: plays regularly but misses one of those. Low: played on under {active_play}% of steps, offline for {active_hours} hours, or scored on under {active_duel}% of duel days. Dormant: played on under {dormant_play}% of steps, or offline for a week. Not enough data: seen on the roster on fewer than four days.':
+    '核心：{core_play}% 的区间在玩，{core_hours} 小时内上线过，{core_duel}% 的 Duel 日有得分，并参加了一半被期待参加的活动。活跃：经常在玩，但其中一项不足。偏低：在玩的区间不足 {active_play}%，离线已 {active_hours} 小时，或 Duel 日得分不足 {active_duel}%。休眠：在玩的区间不足 {dormant_play}%，或离线一周。数据不足：在名单上出现不足四天。',
+  'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
+    '无法加载 Duel 天数和活动（{error}），因此这些评定仅基于游戏天数和最后在线。',
 };

@@ -2668,7 +2668,7 @@ export const es: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     'Una vez al día, tras el reinicio del servidor, este sitio lee tus páginas de recompensas en la tienda web oficial (asistencia, misiones, centro de miembros) con la clave del Gift Center vinculada arriba, mientras tus oficiales lo tengan activado. Marca «Reclamar también» en un personaje para que además reclame lo que esté listo: el registro diario, las misiones completadas y los paquetes y el oro semanal del centro de miembros. Nunca compra nada ni gasta puntos. Puedes desactivar cualquiera de los dos aquí en cualquier momento.',
   'Also claim': 'Reclamar también',
-  // Boards: categories, archive, multi-select, editor screen (0381)
+  // Boards: categories, archive, multi-select, editor screen (0382)
   '(removed category)': '(categoría eliminada)',
   '+ New category': '+ Nueva categoría',
   'A draft is visible only to people who may post a notice. Posting puts it on the board and in Discord.':
@@ -2759,4 +2759,40 @@ export const es: Catalog = {
   '{done} of {total} deleted. The rest need the delete capability.':
     '{done} de {total} eliminados. El resto requiere el permiso de eliminar.',
   '“{label}” is already on the list.': '«{label}» ya está en la lista.',
+  // Participation: who to count on (0381)
+  'Who to count on': 'Con quién contar',
+  Core: 'Núcleo',
+  '[activity] Active': 'Activo',
+  Low: 'Bajo',
+  Dormant: 'Inactivo',
+  'Not enough data': 'Datos insuficientes',
+  'plays on few days': 'juega pocos días',
+  'not online lately': 'sin conexión reciente',
+  'few duel days': 'pocos días de Duel',
+  'skips events': 'falta a los eventos',
+  Window: 'Periodo',
+  'Last {days} days': 'Últimos {days} días',
+  '{from} to now': 'del {from} a ahora',
+  'Could not load activity: {error}': 'No se pudo cargar la actividad: {error}',
+  Standing: 'Estado',
+  'Copy {count} names': 'Copiar {count} nombres',
+  'Days played': 'Días jugados',
+  'Last online': 'Última conexión',
+  'Power change': 'Cambio de poder',
+  'Kills gained': 'Bajas ganadas',
+  Why: 'Por qué',
+  'Played across {played} of the {steps} steps between days seen on the roster. Power or kills moved on {moved}; online for {online}.':
+    'Jugó en {played} de los {steps} tramos entre los días en que se le vio en la lista. El poder o las bajas cambiaron en {moved}; en línea en {online}.',
+  'Rose on {rose} steps and fell on {fell}. Largest fall in one step: {fall}.':
+    'Subió en {rose} tramos y bajó en {fell}. Mayor caída en un tramo: {fall}.',
+  'Scored on {scored} of the {read} days the duel board was read.':
+    'Puntuó en {scored} de los {read} días en que se leyó el tablero del Duel.',
+  'Took part in {done} of the {of} event days or battles they were expected at: Black Gold, Frankie, Capital Clash and the other events on the report.':
+    'Participó en {done} de los {of} días de evento o batallas en que se le esperaba: Black Gold, Frankie, Capital Clash y los demás eventos del informe.',
+  'A day played is a step between two days the member was seen on the roster across which their power or kills changed, up or down, while they were online. Power falls when troops die or go to the hospital on a kill day, and that counts; power that fell while the member stayed offline is their city being hit, and does not. Duel days and events count whole game days up to today; power and last online run to the latest sweep.':
+    'Un día jugado es un tramo entre dos días en que se vio al miembro en la lista, en el que su poder o sus bajas cambiaron, hacia arriba o hacia abajo, mientras estaba en línea. El poder baja cuando las tropas mueren o van al hospital en un día de combate, y eso cuenta; el poder que bajó mientras el miembro seguía desconectado es su ciudad siendo atacada, y no cuenta. Los días de Duel y los eventos cuentan días de juego completos hasta hoy; el poder y la última conexión llegan hasta el último barrido.',
+  'Core: played on {core_play}% of steps, online within {core_hours} hours, scored on {core_duel}% of duel days and took part in half the events they were expected at. Active: plays regularly but misses one of those. Low: played on under {active_play}% of steps, offline for {active_hours} hours, or scored on under {active_duel}% of duel days. Dormant: played on under {dormant_play}% of steps, or offline for a week. Not enough data: seen on the roster on fewer than four days.':
+    'Núcleo: jugó en el {core_play}% de los tramos, en línea en las últimas {core_hours} horas, puntuó en el {core_duel}% de los días de Duel y participó en la mitad de los eventos en que se le esperaba. Activo: juega con regularidad pero falla en uno de esos. Bajo: jugó en menos del {active_play}% de los tramos, desconectado durante {active_hours} horas, o puntuó en menos del {active_duel}% de los días de Duel. Inactivo: jugó en menos del {dormant_play}% de los tramos, o desconectado durante una semana. Datos insuficientes: visto en la lista menos de cuatro días.',
+  'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
+    'No se pudieron cargar los días de Duel ni los eventos ({error}), así que estos estados se basan solo en los días jugados y la última conexión.',
 };

@@ -27,7 +27,7 @@ export interface NoticeDraft {
   ends_at: string;
   pinned: boolean;
   visibility: 'public' | 'member';
-  /** A `post_categories` row on the notices list (0381), or null. */
+  /** A `post_categories` row on the notices list (0382), or null. */
   category_id: string | null;
   /** Carried so re-saving a posted notice keeps its original date rather than
    * moving it to today, jumping it up the board and re-announcing it. Null is

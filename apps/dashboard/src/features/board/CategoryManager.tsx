@@ -8,7 +8,7 @@ import { type BoardName, categoryName, useCategoryEdits, usePostCategories } fro
  * On the board rather than in Settings because the people who keep it are the
  * people who write here — officers, for guides — and Settings is the admin's.
  * A row per category: rename in place, move up or down, remove. Removing files
- * its posts as uncategorised (0381's ON DELETE SET NULL); it never deletes a
+ * its posts as uncategorised (0382's ON DELETE SET NULL); it never deletes a
  * post, and the confirm says so.
  */
 export function CategoryManager({

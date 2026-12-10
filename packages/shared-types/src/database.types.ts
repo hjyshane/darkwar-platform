@@ -11912,6 +11912,28 @@ export type Database = {
         Returns: undefined
       }
       map_atlas: { Args: { p_server_id: number }; Returns: Json }
+      member_activity: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          current_name: string
+          days_seen: number
+          game_uid: number
+          kills_gained: number
+          largest_fall: number
+          last_online_at: string
+          member_rank: number
+          player_id: string
+          power_fell: number
+          power_first: number
+          power_last: number
+          power_rose: number
+          steps: number
+          steps_moved: number
+          steps_online: number
+          steps_played: number
+          steps_presence_known: number
+        }[]
+      }
       member_participation: {
         Args: {
           p_donation_min?: number

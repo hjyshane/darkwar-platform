@@ -124,8 +124,8 @@ select throws_ok(
 
 reset role;
 
--- The categories are no longer checked here: 0381 moved the list into
--- post_categories, and 381_boards_get_categories_and_an_archive_test.sql is
+-- The categories are no longer checked here: 0382 moved the list into
+-- post_categories, and 382_boards_get_categories_and_an_archive_test.sql is
 -- where filing a guide under one is tested.
 
 -- Every capability a policy names has to be in the registry, or the policy reads
