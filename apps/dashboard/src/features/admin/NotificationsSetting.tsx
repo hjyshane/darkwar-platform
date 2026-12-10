@@ -91,6 +91,16 @@ const EVENTS: { event: string; label: string; note: string }[] = [
     note: 'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. Sent by the database, like calendar reminders.',
   },
   {
+    event: 'gift_key_expired',
+    label: 'Gift Center key expired',
+    note: 'When the Gift Center refuses a member’s key, that member is mentioned here with a link to scan the QR again — their codes wait until they do. Only a character linked to an account with Discord linked, only while this alliance still sends it codes (not Left out), and once per expiry. Keys are found expired only when a code is sent with them, so these come in a burst as a new code goes out. Sent by the database, like calendar reminders.',
+  },
+  {
+    event: 'gift_key_expired_officers',
+    label: 'Gift Center keys expired — for officers',
+    note: 'Every expired key nobody was mentioned for — no site account (an invite-link key), no Discord linked, or the line above switched off — as one list, with the reason beside each name, so an officer can send a new invite link. Waits for 15 quiet minutes after the newest expiry so one code going out makes one message; an expiry an hour old goes out regardless. Only expiries from the last day: switching this on does not post old ones.',
+  },
+  {
     event: 'new_signup',
     label: 'Someone waiting for access',
     note: 'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.',

@@ -85,6 +85,8 @@ DATABASE_OWNED = (
     "schedule_reminder",
     "disk_high",
     "shield_alert",
+    "gift_key_expired",
+    "gift_key_expired_officers",
 )
 # How long a collector may go without checking in before it is announced.
 #
