@@ -1,13 +1,16 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n';
+import type { Translate } from '../../lib/i18n/core';
 import {
   POLL_MS,
   QR_LIFETIME_MS,
   type Store,
+  type Unreadable,
   gameLoginLink,
   pollQrLogin,
   readResume,
   requestQrToken,
+  storeHost,
   withResume,
   withoutResume,
 } from './storeQr';
@@ -48,7 +51,7 @@ export type SourcePoll<T> =
   | { state: 'moved'; store: Store; token: string }
   /** The QR expired or was refused: offer a new one. */
   | { state: 'refused' }
-  | { state: 'unreadable' }
+  | { state: 'unreadable'; problem: Unreadable }
   /** Stop, and say this as it is. */
   | { state: 'stopped'; message: string }
   | { state: 'done'; value: T };
@@ -96,6 +99,27 @@ type View =
   | { phase: 'expired' }
   | { phase: 'failed'; problem: string }
   | { phase: 'stopped'; message: string };
+
+/** What to tell the member when a scan's answer could not be used. Only ever a
+ * host from the store's link, never the rest of it: the rest is their login.
+ * The host is what an officer needs to add a store this page does not know. */
+export function unreadableMessage(problem: Unreadable, t: Translate): string {
+  switch (problem.why) {
+    case 'other-store':
+      return t(
+        'This account belongs to a store this page does not know yet: {host}. Send that name to an officer.',
+        { host: problem.host },
+      );
+    case 'not-followed':
+      return t('The store sent this login on to {host}, and this page could not follow it.', {
+        host: problem.host,
+      });
+    case 'login':
+      return t('The store logged in without a character or key this page can use.');
+    case 'answer':
+      return t('The store answered something this page cannot read.');
+  }
+}
 
 function countdown(ms: number): string {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
@@ -177,8 +201,8 @@ export function StoreQr<T>({ source, onDone, startLabel, intro }: StoreQrProps<T
           // handed. Only ever to a different store, so it cannot go round.
           if (poll.store === view.store) {
             setView({
-              phase: 'failed',
-              problem: t('The store answered something this page cannot read.'),
+              phase: 'stopped',
+              message: unreadableMessage({ why: 'not-followed', host: storeHost(view.store) }, t),
             });
             return;
           }
@@ -188,10 +212,9 @@ export function StoreQr<T>({ source, onDone, startLabel, intro }: StoreQrProps<T
           setView({ phase: 'expired' });
           return;
         case 'unreadable':
-          setView({
-            phase: 'failed',
-            problem: t('The store answered something this page cannot read.'),
-          });
+          // Said as it is, not as "could not get a QR": the QR was got and
+          // scanned; it is the answer to the scan that could not be used.
+          setView({ phase: 'stopped', message: unreadableMessage(poll.problem, t) });
           return;
         case 'stopped':
           setView({ phase: 'stopped', message: poll.message });

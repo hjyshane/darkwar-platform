@@ -2343,6 +2343,12 @@ export const vi: Catalog = {
   'Could not get a QR from the store: {problem}': 'Không lấy được mã QR từ cửa hàng: {problem}',
   'The store answered something this page cannot read.':
     'Cửa hàng trả về nội dung mà trang này không đọc được.',
+  'This account belongs to a store this page does not know yet: {host}. Send that name to an officer.':
+    'Tài khoản này thuộc một cửa hàng mà trang này chưa biết: {host}. Hãy gửi tên đó cho sĩ quan.',
+  'The store sent this login on to {host}, and this page could not follow it.':
+    'Cửa hàng đã chuyển lượt đăng nhập này sang {host}, và trang này không thể theo tiếp.',
+  'The store logged in without a character or key this page can use.':
+    'Cửa hàng đã đăng nhập nhưng không gửi nhân vật hoặc khóa nào mà trang này dùng được.',
   'Account from the VN store (the Dark War: Survival VN app)':
     'Tài khoản cửa hàng VN (ứng dụng Dark War: Survival VN)',
   'Link for gift codes': 'Liên kết nhận mã quà tặng',

@@ -2367,6 +2367,12 @@ export const de: Catalog = {
   'Could not get a QR from the store: {problem}': 'Kein QR-Code vom Store erhalten: {problem}',
   'The store answered something this page cannot read.':
     'Der Store hat etwas geantwortet, das diese Seite nicht lesen kann.',
+  'This account belongs to a store this page does not know yet: {host}. Send that name to an officer.':
+    'Dieses Konto gehört zu einem Store, den diese Seite noch nicht kennt: {host}. Schick diesen Namen an einen Offizier.',
+  'The store sent this login on to {host}, and this page could not follow it.':
+    'Der Store hat diese Anmeldung an {host} weitergeleitet, und diese Seite konnte ihr nicht folgen.',
+  'The store logged in without a character or key this page can use.':
+    'Der Store hat angemeldet, aber ohne einen Charakter oder Schlüssel, den diese Seite verwenden kann.',
   'Account from the VN store (the Dark War: Survival VN app)':
     'Konto aus dem VN-Store (die App Dark War: Survival VN)',
   'Link for gift codes': 'Verknüpfung für Geschenkcodes',

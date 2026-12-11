@@ -2373,6 +2373,12 @@ export const es: Catalog = {
     'No se pudo obtener un QR de la tienda: {problem}',
   'The store answered something this page cannot read.':
     'La tienda respondió algo que esta página no puede leer.',
+  'This account belongs to a store this page does not know yet: {host}. Send that name to an officer.':
+    'Esta cuenta pertenece a una tienda que esta página aún no conoce: {host}. Envía ese nombre a un oficial.',
+  'The store sent this login on to {host}, and this page could not follow it.':
+    'La tienda envió este inicio de sesión a {host} y esta página no pudo seguirlo.',
+  'The store logged in without a character or key this page can use.':
+    'La tienda inició sesión sin un personaje ni una clave que esta página pueda usar.',
   'Account from the VN store (the Dark War: Survival VN app)':
     'Cuenta de la tienda VN (la app Dark War: Survival VN)',
   'Link for gift codes': 'Enlace para códigos de regalo',

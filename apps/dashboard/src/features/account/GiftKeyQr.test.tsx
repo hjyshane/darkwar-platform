@@ -105,6 +105,30 @@ describe('GiftKeyQr', () => {
     );
   });
 
+  it('names the store it was handed to when it does not know that store', async () => {
+    // An Australian account (2026-12-10) got "cannot read" with nothing to go
+    // on. The member is told the host, so an officer can add that store, and
+    // nothing of the link that carries their login.
+    const handed = '7c8d9e0f-2a3b-4c5d-9e6f-1a2b3c4d5e6f';
+    const fetcher = store([{ url: `https://store-xx.darkwar-survival.com/#/?uuid=${handed}` }]);
+    vi.stubGlobal('fetch', fetcher);
+    const onScanned = vi.fn();
+    const { container } = render(<GiftKeyQr onScanned={onScanned} />);
+
+    await openQr();
+    await wait(POLL_MS);
+    expect(
+      screen.getByText(
+        'This account belongs to a store this page does not know yet: store-xx.darkwar-survival.com. Send that name to an officer.',
+      ),
+    ).toBeTruthy();
+    expect(container.textContent).not.toContain(handed);
+    expect(screen.getByRole('button', { name: 'Link with the game' })).toBeTruthy();
+    // Not followed: the unknown store is never asked.
+    expect(fetcher.mock.calls.every(([url]) => !url.includes('store-xx'))).toBe(true);
+    expect(onScanned).not.toHaveBeenCalled();
+  });
+
   it('asks the VN store instead for an account from the VN build', async () => {
     const fetcher = store([
       { code: 0, result: { token: String(UID), uuid: SAMPLE_QR, name: 'Vn' } },
