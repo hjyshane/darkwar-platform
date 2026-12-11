@@ -534,6 +534,13 @@ function PlannerView({
   const deleted = (plans.data ?? []).filter((p) => p.deletedAt !== null);
   const plan =
     kept.find((p) => p.planId === chosen) ?? kept.find((p) => p.isLive) ?? kept[0] ?? null;
+  // Pin whatever plan is on screen. Left unpinned, a refetch that brings a
+  // newly live plan or a newer draft would swap the editor — and its unsaved
+  // seats — for another plan without a word.
+  const shownPlanId = plan?.planId ?? null;
+  useEffect(() => {
+    if (chosen === null && shownPlanId !== null) setChosen(shownPlanId);
+  }, [chosen, shownPlanId]);
 
   const create = useMutation({
     mutationFn: () =>
@@ -665,6 +672,13 @@ function PlanEditor(props: EditorProps) {
   // only by this planner's own save or by taking a newer one (as Black Gold).
   const [base, setBase] = useState<PlanDetail | null>(null);
   if (base === null && detail.data) setBase(detail.data);
+  // DraftEditor remounts on every new version (its own save included), so
+  // what the planner is looking at lives here: the war date the absences are
+  // read for, and which team's card is open.
+  const [warDate, setWarDate] = useState(
+    () => warDatesOf(props.level, props.today, 3)[0] ?? props.today,
+  );
+  const [picked, setPicked] = useState(0);
   if (detail.error)
     return (
       <p className="error">
@@ -679,6 +693,10 @@ function PlanEditor(props: EditorProps) {
       base={base}
       key={base.version}
       latestVersion={detail.data?.version ?? base.version}
+      onPick={setPicked}
+      onWarDate={setWarDate}
+      picked={picked}
+      warDate={warDate}
       onAdopt={() => {
         const fresh = queryClient.getQueryData<PlanDetail | null>([
           'tradeWar',
@@ -704,20 +722,27 @@ function DraftEditor({
   latestVersion,
   onAdopt,
   onSaved,
+  warDate,
+  onWarDate: setWarDate,
+  picked,
+  onPick: setPicked,
 }: EditorProps & {
   base: PlanDetail;
   latestVersion: number;
   onAdopt: () => void;
   onSaved: (version: number, draft: Draft) => void;
+  warDate: string;
+  onWarDate: (date: string) => void;
+  /** The open team's index, kept by PlanEditor across saves. */
+  picked: number;
+  onPick: (index: number) => void;
 }) {
   const t = useT();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<Draft>(base.draft);
   const dates = warDatesOf(level, today, 3);
-  const [warDate, setWarDate] = useState(dates[0] ?? today);
   const [confirm, setConfirm] = useState<'rebuild' | 'delete' | null>(null);
-  // Which team's card is open; clamped, since removing a team moves the rest up.
-  const [picked, setPicked] = useState(0);
+  // The open team, clamped: removing a team moves the rest up.
   const shown = Math.max(0, Math.min(picked, draft.teams.length - 1));
   const unsaved = isUnsaved(draft, base.draft);
   const status = draftStatus({ unsaved, baseVersion: base.version, boardVersion: latestVersion });

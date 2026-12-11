@@ -57,6 +57,16 @@ const TOPIC_QUERY_KEYS: Record<string, readonly (readonly string[])[]> = {
     ['bgb', 'plans'],
     ['bgb', 'detail'],
   ],
+  // Trade Shop war plans (0393): one topic for the plan, its teams, its seats
+  // and the absences. A plan made live has to reach the members reading it,
+  // and an absence has to reach the planner building for that date. The
+  // editor adopts a newer version only when nothing is unsaved (PlanEditor),
+  // so refetching under it is safe; the candidates are not on this topic.
+  trade_war_plans: [
+    ['tradeWar', 'plans'],
+    ['tradeWar', 'detail'],
+    ['tradeWar', 'absences'],
+  ],
   arena_entries: [['arena'], ['player']],
   // Written by an admin rather than the collector, and the only topic here
   // that fires on delete too — a notice taken down has to disappear.

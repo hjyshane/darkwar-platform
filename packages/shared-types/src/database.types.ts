@@ -10217,6 +10217,13 @@ export type Database = {
             referencedRelation: "players"
             referencedColumns: ["player_id"]
           },
+          {
+            foreignKeyName: "trade_war_absences_set_by_fkey"
+            columns: ["set_by"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
+          },
         ]
       }
       trade_war_assignments: {
@@ -10353,6 +10360,27 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "alliances"
             referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "trade_war_plans_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "trade_war_plans_deleted_by_fkey"
+            columns: ["deleted_by"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "trade_war_plans_edited_by_fkey"
+            columns: ["edited_by"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
           },
         ]
       }
