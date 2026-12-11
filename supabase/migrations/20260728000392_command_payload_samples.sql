@@ -1,4 +1,4 @@
--- 0391: command_payload_samples - a few real payloads per command and day, so any
+-- 0392: command_payload_samples - a few real payloads per command and day, so any
 -- machine can judge a command another machine captured.
 --
 -- WHY. schema_observations (0004) and command_request_shapes (0307) carry the
@@ -69,7 +69,7 @@ create policy admin_read on public.command_payload_samples
 
 comment on table public.command_payload_samples is
   'A few real payloads per command and day that produced no rows, and masked '
-  'requests, for judging commands from any machine (0391). Admin only; 30 days.';
+  'requests, for judging commands from any machine (0392). Admin only; 30 days.';
 
 -- ---------------------------------------------------------------------------
 -- 30 days, on captured_at: the wire clock, not when sync delivered it.
@@ -93,7 +93,7 @@ $$;
 revoke all on function internal.purge_command_payload_samples() from public, anon, authenticated;
 
 comment on function internal.purge_command_payload_samples() is
-  'Removes payload samples captured more than 30 days ago (0391). Daily.';
+  'Removes payload samples captured more than 30 days ago (0392). Daily.';
 
 select cron.schedule(
   'command-payload-samples-purge',

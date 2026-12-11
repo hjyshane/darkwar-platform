@@ -97,7 +97,7 @@ def test_an_outbound_frame_is_journalled_masked_and_not_routed(
     assert session.stats.ingested == 0
     assert journal.conn.execute("select count(*) from raw_observations").fetchone()[0] == 0
     assert journal.conn.execute("select count(*) from normalized_rows").fetchone()[0] == 0
-    # The request's SHAPE is queued for the cloud and, since 0391, a sample of
+    # The request's SHAPE is queued for the cloud and, since 0392, a sample of
     # the MASKED request: values, but never the uid or the signature.
     queued = dict(
         journal.conn.execute("select event_type, payload_json from sync_outbox").fetchall()
@@ -218,7 +218,7 @@ def test_a_request_shape_is_queued_once_however_often_it_repeats(journal: Journa
         )
 
     def queued() -> int:
-        # Shapes only: payload samples (0391) have their own daily cap.
+        # Shapes only: payload samples (0392) have their own daily cap.
         return journal.conn.execute(
             "select count(*) from sync_outbox where event_type = 'snapshot.command_request_shapes'"
         ).fetchone()[0]

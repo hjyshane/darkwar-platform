@@ -2,7 +2,7 @@
 
 A request is stored so the command catalog can show what the client ASKS for
 (the viewport a world-map call names, the version a login announces). It is
-never normalized. Since 0391 the first few masked requests per command and day
+never normalized. Since 0392 the first few masked requests per command and day
 are synced as payload samples (`samples.py`) — after this masking, never
 before it, and never for login, payment or chat commands.
 

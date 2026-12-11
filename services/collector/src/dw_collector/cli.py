@@ -597,10 +597,10 @@ def retry_outbox(
 def sample_backfill(
     db: Annotated[Path | None, _DB_OPTION] = None,
     days: Annotated[
-        int, typer.Option(min=1, max=30, help="how far back; the cloud keeps 30 days (0391)")
+        int, typer.Option(min=1, max=30, help="how far back; the cloud keeps 30 days (0392)")
     ] = 30,
 ) -> None:
-    """Queue payload samples for traffic journaled before sampling (0391).
+    """Queue payload samples for traffic journaled before sampling (0392).
 
     Same rules and daily cap as live capture (samples.py); a second run adds
     nothing. The running dw-sync sends them, or run `sync` after.

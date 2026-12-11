@@ -95,7 +95,7 @@ create index if not exists normalized_rows_observation_idx
 -- get here. A separate table rather than a direction column on
 -- raw_observations: that table is what prune, renormalize, the sync outbox
 -- and every desktop projection read, and a request is none of their business.
--- (A capped few do reach the outbox as payload samples since 0391, masked.)
+-- (A capped few do reach the outbox as payload samples since 0392, masked.)
 -- `request_id` is the payload's `_id`, which the matching response echoes.
 create table if not exists request_observations (
   observation_id text primary key,
@@ -119,7 +119,7 @@ create table if not exists request_shapes_seen (
   primary key (source_command, fingerprint)
 );
 
--- Payload samples already queued for the cloud, per UTC day (samples.py, 0391).
+-- Payload samples already queued for the cloud, per UTC day (samples.py, 0392).
 -- The cap is per collector: each journal counts its own.
 create table if not exists payload_samples_taken (
   day text not null,

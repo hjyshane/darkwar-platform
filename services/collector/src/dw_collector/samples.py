@@ -1,4 +1,4 @@
-"""Payload samples: the values the discovery inbox leaves out (0391).
+"""Payload samples: the values the discovery inbox leaves out (0392).
 
 `schema_observations` and `command_request_shapes` carry the SHAPE of what the
 game says and asks — keys and types, never a value. That was enough to notice a
@@ -18,7 +18,7 @@ So a few real payloads now go to Supabase, where every machine can read them:
   each collector. `type` is the bucket because one command often carries
   several boards or mail kinds, and five copies of the commonest would
   otherwise crowd out the one that matters.
-- HOW LONG: 30 days in the cloud (0391's purge job). This is a workbench for
+- HOW LONG: 30 days in the cloud (0392's purge job). This is a workbench for
   judging commands, not an archive — a command worth keeping gets a parser.
 
 What never goes, whatever it is:
