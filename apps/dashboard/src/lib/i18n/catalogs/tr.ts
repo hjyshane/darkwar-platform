@@ -2909,7 +2909,7 @@ export const tr: Catalog = {
   'Load model values (JSON)': 'Model değerlerini yükle (JSON)',
   'Download model values': 'Model değerlerini indir',
   'Back to the 2026-12-10 fit': '2026-12-10 uyumuna dön',
-  // The siege simulator's own squads and pass evidence (0389).
+  // The siege simulator's own squads and pass evidence (0390).
   'Add squad': 'Birlik ekle',
   'Own squads · {day}': 'Kendi birlikleri · {day}',
   '{name} put in their own squads ({day}); plans use those, not these.':

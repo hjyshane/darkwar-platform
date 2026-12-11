@@ -289,7 +289,7 @@ describe('merging the game into saved members', () => {
   });
 });
 
-describe("a member's own squads laid over the saved ones (0389)", () => {
+describe("a member's own squads laid over the saved ones (0390)", () => {
   const saved: Member[] = [
     {
       id: 'm25',

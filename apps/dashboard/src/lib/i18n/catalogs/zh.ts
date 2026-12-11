@@ -2819,7 +2819,7 @@ export const zh: Catalog = {
   'Load model values (JSON)': '载入模型参数（JSON）',
   'Download model values': '下载模型参数',
   'Back to the 2026-12-10 fit': '恢复为 2026-12-10 的拟合',
-  // The siege simulator's own squads and pass evidence (0389).
+  // The siege simulator's own squads and pass evidence (0390).
   'Add squad': '添加部队',
   'Own squads · {day}': '本人填写的部队 · {day}',
   '{name} put in their own squads ({day}); plans use those, not these.':

@@ -1,4 +1,4 @@
--- 0389: siege simulator - members' own siege squads, and the 4th march
+-- 0390: siege simulator - members' own siege squads, and the 4th march
 --
 -- Two things the simulator got wrong for a member, both from the game data
 -- 0386 fills it with.
@@ -56,7 +56,7 @@ create table public.siege_sim_own_squads (
 );
 
 comment on table public.siege_sim_own_squads is
-  'A member''s own siege squads for the simulator (0389): laid over what officers '
+  'A member''s own siege squads for the simulator (0390): laid over what officers '
   'saved for that member. Alliance read; written only by the account the player '
   'is linked to (user_players), while the player is on this alliance''s roster.';
 
@@ -90,7 +90,7 @@ as $$
 $$;
 
 comment on function public.siege_own_squads_writable(uuid, uuid) is
-  'Whether the signed-in account may write this player''s own siege squads (0389).';
+  'Whether the signed-in account may write this player''s own siege squads (0390).';
 
 revoke all on function public.siege_own_squads_writable(uuid, uuid) from public, anon;
 grant execute on function public.siege_own_squads_writable(uuid, uuid) to authenticated;
@@ -324,7 +324,7 @@ as $$
 $$;
 
 comment on function public.siege_member_lineups(interval) is
-  'The siege simulator''s member read (0386, 0387, 0389): per current member of the '
+  'The siege simulator''s member read (0386, 0387, 0390): per current member of the '
   'alliance being viewed, their city and march pace, arena defence deck, the distinct '
   'lineups they marched with, the most marches seen out at once and when four were, '
   'and the last monthly pass the game showed. One row per member.';

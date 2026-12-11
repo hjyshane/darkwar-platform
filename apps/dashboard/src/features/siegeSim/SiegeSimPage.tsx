@@ -12,7 +12,7 @@
 // officer saves them; later, "Update from game data" adds what the game has
 // shown since without touching what an officer imported or typed.
 //
-// Since 0389 a member can put in their own siege squads (My best tab): a
+// Since 0390 a member can put in their own siege squads (My best tab): a
 // rally lineup is often not the siege one. They are laid over the saved row
 // for that member everywhere on the page and are not saved into it.
 
@@ -172,7 +172,7 @@ export function SiegeSimPage() {
     queryFn: fetchGameMembers,
     enabled: allianceId !== null,
   });
-  // Members' own siege squads (0389), and which characters are this account.
+  // Members' own siege squads (0390), and which characters are this account.
   const ownQuery = useQuery({
     queryKey: ['siege-own', allianceId],
     queryFn: fetchOwnSquads,
@@ -263,7 +263,7 @@ function SiegeSim({
   mine: MyPlayer[];
   onOwnSaved: () => void;
   onSaved: () => void;
-  /** Members' own siege squads (0389), laid over the saved members. */
+  /** Members' own siege squads (0390), laid over the saved members. */
   own: OwnEntry[];
   scores: Map<number, number> | null;
   scoresDay: string | null;
@@ -1486,7 +1486,7 @@ function MembersEditor({
   );
 }
 
-/** Why the cap is what it is: the evidence there is for a pass (0389). */
+/** Why the cap is what it is: the evidence there is for a pass (0390). */
 function PassHint({ member }: { member: Member }) {
   const t = useT();
   const lines: string[] = [];
@@ -1502,7 +1502,7 @@ function PassHint({ member }: { member: Member }) {
 /** Garrison plus four out: the most squads a member has. */
 const MAX_OWN_SQUADS = 5;
 
-/** The viewer's own siege squads (0389): a rally lineup is often not the
+/** The viewer's own siege squads (0390): a rally lineup is often not the
  * siege one, so they put in their own and every plan uses it for them. */
 function OwnSquads({
   allianceId,

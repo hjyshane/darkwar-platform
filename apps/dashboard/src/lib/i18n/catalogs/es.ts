@@ -2929,7 +2929,7 @@ export const es: Catalog = {
   'Load model values (JSON)': 'Cargar valores del modelo (JSON)',
   'Download model values': 'Descargar valores del modelo',
   'Back to the 2026-12-10 fit': 'Volver al ajuste del 2026-12-10',
-  // The siege simulator's own squads and pass evidence (0389).
+  // The siege simulator's own squads and pass evidence (0390).
   'Add squad': 'Añadir escuadrón',
   'Own squads · {day}': 'Escuadrones propios · {day}',
   '{name} put in their own squads ({day}); plans use those, not these.':

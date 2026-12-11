@@ -2900,7 +2900,7 @@ export const vi: Catalog = {
   'Load model values (JSON)': 'Tải giá trị mô hình (JSON)',
   'Download model values': 'Tải xuống giá trị mô hình',
   'Back to the 2026-12-10 fit': 'Quay về bộ số 2026-12-10',
-  // The siege simulator's own squads and pass evidence (0389).
+  // The siege simulator's own squads and pass evidence (0390).
   'Add squad': 'Thêm đội',
   'Own squads · {day}': 'Đội tự nhập · {day}',
   '{name} put in their own squads ({day}); plans use those, not these.':

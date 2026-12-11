@@ -11,12 +11,12 @@
 //     not also a squad;
 //   * a fourth squad out (the monthly pass) when four of their marches were
 //     seen out at once in the last PASS_EVIDENCE_DAYS, or a pass on record
-//     still runs. The game stopped showing anyone's pass in 2026-10 (0389),
+//     still runs. The game stopped showing anyone's pass in 2026-10 (0390),
 //     so this is the evidence there is - and fewer than four seen is NOT "no
 //     pass": the cap is raised by evidence and never lowered by its absence.
 //
 // What an officer typed is marked `manual` (garrison, squad, march cap) and
-// an update never overwrites it. What a member put in about themselves (0389)
+// an update never overwrites it. What a member put in about themselves (0390)
 // is laid over all of it by applyOwn, and is not saved into the row.
 //
 // Saved members are not replaced by this: mergeFromGame fills what they lack
@@ -311,7 +311,7 @@ export function prunePlan(plan: Plan, members: readonly Member[]): Plan {
   return next;
 }
 
-/** Members with what they put in about themselves (0389) laid over them:
+/** Members with what they put in about themselves (0390) laid over them:
  * garrison, cap and squads become theirs. Entries for characters not in the
  * list are left out: the list says who is planned for. */
 export function applyOwn(members: Member[], own: readonly OwnEntry[]): Member[] {

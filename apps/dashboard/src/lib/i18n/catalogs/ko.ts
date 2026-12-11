@@ -2882,7 +2882,7 @@ export const ko: Catalog = {
   'Load model values (JSON)': '모델 값 불러오기 (JSON)',
   'Download model values': '모델 값 내려받기',
   'Back to the 2026-12-10 fit': '2026-12-10 값으로 되돌리기',
-  // The siege simulator's own squads and pass evidence (0389).
+  // The siege simulator's own squads and pass evidence (0390).
   'Add squad': '부대 추가',
   'Own squads · {day}': '본인 입력 부대 · {day}',
   '{name} put in their own squads ({day}); plans use those, not these.':

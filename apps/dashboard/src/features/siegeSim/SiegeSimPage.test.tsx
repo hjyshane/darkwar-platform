@@ -18,7 +18,7 @@ const mock = vi.hoisted(() => ({
   /** The hero names still on their way. */
   heroesPending: false,
   save: vi.fn(),
-  /** Members' own squads (0389), and the signed-in account's characters. */
+  /** Members' own squads (0390), and the signed-in account's characters. */
   own: [] as OwnEntry[],
   mine: [] as MyPlayer[],
   saveOwn: vi.fn(),

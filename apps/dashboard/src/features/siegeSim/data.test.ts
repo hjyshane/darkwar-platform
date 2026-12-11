@@ -184,7 +184,7 @@ describe('members keep where they live', () => {
   });
 });
 
-describe("a member's own squads (0389)", () => {
+describe("a member's own squads (0390)", () => {
   it('stores garrison, cap and squads, and reads them back', () => {
     const entry = ownEntryOf({
       id: 'm1',

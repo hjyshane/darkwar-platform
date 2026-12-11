@@ -2925,7 +2925,7 @@ export const de: Catalog = {
   'Load model values (JSON)': 'Modellwerte laden (JSON)',
   'Download model values': 'Modellwerte herunterladen',
   'Back to the 2026-12-10 fit': 'Zurück zur Anpassung vom 2026-12-10',
-  // The siege simulator's own squads and pass evidence (0389).
+  // The siege simulator's own squads and pass evidence (0390).
   'Add squad': 'Trupp hinzufügen',
   'Own squads · {day}': 'Eigene Trupps · {day}',
   '{name} put in their own squads ({day}); plans use those, not these.':

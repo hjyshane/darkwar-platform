@@ -1,4 +1,4 @@
--- 0389: members' own siege squads, and the marches-out-at-once read.
+-- 0390: members' own siege squads, and the marches-out-at-once read.
 --
 -- Alpha and Bravo are on the roster of the alliance being viewed; Outsider is
 -- not. Alpha's account (a member) is linked to Alpha AND to Outsider; Nobody
@@ -21,9 +21,9 @@ values ('own_alliance', '{"alliance_id": "00000000-0000-4000-8000-0000000fa501"}
 select public.resolve_own_alliance();
 
 insert into public.players (player_id, server_id, game_uid, current_name, power, hq_level) values
-  ('00000000-0000-4000-8000-0000000fa101', 580, 9389000000000101, 'Alpha', 90, 30),
-  ('00000000-0000-4000-8000-0000000fa102', 580, 9389000000000102, 'Bravo', 80, 29),
-  ('00000000-0000-4000-8000-0000000fa103', 580, 9389000000000103, 'Outsider', 70, 28);
+  ('00000000-0000-4000-8000-0000000fa101', 580, 9390000000000101, 'Alpha', 90, 30),
+  ('00000000-0000-4000-8000-0000000fa102', 580, 9390000000000102, 'Bravo', 80, 29),
+  ('00000000-0000-4000-8000-0000000fa103', 580, 9390000000000103, 'Outsider', 70, 28);
 
 -- One captured_at for the whole roster batch (CLAUDE.md).
 insert into public.alliance_member_snapshots
@@ -31,13 +31,13 @@ insert into public.alliance_member_snapshots
    collector_id, collected_from_server_id, alliance_id, server_id, player_id,
    game_uid, name, member_rank, hq_level, power, presence_redacted, online_state)
 select '00000000-0000-4000-8000-0000000fa0b1', 'al.rank', 'test',
-       'test:389:roster:' || v.game_uid, now() - interval '1 day',
+       'test:390:roster:' || v.game_uid, now() - interval '1 day',
        '00000000-0000-4000-8000-000000000c01', 580,
        '00000000-0000-4000-8000-0000000fa501', 580, v.player_id,
        v.game_uid, v.name, 3, 30, 1, false, 'online'
 from (values
-    ('00000000-0000-4000-8000-0000000fa101'::uuid, 9389000000000101::bigint, 'Alpha'),
-    ('00000000-0000-4000-8000-0000000fa102'::uuid, 9389000000000102::bigint, 'Bravo')
+    ('00000000-0000-4000-8000-0000000fa101'::uuid, 9390000000000101::bigint, 'Alpha'),
+    ('00000000-0000-4000-8000-0000000fa102'::uuid, 9390000000000102::bigint, 'Bravo')
   ) as v(player_id, game_uid, name);
 
 insert into auth.users (id, instance_id, aud, role, email) values
@@ -71,24 +71,24 @@ insert into public.alliance_march_snapshots
    march_status, from_pos, to_pos, started_at, arrives_at, units, troop_factor,
    heroes, month_card_until)
 select gen_random_uuid(), '00000000-0000-4000-8000-0000000fa0c1', 'push.alliance.march.refresh', 'test',
-       'test:389:m' || v.n, now() - v.seen,
+       'test:390:m' || v.n, now() - v.seen,
        '00000000-0000-4000-8000-000000000c01', 580, 580, v.player_id,
        v.game_uid, v.name, 'r' || v.n, 'm' || v.n, false, 6, 1, 441425, 438400,
        now() - v.out, now() - v.out + interval '20 seconds', 1000, 100.0, '[]'::jsonb, null
   from (values
-      (1, '00000000-0000-4000-8000-0000000fa101'::uuid, 9389000000000101::bigint, 'Alpha',
+      (1, '00000000-0000-4000-8000-0000000fa101'::uuid, 9390000000000101::bigint, 'Alpha',
        interval '10 hours', interval '6 hours'),
-      (2, '00000000-0000-4000-8000-0000000fa101'::uuid, 9389000000000101::bigint, 'Alpha',
+      (2, '00000000-0000-4000-8000-0000000fa101'::uuid, 9390000000000101::bigint, 'Alpha',
        interval '9 hours', interval '6 hours'),
-      (3, '00000000-0000-4000-8000-0000000fa101'::uuid, 9389000000000101::bigint, 'Alpha',
+      (3, '00000000-0000-4000-8000-0000000fa101'::uuid, 9390000000000101::bigint, 'Alpha',
        interval '8 hours', interval '6 hours'),
-      (4, '00000000-0000-4000-8000-0000000fa101'::uuid, 9389000000000101::bigint, 'Alpha',
+      (4, '00000000-0000-4000-8000-0000000fa101'::uuid, 9390000000000101::bigint, 'Alpha',
        interval '7 hours', interval '6 hours'),
-      (5, '00000000-0000-4000-8000-0000000fa101'::uuid, 9389000000000101::bigint, 'Alpha',
+      (5, '00000000-0000-4000-8000-0000000fa101'::uuid, 9390000000000101::bigint, 'Alpha',
        interval '3 days', interval '70 hours'),
-      (6, '00000000-0000-4000-8000-0000000fa102'::uuid, 9389000000000102::bigint, 'Bravo',
+      (6, '00000000-0000-4000-8000-0000000fa102'::uuid, 9390000000000102::bigint, 'Bravo',
        interval '5 hours', interval '2 hours'),
-      (7, '00000000-0000-4000-8000-0000000fa102'::uuid, 9389000000000102::bigint, 'Bravo',
+      (7, '00000000-0000-4000-8000-0000000fa102'::uuid, 9390000000000102::bigint, 'Bravo',
        interval '4 hours', interval '3 hours')
     ) as v(n, player_id, game_uid, name, out, seen);
 
@@ -175,33 +175,33 @@ create temp table r on commit drop as select * from public.siege_member_lineups(
 
 select is((select count(*) from r), 2::bigint,
   'still one row per member: the known pass does not add rows');
-select is((select max_at_once from r where game_uid = 9389000000000101), 4,
+select is((select max_at_once from r where game_uid = 9390000000000101), 4,
   'four of Alpha''s marches were out at once');
 select ok((select four_at_once_at between now() - interval '7 hours 1 minute'
                                       and now() - interval '6 hours 59 minutes'
-             from r where game_uid = 9389000000000101),
+             from r where game_uid = 9390000000000101),
   'from when the fourth set out');
-select is((select max_at_once from r where game_uid = 9389000000000102), 2,
+select is((select max_at_once from r where game_uid = 9390000000000102), 2,
   'Bravo''s two overlapped');
-select is((select four_at_once_at from r where game_uid = 9389000000000102), null,
+select is((select four_at_once_at from r where game_uid = 9390000000000102), null,
   'so no moment with four');
-select is((select count(*) from r where game_uid = 9389000000000102), 1::bigint,
+select is((select count(*) from r where game_uid = 9390000000000102), 1::bigint,
   '(Bravo is a row)');
-select is((select pass_until from r where game_uid = 9389000000000101), null,
+select is((select pass_until from r where game_uid = 9390000000000101), null,
   'a member does not see the pass on record (officer read, 0092)');
 reset role;
 
 select pg_temp.act_as('00000000-0000-4000-8000-0000000fa304');
 set local role authenticated;
 create temp table o on commit drop as select * from public.siege_member_lineups();
-select ok((select pass_until > now() from o where game_uid = 9389000000000101),
+select ok((select pass_until > now() from o where game_uid = 9390000000000101),
   'an officer sees the pass on record');
-select is((select pass_seen_at from o where game_uid = 9389000000000101),
+select is((select pass_seen_at from o where game_uid = 9390000000000101),
   '2026-10-13T03:48:00Z'::timestamptz, 'and when it was seen');
 select is((select count(*) from o), 2::bigint, 'one row per member for an officer too');
 select is(
   (select max_at_once from public.siege_member_lineups(interval '1 hour')
-    where game_uid = 9389000000000101),
+    where game_uid = 9390000000000101),
   null, 'outside the window, nothing is counted');
 reset role;
 

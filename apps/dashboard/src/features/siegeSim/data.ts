@@ -4,7 +4,7 @@
 // imported once from the analysis of the iPhone journal, then kept right by
 // officers. Members' actual siege scores come from the server's board
 // (siege_member_scores), so the page can set a prediction beside what
-// happened. Since 0389 each member may also put in their own siege squads
+// happened. Since 0390 each member may also put in their own siege squads
 // (siege_sim_own_squads), which the page lays over the saved row for them.
 
 import type { Json } from '@dw/shared-types';
@@ -366,7 +366,7 @@ export interface GameMember {
   cityPos: number | null;
   joinPace: number | null;
   joinLegs: number;
-  /** The most marches seen out at once, a lower bound (0389). */
+  /** The most marches seen out at once, a lower bound (0390). */
   maxAtOnce: number | null;
   /** The newest moment four were out: a monthly pass then. */
   fourAtOnceAt: string | null;
@@ -428,7 +428,7 @@ export async function fetchGameMembers(): Promise<GameMember[]> {
   });
 }
 
-/** A member's own siege squads (0389): what they may say about themselves,
+/** A member's own siege squads (0390): what they may say about themselves,
  * laid over what officers saved for them. */
 export interface OwnEntry {
   playerId: string;

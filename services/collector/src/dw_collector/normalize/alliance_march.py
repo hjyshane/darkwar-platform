@@ -259,7 +259,7 @@ def _normalize(observation: Observation) -> list[NormalizedRow]:
                     "troop_factor": march.lineup.factor,
                     "heroes": _heroes(march.lineup.army),
                     # Seconds, not milliseconds like the times beside it (1.0.1; 1.0.0
-                    # read it as milliseconds - 0389 corrects the stored rows).
+                    # read it as milliseconds - 0390 corrects the stored rows).
                     "month_card_until": month_card_expires_at(march.month_card_end),
                 },
                 entity_refs={
