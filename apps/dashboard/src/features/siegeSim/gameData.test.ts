@@ -285,8 +285,11 @@ describe('merging the game into saved members', () => {
 
   it('drops plan entries for squads and cities that are gone', () => {
     expect(
-      prunePlan({ m25s1: { A: 'm9', B: 'gone' }, gone: { A: 'm25', B: null } }, merged),
-    ).toEqual({ m25s1: { A: 'm9', B: null } });
+      prunePlan(
+        { m25s1: { A: 'm9', B: 'gone', recall: 0.6 }, gone: { A: 'm25', B: null } },
+        merged,
+      ),
+    ).toEqual({ m25s1: { A: 'm9', B: null, recall: 0.6 } });
   });
 });
 
@@ -375,5 +378,102 @@ describe('the pass evidence from the latest game read (0390)', () => {
   it('leaves members alone without a game read', () => {
     expect(withGameHints(saved, null)).toBe(saved);
     expect(withGameHints(saved, [])).toBe(saved);
+  });
+});
+
+describe('where cities stand and how fast squads walk (0394)', () => {
+  const leg = (formation: string | null, speed: number, from: number, to: number) => ({
+    formation,
+    speed,
+    fromPos: from,
+    toPos: to,
+    seenAt: '2026-12-10T16:05:00Z',
+  });
+  const walked: GameMember = {
+    ...ROW,
+    citySeenAt: '2026-12-01T00:00:00Z',
+    walks: {
+      // Moved since the rally the city was worked out from.
+      city: { pos: 438405, seenAt: '2026-12-11T21:18:00Z' },
+      legs: [
+        leg('F1', 0.6, 438405, 440405),
+        leg('F1', 0.7, 438405, 442405),
+        leg('F1', 0.8, 438405, 444405),
+        leg('F2', 1.1, 438405, 439405),
+        // Toward home: a beaten squad's flat 0.9, not its speed.
+        leg('F2', 0.9, 440405, 438405),
+        // From the old city: not from home now.
+        leg(null, 0.2, 441425, 440405),
+      ],
+      formations: [
+        { formation: 'F1', heroes: [6, 7, 8, 9, 10].map((id) => ({ hero_id: id, star: 5 })) },
+        { formation: 'F2', heroes: [11, 12, 13, 14, 15].map((id) => ({ hero_id: id, star: 5 })) },
+        // A slot whose heroes are in no squad of theirs.
+        { formation: 'F3', heroes: [1, 2, 31, 32, 33].map((id) => ({ hero_id: id, star: 5 })) },
+      ],
+    },
+  };
+
+  it('takes the newest map sighting over an older rally', () => {
+    const m = memberFromGame(walked, name, DEFAULT_PARAMS, NOW);
+    expect(m.pos).toBe(438405);
+    expect(m.posSeen).toBe('2026-12-11');
+  });
+
+  it('keeps the rally city when it is the newer', () => {
+    const m = memberFromGame(
+      { ...walked, citySeenAt: '2026-12-12T00:00:00Z' },
+      name,
+      DEFAULT_PARAMS,
+      NOW,
+    );
+    expect(m.pos).toBe(ROW.cityPos);
+    // Only the leg out of that city counts.
+    expect(m.speed).toBe(0.2);
+  });
+
+  it('walks each squad at the middle of its own legs out of home', () => {
+    const m = memberFromGame(walked, name, DEFAULT_PARAMS, NOW);
+    const byLead = new Map(m.squads.map((q) => [q.heroes[0], q]));
+    expect(byLead.get('Cyrus')?.speed).toBe(0.7);
+    expect(byLead.get('Cyrus')?.speedSeen).toBe('2026-12-10');
+    expect(byLead.get('Corleone')?.speed).toBe(1.1);
+    // The member's: every leg out of home, the middle one.
+    expect(m.speed).toBe(0.75);
+  });
+
+  it('walks nobody when the read has no walks (before 0394 is deployed)', () => {
+    const m = memberFromGame(ROW, name, DEFAULT_PARAMS, NOW);
+    expect(m.speed).toBeUndefined();
+    expect(m.squads.every((q) => q.speed === undefined)).toBe(true);
+  });
+
+  it('lays speeds and a newer city over saved members, unsaved', () => {
+    const game = membersFromGame([walked], name, DEFAULT_PARAMS, NOW);
+    const saved: Member[] = [
+      {
+        id: gameMemberId(walked.gameUid),
+        name: 'Guaplee',
+        gameUid: walked.gameUid,
+        gFull: 3,
+        gOut: 2,
+        maxOut: 3,
+        pos: 441425,
+        posSeen: '2026-12-01',
+        team: 2,
+        squads: [
+          {
+            id: 's1',
+            cp: 0.5,
+            heroes: ['Cyrus', 'Francis', 'Katrina', 'Marcia', 'Noah'],
+            source: 'manual',
+          },
+        ],
+      },
+    ];
+    const [m] = withGameHints(saved, game);
+    expect(m?.pos).toBe(438405);
+    expect(m?.team).toBe(2);
+    expect(m?.squads[0]).toMatchObject({ id: 's1', cp: 0.5, source: 'manual', speed: 0.7 });
   });
 });

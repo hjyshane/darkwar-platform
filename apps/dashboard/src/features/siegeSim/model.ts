@@ -1,4 +1,5 @@
-// The Zombie Siege simulator's model (0385), fitted to the 2026-12-10 siege.
+// The Zombie Siege simulator's model (0385; wave by wave since 0394), fitted
+// to the 2026-12-10 siege.
 //
 // A siege at level 5 is 25 waves, one every 90 seconds, at EVERY member's city
 // at once. A city that holds a wave earns its owner that wave's points; any
@@ -14,18 +15,34 @@
 //   * the chance a city holds is logistic in ln(defending CP / zombie CP);
 //   * reinforcement points are 0.008 per battle unit of damage, shared by CP;
 //   * a wave the city fails still lands 35% of its damage.
-// A back-test on that siege's real deployment: correlation 0.90 with the
-// board, median error 11%.
 //
-// MARCH TIME (0386). Squads are assumed to stand where phase A puts them
-// before wave 1. Between waves 20 and 21 a squad that changes city walks back
-// home and out again; if that takes longer than the 90 s between waves it
-// has to leave earlier, so its phase-A city loses it for the last waves of
-// phase A, and its owner's garrison lacks it while it walks. Paces come from
-// rally joins (0.81-0.86 s a tile, 2026-11/12); a reinforcement walked about
-// 1.35 times slower than a join for the one account both were measured on.
-// Inside one alliance's territory the walk is seconds, so this mostly
-// matters for a city far from the rest.
+// WAVE BY WAVE (0394). A garrison is every troop at home under the defence
+// lineup, and it starts each wave whole: the 12-10 garrison of the account
+// the journal is from began waves 2-18 at the same 44,680,550 units with no
+// heal between. A REINFORCEMENT does not: what it loses in a wave stays lost
+// while it stands there (one 12-10 squad: 14.3M, 12.9M, 11.7M, 9.2M, 3.9M
+// over waves 17-21). Measured on 678 squad-waves, the share a wave costs is
+// logistic in ln(defending CP / zombie CP): 77% when the city only matches
+// the wave, 33% at 2.7 times, 7% at 7 times. Under 30% it is beaten: it
+// leaves about 12 s into the wave and walks home at a flat 0.9 tiles a
+// second, whatever the squad (93 of 95 beaten returns). Home, it is whole
+// again (re-sent squads all started at 100%; heals were 19 small ones) and
+// goes back out. A squad can also be CALLED back before that, when its
+// battle is over, at its own speed. Either way it is back when it arrives:
+// a battle lasts 90 s × logistic(-1.0 - 0.7 ln(ratio)) (1,289 city-waves:
+// about 24 s for an even fight, 2 s at 50 times), a squad that arrives
+// during one fights the rest of it, and one that arrives after it waits.
+//
+// SPEED. A squad leaving home walks at its own speed, measured from the
+// world marches the map draws (player_march_speeds, 0394): 0.47-1.18 tiles
+// a second across CBFW on 12-10, about 2x apart within one player. Walking
+// home or between cities is 1.36 times slower (386 legs out against 132
+// called back). The rally-join pace the model used before runs about twice
+// as fast as either and hardly varies between members.
+//
+// Between waves 20 and 21 a squad that changes city leaves when its wave-20
+// battle is over, walks home and out again, and fights wave 21 from when it
+// arrives.
 //
 // CP is in G (1e9) throughout, as officers say it.
 
@@ -52,10 +69,24 @@ export interface Params {
   maxReinforcements: number;
   /** Seconds between waves. */
   waveSeconds: number;
-  /** A reinforcement's seconds per tile over its owner's rally-join pace. */
-  reinforcePace: number;
-  /** Rally-join seconds per tile for a member whose pace is unknown. */
-  defaultPace: number;
+  /** Share of a reinforcement's strength one wave costs: logistic(a + b ·
+   * ln(defending CP / zombie CP)). */
+  wear: { a: number; b: number };
+  /** A battle's seconds: waveSeconds × logistic(a + b · ln(the same ratio)). */
+  battle: { a: number; b: number };
+  /** A reinforcement left with less than this share is beaten and walks home. */
+  beatenBelow: number;
+  /** Seconds into a wave a beaten squad leaves the city. */
+  beatenAt: number;
+  /** Tiles a second a beaten squad walks home at, whatever the squad. */
+  beatenSpeed: number;
+  /** A squad leaving home walks this many times faster than one walking
+   * home or between cities. */
+  homeBoost: number;
+  /** Tiles a second leaving home, for a squad whose speed is unknown. */
+  defaultSpeed: number;
+  /** Seconds at home between coming back and setting out again. */
+  resendDelay: number;
   /** Squad CP in G from the per-troop factor a march carries:
    * e^a · factor^b / 1e9, fitted against arena powers on 2026-12-10. */
   squadCp: { a: number; b: number };
@@ -69,6 +100,10 @@ export interface Params {
 
 /** Where the two phases split: waves 1-20 are A, 21-25 B. */
 export const PHASE_SPLIT = 20;
+
+/** The call-back points the search tries: none (stay until beaten), or
+ * call the squad home once a wave leaves it under this share. */
+export const RECALLS: readonly (number | null)[] = [null, 0.4, 0.6, 0.8];
 
 export const DEFAULT_WAVES: readonly Wave[] = [
   { level: 1, zombies: 5000, units: 540000, zombieCp: 1800000, ownPoints: 10276 },
@@ -106,8 +141,14 @@ export const DEFAULT_PARAMS: Params = {
   pointsPerUnit: 0.00798,
   maxReinforcements: 7,
   waveSeconds: 90,
-  reinforcePace: 1.35,
-  defaultPace: 0.83,
+  wear: { a: 1.2, b: -1.9 },
+  battle: { a: -1.0, b: -0.7 },
+  beatenBelow: 0.3,
+  beatenAt: 12,
+  beatenSpeed: 0.9,
+  homeBoost: 1.36,
+  defaultSpeed: 0.64,
+  resendDelay: 3,
   squadCp: { a: 8.3, b: 1.82 },
   outShare: 0.65,
   guard: 0.9,
@@ -126,6 +167,10 @@ export interface Squad {
   source?: string;
   /** When it was seen, YYYY-MM-DD. */
   seen?: string;
+  /** Tiles a second leaving home (0394); unset = the member's, or the default. */
+  speed?: number;
+  /** When that speed was seen, YYYY-MM-DD. */
+  speedSeen?: string;
 }
 
 export interface Member {
@@ -159,13 +204,25 @@ export interface Member {
   garrisonSeen?: string;
   /** The city, as a map point id; null = unknown (walks take no time). */
   pos?: number | null;
-  /** Rally-join seconds per tile; null = unknown (the default pace). */
+  /** When the city was last seen there, YYYY-MM-DD. */
+  posSeen?: string;
+  /** Rally-join seconds per tile (0386). Shown, not used: a squad leaving
+   * home on its own walks about twice as slow, and differently per squad. */
   pace?: number | null;
+  /** Tiles a second leaving home for a squad of theirs without its own
+   * speed: the middle of theirs that were measured (0394). */
+  speed?: number | null;
+  /** The team they reinforce within, when officers split the alliance into
+   * teams by where they stand (0394); unset = no team. */
+  team?: number;
   squads: Squad[];
 }
 
-export type PlanEntry = { A: string | null; B: string | null };
-/** squad id → where it stands in each phase (a member id, or null = home). */
+/** Where a squad stands in each phase (a member id, or null = home), and the
+ * share under which it is called home to come back whole (null = it stays
+ * until it is beaten). */
+export type PlanEntry = { A: string | null; B: string | null; recall?: number | null };
+/** squad id → its entry. */
 export type Plan = Record<string, PlanEntry>;
 
 /** Tiles between two map point ids (x = id % 1000 - 1, y = floor(id / 1000)). */
@@ -175,89 +232,45 @@ export function tiles(from: number, to: number): number {
   return Math.hypot(dx, dy);
 }
 
-/** Seconds a member's squad walks between two cities; 0 when either is unknown. */
-export function walkSeconds(
-  member: Member,
-  from: number | null | undefined,
-  to: number | null | undefined,
-  params: Params,
-): number {
-  if (from == null || to == null || from === to) {
-    return 0;
-  }
-  return tiles(from, to) * (member.pace ?? params.defaultPace) * params.reinforcePace;
+/** Tiles between two cities; 0 when either is unknown. */
+export function distance(from: number | null | undefined, to: number | null | undefined): number {
+  return from == null || to == null || from === to ? 0 : tiles(from, to);
 }
 
-export interface Switch {
-  /** Seconds walking from the phase-A city (home, then on) to the phase-B one. */
-  seconds: number;
-  /** Phase-A waves it must leave before, to stand in place for wave 21. */
-  missed: number;
+/** Tiles a second this squad walks leaving home. */
+export function speedOf(member: Member, squad: Squad, params: Params): number {
+  const speed = squad.speed ?? member.speed ?? params.defaultSpeed;
+  return speed > 0 ? speed : params.defaultSpeed;
 }
 
-/** The walk a squad makes between the phases. Going home first is how a
- * reinforcement changes city: it is recalled, then sent again. */
-export function switchOf(
-  member: Member,
-  entry: PlanEntry | undefined,
-  byId: ReadonlyMap<string, Member>,
-  params: Params,
-): Switch {
-  const a = entry?.A ?? null;
-  const b = entry?.B ?? null;
-  if (a === b) {
-    return { seconds: 0, missed: 0 };
-  }
-  const home = member.pos;
-  const seconds =
-    (a === null ? 0 : walkSeconds(member, byId.get(a)?.pos, home, params)) +
-    (b === null ? 0 : walkSeconds(member, home, byId.get(b)?.pos, params));
-  const late = seconds - params.waveSeconds;
-  const missed = late > 1e-9 ? Math.min(PHASE_SPLIT, Math.ceil(late / params.waveSeconds)) : 0;
-  return { seconds, missed };
-}
-
-export function wavesOf(params: Params, phase: Phase): readonly Wave[] {
-  return phase === 'A' ? params.waves.slice(0, PHASE_SPLIT) : params.waves.slice(PHASE_SPLIT);
-}
+const logistic = (z: number) => 1 / (1 + Math.exp(-z));
 
 /** The chance a city holds a wave, given defending CP over the wave's CP. */
 export function pClear(ratio: number, params: Params): number {
   if (!(ratio > 0)) {
     return 0;
   }
-  const z = params.clear.a + params.clear.b * Math.log(ratio);
-  return 1 / (1 + Math.exp(-z));
+  return logistic(params.clear.a + params.clear.b * Math.log(ratio));
 }
 
-interface Helper {
-  from: string;
-  squad: string;
-  cp: number;
-}
-
-function cityPhase(
-  garrison: number,
-  helpers: readonly Helper[],
-  waves: readonly Wave[],
-  params: Params,
-) {
-  const defending = garrison + helpers.reduce((sum, h) => sum + h.cp, 0);
-  let own = 0;
-  const points = helpers.map(() => 0);
-  const holds: number[] = [];
-  for (const wave of waves) {
-    const p = pClear((defending * 1e9) / wave.zombieCp, params);
-    own += p * wave.ownPoints;
-    holds.push(p);
-    if (defending > 0) {
-      const dealt = wave.units * (p + (1 - p) * params.failDamageShare);
-      helpers.forEach((h, k) => {
-        points[k] = (points[k] ?? 0) + params.pointsPerUnit * dealt * (h.cp / defending);
-      });
-    }
+/** The share of a reinforcement's strength a wave costs at this ratio. */
+export function wearOf(ratio: number, params: Params): number {
+  if (!(ratio > 0)) {
+    return 1;
   }
-  return { own, points, holds };
+  return logistic(params.wear.a + params.wear.b * Math.log(ratio));
+}
+
+/** Seconds a city's battle lasts at this ratio. */
+export function battleSeconds(ratio: number, params: Params): number {
+  if (!(ratio > 0)) {
+    return params.waveSeconds;
+  }
+  return params.waveSeconds * logistic(params.battle.a + params.battle.b * Math.log(ratio));
+}
+
+export function wavesOf(params: Params, phase: Phase): readonly Wave[] {
+  return phase === 'A' ? params.waves.slice(0, PHASE_SPLIT) : params.waves.slice(PHASE_SPLIT);
 }
 
 export function capOf(member: Member): number {
@@ -335,53 +348,6 @@ export function guardOk(
   return true;
 }
 
-/** The burn guard over phase A's last waves while squads that stay home in
- * phase A have already set out for their phase-B city (switchOf). A long
- * walk must not take a city the guard protects below it; guardOk, which
- * looks at one phase's sends, cannot see this. True when nobody leaves early. */
-export function walkGuardOk(
-  member: Member,
-  plan: Plan,
-  byId: ReadonlyMap<string, Member>,
-  params: Params,
-): boolean {
-  if (!(params.guard > 0) || member.gFull === null) {
-    return true;
-  }
-  // squad id -> the first phase-A wave (0-based) it is no longer home for.
-  const gone = new Map<string, number>();
-  for (const q of member.squads) {
-    const entry = plan[q.id];
-    if (entry === undefined || entry.A !== null || entry.B === null) {
-      continue;
-    }
-    const { missed } = switchOf(member, entry, byId, params);
-    if (missed > 0) {
-      gone.set(q.id, PHASE_SPLIT - missed);
-    }
-  }
-  if (gone.size === 0) {
-    return true;
-  }
-  const sentA = sentSet(member, plan, 'A');
-  const waves = wavesOf(params, 'A');
-  for (let i = Math.min(...gone.values()); i < waves.length; i++) {
-    const wave = waves[i] as Wave;
-    const sent = new Set(sentA);
-    for (const [id, from] of gone) {
-      if (i >= from) {
-        sent.add(id);
-      }
-    }
-    const alone = pClear((member.gFull * 1e9) / wave.zombieCp, params);
-    const after = pClear(((garrisonFor(member, sent) ?? 0) * 1e9) / wave.zombieCp, params);
-    if (alone >= params.guard && after < params.guard - 1e-9) {
-      return false;
-    }
-  }
-  return true;
-}
-
 export function sentSet(member: Member, plan: Plan, phase: Phase): Set<string> {
   const sent = new Set<string>();
   for (const q of member.squads) {
@@ -399,6 +365,20 @@ export interface Given {
   points: number;
 }
 
+/** A squad's walk between the phases. */
+export interface Switch {
+  /** Seconds from leaving its phase-A city (or home) to its phase-B city. */
+  seconds: number;
+  /** Seconds into wave 21 it arrives; 0 or less is in place. */
+  late: number;
+}
+
+/** How often a squad came home during the siege. */
+export interface Trips {
+  beaten: number;
+  recalled: number;
+}
+
 export interface MemberResult {
   own: number;
   reinforce: number;
@@ -411,6 +391,10 @@ export interface MemberResult {
   garrison: Record<Phase, number | null>;
   /** The squad defending the city per phase: its id, 'none', or null. */
   keeper: Record<Phase, string | null>;
+  /** Per squad of theirs that went out: trips home over the siege. */
+  trips: Record<string, Trips>;
+  /** Per squad of theirs that changes city between the phases. */
+  switches: Record<string, Switch>;
 }
 
 export interface Evaluation {
@@ -418,7 +402,154 @@ export interface Evaluation {
   total: number;
 }
 
-export function evaluate(members: readonly Member[], plan: Plan, params: Params): Evaluation {
+export interface Guest {
+  squad: Squad;
+  owner: Member;
+  /** Strength left, 1 = whole. */
+  f: number;
+  /** Seconds from the siege's start at which it stands in the city. */
+  arrive: number;
+  /** Tiles between its home and this city. */
+  dist: number;
+  /** Tiles a second leaving home. */
+  speed: number;
+  recall: number | null;
+}
+
+/** One city over a run of waves: what its owner earns, what each guest
+ * earns, and where each guest is at the end. */
+export interface CityRun {
+  own: number;
+  holds: number[];
+  points: number[];
+  end: { f: number; arrive: number }[];
+  beaten: number[];
+  recalled: number[];
+  /** Seconds the last wave's battle took. */
+  lastBattle: number;
+}
+
+/** Plays one city's waves `first`..`first + count - 1`. Cities do not touch
+ * each other inside a phase, so this is the whole simulation of one. */
+export function runCity(
+  garrison: number,
+  guests: readonly Guest[],
+  first: number,
+  count: number,
+  params: Params,
+): CityRun {
+  const T = params.waveSeconds;
+  const f = guests.map((g) => g.f);
+  const arrive = guests.map((g) => g.arrive);
+  const points = guests.map(() => 0);
+  const beaten = guests.map(() => 0);
+  const recalled = guests.map(() => 0);
+  const holds: number[] = [];
+  let own = 0;
+  let lastBattle = 0;
+  for (let k = 0; k < count; k++) {
+    const i = first + k;
+    const wave = params.waves[i];
+    if (wave === undefined) {
+      break;
+    }
+    const start = i * T;
+    // How long the battle runs decides how much of it a late squad sees;
+    // judge it by who is in place when it starts.
+    let inPlace = garrison;
+    guests.forEach((g, n) => {
+      if ((arrive[n] ?? 0) <= start + 1e-9) {
+        inPlace += g.squad.cp * (f[n] ?? 0);
+      }
+    });
+    const opening = battleSeconds((inPlace * 1e9) / wave.zombieCp, params);
+    const present = guests.map((_, n) => {
+      const at = arrive[n] ?? 0;
+      if (at <= start + 1e-9) {
+        return 1;
+      }
+      return at < start + opening ? (start + opening - at) / opening : 0;
+    });
+    let defending = garrison;
+    guests.forEach((g, n) => {
+      defending += g.squad.cp * (f[n] ?? 0) * (present[n] ?? 0);
+    });
+    const ratio = (defending * 1e9) / wave.zombieCp;
+    const p = pClear(ratio, params);
+    own += p * wave.ownPoints;
+    holds.push(p);
+    const battle = battleSeconds(ratio, params);
+    lastBattle = battle;
+    if (defending > 0) {
+      const dealt = wave.units * (p + (1 - p) * params.failDamageShare);
+      guests.forEach((g, n) => {
+        const share = (g.squad.cp * (f[n] ?? 0) * (present[n] ?? 0)) / defending;
+        points[n] = (points[n] ?? 0) + params.pointsPerUnit * dealt * share;
+      });
+    }
+    const wear = wearOf(ratio, params);
+    guests.forEach((g, n) => {
+      const here = present[n] ?? 0;
+      if (here <= 0) {
+        return;
+      }
+      const left = (f[n] ?? 0) * (1 - wear * here);
+      const out = g.dist / g.speed;
+      if (left < params.beatenBelow) {
+        const leaves = Math.max(arrive[n] ?? 0, start) + Math.min(params.beatenAt, battle);
+        arrive[n] = leaves + g.dist / params.beatenSpeed + params.resendDelay + out;
+        f[n] = 1;
+        beaten[n] = (beaten[n] ?? 0) + 1;
+      } else if (g.recall !== null && left < g.recall) {
+        const leaves = start + battle;
+        arrive[n] = leaves + out * params.homeBoost + params.resendDelay + out;
+        f[n] = 1;
+        recalled[n] = (recalled[n] ?? 0) + 1;
+      } else {
+        f[n] = left;
+      }
+    });
+  }
+  return {
+    own,
+    holds,
+    points,
+    end: guests.map((_, n) => ({ f: f[n] ?? 1, arrive: arrive[n] ?? 0 })),
+    beaten,
+    recalled,
+    lastBattle,
+  };
+}
+
+/** Results of runCity, keyed by city, phase, garrison and guests. Only valid
+ * for one set of members and params: the search makes one per run. */
+export type CityCache = Map<string, CityRun>;
+
+const CACHE_LIMIT = 40000;
+
+function cachedRun(cache: CityCache | undefined, key: string, run: () => CityRun): CityRun {
+  if (cache === undefined) {
+    return run();
+  }
+  const known = cache.get(key);
+  if (known !== undefined) {
+    return known;
+  }
+  if (cache.size >= CACHE_LIMIT) {
+    cache.clear();
+  }
+  const fresh = run();
+  cache.set(key, fresh);
+  return fresh;
+}
+
+export function evaluate(
+  members: readonly Member[],
+  plan: Plan,
+  params: Params,
+  cache?: CityCache,
+): Evaluation {
+  const T = params.waveSeconds;
   const byId = new Map(members.map((m) => [m.id, m]));
   const results: Record<string, MemberResult> = {};
   for (const m of members) {
@@ -431,94 +562,155 @@ export function evaluate(members: readonly Member[], plan: Plan, params: Params)
       received: [],
       garrison: { A: null, B: null },
       keeper: { A: null, B: null },
+      trips: {},
+      switches: {},
     };
   }
-  // Which phase-A waves each squad attends: a squad that must leave early
-  // for its phase-B city is gone from its last ones. Phase A splits only
-  // where somebody leaves, so a plan without long walks is two segments.
-  const leaves = new Map<string, number>();
-  for (const m of members) {
-    for (const q of m.squads) {
-      const { missed } = switchOf(m, plan[q.id], byId, params);
-      if (missed > 0) {
-        leaves.set(q.id, PHASE_SPLIT - missed);
-      }
-    }
-  }
-  const cuts = [...new Set([0, ...leaves.values(), PHASE_SPLIT])].sort((x, y) => x - y);
-  const segments: { phase: Phase; start: number; end: number }[] = [];
-  for (let k = 0; k + 1 < cuts.length; k++) {
-    segments.push({ phase: 'A', start: cuts[k] ?? 0, end: cuts[k + 1] ?? PHASE_SPLIT });
-  }
-  segments.push({ phase: 'B', start: PHASE_SPLIT, end: params.waves.length });
-
   const valid = (m: Member, target: string | null | undefined): target is string =>
     Boolean(target) && target !== m.id && byId.get(target as string)?.gFull != null;
-  const givenAt = new Map<string, Given>();
-  for (const { phase, start, end } of segments) {
-    const sent = new Map<string, Set<string>>();
-    const helpers = new Map<string, Helper[]>();
-    for (const m of members) {
-      sent.set(m.id, new Set());
-      helpers.set(m.id, []);
-    }
-    for (const m of members) {
-      for (const q of m.squads) {
-        const entry = plan[q.id];
-        const target = entry?.[phase];
-        const gone = phase === 'A' && start >= (leaves.get(q.id) ?? PHASE_SPLIT);
-        if (valid(m, target)) {
-          sent.get(m.id)?.add(q.id);
-          if (!gone) {
-            helpers.get(target)?.push({ from: m.id, squad: q.id, cp: q.cp });
-          }
-        } else if (gone && valid(m, entry?.B)) {
-          // Home in phase A, but already walking to its phase-B city.
-          sent.get(m.id)?.add(q.id);
-        }
+
+  const credit = (phase: Phase, city: Member, run: CityRun, guests: readonly Guest[]) => {
+    guests.forEach((g, n) => {
+      const giver = results[g.owner.id];
+      const points = run.points[n] ?? 0;
+      if (giver === undefined) {
+        return;
       }
-    }
-    const waves = params.waves.slice(start, end);
-    const first = start === 0 || start === PHASE_SPLIT;
+      giver.reinforce += points;
+      giver.given.push({ phase, to: city.id, squad: g.squad.id, points });
+      results[city.id]?.received.push({
+        phase,
+        from: g.owner.id,
+        squad: g.squad.id,
+        cp: g.squad.cp,
+      });
+      const trips = giver.trips[g.squad.id] ?? { beaten: 0, recalled: 0 };
+      trips.beaten += run.beaten[n] ?? 0;
+      trips.recalled += run.recalled[n] ?? 0;
+      giver.trips[g.squad.id] = trips;
+    });
+  };
+
+  const guestKey = (g: Guest, withState: boolean) =>
+    withState
+      ? `${g.squad.id}:${g.recall ?? ''}:${g.f.toFixed(6)}:${g.arrive.toFixed(3)}`
+      : `${g.squad.id}:${g.recall ?? ''}`;
+
+  const play = (phase: Phase, guestsAt: Map<string, Guest[]>, sent: Map<string, Set<string>>) => {
+    const runs = new Map<string, CityRun>();
+    const first = phase === 'A' ? 0 : PHASE_SPLIT;
+    const count = phase === 'A' ? PHASE_SPLIT : params.waves.length - PHASE_SPLIT;
     for (const m of members) {
       const result = results[m.id];
+      const out = sent.get(m.id) ?? new Set<string>();
+      const garrison = garrisonFor(m, out);
       if (result === undefined) {
         continue;
       }
-      const out = sent.get(m.id) ?? new Set<string>();
-      const garrison = garrisonFor(m, out);
-      if (first) {
-        const keeper = keeperOf(m, out);
-        result.garrison[phase] = garrison;
-        result.keeper[phase] = keeper === null || keeper === 'none' ? keeper : keeper.id;
-      }
+      const keeper = keeperOf(m, out);
+      result.garrison[phase] = garrison;
+      result.keeper[phase] = keeper === null || keeper === 'none' ? keeper : keeper.id;
       if (garrison === null) {
         continue;
       }
-      const here = helpers.get(m.id) ?? [];
-      const city = cityPhase(garrison, here, waves, params);
-      result.own += city.own;
-      result.holds.push(...city.holds);
-      here.forEach((h, k) => {
-        const points = city.points[k] ?? 0;
-        const giver = results[h.from];
-        if (giver === undefined) {
-          return;
-        }
-        giver.reinforce += points;
-        const key = `${phase}|${m.id}|${h.squad}`;
-        const known = givenAt.get(key);
-        if (known === undefined) {
-          const given: Given = { phase, to: m.id, squad: h.squad, points };
-          givenAt.set(key, given);
-          giver.given.push(given);
-          result.received.push({ phase, from: h.from, squad: h.squad, cp: h.cp });
-        } else {
-          known.points += points;
-        }
+      const guests = guestsAt.get(m.id) ?? [];
+      const key = `${phase}|${m.id}|${garrison}|${guests.map((g) => guestKey(g, phase === 'B')).join(',')}`;
+      const run = cachedRun(cache, key, () => runCity(garrison, guests, first, count, params));
+      runs.set(m.id, run);
+      result.own += run.own;
+      result.holds.push(...run.holds);
+      credit(phase, m, run, guests);
+    }
+    return runs;
+  };
+
+  // Phase A: every squad sent stands in its city before wave 1.
+  const guestsA = new Map<string, Guest[]>();
+  const sentA = new Map<string, Set<string>>();
+  for (const m of members) {
+    sentA.set(m.id, new Set());
+  }
+  for (const m of members) {
+    for (const q of m.squads) {
+      const entry = plan[q.id];
+      const target = entry?.A;
+      if (!valid(m, target)) {
+        continue;
+      }
+      sentA.get(m.id)?.add(q.id);
+      const list = guestsA.get(target) ?? [];
+      list.push({
+        squad: q,
+        owner: m,
+        f: 1,
+        arrive: 0,
+        dist: distance(m.pos, byId.get(target)?.pos),
+        speed: speedOf(m, q, params),
+        recall: entry?.recall ?? null,
       });
+      guestsA.set(target, list);
     }
   }
+  const runsA = play('A', guestsA, sentA);
+  // Where each phase-A guest ends wave 20.
+  const endA = new Map<string, { f: number; arrive: number; city: string }>();
+  for (const [city, guests] of guestsA) {
+    const run = runsA.get(city);
+    guests.forEach((g, n) => {
+      const end = run?.end[n];
+      if (end) {
+        endA.set(g.squad.id, { ...end, city });
+      }
+    });
+  }
+
+  // Phase B: a squad staying put carries on as it is; one that changes city
+  // leaves when its wave-20 battle is over, walks home (whole again there)
+  // and out to its phase-B city.
+  const guestsB = new Map<string, Guest[]>();
+  const sentB = new Map<string, Set<string>>();
+  for (const m of members) {
+    sentB.set(m.id, new Set());
+  }
+  const lastWaveA = (PHASE_SPLIT - 1) * T;
+  for (const m of members) {
+    for (const q of m.squads) {
+      const entry = plan[q.id];
+      const target = entry?.B;
+      if (!valid(m, target)) {
+        continue;
+      }
+      sentB.get(m.id)?.add(q.id);
+      const speed = speedOf(m, q, params);
+      const dist = distance(m.pos, byId.get(target)?.pos);
+      const before = endA.get(q.id);
+      let f = 1;
+      let arrive: number;
+      if (before !== undefined && before.city === target) {
+        f = before.f;
+        arrive = before.arrive;
+      } else {
+        const from = before?.city ?? m.id;
+        const leaves = lastWaveA + (runsA.get(from)?.lastBattle ?? 0);
+        const home =
+          before === undefined
+            ? 0
+            : (distance(byId.get(before.city)?.pos, m.pos) / speed) * params.homeBoost +
+              params.resendDelay;
+        arrive = leaves + home + dist / speed;
+        const switched: Switch = { seconds: arrive - leaves, late: arrive - PHASE_SPLIT * T };
+        const result = results[m.id];
+        if (result !== undefined && switched.seconds > 0) {
+          result.switches[q.id] = switched;
+        }
+      }
+      const list = guestsB.get(target) ?? [];
+      list.push({ squad: q, owner: m, f, arrive, dist, speed, recall: entry?.recall ?? null });
+      guestsB.set(target, list);
+    }
+  }
+  play('B', guestsB, sentB);
+
   let total = 0;
   for (const m of members) {
     const result = results[m.id];
@@ -542,21 +734,46 @@ export interface SearchOptions {
   /** Squads kept home in both phases. */
   locked?: ReadonlySet<string>;
   rounds?: number;
+  /** Member id → team: a member in a team sends only within it. */
+  teams?: ReadonlyMap<string, number>;
   /** Called between steps; return a promise to yield to the browser. */
   onStep?: (done: number, of: number) => Promise<void> | void;
+}
+
+/** The entry with this call-back point; none is "when beaten". */
+function withRecall(entry: PlanEntry, recall: number | null): PlanEntry {
+  return recall === null ? { A: entry.A, B: entry.B } : { A: entry.A, B: entry.B, recall };
 }
 
 function clonePlan(plan: Plan): Plan {
   const copy: Plan = {};
   for (const [id, entry] of Object.entries(plan)) {
-    copy[id] = { A: entry.A, B: entry.B };
+    copy[id] = {
+      A: entry.A,
+      B: entry.B,
+      ...(entry.recall != null ? { recall: entry.recall } : {}),
+    };
   }
   return copy;
 }
 
+/** Who this member may send to: everyone simulated, or their team. */
+export function targetsFor(
+  member: Member,
+  members: readonly Member[],
+  teams?: ReadonlyMap<string, number>,
+): string[] {
+  const team = teams?.get(member.id);
+  return members
+    .filter((m) => m.gFull !== null && m.id !== member.id)
+    .filter((m) => team === undefined || teams?.get(m.id) === team)
+    .map((m) => m.id);
+}
+
 /** Coordinate ascent: each squad in each phase moves to wherever raises the
- * objective most, within the caps (7 per city, 3 or 4 out per member) and the
- * burn guard, until a round changes nothing. */
+ * objective most, within the caps (7 per city, 3 or 4 out per member), the
+ * burn guard and the teams; then each squad out tries each call-back point.
+ * Until a round changes nothing. */
 export async function optimize(
   members: readonly Member[],
   start: Plan,
@@ -565,10 +782,9 @@ export async function optimize(
   options: SearchOptions = {},
 ): Promise<Plan> {
   const plan = clonePlan(start);
-  const targets = members.filter((m) => m.gFull !== null).map((m) => m.id);
-  const byId = new Map(members.map((m) => [m.id, m]));
+  const cache: CityCache = new Map();
   const score = (p: Plan) => {
-    const e = evaluate(members, p, params);
+    const e = evaluate(members, p, params, cache);
     return objective.kind === 'alliance' ? e.total : (e.members[objective.id]?.total ?? 0);
   };
   const usedAt = (p: Plan, phase: Phase) => {
@@ -585,18 +801,19 @@ export async function optimize(
     m.squads.filter((q) => q.id !== except && p[q.id]?.[phase]).length;
   const locked = options.locked ?? new Set<string>();
   const movers = members.filter((m) => objective.kind === 'alliance' || m.id === objective.id);
-  const steps = movers.reduce((sum, m) => sum + m.squads.length * PHASES.length, 0);
+  const steps = movers.reduce((sum, m) => sum + m.squads.length * (PHASES.length + 1), 0);
   let best = score(plan);
   const rounds = options.rounds ?? 3;
   for (let round = 0; round < rounds; round++) {
     let improved = false;
     let step = 0;
     for (const m of movers) {
+      const targets = targetsFor(m, members, options.teams);
       for (const q of m.squads) {
+        const entry = plan[q.id] ?? { A: null, B: null };
+        plan[q.id] = entry;
         for (const phase of PHASES) {
           step += 1;
-          const entry = plan[q.id] ?? { A: null, B: null };
-          plan[q.id] = entry;
           if (locked.has(q.id)) {
             entry[phase] = null;
             continue;
@@ -607,7 +824,7 @@ export async function optimize(
           let bestTarget = current;
           let bestValue = best;
           for (const target of [null, ...targets]) {
-            if (target === current || target === m.id) {
+            if (target === current) {
               continue;
             }
             if (target !== null && ((used.get(target) ?? 0) >= params.maxReinforcements || full)) {
@@ -619,16 +836,6 @@ export async function optimize(
               !guardOk(m, new Set([...sentSet(m, plan, phase), q.id]), phase, params)
             ) {
               continue;
-            }
-            // A squad home in phase A that walks far for phase B leaves home
-            // before wave 20 ends: the guard covers those waves too.
-            if (target !== null && phase === 'B' && entry.A === null) {
-              entry.B = target;
-              const ok = walkGuardOk(m, plan, byId, params);
-              entry.B = current;
-              if (!ok) {
-                continue;
-              }
             }
             entry[phase] = target;
             const value = score(plan);
@@ -647,6 +854,35 @@ export async function optimize(
             await options.onStep(round * steps + step, rounds * steps);
           }
         }
+        // When to call it home: only a squad that goes out has a choice.
+        step += 1;
+        if (!locked.has(q.id) && (entry.A !== null || entry.B !== null)) {
+          const current = entry.recall ?? null;
+          let bestRecall = current;
+          let bestValue = best;
+          for (const recall of RECALLS) {
+            if (recall === current) {
+              continue;
+            }
+            entry.recall = recall;
+            const value = score(plan);
+            if (value > bestValue + 1e-6) {
+              bestValue = value;
+              bestRecall = recall;
+            }
+          }
+          entry.recall = bestRecall;
+          if (bestRecall !== current) {
+            best = bestValue;
+            improved = true;
+          }
+        } else {
+          entry.recall = null;
+        }
+        plan[q.id] = withRecall(entry, entry.recall ?? null);
+        if (options.onStep) {
+          await options.onStep(round * steps + step, rounds * steps);
+        }
       }
     }
     if (!improved) {
@@ -661,7 +897,7 @@ export async function eachForThemselves(
   members: readonly Member[],
   start: Plan,
   params: Params,
-  options: Pick<SearchOptions, 'onStep'> = {},
+  options: Pick<SearchOptions, 'onStep' | 'teams'> = {},
 ): Promise<Plan> {
   let plan = clonePlan(start);
   const movers = members.filter((m) => m.gFull !== null && m.squads.length > 0);
@@ -675,7 +911,11 @@ export async function eachForThemselves(
         plan,
         params,
         { kind: 'member', id: m.id },
-        { rounds: 1, ...(onStep ? { onStep: () => onStep(done, total) } : {}) },
+        {
+          rounds: 1,
+          ...(options.teams ? { teams: options.teams } : {}),
+          ...(onStep ? { onStep: () => onStep(done, total) } : {}),
+        },
       );
       done += 1;
       if (onStep) {
@@ -684,6 +924,31 @@ export async function eachForThemselves(
     }
   }
   return plan;
+}
+
+/** A member's total with every squad of theirs that goes out on one
+ * call-back rule, the rest of the plan as it is: stay until beaten against
+ * calling home early, side by side. */
+export function recallCompare(
+  members: readonly Member[],
+  plan: Plan,
+  params: Params,
+  memberId: string,
+): { recall: number | null; total: number }[] {
+  const member = members.find((m) => m.id === memberId);
+  if (member === undefined) {
+    return [];
+  }
+  return RECALLS.map((recall) => {
+    const copy = clonePlan(plan);
+    for (const q of member.squads) {
+      const entry = copy[q.id];
+      if (entry !== undefined && (entry.A !== null || entry.B !== null)) {
+        copy[q.id] = withRecall(entry, recall);
+      }
+    }
+    return { recall, total: evaluate(members, copy, params).members[memberId]?.total ?? 0 };
+  });
 }
 
 /** Hold chance per wave across the alliance: the mean over simulated cities. */

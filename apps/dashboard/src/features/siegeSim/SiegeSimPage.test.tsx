@@ -289,6 +289,65 @@ describe('the siege simulator', () => {
     });
   });
 
+  it('lets a squad that goes out come home early, and saves that with the plan', async () => {
+    mock.role = 'officer';
+    show();
+    await screen.findByText('Predicted alliance score');
+    openRow('Strong');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Rosa team in waves 1–20' }), {
+      target: { value: 'c' },
+    });
+    fireEvent.change(screen.getByRole('combobox', { name: 'When Rosa team comes home' }), {
+      target: { value: '0.6' },
+    });
+    fireEvent.click(screen.getByText('Save plan'));
+    await waitFor(() => expect(mock.save).toHaveBeenCalledTimes(1));
+    expect(mock.save.mock.calls[0]?.[1].plan).toEqual({ a1: { A: 'c', B: null, recall: 0.6 } });
+  });
+
+  it('puts members in teams, saves them, and keeps the search inside them (0394)', async () => {
+    mock.role = 'officer';
+    mock.data = data({
+      members: MEMBERS.map((m) => ({
+        ...m,
+        pos: { a: 438405, b: 440405, c: 470440 }[m.id] ?? null,
+      })),
+    });
+    show();
+    await screen.findByText('Predicted alliance score');
+    expect(screen.queryByLabelText('Only within teams')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Teams' }));
+    expect(screen.getByRole('img', { name: 'Member cities' })).toBeTruthy();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Team for Strong' }), {
+      target: { value: '1' },
+    });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Team for Mid' }), {
+      target: { value: '1' },
+    });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Team for Weak' }), {
+      target: { value: '2' },
+    });
+    expect(screen.getByText('Teams changed. Save to keep them.')).toBeTruthy();
+    expect((screen.getByLabelText('Only within teams') as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(screen.getByText('Best for the alliance'));
+    await waitFor(() => expect(screen.getByText('Save plan')).not.toHaveProperty('disabled', true));
+    fireEvent.click(screen.getByText('Save plan'));
+    await waitFor(() => expect(mock.save).toHaveBeenCalledTimes(1));
+    const [, patch] = mock.save.mock.calls[0] ?? [];
+    expect(patch.members.map((m: Member) => [m.id, m.team])).toEqual([
+      ['a', 1],
+      ['b', 1],
+      ['c', 2],
+    ]);
+    // Weak is alone in team 2: nobody sends to it, and it sends nowhere.
+    for (const entry of Object.values(patch.plan ?? {}) as {
+      A: string | null;
+      B: string | null;
+    }[]) {
+      expect([entry.A, entry.B]).not.toContain('c');
+    }
+  });
+
   it('lets an officer import the members file and save it', async () => {
     mock.role = 'officer';
     mock.data = data({ members: [], updatedAt: null });
@@ -536,10 +595,10 @@ describe('the siege simulator', () => {
     expect(await screen.findByLabelText('Import members (JSON)')).toBeTruthy();
   });
 
-  it('shows the walk between the phases, and when it has to leave early', async () => {
+  it('shows the walk between the phases, and when it arrives late', async () => {
     const placed = MEMBERS.map((m) =>
       m.id === 'a'
-        ? { ...m, pos: 441425, pace: 0.8 }
+        ? { ...m, pos: 441425, speed: 0.8 }
         : m.id === 'c'
           ? { ...m, pos: 438400 }
           : { ...m, pos: 138100 },
@@ -551,7 +610,7 @@ describe('the siege simulator', () => {
     show();
     await screen.findByText('Predicted alliance score');
     openRow('Strong');
-    expect(screen.getByText(/s walk: leaves after wave \d+/)).toBeTruthy();
+    expect(screen.getByText(/s walk: arrives \d+ s into wave 21/)).toBeTruthy();
     expect(screen.getByText(/^\d+ s walk$/)).toBeTruthy();
   });
 
@@ -561,7 +620,7 @@ describe('the siege simulator', () => {
     await screen.findByText('Predicted alliance score');
     fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
     const input = screen.getByLabelText('Load model values (JSON)') as HTMLInputElement;
-    const file = new File([JSON.stringify({ basePoints: 90000, reinforcePace: 1.2 })], 'm.json', {
+    const file = new File([JSON.stringify({ basePoints: 90000, defaultSpeed: 0.7 })], 'm.json', {
       type: 'application/json',
     });
     fireEvent.change(input, { target: { files: [file] } });
@@ -572,7 +631,7 @@ describe('the siege simulator', () => {
     expect(patch.params).toEqual({
       guard: DEFAULT_PARAMS.guard,
       basePoints: 90000,
-      reinforcePace: 1.2,
+      defaultSpeed: 0.7,
     });
   });
 

@@ -2810,11 +2810,8 @@ export const zh: Catalog = {
   'Update from game data': '用游戏数据更新',
   'Adds members and lineups the game has shown since; keeps what was imported or typed.':
     '加入游戏此后显示过的成员和阵容；保留导入或手动输入的内容。',
-  '{seconds} s walk: leaves after wave {wave}': '行军 {seconds} 秒：第{wave}波后出发',
   '{seconds} s walk': '行军 {seconds} 秒',
   'Model values': '模型参数',
-  'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.':
-    '基础 {base} 分 · 每战斗单位 {perUnit} 分 · 行军每格 {pace} 秒 × {slower}。',
   'Not saved yet.': '尚未保存。',
   'Load model values (JSON)': '载入模型参数（JSON）',
   'Download model values': '下载模型参数',
@@ -2974,4 +2971,35 @@ export const zh: Catalog = {
   'Shop {number} · {x}, {y}': '商店 {number} · {x}, {y}',
   'Not chosen': '未选择',
   'Typed in': '手动输入',
+  // The siege simulator's walks, calling back and teams (0394).
+  'Base {base} points · {perUnit} points a battle unit · squads walk {speed} tiles/s where none was seen · beaten below {below} and home at {beaten} tiles/s.':
+    '基础 {base} 分 · 每战斗单位 {perUnit} 分 · 未见速度的部队每秒 {speed} 格 · 低于 {below} 即被击败，以每秒 {beaten} 格回城。',
+  'Called back below {pct}': '低于 {pct} 时召回',
+  'Cities where the map last saw them, or the rally they were last worked out from. Drag a box over cities to put them in the team chosen, or click one.':
+    '城市位置取自地图最后一次看到的地方，否则取自最近一次集结的推算。在城市上拖出方框可放入所选队伍，也可单击一个城市。',
+  'Clear teams': '清除队伍',
+  'Comes home': '回城',
+  'Every squad out comes home': '所有派出部队的回城方式',
+  'Garrison CP': '驻防战力',
+  'Member cities': '成员城市',
+  'No team': '无队伍',
+  'Only within teams': '仅限队内',
+  'Predicted score': '预测分数',
+  'Put in': '放入',
+  'Search a member': '搜索成员',
+  'Seen on the map': '地图上看到',
+  'Split by distance': '按距离分队',
+  'Squads CP': '部队战力',
+  'Team for {name}': '{name} 的队伍',
+  'Team to put cities in': '放入城市的队伍',
+  'Team {n}': '第 {n} 队',
+  'Teams changed. Save to keep them.': '队伍已更改。保存后才会保留。',
+  'Tiles from the middle': '距中心格数',
+  'When beaten': '被击败时',
+  'When {squad} comes home': '{squad} 何时回城',
+  '{beaten} beaten · {recalled} called back': '被击败 {beaten} 次 · 召回 {recalled} 次',
+  '{count} without a city on record': '{count} 人没有城市记录',
+  '{seconds} s walk: arrives {late} s into wave 21':
+    '行军 {seconds} 秒：第 21 波开始后 {late} 秒到达',
+  '{speed} tiles/s': '每秒 {speed} 格',
 };

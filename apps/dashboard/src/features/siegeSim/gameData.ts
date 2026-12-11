@@ -159,7 +159,66 @@ export function memberFromGame(
     member.squads.push(squad);
   }
   member.squads.sort((x, y) => y.cp - x.cp);
+  applyWalks(member, row, name);
   return member;
+}
+
+function median(values: readonly number[]): number | null {
+  const sorted = [...values].sort((a, b) => a - b);
+  const n = sorted.length;
+  if (n === 0) {
+    return null;
+  }
+  return n % 2 === 1
+    ? (sorted[(n - 1) / 2] ?? null)
+    : ((sorted[n / 2 - 1] ?? 0) + (sorted[n / 2] ?? 0)) / 2;
+}
+
+const round3 = (x: number) => Math.round(x * 1000) / 1000;
+
+/** Where the city stands and how fast its squads walk out (0394). The city:
+ * the newest map sighting, unless the rally it was inferred from is newer.
+ * The speed: legs that leave the city for somewhere else, the middle one;
+ * per squad, those of the squad slot a rally showed with its heroes. A leg
+ * toward home is left out: a beaten squad walks home at a flat 0.9. */
+export function applyWalks(
+  member: Member,
+  row: GameMember,
+  name: (heroId: number) => string,
+): void {
+  const walks = row.walks;
+  if (walks === undefined) {
+    return;
+  }
+  if (walks.city !== null && (member.pos == null || walks.city.seenAt >= (row.citySeenAt ?? ''))) {
+    member.pos = walks.city.pos;
+    const seen = day(walks.city.seenAt);
+    if (seen) {
+      member.posSeen = seen;
+    }
+  }
+  const home = member.pos;
+  if (home == null) {
+    return;
+  }
+  const out = walks.legs.filter((l) => l.fromPos === home && l.toPos !== null && l.toPos !== home);
+  const all = median(out.map((l) => l.speed));
+  if (all !== null) {
+    member.speed = round3(all);
+  }
+  for (const f of walks.formations) {
+    const heroes = f.heroes.map((h) => name(h.hero_id));
+    const squad = member.squads.find((q) => q.heroes.length > 0 && sameHeroes(q.heroes, heroes));
+    const legs = out.filter((l) => l.formation === f.formation);
+    const speed = median(legs.map((l) => l.speed));
+    if (squad !== undefined && speed !== null) {
+      squad.speed = round3(speed);
+      const seen = day(legs[0]?.seenAt ?? '');
+      if (seen) {
+        squad.speedSeen = seen;
+      }
+    }
+  }
 }
 
 export function membersFromGame(
@@ -200,17 +259,25 @@ function mergeSquads(current: Member, game: Member): Squad[] {
       return q;
     }
     take(match);
+    const walked = (squad: Squad): Squad =>
+      match.speed === undefined
+        ? squad
+        : {
+            ...squad,
+            speed: match.speed,
+            ...(match.speedSeen !== undefined ? { speedSeen: match.speedSeen } : {}),
+          };
     if (q.source === 'manual' || (q.seen !== undefined && (match.seen ?? '') < q.seen)) {
-      return q;
+      return walked(q);
     }
-    return {
+    return walked({
       ...q,
       cp: match.cp,
       heroes: match.heroes,
       stars: match.stars,
       source: match.source,
       seen: match.seen,
-    };
+    });
   });
   const heroesIn = () => new Set(squads.flatMap((q) => q.heroes));
   // A squad whose heroes were never seen: the game lineup closest in CP that
@@ -261,12 +328,19 @@ export function mergeFromGame(current: readonly Member[], game: readonly Member[
     }
     byUid.delete(c.gameUid);
     const fromGame = c.gFull === null || FROM_GAME.has(c.garrisonSource ?? '');
+    // The day the city was seen goes with whichever city is kept.
+    const { posSeen: _seen, ...rest } = c;
+    const posSeen = g.pos != null ? g.posSeen : c.posSeen;
     const next: Member = {
-      ...c,
+      ...rest,
       pos: g.pos ?? c.pos ?? null,
       pace: g.pace ?? c.pace ?? null,
       squads: mergeSquads(c, g),
+      ...(posSeen !== undefined ? { posSeen } : {}),
     };
+    if (g.speed != null) {
+      next.speed = g.speed;
+    }
     // Evidence of a pass raises the cap; its absence never lowers it. An
     // officer's choice, or the member's own, stands.
     if (c.maxOutSource !== 'manual' && c.maxOutSource !== 'own' && g.maxOutSource === 'game') {
@@ -305,7 +379,11 @@ export function prunePlan(plan: Plan, members: readonly Member[]): Plan {
   const next: Plan = {};
   for (const [id, entry] of Object.entries(plan)) {
     if (squads.has(id)) {
-      next[id] = { A: keep(entry.A), B: keep(entry.B) };
+      next[id] = {
+        A: keep(entry.A),
+        B: keep(entry.B),
+        ...(entry.recall != null ? { recall: entry.recall } : {}),
+      };
     }
   }
   return next;
@@ -345,10 +423,11 @@ export function applyOwn(members: Member[], own: readonly OwnEntry[]): Member[] 
   });
 }
 
-/** The latest game read's evidence of a pass, put on members for showing
- * (0390): four out at once, and a pass on record. The pass date is not
- * saved with the members (membersForSave), so it comes from here each visit;
- * the cap itself is not touched. */
+/** The latest game read laid over saved members each visit, unsaved: the
+ * evidence of a pass for showing (0390: four out at once, and a pass on
+ * record; the pass date is not saved with the members, membersForSave, and
+ * the cap itself is not touched), and since 0394 how fast they walk and a
+ * city the map has seen since. */
 export function withGameHints(members: Member[], game: readonly Member[] | null): Member[] {
   if (game === null || game.length === 0) {
     return members;
@@ -358,13 +437,47 @@ export function withGameHints(members: Member[], game: readonly Member[] | null)
   );
   return members.map((m) => {
     const g = m.gameUid === undefined ? undefined : byUid.get(m.gameUid);
-    if (g === undefined || (g.fourAtOnce === undefined && g.passUntil === undefined)) {
+    if (g === undefined) {
       return m;
     }
-    return {
+    // A newer map sighting moves the city: teams and walks follow it.
+    const moved = g.pos != null && (m.pos == null || (g.posSeen ?? '') > (m.posSeen ?? ''));
+    // How fast a squad walks is the game's to say, whoever typed the squad.
+    const walked = m.squads.map((q) => {
+      const match = g.squads.find(
+        (x) => x.speed !== undefined && q.heroes.length > 0 && sameHeroes(q.heroes, x.heroes),
+      );
+      return match?.speed === undefined || match.speed === q.speed
+        ? q
+        : {
+            ...q,
+            speed: match.speed,
+            ...(match.speedSeen !== undefined ? { speedSeen: match.speedSeen } : {}),
+          };
+    });
+    const squadsMoved = walked.some((q, i) => q !== m.squads[i]);
+    if (
+      g.fourAtOnce === undefined &&
+      g.passUntil === undefined &&
+      g.speed == null &&
+      !moved &&
+      !squadsMoved
+    ) {
+      return m;
+    }
+    const next: Member = {
       ...m,
       ...(g.fourAtOnce !== undefined ? { fourAtOnce: g.fourAtOnce } : {}),
       ...(g.passUntil !== undefined ? { passUntil: g.passUntil } : {}),
+      ...(g.speed != null ? { speed: g.speed } : {}),
+      ...(squadsMoved ? { squads: walked } : {}),
     };
+    if (moved) {
+      next.pos = g.pos;
+      if (g.posSeen !== undefined) {
+        next.posSeen = g.posSeen;
+      }
+    }
+    return next;
   });
 }

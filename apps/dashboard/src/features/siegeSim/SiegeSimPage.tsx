@@ -41,6 +41,7 @@ import {
   saveOwnSquads,
   saveSimData,
 } from './data';
+import { cp, percent, points } from './format';
 import { applyOwn, membersFromGame, mergeFromGame, prunePlan, withGameHints } from './gameData';
 import {
   DEFAULT_PARAMS,
@@ -53,6 +54,7 @@ import {
   type Params,
   type Phase,
   type Plan,
+  RECALLS,
   type Squad,
   type Switch,
   capOf,
@@ -60,12 +62,14 @@ import {
   evaluate,
   holdCurve,
   optimize,
+  recallCompare,
   squadsOut,
-  switchOf,
 } from './model';
 import './siegeSim.css';
+import { TeamsView } from './TeamsView';
+import { teamMap, withTeams } from './teams';
 
-type View = 'plan' | 'me' | 'members' | 'notice';
+type View = 'plan' | 'me' | 'teams' | 'members' | 'notice';
 type Preset = 'saved' | 'alliance' | 'each' | 'none' | 'edited';
 type Translate = ReturnType<typeof useT>;
 
@@ -73,18 +77,6 @@ const GUARDS = [0.95, 0.9, 0.8, 0.5, 0] as const;
 const WAVE_LEVELS = DEFAULT_WAVES.map((wave) => wave.level);
 
 const yieldToBrowser = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
-
-function points(value: number | null | undefined): string {
-  return value == null ? '—' : Math.round(value).toLocaleString();
-}
-
-function cp(value: number | null | undefined): string {
-  return value == null ? '—' : `${value.toFixed(2)}G`;
-}
-
-function percent(value: number): string {
-  return `${Math.round(value * 100)}%`;
-}
 
 function teamName(squad: Squad, index: number, t: Translate): string {
   const lead = squad.heroes[0];
@@ -108,6 +100,13 @@ function sourceLabel(squad: Squad, t: Translate): string | null {
     return null;
   }
   return squad.seen ? `${kind} ${squad.seen.slice(5)}` : kind;
+}
+
+/** When a squad that went out comes home: beaten, or called back early. */
+function recallLabel(recall: number | null, t: Translate): string {
+  return recall === null
+    ? t('When beaten')
+    : t('Called back below {pct}', { pct: percent(recall) });
 }
 
 /** Why a squad cannot go there, or null when it can. */
@@ -295,6 +294,14 @@ function SiegeSim({
   const [view, setView] = useState<View>('plan');
   const [busy, setBusy] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // Teams (0394): with any set, the searches keep each member's squads in
+  // their team unless this is switched off.
+  const hasTeams = members.some((m) => m.team !== undefined);
+  const [withinTeams, setWithinTeams] = useState(true);
+  const teams = useMemo(
+    () => (hasTeams && withinTeams ? teamMap(members) : undefined),
+    [members, hasTeams, withinTeams],
+  );
 
   const params = useMemo<Params>(() => ({ ...model, guard }), [model, guard]);
   const evaluation = useMemo(() => evaluate(members, plan, params), [members, plan, params]);
@@ -326,8 +333,8 @@ function SiegeSim({
     };
     const result =
       next === 'alliance'
-        ? await optimize(members, {}, params, { kind: 'alliance' }, { onStep })
-        : await eachForThemselves(members, {}, params, { onStep });
+        ? await optimize(members, {}, params, { kind: 'alliance' }, { onStep, teams })
+        : await eachForThemselves(members, {}, params, { onStep, teams });
     setPlan(result);
     setPreset(next);
     setBusy(null);
@@ -531,6 +538,16 @@ function SiegeSim({
                 ))}
               </select>
             </label>
+            {hasTeams && (
+              <label>
+                <input
+                  checked={withinTeams}
+                  onChange={(e) => setWithinTeams(e.target.checked)}
+                  type="checkbox"
+                />
+                {t('Only within teams')}
+              </label>
+            )}
             {mayEdit && (
               <button
                 disabled={busy !== null || allianceId === null}
@@ -558,6 +575,7 @@ function SiegeSim({
             items={[
               { id: 'plan', label: t('Plan') },
               { id: 'me', label: t('My best') },
+              { id: 'teams', label: t('Teams') },
               { id: 'members', label: t('Members') },
               { id: 'notice', label: t('Notice') },
             ]}
@@ -579,6 +597,7 @@ function SiegeSim({
               plan={plan}
               scores={scores}
               scoresReadAt={scoresReadAt}
+              teams={teams}
             />
           )}
           {view === 'me' && ownable.length > 0 && (
@@ -596,6 +615,18 @@ function SiegeSim({
               }}
               params={params}
               plan={plan}
+              teams={teams}
+            />
+          )}
+          {view === 'teams' && (
+            <TeamsView
+              evaluation={evaluation}
+              members={members}
+              onTeams={(assign) => {
+                setBaseMembers((current) => withTeams(current, assign));
+                setMembersDirty(true);
+                setMessage(t('Teams changed. Save to keep them.'));
+              }}
             />
           )}
           {view === 'members' && (
@@ -712,6 +743,7 @@ function PlanView({
   onPlan,
   scores,
   scoresReadAt,
+  teams,
 }: {
   members: Member[];
   plan: Plan;
@@ -721,24 +753,13 @@ function PlanView({
   onPlan: (plan: Plan) => void;
   scores: Map<number, number> | null;
   scoresReadAt: string | null;
+  /** Member id → team, while the searches keep to teams. */
+  teams: ReadonlyMap<string, number> | undefined;
 }) {
   const t = useT();
   const [search, setSearch] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const targets = members.filter((m) => m.gFull !== null);
-  const walks = useMemo(() => {
-    const byId = new Map(members.map((m) => [m.id, m]));
-    const out = new Map<string, Switch>();
-    for (const m of members) {
-      for (const q of m.squads) {
-        const walk = switchOf(m, plan[q.id], byId, params);
-        if (walk.seconds > 0) {
-          out.set(q.id, walk);
-        }
-      }
-    }
-    return out;
-  }, [members, plan, params]);
   const needle = search.trim().toLowerCase();
   const shown = members
     .filter(
@@ -759,6 +780,12 @@ function PlanView({
     }
     const entry = plan[squad.id] ?? { A: null, B: null };
     onPlan({ ...plan, [squad.id]: { ...entry, [phase]: target } });
+  };
+
+  const recall = (squad: Squad, value: number | null) => {
+    const entry = plan[squad.id] ?? { A: null, B: null };
+    const { recall: _old, ...rest } = entry;
+    onPlan({ ...plan, [squad.id]: value === null ? rest : { ...rest, recall: value } });
   };
 
   return (
@@ -785,10 +812,14 @@ function PlanView({
           key={member.id}
           member={member}
           onMove={move}
+          onRecall={recall}
           plan={plan}
           result={evaluation.members[member.id]}
-          targets={targets}
-          walks={walks}
+          targets={
+            teams?.has(member.id)
+              ? targets.filter((m) => teams.get(m.id) === teams.get(member.id))
+              : targets
+          }
         />
       ))}
     </div>
@@ -806,8 +837,8 @@ function MemberRow({
   board,
   plan,
   targets,
-  walks,
   onMove,
+  onRecall,
 }: {
   member: Member;
   result: MemberResult | undefined;
@@ -815,8 +846,8 @@ function MemberRow({
   board: number | undefined;
   plan: Plan;
   targets: Member[];
-  walks: ReadonlyMap<string, Switch>;
   onMove: (member: Member, squad: Squad, phase: Phase, target: string | null) => void;
+  onRecall: (squad: Squad, recall: number | null) => void;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -891,6 +922,7 @@ function MemberRow({
                     </th>
                     <th scope="col">{t('Waves 1–20')}</th>
                     <th scope="col">{t('Waves 21–25')}</th>
+                    <th scope="col">{t('Comes home')}</th>
                     <th className="num" scope="col">
                       {t('Points')}
                     </th>
@@ -902,6 +934,10 @@ function MemberRow({
                       .filter((g) => g.squad === squad.id)
                       .reduce((sum, g) => sum + g.points, 0);
                     const source = sourceLabel(squad, t);
+                    const entry = plan[squad.id];
+                    const out = entry !== undefined && (entry.A !== null || entry.B !== null);
+                    const trips = result?.trips[squad.id];
+                    const walk = result?.switches[squad.id];
                     return (
                       <tr key={squad.id}>
                         <th className="label" scope="row">
@@ -912,6 +948,8 @@ function MemberRow({
                             {squad.heroes.length > 0
                               ? squad.heroes.join(' · ')
                               : t('Heroes unknown')}
+                            {squad.speed !== undefined &&
+                              ` · ${t('{speed} tiles/s', { speed: squad.speed })}`}
                           </div>
                         </th>
                         <td className="num">{cp(squad.cp)}</td>
@@ -936,11 +974,40 @@ function MemberRow({
                                   </option>
                                 ))}
                             </select>
-                            {phase === 'B' && walks.has(squad.id) && (
-                              <WalkNote walk={walks.get(squad.id)} />
-                            )}
+                            {phase === 'B' && <WalkNote walk={walk} />}
                           </td>
                         ))}
+                        <td>
+                          {out ? (
+                            <>
+                              <select
+                                aria-label={t('When {squad} comes home', {
+                                  squad: teamName(squad, index, t),
+                                })}
+                                onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                                  onRecall(
+                                    squad,
+                                    e.target.value === '' ? null : Number(e.target.value),
+                                  )
+                                }
+                                value={entry?.recall ?? ''}
+                              >
+                                {RECALLS.map((r) => (
+                                  <option key={r ?? 'beaten'} value={r ?? ''}>
+                                    {recallLabel(r, t)}
+                                  </option>
+                                ))}
+                              </select>
+                              {trips && (trips.beaten > 0 || trips.recalled > 0) && (
+                                <div className="muted">
+                                  {t('{beaten} beaten · {recalled} called back', { ...trips })}
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
                         <td className="num">{earned > 0 ? `+${points(earned)}` : '—'}</td>
                       </tr>
                     );
@@ -970,6 +1037,7 @@ function MyBestView({
   evaluation,
   initial,
   onApply,
+  teams,
 }: {
   /** Who to start on: the viewer's own character, when planned for. */
   initial?: string;
@@ -978,6 +1046,7 @@ function MyBestView({
   params: Params;
   evaluation: Evaluation;
   onApply: (plan: Plan) => void;
+  teams: ReadonlyMap<string, number> | undefined;
 }) {
   const t = useT();
   const candidates = members.filter((m) => m.gFull !== null && m.squads.length > 0);
@@ -1019,7 +1088,7 @@ function MyBestView({
     }
     const objective = { kind: 'member', id: member.id } as const;
     const asked = inputs;
-    const next = await optimize(members, start, params, objective);
+    const next = await optimize(members, start, params, objective, { teams });
     setFound({
       plan: next,
       total: evaluate(members, next, params).members[member.id]?.total ?? 0,
@@ -1042,13 +1111,25 @@ function MyBestView({
     const rows: { squad: string | null; total: number }[] = [];
     for (const squad of [null, ...member.squads.map((q) => q.id)]) {
       const locked = squad === null ? new Set<string>() : new Set([squad]);
-      const next = await optimize(members, start, params, objective, { locked });
+      const next = await optimize(members, start, params, objective, { locked, teams });
       rows.push({ squad, total: evaluate(members, next, params).members[member.id]?.total ?? 0 });
       await yieldToBrowser();
     }
     setCompared({ rows, inputs: asked });
     setBusy(false);
   };
+
+  // Stay until beaten against calling home early, every squad of theirs
+  // that goes out on one rule: on the best found, else the plan on screen.
+  const recalls = useMemo(
+    () => (member ? recallCompare(members, best?.plan ?? plan, params, member.id) : []),
+    [members, best, plan, params, member],
+  );
+  const bestRecall = recalls.length > 0 ? Math.max(...recalls.map((r) => r.total)) : null;
+  const anyOut = member?.squads.some((q) => {
+    const entry = (best?.plan ?? plan)[q.id];
+    return entry !== undefined && (entry.A !== null || entry.B !== null);
+  });
 
   const now = member ? evaluation.members[member.id]?.total : null;
   const bestLock = locks ? Math.max(...locks.map((r) => r.total)) : null;
@@ -1105,22 +1186,57 @@ function MyBestView({
                   </th>
                   <th scope="col">{t('Waves 1–20')}</th>
                   <th scope="col">{t('Waves 21–25')}</th>
+                  <th scope="col">{t('Comes home')}</th>
                 </tr>
               </thead>
               <tbody>
-                {member.squads.map((squad, index) => (
-                  <tr key={squad.id}>
-                    <th className="label" scope="row">
-                      {teamName(squad, index, t)} <span className="muted">{cp(squad.cp)}</span>
-                    </th>
-                    <td>{nameOf(best.plan[squad.id]?.A ?? null)}</td>
-                    <td>{nameOf(best.plan[squad.id]?.B ?? null)}</td>
-                  </tr>
-                ))}
+                {member.squads.map((squad, index) => {
+                  const entry = best.plan[squad.id];
+                  const out = entry !== undefined && (entry.A !== null || entry.B !== null);
+                  return (
+                    <tr key={squad.id}>
+                      <th className="label" scope="row">
+                        {teamName(squad, index, t)} <span className="muted">{cp(squad.cp)}</span>
+                      </th>
+                      <td>{nameOf(entry?.A ?? null)}</td>
+                      <td>{nameOf(entry?.B ?? null)}</td>
+                      <td>{out ? recallLabel(entry?.recall ?? null, t) : '—'}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </>
+      )}
+      {member && anyOut && recalls.length > 0 && (
+        <div className="table-wrap">
+          <table className="compact">
+            <thead>
+              <tr>
+                <th className="label" scope="col">
+                  {t('Every squad out comes home')}
+                </th>
+                <th className="num" scope="col">
+                  {t('Score')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {recalls.map((row) => (
+                <tr
+                  className={row.total === bestRecall ? 'siege-best' : undefined}
+                  key={row.recall ?? 'beaten'}
+                >
+                  <th className="label" scope="row">
+                    {recallLabel(row.recall, t)}
+                  </th>
+                  <td className="num">{points(row.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {member && locks && (
         <div className="table-wrap">
@@ -1166,11 +1282,11 @@ function WalkNote({ walk }: { walk: Switch | undefined }) {
     return null;
   }
   return (
-    <div className={`siege-walk${walk.missed > 0 ? ' late' : ''}`}>
-      {walk.missed > 0
-        ? t('{seconds} s walk: leaves after wave {wave}', {
+    <div className={`siege-walk${walk.late > 0 ? ' late' : ''}`}>
+      {walk.late > 0
+        ? t('{seconds} s walk: arrives {late} s into wave 21', {
             seconds: Math.round(walk.seconds),
-            wave: PHASE_SPLIT - walk.missed,
+            late: Math.round(walk.late),
           })
         : t('{seconds} s walk', { seconds: Math.round(walk.seconds) })}
     </div>
@@ -1207,12 +1323,13 @@ function ModelValues({
       <h3>{t('Model values')}</h3>
       <p className="note">
         {t(
-          'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.',
+          'Base {base} points · {perUnit} points a battle unit · squads walk {speed} tiles/s where none was seen · beaten below {below} and home at {beaten} tiles/s.',
           {
             base: points(params.basePoints),
             perUnit: params.pointsPerUnit,
-            pace: params.defaultPace,
-            slower: params.reinforcePace,
+            speed: params.defaultSpeed,
+            below: percent(params.beatenBelow),
+            beaten: params.beatenSpeed,
           },
         )}
         {dirty && ` ${t('Not saved yet.')}`}

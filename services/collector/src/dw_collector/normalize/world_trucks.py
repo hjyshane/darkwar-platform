@@ -1,7 +1,8 @@
 """train.list / get.train.info / push.world.march.new and
 push.world.march.world.get.new (type 15) → world_truck_snapshots
 (+ player_squad_power_snapshots; every march, truck or not, also →
-player_pass_sightings through pass_sightings, 0391).
+player_pass_sightings through pass_sightings, 0391, and a march on the move
+→ player_march_speeds through march_speeds, 0394).
 
 A Dark Syndicate truck reaches us three ways and none of them is the whole truck:
 
@@ -38,7 +39,7 @@ from datetime import UTC, datetime
 from typing import Any, TypeGuard
 
 from dw_collector.models import NormalizedRow, Observation, entry_idempotency_key
-from dw_collector.normalize import pass_sightings
+from dw_collector.normalize import march_speeds, pass_sightings
 from dw_collector.registry import register
 
 # 1.1.0: a listed truck's escort squad (squadNo, power, heroInfo) goes to
@@ -296,9 +297,14 @@ def normalize_info(observation: Observation) -> list[NormalizedRow]:
 
 @register("push.world.march.new")
 def normalize_march(observation: Observation) -> list[NormalizedRow]:
-    """The truck as a march, and the monthly pass any march shows its owner holds."""
+    """The truck as a march, the monthly pass any march shows its owner holds,
+    and the speed of a march on the move."""
     payload = observation.payload
-    return _march_rows(observation, payload) + pass_sightings.sighting_rows(observation, payload)
+    return (
+        _march_rows(observation, payload)
+        + pass_sightings.sighting_rows(observation, payload)
+        + march_speeds.speed_rows(observation, payload)
+    )
 
 
 #: The namespace both march commands key a leg in, so one leg seen by both is
@@ -325,7 +331,11 @@ def normalize_viewport_marches(observation: Observation) -> list[NormalizedRow]:
     for march in marches:
         if not isinstance(march, dict):
             continue
-        found = _march_rows(observation, march) + pass_sightings.sighting_rows(observation, march)
+        found = (
+            _march_rows(observation, march)
+            + pass_sightings.sighting_rows(observation, march)
+            + march_speeds.speed_rows(observation, march)
+        )
         for row in found:
             if row.idempotency_key in seen:
                 continue
