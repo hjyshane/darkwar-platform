@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from dw_collector import registry
+from dw_collector import pipeline, registry
 from dw_collector.normalize import siege_rank
 from tests.conftest import load_observation
 
@@ -13,6 +13,7 @@ BOARD = "rank.get/siege_board_v1.json"
 NULLS = "rank.get/siege_board_nulls_v1.json"
 MALFORMED = "rank.get/siege_board_malformed_v1.json"
 ALLIANCE_BOARD = "rank.get/alliance_board_v1.json"
+UNKNOWN_BOARD = "rank.get/unknown_board_v1.json"
 
 
 def _players(observation):  # type: ignore[no-untyped-def]
@@ -80,6 +81,27 @@ def test_malformed_entry_is_rejected() -> None:
 def test_other_board_types_are_not_stored() -> None:
     """Type 18 is the siege's ALLIANCE board; it is not this table's."""
     assert siege_rank.normalize(load_observation(ALLIANCE_BOARD)) == []
+
+
+def test_another_board_is_not_held_to_the_siege_schema() -> None:
+    """Type 14 has a full rankArr whose entries carry no `score`.
+
+    Validating it as a siege board raised, and both ingest and live capture
+    drop an observation whose normalizer raises a ValidationError: the read
+    would have vanished from the journal, where it was kept before 0383.
+    """
+    observation = load_observation(UNKNOWN_BOARD)
+    assert observation.payload["type"] == 14
+    assert observation.payload["rankArr"]
+    assert all("score" not in entry for entry in observation.payload["rankArr"])
+    assert siege_rank.normalize(observation) == []
+    assert pipeline.observe(observation) == []
+
+
+def test_a_board_without_a_type_is_skipped() -> None:
+    observation = load_observation(UNKNOWN_BOARD)
+    payload = {k: v for k, v in observation.payload.items() if k != "type"}
+    assert siege_rank.normalize(observation.model_copy(update={"payload": payload})) == []
 
 
 def test_replay_produces_the_same_keys() -> None:
