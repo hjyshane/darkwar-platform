@@ -60,7 +60,42 @@ describe('readQrPoll', () => {
     expect(
       readQrPoll({ url: `https://store-vn.darkwar-survival.com/#/?uuid=${SAMPLE_QR}` }, SAMPLE_QR),
     ).toEqual({ state: 'moved', store: 'vn', token: SAMPLE_QR });
-    expect(readQrPoll({ url: 'https://example.com/' }, SAMPLE_QR)).toEqual({ state: 'unreadable' });
+  });
+
+  it('names a store it does not know by its host, and keeps nothing else of the link', () => {
+    // What an Australian account most likely got (2026-12-10): a hand-off to a
+    // store this page has not been taught. The token rides in the link; only
+    // the host may come out.
+    const poll = readQrPoll(
+      { url: `https://store-xx.darkwar-survival.com/#/?uuid=${SAMPLE_QR}&lang=en` },
+      SAMPLE_QR,
+    );
+    expect(poll).toEqual({
+      state: 'unreadable',
+      problem: { why: 'other-store', host: 'store-xx.darkwar-survival.com' },
+    });
+    expect(JSON.stringify(poll)).not.toContain(SAMPLE_QR);
+    expect(
+      readQrPoll({ url: `https://user:${SAMPLE_QR}@example.com:8443/p?uuid=x` }, SAMPLE_QR),
+    ).toEqual({ state: 'unreadable', problem: { why: 'other-store', host: 'example.com:8443' } });
+  });
+
+  it('tells a link into our own store it cannot follow from a store it does not know', () => {
+    expect(
+      readQrPoll({ url: 'https://store-vn.darkwar-survival.com/#/?lang=vi' }, SAMPLE_QR),
+    ).toEqual({
+      state: 'unreadable',
+      problem: { why: 'not-followed', host: 'store-vn.darkwar-survival.com' },
+    });
+  });
+
+  it('does not name anything for a link that is not one', () => {
+    for (const url of ['not a link', `javascript:alert('${SAMPLE_QR}')`]) {
+      expect(readQrPoll({ url }, SAMPLE_QR)).toEqual({
+        state: 'unreadable',
+        problem: { why: 'answer' },
+      });
+    }
   });
 
   it('keeps waiting while nobody has scanned', () => {
@@ -91,20 +126,24 @@ describe('readQrPoll', () => {
   });
 
   it('does not guess at an answer it cannot read', () => {
-    expect(readQrPoll(null, SAMPLE_QR)).toEqual({ state: 'unreadable' });
-    expect(readQrPoll({ message: 'hi' }, SAMPLE_QR)).toEqual({ state: 'unreadable' });
-    expect(readQrPoll({ code: 0 }, SAMPLE_QR)).toEqual({ state: 'unreadable' });
-    expect(readQrPoll({ code: 0, result: { token: '123' } }, SAMPLE_QR)).toEqual({
-      state: 'unreadable',
-    });
-    expect(readQrPoll({ code: 0, result: { token: UID, uuid: 'not-a-key' } }, SAMPLE_QR)).toEqual({
-      state: 'unreadable',
-    });
+    const answer = { state: 'unreadable', problem: { why: 'answer' } };
+    expect(readQrPoll(null, SAMPLE_QR)).toEqual(answer);
+    expect(readQrPoll({ message: 'hi' }, SAMPLE_QR)).toEqual(answer);
+    expect(readQrPoll({ code: 'zero' }, SAMPLE_QR)).toEqual(answer);
+  });
+
+  it('does not guess at a login it cannot use', () => {
+    const login = { state: 'unreadable', problem: { why: 'login' } };
+    expect(readQrPoll({ code: 0 }, SAMPLE_QR)).toEqual(login);
+    expect(readQrPoll({ code: 0, result: { token: '123' } }, SAMPLE_QR)).toEqual(login);
+    expect(readQrPoll({ code: 0, result: { token: UID, uuid: 'not-a-key' } }, SAMPLE_QR)).toEqual(
+      login,
+    );
     // A UID a JS number cannot hold exactly would save the key against the
     // wrong digits: refused rather than rounded.
-    expect(readQrPoll({ code: 0, result: { token: '9580000000000001' } }, SAMPLE_QR)).toEqual({
-      state: 'unreadable',
-    });
+    expect(readQrPoll({ code: 0, result: { token: '9580000000000001' } }, SAMPLE_QR)).toEqual(
+      login,
+    );
   });
 });
 

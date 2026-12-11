@@ -2385,6 +2385,12 @@ export const fr: Catalog = {
     'Impossible d’obtenir un QR de la boutique : {problem}',
   'The store answered something this page cannot read.':
     'La boutique a répondu quelque chose que cette page ne peut pas lire.',
+  'This account belongs to a store this page does not know yet: {host}. Send that name to an officer.':
+    'Ce compte appartient à une boutique que cette page ne connaît pas encore : {host}. Envoyez ce nom à un officier.',
+  'The store sent this login on to {host}, and this page could not follow it.':
+    "La boutique a renvoyé cette connexion vers {host}, et cette page n'a pas pu la suivre.",
+  'The store logged in without a character or key this page can use.':
+    'La boutique a ouvert la session sans personnage ni clé que cette page puisse utiliser.',
   'Account from the VN store (the Dark War: Survival VN app)':
     'Compte de la boutique VN (l’app Dark War: Survival VN)',
   'Link for gift codes': 'Lien pour les codes cadeaux',

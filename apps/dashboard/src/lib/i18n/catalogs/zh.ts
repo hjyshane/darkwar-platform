@@ -2277,6 +2277,12 @@ export const zh: Catalog = {
   'Link with the game': '用游戏连接',
   'Could not get a QR from the store: {problem}': '无法从商城获取二维码：{problem}',
   'The store answered something this page cannot read.': '商城返回了本页面无法读取的内容。',
+  'This account belongs to a store this page does not know yet: {host}. Send that name to an officer.':
+    '此账号属于本页面尚不认识的商城：{host}。请把这个名称发给官员。',
+  'The store sent this login on to {host}, and this page could not follow it.':
+    '商城把此次登录转到了 {host}，本页面无法跟随。',
+  'The store logged in without a character or key this page can use.':
+    '商城已登录，但没有返回本页面可用的角色或密钥。',
   'Account from the VN store (the Dark War: Survival VN app)':
     'VN 商城账号（Dark War: Survival VN 应用）',
   'Link for gift codes': '礼包码关联',
