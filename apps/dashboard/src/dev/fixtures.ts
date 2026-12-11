@@ -2483,6 +2483,9 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         ['2026-09-19', [true, 15_200_000], [false, null], [null, null], [true, 9_800_000]],
         ['2026-10-03', [true, 21_000_000], [true, 12_400_000], [true, 4_100_000], [false, null]],
         ['2026-10-17', [true, 34_354_291], [true, 29_355_870], [null, null], [false, null]],
+        // Two inside Season 4, so Participation's event detail has days to show.
+        ['2026-11-14', [true, 38_900_000], [true, 31_200_000], [false, null], [true, 11_050_000]],
+        ['2026-11-28', [true, 41_700_000], [null, null], [true, 6_300_000], [true, 12_900_000]],
       ] as const
     ).flatMap(([day, ...cells]) =>
       [

@@ -9,7 +9,7 @@
 // says nothing about them.
 
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Explain } from '../../components/Explain';
 import { ExportButton } from '../../components/ExportButton';
 import { MemberFilterBar } from '../../components/MemberFilterBar';
@@ -21,6 +21,7 @@ import { exportName } from '../../lib/memberFilter';
 import { type SortState, nextSort } from '../../lib/tableControls';
 import { useMemberFilter } from '../../lib/useMemberFilter';
 import { useLowShare } from '../participation/data';
+import { EventDayLink, EventDetail } from './EventDetail';
 import {
   type BoardSortKey,
   type MemberSeries,
@@ -30,6 +31,7 @@ import {
   foldEventBoard,
   sortMembers,
 } from './data';
+import { boardDetail } from './detail';
 
 const STALE_TIME = 5 * 60_000;
 /** Under this share of the events a member is marked, as on Participation. */
@@ -230,6 +232,11 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
   // Latest and the trend line compare events: one event has nothing to compare.
   const showTrend = report.days.length >= 2;
   const headingId = `${config.kind}-heading`;
+  // The day the detail panel shows; null is the newest. A date in the by-event
+  // table opens its day there.
+  const [detailDay, setDetailDay] = useState<string | null>(null);
+  const detailOf = useCallback((day: string) => boardDetail(report, day), [report]);
+  const detailId = `${config.kind}-event-detail`;
 
   return (
     <section aria-labelledby={headingId} className="participation-screen">
@@ -354,7 +361,7 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
                   return (
                     <tr key={event.day}>
                       <th className="label" scope="row">
-                        {event.day}
+                        <EventDayLink day={event.day} onOpen={setDetailDay} target={detailId} />
                       </th>
                       <td className="num">
                         {event.present}/{report.members.length}
@@ -395,6 +402,20 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
             </table>
           </div>
         </div>
+      )}
+
+      {report.events.length > 0 && (
+        <EventDetail
+          compact={compactScore}
+          day={detailDay}
+          days={report.days}
+          detailOf={detailOf}
+          fileBase={config.kind.replaceAll('_', '-')}
+          hasDamage={hasDamage}
+          hasScore={hasScore}
+          id={detailId}
+          onDay={setDetailDay}
+        />
       )}
 
       {report.events.length > 0 && (
