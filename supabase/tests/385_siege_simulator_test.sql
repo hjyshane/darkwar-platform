@@ -1,4 +1,4 @@
--- 0384: the siege simulator's inputs, one row per alliance.
+-- 0385: the siege simulator's inputs, one row per alliance.
 --
 -- A member reads the alliance's row and cannot write it; an officer
 -- (data.enter) writes it; another alliance's row is never seen; anon and a

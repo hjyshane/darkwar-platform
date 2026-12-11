@@ -6200,6 +6200,7 @@ export type Database = {
           column_id: string
           created_at: string
           created_by: string | null
+          event_id: string
           kind: string
           label: string
           options: Json
@@ -6209,6 +6210,7 @@ export type Database = {
           column_id?: string
           created_at?: string
           created_by?: string | null
+          event_id: string
           kind?: string
           label: string
           options?: Json
@@ -6218,12 +6220,21 @@ export type Database = {
           column_id?: string
           created_at?: string
           created_by?: string | null
+          event_id?: string
           kind?: string
           label?: string
           options?: Json
           sort_order?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "migration_candidate_columns_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "migration_events"
+            referencedColumns: ["event_id"]
+          },
+        ]
       }
       migration_candidates: {
         Row: {
@@ -6231,6 +6242,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           desired_alliance_id: string | null
+          event_id: string
           extra: Json
           game_uid: number | null
           query: string
@@ -6241,6 +6253,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           desired_alliance_id?: string | null
+          event_id: string
           extra?: Json
           game_uid?: number | null
           query: string
@@ -6251,6 +6264,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           desired_alliance_id?: string | null
+          event_id?: string
           extra?: Json
           game_uid?: number | null
           query?: string
@@ -6277,6 +6291,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "alliances"
             referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "migration_candidates_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "migration_events"
+            referencedColumns: ["event_id"]
           },
         ]
       }

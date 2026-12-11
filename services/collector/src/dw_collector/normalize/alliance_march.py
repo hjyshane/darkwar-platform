@@ -2,7 +2,7 @@
 
 An alliance rally and every march joining it, pushed to each member whose
 screen shows the rally as it forms and as it fills. Promoted 2026-12-10 for
-the Zombie Siege simulator (0384), which needs each member's squads and how
+the Zombie Siege simulator (0385), which needs each member's squads and how
 fast they march, and had them only from a file an officer imported.
 
 WHAT A MARCH CARRIES. `leaderMarch` and each of `members` is one march:
@@ -13,7 +13,7 @@ owner (`ownerUid`, `ownerName`, `abbr`), where it goes (`startId` →
 with stars, levels and powers) and whose field 1 is the march's meta, with
 the battle units in 1 (troops x per-troop factor) and the per-troop factor in
 8. Over 2026-11 and 12 the factor was the squad's strength: the analysis
-behind 0384 fitted squad CP ~ e^8.30 * factor^1.82 against arena powers, and
+behind 0385 fitted squad CP ~ e^8.30 * factor^1.82 against arena powers, and
 the simulator applies that fit, not this parser.
 
 A MARCH IS REWRITTEN AS IT GOES. A member joining is pushed with `status` 1

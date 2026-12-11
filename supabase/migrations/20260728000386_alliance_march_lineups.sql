@@ -1,7 +1,7 @@
 -- 0386: alliance_march_snapshots - rally marches, and the siege simulator's
 -- member read built on them.
 --
--- Asked for on 2026-12-10: the siege simulator (0384) should fill its members
+-- Asked for on 2026-12-10: the siege simulator (0385) should fill its members
 -- itself instead of waiting for an officer to import a file. A member there is
 -- a garrison, up to four squads with their heroes and CP, a city and a march
 -- pace. The only place other players' squads arrive with their heroes is a

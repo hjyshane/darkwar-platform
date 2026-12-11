@@ -2385,6 +2385,12 @@ export const fr: Catalog = {
     'Impossible d’obtenir un QR de la boutique : {problem}',
   'The store answered something this page cannot read.':
     'La boutique a répondu quelque chose que cette page ne peut pas lire.',
+  'This account belongs to a store this page does not know yet: {host}. Send that name to an officer.':
+    'Ce compte appartient à une boutique que cette page ne connaît pas encore : {host}. Envoyez ce nom à un officier.',
+  'The store sent this login on to {host}, and this page could not follow it.':
+    "La boutique a renvoyé cette connexion vers {host}, et cette page n'a pas pu la suivre.",
+  'The store logged in without a character or key this page can use.':
+    'La boutique a ouvert la session sans personnage ni clé que cette page puisse utiliser.',
   'Account from the VN store (the Dark War: Survival VN app)':
     'Compte de la boutique VN (l’app Dark War: Survival VN)',
   'Link for gift codes': 'Lien pour les codes cadeaux',
@@ -2823,7 +2829,16 @@ export const fr: Catalog = {
   'Then by': 'Puis par',
   'Reverse the order': "Inverser l'ordre",
   'No member matches these filters.': 'Aucun membre ne correspond à ces filtres.',
-  // The siege simulator (0384).
+  'Event detail': 'Détail de l’événement',
+  'Earlier event': 'Événement précédent',
+  'Later event': 'Événement suivant',
+  '{present} took part · {absent} not there · {unknown} not known':
+    '{present} ont participé · {absent} absents · {unknown} inconnus',
+  'Show every member on this day': 'Voir tous les membres ce jour-là',
+  'This event could not be loaded.': 'Impossible de charger cet événement.',
+  'Nothing recorded for this event in the range.':
+    'Rien d’enregistré pour cet événement sur la période.',
+  // The siege simulator (0385).
   '4 (monthly pass)': '4 (pass mensuel)',
   'All squads out': 'Toutes les escouades dehors',
   'Arena deck': "Défense d'arène",

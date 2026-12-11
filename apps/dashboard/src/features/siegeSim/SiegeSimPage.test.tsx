@@ -1,6 +1,6 @@
 // The siege simulator page with its data layer mocked: what a member sees,
 // what the buttons do, and what an officer's saves send. Whether PostgREST
-// answers is pgTAP's job (supabase/tests/384_siege_simulator_test.sql).
+// answers is pgTAP's job (supabase/tests/385_siege_simulator_test.sql).
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

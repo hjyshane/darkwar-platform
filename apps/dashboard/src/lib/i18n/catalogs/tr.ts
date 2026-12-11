@@ -2356,6 +2356,12 @@ export const tr: Catalog = {
   'Could not get a QR from the store: {problem}': 'Mağazadan QR kodu alınamadı: {problem}',
   'The store answered something this page cannot read.':
     'Mağaza, bu sayfanın okuyamadığı bir yanıt verdi.',
+  'This account belongs to a store this page does not know yet: {host}. Send that name to an officer.':
+    'Bu hesap, bu sayfanın henüz tanımadığı bir mağazaya ait: {host}. Bu adı bir yetkiliye gönder.',
+  'The store sent this login on to {host}, and this page could not follow it.':
+    'Mağaza bu girişi {host} adresine yönlendirdi ve bu sayfa onu izleyemedi.',
+  'The store logged in without a character or key this page can use.':
+    'Mağaza giriş yaptı, ancak bu sayfanın kullanabileceği bir karakter veya anahtar vermedi.',
   'Account from the VN store (the Dark War: Survival VN app)':
     'VN mağazası hesabı (Dark War: Survival VN uygulaması)',
   'Link for gift codes': 'Hediye kodları için bağlantı',
@@ -2791,7 +2797,15 @@ export const tr: Catalog = {
   'Then by': 'Sonra',
   'Reverse the order': 'Sırayı ters çevir',
   'No member matches these filters.': 'Bu filtrelere uyan üye yok.',
-  // The siege simulator (0384).
+  'Event detail': 'Etkinlik ayrıntısı',
+  'Earlier event': 'Önceki etkinlik',
+  'Later event': 'Sonraki etkinlik',
+  '{present} took part · {absent} not there · {unknown} not known':
+    '{present} katıldı · {absent} yok · {unknown} bilinmiyor',
+  'Show every member on this day': 'Bu gündeki tüm üyeleri göster',
+  'This event could not be loaded.': 'Bu etkinlik yüklenemedi.',
+  'Nothing recorded for this event in the range.': 'Bu aralıkta bu etkinlik için kayıt yok.',
+  // The siege simulator (0385).
   '4 (monthly pass)': '4 (aylık kart)',
   'All squads out': 'Tüm takımlar dışarıda',
   'Arena deck': 'Arena savunması',

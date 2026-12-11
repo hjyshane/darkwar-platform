@@ -1,4 +1,4 @@
--- 0384: siege_sim_data - what the Zombie Siege simulator plans with.
+-- 0385: siege_sim_data - what the Zombie Siege simulator plans with.
 --
 -- Asked for on 2026-12-10: the siege simulator, built in a session against the
 -- iPhone journal, as a screen under Tools. It predicts each member's siege
@@ -33,7 +33,7 @@ create table public.siege_sim_data (
 );
 
 comment on table public.siege_sim_data is
-  'Zombie Siege simulator inputs per alliance (0384): members'' garrison and '
+  'Zombie Siege simulator inputs per alliance (0385): members'' garrison and '
   'squads, parameter overrides, the saved plan. Member read, data.enter write.';
 
 create trigger siege_sim_data_set_updated_at
