@@ -1,6 +1,6 @@
 # 인수인계
 
-**갱신 2026-12-10** (0379–0381 줄; 0378 줄은 12-09; 0370–0376 줄은 12-07; 그 밖은 2026-12-03 `main` `0628eb0a` 기준; 재작성 11-15, 전체 재구성은 11-12). 이 문서는 일지가 아니라 **덮어쓰는 현재 상태**다 — 해결된 항목은 지우고, 사연은 `docs/log/`에 남긴다. 4,243줄이던 이전 버전은 달별로 `docs/log/`에 옮겼다(내용 수정 없음). 분할 근거: [handover-split-proposal.md](handover-split-proposal.md).
+**갱신 2026-12-10** (0379–0381·0383 줄; 0378 줄은 12-09; 0370–0376 줄은 12-07; 그 밖은 2026-12-03 `main` `0628eb0a` 기준; 재작성 11-15, 전체 재구성은 11-12). 이 문서는 일지가 아니라 **덮어쓰는 현재 상태**다 — 해결된 항목은 지우고, 사연은 `docs/log/`에 남긴다. 4,243줄이던 이전 버전은 달별로 `docs/log/`에 옮겼다(내용 수정 없음). 분할 근거: [handover-split-proposal.md](handover-split-proposal.md).
 
 > 줄마다 **확인함**(이 문서를 쓰며 파일·git으로 봄) / **미확인**(일지·PR 제목에서 가져옴, 지금 상태를 모름)을 구분한다.
 
@@ -10,6 +10,7 @@
 
 ## 2. 사람 몫 / 막힌 것
 
+- **0383 (Zombie Siege 개인 랭킹 → `siege_scores`) PR (12-10).** `rank.get` type 17(시즈 개인 랭킹, 서버 전체 참가자)을 파서 1.0.0이 `siege_scores`·`siege_score_reads`(읽은 시각)로 넣고, `siege_member_scores(day)`가 멤버당 한 줄로 읽는다. 머지 뒤 주인 몫, **순서대로**: ① `db push` ② 그 **뒤에** 맥 `git pull` + `install-iphone-agent.sh`, Windows Ingest·Sync 재시작(거꾸로 하면 Sync가 없는 테이블에 막힌다) ③ 맥에서 `uv run dw-collector backfill --db ~/dw-data/iphone.db --command rank.get`(11-05·12-10 보드 22번 읽기). **읽는 화면은 다음 PR(Tools › 시즈 시뮬레이터)** — 그 전엔 함수만 있다. 보드는 누가 화면을 열 때만 오므로, 열지 않아도 쌓이게 하려면 수집 계정 `dw-ui-worker` 루틴(좌표는 Windows BlueStacks에서)이 필요하다. `log/2026-12.md` 12-10.
 - **0381 (활동 멤버, 참여 › Who to count on) PR (12-10).** 머지 뒤 주인 몫: `db push` — 그 전에는 화면이 `member_activity` 없음 오류를 낸다. 간부로 열어 CBFW 14일이 1회 추출(주력 65·활동 16·저조 3·휴면 7)과 비슷한지 본다. ACE 결투 보드가 리셋 직후에만 읽혀 결투일이 과소 집계됨(`log/2026-12.md` 12-10).
 - **0380 (알람 @everyone·항목별 멘션, 게임 이벤트 목록, 게임 보드 Restore) PR (12-10) — `db push`를 머지보다 먼저.** 대시보드가 새 열(`schedule_events.ping`, `schedule_categories.ping_everyone`)을 읽으니, 머지가 먼저면 push 전까지 Alarms 탭이 400. 주인이 실수로 지운 블랙골드 알람: 배포 뒤 Alarms › Boards › 「Game boards to restore」에서 Restore(보드를 지웠거나, 다음 읽기가 보드만 다시 만들고 항목은 떨어져 있을 때) 또는 목록 아래 「Hidden game entries」에서 Show again(항목을 숨겼을 때) — 어느 쪽이었는지는 프로덕션을 못 봐서 모름. Restore한 보드는 기본 설정이라 채널·Ping을 다시 넣어야 한다. 웹훅 `@everyone`이 실제로 푸시되는지는 미확인. `log/2026-12.md` 12-10.
 - **0379 (선물 키 만료 → Discord) PR (12-10).** Gift Center 키가 만료(10006)되면 Discord가 연결된 멤버는 키의 연맹 채널에서 태그, 나머지(초대 링크 키·Discord 미연결)는 15분 모아 간부 채널에 이름 목록. DB가 보냄(`alerts-detect`). pgTAP 379만, 실제 전송 미확인. 머지 뒤 주인 몫: ① 두 Windows PC `dw-notify` 재시작(옛 것은 두 번 보냄) ② `db push` ③ 연맹마다 Settings › Notifications에서 **Gift Center key expired**·**… for officers** 켜고 채널 고르기(기본 꺼짐). `runbooks/gift-codes.md` 「0379」.
@@ -18,8 +19,7 @@
 - **`db push` 0364–0369 들어감 (12-04).** 0364–0367은 확인함 — 0367은 계정 페이지 쉴드 칸이 실데이터로 뜬 주인 스크린샷, 넷 다 공개 키로 PostgREST에 물어 마이그레이션마다 새로 만든 열·함수가 있음(방법은 `log/2026-12.md` 12-04); 0368·0369는 밖에서 구별되는 것이 없어 주인 보고(0368은 이미 있던 함수를 같은 이름·인자로 바꾸고, 0369는 `internal`만 건드림). 남은 것: ① 0365 게임 로그인 — 함수 `game-login`도 배포됨(확인함: GET에 `405 POST only`), 실제 스토어·Auth로는 미실행(`runbooks/game-sign-in.md` 「확인」 1–5) ② 0364 — 아래 줄의 재시작·백필 ③ 0366 Ctrl K 검색의 실데이터 속도 미확인(로컬 20만 행에서 15 ms 미만) ④ 0368·0369 선물 키 — push가 다른 연맹 아래 있던 키를 옮기고 농장 계정을 저장 ID로 넣었다(주인 보고, 수는 `runbooks/gift-codes.md`의 쿼리로).
 - **쉴드 만료 알림 (0367, 12-04) — 설정 남음.** 머지·push 끝. 알림 설정 화면에서 On 칸이 가려져 켤 수 없던 것(#715)과 채널 테스트가 채널당 한 번뿐이던 것(#717)도 고쳐 배포됨(확인함, `deploy` 성공). 주인 몫: ① 두 Windows PC `dw-notify` 재시작 — 했는지 모름(옛 것이면 `shield_alert`를 pg_net과 **두 번** 보냄) ② Supabase Auth **Allow manual linking**(Discord로 로그인한 계정은 상관없음) ③ Settings › Operations › Discord notifications › Shield ending **On**(채널 `kill-day`는 골라 둠, 12-04 기준 꺼져 있음) ④ 계정 페이지 **테스트 보내기** → 폰 푸시. PR 2(관리자의 Discord 명단 매칭)는 아직 없음. `runbooks/shield-alerts.md`.
 - **0364 — push 됨(12-04), 재시작·백필은 모름 (12-03, Capital Clash 서버별 창 · Server Clash 텔레포트).** 11-29 Capital Clash는 수집기 인스턴스가 꺼져 있어 **복구 불가**(간부 체크만 남음); 11-28 Server Clash 텔레포트는 잡혔는데 읽는 곳이 없었고, 다른 서버 수도의 시각이 우리 것으로 저장돼 11-14 창이 10분 일찍 끝났다. 주인 몫: ① `db push` 0364(끝) → ② 그 **뒤에** 두 Windows PC Ingest·Sync 재시작(파서 1.1.0이 `server_id`를 보냄; 거꾸로 하면 Sync 400) → ③ 이 PC에서 `dw-collector backfill --command get.king.info --table capital_clash_times`(26 GB 스캔; push는 다시 읽지 말 것). 확인: Capital Clash 11-14 끝 15:30:02, Server Clash 페이지에 11-28. 0353·0354는 프로덕션에 있다(주인이 돌린 쿼리, 0363까지 — 확인함). `log/2026-12.md` 12-03.
-- **대시보드 리뷰 후속 — 실사이트 확인 남음 (11-25).** #672–#684 머지(확인함). 주인 보고(11-25, 미확인): `db push` 0347–0352, #677 `translate` 정리,
-  Supabase 백업 확인 끝. 남은 것: 로그인 상태로 메뉴 편집·캘린더 카테고리·Site values 저장·Change history Undo·댓글 제한(0352)·CSP(지도·이미지·실시간), 데스크톱 Chrome 번역, 폰 사이드바 — 주인이 실사이트 확인을 건너뜀. `log/2026-11.md` 11-24·25.
+- **대시보드 리뷰 후속 — 실사이트 확인 남음 (11-25).** #672–#684 머지(확인함). 주인 보고(11-25, 미확인): `db push` 0347–0352, #677 `translate` 정리, Supabase 백업 확인 끝. 남은 것: 로그인 상태로 메뉴 편집·캘린더 카테고리·Site values 저장·Change history Undo·댓글 제한(0352)·CSP(지도·이미지·실시간), 데스크톱 Chrome 번역, 폰 사이드바 — 주인이 실사이트 확인을 건너뜀. `log/2026-11.md` 11-24·25.
 - **메인 PC Ingest — 키 들어감, 경계 손실 고침 (11-24, 확인함).** 11-20부터 이 PC의 `.env`에 `DW_APS_ZSTD_KEY_FILE`이
   없어 압축 응답을 전부 버리고 있었다(`aps_zstd_key_unset`; 11-18 "Windows Ingest가 키로 돈다"는 미니 PC 얘기).
   11-24 00:10 EST 키(`C:\DW_data\aps_zstd_v1_key.txt`, 미니 PC와 같은 `sha256=e9ed2813695e`) + #669(파일 경계
