@@ -1,0 +1,561 @@
+{
+  "observation_id": "00000000-0000-4000-8000-000000038821",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "domain.al.war.member.score.his",
+  "captured_at": "2026-12-11T01:45:32.674154+00:00",
+  "collected_from_server_id": 580,
+  "payload": {
+    "_id": 211,
+    "_time": 18,
+    "alInfo": {
+      "abbr": "F851",
+      "alIcon": "1;1;1;1",
+      "alName": "Alliance f8516d",
+      "allianceId": "f8516dc0aa8fbaeee1998d518e36e478",
+      "attack": 2,
+      "serverId": 580
+    },
+    "memberScores": [
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 844285",
+        "pic": "",
+        "picVer": 39,
+        "score": 11057795,
+        "sex": 1,
+        "uid": "9844285734000580"
+      },
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 558171",
+        "pic": "",
+        "picVer": 0,
+        "score": 2742841,
+        "sex": 0,
+        "uid": "9558171083000580"
+      },
+      {
+        "country": "US",
+        "headSkinET": 1811988000000,
+        "headSkinId": 20002,
+        "name": "Player 496541",
+        "pic": "",
+        "picVer": 12,
+        "score": 210503474,
+        "sex": 2,
+        "uid": "9496541422000580"
+      },
+      {
+        "country": "SG",
+        "headSkinET": 0,
+        "headSkinId": 20033,
+        "name": "Player 333408",
+        "pic": "",
+        "picVer": 0,
+        "score": 4925464,
+        "sex": 1,
+        "uid": "9333408400000580"
+      },
+      {
+        "country": "MX",
+        "name": "Player 523246",
+        "pic": "",
+        "picVer": 25,
+        "score": 4188484,
+        "sex": 2,
+        "uid": "9523246659000578"
+      },
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20033,
+        "name": "Player 885972",
+        "pic": "",
+        "picVer": 5,
+        "score": 10836534,
+        "sex": 1,
+        "uid": "9885972401000578"
+      },
+      {
+        "country": "MY",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 366324",
+        "pic": "",
+        "picVer": 6,
+        "score": 43573,
+        "sex": 2,
+        "uid": "9366324656000580"
+      },
+      {
+        "country": "UN",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 970392",
+        "pic": "",
+        "picVer": 0,
+        "score": 250657,
+        "sex": 1,
+        "uid": "9970392078000580"
+      },
+      {
+        "country": "SK",
+        "headSkinET": 0,
+        "headSkinId": 20051,
+        "name": "Player 008291",
+        "pic": "",
+        "picVer": 16,
+        "score": 9610697,
+        "sex": 2,
+        "uid": "9008291043000578"
+      },
+      {
+        "country": "MY",
+        "name": "Player 003452",
+        "pic": "",
+        "picVer": 4,
+        "score": 7588109,
+        "sex": 1,
+        "uid": "9003452480000588"
+      },
+      {
+        "country": "US",
+        "headSkinET": 0,
+        "headSkinId": 20052,
+        "name": "Player 756834",
+        "pic": "",
+        "picVer": 4,
+        "score": 10119040,
+        "sex": 1,
+        "uid": "9756834603000580"
+      },
+      {
+        "country": "US",
+        "headSkinET": 0,
+        "headSkinId": 20052,
+        "name": "Player 062552",
+        "pic": "",
+        "picVer": 13,
+        "score": 59323,
+        "sex": 2,
+        "uid": "9062552519000577"
+      },
+      {
+        "country": "US",
+        "headSkinET": 0,
+        "headSkinId": 20052,
+        "name": "Player 974268",
+        "pic": "",
+        "picVer": 0,
+        "score": 3303634,
+        "sex": 1,
+        "uid": "9974268627000580"
+      },
+      {
+        "country": "GB",
+        "headSkinET": 0,
+        "headSkinId": 20033,
+        "name": "Player 804140",
+        "pic": "",
+        "picVer": 13,
+        "score": 349684,
+        "sex": 1,
+        "uid": "9804140282000578"
+      },
+      {
+        "country": "AU",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 401956",
+        "pic": "",
+        "picVer": 1,
+        "score": 806037,
+        "sex": 2,
+        "uid": "9401956440000580"
+      },
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20052,
+        "name": "Player 773973",
+        "pic": "",
+        "picVer": 0,
+        "score": 12573157,
+        "sex": 0,
+        "uid": "9773973814000580"
+      },
+      {
+        "country": "US",
+        "headSkinET": 0,
+        "headSkinId": 20013,
+        "name": "Player 631226",
+        "pic": "",
+        "picVer": 14,
+        "score": 10356211,
+        "sex": 1,
+        "uid": "9631226586000577"
+      },
+      {
+        "country": "MY",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 058340",
+        "pic": "",
+        "picVer": 7,
+        "score": 6255419,
+        "sex": 1,
+        "uid": "9058340950000588"
+      },
+      {
+        "country": "KR",
+        "headSkinET": 0,
+        "headSkinId": 20051,
+        "name": "Player 473022",
+        "pic": "",
+        "picVer": 12,
+        "score": 121585310,
+        "sex": 2,
+        "uid": "9473022442000580"
+      },
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20045,
+        "name": "Player 124755",
+        "pic": "",
+        "picVer": 23,
+        "score": 12078467,
+        "sex": 1,
+        "uid": "9124755121000580"
+      },
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20052,
+        "name": "Player 946031",
+        "pic": "",
+        "picVer": 6,
+        "score": 11063400,
+        "sex": 2,
+        "uid": "9946031589000580"
+      },
+      {
+        "country": "FI",
+        "headSkinET": 1799028000000,
+        "headSkinId": 20002,
+        "name": "Player 676839",
+        "pic": "",
+        "picVer": 2,
+        "score": 2758854,
+        "sex": 2,
+        "uid": "9676839953000580"
+      },
+      {
+        "country": "KR",
+        "headSkinET": 0,
+        "headSkinId": 20033,
+        "name": "Player 690134",
+        "pic": "",
+        "picVer": 2,
+        "score": 3878016,
+        "sex": 0,
+        "uid": "9690134735000580"
+      },
+      {
+        "country": "US",
+        "headSkinET": 0,
+        "headSkinId": 20028,
+        "name": "Player 376858",
+        "pic": "",
+        "picVer": 132,
+        "score": 74941280,
+        "sex": 2,
+        "uid": "9376858987000580"
+      },
+      {
+        "country": "SV",
+        "headSkinET": 1800324000000,
+        "headSkinId": 20002,
+        "name": "Player 808480",
+        "pic": "",
+        "picVer": 5,
+        "score": 3213952,
+        "sex": 2,
+        "uid": "9808480940000580"
+      },
+      {
+        "country": "UN",
+        "name": "Player 506610",
+        "pic": "",
+        "picVer": 11,
+        "score": 7628404,
+        "sex": 2,
+        "uid": "9506610204000588"
+      },
+      {
+        "country": "ID",
+        "name": "Player 635224",
+        "pic": "",
+        "picVer": 2,
+        "score": 18289725,
+        "sex": 2,
+        "uid": "9635224307000570"
+      },
+      {
+        "country": "CA",
+        "headSkinET": 0,
+        "headSkinId": 20033,
+        "name": "Player 622331",
+        "pic": "",
+        "picVer": 1,
+        "score": 601351,
+        "sex": 2,
+        "uid": "9622331289000580"
+      },
+      {
+        "country": "TW",
+        "headSkinET": 0,
+        "headSkinId": 20052,
+        "name": "Player 492051",
+        "pic": "",
+        "picVer": 13,
+        "score": 105707369,
+        "sex": 1,
+        "uid": "9492051009000588"
+      },
+      {
+        "country": "ID",
+        "headSkinET": 0,
+        "headSkinId": 20007,
+        "name": "Player 818549",
+        "pic": "",
+        "picVer": 66,
+        "score": 2180982,
+        "sex": 1,
+        "uid": "9818549920000571"
+      },
+      {
+        "country": "UN",
+        "headSkinET": 0,
+        "headSkinId": 20051,
+        "name": "Player 199787",
+        "pic": "",
+        "picVer": 32,
+        "score": 13319718,
+        "sex": 2,
+        "uid": "9199787489000580"
+      },
+      {
+        "country": "US",
+        "name": "Player 356153",
+        "pic": "",
+        "picVer": 43,
+        "score": 16924016,
+        "sex": 1,
+        "uid": "9356153585000580"
+      },
+      {
+        "country": "US",
+        "headSkinET": 0,
+        "headSkinId": 20007,
+        "name": "Player 105284",
+        "pic": "",
+        "picVer": 79,
+        "score": 61662433,
+        "sex": 2,
+        "uid": "9105284188000580"
+      },
+      {
+        "country": "MX",
+        "headSkinET": 1799287200000,
+        "headSkinId": 20002,
+        "name": "Player 721615",
+        "pic": "",
+        "picVer": 8,
+        "score": 2926074,
+        "sex": 1,
+        "uid": "9721615725000578"
+      },
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 611394",
+        "pic": "",
+        "picVer": 1,
+        "score": 1115994,
+        "sex": 1,
+        "uid": "9611394172000580"
+      },
+      {
+        "country": "CL",
+        "headSkinET": 0,
+        "headSkinId": 20033,
+        "name": "Player 346371",
+        "pic": "",
+        "picVer": 26,
+        "score": 8570803,
+        "sex": 2,
+        "uid": "9346371644000578"
+      },
+      {
+        "country": "UN",
+        "headSkinET": 1799632800000,
+        "headSkinId": 20002,
+        "name": "Player 669598",
+        "pic": "",
+        "picVer": 24,
+        "score": 1931002,
+        "sex": 2,
+        "uid": "9669598351000578"
+      },
+      {
+        "country": "PH",
+        "headSkinET": 1797645600000,
+        "headSkinId": 20002,
+        "name": "Player 857609",
+        "pic": "",
+        "picVer": 95,
+        "score": 9466171,
+        "sex": 1,
+        "uid": "9857609889000588"
+      },
+      {
+        "country": "KR",
+        "name": "Player 091760",
+        "pic": "",
+        "picVer": 75,
+        "score": 7225695,
+        "sex": 2,
+        "uid": "9091760303000588"
+      },
+      {
+        "country": "JP",
+        "headSkinET": 0,
+        "headSkinId": 20045,
+        "name": "Player 818054",
+        "pic": "",
+        "picVer": 32,
+        "score": 1418207,
+        "sex": 2,
+        "uid": "9818054309000578"
+      },
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20033,
+        "name": "Player 749677",
+        "pic": "",
+        "picVer": 13,
+        "score": 7871821,
+        "sex": 2,
+        "uid": "9749677886000580"
+      },
+      {
+        "country": "TW",
+        "headSkinET": 0,
+        "headSkinId": 20033,
+        "name": "Player 677731",
+        "pic": "",
+        "picVer": 27,
+        "score": 2793974,
+        "sex": 2,
+        "uid": "9677731327000580"
+      },
+      {
+        "country": "TR",
+        "name": "Player 228007",
+        "pic": "",
+        "picVer": 15,
+        "score": 532322,
+        "sex": 1,
+        "uid": "9228007877000580"
+      },
+      {
+        "country": "KR",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 284362",
+        "pic": "",
+        "picVer": 7,
+        "score": 111823,
+        "sex": 0,
+        "uid": "9284362583000588"
+      },
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 728499",
+        "pic": "",
+        "picVer": 0,
+        "score": 2600150,
+        "sex": 1,
+        "uid": "9728499006000580"
+      },
+      {
+        "country": "US",
+        "headSkinET": 0,
+        "headSkinId": 20046,
+        "name": "Player 262061",
+        "pic": "",
+        "picVer": 1,
+        "score": 448916,
+        "sex": 2,
+        "uid": "9262061968000580"
+      },
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 562779",
+        "pic": "",
+        "picVer": 1,
+        "score": 403462,
+        "sex": 1,
+        "uid": "9562779314000580"
+      },
+      {
+        "country": "GR",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 564759",
+        "pic": "",
+        "picVer": 4,
+        "score": 5724997,
+        "sex": 1,
+        "uid": "9564759503000580"
+      },
+      {
+        "country": "VN",
+        "name": "Player 834342",
+        "pic": "",
+        "picVer": 12,
+        "score": 55161,
+        "sex": 1,
+        "uid": "9834342221000580"
+      },
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20033,
+        "name": "Player 816562",
+        "pic": "",
+        "picVer": 2,
+        "score": 392558,
+        "sex": 1,
+        "uid": "9816562578000580"
+      }
+    ]
+  },
+  "request": {
+    "_id": 211,
+    "_sig": "<masked:str>",
+    "allianceId": "f8516dc0aa8fbaeee1998d518e36e478",
+    "flag": 1796702400000
+  }
+}

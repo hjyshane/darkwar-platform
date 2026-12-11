@@ -70,8 +70,11 @@ _TABLE_ORDER = [
     "black_money_signup_snapshots",
     "black_money_battle_snapshots",
     "black_money_score_snapshots",
-    # Furnace Fury member boards (0212): a player and an alliance each.
+    # Furnace Fury member boards (0212): a player and an alliance each. The
+    # history screen's boards land here too (0388).
     "furnace_fury_scores",
+    # Furnace Fury battles, one row per side (0388): an alliance each.
+    "furnace_fury_wars",
     # Capital Clash: the top-100 score board and the relocations (0287). A
     # player each.
     "capital_clash_scores",

@@ -1,0 +1,86 @@
+{
+  "observation_id": "00000000-0000-4000-8000-000000038805",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "domain.al.his",
+  "captured_at": "2026-12-11T01:45:28.887626+00:00",
+  "collected_from_server_id": 580,
+  "payload": {
+    "_id": 208,
+    "_time": 1,
+    "warHis": [
+      {
+        "endTime": 1796706000000,
+        "ko": 1,
+        "readyTime": 1796702400000,
+        "seasonChangeScore": -1334905,
+        "startTime": 1796702400000,
+        "t": 1796704452624,
+        "vsInfo": [
+          {
+            "abbr": "F851",
+            "alIcon": "1;1;1;1",
+            "alName": "Alliance f8516d",
+            "alScore": 94250663,
+            "allianceId": "f8516dc0aa8fbaeee1998d518e36e478",
+            "allianceSeasonScore": 13349051,
+            "changeRank": -2,
+            "crashtc": 0,
+            "crashwb": 0,
+            "createtc": 1,
+            "fightMember": 50,
+            "isAtk": 2,
+            "isWin": 0,
+            "occupy": 0,
+            "placeAssemble": 0,
+            "serverId": 580
+          }
+        ]
+      },
+      {
+        "endTime": 1796133600000,
+        "readyTime": 1796130000000,
+        "seasonChangeScore": -1058728,
+        "startTime": 1796130000000,
+        "t": 1796133603021,
+        "vsInfo": [
+          {
+            "abbr": "F851",
+            "alIcon": "1;1;1;1",
+            "alName": "Alliance f8516d",
+            "alScore": 0,
+            "allianceId": "f8516dc0aa8fbaeee1998d518e36e478",
+            "allianceSeasonScore": 10587282,
+            "changeRank": 0,
+            "crashtc": 0,
+            "crashwb": 0,
+            "createtc": 3,
+            "fightMember": 0,
+            "isAtk": 1,
+            "isWin": 0,
+            "occupy": 0,
+            "placeAssemble": 0,
+            "serverId": 580
+          },
+          {
+            "abbr": "EA07",
+            "alIcon": "1;1;1;1",
+            "alName": "Alliance ea0779",
+            "alScore": 0,
+            "allianceId": "ea0779fbfd36ae375e22ade7b93a6eec",
+            "allianceSeasonScore": 11385733,
+            "changeRank": 0,
+            "crashtc": 0,
+            "crashwb": 0,
+            "createtc": 3,
+            "fightMember": 0,
+            "isAtk": 2,
+            "isWin": 1,
+            "occupy": 0,
+            "placeAssemble": 1058728,
+            "serverId": 571
+          }
+        ]
+      }
+    ]
+  }
+}

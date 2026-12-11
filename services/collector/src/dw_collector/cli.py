@@ -31,6 +31,7 @@ from dw_collector.protocol.pcapng import (
     restore_streams,
     snapshot_streams,
 )
+from dw_collector.request_log import with_request
 from dw_collector.storage.journal import Journal, is_locked
 from dw_collector.sync.worker import DrainStats, SyncConfig, SyncWorker
 
@@ -170,6 +171,8 @@ def renormalize(
                     collected_from_server_id=server_id,
                     payload=json.loads(payload),
                 )
+                # Paired from the SOURCE journal, where the requests are.
+                observation = with_request(reader, observation)
                 rows = pipeline.process(observation)
             except (json.JSONDecodeError, ValidationError, pipeline.UnknownCommandError):
                 # One unparseable observation must not stop the other 1,983.
@@ -266,6 +269,7 @@ def backfill(
                     collected_from_server_id=server_id,
                     payload=json.loads(payload),
                 )
+                observation = with_request(journal.conn, observation)
                 rows = pipeline.process(observation)
             except (json.JSONDecodeError, ValidationError, pipeline.UnknownCommandError):
                 # One unreadable payload must not stop the rest, same as

@@ -24,6 +24,21 @@
       "verdict": "승격 완료 — Furnace Fury (2026-10-03 · 파서 1.0.0, 0212)"
     },
     {
+      "command": "domain.al.his",
+      "status": "promoted",
+      "verdict": "승격 — Furnace Fury(소울 스톤 쟁탈전) 기록 화면 (2026-12-11 · 파서 1.0.0, 0388)"
+    },
+    {
+      "command": "domain.al.war.result",
+      "status": "promoted",
+      "verdict": "승격 — Furnace Fury(소울 스톤 쟁탈전) 기록 화면 (2026-12-11 · 파서 1.0.0, 0388)"
+    },
+    {
+      "command": "domain.al.war.member.score.his",
+      "status": "promoted",
+      "verdict": "승격 — Furnace Fury(소울 스톤 쟁탈전) 기록 화면 (2026-12-11 · 파서 1.0.0, 0388)"
+    },
+    {
       "command": "al.show.help",
       "status": "rejected",
       "verdict": "거절"

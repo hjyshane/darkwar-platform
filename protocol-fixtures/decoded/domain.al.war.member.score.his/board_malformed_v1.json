@@ -1,0 +1,60 @@
+{
+  "observation_id": "00000000-0000-4000-8000-000000038824",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "domain.al.war.member.score.his",
+  "captured_at": "2026-12-11T01:45:32.674154+00:00",
+  "collected_from_server_id": 580,
+  "payload": {
+    "_id": 211,
+    "_time": 18,
+    "alInfo": {
+      "abbr": "F851",
+      "alIcon": "1;1;1;1",
+      "alName": "Alliance f8516d",
+      "allianceId": "f8516dc0aa8fbaeee1998d518e36e478",
+      "attack": 2,
+      "serverId": 580
+    },
+    "memberScores": [
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 844285",
+        "pic": "",
+        "picVer": 39,
+        "score": 11057795,
+        "sex": 1,
+        "uid": "9844285734000580"
+      },
+      {
+        "country": "VN",
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "name": "Player 558171",
+        "pic": "",
+        "picVer": 0,
+        "score": 2742841,
+        "sex": 0,
+        "uid": "not-a-uid"
+      },
+      {
+        "country": "US",
+        "headSkinET": 1811988000000,
+        "headSkinId": 20002,
+        "name": "Player 496541",
+        "pic": "",
+        "picVer": 12,
+        "score": 210503474,
+        "sex": 2,
+        "uid": "9496541422000580"
+      }
+    ]
+  },
+  "request": {
+    "_id": 211,
+    "_sig": "<masked:str>",
+    "allianceId": "f8516dc0aa8fbaeee1998d518e36e478",
+    "flag": 1796702400000
+  }
+}

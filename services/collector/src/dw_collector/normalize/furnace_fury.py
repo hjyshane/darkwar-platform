@@ -66,15 +66,34 @@ class _Payload(BaseModel):
     members: list[_Member] = Field(default_factory=list, alias="memberScores")
 
 
-def _game_day(captured_at: datetime) -> date:
-    return (captured_at.astimezone(UTC) - _DAY_TURNS).date()
+def game_day(at: datetime) -> date:
+    """The game day an instant falls in (02:00 UTC turnover)."""
+    return (at.astimezone(UTC) - _DAY_TURNS).date()
 
 
 @register("al.fight.act.member.score")
 def normalize(observation: Observation) -> list[NormalizedRow]:
+    return board_rows(
+        observation, held_on=game_day(observation.captured_at), parser_version=PARSER_VERSION
+    )
+
+
+def board_rows(
+    observation: Observation,
+    *,
+    held_on: date,
+    parser_version: str,
+    key_command: str | None = None,
+) -> list[NormalizedRow]:
+    """One furnace_fury_scores row per member of a board, dated `held_on`.
+
+    Shared with the history board (furnace_fury_history.py), which dates it by
+    its battle instead of by when it was read and keys it in this command's
+    namespace (`key_command`), so the same member entry seen on the day and
+    from the history screen is one row, not two.
+    """
     payload = _Payload.model_validate(observation.payload)
     raw_members: list[dict[str, Any]] = observation.payload.get("memberScores") or []
-    held_on = _game_day(observation.captured_at)
     alliance = payload.alliance
     alliance_server = alliance.server_id or observation.collected_from_server_id
 
@@ -91,6 +110,7 @@ def normalize(observation: Observation) -> list[NormalizedRow]:
             f"furnace:{alliance.alliance_id}:{game_uid}",
             held_on.isoformat(),
             raw_member,
+            key_command=key_command,
         )
         rows.append(
             NormalizedRow(
@@ -99,7 +119,7 @@ def normalize(observation: Observation) -> list[NormalizedRow]:
                 row={
                     "observation_id": str(observation.observation_id),
                     "source_command": observation.source_command,
-                    "parser_version": PARSER_VERSION,
+                    "parser_version": parser_version,
                     "captured_at": observation.captured_at.isoformat(),
                     "collector_id": str(observation.collector_id),
                     "collected_from_server_id": observation.collected_from_server_id,
