@@ -561,6 +561,9 @@ export const EVENTS_HUB_TABS: ReadonlyArray<NavTab> = [
   { route: 'serverClash', hash: '#/server-clash', label: 'Server Clash' },
   // Each member's siege score and whether they were seen online (0383).
   { route: 'zombieSiege', hash: '#/zombie-siege', label: 'Zombie Siege' },
+  // Trade Shop war teams: who is usually online, i5 leaders, spots round each
+  // shop (0393). Members read the live plan and say when they cannot come.
+  { route: 'tradeShop', hash: '#/trade-shop', label: 'Trade Shop' },
   // Every member against every event, plus the ones only an officer can
   // record (0204). Member-only at the policy level, so no capability gate.
   { route: 'participation', hash: '#/participation', label: 'Participation' },

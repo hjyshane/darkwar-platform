@@ -137,6 +137,13 @@ export const ROUTE_DEFS = {
     section: 'alliance',
     tabKey: 'events',
   },
+  // Trade Shop war teams and each member's spot (0393).
+  tradeShop: {
+    hash: '#/trade-shop',
+    icon: 'participation',
+    section: 'alliance',
+    tabKey: 'events',
+  },
   participation: {
     hash: '#/participation',
     icon: 'participation',

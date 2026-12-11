@@ -64,6 +64,17 @@ test('the catalogue of shapes is not on the formation topic', () => {
   expect(queryKeysForTopic('hive_formation_templates')).toEqual([['hive', 'templates']]);
 });
 
+test('a Trade Shop plan or absence reaches the members and the planner', () => {
+  // A live plan is where members read their spot, and an absence is what
+  // the planner's auto-build drops; without this a screen open since
+  // before the change keeps the old coordinates until a reload.
+  expect(queryKeysForTopic('trade_war_plans')).toEqual([
+    ['tradeWar', 'plans'],
+    ['tradeWar', 'detail'],
+    ['tradeWar', 'absences'],
+  ]);
+});
+
 test('unknown topics invalidate nothing', () => {
   expect(queryKeysForTopic('battle_report_ingests')).toEqual([]);
 });

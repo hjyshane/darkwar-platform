@@ -54,6 +54,7 @@ export const NAMES: ReadonlySet<string> = new Set([
   'Capital Clash',
   'Server Clash',
   'Zombie Siege',
+  'Trade Shop',
   'Alliance Duel',
   'Survival Preparedness',
   'Hive',
