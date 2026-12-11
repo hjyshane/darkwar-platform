@@ -153,12 +153,14 @@ vacuum (full, analyze) public.arena_entries;
 ### 이후
 
 `season_building_snapshots`(0.56 GB)는 출석 점수가 읽으므로 여기서 판단하지 않았다.
+2026-12-11에 1.7 GB가 되어 0394가 "30일 + 건물별 최신"을 정했다(아래 맨 끝 절).
 
 ### 매일 자동 (0258)
 
 `retention-daily`(pg_cron, 04:23 UTC)가 `internal.retention_daily()`를 부른다. 한 번에 최대
 5라운드(테이블당 5 x 20000행)만 지우고, 마지막 허용 라운드까지 일이 남아 있으면
-`behind = true`로 기록한다. 매 실행은 `internal.retention_runs`에 DB 크기와 지운 행 수를 남긴다.
+`behind = true`로 기록한다. **0394부터 50라운드**(테이블당 하루 100만 행) — 5라운드로는 지도가
+쌓이는 속도를 못 따라가 1,160만 행이 됐다(맨 끝 절). 매 실행은 `internal.retention_runs`에 DB 크기와 지운 행 수를 남긴다.
 
 ```sql
 select ran_at, pg_size_pretty(db_bytes) size, deleted, behind, over_limit
@@ -250,3 +252,67 @@ select n.nspname, pg_size_pretty(sum(pg_total_relation_size(c.oid))) as size
 from pg_class c join pg_namespace n on n.oid = c.relnamespace
 where c.relkind in ('r', 'm', 't') group by 1 order by sum(pg_total_relation_size(c.oid)) desc limit 10;
 ```
+
+
+## 25 GB → 8 GB 아래로 — 2026-12-11 (0394)
+
+`storage_report`로 잰 합이 **25.1 GB**였다. 지도 기지(`world_city_snapshots`) 15 GB·1,160만 행,
+아레나(영웅·항목·보드) 약 3.5 GB, 시즌 건물 1.7 GB·141만 행. 지도는 0302 규칙(하루 + 기지별
+최신)이 맞았는데 **매일 작업이 하루 10만 행까지만 지워서** 쌓이는 속도를 못 따라갔다.
+아레나와 시즌 건물은 주인이 같은 날 기준을 정했다.
+
+| 테이블 | 남기는 것 (0394) | 왜 그 예외가 있나 |
+|---|---|---|
+| `world_city_snapshots` | 하루 + 기지별 최신 + **수도전 시간대 전부** | 수도전 판정(0289/0290, 180일 보드)이 전투 중 도시 위치를 읽는다 |
+| `arena_entries`(영웅은 따라 지워짐), `arena_snapshots` | 2주 + **플레이어별 최신 항목** | 시즈 시뮬레이터가 멤버의 최신 아레나 덱을 쓴다(0386/0387) |
+| `season_building_snapshots` | 30일 + **건물별 최신** | 참여 보고서의 레벨 상승(0290)과 랭크의 연구소 레벨(0378)이 기간 시작 레벨을 읽는다. 손으로 정한 기간이 3~4주 |
+
+알고 받아들인 것: Server Clash 비교(0345)의 "기지가 옮겼다·보호막이 바뀌었다"는 이제 최근
+하루만 본다(전투력·킬·본부·트럭은 그대로). 30일보다 오래된 랭크 기간을 **다시 만들면** 시작
+레벨을 못 찾는다 — 이미 만든 점수는 저장돼 있어 바뀌지 않는다.
+
+### 순서 (0394가 적용된 뒤, SQL Editor)
+
+1. **잰다.**
+
+   ```sql
+   select * from public.storage_report(10);
+   select pg_size_pretty(pg_database_size(current_database()));
+   ```
+
+2. **센다.** 아무것도 지우지 않는다. 지도 1,160만 행을 훑어서 몇 분 걸릴 수 있다.
+
+   ```sql
+   select * from public.retention_purge();
+   ```
+
+   `world_city_snapshots`가 1,000만 행대, `arena_entries`·`season_building_snapshots`가 각각
+   수십만~100만 행대면 예상대로다. `arena_snapshots`는 이 단계에서 적게 나온다 — 보드는 항목이
+   먼저 지워진 뒤에야 비기 때문이다.
+
+3. **지운다.** 빈 결과가 나올 때까지 같은 줄을 반복한다. 호출당 테이블마다 최대 200만 행이라
+   지도는 6번쯤이다. 수집기는 계속 써도 된다(행 단위 잠금).
+
+   ```sql
+   select * from public.retention_purge(true, p_batch => 2000000);
+   ```
+
+   타임아웃이 나면 `p_batch => 500000`으로 줄인다.
+
+4. **디스크를 돌려받는다.** 한 줄씩, 하나가 끝난 뒤 다음 줄. `VACUUM FULL`은 그 테이블을 잠가서
+   그동안 지도·아레나·시즌 화면과 수집기의 그 테이블 쓰기가 기다린다(끝나면 이어진다).
+   지도가 가장 오래 걸린다(15 GB 파일을 한 번 읽는다).
+
+   ```sql
+   vacuum (full, analyze) public.world_city_snapshots;
+   vacuum (full, analyze) public.arena_entry_heroes;
+   vacuum (full, analyze) public.arena_entries;
+   vacuum (full, analyze) public.arena_snapshots;
+   vacuum (full, analyze) public.season_building_snapshots;
+   ```
+
+5. 1번을 다시 돌려 줄었는지 본다. Supabase는 늘어난 디스크를 자동으로 줄이지 않으므로 사용량이
+   내려온 뒤 대시보드에서 디스크 크기를 확인한다.
+
+지운 행은 되돌릴 수 없다. 원본은 수집기 저널에만 남고, 저널도 정리(`prune-journal`)하면 사라진다.
+
