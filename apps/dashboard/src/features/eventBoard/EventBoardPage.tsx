@@ -11,16 +11,21 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Explain } from '../../components/Explain';
+import { ExportButton } from '../../components/ExportButton';
+import { MemberFilterBar } from '../../components/MemberFilterBar';
 import { SortableTh } from '../../components/SortableTh';
 import { StatTile } from '../../components/StatTile';
 import { Sparkline } from '../../components/ui/Sparkline';
 import { rich, useT } from '../../lib/i18n';
+import { exportName } from '../../lib/memberFilter';
 import { type SortState, nextSort } from '../../lib/tableControls';
+import { useMemberFilter } from '../../lib/useMemberFilter';
 import { useLowShare } from '../participation/data';
 import {
   type BoardSortKey,
   type MemberSeries,
   compactScore,
+  eventBoardCsv,
   fetchEventBoard,
   foldEventBoard,
   sortMembers,
@@ -207,6 +212,13 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
     () => sortMembers(report.members, sort.key as BoardSortKey, sort.direction === 'desc'),
     [report.members, sort],
   );
+  // Who the member table and its export hold. The strip and the by-event
+  // table stay the whole alliance's.
+  const members = useMemberFilter(
+    rows,
+    (member) => member.member_rank,
+    (member) => member.player_id,
+  );
 
   const latest = report.events.at(-1);
   const best = report.events.reduce<(typeof report.events)[number] | null>(
@@ -388,6 +400,16 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
       {report.events.length > 0 && (
         <div className="panel participation-board" data-tour="board-by-member">
           <h3>{t('By member')}</h3>
+          <MemberFilterBar {...members.bar}>
+            <ExportButton
+              columns={eventBoardCsv(report, members.levelOf)}
+              filename={exportName(config.kind.replaceAll('_', '-'), members.filter)}
+              rows={members.rows}
+            />
+          </MemberFilterBar>
+          {members.rows.length === 0 && (
+            <p className="empty">{t('No member matches these filters.')}</p>
+          )}
           <div className="table-wrap">
             <table className="compact">
               <thead>
@@ -435,7 +457,7 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((member) => (
+                {members.rows.map((member) => (
                   <MemberRow
                     days={report.days}
                     hasDamage={hasDamage}

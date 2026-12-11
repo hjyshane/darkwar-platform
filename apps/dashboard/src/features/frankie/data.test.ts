@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { CSV_BOM, toCsv } from '../../lib/csv';
 import {
   type BossCell,
   type BossGridRow,
   cellsOfGrid,
   compactDamage,
   foldBossDamage,
+  frankieCsv,
   sortMembers,
 } from './data';
 
@@ -145,5 +147,29 @@ describe('cellsOfGrid', () => {
     expect(cellsOfGrid([{ ...base, events: { '2026-10-05': 7 } }])).toEqual([
       expect.objectContaining({ event_day: '2026-10-05', damage: null, source: null }),
     ]);
+  });
+});
+
+describe('frankieCsv', () => {
+  const report = foldBossDamage(GRID);
+  const table = toCsv(
+    report.members,
+    frankieCsv(report.days, () => 28),
+  )
+    .slice(CSV_BOM.length)
+    .split('\r\n')
+    .map((line) => line.split(','));
+  const header = table[0] ?? [];
+  const bravo = table.find((cells) => cells[0] === 'Bravo') ?? [];
+
+  it('carries rank and tower level beside the totals', () => {
+    expect(header.slice(0, 4)).toEqual(['Member', 'Game rank (R1-R5)', 'Tower level (now)', 'Hit']);
+    expect(bravo[header.indexOf('Tower level (now)')]).toBe('28');
+    expect(bravo[header.indexOf('Game rank (R1-R5)')]).toBe('3');
+  });
+
+  it('writes each event as its damage, empty where there is none', () => {
+    expect(bravo[header.indexOf('2026-10-05')]).toBe('50');
+    expect(bravo[header.indexOf('2026-10-11')]).toBe('');
   });
 });

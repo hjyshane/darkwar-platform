@@ -6,6 +6,7 @@
 // is an absence, the one event where a blank counts against somebody.
 
 import type { Json } from '@dw/shared-types';
+import type { CsvColumn } from '../../lib/csv';
 import { supabase } from '../../lib/supabase';
 
 /** One member on one event, as `boss_damage_by_event` returns it. */
@@ -245,4 +246,32 @@ export function sortMembers(
         : String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' });
     return order === 0 ? a.name.localeCompare(b.name) : order * sign;
   });
+}
+
+/** The member table as a spreadsheet (headers in English, as on every export).
+ * An event column is the damage, or empty: no damage on that event. */
+export function frankieCsv(
+  days: readonly string[],
+  levelOf: (playerId: string) => number | null,
+): CsvColumn<MemberSeries>[] {
+  return [
+    { header: 'Member', value: (m) => m.name },
+    { header: 'Game rank (R1-R5)', value: (m) => m.member_rank },
+    { header: 'Tower level (now)', value: (m) => levelOf(m.player_id) },
+    { header: 'Hit', value: (m) => m.attended },
+    { header: 'Events in the alliance', value: (m) => m.held },
+    { header: 'Total damage', value: (m) => m.total },
+    {
+      header: 'Average damage',
+      value: (m) => (m.average === null ? null : Math.round(m.average)),
+    },
+    { header: 'Best damage', value: (m) => m.best },
+    { header: 'Latest change', value: (m) => m.change },
+    ...days.map(
+      (day, index): CsvColumn<MemberSeries> => ({
+        header: day,
+        value: (m) => m.damages[index] ?? null,
+      }),
+    ),
+  ];
 }

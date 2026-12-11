@@ -2639,6 +2639,14 @@ export const vi: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     'Mỗi ngày một lần, sau khi máy chủ đặt lại, trang này đọc các trang phần thưởng của bạn trên cửa hàng web chính thức (điểm danh, nhiệm vụ, trung tâm thành viên) bằng khóa Gift Center đã liên kết ở trên, khi các sĩ quan của bạn đang bật nó. Đánh dấu "Nhận luôn" cho một nhân vật để nó nhận luôn những gì đã sẵn sàng: điểm danh, nhiệm vụ đã hoàn thành, các gói và vàng hằng tuần ở trung tâm thành viên. Nó không bao giờ mua gì hay tiêu điểm. Bạn có thể tắt cả hai ở đây bất cứ lúc nào.',
   'Also claim': 'Nhận luôn',
+  'Tower levels could not be loaded.': 'Không tải được cấp tháp.',
+  'Filter by rank': 'Lọc theo cấp bậc',
+  'Rank not known': 'Không rõ cấp bậc',
+  'Tower level': 'Cấp tháp',
+  'Lowest tower level': 'Cấp tháp thấp nhất',
+  'Highest tower level': 'Cấp tháp cao nhất',
+  '{count} with no tower level on record are left out.':
+    'Đã bỏ qua {count} người chưa có cấp tháp.',
   // Boards: categories, archive, multi-select, editor screen (0382)
   '(removed category)': '(danh mục đã xóa)',
   '+ New category': '+ Danh mục mới',

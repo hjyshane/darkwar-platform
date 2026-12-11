@@ -2567,6 +2567,13 @@ export const zh: Catalog = {
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. Tick "Also claim" for a character to have it claim what is ready there too: the check-in, finished missions, and the member center packages and weekly gold. It never buys anything or spends points. Turn either off here at any time.':
     '每天服务器重置后，本站会用上面关联的 Gift Center 密钥读取你在官方网页商店的奖励页面（签到、任务、会员中心），前提是你的官员已将其开启。为角色勾选“同时领取”后，还会领取那里已可领取的奖励：当天签到、已完成的任务，以及会员中心的礼包和每周金币。它从不购买任何东西，也不消耗积分。你可以随时在这里关闭其中任何一项。',
   'Also claim': '同时领取',
+  'Tower levels could not be loaded.': '无法加载塔等级。',
+  'Filter by rank': '按阶级筛选',
+  'Rank not known': '阶级未知',
+  'Tower level': '塔等级',
+  'Lowest tower level': '最低塔等级',
+  'Highest tower level': '最高塔等级',
+  '{count} with no tower level on record are left out.': '{count} 名没有塔等级记录的成员未列入。',
   // Boards: categories, archive, multi-select, editor screen (0382)
   '(removed category)': '（已删除的类别）',
   '+ New category': '+ 新建类别',

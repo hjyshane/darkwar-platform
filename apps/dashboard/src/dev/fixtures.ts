@@ -1054,8 +1054,13 @@ const HIVE_SLOTS = [
  *  is under half on duel days and missed Black Gold, Kova has never been read
  *  on any board (every captured cell must be a dash, not 0), and Dex was never
  *  listed for Black Gold. Typed events are uneven too: Frankie has a member
- *  nobody ticked, and Ice Pit and Furnace Fury were never held. */
-const PARTICIPATION_RANGE = seasonPeriod(new Date());
+ *  nobody ticked, and Ice Pit and Furnace Fury were never held.
+ *
+ *  The page counts from the CURRENT season's start (0242), which is the
+ *  seasons fixture's open one below; keying on the Season 3 default instead
+ *  missed once Season 4 began and the screen fell to "could not load". */
+const SEASON4_START = '2026-11-09T02:00:00.000Z';
+const PARTICIPATION_RANGE = seasonPeriod(new Date(), SEASON4_START, 'Season 4');
 
 function participation(
   playerId: string,
@@ -2432,7 +2437,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
       {
         id: 4,
         name: 'Season 4',
-        startsAt: '2026-11-09T02:00:00.000Z',
+        startsAt: SEASON4_START,
         endsAt: null,
         buildings: [],
       },
@@ -3185,6 +3190,15 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
 
   // Members
   [['roster'], ROSTER],
+  // The member filter's tower levels (lib/memberLevels.ts): the roster's own.
+  [
+    ['member-levels'],
+    new Map(
+      ROSTER.flatMap((row) =>
+        row.hq_level === null ? [] : [[row.player_id, row.hq_level] as const],
+      ),
+    ),
+  ],
   ...MEMBER_PERIOD_RANKS,
   [['member-formulas'], []],
   [['member-formulas-admin'], []],

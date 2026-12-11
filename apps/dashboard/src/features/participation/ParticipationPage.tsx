@@ -13,12 +13,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Explain } from '../../components/Explain';
+import { ExportButton } from '../../components/ExportButton';
+import { MemberFilterBar } from '../../components/MemberFilterBar';
 import { SortableTh } from '../../components/SortableTh';
 import { StatTile } from '../../components/StatTile';
 import { BarCell } from '../../components/ui/BarCell';
 import { Select } from '../../components/ui/Select';
 import { Tabs } from '../../components/ui/Tabs';
 import { rich, useT } from '../../lib/i18n';
+import { exportName } from '../../lib/memberFilter';
 import { isAllowed, usePermissions } from '../../lib/permissions';
 import {
   FALLBACK_SEASONS,
@@ -29,9 +32,11 @@ import {
   useSeasons,
 } from '../../lib/seasons';
 import { type SortState, nextSort } from '../../lib/tableControls';
+import { useMemberFilter } from '../../lib/useMemberFilter';
 import { useSession } from '../../lib/useSession';
 import { ActiveMembers } from './ActiveMembers';
 import { AttendanceRecorder } from './AttendanceRecorder';
+import { participationCsv } from './csv';
 import {
   type EventKind,
   NO_BARS,
@@ -449,6 +454,14 @@ export function ParticipationPage() {
   const boardKinds = eventKinds.filter((eventKind) => eventKind.board === board);
   const ordered = sortRows(rows, sort.key as SortKey, sort.direction === 'desc');
   const onSort = (key: string) => setSort(nextSort(sort, key));
+  // Who the table and its export hold (rank, tower level). The strip and the
+  // summary above stay the whole alliance's: they describe the report, not
+  // the slice of it being looked at.
+  const members = useMemberFilter(
+    ordered,
+    (row) => row.member_rank,
+    (row) => row.player_id,
+  );
   // A viewer who may not record never sees the second tab, nor a member the
   // third; one who lost the permission mid-session falls back to the report.
   const activeView: View =
@@ -596,6 +609,22 @@ export function ParticipationPage() {
             value={board}
             onChange={setBoard}
           />
+          <MemberFilterBar {...members.bar}>
+            <ExportButton
+              columns={participationCsv(members.rows, eventKinds, bars, members.levelOf)}
+              filename={exportName(
+                // Game dates, first and last: `to` is the exclusive instant
+                // after the range, and an ISO instant's colons are not allowed
+                // in a Windows file name.
+                `participation-${gameDate(new Date(period.from))}_${gameDate(new Date(Date.parse(period.to) - 1))}`,
+                members.filter,
+              )}
+              rows={members.rows}
+            />
+          </MemberFilterBar>
+          {members.rows.length === 0 && (
+            <p className="empty">{t('No member matches these filters.')}</p>
+          )}
           <div className="table-wrap">
             <table className="compact">
               <thead>
@@ -664,7 +693,7 @@ export function ParticipationPage() {
                 </tr>
               </thead>
               <tbody>
-                {ordered.map((row) => (
+                {members.rows.map((row) => (
                   <tr key={row.player_id}>
                     <td className="label">
                       <a href={`#/player/${row.player_id}`}>

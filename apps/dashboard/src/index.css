@@ -871,6 +871,40 @@ tbody tr:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* Rank chips and the tower-level range over a member table (MemberFilterBar). */
+.member-filter-ranks {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.member-filter-levels {
+  align-items: center;
+  display: inline-flex;
+  font-size: var(--text-sm);
+  gap: var(--space-1);
+}
+
+.member-filter-levels input {
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--fg);
+  font: inherit;
+  padding: var(--space-1) var(--space-2);
+  width: 4.5rem;
+}
+
+.member-filter-levels input:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
 /* The button carries the click, not the th: a th cannot be focused or
  * operated from the keyboard, so a clickable one is mouse-only (NFR-011). */
 th:has(.sort) {
@@ -1359,7 +1393,10 @@ button:focus-visible {
   white-space: nowrap;
 }
 
-.filter-chip[aria-pressed="true"] {
+/* Hover too: the generic button:hover paints --bg-hover, which under the
+ * chip's dark text left a pressed chip unreadable while the pointer was on it. */
+.filter-chip[aria-pressed="true"],
+.filter-chip[aria-pressed="true"]:hover:not(:disabled) {
   background: var(--accent-fill);
   border-color: var(--accent-fill);
   color: var(--accent-fill-fg);
