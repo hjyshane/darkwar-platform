@@ -160,3 +160,39 @@
   margin-top: var(--space-4);
   padding-top: var(--space-3);
 }
+
+/* The Teams tab (0394): the hive's cities, a box being dragged, team colours. */
+.siege-map {
+  background: var(--bg-raised);
+  border-radius: var(--radius-sm);
+  cursor: crosshair;
+  display: block;
+  margin: var(--space-2) 0;
+  max-height: 28rem;
+  touch-action: none;
+  width: 100%;
+}
+
+.siege-map circle {
+  stroke: var(--bg);
+  stroke-width: 0.12;
+}
+
+.siege-map-box {
+  fill: var(--accent);
+  fill-opacity: 0.15;
+  stroke: var(--accent);
+  stroke-width: 0.15;
+}
+
+.siege-swatch {
+  border-radius: 50%;
+  display: inline-block;
+  height: 0.75em;
+  margin-right: var(--space-1);
+  width: 0.75em;
+}
+
+.siege-count {
+  width: 4rem;
+}

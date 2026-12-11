@@ -2921,11 +2921,8 @@ export const es: Catalog = {
   'Update from game data': 'Actualizar con datos del juego',
   'Adds members and lineups the game has shown since; keeps what was imported or typed.':
     'Añade los miembros y formaciones que el juego ha mostrado desde entonces; conserva lo importado o escrito.',
-  '{seconds} s walk: leaves after wave {wave}': '{seconds} s de marcha: sale tras la oleada {wave}',
   '{seconds} s walk': '{seconds} s de marcha',
   'Model values': 'Valores del modelo',
-  'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.':
-    'Base {base} puntos · {perUnit} puntos por unidad de combate · marcha {pace} s por casilla × {slower}.',
   'Not saved yet.': 'Aún sin guardar.',
   'Load model values (JSON)': 'Cargar valores del modelo (JSON)',
   'Download model values': 'Descargar valores del modelo',
@@ -3095,4 +3092,35 @@ export const es: Catalog = {
   'Shop {number} · {x}, {y}': 'Tienda {number} · {x}, {y}',
   'Not chosen': 'Sin elegir',
   'Typed in': 'Escrito a mano',
+  // The siege simulator's walks, calling back and teams (0394).
+  'Base {base} points · {perUnit} points a battle unit · squads walk {speed} tiles/s where none was seen · beaten below {below} and home at {beaten} tiles/s.':
+    'Base {base} puntos · {perUnit} puntos por unidad de combate · los escuadrones sin velocidad vista andan {speed} casillas/s · derrotados bajo {below}, vuelven a {beaten} casillas/s.',
+  'Called back below {pct}': 'Llamado de vuelta bajo {pct}',
+  'Cities where the map last saw them, or the rally they were last worked out from. Drag a box over cities to put them in the team chosen, or click one.':
+    'Ciudades donde el mapa las vio por última vez, o deducidas de la última concentración. Arrastra un recuadro sobre ciudades para ponerlas en el equipo elegido, o haz clic en una.',
+  'Clear teams': 'Borrar equipos',
+  'Comes home': 'Vuelve a casa',
+  'Every squad out comes home': 'Todos los escuadrones fuera vuelven',
+  'Garrison CP': 'PC de la guarnición',
+  'Member cities': 'Ciudades de los miembros',
+  'No team': 'Sin equipo',
+  'Only within teams': 'Solo dentro de los equipos',
+  'Predicted score': 'Puntuación prevista',
+  'Put in': 'Poner en',
+  'Search a member': 'Buscar un miembro',
+  'Seen on the map': 'Visto en el mapa',
+  'Split by distance': 'Dividir por distancia',
+  'Squads CP': 'PC de escuadrones',
+  'Team for {name}': 'Equipo de {name}',
+  'Team to put cities in': 'Equipo para las ciudades',
+  'Team {n}': 'Equipo {n}',
+  'Teams changed. Save to keep them.': 'Equipos cambiados. Guarda para conservarlos.',
+  'Tiles from the middle': 'Casillas desde el centro',
+  'When beaten': 'Al ser derrotado',
+  'When {squad} comes home': 'Cuándo vuelve {squad}',
+  '{beaten} beaten · {recalled} called back': '{beaten} derrotas · {recalled} llamadas de vuelta',
+  '{count} without a city on record': '{count} sin ciudad registrada',
+  '{seconds} s walk: arrives {late} s into wave 21':
+    '{seconds} s de marcha: llega {late} s después del inicio de la oleada 21',
+  '{speed} tiles/s': '{speed} casillas/s',
 };

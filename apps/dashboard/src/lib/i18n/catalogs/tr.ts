@@ -2900,12 +2900,8 @@ export const tr: Catalog = {
   'Update from game data': 'Oyun verisinden güncelle',
   'Adds members and lineups the game has shown since; keeps what was imported or typed.':
     'Oyunun o zamandan beri gösterdiği üyeleri ve dizilişleri ekler; içe aktarılanı veya yazılanı korur.',
-  '{seconds} s walk: leaves after wave {wave}':
-    '{seconds} sn yürüyüş: {wave}. dalgadan sonra çıkar',
   '{seconds} s walk': '{seconds} sn yürüyüş',
   'Model values': 'Model değerleri',
-  'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.':
-    'Taban {base} puan · savaş birimi başına {perUnit} puan · kare başına {pace} sn yürüyüş × {slower}.',
   'Not saved yet.': 'Henüz kaydedilmedi.',
   'Load model values (JSON)': 'Model değerlerini yükle (JSON)',
   'Download model values': 'Model değerlerini indir',
@@ -3076,4 +3072,35 @@ export const tr: Catalog = {
   'Shop {number} · {x}, {y}': 'Dükkân {number} · {x}, {y}',
   'Not chosen': 'Seçilmedi',
   'Typed in': 'Elle girildi',
+  // The siege simulator's walks, calling back and teams (0394).
+  'Base {base} points · {perUnit} points a battle unit · squads walk {speed} tiles/s where none was seen · beaten below {below} and home at {beaten} tiles/s.':
+    'Taban {base} puan · savaş birimi başına {perUnit} puan · hızı görülmeyen birlikler saniyede {speed} kare · {below} altında yenilir, saniyede {beaten} kareyle eve döner.',
+  'Called back below {pct}': '{pct} altında geri çağrılır',
+  'Cities where the map last saw them, or the rally they were last worked out from. Drag a box over cities to put them in the team chosen, or click one.':
+    'Şehirler haritanın onları son gördüğü yerde, yoksa son toplanmadan çıkarılan yerde. Şehirlerin üzerine kutu sürükleyin ya da birine tıklayın; seçilen takıma girerler.',
+  'Clear teams': 'Takımları temizle',
+  'Comes home': 'Eve döner',
+  'Every squad out comes home': 'Dışarıdaki tüm birlikler eve döner',
+  'Garrison CP': 'Garnizon GP',
+  'Member cities': 'Üye şehirleri',
+  'No team': 'Takım yok',
+  'Only within teams': 'Yalnızca takım içinde',
+  'Predicted score': 'Tahmini puan',
+  'Put in': 'Şuraya koy',
+  'Search a member': 'Üye ara',
+  'Seen on the map': 'Haritada görüldü',
+  'Split by distance': 'Mesafeye göre böl',
+  'Squads CP': 'Birlik GP',
+  'Team for {name}': '{name} için takım',
+  'Team to put cities in': 'Şehirlerin konacağı takım',
+  'Team {n}': 'Takım {n}',
+  'Teams changed. Save to keep them.': 'Takımlar değişti. Korumak için kaydedin.',
+  'Tiles from the middle': 'Merkezden kare',
+  'When beaten': 'Yenilince',
+  'When {squad} comes home': '{squad} ne zaman eve döner',
+  '{beaten} beaten · {recalled} called back': '{beaten} yenilgi · {recalled} geri çağırma',
+  '{count} without a city on record': '{count} üyenin kayıtlı şehri yok',
+  '{seconds} s walk: arrives {late} s into wave 21':
+    '{seconds} sn yürüyüş: 21. dalganın {late}. saniyesinde varır',
+  '{speed} tiles/s': 'saniyede {speed} kare',
 };

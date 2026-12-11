@@ -194,7 +194,7 @@ describe('parameters', () => {
     const params = parseParams({
       basePoints: 90000,
       pointsPerUnit: 0.009,
-      reinforcePace: 'fast',
+      beatenSpeed: 'fast',
       maxReinforcements: 7.5,
       outShare: 3,
       clear: { a: 3, b: 2.5 },
@@ -203,7 +203,7 @@ describe('parameters', () => {
     });
     expect(params.basePoints).toBe(90000);
     expect(params.pointsPerUnit).toBe(0.009);
-    expect(params.reinforcePace).toBe(DEFAULT_PARAMS.reinforcePace);
+    expect(params.beatenSpeed).toBe(DEFAULT_PARAMS.beatenSpeed);
     expect(params.maxReinforcements).toBe(DEFAULT_PARAMS.maxReinforcements);
     expect(params.outShare).toBe(DEFAULT_PARAMS.outShare);
     expect(params.clear).toEqual({ a: 3, b: 2.5 });

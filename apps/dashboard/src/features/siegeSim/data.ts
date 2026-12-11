@@ -75,6 +75,13 @@ function parseSquad(value: unknown, memberId: string, index: number): Squad {
   if (typeof value.seen === 'string') {
     squad.seen = value.seen;
   }
+  const speed = num(value.speed);
+  if (speed !== null && speed > 0) {
+    squad.speed = speed;
+  }
+  if (typeof value.speedSeen === 'string') {
+    squad.speedSeen = value.speedSeen;
+  }
   return squad;
 }
 
@@ -137,9 +144,20 @@ export function parseMembers(value: unknown): Member[] {
     if (pos !== null && Number.isInteger(pos) && pos > 0) {
       member.pos = pos;
     }
+    if (typeof raw.posSeen === 'string') {
+      member.posSeen = raw.posSeen;
+    }
     const pace = num(raw.pace);
     if (pace !== null && pace > 0) {
       member.pace = pace;
+    }
+    const speed = num(raw.speed);
+    if (speed !== null && speed > 0) {
+      member.speed = speed;
+    }
+    const team = num(raw.team);
+    if (team !== null && Number.isInteger(team) && team > 0) {
+      member.team = team;
     }
     return member;
   });
@@ -161,7 +179,12 @@ export function parsePlan(value: unknown, members?: readonly Member[]): Plan | n
   const plan: Plan = {};
   for (const [id, entry] of Object.entries(value)) {
     if ((squadIds === null || squadIds.has(id)) && isObject(entry)) {
-      plan[id] = { A: target(entry.A), B: target(entry.B) };
+      const recall = num(entry.recall);
+      plan[id] = {
+        A: target(entry.A),
+        B: target(entry.B),
+        ...(recall !== null && recall > 0 && recall < 1 ? { recall } : {}),
+      };
     }
   }
   return plan;
@@ -176,8 +199,12 @@ export const MODEL_KEYS = [
   'pointsPerUnit',
   'maxReinforcements',
   'waveSeconds',
-  'reinforcePace',
-  'defaultPace',
+  'beatenBelow',
+  'beatenAt',
+  'beatenSpeed',
+  'homeBoost',
+  'defaultSpeed',
+  'resendDelay',
   'outShare',
 ] as const;
 
@@ -238,13 +265,15 @@ export function parseParams(value: unknown): Params {
     }
   }
   // Shares are fractions.
-  for (const key of ['outShare', 'failDamageShare'] as const) {
+  for (const key of ['outShare', 'failDamageShare', 'beatenBelow'] as const) {
     if (params[key] > 1) {
       params[key] = DEFAULT_PARAMS[key];
     }
   }
   params.clear = pair(value.clear, DEFAULT_PARAMS.clear);
   params.squadCp = pair(value.squadCp, DEFAULT_PARAMS.squadCp);
+  params.wear = pair(value.wear, DEFAULT_PARAMS.wear);
+  params.battle = pair(value.battle, DEFAULT_PARAMS.battle);
   params.waves = parseWaves(value.waves) ?? DEFAULT_PARAMS.waves;
   return params;
 }
@@ -258,7 +287,7 @@ export function paramsPatch(params: Params): Record<string, Json> {
       patch[key] = params[key];
     }
   }
-  for (const key of ['clear', 'squadCp'] as const) {
+  for (const key of ['clear', 'squadCp', 'wear', 'battle'] as const) {
     if (params[key].a !== DEFAULT_PARAMS[key].a || params[key].b !== DEFAULT_PARAMS[key].b) {
       patch[key] = { ...params[key] };
     }
@@ -393,6 +422,71 @@ export interface GameMember {
   passUntil: string | null;
   garrison: { power: number; seenAt: string; heroes: GameHero[] } | null;
   lineups: GameLineup[];
+  /** When the city was inferred from a rally (0386). */
+  citySeenAt?: string | null;
+  /** Where and how fast they walk (0394); absent before it is deployed. */
+  walks?: GameWalks;
+}
+
+/** A leg of one of their own marches (0394). */
+export interface GameLeg {
+  formation: string | null;
+  speed: number;
+  fromPos: number | null;
+  toPos: number | null;
+  seenAt: string;
+}
+
+/** siege_member_walks (0394): the city's newest map sighting, their newest
+ * legs, and the heroes each squad slot was seen with. */
+export interface GameWalks {
+  city: { pos: number; seenAt: string } | null;
+  legs: GameLeg[];
+  formations: { formation: string; heroes: GameHero[] }[];
+}
+
+function parseWalks(row: { city: unknown; legs: unknown; formations: unknown }): GameWalks {
+  const city = isObject(row.city) ? row.city : null;
+  const pos = city ? num(city.pos) : null;
+  const text = (v: unknown) => (typeof v === 'string' ? v : null);
+  return {
+    city:
+      city !== null && pos !== null && pos > 0 ? { pos, seenAt: text(city.seen_at) ?? '' } : null,
+    legs: (Array.isArray(row.legs) ? row.legs : []).flatMap((l) => {
+      const speed = isObject(l) ? num(l.speed) : null;
+      return !isObject(l) || speed === null || !(speed > 0)
+        ? []
+        : [
+            {
+              formation: text(l.formation),
+              speed,
+              fromPos: num(l.from_pos),
+              toPos: num(l.to_pos),
+              seenAt: text(l.seen_at) ?? '',
+            },
+          ];
+    }),
+    formations: (Array.isArray(row.formations) ? row.formations : []).flatMap((f) => {
+      const formation = isObject(f) ? text(f.formation) : null;
+      return !isObject(f) || formation === null
+        ? []
+        : [{ formation, heroes: gameHeroes(f.heroes) }];
+    }),
+  };
+}
+
+/** The walks by game uid. A database without 0394 yet (a release reaches
+ * the site before `db push`) gives none, and the simulator walks at the
+ * default speed rather than failing. */
+async function fetchWalks(): Promise<Map<number, GameWalks>> {
+  const { data, error } = await supabase.rpc('siege_member_walks');
+  if (error) {
+    if (error.code === 'PGRST202' || error.code === '42883') {
+      return new Map();
+    }
+    throw new Error(`walks query failed: ${error.message}`);
+  }
+  return new Map((data ?? []).map((row) => [Number(row.game_uid), parseWalks(row)]));
 }
 
 function gameHeroes(value: unknown): GameHero[] {
@@ -407,17 +501,23 @@ function gameHeroes(value: unknown): GameHero[] {
 
 /** The members' rally lineups, cities, paces and arena decks. */
 export async function fetchGameMembers(): Promise<GameMember[]> {
-  const { data, error } = await supabase.rpc('siege_member_lineups');
+  const [{ data, error }, walks] = await Promise.all([
+    supabase.rpc('siege_member_lineups'),
+    fetchWalks(),
+  ]);
   if (error) {
     throw new Error(`game data query failed: ${error.message}`);
   }
   return (data ?? []).map((row) => {
+    const walk = walks.get(Number(row.game_uid));
     const garrison = isObject(row.garrison) ? row.garrison : null;
     const power = garrison ? num(garrison.power) : null;
     return {
       gameUid: row.game_uid,
       name: row.current_name,
       cityPos: row.city_pos ?? null,
+      citySeenAt: row.city_seen_at ?? null,
+      ...(walk !== undefined ? { walks: walk } : {}),
       joinPace: row.join_pace ?? null,
       joinLegs: row.join_legs ?? 0,
       maxAtOnce: row.max_at_once ?? null,

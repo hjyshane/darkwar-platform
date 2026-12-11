@@ -2917,11 +2917,8 @@ export const de: Catalog = {
   'Update from game data': 'Aus Spieldaten aktualisieren',
   'Adds members and lineups the game has shown since; keeps what was imported or typed.':
     'Fügt Mitglieder und Aufstellungen hinzu, die das Spiel seitdem gezeigt hat; Importiertes oder Eingetipptes bleibt.',
-  '{seconds} s walk: leaves after wave {wave}': '{seconds} s Marsch: bricht nach Welle {wave} auf',
   '{seconds} s walk': '{seconds} s Marsch',
   'Model values': 'Modellwerte',
-  'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.':
-    'Basis {base} Punkte · {perUnit} Punkte je Kampfeinheit · Marsch {pace} s je Feld × {slower}.',
   'Not saved yet.': 'Noch nicht gespeichert.',
   'Load model values (JSON)': 'Modellwerte laden (JSON)',
   'Download model values': 'Modellwerte herunterladen',
@@ -3093,4 +3090,35 @@ export const de: Catalog = {
   'Shop {number} · {x}, {y}': 'Laden {number} · {x}, {y}',
   'Not chosen': 'Nicht gewählt',
   'Typed in': 'Von Hand eingegeben',
+  // The siege simulator's walks, calling back and teams (0394).
+  'Base {base} points · {perUnit} points a battle unit · squads walk {speed} tiles/s where none was seen · beaten below {below} and home at {beaten} tiles/s.':
+    'Basis {base} Punkte · {perUnit} Punkte je Kampfeinheit · Trupps ohne gesehenes Tempo gehen {speed} Felder/s · unter {below} geschlagen, heim mit {beaten} Feldern/s.',
+  'Called back below {pct}': 'Unter {pct} zurückgerufen',
+  'Cities where the map last saw them, or the rally they were last worked out from. Drag a box over cities to put them in the team chosen, or click one.':
+    'Städte, wo die Karte sie zuletzt sah, sonst aus der letzten Sammlung erschlossen. Ziehe einen Rahmen über Städte, um sie ins gewählte Team zu setzen, oder klicke eine an.',
+  'Clear teams': 'Teams leeren',
+  'Comes home': 'Kommt heim',
+  'Every squad out comes home': 'Alle ausgesandten Trupps kommen heim',
+  'Garrison CP': 'Garnison-KS',
+  'Member cities': 'Städte der Mitglieder',
+  'No team': 'Kein Team',
+  'Only within teams': 'Nur innerhalb der Teams',
+  'Predicted score': 'Vorhergesagte Punkte',
+  'Put in': 'Einsetzen in',
+  'Search a member': 'Mitglied suchen',
+  'Seen on the map': 'Auf der Karte gesehen',
+  'Split by distance': 'Nach Entfernung aufteilen',
+  'Squads CP': 'Trupp-KS',
+  'Team for {name}': 'Team für {name}',
+  'Team to put cities in': 'Team für die Städte',
+  'Team {n}': 'Team {n}',
+  'Teams changed. Save to keep them.': 'Teams geändert. Speichern, um sie zu behalten.',
+  'Tiles from the middle': 'Felder von der Mitte',
+  'When beaten': 'Wenn geschlagen',
+  'When {squad} comes home': 'Wann {squad} heimkommt',
+  '{beaten} beaten · {recalled} called back': '{beaten} geschlagen · {recalled} zurückgerufen',
+  '{count} without a city on record': '{count} ohne bekannte Stadt',
+  '{seconds} s walk: arrives {late} s into wave 21':
+    '{seconds} s Weg: kommt {late} s nach Beginn von Welle 21 an',
+  '{speed} tiles/s': '{speed} Felder/s',
 };

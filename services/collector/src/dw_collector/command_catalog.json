@@ -207,8 +207,8 @@
     {
       "command": "push.world.march.world.get.new",
       "status": "promoted",
-      "verdict": "승격 완료 (2026-11-18 · world_trucks 파서 1.2.0, 0334; 2026-12-11 월정액 테두리·차량 → player_pass_sightings 1.0.0, 0391)",
-      "note": "the marches drawn on whatever map the camera is on (marchInfos, serverId); type 15 is a Dark Syndicate truck and goes to world_truck_snapshots like push.world.march.new, which only covers the collector's own server. Every march, truck or not, also shows its owner's monthly pass when it wears the pass frame (headSkinId 20002, headSkinET ms) or drives the pass vehicle (skinId 40016, skinExpireTime ms): those go to player_pass_sightings (0391). Nothing else of other marches is stored"
+      "verdict": "승격 완료 (2026-11-18 · world_trucks 파서 1.2.0, 0334; 2026-12-11 월정액 테두리·차량 → player_pass_sightings 1.0.0, 0391; 2026-12-11 행군 속도 → player_march_speeds 1.0.0, 0394)",
+      "note": "the marches drawn on whatever map the camera is on (marchInfos, serverId); type 15 is a Dark Syndicate truck and goes to world_truck_snapshots like push.world.march.new, which only covers the collector's own server. Every march, truck or not, also shows its owner's monthly pass when it wears the pass frame (headSkinId 20002, headSkinET ms) or drives the pass vehicle (skinId 40016, skinExpireTime ms): those go to player_pass_sightings (0391). A march out of a member's own (type 0) or into a rally (type 1), on the move (status 1), also goes to player_march_speeds (0394): its speed in tiles a second, its ends, start and squad slot, for the siege simulator. Nothing else of other marches is stored"
     },
     {
       "command": "get.battlepass.info",

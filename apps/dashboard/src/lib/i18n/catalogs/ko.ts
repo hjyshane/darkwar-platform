@@ -2874,11 +2874,8 @@ export const ko: Catalog = {
   'Update from game data': '게임 데이터로 업데이트',
   'Adds members and lineups the game has shown since; keeps what was imported or typed.':
     '그 뒤 게임에 나온 멤버와 부대를 더해요. 가져오거나 직접 입력한 값은 그대로 둬요.',
-  '{seconds} s walk: leaves after wave {wave}': '이동 {seconds}초: {wave}단계 뒤 출발',
   '{seconds} s walk': '이동 {seconds}초',
   'Model values': '모델 값',
-  'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.':
-    '기본 {base}점 · 전투 유닛당 {perUnit}점 · 이동 칸당 {pace}초 × {slower}.',
   'Not saved yet.': '아직 저장 안 됨.',
   'Load model values (JSON)': '모델 값 불러오기 (JSON)',
   'Download model values': '모델 값 내려받기',
@@ -3048,4 +3045,35 @@ export const ko: Catalog = {
   'Shop {number} · {x}, {y}': '상회 {number} · {x}, {y}',
   'Not chosen': '선택 안 함',
   'Typed in': '직접 입력',
+  // The siege simulator's walks, calling back and teams (0394).
+  'Base {base} points · {perUnit} points a battle unit · squads walk {speed} tiles/s where none was seen · beaten below {below} and home at {beaten} tiles/s.':
+    '기본 {base}점 · 전투 단위당 {perUnit}점 · 속도 기록이 없는 부대는 초당 {speed}칸 · {below} 아래면 전멸, 초당 {beaten}칸으로 귀환.',
+  'Called back below {pct}': '{pct} 아래면 귀환',
+  'Cities where the map last saw them, or the rally they were last worked out from. Drag a box over cities to put them in the team chosen, or click one.':
+    '도시 위치는 지도에서 마지막으로 본 곳, 없으면 마지막 집결에서 추정한 곳이에요. 도시들 위로 상자를 끌거나 하나를 누르면 고른 팀에 들어가요.',
+  'Clear teams': '팀 모두 지우기',
+  'Comes home': '귀환',
+  'Every squad out comes home': '나간 부대 전부의 귀환 기준',
+  'Garrison CP': '수비대 CP',
+  'Member cities': '멤버 도시',
+  'No team': '팀 없음',
+  'Only within teams': '팀 안에서만',
+  'Predicted score': '예상 점수',
+  'Put in': '넣을 팀',
+  'Search a member': '멤버 검색',
+  'Seen on the map': '지도에서 본 날',
+  'Split by distance': '거리로 나누기',
+  'Squads CP': '부대 CP',
+  'Team for {name}': '{name}의 팀',
+  'Team to put cities in': '도시를 넣을 팀',
+  'Team {n}': '{n}팀',
+  'Teams changed. Save to keep them.': '팀을 바꿨어요. 저장해야 유지돼요.',
+  'Tiles from the middle': '가운데서 평균 거리(칸)',
+  'When beaten': '전멸하면',
+  'When {squad} comes home': '{squad} 귀환 시점',
+  '{beaten} beaten · {recalled} called back': '전멸 {beaten}번 · 귀환 {recalled}번',
+  '{count} without a city on record': '도시 기록 없는 멤버 {count}명',
+  '{seconds} s walk: arrives {late} s into wave 21':
+    '{seconds}초 이동: 21웨이브 {late}초 늦게 도착',
+  '{speed} tiles/s': '초당 {speed}칸',
 };

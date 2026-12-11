@@ -1,0 +1,51 @@
+{
+  "observation_id": "5b0e3c4a-1d6f-5a3e-9c21-7f1a2b3c4d93",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "push.world.march.world.get.new",
+  "captured_at": "2026-12-11T18:02:10.500000+00:00",
+  "collected_from_server_id": 580,
+  "schema_version": 1,
+  "payload": {
+    "serverId": 580,
+    "marchInfos": [
+      {
+        "allianceAbbr": "TST",
+        "allianceIcon": "8;8;2;8",
+        "allianceName": "Test Alliance",
+        "allianceUid": "00000000000000000000000000000000",
+        "armyWeight": 34149523,
+        "collectSpd": 0,
+        "diffPoint": "3;8",
+        "endTime": 0,
+        "headFrame": 0,
+        "headSkinET": 0,
+        "headSkinId": 0,
+        "inBattle": false,
+        "isBroken": false,
+        "oriSpeed": 1,
+        "ownerFormationUuid": null,
+        "ownerName": null,
+        "ownerUid": "9100000005000580",
+        "pic": "",
+        "picVer": 6,
+        "plunderRes": "",
+        "server": 580,
+        "skinExpireTime": 0,
+        "skinId": 0,
+        "speed": 1,
+        "srcServer": 580,
+        "startPos": null,
+        "startTime": 0,
+        "status": 1,
+        "target": 1,
+        "targetPos": 441400,
+        "targetServer": 580,
+        "targetUuid": 0,
+        "teamUuid": 0,
+        "type": 0,
+        "uuid": 1448573405000000015,
+        "worldId": 0
+      }
+    ]
+  }
+}
