@@ -52,6 +52,8 @@ describe('the calculator route', () => {
       'Virus resistance',
       'Planner',
       'Siege simulator',
+      // Moved here from Events on 2026-12-11.
+      'Merchant builder',
     ]);
     expect(routeFromHash('#/calculator/resistance')).toBe('calculator');
   });

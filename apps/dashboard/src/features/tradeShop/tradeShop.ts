@@ -48,9 +48,19 @@ export interface Candidate {
   windowDates: readonly string[];
 }
 
-export type Tier = 'always' | 'often' | 'sometimes' | 'rarely' | 'new';
+/** `unknown` is "no record to judge by" (owner, 2026-12-11): never seen in the
+ * game at any hour, or no watched day at all. `rarely` is a judgement — watched
+ * and missed — and must not stand in for having no data. */
+export type Tier = 'always' | 'often' | 'sometimes' | 'rarely' | 'new' | 'unknown';
 
-export const TIER_ORDER: readonly Tier[] = ['always', 'often', 'sometimes', 'new', 'rarely'];
+export const TIER_ORDER: readonly Tier[] = [
+  'always',
+  'often',
+  'sometimes',
+  'new',
+  'unknown',
+  'rarely',
+];
 
 export const isI5 = (c: Pick<Candidate, 'hqLevel'>): boolean => (c.hqLevel ?? 0) >= I5_HQ;
 
@@ -114,6 +124,8 @@ export function coveredDates(candidates: readonly Candidate[]): string[] {
 
 /** How often a member is in the game at the war's hour (design §4). */
 export function tierOf(c: Candidate, covered: readonly string[]): Tier {
+  // No mark at any hour: nothing to judge them by.
+  if (c.daysSeen === 0 && c.windowDates.length === 0) return 'unknown';
   const first = covered[0];
   if (
     first !== undefined &&
@@ -126,7 +138,8 @@ export function tierOf(c: Candidate, covered: readonly string[]): Tier {
   const mine = new Set(c.windowDates);
   const coveredSet = new Set(covered);
   const uncovered = c.windowDates.filter((d) => !coveredSet.has(d)).length;
-  if (covered.length === 0) return uncovered >= 2 ? 'sometimes' : 'rarely';
+  // No watched day: the hour was never looked at, so missing it says nothing.
+  if (covered.length === 0) return uncovered >= 2 ? 'sometimes' : 'unknown';
   const share = covered.filter((d) => mine.has(d)).length / covered.length;
   const war = covered.filter((d) => levelOf(d) !== null);
   const warSeen = war.filter((d) => mine.has(d)).length;
@@ -203,7 +216,7 @@ export function autoBuild(input: {
   absent: ReadonlySet<string>;
 }): Seat[] {
   const { teams, homeServer, tiers, absent } = input;
-  const tier = (c: Candidate): Tier => tiers.get(c.playerId) ?? 'rarely';
+  const tier = (c: Candidate): Tier => tiers.get(c.playerId) ?? 'unknown';
   const present = input.candidates.filter((c) => !absent.has(c.playerId));
   const indexes = teams.map((_, i) => i);
   const away = indexes.filter((i) => teams[i]?.serverId !== homeServer);

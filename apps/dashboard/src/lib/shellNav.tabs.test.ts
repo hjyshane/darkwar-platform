@@ -10,6 +10,9 @@ import { type NavContext, type NavItem, breadcrumb, buildNav, paletteEntries } f
 // An officer: since 2026-11-19 that is the member menu, plus Alarms (and, since
 // 2026-11-24, the Merchant tester) under the alliance. The screens the menu
 // leaves out are the admin's (`admin` below).
+//
+// Changed on 2026-12-11 (owner): Trade Shop is a tool, the Merchant builder
+// under Tools, and the Merchant tester it replaces is archived — no line.
 const base: NavContext = {
   route: 'overview',
   allianceId: null,
@@ -32,15 +35,15 @@ const EVENT_SCREENS = [
   'Capital Clash',
   'Server Clash',
   'Zombie Siege',
-  'Trade Shop',
   'Participation',
   'Alarms',
   'Season 3',
 ];
 
 /** What an officer finds under the alliance after its own page (2026-11-24):
- * the hive plan, the Merchant tester, then one Events line (2026-12-04). */
-const FILED = ['Hive', 'Merchant tester', 'Events'];
+ * the hive plan, then one Events line (2026-12-04). The Merchant tester stood
+ * between them until it was archived on 2026-12-11. */
+const FILED = ['Hive', 'Events'];
 
 const labels = (ctx: NavContext) => buildNav(ctx).flatMap((g) => g.items.map((i) => i.label));
 const item = (ctx: NavContext, label: string): NavItem | undefined =>
@@ -239,7 +242,6 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
       'capitalClash',
       'serverClash',
       'zombieSiege',
-      'tradeShop',
       'participation',
       'alarms',
       'season',
@@ -254,12 +256,14 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
         ?.tabs?.filter((tab) => tab.current)
         .map((tab) => tab.label),
     ).toEqual(['Black Gold']);
-    // Hive is one of them since 2026-11-24, and so is the Merchant tester;
-    // Members is not under the alliance at all.
+    // Hive is one of them since 2026-11-24; Members is not under the alliance
+    // at all. The archived Merchant tester (2026-12-11) has no line, so its
+    // page marks nothing; the Merchant builder is a Tools screen.
     expect(item({ ...withOwn, route: 'hive' }, 'CBFW')?.current).toBe(true);
     expect(child({ ...withOwn, route: 'hive' }, 'CBFW', 'Hive')?.current).toBe(true);
-    expect(item({ ...withOwn, route: 'basePlacement' }, 'CBFW')?.current).toBe(true);
-    expect(child({ ...withOwn, route: 'basePlacement' }, 'CBFW', 'Hive')?.current).toBe(false);
+    expect(item({ ...withOwn, route: 'basePlacement' }, 'CBFW')?.current).toBe(false);
+    expect(item({ ...withOwn, route: 'tradeShop' }, 'Tools')?.current).toBe(true);
+    expect(item({ ...withOwn, route: 'tradeShop' }, 'CBFW')?.current).toBe(false);
     expect(item({ ...adminOwn, route: 'members' }, 'CBFW')?.current).toBe(false);
     expect(item({ ...adminOwn, route: 'members' }, 'Roster')?.current).toBe(true);
     expect(item({ ...withOwn, route: 'planner' }, 'CBFW')?.current).toBe(false);
@@ -268,8 +272,8 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
 
   test('an admin can still hide each screen (0295)', () => {
     const noHive = { ...withOwn, tabShown: (tab: string) => tab !== 'hive' };
-    // "Hive" hides the hive plan and the Merchant tester with it; the entries
-    // are the same five, since Hive is not one of them (2026-11-24).
+    // "Hive" hides the hive plan; the entries are the same five, since Hive is
+    // not one of them (2026-11-24).
     expect(labels(noHive)).toEqual(['Home', 'CBFW', 'Tools', 'Guides', 'Map', 'Members']);
     expect(childLabels(noHive, 'CBFW')).toEqual(['Overview', 'Events']);
     // "Our alliance" hides the page.
@@ -277,7 +281,7 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
     expect(childLabels(noPage, 'CBFW')).toEqual(FILED);
     // "Events" hides every event screen together, and so the line.
     const noEvents = { ...withOwn, tabShown: (tab: string) => tab !== 'events' };
-    expect(childLabels(noEvents, 'CBFW')).toEqual(['Overview', 'Hive', 'Merchant tester']);
+    expect(childLabels(noEvents, 'CBFW')).toEqual(['Overview', 'Hive']);
     // Members leaves the admin's Roster.
     const noMembers = {
       ...adminOwn,
@@ -291,7 +295,7 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
       ...withOwn,
       tabShown: (tab: string) => !['alliance', 'events'].includes(tab),
     };
-    expect(childLabels(hiveLeft, 'CBFW')).toEqual(['Hive', 'Merchant tester']);
+    expect(childLabels(hiveLeft, 'CBFW')).toEqual(['Hive']);
     const none = {
       ...withOwn,
       tabShown: (tab: string) => !['alliance', 'hive', 'events'].includes(tab),

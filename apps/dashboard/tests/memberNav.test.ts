@@ -12,6 +12,9 @@
 // Changed on 2026-12-04: the event screens are ONE line, Events, opening the
 // first of them. Each event page carries the same list as its strip, so the
 // sidebar listing them too drew every name twice (UI review item 9).
+//
+// Changed on 2026-12-11 (owner): Trade Shop left the event screens for Tools,
+// as the Merchant builder, and the officers' Merchant tester was archived.
 import { describe, expect, it } from 'vitest';
 import { type NavContext, buildNav } from '../src/lib/shellNav';
 
@@ -54,7 +57,6 @@ describe('the member menu', () => {
   it('files notices and both guides under Guides, and the alliance page, Hive and one Events line under the alliance', () => {
     expect(children(member(), 'Guides')).toEqual(['Notices', 'Alliance guides', 'Game guide']);
     // No Alarms: a member has no alarm to set. No Season 2: that is the admins'.
-    // No Merchant tester: that is the officers'.
     expect(children(member(), 'CBFW')).toEqual(['Overview', 'Hive', 'Events']);
     expect(eventScreens(member())).toEqual([
       'Black Gold',
@@ -62,7 +64,6 @@ describe('the member menu', () => {
       'Capital Clash',
       'Server Clash',
       'Zombie Siege',
-      'Trade Shop',
       'Participation',
       'Season 3',
     ]);
@@ -72,16 +73,19 @@ describe('the member menu', () => {
       .find((i) => i.label === 'CBFW')?.children;
     expect(filed?.every((c) => c.screen === true)).toBe(true);
     // Tools (Calculator until 2026-11-24) carries the calculator's three pages,
-    // the planner (2026-11-20) and the siege simulator (0385).
+    // the planner (2026-11-20), the siege simulator (0385) and the Merchant
+    // builder (0393, moved here from Events 2026-12-11).
     expect(children(member(), 'Tools')).toEqual([
       'Upgrade cost',
       'Resource wait time',
       'Virus resistance',
       'Planner',
       'Siege simulator',
+      'Merchant builder',
     ]);
-    // The simulator plans with our members: a community account is not offered it.
+    // Both plan with our members: a community account is offered neither.
     expect(children(member({ isCommunity: true }), 'Tools')).not.toContain('Siege simulator');
+    expect(children(member({ isCommunity: true }), 'Tools')).not.toContain('Merchant builder');
     // Home and Map have nothing under them.
     for (const label of ['Home', 'Map']) {
       const entry = buildNav(member())
@@ -121,7 +125,7 @@ describe('the member menu', () => {
     expect(top(ctx)).toEqual(['Home', 'CBFW', 'Map']);
   });
 
-  it('gives an officer the member menu with the Merchant tester and Alarms under the alliance, and the Officer menu', () => {
+  it('gives an officer the member menu with Alarms among the events, and the Officer menu', () => {
     const officer = member({ isOfficer: true, mayManageGiftCodes: true });
     expect(buildNav(officer).map((g) => [g.id, g.label])).toEqual([
       ['watch', 'Menu'],
@@ -144,14 +148,13 @@ describe('the member menu', () => {
     ]);
     expect(buildNav(member({ mayManageGiftCodes: true })).map((g) => g.id)).toEqual(['watch']);
     expect(children(officer, 'Guides')).toEqual(children(member(), 'Guides'));
-    expect(children(officer, 'CBFW')).toEqual(['Overview', 'Hive', 'Merchant tester', 'Events']);
+    expect(children(officer, 'CBFW')).toEqual(['Overview', 'Hive', 'Events']);
     expect(eventScreens(officer)).toEqual([
       'Black Gold',
       'Frankie',
       'Capital Clash',
       'Server Clash',
       'Zombie Siege',
-      'Trade Shop',
       'Participation',
       'Alarms',
       'Season 3',
@@ -165,14 +168,13 @@ describe('the member menu', () => {
       ['admin', 'Admin menu'],
     ]);
     expect(top(admin)).toEqual([...FIVE, 'Servers', 'Roster', 'Game data']);
-    expect(children(admin, 'CBFW')).toEqual(['Overview', 'Hive', 'Merchant tester', 'Events']);
+    expect(children(admin, 'CBFW')).toEqual(['Overview', 'Hive', 'Events']);
     expect(eventScreens(admin)).toEqual([
       'Black Gold',
       'Frankie',
       'Capital Clash',
       'Server Clash',
       'Zombie Siege',
-      'Trade Shop',
       'Participation',
       'Alarms',
       'Season 3',

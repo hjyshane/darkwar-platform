@@ -9,6 +9,9 @@
 // Changed on 2026-12-04 (owner, UI review item 9): the event screens are one
 // line, Events, which opens the first of them; the page's strip lists them
 // all, and the line keeps them as its tabs for Ctrl+K and the top bar.
+//
+// Changed on 2026-12-11 (owner): Trade Shop is a tool, the Merchant builder
+// under Tools; the Merchant tester it replaces is archived and has no line.
 import { describe, expect, it } from 'vitest';
 import { type Route, routeFromHash } from '../src/lib/route';
 import type { Season } from '../src/lib/seasons';
@@ -61,8 +64,8 @@ const under = (ctx: NavContext, key: string) =>
     .find((item) => item.key === key)?.children ?? [];
 
 /** The alliance's own screens, which come before any event (2026-11-24): its
- * page, the hive plan, and the officers' Merchant tester. */
-const OWN_SCREENS = ['own-page', '#/hive', '#/base-placement'];
+ * page and the hive plan (the Merchant tester was one until 2026-12-11). */
+const OWN_SCREENS = ['own-page', '#/hive'];
 
 /** The one Events line under our alliance's entry (2026-12-04). */
 const eventsLine = (ctx: NavContext) =>
@@ -140,7 +143,7 @@ describe('buildNav', () => {
       '#/capital-clash',
       '#/server-clash',
       '#/zombie-siege',
-      '#/trade-shop',
+      '#/merchant-builder',
       '#/participation',
       '#/alarms',
       '#/season',
@@ -181,7 +184,6 @@ describe('buildNav', () => {
       '#/capital-clash',
       '#/server-clash',
       '#/zombie-siege',
-      '#/trade-shop',
       '#/participation',
       '#/alarms',
       '#/season',
@@ -204,17 +206,15 @@ describe('buildNav', () => {
       href: '#/alliance/a1',
       screen: true,
     });
-    // Then Hive and the Merchant tester (2026-11-24), each a screen, and
-    // Events last: four lines, not eleven.
+    // Then Hive (2026-11-24), a screen, and Events last: three lines. The
+    // Merchant tester stood after Hive until it was archived (2026-12-11).
     expect(
       under(admin(), 'own-alliance')
-        .slice(1, 3)
+        .slice(1, 2)
         .map((child) => [child.label, child.href, child.screen]),
-    ).toEqual([
-      ['Hive', '#/hive', true],
-      ['Merchant tester', '#/base-placement', true],
-    ]);
-    expect(under(admin(), 'own-alliance')).toHaveLength(4);
+    ).toEqual([['Hive', '#/hive', true]]);
+    expect(under(admin(), 'own-alliance')).toHaveLength(3);
+    expect(hrefsOf(admin())).not.toContain('#/base-placement');
     // None of them is a top-level entry.
     const top = buildNav(admin()).flatMap((group) => group.items.map((item) => item.key));
     for (const hash of [
@@ -226,7 +226,7 @@ describe('buildNav', () => {
       '#/capital-clash',
       '#/server-clash',
       '#/zombie-siege',
-      '#/trade-shop',
+      '#/merchant-builder',
       '#/participation',
       '#/season',
     ]) {
@@ -246,7 +246,6 @@ describe('buildNav', () => {
       ['Capital Clash', '#/capital-clash'],
       ['Server Clash', '#/server-clash'],
       ['Zombie Siege', '#/zombie-siege'],
-      ['Trade Shop', '#/trade-shop'],
       ['Alarms', '#/alarms'],
       ['Season 3', '#/season'],
     ]);
@@ -268,7 +267,6 @@ describe('buildNav', () => {
       'Capital Clash',
       'Server Clash',
       'Zombie Siege',
-      'Trade Shop',
       'Alarms',
     ]);
     // The bare `#/events` address opens the first as arranged.
@@ -279,11 +277,7 @@ describe('buildNav', () => {
     ).toEqual(['Participation']);
     // One tab key, `events`, stands for all of them.
     const hidden = base({ tabShown: (tab) => tab !== 'events' });
-    expect(under(hidden, 'own-alliance').map((child) => child.label)).toEqual([
-      'Overview',
-      'Hive',
-      'Merchant tester',
-    ]);
+    expect(under(hidden, 'own-alliance').map((child) => child.label)).toEqual(['Overview', 'Hive']);
     expect(eventsLine(hidden)).toBeUndefined();
   });
 
@@ -342,7 +336,6 @@ describe('buildNav', () => {
       'capitalClash',
       'serverClash',
       'zombieSiege',
-      'tradeShop',
       'participation',
       'alarms',
       'season',
@@ -353,10 +346,12 @@ describe('buildNav', () => {
     }
     expect(current('season2', admin)).toEqual(['CBFW']);
     expect(current('home')).toEqual(['Home']);
-    // Hive and the Merchant tester are the alliance's since 2026-11-24.
+    // Hive is the alliance's since 2026-11-24. The Merchant tester, archived
+    // on 2026-12-11, has no line to mark; the Merchant builder is under Tools.
     expect(current('hive')).toEqual(['CBFW']);
     expect(current('hive', admin)).toEqual(['CBFW']);
-    expect(current('basePlacement')).toEqual(['CBFW']);
+    expect(current('basePlacement')).toEqual([]);
+    expect(current('tradeShop')).toEqual(['Tools']);
     expect(current('calculator')).toEqual(['Tools']);
     expect(current('map')).toEqual(['Map']);
     // Filed under Tools (then Calculator) since 2026-11-20.
@@ -413,9 +408,11 @@ describe('buildFooter and breadcrumb', () => {
 
     expect(at('home')).toEqual(['Menu', 'Home']);
     // A screen filed under an entry is named after it: Hive too, since
-    // 2026-11-24, and the Merchant tester.
+    // 2026-11-24, and the Merchant builder under Tools (2026-12-11). The
+    // archived Merchant tester is in no group, so it is just its own name.
     expect(at('hive')).toEqual(['Menu', 'CBFW', 'Hive']);
-    expect(at('basePlacement')).toEqual(['Menu', 'CBFW', 'Merchant tester']);
+    expect(at('tradeShop')).toEqual(['Menu', 'Tools', 'Merchant builder']);
+    expect(at('basePlacement')).toEqual(['Merchant tester']);
     expect(
       breadcrumb(buildNav(base({ route: 'alliance', allianceId: 'a1' })), [], 'alliance'),
     ).toEqual(['Menu', 'CBFW', 'Overview']);
