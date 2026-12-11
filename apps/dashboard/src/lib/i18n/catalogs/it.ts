@@ -2937,4 +2937,24 @@ export const it: Catalog = {
   'Load model values (JSON)': 'Carica i valori del modello (JSON)',
   'Download model values': 'Scarica i valori del modello',
   'Back to the 2026-12-10 fit': 'Torna alla calibrazione del 2026-12-10',
+  // Participation: Capital Clash hours and the Soul Stone war (0385)
+  '[clash] Often': 'Spesso',
+  '[clash] Sometimes': 'A volte',
+  '[clash] Never': 'Mai',
+  'Not seen online': 'Mai visto online',
+  Fought: 'Ha combattuto',
+  'Did not fight': 'Non ha combattuto',
+  'No war': 'Nessuna guerra',
+  'Capital Clash hours': 'Orari del Capital Clash',
+  'Soul Stone war': 'Guerra della Soul Stone',
+  'The hours members are online could not be loaded ({error}).':
+    'Impossibile caricare gli orari online dei membri ({error}).',
+  'Seen online between 13:00 and 16:00 UTC, the hour before Capital Clash and the battle, on {days} of the last {of} days; seen online at all on {seen}.':
+    "Visto online tra le 13:00 e le 16:00 UTC (l'ora prima del Capital Clash e la battaglia) in {days} degli ultimi {of} giorni; visto online in tutto in {seen}.",
+  'Fought in {done} of the {of} Soul Stone wars held for this alliance in the range.':
+    'Ha combattuto in {done} delle {of} guerre della Soul Stone tenute per questa alleanza nel periodo.',
+  'Capital Clash hours: the days a member was seen online between 13:00 and 16:00 UTC, the hour before Capital Clash starts and the battle itself. Seen online means online when the roster was swept, or logging off in that hour, so a member may play then more often than this shows. Often is {often} days or more of these {days}. At the clashes on 10-17 and 11-14, no member in the weaker half by power seen in those hours on fewer than three days of the fortnight before took part.':
+    "Orari del Capital Clash: i giorni in cui il membro è stato visto online tra le 13:00 e le 16:00 UTC, l'ora prima dell'inizio del Capital Clash e la battaglia stessa. Visto online significa online quando l'elenco è stato rilevato, o disconnesso in quell'ora, quindi un membro può giocare in quegli orari più spesso di quanto risulti. Spesso significa {often} giorni o più su questi {days}. Nei Clash del 17/10 e del 14/11, nessun membro della metà più debole per potenza visto in quegli orari per meno di tre giorni nelle due settimane precedenti ha partecipato.",
+  "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
+    'Guerra della Soul Stone: le guerre combattute dal membro, dalla classifica dei membri della guerra (Furnace Fury nel rapporto di partecipazione). Una settimana senza classifica letta per questa alleanza, come una guerra che le due parti hanno concordato di non combattere, non viene contata.',
 };

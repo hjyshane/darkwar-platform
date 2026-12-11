@@ -1220,27 +1220,69 @@ const ACTIVITY_ROWS = [
   activityRow(PLAYER.dex, 'Dex', null, { last_online_at: ago(400) }),
 ];
 
+// One Soul Stone war in the fortnight (0389): Shane and Dex fought, Mira and
+// Kova did not.
 const ACTIVITY_PARTICIPATION = [
-  participation(PLAYER.shane, 'Shane', 5, { duel_days_read: 12, duel_days_scored: 12 }),
+  participation(PLAYER.shane, 'Shane', 5, {
+    duel_days_read: 12,
+    duel_days_scored: 12,
+    typed_events: {
+      frankie: { held: 3, attended: 3, missed: 0 },
+      furnace_fury: { held: 1, attended: 1, missed: 0 },
+    },
+  }),
   participation(PLAYER.mira, 'Mira', 4, {
     duel_days_read: 12,
     duel_days_scored: 5,
-    typed_events: { frankie: { held: 3, attended: 2, missed: 0 } },
+    typed_events: {
+      frankie: { held: 3, attended: 2, missed: 0 },
+      furnace_fury: { held: 1, attended: 0, missed: 1 },
+    },
   }),
   participation(PLAYER.kova, 'Kova', 1, {
     duel_days_read: 12,
     duel_days_scored: 0,
     black_gold_listed: 0,
     black_gold_played: 0,
-    typed_events: { frankie: { held: 3, attended: 0, missed: 3 } },
+    typed_events: {
+      frankie: { held: 3, attended: 0, missed: 3 },
+      furnace_fury: { held: 1, attended: 0, missed: 1 },
+    },
   }),
   participation(PLAYER.dex, 'Dex', null, {
     duel_days_read: 12,
     duel_days_scored: 11,
     black_gold_listed: 0,
     black_gold_played: 0,
-    typed_events: { frankie: { held: 3, attended: 0, missed: 0 } },
+    typed_events: {
+      frankie: { held: 3, attended: 0, missed: 0 },
+      furnace_fury: { held: 1, attended: 1, missed: 0 },
+    },
   }),
+];
+
+/** Hour masks by UTC date (0389), on whole days of the fortnight. */
+function onlineHours(days: Record<number, readonly number[]>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [daysAgo, hours] of Object.entries(days)) {
+    out[ago(60 * 24 * Number(daysAgo)).slice(0, 10)] = hours.reduce(
+      (mask, hour) => mask | (1 << hour),
+      0,
+    );
+  }
+  return out;
+}
+
+// Shane is on around the clash most days, Mira on one, Dex only at night (UTC),
+// and Kova has not been seen online in the fortnight at all.
+const ACTIVITY_HOURS = [
+  {
+    player_id: PLAYER.shane,
+    hours: onlineHours({ 2: [14, 22], 3: [13], 5: [15], 6: [1], 9: [14], 12: [2, 14] }),
+  },
+  { player_id: PLAYER.mira, hours: onlineHours({ 3: [14], 4: [3], 8: [23] }) },
+  { player_id: PLAYER.kova, hours: {} },
+  { player_id: PLAYER.dex, hours: onlineHours({ 2: [3], 4: [2], 7: [4], 10: [1] }) },
 ];
 
 const OVERVIEW_WINDOW = overviewWindow(new Date(NOW));
@@ -2725,6 +2767,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ['participation', ACTIVITY_WINDOW.from, ACTIVITY_WINDOW.eventsTo, null, null],
     ACTIVITY_PARTICIPATION,
   ],
+  [['member-online-hours', ACTIVITY_WINDOW.from, ACTIVITY_WINDOW.eventsTo], ACTIVITY_HOURS],
   [['attendance-kinds'], ATTENDANCE_KINDS],
   // The days 0212 declares for the event the recorder opens on.
   [

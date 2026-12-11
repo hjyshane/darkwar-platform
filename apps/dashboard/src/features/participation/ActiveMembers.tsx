@@ -3,8 +3,9 @@
 // Officers only: the roster history it reads is theirs (0066, 0381).
 //
 // The verdict is activity.ts's; this screen only shows it, says why, and lets
-// an officer narrow it — by standing, in-game rank, reason and name, any of
-// them together — sort it two ways, and copy the names shown into chat.
+// an officer narrow it — by standing, in-game rank, reason, Capital Clash
+// hours, Soul Stone war and name, any of them together — sort it two ways, and
+// copy the names shown into chat.
 
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -20,26 +21,33 @@ import { useT } from '../../lib/i18n';
 import type { Translate } from '../../lib/i18n/core';
 import { type SortState, nextSortKeys, sortRows } from '../../lib/tableControls';
 import {
+  CLASH_FITS,
+  type ClashFit,
   type JudgedMember,
   type MemberFilter,
   NO_FILTER,
   REASONS,
   RULES,
   type Reason,
+  SOUL_STONE_KEYS,
   STANDINGS,
   type Share,
+  type SoulStoneKey,
   type Standing,
   WINDOW_DAYS,
   type WindowDays,
   activityWindow,
+  clashOftenDays,
   facetCounts,
   fetchActivity,
+  fetchOnlineHours,
   filterMembers,
   isFiltered,
   judgeAll,
   namesOf,
   rankKey,
   rankKeysOf,
+  soulStoneKey,
   toggled,
 } from './activity';
 import { fetchParticipation } from './data';
@@ -85,6 +93,30 @@ function reasonLabel(reason: Reason, t: Translate): string {
   }
 }
 
+function clashLabel(fit: ClashFit, t: Translate): string {
+  switch (fit) {
+    case 'often':
+      return t('[clash] Often');
+    case 'sometimes':
+      return t('[clash] Sometimes');
+    case 'never':
+      return t('[clash] Never');
+    case 'none':
+      return t('Not seen online');
+  }
+}
+
+function soulStoneLabel(key: SoulStoneKey, t: Translate): string {
+  switch (key) {
+    case 'fought':
+      return t('Fought');
+    case 'missed':
+      return t('Did not fight');
+    case 'none':
+      return t('No war');
+  }
+}
+
 function pct(share: Share | null): number | null {
   return share === null || share.of === 0 ? null : share.done / share.of;
 }
@@ -105,6 +137,9 @@ interface Row {
   kills: number | null;
   duel: number | null;
   events: number | null;
+  /** Days seen online in the clash hours; null when not known. */
+  clash: number | null;
+  soulStone: number | null;
 }
 
 type SortKey = Exclude<keyof Row, 'member'>;
@@ -120,6 +155,8 @@ const SORT_KEYS: readonly SortKey[] = [
   'kills',
   'duel',
   'events',
+  'clash',
+  'soulStone',
 ];
 
 function sortLabel(key: SortKey, t: Translate): string {
@@ -142,6 +179,10 @@ function sortLabel(key: SortKey, t: Translate): string {
       return t('Duel days');
     case 'events':
       return t('Events');
+    case 'clash':
+      return t('Capital Clash hours');
+    case 'soulStone':
+      return t('Soul Stone war');
   }
 }
 
@@ -156,7 +197,7 @@ function rankLabel(key: string, t: Translate): string {
 }
 
 function toRow(member: JudgedMember): Row {
-  const { activity, judged } = member;
+  const { activity, judged, clash } = member;
   return {
     member,
     name: activity.current_name ?? String(activity.game_uid),
@@ -171,6 +212,8 @@ function toRow(member: JudgedMember): Row {
     kills: activity.kills_gained,
     duel: pct(judged.duel),
     events: pct(judged.events),
+    clash: clash === null || clash.fit === 'none' ? null : clash.days,
+    soulStone: pct(member.soulStone),
   };
 }
 
@@ -335,17 +378,33 @@ export function ActiveMembers({ now }: { now: Date }) {
     queryFn: () => fetchParticipation(range.from, range.eventsTo),
     staleTime: STALE_TIME,
   });
+  // Whole game days, like the events: a fit judged on today's first hours
+  // would move through the day.
+  const hours = useQuery({
+    queryKey: ['member-online-hours', range.from, range.eventsTo],
+    queryFn: () => fetchOnlineHours(range.from, range.eventsTo),
+    staleTime: STALE_TIME,
+  });
 
   // The participation report is the heavy call (a Capital Clash day reads the
   // map). If it fails, the standings still stand on play and last online, and
   // the screen says the duel and events are missing rather than showing nothing.
   const eventsFailed = participation.error !== null;
+  // The hours only add a column: without them (0389 not pushed yet, or the
+  // read failed) the standings stand and the column says it does not know.
+  const hoursFailed = hours.error !== null;
   const members = useMemo(
     () =>
-      activity.data && (participation.data || eventsFailed)
-        ? judgeAll(activity.data.rows, participation.data ?? [], new Date(activity.data.asOf))
+      activity.data && (participation.data || eventsFailed) && (hours.data || hoursFailed)
+        ? judgeAll(
+            activity.data.rows,
+            participation.data ?? [],
+            new Date(activity.data.asOf),
+            hours.data ?? null,
+            days,
+          )
         : [],
-    [activity.data, participation.data, eventsFailed],
+    [activity.data, participation.data, eventsFailed, hours.data, hoursFailed, days],
   );
   const counts = facetCounts(members, filter);
   // The chips are the values the WHOLE list has, so narrowing never removes one.
@@ -356,11 +415,24 @@ export function ActiveMembers({ now }: { now: Date }) {
   const reasonsPresent = REASONS.filter((reason) =>
     members.some((member) => member.judged.reasons.includes(reason)),
   );
+  // Offered only when there is something to tell apart: hours that were read,
+  // a war that was held.
+  const clashPresent = CLASH_FITS.filter((fit) =>
+    members.some((member) => member.clash !== null && member.clash.fit === fit),
+  );
+  const soulStonePresent = members.some((member) => member.soulStone !== null)
+    ? SOUL_STONE_KEYS.filter((key) =>
+        members.some((member) => soulStoneKey(member.soulStone) === key),
+      )
+    : [];
   const rows = sortRows(filterMembers(members, filter).map(toRow), [
     ...sort,
     { key: 'name', direction: 'asc' },
   ]);
-  const pending = activity.isPending || (participation.isPending && !eventsFailed);
+  const pending =
+    activity.isPending ||
+    (participation.isPending && !eventsFailed) ||
+    (hours.isPending && !hoursFailed);
   const error = activity.error;
 
   function narrow(next: MemberFilter) {
@@ -412,6 +484,13 @@ export function ActiveMembers({ now }: { now: Date }) {
             'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.',
             { error: participation.error?.message ?? '' },
           )}
+        </p>
+      )}
+      {hoursFailed && members.length > 0 && (
+        <p className="error">
+          {t('The hours members are online could not be loaded ({error}).', {
+            error: hours.error?.message ?? '',
+          })}
         </p>
       )}
 
@@ -467,6 +546,26 @@ export function ActiveMembers({ now }: { now: Date }) {
                 options={reasonsPresent}
               />
             )}
+            {clashPresent.length > 0 && (
+              <ChipGroup
+                chosen={filter.clash}
+                counts={counts.clash}
+                label={t('Capital Clash hours')}
+                name={(fit: ClashFit) => clashLabel(fit, t)}
+                onToggle={(fit) => narrow({ ...filter, clash: toggled(filter.clash, fit) })}
+                options={clashPresent}
+              />
+            )}
+            {soulStonePresent.length > 0 && (
+              <ChipGroup
+                chosen={filter.soulStone}
+                counts={counts.soulStone}
+                label={t('Soul Stone war')}
+                name={(key: SoulStoneKey) => soulStoneLabel(key, t)}
+                onToggle={(key) => narrow({ ...filter, soulStone: toggled(filter.soulStone, key) })}
+                options={soulStonePresent}
+              />
+            )}
           </div>
 
           <SortControls onChange={setSort} sort={sort} />
@@ -505,12 +604,18 @@ export function ActiveMembers({ now }: { now: Date }) {
                     <SortableTh numeric onSort={onSort} sort={sort} sortKey="events">
                       {t('Events')}
                     </SortableTh>
+                    <SortableTh numeric onSort={onSort} sort={sort} sortKey="clash">
+                      {t('Capital Clash hours')}
+                    </SortableTh>
+                    <SortableTh numeric onSort={onSort} sort={sort} sortKey="soulStone">
+                      {t('Soul Stone war')}
+                    </SortableTh>
                     <th>{t('Why')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map(({ member, name, power }) => {
-                    const { activity: a, judged } = member;
+                    const { activity: a, judged, clash, soulStone } = member;
                     return (
                       <tr key={a.player_id}>
                         <td className="label">
@@ -586,7 +691,27 @@ export function ActiveMembers({ now }: { now: Date }) {
                             { done: judged.events?.done ?? 0, of: judged.events?.of ?? 0 },
                           )}
                         />
-                        <td className="subtle">
+                        <ShareCell
+                          low={clash !== null && clash.fit !== 'often'}
+                          share={
+                            clash === null || clash.fit === 'none'
+                              ? null
+                              : { done: clash.days, of: clash.of }
+                          }
+                          title={t(
+                            'Seen online between 13:00 and 16:00 UTC, the hour before Capital Clash and the battle, on {days} of the last {of} days; seen online at all on {seen}.',
+                            { days: clash?.days ?? 0, of: clash?.of ?? 0, seen: clash?.seen ?? 0 },
+                          )}
+                        />
+                        <ShareCell
+                          low={soulStone !== null && soulStone.done === 0}
+                          share={soulStone}
+                          title={t(
+                            'Fought in {done} of the {of} Soul Stone wars held for this alliance in the range.',
+                            { done: soulStone?.done ?? 0, of: soulStone?.of ?? 0 },
+                          )}
+                        />
+                        <td className="subtle activity-why">
                           {judged.reasons.map((reason) => reasonLabel(reason, t)).join(', ')}
                         </td>
                       </tr>
@@ -617,6 +742,17 @@ export function ActiveMembers({ now }: { now: Date }) {
               active_duel: Math.round(RULES.duelActive * 100),
               dormant_play: Math.round(RULES.playDormant * 100),
             },
+          )}
+        </p>
+        <p className="note">
+          {t(
+            'Capital Clash hours: the days a member was seen online between 13:00 and 16:00 UTC, the hour before Capital Clash starts and the battle itself. Seen online means online when the roster was swept, or logging off in that hour, so a member may play then more often than this shows. Often is {often} days or more of these {days}. At the clashes on 10-17 and 11-14, no member in the weaker half by power seen in those hours on fewer than three days of the fortnight before took part.',
+            { often: clashOftenDays(days), days },
+          )}
+        </p>
+        <p className="note">
+          {t(
+            "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.",
           )}
         </p>
       </Explain>

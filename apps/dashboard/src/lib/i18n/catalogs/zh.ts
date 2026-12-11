@@ -2819,4 +2819,24 @@ export const zh: Catalog = {
   'Load model values (JSON)': '载入模型参数（JSON）',
   'Download model values': '下载模型参数',
   'Back to the 2026-12-10 fit': '恢复为 2026-12-10 的拟合',
+  // Participation: Capital Clash hours and the Soul Stone war (0385)
+  '[clash] Often': '经常',
+  '[clash] Sometimes': '有时',
+  '[clash] Never': '从不',
+  'Not seen online': '未见在线',
+  Fought: '已出战',
+  'Did not fight': '未出战',
+  'No war': '无战争',
+  'Capital Clash hours': 'Capital Clash 时段',
+  'Soul Stone war': '灵魂石争夺战',
+  'The hours members are online could not be loaded ({error}).':
+    '无法加载成员的在线时段（{error}）。',
+  'Seen online between 13:00 and 16:00 UTC, the hour before Capital Clash and the battle, on {days} of the last {of} days; seen online at all on {seen}.':
+    '在最近 {of} 天中有 {days} 天于 UTC 13:00–16:00（Capital Clash 前一小时及战斗期间）在线；共有 {seen} 天被看到在线。',
+  'Fought in {done} of the {of} Soul Stone wars held for this alliance in the range.':
+    '在本期间为本联盟举行的 {of} 场灵魂石争夺战中出战 {done} 场。',
+  'Capital Clash hours: the days a member was seen online between 13:00 and 16:00 UTC, the hour before Capital Clash starts and the battle itself. Seen online means online when the roster was swept, or logging off in that hour, so a member may play then more often than this shows. Often is {often} days or more of these {days}. At the clashes on 10-17 and 11-14, no member in the weaker half by power seen in those hours on fewer than three days of the fortnight before took part.':
+    'Capital Clash 时段：成员在 UTC 13:00–16:00 之间（Capital Clash 开始前一小时及战斗本身）被看到在线的天数。被看到在线指名单扫描时在线，或在该小时内下线，因此成员在这些时段实际玩的可能比显示的更频繁。在这 {days} 天中达到 {often} 天或以上即为经常。在 10-17 和 11-14 的两场 Clash 中，按战力处于较弱一半、且前两周在这些时段被看到少于三天的成员，无一人参战。',
+  "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
+    '灵魂石争夺战：成员出战的场次，来自争夺战的成员榜（参与报告中的 Furnace Fury）。本联盟没有读到成员榜的一周（例如双方约定不打的那场）不计入。',
 };

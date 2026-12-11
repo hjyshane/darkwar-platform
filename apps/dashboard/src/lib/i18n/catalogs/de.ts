@@ -2925,4 +2925,24 @@ export const de: Catalog = {
   'Load model values (JSON)': 'Modellwerte laden (JSON)',
   'Download model values': 'Modellwerte herunterladen',
   'Back to the 2026-12-10 fit': 'Zurück zur Anpassung vom 2026-12-10',
+  // Participation: Capital Clash hours and the Soul Stone war (0385)
+  '[clash] Often': 'Oft',
+  '[clash] Sometimes': 'Manchmal',
+  '[clash] Never': 'Nie',
+  'Not seen online': 'Nicht online gesehen',
+  Fought: 'Gekämpft',
+  'Did not fight': 'Nicht gekämpft',
+  'No war': 'Kein Krieg',
+  'Capital Clash hours': 'Capital-Clash-Zeiten',
+  'Soul Stone war': 'Seelenstein-Krieg',
+  'The hours members are online could not be loaded ({error}).':
+    'Die Online-Zeiten der Mitglieder konnten nicht geladen werden ({error}).',
+  'Seen online between 13:00 and 16:00 UTC, the hour before Capital Clash and the battle, on {days} of the last {of} days; seen online at all on {seen}.':
+    'Zwischen 13:00 und 16:00 UTC (die Stunde vor dem Capital Clash und die Schlacht) an {days} der letzten {of} Tage online gesehen; insgesamt an {seen} Tagen online gesehen.',
+  'Fought in {done} of the {of} Soul Stone wars held for this alliance in the range.':
+    'Hat in {done} der {of} Seelenstein-Kriege gekämpft, die im Zeitraum für diese Allianz stattfanden.',
+  'Capital Clash hours: the days a member was seen online between 13:00 and 16:00 UTC, the hour before Capital Clash starts and the battle itself. Seen online means online when the roster was swept, or logging off in that hour, so a member may play then more often than this shows. Often is {often} days or more of these {days}. At the clashes on 10-17 and 11-14, no member in the weaker half by power seen in those hours on fewer than three days of the fortnight before took part.':
+    'Capital-Clash-Zeiten: die Tage, an denen das Mitglied zwischen 13:00 und 16:00 UTC online gesehen wurde, also in der Stunde vor Beginn des Capital Clash und während der Schlacht. Online gesehen heißt: online, als die Mitgliederliste erfasst wurde, oder in dieser Stunde abgemeldet. Ein Mitglied kann zu diesen Zeiten also öfter spielen, als es hier aussieht. Oft heißt {often} Tage oder mehr von diesen {days}. Bei den Clashes am 17.10. und 14.11. hat kein Mitglied aus der nach Macht schwächeren Hälfte teilgenommen, das in den zwei Wochen davor an weniger als drei Tagen zu diesen Zeiten gesehen wurde.',
+  "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
+    'Seelenstein-Krieg: die Kriege, in denen das Mitglied gekämpft hat, laut Mitgliedertafel des Kriegs (Furnace Fury im Teilnahmebericht). Eine Woche ohne gelesene Tafel für diese Allianz, etwa ein Krieg, den beide Seiten nicht zu führen vereinbart haben, wird nicht gezählt.',
 };

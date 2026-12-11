@@ -1,22 +1,31 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   type ActivityRow,
+  type ClashFit,
+  type ClashHours,
   type JudgedMember,
   NO_FILTER,
   RULES,
   type Reason,
+  type Share,
+  type SoulStoneKey,
   type Standing,
   activityWindow,
+  clashHours,
+  clashOftenDays,
   countByStanding,
   eventShare,
   facetCounts,
   fetchActivity,
+  fetchOnlineHours,
   filterMembers,
   isFiltered,
   judge,
   judgeAll,
   namesOf,
   rankKeysOf,
+  soulStoneKey,
+  soulStoneShare,
   toggled,
 } from './activity';
 import type { ParticipationRow } from './data';
@@ -323,8 +332,11 @@ describe('filtering', () => {
     rank: number | null,
     standing: Standing,
     reasons: Reason[] = [],
+    extra: { clash?: ClashHours | null; soulStone?: Share | null } = {},
   ): JudgedMember {
     return {
+      clash: extra.clash ?? null,
+      soulStone: extra.soulStone ?? null,
       activity: activity(name, { member_rank: rank, game_uid: name.charCodeAt(0) * 1000 + 7 }),
       participation: undefined,
       judged: {
@@ -337,12 +349,17 @@ describe('filtering', () => {
       },
     };
   }
+  const fit = (f: ClashFit): ClashHours => ({ days: 0, of: 14, seen: 0, fit: f });
   const roster = [
-    member('Ace', 5, 'core'),
-    member('Bea', 4, 'core'),
-    member('Cid', 4, 'active', ['events']),
-    member('Dee', 3, 'low', ['play', 'duel']),
-    member('Eve', 4, 'dormant', ['play', 'online']),
+    member('Ace', 5, 'core', [], { clash: fit('often'), soulStone: { done: 1, of: 1 } }),
+    member('Bea', 4, 'core', [], { clash: fit('often'), soulStone: { done: 0, of: 1 } }),
+    member('Cid', 4, 'active', ['events'], { clash: fit('sometimes') }),
+    member('Dee', 3, 'low', ['play', 'duel'], {
+      clash: fit('never'),
+      soulStone: { done: 0, of: 1 },
+    }),
+    member('Eve', 4, 'dormant', ['play', 'online'], { clash: fit('none') }),
+    // Hours not read: counts as not seen online.
     member('Fox', null, 'unknown'),
   ];
   const names = (members: JudgedMember[]) => members.map((m) => m.activity.current_name);
@@ -389,6 +406,28 @@ describe('filtering', () => {
     expect(counts.reasons).toEqual({ play: 0, online: 0, duel: 0, events: 0 });
   });
 
+  it('narrows by Capital Clash hours, unread hours counting as not seen', () => {
+    const filter = { ...NO_FILTER, clash: ['sometimes', 'never'] as ClashFit[] };
+    expect(names(filterMembers(roster, filter))).toEqual(['Cid', 'Dee']);
+    const none = { ...NO_FILTER, clash: ['none'] as ClashFit[] };
+    expect(names(filterMembers(roster, none))).toEqual(['Eve', 'Fox']);
+    expect(isFiltered(filter)).toBe(true);
+  });
+
+  it('narrows by the Soul Stone war, with no war a choice of its own', () => {
+    const missed = { ...NO_FILTER, soulStone: ['missed'] as SoulStoneKey[] };
+    expect(names(filterMembers(roster, missed))).toEqual(['Bea', 'Dee']);
+    const both = { ...missed, clash: ['often'] as ClashFit[] };
+    expect(names(filterMembers(roster, both))).toEqual(['Bea']);
+    expect(facetCounts(roster, both).soulStone).toEqual({ fought: 1, missed: 1, none: 0 });
+    expect(facetCounts(roster, both).clash).toEqual({
+      often: 1,
+      sometimes: 0,
+      never: 1,
+      none: 0,
+    });
+  });
+
   it('orders ranks R5 first and the unranked last', () => {
     expect(rankKeysOf(roster)).toEqual(['R5', 'R4', 'R3', 'none']);
   });
@@ -396,5 +435,74 @@ describe('filtering', () => {
   it('toggles a choice in and out', () => {
     expect(toggled(['R4'], 'R5')).toEqual(['R4', 'R5']);
     expect(toggled(['R4', 'R5'], 'R4')).toEqual(['R5']);
+  });
+});
+
+describe('Capital Clash hours', () => {
+  const bit = (...hours: number[]) => hours.reduce((mask, hour) => mask | (1 << hour), 0);
+
+  it('counts the days seen in the clash hours, 13:00 to 16:00 UTC', () => {
+    expect(RULES.clashHoursUtc).toEqual([13, 14, 15]);
+    const hours = {
+      '2026-12-01': bit(13),
+      '2026-12-02': bit(15, 22),
+      // 12:59 and 16:00 are outside it.
+      '2026-12-03': bit(12, 16),
+      '2026-12-04': bit(2),
+    };
+    expect(clashHours(hours, 14)).toEqual({ days: 2, of: 14, seen: 4, fit: 'sometimes' });
+  });
+
+  it('is often from three days a fortnight, scaled to the range', () => {
+    expect([clashOftenDays(7), clashOftenDays(14), clashOftenDays(28)]).toEqual([2, 3, 6]);
+    const three = { a: bit(14), b: bit(14), c: bit(14) };
+    expect(clashHours(three, 14).fit).toBe('often');
+    expect(clashHours(three, 28).fit).toBe('sometimes');
+  });
+
+  it('tells never there from never seen at all', () => {
+    expect(clashHours({ a: bit(3), b: bit(4) }, 14).fit).toBe('never');
+    expect(clashHours({}, 14)).toEqual({ days: 0, of: 14, seen: 0, fit: 'none' });
+    expect(clashHours(undefined, 14).fit).toBe('none');
+  });
+
+  it('joins the hours by player, and leaves them unknown when none were read', () => {
+    const rows = [activity('Ana'), activity('Bo')];
+    const read = judgeAll(rows, [], AS_OF, [{ player_id: 'id-Ana', hours: { a: bit(14) } }], 7);
+    expect(read.map((m) => m.clash?.fit)).toEqual(['sometimes', 'none']);
+    expect(judgeAll(rows, [], AS_OF).map((m) => m.clash)).toEqual([null, null]);
+  });
+
+  it('asks for whole game days and throws what the database said', async () => {
+    rpc.mockReset();
+    rpc.mockResolvedValue({ data: [{ player_id: 'p', hours: {} }], error: null });
+    await expect(fetchOnlineHours('2026-11-26T02:00:00Z', '2026-12-10T02:00:00Z')).resolves.toEqual(
+      [{ player_id: 'p', hours: {} }],
+    );
+    expect(rpc).toHaveBeenCalledWith('member_online_hours', {
+      p_from: '2026-11-26T02:00:00Z',
+      p_to: '2026-12-10T02:00:00Z',
+    });
+    rpc.mockResolvedValue({ data: null, error: { message: 'not allowed' } });
+    await expect(fetchOnlineHours('a', 'b')).rejects.toThrow('hours query failed: not allowed');
+  });
+});
+
+describe('Soul Stone war', () => {
+  const tally = (held: number, attended: number, missed: number) => ({
+    typed_events: { furnace_fury: { held, attended, missed, score: null } },
+  });
+
+  it('is the wars fought of those held, from Furnace Fury', () => {
+    expect(soulStoneShare(participation('Ana', tally(2, 1, 1)))).toEqual({ done: 1, of: 2 });
+    expect(soulStoneKey({ done: 1, of: 2 })).toBe('fought');
+    expect(soulStoneKey({ done: 0, of: 2 })).toBe('missed');
+  });
+
+  it('is no war when none was held, or none was known', () => {
+    expect(soulStoneShare(participation('Ana'))).toBeNull();
+    expect(soulStoneShare(participation('Ana', tally(1, 0, 0)))).toBeNull();
+    expect(soulStoneShare(undefined)).toBeNull();
+    expect(soulStoneKey(null)).toBe('none');
   });
 });
