@@ -9393,6 +9393,176 @@ export type Database = {
           },
         ]
       }
+      siege_score_reads: {
+        Row: {
+          captured_at: string
+          collected_from_server_id: number
+          collector_id: string
+          created_at: string
+          entries: number
+          held_on: string
+          idempotency_key: string
+          observation_id: string
+          parser_version: string
+          raw: Json
+          snapshot_id: string
+          source_command: string
+          top_score: number
+        }
+        Insert: {
+          captured_at: string
+          collected_from_server_id: number
+          collector_id: string
+          created_at?: string
+          entries: number
+          held_on: string
+          idempotency_key: string
+          observation_id: string
+          parser_version: string
+          raw?: Json
+          snapshot_id: string
+          source_command: string
+          top_score: number
+        }
+        Update: {
+          captured_at?: string
+          collected_from_server_id?: number
+          collector_id?: string
+          created_at?: string
+          entries?: number
+          held_on?: string
+          idempotency_key?: string
+          observation_id?: string
+          parser_version?: string
+          raw?: Json
+          snapshot_id?: string
+          source_command?: string
+          top_score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "siege_score_reads_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "siege_score_reads_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "siege_score_reads_collector_id_fkey"
+            columns: ["collector_id"]
+            isOneToOne: false
+            referencedRelation: "collectors"
+            referencedColumns: ["collector_id"]
+          },
+        ]
+      }
+      siege_scores: {
+        Row: {
+          captured_at: string
+          collected_from_server_id: number
+          collector_id: string
+          created_at: string
+          game_uid: number
+          held_on: string
+          idempotency_key: string
+          observation_id: string
+          parser_version: string
+          player_id: string | null
+          rank: number | null
+          raw: Json
+          score: number
+          server_id: number
+          snapshot_id: string
+          source_command: string
+        }
+        Insert: {
+          captured_at: string
+          collected_from_server_id: number
+          collector_id: string
+          created_at?: string
+          game_uid: number
+          held_on: string
+          idempotency_key: string
+          observation_id: string
+          parser_version: string
+          player_id?: string | null
+          rank?: number | null
+          raw?: Json
+          score: number
+          server_id: number
+          snapshot_id: string
+          source_command: string
+        }
+        Update: {
+          captured_at?: string
+          collected_from_server_id?: number
+          collector_id?: string
+          created_at?: string
+          game_uid?: number
+          held_on?: string
+          idempotency_key?: string
+          observation_id?: string
+          parser_version?: string
+          player_id?: string | null
+          rank?: number | null
+          raw?: Json
+          score?: number
+          server_id?: number
+          snapshot_id?: string
+          source_command?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "siege_scores_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "siege_scores_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "siege_scores_collector_id_fkey"
+            columns: ["collector_id"]
+            isOneToOne: false
+            referencedRelation: "collectors"
+            referencedColumns: ["collector_id"]
+          },
+          {
+            foreignKeyName: "siege_scores_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "siege_scores_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "siege_scores_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+        ]
+      }
       tab_visibility: {
         Row: {
           role: Database["public"]["Enums"]["app_role"]
@@ -12747,6 +12917,20 @@ export type Database = {
           p_value: string
         }
         Returns: undefined
+      }
+      siege_member_scores: {
+        Args: { p_held_on?: string }
+        Returns: {
+          captured_at: string
+          current_name: string
+          game_uid: number
+          held_on: string
+          last_read_at: string
+          member_rank: number
+          player_id: string
+          rank: number
+          score: number
+        }[]
       }
       site_daily_status: {
         Args: never

@@ -82,6 +82,10 @@ _TABLE_ORDER = [
     "boss_damage_scores",
     # One row per read of that board, no refs (0288).
     "boss_damage_reads",
+    # Zombie Siege personal board (0383): a player each; one row per read of
+    # it, no refs.
+    "siege_scores",
+    "siege_score_reads",
     # Packs and shop entries (0215). No refs.
     "shop_pack_snapshots",
     # Which packs a capture listed (0235). No refs.

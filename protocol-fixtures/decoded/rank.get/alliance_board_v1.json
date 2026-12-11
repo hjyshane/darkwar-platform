@@ -1,0 +1,17 @@
+{
+  "observation_id": "00000000-0000-4000-8000-00000000f174",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "rank.get",
+  "schema_version": 1,
+  "direction": "inbound",
+  "captured_at": "2026-12-10T16:23:45+00:00",
+  "collected_from_server_id": 580,
+  "payload": {
+    "_id": 449,
+    "_time": 0,
+    "rankList": [],
+    "selfRank": 2,
+    "selfScore": 37127134,
+    "type": 18
+  }
+}

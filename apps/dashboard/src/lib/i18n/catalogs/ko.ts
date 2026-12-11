@@ -2331,6 +2331,12 @@ export const ko: Catalog = {
   'Could not get a QR from the store: {problem}': '스토어에서 QR을 받지 못했어요: {problem}',
   'The store answered something this page cannot read.':
     '스토어가 이 페이지에서 읽을 수 없는 답을 보냈어요.',
+  'This account belongs to a store this page does not know yet: {host}. Send that name to an officer.':
+    '이 계정은 이 페이지가 아직 모르는 스토어 소속이에요: {host}. 이 이름을 간부에게 알려 주세요.',
+  'The store sent this login on to {host}, and this page could not follow it.':
+    '스토어가 이 로그인을 {host}(으)로 넘겼는데, 이 페이지가 따라갈 수 없었어요.',
+  'The store logged in without a character or key this page can use.':
+    '스토어 로그인은 됐지만, 이 페이지가 쓸 수 있는 캐릭터나 키가 오지 않았어요.',
   'Account from the VN store (the Dark War: Survival VN app)':
     'VN 상점 계정 (Dark War: Survival VN 앱)',
   'Link for gift codes': '기프트 코드 연결',
