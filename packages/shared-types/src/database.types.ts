@@ -9616,21 +9616,21 @@ export type Database = {
           {
             foreignKeyName: "siege_sim_data_alliance_id_fkey"
             columns: ["alliance_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "alliance_daily_contribution"
             referencedColumns: ["alliance_id"]
           },
           {
             foreignKeyName: "siege_sim_data_alliance_id_fkey"
             columns: ["alliance_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "alliance_departures"
             referencedColumns: ["alliance_id"]
           },
           {
             foreignKeyName: "siege_sim_data_alliance_id_fkey"
             columns: ["alliance_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "alliances"
             referencedColumns: ["alliance_id"]
           },
