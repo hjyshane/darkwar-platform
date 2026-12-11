@@ -783,6 +783,20 @@ def sanitize_init(payload: dict[str, Any]) -> dict[str, Any]:
     return clean
 
 
+def sanitize_rank_get(payload: dict[str, Any]) -> dict[str, Any]:
+    """`rank.get` boards (type 17 = Zombie Siege, 0383): the arena board's
+    masking, with players numbered as players. Score, rank, power and both
+    server fields stay: they are what the parser reads."""
+    sanitized = sanitize_user_get_arena_info(payload)
+    entries = sanitized.get("rankArr")
+    if isinstance(entries, list):
+        sanitized["rankArr"] = [
+            {**entry, "name": f"Player{index:03d}"} if "name" in entry else entry
+            for index, entry in enumerate(entries, start=1)
+        ]
+    return sanitized
+
+
 SANITIZERS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "init": sanitize_init,
     "push.mail": sanitize_push_mail,
@@ -791,6 +805,7 @@ SANITIZERS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "dragon.battle.history": sanitize_dragon_battle_history,
     "chat.get.system.mails": sanitize_chat_get_system_mails,
     "rank.get.by.range": sanitize_rank_get_by_range,
+    "rank.get": sanitize_rank_get,
     "get.fight.report.detail": sanitize_get_fight_report_detail,
     "mail.read.share": sanitize_mail_read_share,
     "kill.rank": sanitize_kill_rank,

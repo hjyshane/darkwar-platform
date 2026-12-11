@@ -139,6 +139,11 @@
       "verdict": "보류 — Zombie Siege, 연맹 단위만"
     },
     {
+      "command": "rank.get",
+      "status": "promoted",
+      "verdict": "승격 — type 17(Zombie Siege 개인 랭킹)만 (2026-12-10 · 파서 1.0.0, 0383)"
+    },
+    {
       "command": "push.mail",
       "status": "promising",
       "verdict": "유망 — 아직 미확인"
