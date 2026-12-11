@@ -16,6 +16,10 @@ for the redaction heuristic and then left in `raw`, so the one field that
 says when a member was actually last playing was never queryable — while the
 dashboard's Last Seen column showed players.last_seen_at, which is when the
 collector observed them.
+
+`month_card_expires_at` falls back to the pass frame's expiry as of 1.2.0
+(fields.pass_expires_at, 0391): since 2026-10-13 `monthCardEndTime` is 0 for
+everyone, and the frame that comes with the pass expires with it.
 """
 
 from __future__ import annotations
@@ -26,11 +30,11 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from dw_collector.fields import month_card_expires_at
+from dw_collector.fields import pass_expires_at
 from dw_collector.models import NormalizedRow, Observation, idempotency_key
 from dw_collector.registry import register
 
-PARSER_VERSION = "1.1.0"
+PARSER_VERSION = "1.2.0"
 
 # The uid embeds the home server id as its trailing digits (D-1).
 _UID_SERVER_SUFFIX = 6
@@ -138,9 +142,9 @@ def normalize(observation: Observation) -> list[NormalizedRow]:
                     "power": member.power,
                     "kills": member.army_kill,
                     "presence_redacted": redacted,
-                    "month_card_expires_at": month_card_expires_at(
-                        raw_member.get("monthCardEndTime")
-                    ),
+                    # monthCardEndTime, or the pass frame's expiry once the
+                    # game stopped sending it (1.2.0, 0391).
+                    "month_card_expires_at": pass_expires_at(raw_member),
                     "online_state": online_state,
                     "offline_since": _offline_since(member, redacted),
                 },
