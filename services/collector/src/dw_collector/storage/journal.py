@@ -15,6 +15,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from dw_collector import samples
 from dw_collector.discovery import fingerprint, payload_shape
 from dw_collector.models import NormalizedRow, Observation, json_default
 
@@ -93,6 +94,7 @@ create index if not exists normalized_rows_observation_idx
 -- get here. A separate table rather than a direction column on
 -- raw_observations: that table is what prune, renormalize, the sync outbox
 -- and every desktop projection read, and a request is none of their business.
+-- (A capped few do reach the outbox as payload samples since 0391, masked.)
 -- `request_id` is the payload's `_id`, which the matching response echoes.
 create table if not exists request_observations (
   observation_id text primary key,
@@ -114,6 +116,17 @@ create table if not exists request_shapes_seen (
   source_command text not null,
   fingerprint text not null,
   primary key (source_command, fingerprint)
+);
+
+-- Payload samples already queued for the cloud, per UTC day (samples.py, 0391).
+-- The cap is per collector: each journal counts its own.
+create table if not exists payload_samples_taken (
+  day text not null,
+  direction text not null,
+  source_command text not null,
+  bucket text not null,
+  taken integer not null,
+  primary key (day, direction, source_command, bucket)
 );
 
 -- Which capture files ingest-dir has already read. Re-reading one is safe
@@ -293,6 +306,10 @@ class Journal:
                     )
                 else:
                     duplicate += 1
+            # Only the first sighting: a replay or renormalize of an old
+            # observation must not spend today's samples on yesterday's traffic.
+            if raw_inserted and samples.wants_sample(rows):
+                self._queue_sample(observation)
         return RecordResult(raw_inserted, inserted, duplicate)
 
     def record_request(self, observation: Observation) -> bool:
@@ -322,6 +339,7 @@ class Journal:
             stored = cur.rowcount == 1
             if stored:
                 self._queue_request_shape(observation)
+                self._queue_sample(observation)
         return stored
 
     def _queue_request_shape(self, observation: Observation) -> None:
@@ -363,6 +381,143 @@ class Journal:
                 now,
             ),
         )
+
+    def _queue_sample(self, observation: Observation) -> bool:
+        """Queue one payload sample unless policy or today's cap says no.
+
+        Runs inside the caller's transaction. The counter moves only when the
+        outbox row is new, so the same payload seen twice spends one slot.
+        """
+        row = samples.sample_row(observation)
+        if row is None:
+            return False
+        key = (
+            observation.captured_at.astimezone(UTC).date().isoformat(),
+            observation.direction,
+            observation.source_command,
+            str(row.row["bucket"]),
+        )
+        taken = self.conn.execute(
+            "select taken from payload_samples_taken"
+            " where day = ? and direction = ? and source_command = ? and bucket = ?",
+            key,
+        ).fetchone()
+        if taken is not None and taken[0] >= samples.DAILY_CAP:
+            return False
+        now = _now_iso()
+        cur = self.conn.execute(
+            "insert or ignore into sync_outbox"
+            " (event_type, entity_key, payload_json, idempotency_key, created_at, next_attempt_at)"
+            " values (?, ?, ?, ?, ?, ?)",
+            (
+                f"snapshot.{row.target_table}",
+                row.idempotency_key,
+                row.model_dump_json(),
+                row.idempotency_key,
+                now,
+                now,
+            ),
+        )
+        if cur.rowcount != 1:
+            return False
+        self.conn.execute(
+            "insert into payload_samples_taken values (?, ?, ?, ?, 1)"
+            " on conflict (day, direction, source_command, bucket)"
+            " do update set taken = taken + 1",
+            key,
+        )
+        return True
+
+    def backfill_samples(self, *, since: datetime) -> tuple[int, int]:
+        """Queue samples for traffic journaled before sampling existed.
+
+        Same policy and same daily cap as the live path, which shares the
+        counter — running this twice, or after the collector has already
+        sampled today, adds nothing. Returns (responses, requests) queued.
+        A response qualifies when nothing but a discovery row came of it.
+
+        STREAMED. A production journal grows most of a gigabyte a day, and
+        almost all of it is over the cap (thousands of battle-round pushes a
+        day for five slots), so the scan reads ids, commands and `type` only
+        and loads a payload just while its slot is still open.
+        """
+        cutoff = since.isoformat()
+        responses = self._backfill_from(
+            """
+            select r.observation_id, r.source_command, r.captured_at,
+                   json_extract(r.payload_json, '$.type')
+              from raw_observations r
+             where r.captured_at >= ?
+               and not exists (
+                     select 1 from normalized_rows n
+                      where n.observation_id = r.observation_id
+                        and n.target_table <> 'schema_observations')
+             order by r.captured_at
+            """,
+            "raw_observations",
+            "inbound",
+            cutoff,
+        )
+        requests = self._backfill_from(
+            """
+            select observation_id, source_command, captured_at,
+                   json_extract(payload_json, '$.type')
+              from request_observations
+             where captured_at >= ?
+             order by captured_at
+            """,
+            "request_observations",
+            "outbound",
+            cutoff,
+        )
+        return responses, requests
+
+    def _backfill_from(self, scan: str, table: str, direction: str, cutoff: str) -> int:
+        queued = 0
+        # Per (day, command, type): slots already used, and payloads looked at
+        # without a sample coming of it (withheld mail, oversize, a repeat).
+        # The second bounds the work on a bucket that never yields one.
+        used: dict[tuple[str, str, str], int] = {}
+        misses: dict[tuple[str, str, str], int] = {}
+        for oid, command, captured, kind in self.conn.execute(scan, (cutoff,)):
+            if samples.excluded(command):
+                continue
+            when = datetime.fromisoformat(captured)
+            day = when.astimezone(UTC).date().isoformat()
+            key = (day, command, "" if kind is None else str(kind))
+            if key not in used:
+                taken = self.conn.execute(
+                    "select coalesce(sum(taken), 0) from payload_samples_taken"
+                    " where day = ? and direction = ? and source_command = ?"
+                    "   and bucket = ?",
+                    (day, direction, command, key[2]),
+                ).fetchone()[0]
+                used[key] = int(taken)
+            if used[key] >= samples.DAILY_CAP or misses.get(key, 0) >= 4 * samples.DAILY_CAP:
+                continue
+            found = self.conn.execute(
+                f"select collector_id, collected_from_server_id, payload_json"
+                f" from {table} where observation_id = ?",
+                (oid,),
+            ).fetchone()
+            if found is None:
+                continue
+            observation = Observation(
+                observation_id=oid,
+                collector_id=found[0],
+                source_command=command,
+                captured_at=when,
+                collected_from_server_id=found[1],
+                payload=json.loads(found[2]),
+                direction="inbound" if direction == "inbound" else "outbound",
+            )
+            with self.conn:
+                if self._queue_sample(observation):
+                    queued += 1
+                    used[key] += 1
+                else:
+                    misses[key] = misses.get(key, 0) + 1
+        return queued
 
     #: Rows somebody is watching for, sent ahead of the rest of the queue.
     #:

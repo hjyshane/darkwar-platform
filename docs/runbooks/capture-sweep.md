@@ -9,6 +9,34 @@
 스펙 §26.1이 "새로 찍어야 한다"고 나열한 14개 캡처의 상당 부분이 이 방식으로
 대체된다.
 
+## 값 견본 — 다른 PC가 잡은 명령의 값 보기 (0391)
+
+`schema_observations`는 키와 타입만 갖는다. 값은 잡은 PC의 저널에만 있어서, 12-11에
+Windows에서 연 소울 스톤 기록 화면을 맥에서는 판정할 수 없었다. 0391부터 수집기가
+**행이 하나도 안 나온 응답**(모르는 명령, 또는 파서가 건너뛴 변형 — `rank.get` 18번 보드,
+시스템 메일)과 **마스킹된 요청**을 명령·`type`별로 하루 5건까지 `command_payload_samples`에
+올린다. 관리자만 읽고, 30일 뒤 지워진다. 규칙은 `services/collector/src/dw_collector/samples.py`.
+
+- **안 올라가는 것:** 이름에 로그인·계정·결제·인증 단어가 든 명령, 채팅(`al.msg`·
+  `chat.room.send` 등 — 이 경로로 오는 건 본인이 친 글과 비공개 방뿐), `push.mail`·메일함
+  페이지 밖의 메일 명령, 플레이어가 보낸 메일 중 연맹 메일(type 45·111)이 아닌 것(개인 쪽지일
+  수 있다 — 메일함 페이지에선 그 메일만 빠지고 `_withheld`에 개수가 남는다).
+- **올라가는 메일:** 시스템 메일(보낸 사람 없음)과 연맹 메일. 전투·정찰 리포트는 견본이 아니라
+  `battle_report_ingests`(0206)에 전부 들어간다.
+- **예전 트래픽:** 머신마다 `uv run dw-collector sample-backfill --db <저널>` 한 번(기본 30일,
+  같은 하루 5건 한도를 실시간 경로와 나눠 쓴다 — 다시 돌려도 늘지 않는다).
+
+읽기(비밀 키 또는 관리자 로그인):
+
+```sql
+select captured_at, direction, bucket, payload
+  from command_payload_samples
+ where source_command = 'domain.al.war.member.score.his'
+ order by captured_at desc limit 5;
+```
+
+요청과 응답은 같은 시각·같은 `_id`로 짝짓는다(`payload->>'_id'`).
+
 ## Wireshark를 함께 켤 것인가
 
 **발견 세션에서는 켠다.** Npcap은 같은 어댑터에 여러 캡처 핸들을 허용하므로

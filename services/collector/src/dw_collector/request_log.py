@@ -2,7 +2,11 @@
 
 A request is stored so the command catalog can show what the client ASKS for
 (the viewport a world-map call names, the version a login announces). It is
-never normalized and never synced. What it can carry that a response cannot is
+never normalized. Since 0391 the first few masked requests per command and day
+are synced as payload samples (`samples.py`) — after this masking, never
+before it, and never for login, payment or chat commands.
+
+What a request can carry that a response cannot is
 the collector account's own identity — uid, session signature, device id — and
 that is exactly what CLAUDE.md says must not reach disk or the cloud, so every
 request is masked here before `Journal.record_request` sees it.

@@ -9,6 +9,11 @@ What gets recorded is the SHAPE, never the values: a nested key→type
 skeleton plus a hash of it. That keeps uid/session material out of a table
 admins read in a browser, and it is what the reviewer actually needs to
 decide whether a command deserves a parser.
+
+The shape is enough to NOTICE a command, not to promote one. Since 0391 a few
+real payloads per command and day also go up, admin-only and kept 30 days,
+under rules that leave out login, payment, chat and personal mail —
+`samples.py`. This table still never holds a value.
 """
 
 from __future__ import annotations
