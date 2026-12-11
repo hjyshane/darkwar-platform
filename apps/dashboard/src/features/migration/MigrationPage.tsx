@@ -158,10 +158,15 @@ export function MigrationPage() {
           onChange={setView}
         />
         {view === 'candidates' &&
-          (mayManage ? (
-            <MigrationCandidates />
-          ) : (
+          (!mayManage ? (
             <p className="empty">Officers and admins only.</p>
+          ) : event === null ? (
+            <p className="empty">
+              Candidates are kept per migration. Add a migration first, then line people up for it
+              here.
+            </p>
+          ) : (
+            <MigrationCandidates key={event.event_id} migration={event} />
           ))}
         {view === 'analytics' && <MigrationAnalytics eventId={event?.event_id ?? null} />}
         {view === 'movers' && <MigrationMovers />}

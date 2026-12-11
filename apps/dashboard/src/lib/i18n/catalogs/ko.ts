@@ -2331,6 +2331,12 @@ export const ko: Catalog = {
   'Could not get a QR from the store: {problem}': '스토어에서 QR을 받지 못했어요: {problem}',
   'The store answered something this page cannot read.':
     '스토어가 이 페이지에서 읽을 수 없는 답을 보냈어요.',
+  'This account belongs to a store this page does not know yet: {host}. Send that name to an officer.':
+    '이 계정은 이 페이지가 아직 모르는 스토어 소속이에요: {host}. 이 이름을 간부에게 알려 주세요.',
+  'The store sent this login on to {host}, and this page could not follow it.':
+    '스토어가 이 로그인을 {host}(으)로 넘겼는데, 이 페이지가 따라갈 수 없었어요.',
+  'The store logged in without a character or key this page can use.':
+    '스토어 로그인은 됐지만, 이 페이지가 쓸 수 있는 캐릭터나 키가 오지 않았어요.',
   'Account from the VN store (the Dark War: Survival VN app)':
     'VN 상점 계정 (Dark War: Survival VN 앱)',
   'Link for gift codes': '기프트 코드 연결',
@@ -2766,7 +2772,15 @@ export const ko: Catalog = {
   'Then by': '그다음',
   'Reverse the order': '순서 뒤집기',
   'No member matches these filters.': '이 필터에 맞는 멤버가 없어요.',
-  // The siege simulator (0384).
+  'Event detail': '이벤트별 상세',
+  'Earlier event': '이전 이벤트',
+  'Later event': '다음 이벤트',
+  '{present} took part · {absent} not there · {unknown} not known':
+    '참여 {present} · 없음 {absent} · 알 수 없음 {unknown}',
+  'Show every member on this day': '이 날의 멤버 전체 보기',
+  'This event could not be loaded.': '이 이벤트를 불러오지 못했어요.',
+  'Nothing recorded for this event in the range.': '이 기간에 이 이벤트 기록이 없어요.',
+  // The siege simulator (0385).
   '4 (monthly pass)': '4 (월정액)',
   'All squads out': '부대 전부 출격 시',
   'Arena deck': '아레나 방어덱',

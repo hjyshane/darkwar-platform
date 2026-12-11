@@ -193,7 +193,7 @@ describe('sidebar tabs for the alliance screens', () => {
         ['Siege simulator', '#/siege-sim', false],
       ]);
     }
-    // The siege simulator is filed there too (0384), and keeps Tools current.
+    // The siege simulator is filed there too (0385), and keeps Tools current.
     const siege = under(base({ route: 'siegeSim' }));
     expect(siege?.current).toBe(true);
     expect(siege?.children?.filter((child) => child.current).map((child) => child.href)).toEqual([

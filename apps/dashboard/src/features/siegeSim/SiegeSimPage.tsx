@@ -1,4 +1,4 @@
-// Tools › Siege simulator (0384): where each member's squads should stand in a
+// Tools › Siege simulator (0385): where each member's squads should stand in a
 // Zombie Siege, and what that scores.
 //
 // Every number here is the model's (model.ts), fitted to the 2026-12-10 siege;

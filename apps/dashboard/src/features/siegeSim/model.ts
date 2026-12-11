@@ -1,4 +1,4 @@
-// The Zombie Siege simulator's model (0384), fitted to the 2026-12-10 siege.
+// The Zombie Siege simulator's model (0385), fitted to the 2026-12-10 siege.
 //
 // A siege at level 5 is 25 waves, one every 90 seconds, at EVERY member's city
 // at once. A city that holds a wave earns its owner that wave's points; any

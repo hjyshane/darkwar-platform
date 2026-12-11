@@ -905,6 +905,23 @@ tbody tr:hover {
   outline-offset: -1px;
 }
 
+/* Event detail: ‹ day › and the day's tally. The arrows stay square so the
+ * day between them does not jump as the dates change width. */
+.event-detail-pick button {
+  min-width: 2.25rem;
+}
+
+.event-detail-totals {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A date in a by-event table opens that day in the detail panel below. */
+.link-button.event-detail-link {
+  color: var(--accent);
+}
+
 /* The button carries the click, not the th: a th cannot be focused or
  * operated from the keyboard, so a clickable one is mouse-only (NFR-011). */
 th:has(.sort) {

@@ -49,22 +49,58 @@ export type QrPoll =
   /** The store said no: the QR expired or was refused. Show a new one. */
   | { state: 'refused'; code: number }
   /** An answer this code does not understand. Said, not guessed around. */
-  | { state: 'unreadable' };
+  | { state: 'unreadable'; problem: Unreadable };
+
+/** Why an answer could not be used, in a form that is safe to show. A hand-off
+ * link carries the login in its address, so of a link only the host is kept:
+ * never its path, query or hash.
+ *
+ * All four used to be one message, "the store answered something this page
+ * cannot read". An Australian account got that on 2026-12-10 and nothing on
+ * this side could say which of them it was. */
+export type Unreadable =
+  /** Handed on to a site that is none of STORE_ORIGINS: most likely a regional
+   * store this page has not been taught yet, as VN once was (0361). */
+  | { why: 'other-store'; host: string }
+  /** Handed on to one of our own stores, but in a way this page cannot follow:
+   * no token in the link, or back to the store already being asked. */
+  | { why: 'not-followed'; host: string }
+  /** Not an object, no code, or a link that is not a link. */
+  | { why: 'answer' }
+  /** Logged in, but without a game UID or a key this page can use. */
+  | { why: 'login' };
+
+/** The longest host shown back to the member; a real one is far shorter. */
+const HOST_SHOWN = 100;
+
+function parseLink(link: string): URL | null {
+  try {
+    const url = new URL(link);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Which of our stores an address is on, if any. */
+function storeAt(url: URL): Store | undefined {
+  return (Object.keys(STORE_ORIGINS) as Store[]).find(
+    (name) => STORE_ORIGINS[name] === `${url.origin}/`,
+  );
+}
+
+/** The host of one of our stores, to name it in a message. */
+export function storeHost(store: Store): string {
+  return new URL(STORE_ORIGINS[store]).host;
+}
 
 /** The store and token a hand-off link points at, or null when it is not a link
  * into one of the stores we know, or carries no `uuid`. The stores read it from
  * the query or from the hash route's query; both are accepted. */
 export function readStoreHandOff(link: string): { store: Store; token: string } | null {
-  let url: URL;
-  try {
-    url = new URL(link);
-  } catch {
-    return null;
-  }
-  const store = (Object.keys(STORE_ORIGINS) as Store[]).find(
-    (name) => STORE_ORIGINS[name] === `${url.origin}/`,
-  );
-  if (store === undefined) {
+  const url = parseLink(link);
+  const store = url === null ? undefined : storeAt(url);
+  if (url === null || store === undefined) {
     return null;
   }
   const fromHash = url.hash.split('uuid=')[1]?.split('&')[0];
@@ -105,19 +141,37 @@ function readCode(value: unknown): number | null {
   return null;
 }
 
+function unreadable(problem: Unreadable): QrPoll {
+  return { state: 'unreadable', problem };
+}
+
+/** A hand-off this page cannot follow, saying only where it pointed. */
+function unfollowed(link: string): QrPoll {
+  const url = parseLink(link);
+  if (url === null) {
+    return unreadable({ why: 'answer' });
+  }
+  const host = url.host.slice(0, HOST_SHOWN);
+  return unreadable(
+    storeAt(url) === undefined ? { why: 'other-store', host } : { why: 'not-followed', host },
+  );
+}
+
 /** One getuser.php answer for the QR showing `token`. */
 export function readQrPoll(body: unknown, token: string): QrPoll {
   if (!isRecord(body)) {
-    return { state: 'unreadable' };
+    return unreadable({ why: 'answer' });
   }
-  // The store page follows a `url` before it looks at anything else.
+  // The store page follows a `url` before it looks at anything else (bundle
+  // assets_2026-12-9 still does: `if (t?.url) location.replace(t.url)`).
   if (typeof body.url === 'string' && body.url.trim() !== '') {
-    const handOff = readStoreHandOff(body.url.trim());
-    return handOff === null ? { state: 'unreadable' } : { state: 'moved', ...handOff };
+    const link = body.url.trim();
+    const handOff = readStoreHandOff(link);
+    return handOff === null ? unfollowed(link) : { state: 'moved', ...handOff };
   }
   const code = readCode(body.code);
   if (code === null) {
-    return { state: 'unreadable' };
+    return unreadable({ why: 'answer' });
   }
   if (code < 0) {
     return { state: 'waiting' };
@@ -127,17 +181,17 @@ export function readQrPoll(body: unknown, token: string): QrPoll {
   }
   const result = body.result;
   if (!isRecord(result)) {
-    return { state: 'unreadable' };
+    return unreadable({ why: 'login' });
   }
   // The store keeps the game UID in `token` (its user store: uid = result.token).
   const uid = String(result.token ?? '').trim();
   if (!GAME_UID.test(uid) || !Number.isSafeInteger(Number(uid))) {
-    return { state: 'unreadable' };
+    return unreadable({ why: 'login' });
   }
   const key =
     typeof result.uuid === 'string' && result.uuid.trim() !== '' ? result.uuid.trim() : token;
   if (!UUID.test(key)) {
-    return { state: 'unreadable' };
+    return unreadable({ why: 'login' });
   }
   const name = typeof result.name === 'string' ? result.name : '';
   return { state: 'linked', uid: Number(uid), key: key.toLowerCase(), name };

@@ -1,4 +1,4 @@
-// What the siege simulator reads and writes (0383, 0384).
+// What the siege simulator reads and writes (0383, 0385).
 //
 // The members it plans with live in ONE row per alliance (siege_sim_data):
 // imported once from the analysis of the iPhone journal, then kept right by

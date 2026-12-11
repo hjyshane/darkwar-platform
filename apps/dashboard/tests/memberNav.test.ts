@@ -70,7 +70,7 @@ describe('the member menu', () => {
       .find((i) => i.label === 'CBFW')?.children;
     expect(filed?.every((c) => c.screen === true)).toBe(true);
     // Tools (Calculator until 2026-11-24) carries the calculator's three pages,
-    // the planner (2026-11-20) and the siege simulator (0384).
+    // the planner (2026-11-20) and the siege simulator (0385).
     expect(children(member(), 'Tools')).toEqual([
       'Upgrade cost',
       'Resource wait time',

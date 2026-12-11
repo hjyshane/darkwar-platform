@@ -8,7 +8,7 @@
 // damage on that event -- for Frankie that is an absence (0277).
 
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Explain } from '../../components/Explain';
 import { ExportButton } from '../../components/ExportButton';
 import { MemberFilterBar } from '../../components/MemberFilterBar';
@@ -19,6 +19,8 @@ import { rich, useT } from '../../lib/i18n';
 import { exportName } from '../../lib/memberFilter';
 import { type SortState, nextSort } from '../../lib/tableControls';
 import { useMemberFilter } from '../../lib/useMemberFilter';
+import { EventDayLink, EventDetail } from '../eventBoard/EventDetail';
+import { bossDetail } from '../eventBoard/detail';
 import { useLowShare } from '../participation/data';
 import {
   type FrankieSortKey,
@@ -146,6 +148,8 @@ export function FrankiePage() {
     null,
   );
   const neverHit = report.members.filter((m) => m.attended === 0).length;
+  const [detailDay, setDetailDay] = useState<string | null>(null);
+  const detailOf = useCallback((day: string) => bossDetail(report, day), [report]);
 
   return (
     <section aria-labelledby="frankie-heading" className="participation-screen">
@@ -244,7 +248,11 @@ export function FrankiePage() {
                   return (
                     <tr key={event.day}>
                       <th className="label" scope="row">
-                        {event.day}
+                        <EventDayLink
+                          day={event.day}
+                          onOpen={setDetailDay}
+                          target="frankie-event-detail"
+                        />
                       </th>
                       <td className="num">
                         {event.participants}/{event.roster}
@@ -275,6 +283,20 @@ export function FrankiePage() {
             </Explain>
           )}
         </div>
+      )}
+
+      {report.events.length > 0 && (
+        <EventDetail
+          compact={compactDamage}
+          day={detailDay}
+          days={report.days}
+          detailOf={detailOf}
+          fileBase="frankie"
+          hasDamage
+          hasScore={false}
+          id="frankie-event-detail"
+          onDay={setDetailDay}
+        />
       )}
 
       {report.events.length > 0 && (
