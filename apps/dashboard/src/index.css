@@ -6019,6 +6019,12 @@ button.tile-grid:hover:not(:disabled) {
   margin-bottom: var(--space-3);
 }
 
+/* The reasons, last of twelve columns: without a floor the table squeezes
+ * them to a letter a line on a narrow screen instead of scrolling. */
+.activity-why {
+  min-width: 10rem;
+}
+
 /* Who to count on (0381). Core and dormant reuse .badge-fresh and
  * .badge-loss; these are the two between. The standing is always written, so
  * the colour only reinforces it. Both tokens have dark values. */
