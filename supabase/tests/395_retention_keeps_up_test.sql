@@ -1,10 +1,11 @@
 -- 0395: the map keeps every Capital Clash window besides a day and the newest of each
--- base; the arena keeps two weeks and every player's newest entry; season buildings
--- keep thirty days and the newest reading of each building.
+-- base; the arena keeps two weeks, every player's newest entry and newest entry with a
+-- power (the siege deck); season buildings keep thirty days and, per building, the
+-- newest reading from before them (a period's starting level).
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(26);
 
 insert into public.collectors (collector_id, name, status, version)
 values ('00000000-0000-4000-8000-00000000cf95', 'retention 0395 test', 'offline', 'test')
@@ -31,13 +32,15 @@ create function pg_temp.board(p_id uuid, p_key text, p_days int) returns void la
   values (p_id, gen_random_uuid(), 'arena.rank', 't', p_key, now() - make_interval(days => p_days),
           '00000000-0000-4000-8000-00000000cf95', 580, 573, now() - make_interval(days => p_days));
 $$;
-create function pg_temp.entry(p_id uuid, p_board uuid, p_key text, p_uid bigint, p_days int)
+create function pg_temp.entry(p_id uuid, p_board uuid, p_key text, p_uid bigint, p_days int,
+                              p_power bigint default null)
 returns void language sql as $$
   insert into public.arena_entries
     (snapshot_id, observation_id, source_command, parser_version, idempotency_key, captured_at,
-     collector_id, collected_from_server_id, arena_snapshot_id, server_id, game_uid, rank)
+     collector_id, collected_from_server_id, arena_snapshot_id, server_id, game_uid, rank,
+     defense_power)
   values (p_id, gen_random_uuid(), 'arena.rank', 't', p_key, now() - make_interval(days => p_days),
-          '00000000-0000-4000-8000-00000000cf95', 580, p_board, 573, p_uid, 1);
+          '00000000-0000-4000-8000-00000000cf95', 580, p_board, 573, p_uid, 1, p_power);
   insert into public.arena_entry_heroes
     (observation_id, source_command, parser_version, idempotency_key, captured_at,
      collector_id, collected_from_server_id, arena_entry_id, server_id, game_uid, hero_id)
@@ -64,10 +67,12 @@ select pg_temp.city('test:395:c3', 9395000000000573, 3);
 select pg_temp.city('test:395:c4', 9395000000001573, 200);
 
 -- THE ARENA. Player 1001 is on boards 30, 20 and 2 days old; player 1002 only on the
--- 20-day board.
+-- 20-day board. Player 1003's 25-day entry has a power and their 20-day one does not;
+-- player 1004 has a power both times.
 select pg_temp.board('00000000-0000-4000-8000-000000395a00', 'test:395:a0', 30);
 select pg_temp.board('00000000-0000-4000-8000-000000395a01', 'test:395:a1', 20);
 select pg_temp.board('00000000-0000-4000-8000-000000395a02', 'test:395:a2', 2);
+select pg_temp.board('00000000-0000-4000-8000-000000395a03', 'test:395:a3', 25);
 select pg_temp.entry('00000000-0000-4000-8000-000000395e00', '00000000-0000-4000-8000-000000395a00',
                      'test:395:e0', 1001, 30);
 select pg_temp.entry('00000000-0000-4000-8000-000000395e01', '00000000-0000-4000-8000-000000395a01',
@@ -76,10 +81,19 @@ select pg_temp.entry('00000000-0000-4000-8000-000000395e02', '00000000-0000-4000
                      'test:395:e2', 1002, 20);
 select pg_temp.entry('00000000-0000-4000-8000-000000395e03', '00000000-0000-4000-8000-000000395a02',
                      'test:395:e3', 1001, 2);
+select pg_temp.entry('00000000-0000-4000-8000-000000395e04', '00000000-0000-4000-8000-000000395a03',
+                     'test:395:e4', 1003, 25, 500);
+select pg_temp.entry('00000000-0000-4000-8000-000000395e05', '00000000-0000-4000-8000-000000395a01',
+                     'test:395:e5', 1003, 20);
+select pg_temp.entry('00000000-0000-4000-8000-000000395e06', '00000000-0000-4000-8000-000000395a03',
+                     'test:395:e6', 1004, 25, 100);
+select pg_temp.entry('00000000-0000-4000-8000-000000395e07', '00000000-0000-4000-8000-000000395a01',
+                     'test:395:e7', 1004, 20, 200);
 
--- SEASON BUILDINGS. Player 2001's building type 5 read 40 and 20 days ago, type 6 once
--- 60 days ago, and an untyped building 50 and 45 days ago; player 2002's type 5 once,
--- 45 days ago.
+-- SEASON BUILDINGS. Player 2001's building type 5 read 50, 40 and 20 days ago, type 6
+-- once 60 days ago, and an untyped building 50 and 45 days ago; player 2002's type 5
+-- once, 45 days ago.
+select pg_temp.building('test:395:b0', 2001, 5, 50);
 select pg_temp.building('test:395:b1', 2001, 5, 40);
 select pg_temp.building('test:395:b2', 2001, 5, 20);
 select pg_temp.building('test:395:b3', 2001, 6, 60);
@@ -98,10 +112,10 @@ set local role service_role;
 -- COUNTING removes nothing and says what would go.
 select is((select rows from public.retention_purge() where relation = 'world_city_snapshots'), 1::bigint,
   'the map: one sighting would go - neither the newest, the last day, nor a clash window');
-select is((select rows from public.retention_purge() where relation = 'arena_entries'), 2::bigint,
-  'the arena: two entries would go - older than two weeks and not the player''s newest');
+select is((select rows from public.retention_purge() where relation = 'arena_entries'), 3::bigint,
+  'the arena: three entries would go - older than two weeks, superseded, and not a newest deck');
 select is((select rows from public.retention_purge() where relation = 'season_building_snapshots'), 2::bigint,
-  'season buildings: two readings would go - older than thirty days and not the newest');
+  'season buildings: two readings would go - older than thirty days with a newer one before the window');
 select is((select count(*)::int from public.world_city_snapshots where idempotency_key like 'test:395:c%'), 4,
   'counting deleted nothing');
 
@@ -127,19 +141,27 @@ select is((select count(*)::int from public.arena_entry_heroes where idempotency
   'with its heroes - the siege simulator''s deck');
 select is((select count(*)::int from public.arena_entries where idempotency_key = 'test:395:e3'), 1,
   'the last two weeks stay');
+select is((select count(*)::int from public.arena_entries where idempotency_key = 'test:395:e4'), 1,
+  'a player''s newest entry WITH a power stays when their newest has none - the siege deck');
+select is((select count(*)::int from public.arena_entries where idempotency_key = 'test:395:e5'), 1,
+  'and so does their newest entry');
+select is((select count(*)::int from public.arena_entries where idempotency_key = 'test:395:e6'), 0,
+  'an older entry with a power goes once a newer one has a power');
+select is((select count(*)::int from public.arena_entries where idempotency_key = 'test:395:e7'), 1,
+  'the newer one stays');
 select is((select count(*)::int from public.arena_snapshots where idempotency_key = 'test:395:a0'), 0,
   'an old board with no entry left goes');
 select is((select count(*)::int from public.arena_snapshots where idempotency_key in ('test:395:a1', 'test:395:a2')), 2,
   'a board that still holds an entry stays, and so does a recent one');
 
-select is((select count(*)::int from public.season_building_snapshots where idempotency_key = 'test:395:b1'), 0,
-  'an old reading of a building read again later goes');
+select is((select count(*)::int from public.season_building_snapshots where idempotency_key = 'test:395:b0'), 0,
+  'an old reading goes when a newer reading from before the window exists');
 select is((select count(*)::int from public.season_building_snapshots where idempotency_key = 'test:395:b5'), 0,
   'an untyped building counts as one building');
 select is((select array_agg(idempotency_key order by idempotency_key) from public.season_building_snapshots
             where idempotency_key like 'test:395:b%'),
-  array['test:395:b2', 'test:395:b3', 'test:395:b4', 'test:395:b6'],
-  'the last thirty days and the newest reading of each building stay');
+  array['test:395:b1', 'test:395:b2', 'test:395:b3', 'test:395:b4', 'test:395:b6'],
+  'the last thirty days stay, and per building the newest reading from before them - the starting level');
 
 select is((select count(*) from public.retention_purge() where relation in
             ('world_city_snapshots', 'arena_entries', 'arena_snapshots', 'season_building_snapshots')), 0::bigint,

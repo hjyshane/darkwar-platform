@@ -23,9 +23,11 @@
 --
 -- THE ARENA and SEASON BUILDINGS were asked for by the owner on 2026-12-11:
 -- arena two weeks, season buildings the newest only. Both keep the newest of
--- each thing whatever its age (the rule 0299 made general), and season
--- buildings keep thirty days, because the participation report and the rank
--- read a building's level at the START of a period. See the rules below.
+-- each thing whatever its age (the rule 0299 made general); the arena also
+-- keeps each player's newest entry WITH a power, which is the one the siege
+-- simulator reads. Season buildings keep thirty days and the newest reading
+-- before them, because the participation report and the rank read a
+-- building's level at the START of a period. See the rules below.
 --
 -- `retention_purge` keeps its signature, so the daily job and the runbook's
 -- one-off cleanup (docs/runbooks/retention.md, 2026-12-11) both use these
@@ -87,8 +89,11 @@ declare
      || ' and n.captured_at > alliance_snapshots.captured_at)'],
     -- THE ARENA (0395): two weeks of boards, and every player's newest entry
     -- whatever its age. The siege simulator fills a member's garrison from
-    -- their newest arena deck (0386/0387), so a member who has not been on a
-    -- board for a fortnight keeps the last one seen. Entries go first (their
+    -- their newest arena entry WITH a defense power (0387/0390 skip entries
+    -- whose power is null, which the collector allows), so that entry stays
+    -- too: an older entry goes only once a newer one exists and, if it has a
+    -- power, a newer one with a power. A member who has not been on a board
+    -- for a fortnight keeps the last deck seen. Entries go first (their
     -- heroes cascade); a board goes once it is older than the window and has
     -- no entry left. Our own players are not special any more: the owner asked
     -- for two weeks of arena data on 2026-12-11, theirs included.
@@ -96,7 +101,12 @@ declare
      'captured_at < now() - interval ''14 days'' and exists ('
      || ' select 1 from public.arena_entries n'
      || ' where n.game_uid = arena_entries.game_uid'
-     || ' and n.captured_at > arena_entries.captured_at)'],
+     || ' and n.captured_at > arena_entries.captured_at)'
+     || ' and (arena_entries.defense_power is null or exists ('
+     || ' select 1 from public.arena_entries p'
+     || ' where p.game_uid = arena_entries.game_uid'
+     || ' and p.defense_power is not null'
+     || ' and p.captured_at > arena_entries.captured_at))'],
     ['arena_snapshots',
      'captured_at < now() - interval ''14 days'' and not exists ('
      || ' select 1 from public.arena_entries e'
@@ -131,19 +141,25 @@ declare
      || ' and n.center_x = world_viewport_snapshots.center_x'
      || ' and n.center_y = world_viewport_snapshots.center_y'
      || ' and n.captured_at > world_viewport_snapshots.captured_at)'],
-    -- SEASON BUILDINGS (0395): thirty days, and the newest reading of every
-    -- building of every player whatever its age. What reads the history needs a
-    -- building's level when a period STARTED - the participation report's
-    -- levels gained (0290) and the rank's lab level at a period's end (0378) -
-    -- and the longest period is a hand-set one of three or four weeks (0316).
-    -- Scores already built are stored and do not change; rebuilding a period
-    -- older than thirty days would no longer find its starting levels.
+    -- SEASON BUILDINGS (0395): thirty days, and for every building of every
+    -- player the newest reading from BEFORE them. What reads the history needs
+    -- a building's level when a period STARTED - the participation report's
+    -- levels gained (0290) takes the last reading before the period, and the
+    -- rank's lab level the last one before a period's end (0378). A building
+    -- read 40 days ago at 3 and 5 days ago at 4 keeps the 40-day reading, so a
+    -- week's report still sees the level gained. Only readings older than the
+    -- window with a newer one ALSO older than the window go; that also keeps the
+    -- newest reading of each building whatever its age. The longest period is
+    -- a hand-set one of three or four weeks (0316). Scores already built are
+    -- stored and do not change; rebuilding a period that started more than
+    -- thirty days ago would find only that one older reading as its start.
     ['season_building_snapshots',
      'captured_at < now() - interval ''30 days'' and exists ('
      || ' select 1 from public.season_building_snapshots n'
      || ' where n.game_uid = season_building_snapshots.game_uid'
      || ' and n.building_type_id is not distinct from season_building_snapshots.building_type_id'
-     || ' and n.captured_at > season_building_snapshots.captured_at)'],
+     || ' and n.captured_at > season_building_snapshots.captured_at'
+     || ' and n.captured_at < now() - interval ''30 days'')'],
     -- THE SHOP, other servers (0302): what packs and listings were on sale is read for our
     -- own server and 579; rankings are group-wide, the market is not. For any other server
     -- the newest reading of each stays and the rest goes after the window.
@@ -212,8 +228,9 @@ $$;
 comment on function public.retention_purge(boolean, interval, interval, int) is
   'The retention rules (0302, 0395): rankings keep a figure''s history for the '
   'window and its newest value always; the map keeps a day, the newest of each '
-  'base and every Capital Clash window; arena two weeks and each player''s '
-  'newest entry; season buildings thirty days and the newest of each building. '
+  'base and every Capital Clash window; arena two weeks, each player''s newest '
+  'entry and newest entry with a power; season buildings thirty days and the '
+  'newest reading of each building before them. '
   'Counts unless p_confirm; with p_confirm removes at most p_batch rows per '
   'table per call, so loop until it returns no rows. Does not return disk to '
   'the OS. Service-role only.';
