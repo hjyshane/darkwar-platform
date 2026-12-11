@@ -177,13 +177,14 @@ export function SiegeSimPage() {
     [gameQuery.data, catalogue.data, data],
   );
 
-  // With nothing saved the members come from the game: wait for it (and for
-  // the hero names) rather than mount an empty simulator and refill it.
+  // With nothing saved the members come from the game: wait for it AND for
+  // the hero names, each on its own, rather than mount members whose heroes
+  // are numbers (the simulator keeps its first members; they could be saved
+  // so). A query that will not run or has failed is not waited for.
+  const coming = (q: { isPending: boolean; fetchStatus: string }) =>
+    q.isPending && q.fetchStatus !== 'idle';
   const waitingForGame =
-    data !== undefined &&
-    data.members.length === 0 &&
-    (gameQuery.isPending || catalogue.isPending) &&
-    gameQuery.fetchStatus !== 'idle';
+    data !== undefined && data.members.length === 0 && (coming(gameQuery) || coming(catalogue));
   if (simQuery.isPending || waitingForGame) {
     return <p className="empty loading">{t('Loading…')}</p>;
   }
@@ -1328,21 +1329,23 @@ function MembersEditor({
               <DraftInput
                 label={t('Garrison')}
                 inputMode="decimal"
-                onCommit={(text) => update({ gFull: number(text) })}
+                onCommit={(text) => update({ gFull: number(text), garrisonSource: 'manual' })}
                 size={6}
                 value={member.gFull === null ? '' : String(member.gFull)}
               />
               <DraftInput
                 label={t('All squads out')}
                 inputMode="decimal"
-                onCommit={(text) => update({ gOut: number(text) })}
+                onCommit={(text) => update({ gOut: number(text), garrisonSource: 'manual' })}
                 size={6}
                 value={member.gOut === null ? '' : String(member.gOut)}
               />
               <label>
                 {t('Out at once')}
                 <select
-                  onChange={(e) => update({ maxOut: e.target.value === '4' ? 4 : 3 })}
+                  onChange={(e) =>
+                    update({ maxOut: e.target.value === '4' ? 4 : 3, maxOutSource: 'manual' })
+                  }
                   value={member.maxOut}
                 >
                   <option value={3}>3</option>
@@ -1357,7 +1360,9 @@ function MembersEditor({
               <DraftInput
                 label={'CP'}
                 inputMode="decimal"
-                onCommit={(text) => updateSquad(squad.id, { cp: number(text) ?? 0 })}
+                onCommit={(text) =>
+                  updateSquad(squad.id, { cp: number(text) ?? 0, source: 'manual' })
+                }
                 size={6}
                 value={String(squad.cp)}
               />

@@ -202,6 +202,51 @@ describe('merging the game into saved members', () => {
     expect(squads.at(-1)?.heroes[0]).toBe('Cyrus');
   });
 
+  it("lowers the cap when the game shows the pass ended, but keeps an officer's choice", () => {
+    const lapsed = membersFromGame(
+      [{ ...ROW, monthCardUntil: '2026-12-01T00:00:00Z' }],
+      name,
+      DEFAULT_PARAMS,
+      NOW,
+    );
+    const before = { ...(game[0] as Member), maxOut: 4 as const, maxOutSource: 'game' };
+    expect(mergeFromGame([before], lapsed)[0]).toMatchObject({ maxOut: 3, maxOutSource: 'game' });
+    // An imported 4 is lowered too: the pass state is newer evidence.
+    expect(mergeFromGame([{ ...before, maxOutSource: undefined }], lapsed)[0]?.maxOut).toBe(3);
+    // An officer's choice stands.
+    const chosen = { ...before, maxOutSource: 'manual' };
+    expect(mergeFromGame([chosen], lapsed)[0]?.maxOut).toBe(4);
+    // No pass seen at all says nothing: the saved cap stays.
+    const unseen = membersFromGame([{ ...ROW, monthCardUntil: null }], name, DEFAULT_PARAMS, NOW);
+    expect(unseen[0]?.maxOutSource).toBeUndefined();
+    expect(mergeFromGame([{ ...before, maxOutSource: undefined }], unseen)[0]?.maxOut).toBe(4);
+  });
+
+  it("keeps a garrison and squad CP an officer corrected over the game's reading", () => {
+    const corrected: Member[] = [
+      {
+        ...(game[0] as Member),
+        gFull: 2.9,
+        gOut: 1.7,
+        garrisonSource: 'manual',
+        squads: (game[0] as Member).squads.map((q, i) =>
+          i === 0 ? { ...q, cp: 1.234, source: 'manual' } : q,
+        ),
+      },
+    ];
+    const merged = mergeFromGame(corrected, game)[0] as Member;
+    expect(merged).toMatchObject({ gFull: 2.9, gOut: 1.7, garrisonSource: 'manual' });
+    expect(merged.squads[0]).toMatchObject({ cp: 1.234, source: 'manual' });
+  });
+
+  it('names a squad saved with hero numbers by its id, instead of adding it again', () => {
+    const numbered = membersFromGame([ROW], String, DEFAULT_PARAMS, NOW);
+    expect(numbered[0]?.squads[0]?.heroes[0]).toBe('6');
+    const merged = mergeFromGame(numbered, game)[0] as Member;
+    expect(merged.squads.map((q) => q.id)).toEqual(numbered[0]?.squads.map((q) => q.id));
+    expect(merged.squads[0]?.heroes[0]).toBe('Cyrus');
+  });
+
   it('refreshes a garrison that came from the game, and adds members it lacks', () => {
     const before = [{ ...(game[0] as Member), gFull: 1, garrisonSource: 'arena' }];
     expect(mergeFromGame(before, game)[0]?.gFull).toBe(3.156);

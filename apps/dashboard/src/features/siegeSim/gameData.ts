@@ -10,7 +10,10 @@
 //     in the siege), or, without one, their strongest lineup, which then is
 //     not also a squad;
 //   * the monthly pass, when the newest march says it runs past now, lets a
-//     fourth squad out.
+//     fourth squad out; a pass the march says has ended holds them to three.
+//
+// What an officer typed is marked `manual` (garrison, squad, march cap) and
+// an update never overwrites it.
 //
 // Saved members are not replaced by this: mergeFromGame fills what they lack
 // and refreshes what came from the game before, and keeps what an officer
@@ -76,6 +79,8 @@ export function memberFromGame(
     gFull: null,
     gOut: null,
     maxOut: row.monthCardUntil !== null && Date.parse(row.monthCardUntil) > now.getTime() ? 4 : 3,
+    // Only a pass state the game showed is evidence; no pass seen is not.
+    ...(row.monthCardUntil !== null ? { maxOutSource: 'game' } : {}),
     squads: [],
     pos: row.cityPos,
     pace: row.joinLegs > 0 ? row.joinPace : null,
@@ -166,8 +171,12 @@ function mergeSquads(current: Member, game: Member): Squad[] {
     return squad;
   };
   // A lineup the game showed again: its newer reading, unless typed by hand.
+  // The id is the hero ids, so it matches even where the names did not
+  // resolve last time (a squad saved as numbers gets its names).
   const squads = current.squads.map((q) => {
-    const match = pool.find((g) => q.heroes.length > 0 && sameHeroes(q.heroes, g.heroes));
+    const match = pool.find(
+      (g) => g.id === q.id || (q.heroes.length > 0 && sameHeroes(q.heroes, g.heroes)),
+    );
     if (match === undefined) {
       return q;
     }
@@ -175,7 +184,14 @@ function mergeSquads(current: Member, game: Member): Squad[] {
     if (q.source === 'manual' || (q.seen !== undefined && (match.seen ?? '') < q.seen)) {
       return q;
     }
-    return { ...q, cp: match.cp, stars: match.stars, source: match.source, seen: match.seen };
+    return {
+      ...q,
+      cp: match.cp,
+      heroes: match.heroes,
+      stars: match.stars,
+      source: match.source,
+      seen: match.seen,
+    };
   });
   const heroesIn = () => new Set(squads.flatMap((q) => q.heroes));
   // A squad whose heroes were never seen: the game lineup closest in CP that
@@ -230,9 +246,13 @@ export function mergeFromGame(current: readonly Member[], game: readonly Member[
       ...c,
       pos: g.pos ?? c.pos ?? null,
       pace: g.pace ?? c.pace ?? null,
-      maxOut: g.maxOut === 4 ? 4 : c.maxOut,
       squads: mergeSquads(c, g),
     };
+    // The pass the game showed, up or down; an officer's choice stands.
+    if (c.maxOutSource !== 'manual' && g.maxOutSource === 'game') {
+      next.maxOut = g.maxOut;
+      next.maxOutSource = 'game';
+    }
     if (fromGame && g.gFull !== null) {
       next.gFull = g.gFull;
       next.gOut = g.gOut;

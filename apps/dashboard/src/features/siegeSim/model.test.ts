@@ -14,6 +14,7 @@ import {
   sentSet,
   switchOf,
   tiles,
+  walkGuardOk,
   walkSeconds,
 } from './model';
 
@@ -254,5 +255,52 @@ describe('the walk between the phases (0386)', () => {
     expect(switchOf(strong, plan.a1, byId, DEFAULT_PARAMS).missed).toBeGreaterThan(0);
     expect(walked.members.a?.own).toBeLessThanOrEqual(instant.members.a?.own ?? 0);
     expect(walked.members.a?.holds[19]).toBeLessThan(instant.members.a?.holds[19] ?? 0);
+  });
+});
+
+describe('the burn guard and the walk (0386)', () => {
+  // Home at (424, 441); a weak city 100 tiles north at (424, 341): 100 tiles x
+  // 0.83 s x 1.35 = 112 s, so a squad home in phase A bound there leaves one
+  // wave early, and wave 20 is fought with the garrison it leaves behind.
+  const home: Member = {
+    id: 'h',
+    name: 'Home',
+    gFull: 0.5,
+    gOut: 0.2,
+    maxOut: 3,
+    pos: 441425,
+    squads: [{ id: 'h1', cp: 0.5, heroes: [] }],
+  };
+  const far: Member = {
+    id: 'w',
+    name: 'Far',
+    gFull: 0.01,
+    gOut: 0.01,
+    maxOut: 3,
+    pos: 341425,
+    squads: [],
+  };
+  const members = [home, far];
+  const byId = new Map(members.map((m) => [m.id, m]));
+
+  it('sees phase A short a squad that leaves early, where guardOk cannot', () => {
+    const plan: Plan = { h1: { A: null, B: 'w' } };
+    expect(switchOf(home, plan.h1, byId, DEFAULT_PARAMS).missed).toBe(1);
+    expect(guardOk(home, sentSet(home, plan, 'A'), 'A', DEFAULT_PARAMS)).toBe(true);
+    expect(walkGuardOk(home, plan, byId, DEFAULT_PARAMS)).toBe(false);
+    // The squad's walk is the problem: without a city, no walk, no breach.
+    expect(walkGuardOk({ ...home, pos: null }, plan, byId, DEFAULT_PARAMS)).toBe(true);
+    // Guard off: nothing to keep.
+    expect(walkGuardOk(home, plan, byId, { ...DEFAULT_PARAMS, guard: 0 })).toBe(true);
+  });
+
+  it('keeps the optimizer from walking a squad out under the guard', async () => {
+    const plan = await optimize(members, {}, DEFAULT_PARAMS, { kind: 'alliance' });
+    expect(walkGuardOk(home, plan, byId, DEFAULT_PARAMS)).toBe(true);
+    const e = evaluate(members, plan, DEFAULT_PARAMS);
+    const alone = evaluate(members, {}, DEFAULT_PARAMS);
+    // Wave 20 held alone above the guard; it still does.
+    expect(alone.members.h?.holds[19]).toBeGreaterThanOrEqual(DEFAULT_PARAMS.guard);
+    expect(e.members.h?.holds[19]).toBeGreaterThanOrEqual(DEFAULT_PARAMS.guard - 1e-9);
   });
 });

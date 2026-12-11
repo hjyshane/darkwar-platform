@@ -15,6 +15,8 @@ const mock = vi.hoisted(() => ({
   byAlliance: null as Record<string, unknown> | null,
   /** What the game-data read answers (0386): rows, or an error. */
   game: [] as GameMember[] | Error,
+  /** The hero names still on their way. */
+  heroesPending: false,
   save: vi.fn(),
 }));
 
@@ -59,18 +61,25 @@ vi.mock('./data', async (original) => ({
 
 vi.mock('../../lib/heroes', async (original) => ({
   ...(await original<typeof import('../../lib/heroes')>()),
-  useHeroCatalogue: () => ({
-    data: new Map(
-      [
-        [6, 'Cyrus'],
-        [7, 'Francis'],
-        [8, 'Katrina'],
-        [9, 'Marcia'],
-        [10, 'Noah'],
-      ].map(([id, name]) => [id, { hero_id: id, name, troop_class: null, grade: null, notes: '' }]),
-    ),
-    isPending: false,
-  }),
+  useHeroCatalogue: () =>
+    mock.heroesPending
+      ? { data: undefined, isPending: true, fetchStatus: 'fetching' }
+      : {
+          data: new Map(
+            [
+              [6, 'Cyrus'],
+              [7, 'Francis'],
+              [8, 'Katrina'],
+              [9, 'Marcia'],
+              [10, 'Noah'],
+            ].map(([id, name]) => [
+              id,
+              { hero_id: id, name, troop_class: null, grade: null, notes: '' },
+            ]),
+          ),
+          isPending: false,
+          fetchStatus: 'idle',
+        },
 }));
 
 import { SiegeSimPage } from './SiegeSimPage';
@@ -183,6 +192,7 @@ beforeEach(() => {
   mock.alliance = 'a1';
   mock.byAlliance = null;
   mock.game = [];
+  mock.heroesPending = false;
   mock.data = data();
   mock.save.mockReset();
   mock.save.mockResolvedValue(undefined);
@@ -357,6 +367,53 @@ describe('the siege simulator', () => {
     expect(heroes.value).toBe('Rosa, ');
   });
 
+  it("keeps an officer's corrections through an update from the game", async () => {
+    mock.role = 'officer';
+    // The game now says: garrison 2.6 G, the pass ended, Rosa's lineup at 400.
+    mock.game = [{ ...GAME_STRONG, monthCardUntil: '2026-12-01T00:00:00Z' }];
+    // Strong's garrison, cap and Rosa's squad came from the game before.
+    mock.data = data({
+      members: MEMBERS.map((m) =>
+        m.id === 'a'
+          ? {
+              ...m,
+              garrisonSource: 'arena',
+              maxOutSource: 'game',
+              squads: m.squads.map((q) =>
+                q.id === 'a1'
+                  ? {
+                      ...q,
+                      heroes: ['Cyrus', 'Francis', 'Katrina', 'Marcia', 'Noah'],
+                      source: 'rally',
+                    }
+                  : q,
+              ),
+            }
+          : m,
+      ),
+    });
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    const commit = (input: HTMLElement, value: string) => {
+      fireEvent.change(input, { target: { value } });
+      fireEvent.blur(input);
+    };
+    commit(screen.getByRole('textbox', { name: 'Garrison' }), '2.9');
+    commit(screen.getAllByRole('textbox', { name: 'CP' })[1] as HTMLElement, '1.25');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Out at once' }), {
+      target: { value: '4' },
+    });
+    fireEvent.click(screen.getByText('Update from game data'));
+    fireEvent.click(screen.getByText('Save members'));
+    await waitFor(() => expect(mock.save).toHaveBeenCalledTimes(1));
+    const [, patch] = mock.save.mock.calls[0] ?? [];
+    const strong = patch.members.find((m: Member) => m.id === 'a');
+    // Without the officer's edits all three would have taken the game's values.
+    expect(strong).toMatchObject({ gFull: 2.9, garrisonSource: 'manual', maxOut: 4 });
+    expect(strong.squads[1]).toMatchObject({ id: 'a1', cp: 1.25, source: 'manual' });
+  });
+
   it('drops a My best result once the guard it was found under changes', async () => {
     show();
     await screen.findByText('Predicted alliance score');
@@ -391,6 +448,17 @@ describe('the siege simulator', () => {
         squads: [{ heroes: ['Cyrus', 'Francis', 'Katrina', 'Marcia', 'Noah'], source: 'rally' }],
       },
     ]);
+  });
+
+  it('waits for the hero names before building members from the game', async () => {
+    mock.data = data({ members: [], updatedAt: null, source: null });
+    mock.game = [GAME_STRONG];
+    mock.heroesPending = true;
+    show();
+    expect(await screen.findByText('Loading…')).toBeTruthy();
+    // The game read has finished; the names have not. No members yet.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByText('Predicted alliance score')).toBeNull();
   });
 
   it('shows a member the game-built members, with nothing to save', async () => {

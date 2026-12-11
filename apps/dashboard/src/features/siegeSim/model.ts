@@ -137,9 +137,12 @@ export interface Member {
   gOut: number | null;
   /** How many squads they may have out at once: 3, or 4 with the monthly pass. */
   maxOut: 3 | 4;
+  /** Where maxOut came from: `game` (the pass state a march carried), `manual`
+   * (an officer chose it), or unset (an imported file). */
+  maxOutSource?: string;
   garrisonHeroes?: string[];
-  /** Where the garrison figure came from: `arena`, `rally` (game data), or
-   * unset for a file an officer imported or a hand edit. */
+  /** Where the garrison figure came from: `arena`, `rally` (game data),
+   * `manual` (an officer typed it), or unset (an imported file). */
   garrisonSource?: string;
   /** When it was seen, YYYY-MM-DD. */
   garrisonSeen?: string;
@@ -314,6 +317,53 @@ export function guardOk(
   for (const wave of wavesOf(params, phase)) {
     const alone = pClear((member.gFull * 1e9) / wave.zombieCp, params);
     const after = pClear((garrison * 1e9) / wave.zombieCp, params);
+    if (alone >= params.guard && after < params.guard - 1e-9) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** The burn guard over phase A's last waves while squads that stay home in
+ * phase A have already set out for their phase-B city (switchOf). A long
+ * walk must not take a city the guard protects below it; guardOk, which
+ * looks at one phase's sends, cannot see this. True when nobody leaves early. */
+export function walkGuardOk(
+  member: Member,
+  plan: Plan,
+  byId: ReadonlyMap<string, Member>,
+  params: Params,
+): boolean {
+  if (!(params.guard > 0) || member.gFull === null) {
+    return true;
+  }
+  // squad id -> the first phase-A wave (0-based) it is no longer home for.
+  const gone = new Map<string, number>();
+  for (const q of member.squads) {
+    const entry = plan[q.id];
+    if (entry === undefined || entry.A !== null || entry.B === null) {
+      continue;
+    }
+    const { missed } = switchOf(member, entry, byId, params);
+    if (missed > 0) {
+      gone.set(q.id, PHASE_SPLIT - missed);
+    }
+  }
+  if (gone.size === 0) {
+    return true;
+  }
+  const sentA = sentSet(member, plan, 'A');
+  const waves = wavesOf(params, 'A');
+  for (let i = Math.min(...gone.values()); i < waves.length; i++) {
+    const wave = waves[i] as Wave;
+    const sent = new Set(sentA);
+    for (const [id, from] of gone) {
+      if (i >= from) {
+        sent.add(id);
+      }
+    }
+    const alone = pClear((member.gFull * 1e9) / wave.zombieCp, params);
+    const after = pClear(((garrisonFor(member, sent) ?? 0) * 1e9) / wave.zombieCp, params);
     if (alone >= params.guard && after < params.guard - 1e-9) {
       return false;
     }
@@ -505,6 +555,7 @@ export async function optimize(
 ): Promise<Plan> {
   const plan = clonePlan(start);
   const targets = members.filter((m) => m.gFull !== null).map((m) => m.id);
+  const byId = new Map(members.map((m) => [m.id, m]));
   const score = (p: Plan) => {
     const e = evaluate(members, p, params);
     return objective.kind === 'alliance' ? e.total : (e.members[objective.id]?.total ?? 0);
@@ -557,6 +608,16 @@ export async function optimize(
               !guardOk(m, new Set([...sentSet(m, plan, phase), q.id]), phase, params)
             ) {
               continue;
+            }
+            // A squad home in phase A that walks far for phase B leaves home
+            // before wave 20 ends: the guard covers those waves too.
+            if (target !== null && phase === 'B' && entry.A === null) {
+              entry.B = target;
+              const ok = walkGuardOk(m, plan, byId, params);
+              entry.B = current;
+              if (!ok) {
+                continue;
+              }
             }
             entry[phase] = target;
             const value = score(plan);

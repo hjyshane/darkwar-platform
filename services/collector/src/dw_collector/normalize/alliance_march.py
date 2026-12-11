@@ -74,6 +74,16 @@ def _first(message: list[tuple[int, Any]], number: int) -> Any:
     return next((value for field, value in message if field == number), None)
 
 
+def as_blob_text(value: str | bytes) -> str:
+    """`armyBytes` as the journal stores it. Straight off the wire (live
+    capture, pcap ingest) SFS type 10 decodes to bytes; read back from the
+    journal it is `b64:` text (`models.json_default`). Both must parse, key
+    and store identically, or live rally pushes are rejected and lost."""
+    if isinstance(value, bytes):
+        return _BLOB_PREFIX + base64.b64encode(value).decode("ascii")
+    return value
+
+
 def decode_march_army(blob: str) -> _Lineup | None:
     """The lineup in a march's `armyBytes`; None for an empty one. Raises
     ValueError for bytes that are not the shape described above."""
@@ -141,10 +151,10 @@ class _March(BaseModel):
     def _decode(cls, value: Any) -> _Lineup | None:
         if value is None:
             return None
-        if not isinstance(value, str):
-            msg = f"armyBytes must be a string, got {type(value).__name__}"
+        if not isinstance(value, str | bytes):
+            msg = f"armyBytes must be bytes or b64: text, got {type(value).__name__}"
             raise ValueError(msg)
-        return decode_march_army(value)
+        return decode_march_army(as_blob_text(value))
 
 
 class _Rally(BaseModel):
@@ -193,7 +203,12 @@ def _normalize(observation: Observation) -> list[NormalizedRow]:
     marches += [(m, raw, False) for m, raw in zip(rally.members or [], raw_members, strict=True)]
 
     rows: list[NormalizedRow] = []
-    for march, raw_march, is_leader in marches:
+    for march, wire_march, is_leader in marches:
+        # Stored and keyed in the journal's form, whichever form it came in
+        # (the key would agree anyway: payload_hash encodes bytes the same way).
+        raw_march = dict(wire_march)
+        if isinstance(raw_march.get("armyBytes"), bytes):
+            raw_march["armyBytes"] = as_blob_text(raw_march["armyBytes"])
         # A march with no lineup says nothing the simulator can use.
         if march.lineup is None or not march.lineup.army.units:
             continue

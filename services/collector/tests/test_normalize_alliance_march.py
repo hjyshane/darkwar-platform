@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import math
 
 import pytest
@@ -115,6 +116,39 @@ def test_the_same_march_repeated_is_one_key() -> None:
 
     assert [r.idempotency_key for r in first] == [r.idempotency_key for r in again]
     assert [r.row["snapshot_id"] for r in first] == [r.row["snapshot_id"] for r in again]
+
+
+def _as_wire(observation: Observation) -> Observation:
+    """The observation as live capture and pcap ingest hand it over: SFS
+    type 10 decoded to bytes, not yet the journal's `b64:` text."""
+    payload = dict(observation.payload)
+
+    def raw(march: dict) -> dict:  # type: ignore[type-arg]
+        blob = march.get("armyBytes")
+        if isinstance(blob, str) and blob.startswith("b64:"):
+            return {**march, "armyBytes": base64.b64decode(blob[4:])}
+        return march
+
+    payload["leaderMarch"] = raw(payload["leaderMarch"])
+    payload["members"] = [raw(m) for m in payload["members"]]
+    return observation.model_copy(update={"payload": payload})
+
+
+def test_live_bytes_parse_key_and_store_like_the_journal_text() -> None:
+    """Off the wire `armyBytes` is bytes. Rejecting that would drop every
+    live rally push, observation and all (ingest skips the journal on a
+    ValidationError)."""
+    stored = load_observation(MARCHING)
+    wire = _as_wire(stored)
+    assert isinstance(wire.payload["members"][0]["armyBytes"], bytes)
+
+    from_journal = pipeline.process(stored)
+    from_wire = pipeline.process(wire)
+
+    assert len(from_wire) == len(from_journal) == 7
+    assert [r.idempotency_key for r in from_wire] == [r.idempotency_key for r in from_journal]
+    assert [r.row for r in from_wire] == [r.row for r in from_journal]
+    assert all(r.row["raw"]["armyBytes"].startswith("b64:") for r in from_wire)
 
 
 def test_create_and_refresh_share_one_key_namespace() -> None:

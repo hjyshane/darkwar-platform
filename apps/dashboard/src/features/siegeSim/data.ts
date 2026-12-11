@@ -126,6 +126,9 @@ export function parseMembers(value: unknown): Member[] {
     if (typeof raw.garrisonSeen === 'string') {
       member.garrisonSeen = raw.garrisonSeen;
     }
+    if (typeof raw.maxOutSource === 'string') {
+      member.maxOutSource = raw.maxOutSource;
+    }
     const pos = num(raw.pos);
     if (pos !== null && Number.isInteger(pos) && pos > 0) {
       member.pos = pos;
