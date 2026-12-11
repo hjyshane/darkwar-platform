@@ -1,0 +1,133 @@
+// Leaving an editor with unsaved words asks first, on in-app moves as well as
+// on closing the tab (Codex on #738: the hash router fires no beforeunload, so
+// the back link, the sidebar and Back dropped a draft without a word).
+//
+// The router's listeners are on `window` and were added long before any editor
+// mounted, so the guard only works if its capture listeners run first. That
+// ordering is pinned here with listeners added BEFORE the hook, the way the
+// app's are. Back is popstate first and hashchange as a later task, and a
+// render in between already reads the new address, so the router here listens
+// to both: the question has to be asked on the first.
+import { cleanup, fireEvent, render, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { useLeaveGuard } from '../src/lib/useLeaveGuard';
+
+const ASK = 'Leave without saving?';
+const EDITOR = '#/guides/new';
+
+let routed: string[] = [];
+const router = () => routed.push(window.location.hash);
+
+beforeEach(() => {
+  window.history.replaceState(null, '', EDITOR);
+  routed = [];
+  window.addEventListener('popstate', router);
+  window.addEventListener('hashchange', router);
+});
+
+afterEach(() => {
+  cleanup();
+  window.removeEventListener('popstate', router);
+  window.removeEventListener('hashchange', router);
+  vi.restoreAllMocks();
+});
+
+/** History traversal is a task, and a refused one never reaches a listener. */
+const traversed = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+/** A move as the browser reports it: the address changes, popstate fires, and
+ * hashchange follows. Back, Forward, a palette jump. */
+function move(hash: string) {
+  const oldURL = window.location.href;
+  window.history.pushState(null, '', hash);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: window.location.href }));
+}
+
+test('nothing unsaved: moves go through without a question', () => {
+  const confirm = vi.spyOn(window, 'confirm');
+  renderHook(() => useLeaveGuard(false, ASK));
+  move('#/guides');
+  expect(confirm).not.toHaveBeenCalled();
+  expect(routed).toEqual(['#/guides', '#/guides']);
+});
+
+test('a refused move never reaches the router, and the editor keeps its address', () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  renderHook(() => useLeaveGuard(true, ASK));
+  move('#/guides');
+  // Asked once, on the popstate; the hashchange after it is the same move.
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(confirm).toHaveBeenCalledWith(ASK);
+  expect(routed).toEqual([]);
+  expect(window.location.hash).toBe(EDITOR);
+});
+
+test('a refused Back keeps the entry it stepped onto, so Back again lands there', async () => {
+  // Opened from the board: [board, editor], standing on the editor.
+  window.history.replaceState(null, '', '#/guides');
+  window.history.pushState(null, '', EDITOR);
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  renderHook(() => useLeaveGuard(true, ASK));
+  const before = window.history.length;
+
+  window.history.back();
+  await traversed();
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(window.location.hash).toBe(EDITOR);
+  expect(routed).toEqual([]);
+  // The editor was pushed after the board, not written over it.
+  expect(window.history.length).toBe(before);
+
+  confirm.mockReturnValue(true);
+  window.history.back();
+  await traversed();
+  expect(window.location.hash).toBe('#/guides');
+});
+
+test('an accepted move goes through, asked once', () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  renderHook(() => useLeaveGuard(true, ASK));
+  move('#/guides');
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(routed).toEqual(['#/guides', '#/guides']);
+});
+
+test('a refused link click changes nothing; an accepted one asks once', () => {
+  function Editor() {
+    useLeaveGuard(true, ASK);
+    return <a href="#/guides">All guides</a>;
+  }
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  const { getByText } = render(<Editor />);
+  const refused = fireEvent.click(getByText('All guides'));
+  expect(refused).toBe(false); // default prevented
+  expect(window.location.hash).toBe(EDITOR);
+
+  confirm.mockReturnValue(true);
+  fireEvent.click(getByText('All guides'));
+  // The click asked; the address change that follows it must not ask again.
+  move('#/guides');
+  expect(confirm).toHaveBeenCalledTimes(2);
+  expect(routed).toEqual(['#/guides', '#/guides']);
+});
+
+test("the page's own exits, once settled, need no question", () => {
+  const confirm = vi.spyOn(window, 'confirm');
+  const { result } = renderHook(() => useLeaveGuard(true, ASK));
+  result.current('#/guides/abc');
+  move('#/guides/abc');
+  expect(confirm).not.toHaveBeenCalled();
+  expect(routed).toEqual(['#/guides/abc', '#/guides/abc']);
+});
+
+test('a modified click opens another tab and is left alone', () => {
+  function Editor() {
+    useLeaveGuard(true, ASK);
+    return <a href="#/guides">All guides</a>;
+  }
+  const confirm = vi.spyOn(window, 'confirm');
+  const { getByText } = render(<Editor />);
+  fireEvent.click(getByText('All guides'), { ctrlKey: true });
+  expect(confirm).not.toHaveBeenCalled();
+});

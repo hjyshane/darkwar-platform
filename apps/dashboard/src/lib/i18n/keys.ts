@@ -8,6 +8,7 @@ import { COLOUR_TITLES, GROUPS as MARKUP_GROUPS } from '../../components/MarkupE
 import { TABS as ACCOUNT_TABS } from '../../features/account/AccountPage';
 import { OBJECTIVES, OBJECTIVE_FACTS, SCATTERED_NOTE } from '../../features/blackGold/battlefield';
 import { PLAN_OBJECTIVES } from '../../features/blackGold/bgbPlan';
+import { SEEDED_LABELS as GUIDE_CATEGORIES } from '../../features/board/categories';
 import { VERDICT_TEXT } from '../../features/calculator/ResistanceCalculator';
 import { CHIP_QUALITIES } from '../../features/calculator/chips';
 import { KIND_OPTIONS } from '../../features/calculator/model';
@@ -15,7 +16,6 @@ import { WEEKDAYS as MONTH_WEEKDAYS } from '../../features/calendar/MonthView';
 import { CATEGORY_LABELS } from '../../features/calendar/data';
 import { CAPITAL_CLASH, SERVER_CLASH } from '../../features/eventBoard/EventBoardPage';
 import { WEEKDAYS } from '../../features/eventGuide/guide';
-import { CATEGORIES as GUIDE_CATEGORIES } from '../../features/guides/GuidesPanel';
 import { SIZES, TOOLS } from '../../features/hive/EditorToolbar';
 import { MAP_MODES } from '../../features/map/MapModes';
 import { QUALITY_NAMES } from '../../features/map/hunt';
@@ -102,7 +102,7 @@ export function dynamicKeys(): Set<string> {
         board.emptyText,
         board.rule,
       ]),
-      ...GUIDE_CATEGORIES.map((category) => category.label),
+      ...GUIDE_CATEGORIES,
       ...TOOLS.flatMap((tool) => [tool.label, tool.hint]),
       ...SIZES.map((size) => size.label),
       ...MAP_MODES.flatMap((mode) => [mode.label, mode.hint]),

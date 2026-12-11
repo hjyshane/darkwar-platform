@@ -1438,7 +1438,9 @@ export type Database = {
         Row: {
           alliance_id: string | null
           announcement_id: string
+          archived_at: string | null
           body: string
+          category_id: string | null
           channels: string[] | null
           created_at: string
           created_by: string | null
@@ -1453,7 +1455,9 @@ export type Database = {
         Insert: {
           alliance_id?: string | null
           announcement_id?: string
+          archived_at?: string | null
           body?: string
+          category_id?: string | null
           channels?: string[] | null
           created_at?: string
           created_by?: string | null
@@ -1468,7 +1472,9 @@ export type Database = {
         Update: {
           alliance_id?: string | null
           announcement_id?: string
+          archived_at?: string | null
           body?: string
+          category_id?: string | null
           channels?: string[] | null
           created_at?: string
           created_by?: string | null
@@ -1501,6 +1507,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "alliances"
             referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "announcements_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "post_categories"
+            referencedColumns: ["category_id"]
           },
           {
             foreignKeyName: "announcements_created_by_fkey"
@@ -5330,8 +5343,10 @@ export type Database = {
       guides: {
         Row: {
           alliance_id: string | null
+          archived_at: string | null
           body: string
           category: string
+          category_id: string | null
           channels: string[] | null
           created_at: string
           created_by: string | null
@@ -5343,8 +5358,10 @@ export type Database = {
         }
         Insert: {
           alliance_id?: string | null
+          archived_at?: string | null
           body?: string
           category?: string
+          category_id?: string | null
           channels?: string[] | null
           created_at?: string
           created_by?: string | null
@@ -5356,8 +5373,10 @@ export type Database = {
         }
         Update: {
           alliance_id?: string | null
+          archived_at?: string | null
           body?: string
           category?: string
+          category_id?: string | null
           channels?: string[] | null
           created_at?: string
           created_by?: string | null
@@ -5388,6 +5407,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "alliances"
             referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "guides_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "post_categories"
+            referencedColumns: ["category_id"]
           },
           {
             foreignKeyName: "guides_created_by_fkey"
@@ -7730,6 +7756,58 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "world_sweep_coverage"
             referencedColumns: ["server_id"]
+          },
+        ]
+      }
+      post_categories: {
+        Row: {
+          alliance_id: string | null
+          board: string
+          category_id: string
+          created_at: string
+          label: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          alliance_id?: string | null
+          board: string
+          category_id?: string
+          created_at?: string
+          label: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          alliance_id?: string | null
+          board?: string
+          category_id?: string
+          created_at?: string
+          label?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_categories_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "post_categories_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "post_categories_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
           },
         ]
       }
@@ -11834,6 +11912,28 @@ export type Database = {
         Returns: undefined
       }
       map_atlas: { Args: { p_server_id: number }; Returns: Json }
+      member_activity: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          current_name: string
+          days_seen: number
+          game_uid: number
+          kills_gained: number
+          largest_fall: number
+          last_online_at: string
+          member_rank: number
+          player_id: string
+          power_fell: number
+          power_first: number
+          power_last: number
+          power_rose: number
+          steps: number
+          steps_moved: number
+          steps_online: number
+          steps_played: number
+          steps_presence_known: number
+        }[]
+      }
       member_participation: {
         Args: {
           p_donation_min?: number

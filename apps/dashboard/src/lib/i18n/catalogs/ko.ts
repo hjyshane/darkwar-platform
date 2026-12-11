@@ -495,8 +495,6 @@ export const ko: Catalog = {
   'Delete this section? This cannot be undone.': '이 섹션을 삭제할까요? 되돌릴 수 없어요.',
   'Delete {name}? It can be restored for 30 days.':
     '{name}을(를) 삭제할까요? 30일 동안 복원할 수 있어요.',
-  'Delete {name}? This cannot be undone. To only hide it, use Edit → Unpublish.':
-    '{name}을(를) 삭제할까요? 되돌릴 수 없어요. 숨기기만 하려면 편집 → 게시 취소를 사용하세요.',
   'Deleted.': '삭제됨.',
   'Deleting…': '삭제 중…',
   'Deliver Rare Earth Alloy here: 100,000 alliance / 10,000 personal points each.':
@@ -1495,7 +1493,6 @@ export const ko: Catalog = {
   'Since {when}': '{when}부터',
   'Six four-hour slots a day; each runs one of the themes below.':
     '하루 6개의 4시간 구간이 있고, 각 구간에서 아래 테마 중 하나가 진행돼요.',
-  Size: '크기',
   'Size of the picture the caret is on — normal, wide, small':
     '커서가 있는 그림의 크기 — 보통, 넓게, 작게',
   'Size {size}': '크기 {size}',
@@ -2047,7 +2044,6 @@ export const ko: Catalog = {
   'the next alliance': '다음 연맹',
   'the one members are told to follow': '멤버들에게 따르라고 안내한 계획',
   'the season': '시즌',
-  'this guide': '이 가이드',
   'this one is ours': '이게 우리 쪽',
   'this week': '이번 주',
   to: '~',
@@ -2636,5 +2632,138 @@ export const ko: Catalog = {
   'Highest tower level': '최고 타워 레벨',
   '{count} with no tower level on record are left out.':
     '타워 레벨 기록이 없는 {count}명은 제외됐어요.',
+  // Boards: categories, archive, multi-select, editor screen (0382)
+  '(removed category)': '(삭제된 카테고리)',
+  '+ New category': '+ 새 카테고리',
+  'A draft is visible only to people who may post a notice. Posting puts it on the board and in Discord.':
+    '초안은 공지를 올릴 수 있는 사람만 볼 수 있어요. 게시하면 게시판과 Discord에 올라가요.',
+  Add: '추가',
+  'All on this page': '이 페이지 전체',
+  Archive: '보관',
+  Archived: '보관됨',
+  'Back to the guide': '가이드로 돌아가기',
+  'Back to the notice': '공지로 돌아가기',
+  Categories: '카테고리',
+  Colour: '색상',
+  'Ctrl+B bold, Ctrl+I italic, Ctrl+K link — ⌘ on a Mac.':
+    'Ctrl+B 굵게, Ctrl+I 기울임, Ctrl+K 링크 — Mac에서는 ⌘.',
+  'Default for notices': '공지 기본값',
+  'Delete {count} posts? This cannot be undone. Archive keeps them instead.':
+    '글 {count}개를 삭제할까요? 되돌릴 수 없어요. 보관하면 지우지 않고 남겨 둬요.',
+  'Delete {name}? This cannot be undone. Archive keeps it off the board instead.':
+    '{name}을(를) 삭제할까요? 되돌릴 수 없어요. 보관하면 지우지 않고 게시판에서만 내려요.',
+  Discord: 'Discord',
+  'Done selecting': '선택 끝내기',
+  Drafts: '초안',
+  'Editor view': '편집기 보기',
+  Filing: '게시 설정',
+  'Formatting help': '서식 도움말',
+  'From (UTC)': '시작 (UTC)',
+  'To (UTC)': '종료 (UTC)',
+  'Guide categories': '가이드 카테고리',
+  'Notice categories': '공지 카테고리',
+  'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
+    '상시 공지라면 날짜를 비워 두세요. 시간은 게임 주간 리셋과 같은 UTC 기준이에요.',
+  'Leave without saving? What you changed here will be lost.':
+    '저장하지 않고 나갈까요? 여기서 바꾼 내용은 사라져요.',
+  'Move down': '아래로',
+  'Move up': '위로',
+  'Move to category': '카테고리 옮기기',
+  'Move to…': '옮길 곳…',
+  'Move “{label}” down': '“{label}” 아래로',
+  'Move “{label}” up': '“{label}” 위로',
+  'Name of “{label}”': '“{label}” 이름',
+  'New category name': '새 카테고리 이름',
+  'New notice': '새 공지',
+  'No categories yet. Add the first below.':
+    '아직 카테고리가 없어요. 아래에서 첫 카테고리를 추가하세요.',
+  'No category': '카테고리 없음',
+  'No changes yet': '아직 바뀐 내용 없음',
+  'Nothing here with that address.': '이 주소에는 아무것도 없어요.',
+  'Nothing matches.': '일치하는 글이 없어요.',
+  'Nothing to preview yet.': '아직 미리 볼 내용이 없어요.',
+  'Nothing was changed. That needs the edit capability.':
+    '아무것도 바뀌지 않았어요. 편집 권한이 필요해요.',
+  'Nothing was removed. That needs the edit capability.':
+    '아무것도 제거되지 않았어요. 편집 권한이 필요해요.',
+  'Off the board, still readable at its address and under Archived':
+    '게시판에서는 내려가지만, 주소와 ‘보관됨’에서 계속 읽을 수 있어요',
+  'On the board': '게시 중',
+  'On the board, and posted to Discord': '게시판에 올라가 있고 Discord에도 게시됐어요',
+  'Pin it — pinned notices are the only ones the landing screen shows':
+    '고정 — 첫 화면에는 고정된 공지만 보여요',
+  'Post a notice': '공지 올리기',
+  'Post notice': '공지 게시',
+  'Posting a notice needs an admin.': '공지를 올리려면 관리자여야 해요.',
+  Published: '게시됨',
+  'Remove “{label}”? Posts filed under it stay, without a category. Nothing is deleted.':
+    '“{label}”을(를) 없앨까요? 이 카테고리의 글은 카테고리 없이 그대로 남아요. 삭제되는 글은 없어요.',
+  'Restore to the board': '게시판으로 복원',
+  'Saved {time}': '{time}에 저장됨',
+  'Search titles and text': '제목과 본문 검색',
+  'Select text first, then press a button; press it again to take it off.':
+    '먼저 텍스트를 선택한 뒤 버튼을 누르세요. 다시 누르면 해제돼요.',
+  'Select “{title}”': '“{title}” 선택',
+  'Selected posts': '선택한 글',
+  'Show everything': '전체 보기',
+  'Side by side': '나란히 보기',
+  Unpin: '고정 해제',
+  'Unsaved changes': '저장하지 않은 변경 사항',
+  'Which posts': '표시할 글',
+  'Who sees it': '공개 범위',
+  Write: '작성',
+  'Writers pick from this list. Renaming changes the chip on every post filed under it; removing one leaves its posts without a category.':
+    '글쓴이는 이 목록에서 골라요. 이름을 바꾸면 그 카테고리의 모든 글에 붙은 표시가 바뀌고, 없애면 그 글들은 카테고리 없이 남아요.',
+  'Writing guides needs the guide capability. An officer can.':
+    '가이드를 쓰려면 가이드 권한이 필요해요. 운영진은 쓸 수 있어요.',
+  archived: '보관됨',
+  'e.g. Zombie Siege': '예: 좀비 공성전',
+  'this post': '이 글',
+  '{done} of {total} changed. The rest need the edit capability.':
+    '{total}개 중 {done}개를 바꿨어요. 나머지는 편집 권한이 필요해요.',
+  '{done} of {total} deleted. The rest need the delete capability.':
+    '{total}개 중 {done}개를 삭제했어요. 나머지는 삭제 권한이 필요해요.',
+  '“{label}” is already on the list.': '“{label}”은(는) 이미 목록에 있어요.',
+  // Participation: who to count on (0381)
+  'Who to count on': '활동 멤버',
+  Core: '주력',
+  '[activity] Active': '활동',
+  Low: '저조',
+  Dormant: '휴면',
+  'Not enough data': '자료 부족',
+  'plays on few days': '플레이한 날이 적음',
+  'not online lately': '최근 접속 없음',
+  'few duel days': '결투 참여일 적음',
+  'skips events': '이벤트 불참',
+  Window: '기간',
+  'Last {days} days': '최근 {days}일',
+  '{from} to now': '{from}부터 지금까지',
+  'Could not load activity: {error}': '활동 정보를 불러오지 못했어요: {error}',
+  Standing: '판정',
+  'Copy {count} names': '이름 {count}개 복사',
+  'Days played': '플레이한 날',
+  'Last online': '마지막 접속',
+  'Power change': '전투력 변화',
+  'Kills gained': '처치 증가',
+  Why: '이유',
+  'Played across {played} of the {steps} steps between days seen on the roster. Power or kills moved on {moved}; online for {online}.':
+    '명단에서 본 날 사이 {steps}구간 중 {played}구간에서 플레이했어요. 전투력이나 처치 수가 움직인 구간 {moved}, 접속한 구간 {online}.',
+  'Rose on {rose} steps and fell on {fell}. Largest fall in one step: {fall}.':
+    '{rose}구간에서 오르고 {fell}구간에서 내려갔어요. 한 구간 최대 하락: {fall}.',
+  'Scored on {scored} of the {read} days the duel board was read.':
+    '결투 보드를 읽은 {read}일 중 {scored}일에 점수를 냈어요.',
+  'Took part in {done} of the {of} event days or battles they were expected at: Black Gold, Frankie, Capital Clash and the other events on the report.':
+    '참여가 기대된 이벤트 날·전투 {of}번 중 {done}번 참여했어요: Black Gold, Frankie, Capital Clash와 보고서의 다른 이벤트.',
+  'A day played is a step between two days the member was seen on the roster across which their power or kills changed, up or down, while they were online. Power falls when troops die or go to the hospital on a kill day, and that counts; power that fell while the member stayed offline is their city being hit, and does not. Duel days and events count whole game days up to today; power and last online run to the latest sweep.':
+    '플레이한 날은 명단에서 본 두 날 사이의 구간 중, 접속한 상태에서 전투력이나 처치 수가 오르거나 내린 구간이에요. 킬데이에 병력이 죽거나 병원에 가면 전투력이 내려가는데, 그것도 플레이로 쳐요. 접속하지 않은 채 전투력이 내려간 건 도시가 공격당한 것이라 치지 않아요. 결투 일수와 이벤트는 오늘 전까지의 온전한 게임일만 세고, 전투력과 마지막 접속은 가장 최근 수집까지 반영해요.',
+  'Core: played on {core_play}% of steps, online within {core_hours} hours, scored on {core_duel}% of duel days and took part in half the events they were expected at. Active: plays regularly but misses one of those. Low: played on under {active_play}% of steps, offline for {active_hours} hours, or scored on under {active_duel}% of duel days. Dormant: played on under {dormant_play}% of steps, or offline for a week. Not enough data: seen on the roster on fewer than four days.':
+    '주력: 구간의 {core_play}% 이상 플레이, {core_hours}시간 안에 접속, 결투일의 {core_duel}% 이상 점수, 기대된 이벤트의 절반 이상 참여. 활동: 꾸준히 플레이하지만 이 중 하나가 모자람. 저조: 플레이한 구간이 {active_play}% 미만이거나, {active_hours}시간 이상 미접속, 또는 결투일 점수가 {active_duel}% 미만. 휴면: 플레이한 구간이 {dormant_play}% 미만이거나 일주일 이상 미접속. 자료 부족: 명단에서 본 날이 4일 미만.',
+  'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
+    '결투 일수와 이벤트를 불러오지 못해서({error}) 이 판정은 플레이한 날과 마지막 접속만으로 낸 거예요.',
+  '[activity] Rank': '등급',
+  'No rank': '등급 없음',
+  'Clear filters': '필터 지우기',
+  'Then by': '그다음',
+  'Reverse the order': '순서 뒤집기',
   'No member matches these filters.': '이 필터에 맞는 멤버가 없어요.',
 };

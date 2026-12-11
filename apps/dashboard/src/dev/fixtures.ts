@@ -24,12 +24,14 @@ import {
   wholeSecond,
 } from '../features/alarms/alarmLogic';
 import { overviewWindow } from '../features/alliance/overview';
-import type { BoardPage } from '../features/board/board';
+import { ALL_POSTS, type BoardPage } from '../features/board/board';
+import type { PostCategory } from '../features/board/categories';
 import { labelSubjects } from '../features/calculator/data';
 import { planWithPrerequisites } from '../features/calculator/prereqs';
 import type { CalculatorKind } from '../features/calculator/url';
 import { vacateDeparted } from '../features/hive/hiveFormations';
 import { parseAtlas } from '../features/map/atlas';
+import { activityWindow } from '../features/participation/activity';
 import { gameDate, seasonPeriod } from '../features/participation/periods';
 import type { Goal, Step, StepBook } from '../features/planner/plan';
 import { SEASON3_BUILDINGS, levelKey } from '../features/season/buildings';
@@ -463,6 +465,20 @@ const GUIDE_TITLES = [
   'Radar missions worth the march time',
 ];
 
+/** The guide board's categories (0382): 0078's three as seeded, and two an
+ * officer added — enough for the chip row to wrap on a phone. */
+const GUIDE_CATEGORIES: PostCategory[] = [
+  { id: '33333333-3333-4333-8333-3333333c0001', label: 'Information', sortOrder: 1 },
+  { id: '33333333-3333-4333-8333-3333333c0002', label: 'Strategy', sortOrder: 2 },
+  { id: '33333333-3333-4333-8333-3333333c0003', label: 'Tip', sortOrder: 3 },
+  { id: '33333333-3333-4333-8333-3333333c0004', label: 'Zombie Siege', sortOrder: 4 },
+  { id: '33333333-3333-4333-8333-3333333c0005', label: 'Arena', sortOrder: 5 },
+];
+const NOTICE_CATEGORIES: PostCategory[] = [
+  { id: '44444444-4444-4444-8444-4444444c0001', label: 'Rules', sortOrder: 1 },
+  { id: '44444444-4444-4444-8444-4444444c0002', label: 'Events', sortOrder: 2 },
+];
+
 function guidePost(index: number, read: boolean) {
   const id = `33333333-3333-4333-8333-3333333333${String(index).padStart(2, '0')}`;
   return {
@@ -477,7 +493,12 @@ function guidePost(index: number, read: boolean) {
       // the Edited column carry a badge rather than a dash.
       updatedAt: index % 4 === 0 ? ago(60 * 3) : ago(60 * 24 * (index + 1)),
       createdBy: index % 3 === 0 ? PLAYER.shane : index % 3 === 1 ? PLAYER.mira : null,
-      tag: (['tip', 'strategy', 'info'] as const)[index % 3] ?? null,
+      tag: null,
+      // Every seventh is unfiled, the way a board looks after a category was
+      // removed; the rest cycle through the list.
+      categoryId:
+        index % 7 === 6 ? null : (GUIDE_CATEGORIES[index % GUIDE_CATEGORIES.length]?.id ?? null),
+      archivedAt: null,
     },
     read,
   };
@@ -499,7 +520,9 @@ function guideBoard(page: number): BoardPage {
         createdAt: ago(60 * 24 * 30),
         updatedAt: ago(60 * 24 * 30),
         createdBy: PLAYER.shane,
-        tag: 'info',
+        tag: null,
+        categoryId: GUIDE_CATEGORIES[0]?.id ?? null,
+        archivedAt: null,
       },
     ],
     total,
@@ -534,6 +557,8 @@ function noticeBoard(): BoardPage {
     createdBy: index % 2 === 0 ? PLAYER.shane : null,
     visibility,
     tag: visibility,
+    categoryId: index === 1 ? (NOTICE_CATEGORIES[0]?.id ?? null) : null,
+    archivedAt: null,
   });
   return {
     posts: [
@@ -1128,6 +1153,90 @@ const PARTICIPATION_ROWS = [
     season_levels_gained: 2,
     watchtower_level: 27,
     watchtower_gained: 1,
+  }),
+];
+
+/** Who to count on (0381), over the 14 days the view opens on — computed by the
+ *  same function so the keys match. Shane plays daily and turns up: core. Mira
+ *  fought (power down, kills up) and is under half on the duel: low. Kova lost
+ *  power while offline for nine days: dormant, the case 0381 exists for. Dex
+ *  plays daily but skipped every event: active. */
+const ACTIVITY_WINDOW = activityWindow(new Date(NOW), 14);
+
+function activityRow(
+  playerId: string,
+  name: string,
+  memberRank: number | null,
+  over: Record<string, unknown> = {},
+) {
+  return {
+    player_id: playerId,
+    current_name: name,
+    game_uid: 9100000000000580,
+    member_rank: memberRank,
+    days_seen: 15,
+    steps: 14,
+    steps_moved: 14,
+    steps_played: 14,
+    steps_online: 14,
+    steps_presence_known: 14,
+    power_rose: 11,
+    power_fell: 3,
+    power_first: 180_400_000,
+    power_last: 214_900_000,
+    largest_fall: 6_100_000,
+    kills_gained: 182_000,
+    last_online_at: ago(25),
+    ...over,
+  };
+}
+
+const ACTIVITY_ROWS = [
+  activityRow(PLAYER.shane, 'Shane', 5),
+  activityRow(PLAYER.mira, 'Mira', 4, {
+    power_rose: 6,
+    power_fell: 8,
+    power_first: 152_000_000,
+    power_last: 97_300_000,
+    largest_fall: 41_800_000,
+    kills_gained: 611_000,
+    last_online_at: ago(190),
+  }),
+  activityRow(PLAYER.kova, 'Kova', 1, {
+    steps_moved: 2,
+    steps_played: 0,
+    steps_online: 0,
+    power_rose: 0,
+    power_fell: 2,
+    power_first: 171_000_000,
+    power_last: 6_200_000,
+    largest_fall: 160_300_000,
+    kills_gained: 2_490,
+    last_online_at: ago(9 * 24 * 60),
+  }),
+  activityRow(PLAYER.dex, 'Dex', null, { last_online_at: ago(400) }),
+];
+
+const ACTIVITY_PARTICIPATION = [
+  participation(PLAYER.shane, 'Shane', 5, { duel_days_read: 12, duel_days_scored: 12 }),
+  participation(PLAYER.mira, 'Mira', 4, {
+    duel_days_read: 12,
+    duel_days_scored: 5,
+    typed_events: { frankie: { held: 3, attended: 2, missed: 0 } },
+  }),
+  participation(PLAYER.kova, 'Kova', 1, {
+    duel_days_read: 12,
+    duel_days_scored: 0,
+    black_gold_listed: 0,
+    black_gold_played: 0,
+    typed_events: { frankie: { held: 3, attended: 0, missed: 3 } },
+  }),
+  participation(PLAYER.dex, 'Dex', null, {
+    duel_days_read: 12,
+    duel_days_scored: 11,
+    black_gold_listed: 0,
+    black_gold_played: 0,
+    typed_events: { frankie: { held: 3, attended: 0, missed: 0 } },
   }),
 ];
 
@@ -2601,6 +2710,14 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   [
     ['participation', PARTICIPATION_RANGE.from, PARTICIPATION_RANGE.to, null, null],
     PARTICIPATION_ROWS,
+  ],
+  [
+    ['member-activity', ACTIVITY_WINDOW.from, ACTIVITY_WINDOW.eventsTo],
+    { rows: ACTIVITY_ROWS, asOf: new Date(NOW).toISOString() },
+  ],
+  [
+    ['participation', ACTIVITY_WINDOW.from, ACTIVITY_WINDOW.eventsTo, null, null],
+    ACTIVITY_PARTICIPATION,
   ],
   [['attendance-kinds'], ATTENDANCE_KINDS],
   // The days 0212 declares for the event the recorder opens on.
@@ -4372,9 +4489,40 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   // The two boards. Enough rows to put the pager on screen (22 unpinned at 20
   // a page), a pinned one above them, and a mix of read and unread — the three
   // things about a board list that can only be judged by looking at it.
-  [['board', 'guides', 1], guideBoard(1)],
-  [['board', 'guides', 2], guideBoard(2)],
-  [['board', 'announcements', 1], noticeBoard()],
+  [['board', 'guides', 1, ALL_POSTS], guideBoard(1)],
+  [['board', 'guides', 2, ALL_POSTS], guideBoard(2)],
+  [['board', 'announcements', 1, ALL_POSTS], noticeBoard()],
+  // The shelf, with two guides on it — so the Archived tab shows its badge and
+  // its Restore button rather than an empty list.
+  [
+    ['board', 'guides', 1, { ...ALL_POSTS, status: 'archived' }],
+    {
+      ...guideBoard(1),
+      pinned: [],
+      posts: guideBoard(1)
+        .posts.slice(0, 2)
+        .map((post) => ({ ...post, archivedAt: ago(60 * 24 * 2) })),
+      total: 2,
+      pageCount: 1,
+    },
+  ],
+  [['post-categories', 'guides'], GUIDE_CATEGORIES],
+  [['post-categories', 'notices'], NOTICE_CATEGORIES],
+  // A guide open in the editor (`#/guides/<id>/edit`).
+  [
+    ['guide-editable', '33333333-3333-4333-8333-333333333399'],
+    {
+      guide_id: '33333333-3333-4333-8333-333333333399',
+      title: 'Start here — what this dashboard is',
+      body: ['## What this is', '', 'Everything left of the Guides tab is **observed**.'].join(
+        '\n',
+      ),
+      category_id: GUIDE_CATEGORIES[0]?.id ?? null,
+      pinned: true,
+      channels: [],
+      published_at: ago(60 * 24 * 30),
+    },
+  ],
 
   // One post open, so the reader — the body through the safe markup subset, the
   // author line, the back link — can be looked at as well as the list.
@@ -4662,6 +4810,8 @@ FIXTURES.push(
         updatedAt: ago(60 * 6),
         createdBy: '33333333-3333-4333-8333-333333333301',
         tag: 'member',
+        categoryId: '44444444-4444-4444-8444-4444444c0002',
+        archivedAt: null,
       },
       author: 'you',
     },
@@ -4689,7 +4839,7 @@ FIXTURES.push(
     },
   ],
   [
-    ['board-neighbours', 'announcements', '44444444-4444-4444-8444-444444444401'],
+    ['board-neighbours', 'announcements', '44444444-4444-4444-8444-444444444401', false],
     { newer: null, older: null },
   ],
 );
@@ -4756,6 +4906,8 @@ FIXTURES.push([
       updatedAt: ago(60),
       createdBy: '33333333-3333-4333-8333-333333333301',
       tag: 'member',
+      categoryId: null,
+      archivedAt: null,
     },
     author: 'you',
   },

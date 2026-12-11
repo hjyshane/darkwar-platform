@@ -1,0 +1,625 @@
+// Who to count on when planning an event (2026-12-10): every current member
+// with a standing — core, active, low, dormant — and the figures behind it.
+// Officers only: the roster history it reads is theirs (0066, 0381).
+//
+// The verdict is activity.ts's; this screen only shows it, says why, and lets
+// an officer narrow it — by standing, in-game rank, reason and name, any of
+// them together — sort it two ways, and copy the names shown into chat.
+
+import { useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { Explain } from '../../components/Explain';
+import { SortableTh } from '../../components/SortableTh';
+import { TableSearch } from '../../components/TableSearch';
+import { BarCell } from '../../components/ui/BarCell';
+import { Select } from '../../components/ui/Select';
+import { Tabs } from '../../components/ui/Tabs';
+import { compactNumber } from '../../lib/compactNumber';
+import { formatAge } from '../../lib/freshness';
+import { useT } from '../../lib/i18n';
+import type { Translate } from '../../lib/i18n/core';
+import { type SortState, nextSortKeys, sortRows } from '../../lib/tableControls';
+import {
+  type JudgedMember,
+  type MemberFilter,
+  NO_FILTER,
+  REASONS,
+  RULES,
+  type Reason,
+  STANDINGS,
+  type Share,
+  type Standing,
+  WINDOW_DAYS,
+  type WindowDays,
+  activityWindow,
+  facetCounts,
+  fetchActivity,
+  filterMembers,
+  isFiltered,
+  judgeAll,
+  namesOf,
+  rankKey,
+  rankKeysOf,
+  toggled,
+} from './activity';
+import { fetchParticipation } from './data';
+
+const STALE_TIME = 5 * 60_000;
+const figure = compactNumber(1);
+
+function standingLabel(standing: Standing, t: Translate): string {
+  switch (standing) {
+    case 'core':
+      return t('Core');
+    case 'active':
+      return t('[activity] Active');
+    case 'low':
+      return t('Low');
+    case 'dormant':
+      return t('Dormant');
+    case 'unknown':
+      return t('Not enough data');
+  }
+}
+
+/** The badge colours: the same tokens the rest of the site uses for good,
+ * neutral, caution and stop. The word is always written too. */
+const STANDING_CLASS: Record<Standing, string> = {
+  core: 'badge badge-fresh',
+  active: 'badge activity-active',
+  low: 'badge activity-low',
+  dormant: 'badge badge-loss',
+  unknown: 'badge badge-missing',
+};
+
+function reasonLabel(reason: Reason, t: Translate): string {
+  switch (reason) {
+    case 'play':
+      return t('plays on few days');
+    case 'online':
+      return t('not online lately');
+    case 'duel':
+      return t('few duel days');
+    case 'events':
+      return t('skips events');
+  }
+}
+
+function pct(share: Share | null): number | null {
+  return share === null || share.of === 0 ? null : share.done / share.of;
+}
+
+/** Flat figures to sort by; a missing one sorts last either way (tableControls).
+ *
+ * Every figure runs so that BIGGER IS BETTER, because a header's first click
+ * sorts descending (tableControls: "who is top"): standing is core = highest,
+ * rank is R5 = highest, last online is the instant, so most recent is highest. */
+interface Row {
+  member: JudgedMember;
+  name: string;
+  standing: number;
+  rank: number | null;
+  play: number | null;
+  lastOnline: number | null;
+  power: number | null;
+  kills: number | null;
+  duel: number | null;
+  events: number | null;
+}
+
+type SortKey = Exclude<keyof Row, 'member'>;
+
+/** The sort choices offered in the controls, in the table's column order. */
+const SORT_KEYS: readonly SortKey[] = [
+  'name',
+  'rank',
+  'standing',
+  'play',
+  'lastOnline',
+  'power',
+  'kills',
+  'duel',
+  'events',
+];
+
+function sortLabel(key: SortKey, t: Translate): string {
+  switch (key) {
+    case 'name':
+      return t('Member');
+    case 'rank':
+      return t('[activity] Rank');
+    case 'standing':
+      return t('Standing');
+    case 'play':
+      return t('Days played');
+    case 'lastOnline':
+      return t('Last online');
+    case 'power':
+      return t('Power change');
+    case 'kills':
+      return t('Kills gained');
+    case 'duel':
+      return t('Duel days');
+    case 'events':
+      return t('Events');
+  }
+}
+
+/** Core and R5 first, before anything is clicked: the shape of a plan. */
+const DEFAULT_SORT: SortState[] = [
+  { key: 'standing', direction: 'desc' },
+  { key: 'rank', direction: 'desc' },
+];
+
+function rankLabel(key: string, t: Translate): string {
+  return key === 'none' ? t('No rank') : key;
+}
+
+function toRow(member: JudgedMember): Row {
+  const { activity, judged } = member;
+  return {
+    member,
+    name: activity.current_name ?? String(activity.game_uid),
+    standing: STANDINGS.length - 1 - STANDINGS.indexOf(judged.standing),
+    rank: activity.member_rank,
+    play: pct(judged.play),
+    lastOnline: activity.last_online_at === null ? null : Date.parse(activity.last_online_at),
+    power:
+      activity.power_first === null || activity.power_last === null
+        ? null
+        : activity.power_last - activity.power_first,
+    kills: activity.kills_gained,
+    duel: pct(judged.duel),
+    events: pct(judged.events),
+  };
+}
+
+function ShareCell({ share, low, title }: { share: Share | null; low: boolean; title: string }) {
+  if (share === null || share.of === 0) {
+    return <td className="num muted">—</td>;
+  }
+  return (
+    <td className={`num ${low ? 'growth-down' : ''}`} title={title}>
+      <span className="figure-bar">
+        {share.done}/{share.of}
+        <BarCell low={low} max={share.of} value={share.done} />
+      </span>
+    </td>
+  );
+}
+
+function signed(value: number): string {
+  if (value === 0) return '0';
+  return `${value > 0 ? '+' : '−'}${figure.format(Math.abs(value))}`;
+}
+
+/** One filter group: toggle buttons, any number pressed, none pressed = all.
+ * A chip whose count fell to 0 under the other filters is disabled rather than
+ * hidden, so the row does not jump about — unless it is pressed, which must
+ * stay reachable to un-press. */
+function ChipGroup<T extends string>({
+  label,
+  options,
+  chosen,
+  counts,
+  name,
+  onToggle,
+}: {
+  label: string;
+  options: readonly T[];
+  chosen: readonly T[];
+  counts: Partial<Record<T, number>>;
+  name: (value: T) => string;
+  onToggle: (value: T) => void;
+}) {
+  return (
+    <fieldset className="activity-filter">
+      <legend className="activity-filter-label">{label}</legend>
+      {options.map((value) => {
+        const pressed = chosen.includes(value);
+        const count = counts[value] ?? 0;
+        return (
+          <button
+            aria-pressed={pressed}
+            className="server-link"
+            disabled={count === 0 && !pressed}
+            key={value}
+            onClick={() => onToggle(value)}
+            type="button"
+          >
+            {name(value)} {count}
+          </button>
+        );
+      })}
+    </fieldset>
+  );
+}
+
+/** The sort, as controls a phone can use: shift-click on a header is the same
+ * thing for a mouse, and both edit the one state. */
+function SortControls({
+  sort,
+  onChange,
+}: {
+  sort: readonly SortState[];
+  onChange: (next: SortState[]) => void;
+}) {
+  const t = useT();
+  const [first, second] = sort;
+  const flip = (entry: SortState): SortState => ({
+    key: entry.key,
+    direction: entry.direction === 'desc' ? 'asc' : 'desc',
+  });
+  const arrow = (entry: SortState) => (entry.direction === 'desc' ? '▼' : '▲');
+  return (
+    <div className="row activity-sort">
+      <label>
+        {t('Sort by')}{' '}
+        <Select
+          onChange={(key) => {
+            const kept = second !== undefined && second.key !== key ? [second] : [];
+            onChange([{ key, direction: 'desc' }, ...kept]);
+          }}
+          value={first?.key ?? ''}
+        >
+          {SORT_KEYS.map((key) => (
+            <option key={key} value={key}>
+              {sortLabel(key, t)}
+            </option>
+          ))}
+        </Select>
+      </label>
+      {first !== undefined && (
+        <button
+          aria-label={t('Reverse the order')}
+          onClick={() => onChange([flip(first), ...(second ? [second] : [])])}
+          title={t('Reverse the order')}
+          type="button"
+        >
+          {arrow(first)}
+        </button>
+      )}
+      <label>
+        {t('Then by')}{' '}
+        <Select
+          onChange={(key) =>
+            onChange(
+              first === undefined ? [] : key === '' ? [first] : [first, { key, direction: 'desc' }],
+            )
+          }
+          value={second?.key ?? ''}
+        >
+          <option value="">{t('None')}</option>
+          {SORT_KEYS.filter((key) => key !== first?.key).map((key) => (
+            <option key={key} value={key}>
+              {sortLabel(key, t)}
+            </option>
+          ))}
+        </Select>
+      </label>
+      {first !== undefined && second !== undefined && (
+        <button
+          aria-label={t('Reverse the order')}
+          onClick={() => onChange([first, flip(second)])}
+          title={t('Reverse the order')}
+          type="button"
+        >
+          {arrow(second)}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function ActiveMembers({ now }: { now: Date }) {
+  const t = useT();
+  const [days, setDays] = useState<WindowDays>(14);
+  const [filter, setFilter] = useState<MemberFilter>(NO_FILTER);
+  const [sort, setSort] = useState<SortState[]>(DEFAULT_SORT);
+  const [copied, setCopied] = useState(false);
+  const range = useMemo(() => activityWindow(now, days), [now, days]);
+
+  // Keyed by the window's whole days, not by the instant it runs to: each fetch
+  // asks up to its own moment and says which (`asOf`), so a refresh sees the
+  // sweeps since the page opened.
+  const activity = useQuery({
+    queryKey: ['member-activity', range.from, range.eventsTo],
+    queryFn: () => fetchActivity(range.from),
+    staleTime: STALE_TIME,
+  });
+  const asOf = activity.data ? new Date(activity.data.asOf) : now;
+  // The report's own call, over whole game days only, without the bars: only
+  // the days scored are read here, never the days over a bar.
+  const participation = useQuery({
+    queryKey: ['participation', range.from, range.eventsTo, null, null],
+    queryFn: () => fetchParticipation(range.from, range.eventsTo),
+    staleTime: STALE_TIME,
+  });
+
+  // The participation report is the heavy call (a Capital Clash day reads the
+  // map). If it fails, the standings still stand on play and last online, and
+  // the screen says the duel and events are missing rather than showing nothing.
+  const eventsFailed = participation.error !== null;
+  const members = useMemo(
+    () =>
+      activity.data && (participation.data || eventsFailed)
+        ? judgeAll(activity.data.rows, participation.data ?? [], new Date(activity.data.asOf))
+        : [],
+    [activity.data, participation.data, eventsFailed],
+  );
+  const counts = facetCounts(members, filter);
+  // The chips are the values the WHOLE list has, so narrowing never removes one.
+  const standingsPresent = STANDINGS.filter((standing) =>
+    members.some((member) => member.judged.standing === standing),
+  );
+  const ranksPresent = rankKeysOf(members);
+  const reasonsPresent = REASONS.filter((reason) =>
+    members.some((member) => member.judged.reasons.includes(reason)),
+  );
+  const rows = sortRows(filterMembers(members, filter).map(toRow), [
+    ...sort,
+    { key: 'name', direction: 'asc' },
+  ]);
+  const pending = activity.isPending || (participation.isPending && !eventsFailed);
+  const error = activity.error;
+
+  function narrow(next: MemberFilter) {
+    setFilter(next);
+    setCopied(false);
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(namesOf(rows.map((row) => row.member)));
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  function onSort(key: string, additive: boolean) {
+    setSort(nextSortKeys(sort, key, additive));
+  }
+
+  return (
+    <div className="panel participation-board">
+      <div className="row">
+        <Tabs
+          label={t('Window')}
+          items={WINDOW_DAYS.map((count) => ({
+            id: count,
+            label: t('Last {days} days', { days: count }),
+          }))}
+          value={days}
+          onChange={(chosen) => {
+            setDays(chosen);
+            setCopied(false);
+          }}
+        />
+        <span className="subtle">{t('{from} to now', { from: range.from.slice(0, 10) })}</span>
+      </div>
+
+      {pending && <p className="empty loading">{t('Loading…')}</p>}
+      {error && (
+        <p className="error">{t('Could not load activity: {error}', { error: error.message })}</p>
+      )}
+      {!pending && !error && members.length === 0 && (
+        <p className="empty">{t('Nobody is on the roster for this alliance yet.')}</p>
+      )}
+      {eventsFailed && members.length > 0 && (
+        <p className="error">
+          {t(
+            'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.',
+            { error: participation.error?.message ?? '' },
+          )}
+        </p>
+      )}
+
+      {members.length > 0 && (
+        <>
+          <TableSearch
+            filtered={isFiltered(filter)}
+            label={t('Search members')}
+            onChange={(query) => narrow({ ...filter, query })}
+            shown={rows.length}
+            total={members.length}
+            unit={t('members')}
+            value={filter.query}
+          >
+            <button type="button" onClick={() => void copy()} disabled={rows.length === 0}>
+              {copied ? t('Copied') : t('Copy {count} names', { count: rows.length })}
+            </button>
+            {isFiltered(filter) && (
+              <button type="button" onClick={() => narrow(NO_FILTER)}>
+                {t('Clear filters')}
+              </button>
+            )}
+          </TableSearch>
+
+          <div className="activity-filters">
+            <ChipGroup
+              chosen={filter.standings}
+              counts={counts.standings}
+              label={t('Standing')}
+              name={(standing: Standing) => standingLabel(standing, t)}
+              onToggle={(standing) =>
+                narrow({ ...filter, standings: toggled(filter.standings, standing) })
+              }
+              options={standingsPresent}
+            />
+            <ChipGroup
+              chosen={filter.ranks}
+              counts={counts.ranks}
+              label={t('[activity] Rank')}
+              name={(key: string) => rankLabel(key, t)}
+              onToggle={(key) => narrow({ ...filter, ranks: toggled(filter.ranks, key) })}
+              options={ranksPresent}
+            />
+            {reasonsPresent.length > 0 && (
+              <ChipGroup
+                chosen={filter.reasons}
+                counts={counts.reasons}
+                label={t('Why')}
+                name={(reason: Reason) => reasonLabel(reason, t)}
+                onToggle={(reason) =>
+                  narrow({ ...filter, reasons: toggled(filter.reasons, reason) })
+                }
+                options={reasonsPresent}
+              />
+            )}
+          </div>
+
+          <SortControls onChange={setSort} sort={sort} />
+
+          {rows.length === 0 && <p className="empty">{t('No member matches these filters.')}</p>}
+
+          {rows.length > 0 && (
+            <div className="table-wrap">
+              <table className="compact">
+                <thead>
+                  <tr>
+                    <SortableTh className="label" onSort={onSort} sort={sort} sortKey="name">
+                      {t('Member')}
+                    </SortableTh>
+                    <SortableTh onSort={onSort} sort={sort} sortKey="rank">
+                      {t('[activity] Rank')}
+                    </SortableTh>
+                    <SortableTh onSort={onSort} sort={sort} sortKey="standing">
+                      {t('Standing')}
+                    </SortableTh>
+                    <SortableTh numeric onSort={onSort} sort={sort} sortKey="play">
+                      {t('Days played')}
+                    </SortableTh>
+                    <SortableTh numeric onSort={onSort} sort={sort} sortKey="lastOnline">
+                      {t('Last online')}
+                    </SortableTh>
+                    <SortableTh numeric onSort={onSort} sort={sort} sortKey="power">
+                      {t('Power change')}
+                    </SortableTh>
+                    <SortableTh numeric onSort={onSort} sort={sort} sortKey="kills">
+                      {t('Kills gained')}
+                    </SortableTh>
+                    <SortableTh numeric onSort={onSort} sort={sort} sortKey="duel">
+                      {t('Duel days')}
+                    </SortableTh>
+                    <SortableTh numeric onSort={onSort} sort={sort} sortKey="events">
+                      {t('Events')}
+                    </SortableTh>
+                    <th>{t('Why')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ member, name, power }) => {
+                    const { activity: a, judged } = member;
+                    return (
+                      <tr key={a.player_id}>
+                        <td className="label">
+                          <a href={`#/player/${a.player_id}`}>{name}</a>
+                        </td>
+                        <td className={a.member_rank === null ? 'muted' : undefined}>
+                          {a.member_rank === null ? '—' : rankKey(a.member_rank)}
+                        </td>
+                        <td>
+                          <span className={STANDING_CLASS[judged.standing]}>
+                            {standingLabel(judged.standing, t)}
+                          </span>
+                        </td>
+                        <ShareCell
+                          low={(pct(judged.play) ?? 1) < RULES.playActive}
+                          share={judged.play}
+                          title={t(
+                            'Played across {played} of the {steps} steps between days seen on the roster. Power or kills moved on {moved}; online for {online}.',
+                            {
+                              played: a.steps_played,
+                              steps: a.steps,
+                              moved: a.steps_moved,
+                              online: a.steps_online,
+                            },
+                          )}
+                        />
+                        <td className="num">
+                          {a.last_online_at === null ? (
+                            <span className="muted">—</span>
+                          ) : (
+                            formatAge(a.last_online_at, asOf, t)
+                          )}
+                        </td>
+                        <td
+                          className={`num ${power !== null && power < 0 ? 'growth-down' : ''}`}
+                          title={t(
+                            'Rose on {rose} steps and fell on {fell}. Largest fall in one step: {fall}.',
+                            {
+                              rose: a.power_rose,
+                              fell: a.power_fell,
+                              fall: a.largest_fall === null ? '—' : figure.format(a.largest_fall),
+                            },
+                          )}
+                        >
+                          {power === null ? <span className="muted">—</span> : signed(power)}
+                          <span className="muted participation-sub">
+                            ▲{a.power_rose} ▼{a.power_fell}
+                          </span>
+                        </td>
+                        <td className="num">
+                          {a.kills_gained === null ? (
+                            <span className="muted">—</span>
+                          ) : (
+                            figure.format(a.kills_gained)
+                          )}
+                        </td>
+                        <ShareCell
+                          low={(pct(judged.duel) ?? 1) < RULES.duelActive}
+                          share={judged.duel}
+                          title={t(
+                            'Scored on {scored} of the {read} days the duel board was read.',
+                            {
+                              scored: judged.duel?.done ?? 0,
+                              read: judged.duel?.of ?? 0,
+                            },
+                          )}
+                        />
+                        <ShareCell
+                          low={(pct(judged.events) ?? 1) < RULES.eventsCore}
+                          share={judged.events}
+                          title={t(
+                            'Took part in {done} of the {of} event days or battles they were expected at: Black Gold, Frankie, Capital Clash and the other events on the report.',
+                            { done: judged.events?.done ?? 0, of: judged.events?.of ?? 0 },
+                          )}
+                        />
+                        <td className="subtle">
+                          {judged.reasons.map((reason) => reasonLabel(reason, t)).join(', ')}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+
+      <Explain>
+        <p className="note">
+          {t(
+            'A day played is a step between two days the member was seen on the roster across which their power or kills changed, up or down, while they were online. Power falls when troops die or go to the hospital on a kill day, and that counts; power that fell while the member stayed offline is their city being hit, and does not. Duel days and events count whole game days up to today; power and last online run to the latest sweep.',
+          )}
+        </p>
+        <p className="note">
+          {t(
+            'Core: played on {core_play}% of steps, online within {core_hours} hours, scored on {core_duel}% of duel days and took part in half the events they were expected at. Active: plays regularly but misses one of those. Low: played on under {active_play}% of steps, offline for {active_hours} hours, or scored on under {active_duel}% of duel days. Dormant: played on under {dormant_play}% of steps, or offline for a week. Not enough data: seen on the roster on fewer than four days.',
+            {
+              core_play: Math.round(RULES.playCore * 100),
+              core_hours: RULES.onlineCoreHours,
+              core_duel: Math.round(RULES.duelCore * 100),
+              active_play: Math.round(RULES.playActive * 100),
+              active_hours: RULES.onlineActiveHours,
+              active_duel: Math.round(RULES.duelActive * 100),
+              dormant_play: Math.round(RULES.playDormant * 100),
+            },
+          )}
+        </p>
+      </Explain>
+    </div>
+  );
+}

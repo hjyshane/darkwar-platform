@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(13);
 
 insert into auth.users (id, instance_id, aud, role, email) values
   ('00000000-0000-4000-8000-0000000ad078', '00000000-0000-0000-0000-000000000000',
@@ -124,14 +124,9 @@ select throws_ok(
 
 reset role;
 
--- --------------------------------------------------------------- the categories
--- Checked rather than free text: two people would write 'strategy' and
--- 'Strategy' inside a week and the board would sort into two piles.
-select throws_ok(
-  $$ insert into public.guides (title, category) values ('bad', 'Strategy') $$,
-  '23514',
-  NULL,
-  'a category outside the three named ones is refused');
+-- The categories are no longer checked here: 0382 moved the list into
+-- post_categories, and 382_boards_get_categories_and_an_archive_test.sql is
+-- where filing a guide under one is tested.
 
 -- Every capability a policy names has to be in the registry, or the policy reads
 -- as "denied" and looks exactly like working correctly (0045).

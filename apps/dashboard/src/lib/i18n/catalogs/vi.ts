@@ -498,8 +498,6 @@ export const vi: Catalog = {
   'Delete this plan': 'Xóa kế hoạch này',
   'Delete this section? This cannot be undone.': 'Xóa mục này? Không thể hoàn tác.',
   'Delete {name}? It can be restored for 30 days.': 'Xóa {name}? Có thể khôi phục trong 30 ngày.',
-  'Delete {name}? This cannot be undone. To only hide it, use Edit → Unpublish.':
-    'Xóa {name}? Không thể hoàn tác. Nếu chỉ muốn ẩn, dùng Sửa → Hủy xuất bản.',
   'Deleted.': 'Đã xóa.',
   'Deleting…': 'Đang xóa…',
   'Deliver Rare Earth Alloy here: 100,000 alliance / 10,000 personal points each.':
@@ -1505,7 +1503,6 @@ export const vi: Catalog = {
   'Since {when}': 'Từ {when}',
   'Six four-hour slots a day; each runs one of the themes below.':
     'Sáu khung bốn giờ mỗi ngày; mỗi khung chạy một trong các chủ đề bên dưới.',
-  Size: 'Kích thước',
   'Size of the picture the caret is on — normal, wide, small':
     'Kích thước hình ảnh tại con trỏ — bình thường, rộng, nhỏ',
   'Size {size}': 'Kích thước {size}',
@@ -2059,7 +2056,6 @@ export const vi: Catalog = {
   'the next alliance': 'liên minh kế tiếp',
   'the one members are told to follow': 'cái mà thành viên được bảo làm theo',
   'the season': 'mùa giải',
-  'this guide': 'hướng dẫn này',
   'this one is ours': 'cái này là của ta',
   'this week': 'tuần này',
   to: 'đến',
@@ -2651,5 +2647,138 @@ export const vi: Catalog = {
   'Highest tower level': 'Cấp tháp cao nhất',
   '{count} with no tower level on record are left out.':
     'Đã bỏ qua {count} người chưa có cấp tháp.',
-  'No member matches these filters.': 'Không có thành viên nào khớp với bộ lọc này.',
+  // Boards: categories, archive, multi-select, editor screen (0382)
+  '(removed category)': '(danh mục đã xóa)',
+  '+ New category': '+ Danh mục mới',
+  'A draft is visible only to people who may post a notice. Posting puts it on the board and in Discord.':
+    'Bản nháp chỉ những người được đăng thông báo mới thấy. Đăng sẽ đưa nó lên bảng và Discord.',
+  Add: 'Thêm',
+  'All on this page': 'Tất cả trên trang này',
+  Archive: 'Lưu trữ',
+  Archived: 'Đã lưu trữ',
+  'Back to the guide': 'Quay lại hướng dẫn',
+  'Back to the notice': 'Quay lại thông báo',
+  Categories: 'Danh mục',
+  Colour: 'Màu',
+  'Ctrl+B bold, Ctrl+I italic, Ctrl+K link — ⌘ on a Mac.':
+    'Ctrl+B in đậm, Ctrl+I in nghiêng, Ctrl+K liên kết — trên Mac dùng ⌘.',
+  'Default for notices': 'Mặc định cho thông báo',
+  'Delete {count} posts? This cannot be undone. Archive keeps them instead.':
+    'Xóa {count} bài? Không thể hoàn tác. Lưu trữ thì sẽ giữ lại chúng.',
+  'Delete {name}? This cannot be undone. Archive keeps it off the board instead.':
+    'Xóa {name}? Không thể hoàn tác. Lưu trữ thì chỉ gỡ nó khỏi bảng.',
+  Discord: 'Discord',
+  'Done selecting': 'Xong chọn',
+  Drafts: 'Bản nháp',
+  'Editor view': 'Chế độ xem trình soạn thảo',
+  Filing: 'Phân loại',
+  'Formatting help': 'Trợ giúp định dạng',
+  'From (UTC)': 'Từ (UTC)',
+  'To (UTC)': 'Đến (UTC)',
+  'Guide categories': 'Danh mục hướng dẫn',
+  'Notice categories': 'Danh mục thông báo',
+  'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
+    'Để trống ngày cho thông báo cố định. Giờ tính theo UTC, cùng đồng hồ với lúc tuần game được đặt lại.',
+  'Leave without saving? What you changed here will be lost.':
+    'Rời đi mà không lưu? Những gì bạn đã thay đổi ở đây sẽ mất.',
+  'Move down': 'Chuyển xuống',
+  'Move up': 'Chuyển lên',
+  'Move to category': 'Chuyển sang danh mục',
+  'Move to…': 'Chuyển đến…',
+  'Move “{label}” down': 'Chuyển “{label}” xuống',
+  'Move “{label}” up': 'Chuyển “{label}” lên',
+  'Name of “{label}”': 'Tên của “{label}”',
+  'New category name': 'Tên danh mục mới',
+  'New notice': 'Thông báo mới',
+  'No categories yet. Add the first below.':
+    'Chưa có danh mục nào. Thêm danh mục đầu tiên bên dưới.',
+  'No category': 'Không có danh mục',
+  'No changes yet': 'Chưa có thay đổi',
+  'Nothing here with that address.': 'Không có gì ở địa chỉ này.',
+  'Nothing matches.': 'Không có kết quả phù hợp.',
+  'Nothing to preview yet.': 'Chưa có gì để xem trước.',
+  'Nothing was changed. That needs the edit capability.':
+    'Không có gì thay đổi. Việc đó cần quyền sửa.',
+  'Nothing was removed. That needs the edit capability.':
+    'Không có gì bị gỡ. Việc đó cần quyền sửa.',
+  'Off the board, still readable at its address and under Archived':
+    'Gỡ khỏi bảng, vẫn đọc được tại địa chỉ của nó và trong mục Đã lưu trữ',
+  'On the board': 'Trên bảng',
+  'On the board, and posted to Discord': 'Trên bảng và đã đăng lên Discord',
+  'Pin it — pinned notices are the only ones the landing screen shows':
+    'Ghim — màn hình chính chỉ hiện các thông báo được ghim',
+  'Post a notice': 'Đăng thông báo',
+  'Post notice': 'Đăng thông báo này',
+  'Posting a notice needs an admin.': 'Đăng thông báo cần quản trị viên.',
+  Published: 'Đã xuất bản',
+  'Remove “{label}”? Posts filed under it stay, without a category. Nothing is deleted.':
+    'Gỡ “{label}”? Các bài trong danh mục này vẫn còn, chỉ không có danh mục. Không có gì bị xóa.',
+  'Restore to the board': 'Đưa lại lên bảng',
+  'Saved {time}': 'Đã lưu lúc {time}',
+  'Search titles and text': 'Tìm trong tiêu đề và nội dung',
+  'Select text first, then press a button; press it again to take it off.':
+    'Chọn văn bản trước, rồi bấm nút; bấm lại để bỏ.',
+  'Select “{title}”': 'Chọn “{title}”',
+  'Selected posts': 'Bài đã chọn',
+  'Show everything': 'Hiện tất cả',
+  'Side by side': 'Song song',
+  Unpin: 'Bỏ ghim',
+  'Unsaved changes': 'Có thay đổi chưa lưu',
+  'Which posts': 'Bài nào',
+  'Who sees it': 'Ai thấy được',
+  Write: 'Viết',
+  'Writers pick from this list. Renaming changes the chip on every post filed under it; removing one leaves its posts without a category.':
+    'Người viết chọn từ danh sách này. Đổi tên sẽ đổi nhãn trên mọi bài thuộc danh mục đó; gỡ một danh mục thì các bài của nó sẽ không còn danh mục.',
+  'Writing guides needs the guide capability. An officer can.':
+    'Viết hướng dẫn cần quyền hướng dẫn. Sĩ quan thì viết được.',
+  archived: 'đã lưu trữ',
+  'e.g. Zombie Siege': 'vd: Vây thành zombie',
+  'this post': 'bài này',
+  '{done} of {total} changed. The rest need the edit capability.':
+    'Đã đổi {done}/{total}. Số còn lại cần quyền sửa.',
+  '{done} of {total} deleted. The rest need the delete capability.':
+    'Đã xóa {done}/{total}. Số còn lại cần quyền xóa.',
+  '“{label}” is already on the list.': '“{label}” đã có trong danh sách.',
+  // Participation: who to count on (0381)
+  'Who to count on': 'Thành viên đáng tin cậy',
+  Core: 'Nòng cốt',
+  '[activity] Active': 'Hoạt động',
+  Low: 'Thấp',
+  Dormant: 'Ngủ đông',
+  'Not enough data': 'Không đủ dữ liệu',
+  'plays on few days': 'ít ngày chơi',
+  'not online lately': 'gần đây không trực tuyến',
+  'few duel days': 'ít ngày Duel',
+  'skips events': 'bỏ sự kiện',
+  Window: 'Khoảng thời gian',
+  'Last {days} days': '{days} ngày gần nhất',
+  '{from} to now': 'từ {from} đến nay',
+  'Could not load activity: {error}': 'Không tải được hoạt động: {error}',
+  Standing: 'Xếp loại',
+  'Copy {count} names': 'Sao chép {count} tên',
+  'Days played': 'Ngày đã chơi',
+  'Last online': 'Trực tuyến lần cuối',
+  'Power change': 'Thay đổi sức mạnh',
+  'Kills gained': 'Tiêu diệt tăng thêm',
+  Why: 'Lý do',
+  'Played across {played} of the {steps} steps between days seen on the roster. Power or kills moved on {moved}; online for {online}.':
+    'Đã chơi ở {played} trên {steps} khoảng giữa các ngày thấy trong danh sách. Sức mạnh hoặc tiêu diệt thay đổi ở {moved}; trực tuyến ở {online}.',
+  'Rose on {rose} steps and fell on {fell}. Largest fall in one step: {fall}.':
+    'Tăng ở {rose} khoảng, giảm ở {fell}. Mức giảm lớn nhất trong một khoảng: {fall}.',
+  'Scored on {scored} of the {read} days the duel board was read.':
+    'Có điểm vào {scored} trên {read} ngày bảng Duel được đọc.',
+  'Took part in {done} of the {of} event days or battles they were expected at: Black Gold, Frankie, Capital Clash and the other events on the report.':
+    'Đã tham gia {done} trên {of} ngày sự kiện hoặc trận được kỳ vọng: Black Gold, Frankie, Capital Clash và các sự kiện khác trong báo cáo.',
+  'A day played is a step between two days the member was seen on the roster across which their power or kills changed, up or down, while they were online. Power falls when troops die or go to the hospital on a kill day, and that counts; power that fell while the member stayed offline is their city being hit, and does not. Duel days and events count whole game days up to today; power and last online run to the latest sweep.':
+    'Một ngày đã chơi là một khoảng giữa hai ngày thành viên được thấy trong danh sách, trong đó sức mạnh hoặc tiêu diệt thay đổi, tăng hay giảm, khi họ đang trực tuyến. Sức mạnh giảm khi quân chết hoặc vào bệnh viện trong ngày chiến, và điều đó được tính; sức mạnh giảm khi thành viên vẫn ngoại tuyến là thành bị tấn công, và không được tính. Ngày Duel và sự kiện chỉ tính các ngày chơi trọn vẹn đến hôm nay; sức mạnh và lần trực tuyến cuối tính đến lần quét mới nhất.',
+  'Core: played on {core_play}% of steps, online within {core_hours} hours, scored on {core_duel}% of duel days and took part in half the events they were expected at. Active: plays regularly but misses one of those. Low: played on under {active_play}% of steps, offline for {active_hours} hours, or scored on under {active_duel}% of duel days. Dormant: played on under {dormant_play}% of steps, or offline for a week. Not enough data: seen on the roster on fewer than four days.':
+    'Nòng cốt: chơi ở {core_play}% số khoảng, trực tuyến trong {core_hours} giờ qua, có điểm ở {core_duel}% số ngày Duel và tham gia một nửa số sự kiện được kỳ vọng. Hoạt động: chơi đều nhưng thiếu một trong các điều đó. Thấp: chơi ở dưới {active_play}% số khoảng, ngoại tuyến {active_hours} giờ, hoặc có điểm ở dưới {active_duel}% số ngày Duel. Ngủ đông: chơi ở dưới {dormant_play}% số khoảng, hoặc ngoại tuyến một tuần. Không đủ dữ liệu: thấy trong danh sách dưới bốn ngày.',
+  'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
+    'Không tải được ngày Duel và sự kiện ({error}), nên các xếp loại này chỉ dựa trên ngày đã chơi và lần trực tuyến cuối.',
+  '[activity] Rank': 'Cấp bậc',
+  'No rank': 'Không có cấp bậc',
+  'Clear filters': 'Xóa bộ lọc',
+  'Then by': 'Sau đó theo',
+  'Reverse the order': 'Đảo thứ tự',
+  'No member matches these filters.': 'Không có thành viên nào khớp các bộ lọc này.',
 };

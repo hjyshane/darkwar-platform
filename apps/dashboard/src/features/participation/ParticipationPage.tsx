@@ -34,6 +34,7 @@ import {
 import { type SortState, nextSort } from '../../lib/tableControls';
 import { useMemberFilter } from '../../lib/useMemberFilter';
 import { useSession } from '../../lib/useSession';
+import { ActiveMembers } from './ActiveMembers';
 import { AttendanceRecorder } from './AttendanceRecorder';
 import { participationCsv } from './csv';
 import {
@@ -77,10 +78,12 @@ export const BOARDS: ReadonlyArray<[Board, string]> = [
   ['season', 'Season events'],
 ];
 
-/** The screen's two views (2026-10-11): the report, and the officers' attendance
+/** The screen's views (2026-10-11): the report, and the officers' attendance
  * form, which sat under the table where it took a scroll to the bottom to
- * reach. Only people with data.enter get the second. */
-type View = 'report' | 'record';
+ * reach. Only people with data.enter get the second. The third (2026-12-10),
+ * who to count on, is for officers and admins: it reads roster history only
+ * they may read (0381). */
+type View = 'report' | 'record' | 'active';
 
 /** The period tabs. Inside a season: this season, the one before it, then the
  * round / week / custom ranges. In the break between two seasons there is no
@@ -424,6 +427,7 @@ export function ParticipationPage() {
   const { data: session } = useSession();
   const { data: permissions } = usePermissions();
   const mayRecord = isAllowed(permissions?.grants, session?.role, 'data.enter');
+  const mayJudge = session?.role === 'officer' || session?.role === 'admin';
 
   // The bars first: the report is the heavy call, and asking with the bars in
   // hand means it runs once, not once without them and again with.
@@ -458,9 +462,13 @@ export function ParticipationPage() {
     (row) => row.member_rank,
     (row) => row.player_id,
   );
-  // A viewer who may not record never sees the second tab; one who lost the
-  // permission mid-session falls back to the report.
-  const activeView: View = mayRecord ? view : 'report';
+  // A viewer who may not record never sees the second tab, nor a member the
+  // third; one who lost the permission mid-session falls back to the report.
+  const activeView: View =
+    (view === 'record' && !mayRecord) || (view === 'active' && !mayJudge) ? 'report' : view;
+  const views: { id: View; label: string }[] = [{ id: 'report', label: t('Report') }];
+  if (mayRecord) views.push({ id: 'record', label: t('Record attendance') });
+  if (mayJudge) views.push({ id: 'active', label: t('Who to count on') });
 
   return (
     <section aria-labelledby="participation-heading" className="participation-screen">
@@ -497,15 +505,12 @@ export function ParticipationPage() {
         )}
       </div>
 
-      {mayRecord && (
+      {views.length > 1 && (
         <Tabs
           label={t('View')}
           className="row"
           tour="participation-views"
-          items={[
-            { id: 'report' as const, label: t('Report') },
-            { id: 'record' as const, label: t('Record attendance') },
-          ]}
+          items={views}
           value={activeView}
           onChange={setView}
         />
@@ -581,15 +586,19 @@ export function ParticipationPage() {
         </div>
       )}
 
-      {report.isPending && <p className="empty loading">{t('Loading…')}</p>}
-      {report.error && (
+      {activeView !== 'active' && report.isPending && (
+        <p className="empty loading">{t('Loading…')}</p>
+      )}
+      {activeView !== 'active' && report.error && (
         <p className="error">
           {t('Could not load participation: {error}', { error: report.error.message })}
         </p>
       )}
-      {report.data && rows.length === 0 && (
+      {activeView !== 'active' && report.data && rows.length === 0 && (
         <p className="empty">{t('Nobody is on the roster for this alliance yet.')}</p>
       )}
+
+      {activeView === 'active' && <ActiveMembers now={now} />}
 
       {activeView === 'report' && rows.length > 0 && (
         <div className="panel participation-board" data-tour="participation-board">

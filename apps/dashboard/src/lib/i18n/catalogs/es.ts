@@ -504,8 +504,6 @@ export const es: Catalog = {
   'Delete this section? This cannot be undone.': '¿Eliminar esta sección? No se puede deshacer.',
   'Delete {name}? It can be restored for 30 days.':
     '¿Eliminar {name}? Se puede restaurar durante 30 días.',
-  'Delete {name}? This cannot be undone. To only hide it, use Edit → Unpublish.':
-    '¿Eliminar {name}? No se puede deshacer. Para solo ocultarlo, usa Editar → Despublicar.',
   'Deleted.': 'Eliminado.',
   'Deleting…': 'Eliminando…',
   'Deliver Rare Earth Alloy here: 100,000 alliance / 10,000 personal points each.':
@@ -1525,7 +1523,6 @@ export const es: Catalog = {
   'Since {when}': 'Desde {when}',
   'Six four-hour slots a day; each runs one of the themes below.':
     'Seis franjas de cuatro horas al día; cada una tiene uno de los temas de abajo.',
-  Size: 'Tamaño',
   'Size of the picture the caret is on — normal, wide, small':
     'Tamaño de la imagen donde está el cursor: normal, ancha, pequeña',
   'Size {size}': 'Tamaño {size}',
@@ -2084,7 +2081,6 @@ export const es: Catalog = {
   'the next alliance': 'la siguiente alianza',
   'the one members are told to follow': 'el que se indica seguir a los miembros',
   'the season': 'la temporada',
-  'this guide': 'esta guía',
   'this one is ours': 'este es el nuestro',
   'this week': 'esta semana',
   to: 'a',
@@ -2680,5 +2676,137 @@ export const es: Catalog = {
   'Highest tower level': 'Nivel de torre máximo',
   '{count} with no tower level on record are left out.':
     'Se omiten {count} sin nivel de torre registrado.',
+  // Boards: categories, archive, multi-select, editor screen (0382)
+  '(removed category)': '(categoría eliminada)',
+  '+ New category': '+ Nueva categoría',
+  'A draft is visible only to people who may post a notice. Posting puts it on the board and in Discord.':
+    'Un borrador solo lo ven quienes pueden publicar un aviso. Publicarlo lo pone en el tablón y en Discord.',
+  Add: 'Añadir',
+  'All on this page': 'Todos en esta página',
+  Archive: 'Archivar',
+  Archived: 'Archivados',
+  'Back to the guide': 'Volver a la guía',
+  'Back to the notice': 'Volver al aviso',
+  Categories: 'Categorías',
+  Colour: 'Color',
+  'Ctrl+B bold, Ctrl+I italic, Ctrl+K link — ⌘ on a Mac.':
+    'Ctrl+B negrita, Ctrl+I cursiva, Ctrl+K enlace — ⌘ en Mac.',
+  'Default for notices': 'Predeterminado para avisos',
+  'Delete {count} posts? This cannot be undone. Archive keeps them instead.':
+    '¿Eliminar {count} publicaciones? No se puede deshacer. Archivarlas, en cambio, las conserva.',
+  'Delete {name}? This cannot be undone. Archive keeps it off the board instead.':
+    '¿Eliminar {name}? No se puede deshacer. Archivarlo, en cambio, solo lo quita del tablón.',
+  Discord: 'Discord',
+  'Done selecting': 'Terminar selección',
+  Drafts: 'Borradores',
+  'Editor view': 'Vista del editor',
+  Filing: 'Clasificación',
+  'Formatting help': 'Ayuda de formato',
+  'From (UTC)': 'Desde (UTC)',
+  'To (UTC)': 'Hasta (UTC)',
+  'Guide categories': 'Categorías de guías',
+  'Notice categories': 'Categorías de avisos',
+  'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
+    'Deja las fechas vacías para un aviso permanente. Las horas son UTC, el mismo reloj con el que se reinicia la semana del juego.',
+  'Leave without saving? What you changed here will be lost.':
+    '¿Salir sin guardar? Se perderá lo que cambiaste aquí.',
+  'Move down': 'Bajar',
+  'Move up': 'Subir',
+  'Move to category': 'Mover a categoría',
+  'Move to…': 'Mover a…',
+  'Move “{label}” down': 'Bajar «{label}»',
+  'Move “{label}” up': 'Subir «{label}»',
+  'Name of “{label}”': 'Nombre de «{label}»',
+  'New category name': 'Nombre de la nueva categoría',
+  'New notice': 'Nuevo aviso',
+  'No categories yet. Add the first below.': 'Aún no hay categorías. Añade la primera abajo.',
+  'No category': 'Sin categoría',
+  'No changes yet': 'Aún no hay cambios',
+  'Nothing here with that address.': 'No hay nada en esta dirección.',
+  'Nothing matches.': 'No hay coincidencias.',
+  'Nothing to preview yet.': 'Aún no hay nada que previsualizar.',
+  'Nothing was changed. That needs the edit capability.':
+    'No se cambió nada. Eso requiere el permiso de editar.',
+  'Nothing was removed. That needs the edit capability.':
+    'No se quitó nada. Eso requiere el permiso de editar.',
+  'Off the board, still readable at its address and under Archived':
+    'Fuera del tablón, aún legible en su dirección y en Archivados',
+  'On the board': 'En el tablón',
+  'On the board, and posted to Discord': 'En el tablón y publicado en Discord',
+  'Pin it — pinned notices are the only ones the landing screen shows':
+    'Fijar — la pantalla de inicio solo muestra los avisos fijados',
+  'Post a notice': 'Publicar un aviso',
+  'Post notice': 'Publicar el aviso',
+  'Posting a notice needs an admin.': 'Publicar un aviso requiere un admin.',
+  Published: 'Publicado',
+  'Remove “{label}”? Posts filed under it stay, without a category. Nothing is deleted.':
+    '¿Quitar «{label}»? Las publicaciones de esta categoría se quedan, sin categoría. No se borra nada.',
+  'Restore to the board': 'Devolver al tablón',
+  'Saved {time}': 'Guardado a las {time}',
+  'Search titles and text': 'Buscar en títulos y texto',
+  'Select text first, then press a button; press it again to take it off.':
+    'Primero selecciona el texto y luego pulsa un botón; púlsalo otra vez para quitarlo.',
+  'Select “{title}”': 'Seleccionar «{title}»',
+  'Selected posts': 'Publicaciones seleccionadas',
+  'Show everything': 'Mostrar todo',
+  'Side by side': 'Lado a lado',
+  Unpin: 'Desfijar',
+  'Unsaved changes': 'Cambios sin guardar',
+  'Which posts': 'Qué publicaciones',
+  'Who sees it': 'Quién lo ve',
+  Write: 'Escribir',
+  'Writers pick from this list. Renaming changes the chip on every post filed under it; removing one leaves its posts without a category.':
+    'Quienes escriben eligen de esta lista. Renombrar cambia la etiqueta de cada publicación de esa categoría; quitar una deja sus publicaciones sin categoría.',
+  'Writing guides needs the guide capability. An officer can.':
+    'Escribir guías requiere el permiso de guías. Un oficial puede.',
+  archived: 'archivado',
+  'e.g. Zombie Siege': 'p. ej. Asedio zombi',
+  'this post': 'esta publicación',
+  '{done} of {total} changed. The rest need the edit capability.':
+    '{done} de {total} cambiados. El resto requiere el permiso de editar.',
+  '{done} of {total} deleted. The rest need the delete capability.':
+    '{done} de {total} eliminados. El resto requiere el permiso de eliminar.',
+  '“{label}” is already on the list.': '«{label}» ya está en la lista.',
+  // Participation: who to count on (0381)
+  'Who to count on': 'Con quién contar',
+  Core: 'Núcleo',
+  '[activity] Active': 'Activo',
+  Low: 'Bajo',
+  Dormant: 'Inactivo',
+  'Not enough data': 'Datos insuficientes',
+  'plays on few days': 'juega pocos días',
+  'not online lately': 'sin conexión reciente',
+  'few duel days': 'pocos días de Duel',
+  'skips events': 'falta a los eventos',
+  Window: 'Periodo',
+  'Last {days} days': 'Últimos {days} días',
+  '{from} to now': 'del {from} a ahora',
+  'Could not load activity: {error}': 'No se pudo cargar la actividad: {error}',
+  Standing: 'Estado',
+  'Copy {count} names': 'Copiar {count} nombres',
+  'Days played': 'Días jugados',
+  'Last online': 'Última conexión',
+  'Power change': 'Cambio de poder',
+  'Kills gained': 'Bajas ganadas',
+  Why: 'Por qué',
+  'Played across {played} of the {steps} steps between days seen on the roster. Power or kills moved on {moved}; online for {online}.':
+    'Jugó en {played} de los {steps} tramos entre los días en que se le vio en la lista. El poder o las bajas cambiaron en {moved}; en línea en {online}.',
+  'Rose on {rose} steps and fell on {fell}. Largest fall in one step: {fall}.':
+    'Subió en {rose} tramos y bajó en {fell}. Mayor caída en un tramo: {fall}.',
+  'Scored on {scored} of the {read} days the duel board was read.':
+    'Puntuó en {scored} de los {read} días en que se leyó el tablero del Duel.',
+  'Took part in {done} of the {of} event days or battles they were expected at: Black Gold, Frankie, Capital Clash and the other events on the report.':
+    'Participó en {done} de los {of} días de evento o batallas en que se le esperaba: Black Gold, Frankie, Capital Clash y los demás eventos del informe.',
+  'A day played is a step between two days the member was seen on the roster across which their power or kills changed, up or down, while they were online. Power falls when troops die or go to the hospital on a kill day, and that counts; power that fell while the member stayed offline is their city being hit, and does not. Duel days and events count whole game days up to today; power and last online run to the latest sweep.':
+    'Un día jugado es un tramo entre dos días en que se vio al miembro en la lista, en el que su poder o sus bajas cambiaron, hacia arriba o hacia abajo, mientras estaba en línea. El poder baja cuando las tropas mueren o van al hospital en un día de combate, y eso cuenta; el poder que bajó mientras el miembro seguía desconectado es su ciudad siendo atacada, y no cuenta. Los días de Duel y los eventos cuentan días de juego completos hasta hoy; el poder y la última conexión llegan hasta el último barrido.',
+  'Core: played on {core_play}% of steps, online within {core_hours} hours, scored on {core_duel}% of duel days and took part in half the events they were expected at. Active: plays regularly but misses one of those. Low: played on under {active_play}% of steps, offline for {active_hours} hours, or scored on under {active_duel}% of duel days. Dormant: played on under {dormant_play}% of steps, or offline for a week. Not enough data: seen on the roster on fewer than four days.':
+    'Núcleo: jugó en el {core_play}% de los tramos, en línea en las últimas {core_hours} horas, puntuó en el {core_duel}% de los días de Duel y participó en la mitad de los eventos en que se le esperaba. Activo: juega con regularidad pero falla en uno de esos. Bajo: jugó en menos del {active_play}% de los tramos, desconectado durante {active_hours} horas, o puntuó en menos del {active_duel}% de los días de Duel. Inactivo: jugó en menos del {dormant_play}% de los tramos, o desconectado durante una semana. Datos insuficientes: visto en la lista menos de cuatro días.',
+  'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.':
+    'No se pudieron cargar los días de Duel ni los eventos ({error}), así que estos estados se basan solo en los días jugados y la última conexión.',
+  '[activity] Rank': 'Rango',
+  'No rank': 'Sin rango',
+  'Clear filters': 'Borrar filtros',
+  'Then by': 'Luego por',
+  'Reverse the order': 'Invertir el orden',
   'No member matches these filters.': 'Ningún miembro coincide con estos filtros.',
 };
