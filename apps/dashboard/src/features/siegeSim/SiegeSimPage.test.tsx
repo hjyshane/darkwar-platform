@@ -4,7 +4,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SimData } from './data';
+import type { GameMember, SimData } from './data';
 import { DEFAULT_PARAMS, type Member } from './model';
 
 const mock = vi.hoisted(() => ({
@@ -13,6 +13,8 @@ const mock = vi.hoisted(() => ({
   data: null as unknown,
   /** What the fetch answers for an alliance; absent = still loading. */
   byAlliance: null as Record<string, unknown> | null,
+  /** What the game-data read answers (0386): rows, or an error. */
+  game: [] as GameMember[] | Error,
   save: vi.fn(),
 }));
 
@@ -45,12 +47,30 @@ vi.mock('./data', async (original) => ({
     const answer = mock.byAlliance[mock.alliance];
     return answer === undefined ? new Promise(() => undefined) : Promise.resolve(answer);
   },
+  fetchGameMembers: () =>
+    mock.game instanceof Error ? Promise.reject(mock.game) : Promise.resolve(mock.game),
   fetchSiegeScores: async () => ({
     heldOn: '2026-12-10',
     lastReadAt: '2026-12-10T16:41:00Z',
     byUid: new Map([[1001, 1_844_728]]),
   }),
   saveSimData: mock.save,
+}));
+
+vi.mock('../../lib/heroes', async (original) => ({
+  ...(await original<typeof import('../../lib/heroes')>()),
+  useHeroCatalogue: () => ({
+    data: new Map(
+      [
+        [6, 'Cyrus'],
+        [7, 'Francis'],
+        [8, 'Katrina'],
+        [9, 'Marcia'],
+        [10, 'Noah'],
+      ].map(([id, name]) => [id, { hero_id: id, name, troop_class: null, grade: null, notes: '' }]),
+    ),
+    isPending: false,
+  }),
 }));
 
 import { SiegeSimPage } from './SiegeSimPage';
@@ -102,6 +122,29 @@ const MEMBERS: Member[] = [
   { id: 'c', name: 'Weak', gFull: 0.2, gOut: 0.15, maxOut: 4, squads: [] },
 ];
 
+/** Strong as the game shows them: a city, a pace, an arena deck, one lineup. */
+const GAME_STRONG: GameMember = {
+  gameUid: 1001,
+  name: 'Strong',
+  cityPos: 441425,
+  joinPace: 0.8,
+  joinLegs: 9,
+  monthCardUntil: null,
+  garrison: {
+    power: 2_600_000_000,
+    seenAt: '2026-12-04T00:00:00Z',
+    heroes: [1, 2, 3, 4, 5].map((id) => ({ hero_id: id, star: 5 })),
+  },
+  lineups: [
+    {
+      heroes: [6, 7, 8, 9, 10].map((id) => ({ hero_id: id, star: 5 })),
+      units: 4_000_000,
+      troop_factor: 400,
+      seen_at: '2026-12-09T12:00:00Z',
+    },
+  ],
+};
+
 function data(over: Partial<SimData> = {}): SimData {
   return {
     allianceId: 'a1',
@@ -139,6 +182,7 @@ beforeEach(() => {
   mock.role = 'member';
   mock.alliance = 'a1';
   mock.byAlliance = null;
+  mock.game = [];
   mock.data = data();
   mock.save.mockReset();
   mock.save.mockResolvedValue(undefined);
@@ -323,5 +367,114 @@ describe('the siege simulator', () => {
       target: { value: '0.5' },
     });
     expect(screen.queryByText('Use this')).toBeNull();
+  });
+
+  it('fills the members in from the game when nothing is saved', async () => {
+    mock.role = 'officer';
+    mock.data = data({ members: [], updatedAt: null, source: null });
+    mock.game = [GAME_STRONG];
+    show();
+    expect(await screen.findByText('Predicted alliance score')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    expect(screen.getByText(/Filled in from game data/)).toBeTruthy();
+    expect(screen.getAllByText('Strong').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByText('Save members'));
+    await waitFor(() => expect(mock.save).toHaveBeenCalledTimes(1));
+    const [, patch] = mock.save.mock.calls[0] ?? [];
+    expect(patch.members).toMatchObject([
+      {
+        id: 'u1001',
+        gameUid: 1001,
+        gFull: 2.6,
+        garrisonSource: 'arena',
+        pos: 441425,
+        squads: [{ heroes: ['Cyrus', 'Francis', 'Katrina', 'Marcia', 'Noah'], source: 'rally' }],
+      },
+    ]);
+  });
+
+  it('shows a member the game-built members, with nothing to save', async () => {
+    mock.data = data({ members: [], updatedAt: null, source: null });
+    mock.game = [GAME_STRONG];
+    show();
+    expect(await screen.findByText('Predicted alliance score')).toBeTruthy();
+    expect(screen.queryByText('Save members')).toBeNull();
+    expect(screen.queryByText('Save plan')).toBeNull();
+  });
+
+  it('updates saved members from the game, keeping their ids', async () => {
+    mock.role = 'officer';
+    mock.game = [GAME_STRONG];
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    fireEvent.click(screen.getByText('Update from game data'));
+    expect(screen.getByText('3 members after the update. Save to keep them.')).toBeTruthy();
+    fireEvent.click(screen.getByText('Save members'));
+    await waitFor(() => expect(mock.save).toHaveBeenCalledTimes(1));
+    const [, patch] = mock.save.mock.calls[0] ?? [];
+    const strong = patch.members.find((m: Member) => m.id === 'a');
+    // The imported garrison stays; the city comes in; the unknown 0.6 G squad
+    // is not near the game lineup's CP, so it stays unknown.
+    expect(strong).toMatchObject({ gFull: 2.5, pos: 441425, pace: 0.8 });
+    expect(strong.squads.map((q: { id: string }) => q.id)).toEqual(['a0', 'a1', 'a2', 'a3']);
+  });
+
+  it('works on what is saved when the game read fails', async () => {
+    mock.role = 'officer';
+    mock.game = new Error('function public.siege_member_lineups does not exist');
+    show();
+    expect(await screen.findByText('Predicted alliance score')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    expect(screen.getByText(/Game data unavailable: .*does not exist/)).toBeTruthy();
+    expect(screen.queryByText('Update from game data')).toBeNull();
+  });
+
+  it('is not stuck waiting when nothing is saved and the game read fails', async () => {
+    mock.role = 'officer';
+    mock.data = data({ members: [], updatedAt: null, source: null });
+    mock.game = new Error('no such function');
+    show();
+    expect(await screen.findByLabelText('Import members (JSON)')).toBeTruthy();
+  });
+
+  it('shows the walk between the phases, and when it has to leave early', async () => {
+    const placed = MEMBERS.map((m) =>
+      m.id === 'a'
+        ? { ...m, pos: 441425, pace: 0.8 }
+        : m.id === 'c'
+          ? { ...m, pos: 438400 }
+          : { ...m, pos: 138100 },
+    );
+    mock.data = data({
+      members: placed,
+      plan: { a1: { A: 'c', B: 'b' }, a3: { A: null, B: 'c' } },
+    });
+    show();
+    await screen.findByText('Predicted alliance score');
+    openRow('Strong');
+    expect(screen.getByText(/s walk: leaves after wave \d+/)).toBeTruthy();
+    expect(screen.getByText(/^\d+ s walk$/)).toBeTruthy();
+  });
+
+  it('loads a refit of the model and saves it with the members', async () => {
+    mock.role = 'officer';
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    const input = screen.getByLabelText('Load model values (JSON)') as HTMLInputElement;
+    const file = new File([JSON.stringify({ basePoints: 90000, reinforcePace: 1.2 })], 'm.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(await screen.findByText('Model values loaded. Save to keep them.')).toBeTruthy();
+    fireEvent.click(screen.getByText('Save members'));
+    await waitFor(() => expect(mock.save).toHaveBeenCalledTimes(1));
+    const [, patch] = mock.save.mock.calls[0] ?? [];
+    expect(patch.params).toEqual({
+      guard: DEFAULT_PARAMS.guard,
+      basePoints: 90000,
+      reinforcePace: 1.2,
+    });
   });
 });

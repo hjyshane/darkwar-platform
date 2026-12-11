@@ -2786,4 +2786,23 @@ export const zh: Catalog = {
     '{name} 在此阶段已有 {count} 支增援。',
   '{name} can have only {count} squads out at once.': '{name} 同时最多只能外出 {count} 支小队。',
   '{squad} in waves {waves}': '第{waves}波的{squad}',
+  // The siege simulator's game data, walks and model values (0386).
+  '{count} members after the update. Save to keep them.':
+    '更新后共 {count} 名成员。保存后才会保留。',
+  'Model values loaded. Save to keep them.': '已载入模型参数。保存后才会保留。',
+  'Filled in from game data (rally lineups, arena decks, cities): not saved yet.':
+    '已用游戏数据填充（集结阵容、竞技场防守、城市）：尚未保存。',
+  'Game data unavailable: {error}': '游戏数据不可用：{error}',
+  'Update from game data': '用游戏数据更新',
+  'Adds members and lineups the game has shown since; keeps what was imported or typed.':
+    '加入游戏此后显示过的成员和阵容；保留导入或手动输入的内容。',
+  '{seconds} s walk: leaves after wave {wave}': '行军 {seconds} 秒：第{wave}波后出发',
+  '{seconds} s walk': '行军 {seconds} 秒',
+  'Model values': '模型参数',
+  'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.':
+    '基础 {base} 分 · 每战斗单位 {perUnit} 分 · 行军每格 {pace} 秒 × {slower}。',
+  'Not saved yet.': '尚未保存。',
+  'Load model values (JSON)': '载入模型参数（JSON）',
+  'Download model values': '下载模型参数',
+  'Back to the 2026-12-10 fit': '恢复为 2026-12-10 的拟合',
 };

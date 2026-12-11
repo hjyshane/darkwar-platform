@@ -1,0 +1,33 @@
+{
+  "observation_id": "00000000-0000-4000-8000-00000000f385",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "push.alliance.march.refresh",
+  "captured_at": "2026-12-10T16:39:22.662872Z",
+  "collected_from_server_id": 580,
+  "payload": {
+    "uuid": 1446080795105182887,
+    "server": 580,
+    "members": [
+      {
+        "abbr": "T59c",
+        "armyBytes": "b64:////",
+        "endTime": 1796920785932,
+        "monthCardEndTime": 0,
+        "ownerIcon": "",
+        "ownerIconVer": 12,
+        "ownerName": "P8343xxx",
+        "ownerUid": "9834342221000580",
+        "path": "638636;649611",
+        "startId": 638636,
+        "startTime": 1796920762516,
+        "status": 1,
+        "target": 6,
+        "targetPos": 649611,
+        "teamUuid": 1446080795105182887,
+        "uuid": 1446080795109377062
+      }
+    ]
+  },
+  "schema_version": 1,
+  "direction": "inbound"
+}

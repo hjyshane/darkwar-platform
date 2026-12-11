@@ -2891,4 +2891,23 @@ export const de: Catalog = {
   '{name} can have only {count} squads out at once.':
     '{name} kann nur {count} Trupps gleichzeitig unterwegs haben.',
   '{squad} in waves {waves}': '{squad} in den Wellen {waves}',
+  // The siege simulator's game data, walks and model values (0386).
+  '{count} members after the update. Save to keep them.':
+    '{count} Mitglieder nach der Aktualisierung. Speichern, um sie zu behalten.',
+  'Model values loaded. Save to keep them.': 'Modellwerte geladen. Speichern, um sie zu behalten.',
+  'Filled in from game data (rally lineups, arena decks, cities): not saved yet.':
+    'Aus Spieldaten gefüllt (Sammelaufstellungen, Arena-Verteidigungen, Städte): noch nicht gespeichert.',
+  'Game data unavailable: {error}': 'Spieldaten nicht verfügbar: {error}',
+  'Update from game data': 'Aus Spieldaten aktualisieren',
+  'Adds members and lineups the game has shown since; keeps what was imported or typed.':
+    'Fügt Mitglieder und Aufstellungen hinzu, die das Spiel seitdem gezeigt hat; Importiertes oder Eingetipptes bleibt.',
+  '{seconds} s walk: leaves after wave {wave}': '{seconds} s Marsch: bricht nach Welle {wave} auf',
+  '{seconds} s walk': '{seconds} s Marsch',
+  'Model values': 'Modellwerte',
+  'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.':
+    'Basis {base} Punkte · {perUnit} Punkte je Kampfeinheit · Marsch {pace} s je Feld × {slower}.',
+  'Not saved yet.': 'Noch nicht gespeichert.',
+  'Load model values (JSON)': 'Modellwerte laden (JSON)',
+  'Download model values': 'Modellwerte herunterladen',
+  'Back to the 2026-12-10 fit': 'Zurück zur Anpassung vom 2026-12-10',
 };

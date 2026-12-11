@@ -10,6 +10,7 @@ protocol shape.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 from collections.abc import Callable
@@ -823,3 +824,126 @@ SANITIZERS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "desert.force.server.rank": sanitize_desert_force_server_rank,
     "world.get.new": sanitize_world_get_new,
 }
+
+
+# A rally's map positions move by one fixed offset, so every distance (and so
+# every march speed the fixture pins) survives while no real city does.
+_RALLY_SHIFT = (211, 211)
+_RALLY_POSITION_KEYS = ("startId", "targetPos", "attackPointId", "targetPointId")
+
+
+def _shift_point(point: int) -> int:
+    x, y = point % 1000 - 1, point // 1000
+    return (x + _RALLY_SHIFT[0] + 1) + (y + _RALLY_SHIFT[1]) * 1000
+
+
+def _same_length(label: str, length: int) -> str:
+    """`label` cut or padded to exactly `length` ASCII characters, so it can
+    replace a string inside a protobuf without moving any length prefix."""
+    if len(label) >= length:
+        return label[-length:] if length > 0 else ""
+    return label + "x" * (length - len(label))
+
+
+def sanitize_alliance_march(payload: dict[str, Any]) -> dict[str, Any]:
+    """`push.alliance.march.create` / `.refresh` (a rally and the marches
+    joining it, 0386).
+
+    Every march carries `armyBytes`, a protobuf that holds its owner's uid, name
+    and alliance tag as strings. They are replaced INSIDE the bytes by strings
+    of the same byte length, so the blob still decodes to the same heroes,
+    troops and factor; a uid keeps its server suffix (D-1). Names and tags map
+    one to one within the payload, positions move by one offset (distances
+    stay), alliance ids take the md5 every fixture uses. Times, uuids, heroes
+    and the monthly-pass end stay: they are what the parser reads.
+    """
+    marches: list[dict[str, Any]] = []
+    if isinstance(payload.get("leaderMarch"), dict):
+        marches.append(payload["leaderMarch"])
+    marches += [m for m in payload.get("members") or [] if isinstance(m, dict)]
+
+    swaps: dict[str, str] = {}
+
+    def uid(original: Any) -> Any:
+        if not isinstance(original, str) or not original:
+            return original
+        if original not in swaps:
+            fake = _fake_uid(original)
+            suffix = original[-UID_SUFFIX_LEN:]
+            swaps[original] = (
+                _same_length(fake[:-UID_SUFFIX_LEN], len(original) - len(suffix)) + suffix
+            )
+        return swaps[original]
+
+    def text(original: Any, label: str) -> Any:
+        """A name or tag: its stand-in is derived from what it belongs to, so
+        one player reads the same in every fixture."""
+        if not isinstance(original, str) or not original:
+            return original
+        if original not in swaps:
+            swaps[original] = _same_length(label, len(original.encode()))
+        return swaps[original]
+
+    def name_of(owner: Any, name: Any) -> Any:
+        fake = uid(owner)
+        return text(name, f"P{fake[1:5]}" if isinstance(fake, str) else "P")
+
+    def tag(original: Any) -> Any:
+        if not isinstance(original, str) or not original:
+            return original
+        return text(original, "T" + hashlib.md5(original.encode()).hexdigest()[:3])
+
+    def clean(march: dict[str, Any]) -> dict[str, Any]:
+        out = dict(march)
+        out["ownerName"] = name_of(march.get("ownerUid"), march.get("ownerName"))
+        out["ownerUid"] = uid(march.get("ownerUid"))
+        out["abbr"] = tag(march.get("abbr"))
+        if out.get("ownerIcon"):
+            out["ownerIcon"] = ""
+        for key in _RALLY_POSITION_KEYS:
+            if isinstance(march.get(key), int) and march[key] > 0:
+                out[key] = _shift_point(march[key])
+        if isinstance(march.get("path"), str) and march["path"]:
+            out["path"] = ";".join(
+                str(_shift_point(int(p))) if p.isdigit() else p for p in march["path"].split(";")
+            )
+        return out
+
+    sanitized = dict(payload)
+    sanitized["attackName"] = name_of(payload.get("attackUid"), payload.get("attackName"))
+    sanitized["attackUid"] = uid(payload.get("attackUid"))
+    for key in ("attackAllianceAbbr", "targetAAbbr"):
+        sanitized[key] = tag(payload.get(key))
+    for key in ("attackAllianceId", "targetAId"):
+        if isinstance(payload.get(key), str) and payload[key]:
+            sanitized[key] = _fake_alliance_id(payload[key])
+    if sanitized.get("attackIcon"):
+        sanitized["attackIcon"] = ""
+    for key in _RALLY_POSITION_KEYS:
+        if isinstance(payload.get(key), int) and payload[key] > 0:
+            sanitized[key] = _shift_point(payload[key])
+    if isinstance(payload.get("leaderMarch"), dict):
+        sanitized["leaderMarch"] = clean(payload["leaderMarch"])
+    if isinstance(payload.get("members"), list):
+        sanitized["members"] = [clean(m) if isinstance(m, dict) else m for m in payload["members"]]
+
+    # Inside the blobs: every real string swapped for its same-length stand-in.
+    # Longest first, so a name inside another name is not half-replaced.
+    pairs = sorted(
+        ((real.encode(), fake.encode()) for real, fake in swaps.items()),
+        key=lambda pair: -len(pair[0]),
+    )
+    for march in [sanitized.get("leaderMarch"), *(sanitized.get("members") or [])]:
+        if not isinstance(march, dict):
+            continue
+        blob = march.get("armyBytes")
+        if not (isinstance(blob, str) and blob.startswith("b64:")):
+            continue
+        raw = base64.b64decode(blob[4:])
+        for real, fake in pairs:
+            if len(real) != len(fake):
+                msg = "a swap inside armyBytes must keep the byte length"
+                raise ValueError(msg)
+            raw = raw.replace(real, fake)
+        march["armyBytes"] = "b64:" + base64.b64encode(raw).decode()
+    return sanitized

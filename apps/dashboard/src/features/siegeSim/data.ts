@@ -8,7 +8,15 @@
 
 import type { Json } from '@dw/shared-types';
 import { supabase } from '../../lib/supabase';
-import { DEFAULT_PARAMS, type Member, type Params, type Plan, type Squad } from './model';
+import {
+  DEFAULT_PARAMS,
+  DEFAULT_WAVES,
+  type Member,
+  type Params,
+  type Plan,
+  type Squad,
+  type Wave,
+} from './model';
 
 export interface SimData {
   allianceId: string | null;
@@ -112,6 +120,20 @@ export function parseMembers(value: unknown): Member[] {
     if (Array.isArray(raw.garrisonHeroes)) {
       member.garrisonHeroes = strings(raw.garrisonHeroes);
     }
+    if (typeof raw.garrisonSource === 'string') {
+      member.garrisonSource = raw.garrisonSource;
+    }
+    if (typeof raw.garrisonSeen === 'string') {
+      member.garrisonSeen = raw.garrisonSeen;
+    }
+    const pos = num(raw.pos);
+    if (pos !== null && Number.isInteger(pos) && pos > 0) {
+      member.pos = pos;
+    }
+    const pace = num(raw.pace);
+    if (pace !== null && pace > 0) {
+      member.pace = pace;
+    }
     return member;
   });
 }
@@ -133,14 +155,106 @@ export function parsePlan(value: unknown, members: readonly Member[]): Plan | nu
   return plan;
 }
 
-/** The page's defaults with what an officer changed on top. Only the guard is
- * editable today; the rest is the calibration and ships with the code. */
+/** The model values an officer may load (a refit after a siege) on top of
+ * the page's defaults. Each is checked on its own: a bad one falls back to
+ * the default and the rest still apply. */
+export const MODEL_KEYS = [
+  'basePoints',
+  'failDamageShare',
+  'pointsPerUnit',
+  'maxReinforcements',
+  'waveSeconds',
+  'reinforcePace',
+  'defaultPace',
+  'outShare',
+] as const;
+
+function pair(value: unknown, fallback: { a: number; b: number }): { a: number; b: number } {
+  if (!isObject(value)) {
+    return fallback;
+  }
+  const a = num(value.a);
+  const b = num(value.b);
+  return a !== null && b !== null ? { a, b } : fallback;
+}
+
+function parseWaves(value: unknown): Wave[] | null {
+  if (!Array.isArray(value) || value.length !== DEFAULT_WAVES.length) {
+    return null;
+  }
+  const waves: Wave[] = [];
+  for (const [index, raw] of value.entries()) {
+    if (!isObject(raw)) {
+      return null;
+    }
+    const wave = {
+      level: index + 1,
+      zombies: num(raw.zombies),
+      units: num(raw.units),
+      zombieCp: num(raw.zombieCp),
+      ownPoints: num(raw.ownPoints),
+    };
+    if (
+      wave.zombies === null ||
+      wave.units === null ||
+      wave.zombieCp === null ||
+      wave.ownPoints === null ||
+      !(wave.zombieCp > 0)
+    ) {
+      return null;
+    }
+    waves.push(wave as Wave);
+  }
+  return waves;
+}
+
+/** The stored params: the defaults with the guard and any model values an
+ * officer loaded. */
 export function parseParams(value: unknown): Params {
   if (!isObject(value)) {
     return DEFAULT_PARAMS;
   }
+  const params: Params = { ...DEFAULT_PARAMS };
   const guard = num(value.guard);
-  return guard !== null && guard >= 0 && guard < 1 ? { ...DEFAULT_PARAMS, guard } : DEFAULT_PARAMS;
+  if (guard !== null && guard >= 0 && guard < 1) {
+    params.guard = guard;
+  }
+  for (const key of MODEL_KEYS) {
+    const n = num(value[key]);
+    if (n !== null && n > 0 && (key !== 'maxReinforcements' || Number.isInteger(n))) {
+      params[key] = n;
+    }
+  }
+  // Shares are fractions.
+  for (const key of ['outShare', 'failDamageShare'] as const) {
+    if (params[key] > 1) {
+      params[key] = DEFAULT_PARAMS[key];
+    }
+  }
+  params.clear = pair(value.clear, DEFAULT_PARAMS.clear);
+  params.squadCp = pair(value.squadCp, DEFAULT_PARAMS.squadCp);
+  params.waves = parseWaves(value.waves) ?? DEFAULT_PARAMS.waves;
+  return params;
+}
+
+/** What to store for these params: the guard, and every model value that
+ * differs from the defaults (so a refit survives a plan being saved). */
+export function paramsPatch(params: Params): Record<string, Json> {
+  const patch: Record<string, Json> = { guard: params.guard };
+  for (const key of MODEL_KEYS) {
+    if (params[key] !== DEFAULT_PARAMS[key]) {
+      patch[key] = params[key];
+    }
+  }
+  for (const key of ['clear', 'squadCp'] as const) {
+    if (params[key].a !== DEFAULT_PARAMS[key].a || params[key].b !== DEFAULT_PARAMS[key].b) {
+      patch[key] = { ...params[key] };
+    }
+  }
+  if (params.waves !== DEFAULT_PARAMS.waves) {
+    patch.waves = params.waves.map((w) => ({ ...w }));
+  }
+  return patch;
 }
 
 export async function fetchSimData(): Promise<SimData> {
@@ -168,7 +282,7 @@ export async function fetchSimData(): Promise<SimData> {
 export interface SimPatch {
   members?: Member[];
   plan?: Plan | null;
-  params?: { guard: number };
+  params?: Record<string, Json>;
   source?: string | null;
 }
 
@@ -226,4 +340,79 @@ export async function fetchSiegeScores(): Promise<SiegeScores> {
     lastReadAt: rows[0]?.last_read_at ?? null,
     byUid,
   };
+}
+
+/** A hero in a lineup the game showed. */
+export interface GameHero {
+  hero_id: number;
+  star: number | null;
+}
+
+export interface GameLineup {
+  heroes: GameHero[];
+  units: number | null;
+  troop_factor: number | null;
+  seen_at: string;
+}
+
+/** One current member as the game has shown them (0386). */
+export interface GameMember {
+  gameUid: number;
+  name: string;
+  cityPos: number | null;
+  joinPace: number | null;
+  joinLegs: number;
+  monthCardUntil: string | null;
+  garrison: { power: number; seenAt: string; heroes: GameHero[] } | null;
+  lineups: GameLineup[];
+}
+
+function gameHeroes(value: unknown): GameHero[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.flatMap((h) => {
+    const id = isObject(h) ? num(h.hero_id) : null;
+    return id === null || !isObject(h) ? [] : [{ hero_id: id, star: num(h.star) }];
+  });
+}
+
+/** The members' rally lineups, cities, paces and arena decks. */
+export async function fetchGameMembers(): Promise<GameMember[]> {
+  const { data, error } = await supabase.rpc('siege_member_lineups');
+  if (error) {
+    throw new Error(`game data query failed: ${error.message}`);
+  }
+  return (data ?? []).map((row) => {
+    const garrison = isObject(row.garrison) ? row.garrison : null;
+    const power = garrison ? num(garrison.power) : null;
+    return {
+      gameUid: row.game_uid,
+      name: row.current_name,
+      cityPos: row.city_pos ?? null,
+      joinPace: row.join_pace ?? null,
+      joinLegs: row.join_legs ?? 0,
+      monthCardUntil: row.month_card_until ?? null,
+      garrison:
+        garrison !== null && power !== null && power > 0
+          ? {
+              power,
+              seenAt: typeof garrison.seen_at === 'string' ? garrison.seen_at : '',
+              heroes: gameHeroes(garrison.heroes),
+            }
+          : null,
+      lineups: (Array.isArray(row.lineups) ? row.lineups : []).flatMap((l) =>
+        isObject(l)
+          ? [
+              {
+                heroes: gameHeroes(l.heroes),
+                units: num(l.units),
+                troop_factor: num(l.troop_factor),
+                seen_at: typeof l.seen_at === 'string' ? l.seen_at : '',
+              },
+            ]
+          : [],
+      ),
+    };
+  });
 }

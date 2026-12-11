@@ -2875,4 +2875,24 @@ export const tr: Catalog = {
   '{name} can have only {count} squads out at once.':
     '{name} aynı anda yalnızca {count} takım gönderebilir.',
   '{squad} in waves {waves}': '{waves}. dalgalarda {squad}',
+  // The siege simulator's game data, walks and model values (0386).
+  '{count} members after the update. Save to keep them.':
+    'Güncellemeden sonra {count} üye. Korumak için kaydedin.',
+  'Model values loaded. Save to keep them.': 'Model değerleri yüklendi. Korumak için kaydedin.',
+  'Filled in from game data (rally lineups, arena decks, cities): not saved yet.':
+    'Oyun verisinden dolduruldu (toplanma dizilişleri, arena savunmaları, şehirler): henüz kaydedilmedi.',
+  'Game data unavailable: {error}': 'Oyun verisi kullanılamıyor: {error}',
+  'Update from game data': 'Oyun verisinden güncelle',
+  'Adds members and lineups the game has shown since; keeps what was imported or typed.':
+    'Oyunun o zamandan beri gösterdiği üyeleri ve dizilişleri ekler; içe aktarılanı veya yazılanı korur.',
+  '{seconds} s walk: leaves after wave {wave}':
+    '{seconds} sn yürüyüş: {wave}. dalgadan sonra çıkar',
+  '{seconds} s walk': '{seconds} sn yürüyüş',
+  'Model values': 'Model değerleri',
+  'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.':
+    'Taban {base} puan · savaş birimi başına {perUnit} puan · kare başına {pace} sn yürüyüş × {slower}.',
+  'Not saved yet.': 'Henüz kaydedilmedi.',
+  'Load model values (JSON)': 'Model değerlerini yükle (JSON)',
+  'Download model values': 'Model değerlerini indir',
+  'Back to the 2026-12-10 fit': '2026-12-10 uyumuna dön',
 };

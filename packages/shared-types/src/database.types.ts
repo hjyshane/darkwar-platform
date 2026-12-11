@@ -767,6 +767,142 @@ export type Database = {
         }
         Relationships: []
       }
+      alliance_march_snapshots: {
+        Row: {
+          alliance_tag: string | null
+          arrives_at: string | null
+          captured_at: string
+          collected_from_server_id: number
+          collector_id: string
+          created_at: string
+          from_pos: number | null
+          game_uid: number
+          heroes: Json
+          idempotency_key: string
+          is_leader: boolean
+          march_status: number | null
+          march_target: number | null
+          march_uuid: string
+          month_card_until: string | null
+          observation_id: string
+          parser_version: string
+          player_id: string | null
+          player_name: string | null
+          raw: Json
+          rally_uuid: string
+          server_id: number
+          snapshot_id: string
+          source_command: string
+          started_at: string | null
+          to_pos: number | null
+          troop_factor: number | null
+          units: number | null
+        }
+        Insert: {
+          alliance_tag?: string | null
+          arrives_at?: string | null
+          captured_at: string
+          collected_from_server_id: number
+          collector_id: string
+          created_at?: string
+          from_pos?: number | null
+          game_uid: number
+          heroes?: Json
+          idempotency_key: string
+          is_leader: boolean
+          march_status?: number | null
+          march_target?: number | null
+          march_uuid: string
+          month_card_until?: string | null
+          observation_id: string
+          parser_version: string
+          player_id?: string | null
+          player_name?: string | null
+          raw?: Json
+          rally_uuid: string
+          server_id: number
+          snapshot_id: string
+          source_command: string
+          started_at?: string | null
+          to_pos?: number | null
+          troop_factor?: number | null
+          units?: number | null
+        }
+        Update: {
+          alliance_tag?: string | null
+          arrives_at?: string | null
+          captured_at?: string
+          collected_from_server_id?: number
+          collector_id?: string
+          created_at?: string
+          from_pos?: number | null
+          game_uid?: number
+          heroes?: Json
+          idempotency_key?: string
+          is_leader?: boolean
+          march_status?: number | null
+          march_target?: number | null
+          march_uuid?: string
+          month_card_until?: string | null
+          observation_id?: string
+          parser_version?: string
+          player_id?: string | null
+          player_name?: string | null
+          raw?: Json
+          rally_uuid?: string
+          server_id?: number
+          snapshot_id?: string
+          source_command?: string
+          started_at?: string | null
+          to_pos?: number | null
+          troop_factor?: number | null
+          units?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alliance_march_snapshots_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "alliance_march_snapshots_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "alliance_march_snapshots_collector_id_fkey"
+            columns: ["collector_id"]
+            isOneToOne: false
+            referencedRelation: "collectors"
+            referencedColumns: ["collector_id"]
+          },
+          {
+            foreignKeyName: "alliance_march_snapshots_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "alliance_march_snapshots_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "alliance_march_snapshots_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+        ]
+      }
       alliance_member_snapshots: {
         Row: {
           alliance_id: string
@@ -12976,6 +13112,21 @@ export type Database = {
           p_value: string
         }
         Returns: undefined
+      }
+      siege_member_lineups: {
+        Args: { p_since?: string }
+        Returns: {
+          city_pos: number
+          city_seen_at: string
+          current_name: string
+          game_uid: number
+          garrison: Json
+          join_legs: number
+          join_pace: number
+          lineups: Json
+          month_card_until: string
+          player_id: string
+        }[]
       }
       siege_member_scores: {
         Args: { p_held_on?: string }

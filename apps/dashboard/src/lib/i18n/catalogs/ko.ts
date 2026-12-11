@@ -2849,4 +2849,23 @@ export const ko: Catalog = {
   '{name} can have only {count} squads out at once.':
     '{name}은(는) 한 번에 {count}개 부대만 내보낼 수 있어요.',
   '{squad} in waves {waves}': '{waves}단계의 {squad}',
+  // The siege simulator's game data, walks and model values (0386).
+  '{count} members after the update. Save to keep them.':
+    '업데이트 후 멤버 {count}명. 저장해야 유지돼요.',
+  'Model values loaded. Save to keep them.': '모델 값을 불러왔어요. 저장해야 유지돼요.',
+  'Filled in from game data (rally lineups, arena decks, cities): not saved yet.':
+    '게임 데이터(집결 부대, 아레나 방어덱, 도시)로 채웠어요. 아직 저장 안 됨.',
+  'Game data unavailable: {error}': '게임 데이터를 쓸 수 없어요: {error}',
+  'Update from game data': '게임 데이터로 업데이트',
+  'Adds members and lineups the game has shown since; keeps what was imported or typed.':
+    '그 뒤 게임에 나온 멤버와 부대를 더해요. 가져오거나 직접 입력한 값은 그대로 둬요.',
+  '{seconds} s walk: leaves after wave {wave}': '이동 {seconds}초: {wave}단계 뒤 출발',
+  '{seconds} s walk': '이동 {seconds}초',
+  'Model values': '모델 값',
+  'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.':
+    '기본 {base}점 · 전투 유닛당 {perUnit}점 · 이동 칸당 {pace}초 × {slower}.',
+  'Not saved yet.': '아직 저장 안 됨.',
+  'Load model values (JSON)': '모델 값 불러오기 (JSON)',
+  'Download model values': '모델 값 내려받기',
+  'Back to the 2026-12-10 fit': '2026-12-10 값으로 되돌리기',
 };
