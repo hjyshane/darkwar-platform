@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { GameLineup, GameMember } from './data';
+import type { GameLineup, GameMember, OwnEntry } from './data';
 import {
+  applyOwn,
   gameMemberId,
   memberFromGame,
   membersFromGame,
   mergeFromGame,
   prunePlan,
   squadCpOf,
+  withGameHints,
 } from './gameData';
 import { DEFAULT_PARAMS, type Member } from './model';
 
@@ -45,7 +47,10 @@ const ROW: GameMember = {
   cityPos: 441425,
   joinPace: 0.82,
   joinLegs: 12,
-  monthCardUntil: '2027-01-08T02:00:00Z',
+  // Four of their marches out together eight days ago: a pass now.
+  maxAtOnce: 4,
+  fourAtOnceAt: '2026-12-02T20:00:00Z',
+  passUntil: null,
   garrison: {
     power: 3156000000,
     seenAt: '2026-12-04T10:00:00Z',
@@ -95,19 +100,41 @@ describe('a member from the game', () => {
     expect(member.squads[0]?.id).toBe(`${member.id}-6.7.8.9.10`);
   });
 
-  it('knows the city, the pace and the monthly pass', () => {
+  it('knows the city, the pace, and a pass from four marches out at once', () => {
     expect(member.pos).toBe(441425);
     expect(member.pace).toBe(0.82);
-    expect(member.maxOut).toBe(4);
-    const lapsed = memberFromGame(
-      { ...ROW, monthCardUntil: '2026-12-01T00:00:00Z', joinLegs: 0 },
+    expect(member).toMatchObject({ maxOut: 4, maxOutSource: 'game', fourAtOnce: '2026-12-02' });
+    // Four out 51 days ago: a pass then, not evidence of one now.
+    const old = memberFromGame(
+      { ...ROW, fourAtOnceAt: '2026-10-20T00:00:00Z', joinLegs: 0 },
       name,
       DEFAULT_PARAMS,
       NOW,
     );
-    expect(lapsed.maxOut).toBe(3);
+    expect(old).toMatchObject({ maxOut: 3, fourAtOnce: '2026-10-20' });
+    expect(old.maxOutSource).toBeUndefined();
     // No measured leg: the pace is the default's to fill.
-    expect(lapsed.pace).toBeNull();
+    expect(old.pace).toBeNull();
+  });
+
+  it('takes a pass on record that still runs, and shows one that ran out', () => {
+    const none = { ...ROW, maxAtOnce: 3, fourAtOnceAt: null };
+    const running = memberFromGame(
+      { ...none, passUntil: '2027-04-04T00:00:00Z' },
+      name,
+      DEFAULT_PARAMS,
+      NOW,
+    );
+    expect(running).toMatchObject({ maxOut: 4, maxOutSource: 'game', passUntil: '2027-04-04' });
+    const ended = memberFromGame(
+      { ...none, passUntil: '2026-11-07T00:00:00Z' },
+      name,
+      DEFAULT_PARAMS,
+      NOW,
+    );
+    expect(ended).toMatchObject({ maxOut: 3, passUntil: '2026-11-07' });
+    expect(ended.maxOutSource).toBeUndefined();
+    expect(ended.fourAtOnce).toBeUndefined();
   });
 
   it('without an arena deck, makes the strongest lineup the garrison, not a squad', () => {
@@ -202,24 +229,27 @@ describe('merging the game into saved members', () => {
     expect(squads.at(-1)?.heroes[0]).toBe('Cyrus');
   });
 
-  it("lowers the cap when the game shows the pass ended, but keeps an officer's choice", () => {
-    const lapsed = membersFromGame(
-      [{ ...ROW, monthCardUntil: '2026-12-01T00:00:00Z' }],
+  it('raises the cap on evidence of a pass, and never lowers it for want of one', () => {
+    const three = { ...(game[0] as Member), maxOut: 3 as const, maxOutSource: undefined };
+    expect(mergeFromGame([three], game)[0]).toMatchObject({
+      maxOut: 4,
+      maxOutSource: 'game',
+      fourAtOnce: '2026-12-02',
+    });
+    // Nothing seen lately: fewer than four seen is not "no pass".
+    const quiet = membersFromGame(
+      [{ ...ROW, fourAtOnceAt: '2026-10-20T00:00:00Z' }],
       name,
       DEFAULT_PARAMS,
       NOW,
     );
-    const before = { ...(game[0] as Member), maxOut: 4 as const, maxOutSource: 'game' };
-    expect(mergeFromGame([before], lapsed)[0]).toMatchObject({ maxOut: 3, maxOutSource: 'game' });
-    // An imported 4 is lowered too: the pass state is newer evidence.
-    expect(mergeFromGame([{ ...before, maxOutSource: undefined }], lapsed)[0]?.maxOut).toBe(3);
-    // An officer's choice stands.
-    const chosen = { ...before, maxOutSource: 'manual' };
-    expect(mergeFromGame([chosen], lapsed)[0]?.maxOut).toBe(4);
-    // No pass seen at all says nothing: the saved cap stays.
-    const unseen = membersFromGame([{ ...ROW, monthCardUntil: null }], name, DEFAULT_PARAMS, NOW);
-    expect(unseen[0]?.maxOutSource).toBeUndefined();
-    expect(mergeFromGame([{ ...before, maxOutSource: undefined }], unseen)[0]?.maxOut).toBe(4);
+    const four = { ...three, maxOut: 4 as const, maxOutSource: 'game' };
+    expect(mergeFromGame([four], quiet)[0]).toMatchObject({ maxOut: 4, fourAtOnce: '2026-10-20' });
+    expect(mergeFromGame([{ ...four, maxOutSource: undefined }], quiet)[0]?.maxOut).toBe(4);
+    // An officer's 3 stands against the evidence, and so does a member's own.
+    for (const source of ['manual', 'own']) {
+      expect(mergeFromGame([{ ...three, maxOutSource: source }], game)[0]?.maxOut).toBe(3);
+    }
   });
 
   it("keeps a garrison and squad CP an officer corrected over the game's reading", () => {
@@ -257,5 +287,93 @@ describe('merging the game into saved members', () => {
     expect(
       prunePlan({ m25s1: { A: 'm9', B: 'gone' }, gone: { A: 'm25', B: null } }, merged),
     ).toEqual({ m25s1: { A: 'm9', B: null } });
+  });
+});
+
+describe("a member's own squads laid over the saved ones (0390)", () => {
+  const saved: Member[] = [
+    {
+      id: 'm25',
+      name: 'Guaplee',
+      gameUid: 1001,
+      gFull: 3.0,
+      gOut: 1.8,
+      maxOut: 3,
+      maxOutSource: 'manual',
+      garrisonHeroes: ['Lan'],
+      garrisonSource: 'arena',
+      squads: [{ id: 'm25s1', cp: 1.0, heroes: ['Cyrus'], source: 'rally' }],
+    },
+    { id: 'm9', name: 'Other', gameUid: 1002, gFull: 0.4, gOut: 0.3, maxOut: 3, squads: [] },
+  ];
+  const own: OwnEntry = {
+    playerId: 'p1',
+    gameUid: 1001,
+    updatedAt: '2026-12-11T09:30:00Z',
+    gFull: 2.7,
+    gOut: null,
+    maxOut: 4,
+    garrisonHeroes: ['Darian', 'Lan'],
+    squads: [
+      { id: 'm25s1', cp: 1.4, heroes: ['Rosa'] },
+      { id: 'm25-own-x', cp: 0.6, heroes: ['Lucas'], home: true },
+    ],
+  };
+
+  it('takes their garrison, cap and squads, keeping what they left blank', () => {
+    const [mine, other] = applyOwn(saved, [own]);
+    expect(mine).toMatchObject({
+      id: 'm25',
+      name: 'Guaplee',
+      gFull: 2.7,
+      gOut: 1.8,
+      maxOut: 4,
+      maxOutSource: 'own',
+      garrisonHeroes: ['Darian', 'Lan'],
+      garrisonSource: 'own',
+      garrisonSeen: '2026-12-11',
+      own: '2026-12-11',
+    });
+    expect(mine?.squads).toEqual([
+      { id: 'm25s1', cp: 1.4, heroes: ['Rosa'], source: 'own', seen: '2026-12-11' },
+      {
+        id: 'm25-own-x',
+        cp: 0.6,
+        heroes: ['Lucas'],
+        home: true,
+        source: 'own',
+        seen: '2026-12-11',
+      },
+    ]);
+    expect(other).toBe(saved[1]);
+  });
+
+  it('leaves the saved members alone, and ignores a character not planned for', () => {
+    applyOwn(saved, [own]);
+    expect(saved[0]?.gFull).toBe(3.0);
+    expect(applyOwn(saved, [])).toBe(saved);
+    expect(applyOwn(saved, [{ ...own, gameUid: 4242 }])).toEqual(saved);
+  });
+});
+
+describe('the pass evidence from the latest game read (0390)', () => {
+  const saved: Member[] = [
+    { id: 'm1', name: 'A', gameUid: 1, gFull: 1, gOut: 0.5, maxOut: 4, squads: [] },
+    { id: 'm2', name: 'B', gameUid: 2, gFull: 1, gOut: 0.5, maxOut: 3, squads: [] },
+  ];
+  const game: Member[] = [
+    { ...(saved[0] as Member), fourAtOnce: '2026-12-02', passUntil: '2027-04-04', maxOut: 3 },
+    { ...(saved[1] as Member) },
+  ];
+
+  it('shows it on saved members without touching the cap', () => {
+    const [a, b] = withGameHints(saved, game);
+    expect(a).toMatchObject({ maxOut: 4, fourAtOnce: '2026-12-02', passUntil: '2027-04-04' });
+    expect(b).toBe(saved[1]);
+  });
+
+  it('leaves members alone without a game read', () => {
+    expect(withGameHints(saved, null)).toBe(saved);
+    expect(withGameHints(saved, [])).toBe(saved);
   });
 });

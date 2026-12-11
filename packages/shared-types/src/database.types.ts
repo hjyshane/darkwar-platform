@@ -9932,6 +9932,66 @@ export type Database = {
           },
         ]
       }
+      siege_sim_own_squads: {
+        Row: {
+          alliance_id: string
+          entry: Json
+          player_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          alliance_id: string
+          entry: Json
+          player_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          alliance_id?: string
+          entry?: Json
+          player_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "siege_sim_own_squads_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "siege_sim_own_squads_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "siege_sim_own_squads_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "siege_sim_own_squads_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "siege_sim_own_squads_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       tab_visibility: {
         Row: {
           role: Database["public"]["Enums"]["app_role"]
@@ -13328,12 +13388,16 @@ export type Database = {
           city_pos: number
           city_seen_at: string
           current_name: string
+          four_at_once_at: string
           game_uid: number
           garrison: Json
           join_legs: number
           join_pace: number
           lineups: Json
+          max_at_once: number
           month_card_until: string
+          pass_seen_at: string
+          pass_until: string
           player_id: string
         }[]
       }
@@ -13350,6 +13414,10 @@ export type Database = {
           rank: number
           score: number
         }[]
+      }
+      siege_own_squads_writable: {
+        Args: { p_alliance: string; p_player: string }
+        Returns: boolean
       }
       site_daily_status: {
         Args: never

@@ -1,5 +1,29 @@
-import { describe, expect, it } from 'vitest';
-import { paramsPatch, parseMembers, parseParams, parsePlan } from './data';
+import { describe, expect, it, vi } from 'vitest';
+
+// The two reads and writes below go through this, not a server.
+const db = vi.hoisted(() => ({ row: null as unknown, upserted: [] as unknown[] }));
+vi.mock('../../lib/supabase', () => ({
+  supabase: {
+    from: () => ({
+      select: () => ({ maybeSingle: async () => ({ data: db.row, error: null }) }),
+      upsert: async (row: unknown) => {
+        db.upserted.push(row);
+        return { error: null };
+      },
+    }),
+  },
+}));
+
+import {
+  fetchSimData,
+  ownEntryOf,
+  paramsPatch,
+  parseMembers,
+  parseOwnEntry,
+  parseParams,
+  parsePlan,
+  saveSimData,
+} from './data';
 import { DEFAULT_PARAMS } from './model';
 
 const FILE = {
@@ -110,6 +134,52 @@ describe('a stored plan', () => {
   it('is none when nothing was saved', () => {
     expect(parsePlan(null, members)).toBeNull();
   });
+
+  it('keeps every well-formed entry when no members are given', () => {
+    expect(parsePlan({ 'own-1': { A: 'm2', B: 7 }, m1s0: 'bad' })).toEqual({
+      'own-1': { A: 'm2', B: null },
+    });
+  });
+
+  it("survives the reload with a member's own squad in it (0390)", async () => {
+    // Own squads are not in the saved members; the page prunes the plan once
+    // they are laid over, so the read must not drop their entries first.
+    db.row = {
+      alliance_id: 'a1',
+      members: FILE.members,
+      params: {},
+      plan: { 'own-1': { A: 'm2', B: null }, m1s1: { A: null, B: 'm2' } },
+      source: null,
+      updated_at: '2026-12-11T05:00:00Z',
+    };
+    expect((await fetchSimData()).plan).toEqual({
+      'own-1': { A: 'm2', B: null },
+      m1s1: { A: null, B: 'm2' },
+    });
+  });
+});
+
+describe('members as the row stores them (0390)', () => {
+  it('keeps when four were seen out, and reads it back', () => {
+    const [first] = parseMembers([{ ...FILE.members[0], fourAtOnce: '2026-12-02' }]);
+    expect(first?.fourAtOnce).toBe('2026-12-02');
+    const [odd] = parseMembers([{ ...FILE.members[0], fourAtOnce: 'yesterday' }]);
+    expect(odd?.fourAtOnce).toBeUndefined();
+  });
+
+  it('leaves out the officers-only pass date and the own-squads mark', async () => {
+    db.upserted = [];
+    const [member] = parseMembers(FILE);
+    await saveSimData('a1', {
+      members: [{ ...(member as NonNullable<typeof member>), fourAtOnce: '2026-12-02' }].map(
+        (m) => ({ ...m, passUntil: '2027-04-04', own: '2026-12-11' }),
+      ),
+    });
+    const [row] = db.upserted as { members: Record<string, unknown>[] }[];
+    expect(row?.members[0]).toMatchObject({ id: 'm1', fourAtOnce: '2026-12-02' });
+    expect(row?.members[0]).not.toHaveProperty('passUntil');
+    expect(row?.members[0]).not.toHaveProperty('own');
+  });
 });
 
 describe('parameters', () => {
@@ -174,5 +244,48 @@ describe('members keep where they live', () => {
     const [bad] = parseMembers([{ id: 'b', gFull: 1, pos: -3, pace: 0, squads: [] }]);
     expect(bad?.pos).toBeUndefined();
     expect(bad?.pace).toBeUndefined();
+  });
+});
+
+describe("a member's own squads (0390)", () => {
+  it('stores garrison, cap and squads, and reads them back', () => {
+    const entry = ownEntryOf({
+      id: 'm1',
+      name: 'Me',
+      gameUid: 1001,
+      gFull: 2.4,
+      gOut: 1.1,
+      maxOut: 4,
+      garrisonHeroes: ['Darian'],
+      squads: [
+        { id: 's1', cp: 1.1, heroes: ['Rosa'], source: 'rally', seen: '2026-12-01' },
+        { id: 's2', cp: 2.0, heroes: ['Darian'], home: true },
+      ],
+    });
+    // Only what the member says: no sources or days from elsewhere.
+    expect(entry).toEqual({
+      gFull: 2.4,
+      gOut: 1.1,
+      maxOut: 4,
+      garrisonHeroes: ['Darian'],
+      squads: [
+        { id: 's1', cp: 1.1, heroes: ['Rosa'] },
+        { id: 's2', cp: 2.0, heroes: ['Darian'], home: true },
+      ],
+    });
+    expect(parseOwnEntry(entry, 'p1')).toMatchObject({
+      gFull: 2.4,
+      maxOut: 4,
+      squads: [{ id: 's1' }, { id: 's2', home: true }],
+    });
+  });
+
+  it('reads an odd cap as three, and refuses what is not an entry', () => {
+    expect(parseOwnEntry({ maxOut: 7, squads: [] }, 'p1')).toMatchObject({
+      gFull: null,
+      maxOut: 3,
+      squads: [],
+    });
+    expect(() => parseOwnEntry([], 'p1')).toThrow(/not an object/);
   });
 });

@@ -4,7 +4,8 @@
 // imported once from the analysis of the iPhone journal, then kept right by
 // officers. Members' actual siege scores come from the server's board
 // (siege_member_scores), so the page can set a prediction beside what
-// happened.
+// happened. Since 0390 each member may also put in their own siege squads
+// (siege_sim_own_squads), which the page lays over the saved row for them.
 
 import type { Json } from '@dw/shared-types';
 import { supabase } from '../../lib/supabase';
@@ -129,6 +130,9 @@ export function parseMembers(value: unknown): Member[] {
     if (typeof raw.maxOutSource === 'string') {
       member.maxOutSource = raw.maxOutSource;
     }
+    if (typeof raw.fourAtOnce === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.fourAtOnce)) {
+      member.fourAtOnce = raw.fourAtOnce;
+    }
     const pos = num(raw.pos);
     if (pos !== null && Number.isInteger(pos) && pos > 0) {
       member.pos = pos;
@@ -141,17 +145,22 @@ export function parseMembers(value: unknown): Member[] {
   });
 }
 
-/** A stored plan, keeping only squads that exist and targets that are members. */
-export function parsePlan(value: unknown, members: readonly Member[]): Plan | null {
+/** A stored plan. Given members, it keeps only squads that exist and
+ * targets that are members; without them it keeps every well-formed entry,
+ * for a caller that knows more squads than the saved members (0390: a
+ * member's own squads are not in the saved row, and their assignments must
+ * survive the reload that follows a save). */
+export function parsePlan(value: unknown, members?: readonly Member[]): Plan | null {
   if (!isObject(value)) {
     return null;
   }
-  const memberIds = new Set(members.map((m) => m.id));
-  const squadIds = new Set(members.flatMap((m) => m.squads.map((q) => q.id)));
-  const target = (t: unknown) => (typeof t === 'string' && memberIds.has(t) ? t : null);
+  const memberIds = members ? new Set(members.map((m) => m.id)) : null;
+  const squadIds = members ? new Set(members.flatMap((m) => m.squads.map((q) => q.id))) : null;
+  const target = (t: unknown) =>
+    typeof t === 'string' && (memberIds === null || memberIds.has(t)) ? t : null;
   const plan: Plan = {};
   for (const [id, entry] of Object.entries(value)) {
-    if (squadIds.has(id) && isObject(entry)) {
+    if ((squadIds === null || squadIds.has(id)) && isObject(entry)) {
       plan[id] = { A: target(entry.A), B: target(entry.B) };
     }
   }
@@ -276,7 +285,9 @@ export async function fetchSimData(): Promise<SimData> {
     allianceId: data.alliance_id,
     members,
     params: parseParams(data.params),
-    plan: parsePlan(data.plan, members),
+    // Not filtered by these members: the page prunes it once members' own
+    // squads are laid over them, which these do not have.
+    plan: parsePlan(data.plan),
     source: data.source,
     updatedAt: data.updated_at,
   };
@@ -289,6 +300,15 @@ export interface SimPatch {
   source?: string | null;
 }
 
+/** Members as the alliance's row stores them. Every member reads that row,
+ * so a pass on record (from player_month_cards, which only officers may
+ * read) stays out, and so does the mark of a member's own squads, which are
+ * laid over the row, not saved in it. The page puts both back from the game
+ * read and the own squads each visit. */
+export function membersForSave(members: readonly Member[]): Member[] {
+  return members.map(({ passUntil: _pass, own: _own, ...member }) => member);
+}
+
 /** Write the alliance's row; RLS lets only data.enter do it. */
 export async function saveSimData(allianceId: string, patch: SimPatch): Promise<void> {
   const row: {
@@ -299,7 +319,7 @@ export async function saveSimData(allianceId: string, patch: SimPatch): Promise<
     source?: string | null;
   } = { alliance_id: allianceId };
   if (patch.members !== undefined) {
-    row.members = patch.members as unknown as Json;
+    row.members = membersForSave(patch.members) as unknown as Json;
   }
   if (patch.plan !== undefined) {
     row.plan = patch.plan as unknown as Json;
@@ -365,7 +385,12 @@ export interface GameMember {
   cityPos: number | null;
   joinPace: number | null;
   joinLegs: number;
-  monthCardUntil: string | null;
+  /** The most marches seen out at once, a lower bound (0390). */
+  maxAtOnce: number | null;
+  /** The newest moment four were out: a monthly pass then. */
+  fourAtOnceAt: string | null;
+  /** The last pass expiry the game showed (2026-10 and before; officers only). */
+  passUntil: string | null;
   garrison: { power: number; seenAt: string; heroes: GameHero[] } | null;
   lineups: GameLineup[];
 }
@@ -395,7 +420,9 @@ export async function fetchGameMembers(): Promise<GameMember[]> {
       cityPos: row.city_pos ?? null,
       joinPace: row.join_pace ?? null,
       joinLegs: row.join_legs ?? 0,
-      monthCardUntil: row.month_card_until ?? null,
+      maxAtOnce: row.max_at_once ?? null,
+      fourAtOnceAt: row.four_at_once_at ?? null,
+      passUntil: row.pass_until ?? null,
       garrison:
         garrison !== null && power !== null && power > 0
           ? {
@@ -418,4 +445,139 @@ export async function fetchGameMembers(): Promise<GameMember[]> {
       ),
     };
   });
+}
+
+/** A member's own siege squads (0390): what they may say about themselves,
+ * laid over what officers saved for them. */
+export interface OwnEntry {
+  playerId: string;
+  gameUid: number;
+  updatedAt: string;
+  gFull: number | null;
+  gOut: number | null;
+  maxOut: 3 | 4;
+  garrisonHeroes: string[];
+  squads: Squad[];
+}
+
+/** The stored shape of an own entry, read back; throws on a broken one. */
+export function parseOwnEntry(
+  value: unknown,
+  memberId: string,
+): Pick<OwnEntry, 'gFull' | 'gOut' | 'maxOut' | 'garrisonHeroes' | 'squads'> {
+  if (!isObject(value)) {
+    throw new Error(`member ${memberId}: their own squads are not an object`);
+  }
+  const squads = Array.isArray(value.squads) ? value.squads : [];
+  return {
+    gFull: num(value.gFull),
+    gOut: num(value.gOut),
+    maxOut: num(value.maxOut) === 4 ? 4 : 3,
+    garrisonHeroes: strings(value.garrisonHeroes),
+    squads: squads.map((q, i) => parseSquad(q, memberId, i)),
+  };
+}
+
+/** What a member's own entry stores: their garrison, cap and squads. */
+export function ownEntryOf(member: Member): Json {
+  return {
+    gFull: member.gFull,
+    gOut: member.gOut,
+    maxOut: member.maxOut,
+    garrisonHeroes: member.garrisonHeroes ?? [],
+    squads: member.squads.map((q) => ({
+      id: q.id,
+      cp: q.cp,
+      heroes: q.heroes,
+      ...(q.home ? { home: true } : {}),
+    })),
+  } as unknown as Json;
+}
+
+/** Every own entry in the alliance being viewed (RLS scopes it). A broken
+ * entry is skipped: one member's mistake does not take the page down. */
+export async function fetchOwnSquads(): Promise<OwnEntry[]> {
+  const { data, error } = await supabase
+    .from('siege_sim_own_squads')
+    .select('player_id, entry, updated_at, players(game_uid)');
+  if (error) {
+    throw new Error(`own squads query failed: ${error.message}`);
+  }
+  return (data ?? []).flatMap((row) => {
+    const gameUid = row.players?.game_uid;
+    if (gameUid === undefined || gameUid === null) {
+      return [];
+    }
+    try {
+      return [
+        {
+          playerId: row.player_id,
+          gameUid: Number(gameUid),
+          updatedAt: row.updated_at,
+          ...parseOwnEntry(row.entry, row.player_id),
+        },
+      ];
+    } catch {
+      return [];
+    }
+  });
+}
+
+/** Write your own squads; RLS lets only your own character's through. */
+export async function saveOwnSquads(
+  allianceId: string,
+  playerId: string,
+  member: Member,
+): Promise<void> {
+  const { error } = await supabase
+    .from('siege_sim_own_squads')
+    .upsert(
+      { alliance_id: allianceId, player_id: playerId, entry: ownEntryOf(member) },
+      { onConflict: 'alliance_id,player_id' },
+    );
+  if (error) {
+    throw new Error(`saving your squads failed: ${error.message}`);
+  }
+}
+
+/** Take your own squads out: officers' saved ones apply to you again. */
+export async function deleteOwnSquads(allianceId: string, playerId: string): Promise<void> {
+  const { error } = await supabase
+    .from('siege_sim_own_squads')
+    .delete()
+    .eq('alliance_id', allianceId)
+    .eq('player_id', playerId);
+  if (error) {
+    throw new Error(`removing your squads failed: ${error.message}`);
+  }
+}
+
+/** A character the signed-in account is (user_players, 0193). */
+export interface MyPlayer {
+  playerId: string;
+  gameUid: number;
+  name: string;
+}
+
+/** The signed-in account's characters. RLS shows managers everyone's, so
+ * the account is named, not assumed. */
+export async function fetchMyPlayers(userId: string): Promise<MyPlayer[]> {
+  const { data, error } = await supabase
+    .from('user_players')
+    .select('player_id, players(game_uid, current_name)')
+    .eq('user_id', userId);
+  if (error) {
+    throw new Error(`your characters query failed: ${error.message}`);
+  }
+  return (data ?? []).flatMap((row) =>
+    row.players
+      ? [
+          {
+            playerId: row.player_id,
+            gameUid: Number(row.players.game_uid),
+            name: row.players.current_name ?? '',
+          },
+        ]
+      : [],
+  );
 }

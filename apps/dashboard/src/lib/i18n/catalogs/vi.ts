@@ -2935,4 +2935,20 @@ export const vi: Catalog = {
     'Không tải được giờ bắt đầu của Chiến tranh Soul Stone ({error}).',
   'No Soul Stone war start is recorded yet, so the war hours column is empty.':
     'Chưa có giờ bắt đầu Chiến tranh Soul Stone nào được ghi lại, nên cột giờ chiến tranh đang trống.',
+  // The siege simulator's own squads and pass evidence (0390).
+  'Add squad': 'Thêm đội',
+  'Own squads · {day}': 'Đội tự nhập · {day}',
+  '{name} put in their own squads ({day}); plans use those, not these.':
+    '{name} đã tự nhập đội ({day}); kế hoạch dùng các đội đó, không phải các đội này.',
+  '4 out {day}': '4 đội cùng lúc {day}',
+  'pass until {day}': 'thẻ tháng đến {day}',
+  'My siege squads': 'Đội công thành của tôi',
+  'Put in the squads you use in a siege: every plan then uses them for you. Everyone in the alliance sees them.':
+    'Nhập các đội bạn dùng khi công thành: mọi kế hoạch sẽ dùng chúng cho bạn. Cả liên minh đều thấy.',
+  'Your squads are saved: plans now use them for you.':
+    'Đã lưu đội của bạn: kế hoạch giờ dùng chúng cho bạn.',
+  'Your squads are taken out: plans use the saved ones for you again.':
+    'Đã gỡ đội của bạn: kế hoạch lại dùng các đội đã lưu.',
+  'Save my squads': 'Lưu đội của tôi',
+  'Use the saved squads again': 'Dùng lại các đội đã lưu',
 };

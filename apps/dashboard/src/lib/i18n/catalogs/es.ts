@@ -2964,4 +2964,20 @@ export const es: Catalog = {
     'No se pudieron cargar las horas de inicio de la Guerra de Soul Stone ({error}).',
   'No Soul Stone war start is recorded yet, so the war hours column is empty.':
     'Aún no hay ningún inicio de la Guerra de Soul Stone registrado, así que la columna de horas de guerra está vacía.',
+  // The siege simulator's own squads and pass evidence (0390).
+  'Add squad': 'Añadir escuadrón',
+  'Own squads · {day}': 'Escuadrones propios · {day}',
+  '{name} put in their own squads ({day}); plans use those, not these.':
+    '{name} introdujo sus propios escuadrones ({day}); los planes usan esos, no estos.',
+  '4 out {day}': '4 a la vez el {day}',
+  'pass until {day}': 'pase hasta el {day}',
+  'My siege squads': 'Mis escuadrones de asedio',
+  'Put in the squads you use in a siege: every plan then uses them for you. Everyone in the alliance sees them.':
+    'Introduce los escuadrones que usas en un asedio: todos los planes los usarán para ti. Toda la alianza los ve.',
+  'Your squads are saved: plans now use them for you.':
+    'Tus escuadrones están guardados: los planes ya los usan para ti.',
+  'Your squads are taken out: plans use the saved ones for you again.':
+    'Se quitaron tus escuadrones: los planes vuelven a usar los guardados.',
+  'Save my squads': 'Guardar mis escuadrones',
+  'Use the saved squads again': 'Volver a usar los escuadrones guardados',
 };

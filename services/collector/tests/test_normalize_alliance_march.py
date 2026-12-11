@@ -9,7 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from dw_collector import pipeline, registry
-from dw_collector.models import Observation
+from dw_collector.models import NormalizedRow, Observation
 from dw_collector.normalize import alliance_march
 from tests.conftest import load_observation
 
@@ -183,16 +183,34 @@ def test_created_rally_has_no_arrival_yet() -> None:
     assert leader.row["started_at"] is not None
 
 
-def test_monthly_pass_end_is_kept() -> None:
+def _with_pass(*values: object) -> list[NormalizedRow]:
     observation = load_observation(MARCHING)
     payload = dict(observation.payload)
     members = [dict(m) for m in payload["members"]]
-    members[0]["monthCardEndTime"] = 1799373600000
+    for member, value in zip(members, values, strict=False):
+        member["monthCardEndTime"] = value
     payload["members"] = members
-    rows = pipeline.process(observation.model_copy(update={"payload": payload}))
+    return pipeline.process(observation.model_copy(update={"payload": payload}))
+
+
+def test_monthly_pass_end_is_in_seconds() -> None:
+    """The game sends seconds (fields.month_card_expires_at); 1.0.0 read
+    milliseconds and stored 1970 for every real pass."""
+    rows = _with_pass(1799373600)
 
     assert rows[1].row["month_card_until"] == "2027-01-08T02:00:00+00:00"
     assert rows[2].row["month_card_until"] is None
+
+
+def test_monthly_pass_sentinels_and_milliseconds_are_no_pass() -> None:
+    """0 is what every player has read since 2026-10-13; -1 is "none"; a
+    millisecond value is not a date this field carries."""
+    rows = _with_pass(0, -1)
+    assert rows[1].row["month_card_until"] is None
+    assert rows[2].row["month_card_until"] is None
+
+    (_, first, *_) = _with_pass(1799373600000)
+    assert first.row["month_card_until"] is None
 
 
 def test_optional_fields_absent_and_empty_armies() -> None:

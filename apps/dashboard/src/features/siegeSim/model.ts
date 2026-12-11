@@ -121,7 +121,8 @@ export interface Squad {
   stars?: (number | null)[];
   /** The default garrison lineup: the squad that defends the city. */
   home?: boolean;
-  /** Where the lineup was seen: `siege`, `rally`, `truck`, `arena` or `manual`. */
+  /** Where the lineup was seen: `siege`, `rally`, `truck`, `arena`, `manual`,
+   * or `own` (the member put it in themselves, 0390). */
   source?: string;
   /** When it was seen, YYYY-MM-DD. */
   seen?: string;
@@ -137,12 +138,22 @@ export interface Member {
   gOut: number | null;
   /** How many squads they may have out at once: 3, or 4 with the monthly pass. */
   maxOut: 3 | 4;
-  /** Where maxOut came from: `game` (the pass state a march carried), `manual`
-   * (an officer chose it), or unset (an imported file). */
+  /** Where maxOut came from: `game` (four marches seen out at once lately, or
+   * a pass on record still running), `manual` (an officer chose it), `own`
+   * (the member said so, 0390), or unset (an imported file). */
   maxOutSource?: string;
+  /** The newest day four of their marches were seen out at once, YYYY-MM-DD:
+   * four out means a monthly pass that day (0390). */
+  fourAtOnce?: string;
+  /** The last pass expiry the game showed (it stopped in 2026-10), YYYY-MM-DD;
+   * officers only. */
+  passUntil?: string;
+  /** The day the member last saved their own squads, when those are in use. */
+  own?: string;
   garrisonHeroes?: string[];
   /** Where the garrison figure came from: `arena`, `rally` (game data),
-   * `manual` (an officer typed it), or unset (an imported file). */
+   * `manual` (an officer typed it), `own` (the member, 0390), or unset (an
+   * imported file). */
   garrisonSource?: string;
   /** When it was seen, YYYY-MM-DD. */
   garrisonSeen?: string;

@@ -2917,4 +2917,20 @@ export const ko: Catalog = {
     '쟁탈전 시작 시각을 불러오지 못했어요({error}).',
   'No Soul Stone war start is recorded yet, so the war hours column is empty.':
     '아직 기록된 쟁탈전 시작 시각이 없어서 쟁탈전 시간대 열이 비어 있어요.',
+  // The siege simulator's own squads and pass evidence (0390).
+  'Add squad': '부대 추가',
+  'Own squads · {day}': '본인 입력 부대 · {day}',
+  '{name} put in their own squads ({day}); plans use those, not these.':
+    '{name} 님이 직접 부대를 넣었어요({day}). 계획은 이 값이 아니라 본인 입력값을 써요.',
+  '4 out {day}': '{day} 4개 동시 출격',
+  'pass until {day}': '월정액 {day}까지',
+  'My siege squads': '내 시즈 부대',
+  'Put in the squads you use in a siege: every plan then uses them for you. Everyone in the alliance sees them.':
+    '시즈 때 쓰는 부대를 넣어 주세요. 이후 모든 계획이 내 부대로 이 값을 써요. 연맹원 모두에게 보여요.',
+  'Your squads are saved: plans now use them for you.':
+    '부대를 저장했어요. 이제 계획이 내 부대로 이 값을 써요.',
+  'Your squads are taken out: plans use the saved ones for you again.':
+    '내 입력을 지웠어요. 계획이 다시 저장된 부대를 써요.',
+  'Save my squads': '내 부대 저장',
+  'Use the saved squads again': '저장된 부대로 되돌리기',
 };
