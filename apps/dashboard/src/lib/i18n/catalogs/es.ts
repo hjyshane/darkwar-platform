@@ -2980,4 +2980,32 @@ export const es: Catalog = {
     'Se quitaron tus escuadrones: los planes vuelven a usar los guardados.',
   'Save my squads': 'Guardar mis escuadrones',
   'Use the saved squads again': 'Volver a usar los escuadrones guardados',
+  'Not captured yet': 'Aún no capturado',
+  Seen: 'Visto',
+  'Not seen': 'No visto',
+  'Score per member per siege': 'Puntuación por miembro y asedio',
+  'Members on the board': 'Miembros en la clasificación',
+  'Top score': 'Puntuación máxima',
+  'Online during the siege': 'En línea durante el asedio',
+  'Board last read': 'Última lectura de la clasificación',
+  'Could not load the siege: {error}': 'No se pudo cargar el asedio: {error}',
+  "No Zombie Siege board has been read yet. It is saved when somebody opens the siege's personal ranking during or after a siege.":
+    'Aún no se ha leído ninguna clasificación de Zombie Siege. Se guarda cuando alguien abre la clasificación individual del asedio durante o después de un asedio.',
+  'Siege day': 'Día del asedio',
+  'Could not load who was online: {error}': 'No se pudo cargar quién estaba en línea: {error}',
+  'Waves survived': 'Oleadas resistidas',
+  Reinforced: 'Envió refuerzos',
+  "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
+    'La puntuación es la clasificación individual del asedio, leída cada vez que alguien la abre; cuenta la lectura más reciente del día. Un guion es un miembro que no estaba en la clasificación cuando se leyó por última vez.',
+  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
+    'Las oleadas resistidas y los refuerzos aún no se capturan: están en el flujo de combate del asedio, que todavía se está estudiando.',
+  'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
+    'En línea indica si el barrido de la lista vio al miembro en el juego entre {from} y {to} (hora del servidor). No visto no significa desconectado: el barrido solo capta parte del tiempo.',
+  'No siege start is captured for this day, so the window is the span of the board reads.':
+    'No se capturó el inicio del asedio para este día, así que la ventana es el intervalo de las lecturas de la clasificación.',
+  'Online during the siege is shown to officers and admins.':
+    'En línea durante el asedio solo lo ven oficiales y administradores.',
+  'no siege board read yet': 'aún no se ha leído ninguna clasificación de asedio',
+  'Members with a score on the siege board.':
+    'Miembros con puntuación en la clasificación del asedio.',
 };

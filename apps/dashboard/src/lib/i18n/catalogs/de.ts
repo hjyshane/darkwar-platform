@@ -2976,4 +2976,32 @@ export const de: Catalog = {
     'Deine Trupps sind entfernt: Pläne nutzen wieder die gespeicherten.',
   'Save my squads': 'Meine Trupps speichern',
   'Use the saved squads again': 'Wieder die gespeicherten Trupps nutzen',
+  'Not captured yet': 'Noch nicht erfasst',
+  Seen: 'Gesehen',
+  'Not seen': 'Nicht gesehen',
+  'Score per member per siege': 'Punkte pro Mitglied und Belagerung',
+  'Members on the board': 'Mitglieder auf der Rangliste',
+  'Top score': 'Höchste Punktzahl',
+  'Online during the siege': 'Online während der Belagerung',
+  'Board last read': 'Rangliste zuletzt gelesen',
+  'Could not load the siege: {error}': 'Die Belagerung konnte nicht geladen werden: {error}',
+  "No Zombie Siege board has been read yet. It is saved when somebody opens the siege's personal ranking during or after a siege.":
+    'Es wurde noch keine Zombie-Siege-Rangliste gelesen. Sie wird gespeichert, wenn jemand während oder nach einer Belagerung die Einzelrangliste der Belagerung öffnet.',
+  'Siege day': 'Belagerungstag',
+  'Could not load who was online: {error}': 'Konnte nicht laden, wer online war: {error}',
+  'Waves survived': 'Überstandene Wellen',
+  Reinforced: 'Verstärkung geschickt',
+  "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
+    'Die Punkte stammen aus der Einzelrangliste der Belagerung, gelesen, wann immer jemand sie öffnet; es zählt die neueste Lesung des Tages. Ein Strich ist ein Mitglied, das bei der letzten Lesung nicht auf der Rangliste stand.',
+  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
+    'Überstandene Wellen und Verstärkungen werden noch nicht erfasst: Sie stecken im Kampfstrom der Belagerung, der noch ausgewertet wird.',
+  'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
+    'Online heißt, dass der Mitgliederabgleich das Mitglied zwischen {from} und {to} (Serverzeit) im Spiel gesehen hat. Nicht gesehen heißt nicht offline: Der Abgleich erfasst nur einen Teil der Zeit.',
+  'No siege start is captured for this day, so the window is the span of the board reads.':
+    'Für diesen Tag ist kein Belagerungsbeginn erfasst, daher ist das Zeitfenster die Spanne der Ranglisten-Lesungen.',
+  'Online during the siege is shown to officers and admins.':
+    'Online während der Belagerung sehen nur Offiziere und Admins.',
+  'no siege board read yet': 'noch keine Belagerungsrangliste gelesen',
+  'Members with a score on the siege board.':
+    'Mitglieder mit Punkten auf der Belagerungsrangliste.',
 };

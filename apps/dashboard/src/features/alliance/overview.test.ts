@@ -4,6 +4,8 @@ import {
   eventHref,
   foldVerdicts,
   kindLabel,
+  latestPerKind,
+  latestPerTeam,
   overviewWindow,
   summariseDuel,
 } from './overview';
@@ -94,6 +96,41 @@ describe('the window and the names', () => {
 
   it('links an event to its own page, or to Participation', () => {
     expect(eventHref('capital_clash')).toBe('#/capital-clash');
+    expect(eventHref('zombie_siege')).toBe('#/zombie-siege');
     expect(eventHref('season_clash')).toBe('#/participation');
+  });
+});
+
+describe('latest only', () => {
+  it('keeps the newest of each event, the later round when a day had two', () => {
+    const events = latestPerKind(
+      foldVerdicts([
+        v('frankie', '2026-12-01', true),
+        v('frankie', '2026-12-08', true, { round: 1 }),
+        v('frankie', '2026-12-08', true, { round: 2 }),
+        v('capital_clash', '2026-11-29', true),
+        v('capital_clash', '2026-11-29', false),
+        v('capital_clash', '2026-12-13', null),
+      ]),
+    );
+    expect(events.map((e) => `${e.kind}@${e.day}#${e.round}`)).toEqual([
+      'capital_clash@2026-12-13#1',
+      'frankie@2026-12-08#2',
+    ]);
+  });
+
+  it('keeps the newest Black Gold battle of each team, team A first', () => {
+    const battle = (team_index: number, battle_ended_at: string) => ({
+      team_index,
+      battle_ended_at,
+    });
+    expect(
+      latestPerTeam([
+        battle(2, '2026-12-06T12:00:00+00:00'),
+        battle(1, '2026-12-03T21:00:00+00:00'),
+        battle(2, '2026-12-10T12:00:00+00:00'),
+        battle(1, '2026-12-07T21:00:00+00:00'),
+      ]),
+    ).toEqual([battle(1, '2026-12-07T21:00:00+00:00'), battle(2, '2026-12-10T12:00:00+00:00')]);
   });
 });

@@ -2951,4 +2951,31 @@ export const vi: Catalog = {
     'Đã gỡ đội của bạn: kế hoạch lại dùng các đội đã lưu.',
   'Save my squads': 'Lưu đội của tôi',
   'Use the saved squads again': 'Dùng lại các đội đã lưu',
+  'Not captured yet': 'Chưa thu thập',
+  Seen: 'Đã thấy',
+  'Not seen': 'Không thấy',
+  'Score per member per siege': 'Điểm mỗi thành viên mỗi trận công thành',
+  'Members on the board': 'Thành viên trên bảng',
+  'Top score': 'Điểm cao nhất',
+  'Online during the siege': 'Trực tuyến trong trận công thành',
+  'Board last read': 'Lần đọc bảng gần nhất',
+  'Could not load the siege: {error}': 'Không tải được trận công thành: {error}',
+  "No Zombie Siege board has been read yet. It is saved when somebody opens the siege's personal ranking during or after a siege.":
+    'Chưa đọc bảng Zombie Siege nào. Bảng được lưu khi có người mở bảng xếp hạng cá nhân của trận công thành trong hoặc sau trận.',
+  'Siege day': 'Ngày công thành',
+  'Could not load who was online: {error}': 'Không tải được ai đã trực tuyến: {error}',
+  'Waves survived': 'Số đợt trụ được',
+  Reinforced: 'Đã gửi tiếp viện',
+  "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
+    'Điểm là bảng xếp hạng cá nhân của trận công thành, được đọc mỗi khi có người mở; lần đọc mới nhất trong ngày được tính. Dấu gạch là thành viên không có trên bảng ở lần đọc gần nhất.',
+  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
+    'Số đợt trụ được và tiếp viện chưa được thu thập: chúng nằm trong luồng trận đấu của trận công thành, vẫn đang được phân tích.',
+  'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
+    'Trực tuyến là việc quét danh sách có thấy thành viên trong trò chơi từ {from} đến {to} (giờ máy chủ) hay không. Không thấy không có nghĩa là ngoại tuyến: việc quét chỉ bắt được một phần thời gian.',
+  'No siege start is captured for this day, so the window is the span of the board reads.':
+    'Ngày này không thu thập được giờ bắt đầu công thành, nên khung thời gian là khoảng các lần đọc bảng.',
+  'Online during the siege is shown to officers and admins.':
+    'Trực tuyến trong trận công thành chỉ hiển thị cho sĩ quan và quản trị viên.',
+  'no siege board read yet': 'chưa đọc bảng công thành nào',
+  'Members with a score on the siege board.': 'Thành viên có điểm trên bảng công thành.',
 };

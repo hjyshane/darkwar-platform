@@ -6,6 +6,7 @@ import { type Translate, useT } from '../../lib/i18n';
 import { SERVER_ZONE, zonedDayKey } from '../../lib/timezone';
 import { type Battle, fetchBattles, outcome, teamLabel } from '../blackGold/data';
 import { fetchAllEventKinds } from '../participation/data';
+import { type SiegeSummary, fetchSiegeDay, siegeDayKey, summariseSiege } from '../siege/data';
 import {
   type EventSummary,
   eventHref,
@@ -13,6 +14,8 @@ import {
   fetchVerdicts,
   foldVerdicts,
   kindLabel,
+  latestPerKind,
+  latestPerTeam,
   overviewWindow,
   summariseDuel,
 } from './overview';
@@ -38,7 +41,12 @@ export function AllianceOverview({ allianceId, now }: { allianceId: string; now?
   return (
     <div className="alliance-stack">
       <DuelPanel allianceId={allianceId} fromDay={window.fromDay} />
-      <EventsPanel from={window.from} fromDay={window.fromDay} to={window.to} />
+      <EventsPanel
+        allianceId={allianceId}
+        from={window.from}
+        fromDay={window.fromDay}
+        to={window.to}
+      />
     </div>
   );
 }
@@ -122,7 +130,79 @@ function verdictFigures(event: EventSummary, t: Translate): string {
   return parts.length === 0 ? '—' : parts.join(' · ');
 }
 
-function EventsPanel({ from, to, fromDay }: { from: string; to: string; fromDay: string }) {
+function EventRow({
+  event,
+  labels,
+}: {
+  event: EventSummary;
+  labels: Readonly<Record<string, string>>;
+}) {
+  const t = useT();
+  return (
+    <tr>
+      <td className="label">
+        <a href={eventHref(event.kind)}>
+          {kindLabel(event.kind, labels)}
+          {event.round > 1 ? ` · ${t('round {round}', { round: event.round })}` : ''}
+        </a>
+      </td>
+      <td>{event.day}</td>
+      {/* Only Black Gold has a result we read. */}
+      <td>—</td>
+      <td title={t('Not known is not absent: nobody recorded them either way.')}>
+        {t('{count} of {total}', {
+          count: event.present,
+          total: event.present + event.absent + event.unknown,
+        })}
+        {event.unknown > 0 ? ` · ${t('{count} not known', { count: event.unknown })}` : ''}
+      </td>
+      <td>{verdictFigures(event, t)}</td>
+    </tr>
+  );
+}
+
+/** The latest Zombie Siege (0383): who is on its board and their total. No
+ * result: the alliance board (type 18) is not stored. */
+function SiegeRow({ summary }: { summary: SiegeSummary | null }) {
+  const t = useT();
+  return (
+    <tr>
+      <td className="label">
+        <a href="#/zombie-siege">{t('Zombie Siege')}</a>
+      </td>
+      {summary === null ? (
+        <td className="subtle" colSpan={4}>
+          {t('no siege board read yet')}
+        </td>
+      ) : (
+        <>
+          <td>{summary.heldOn}</td>
+          <td>—</td>
+          <td title={t('Members with a score on the siege board.')}>
+            {t('{count} of {total}', { count: summary.scored, total: summary.members })}
+          </td>
+          <td>
+            {summary.total === null
+              ? '—'
+              : t('{amount} score', { amount: compact.format(summary.total) })}
+          </td>
+        </>
+      )}
+    </tr>
+  );
+}
+
+function EventsPanel({
+  allianceId,
+  from,
+  to,
+  fromDay,
+}: {
+  allianceId: string;
+  from: string;
+  to: string;
+  fromDay: string;
+}) {
   const alwaysListed = useSiteSetting(ALLIANCE_OVERVIEW_ALWAYS_LISTED);
   const overviewDays = useSiteSetting(ALLIANCE_OVERVIEW_DAYS);
   const t = useT();
@@ -134,14 +214,28 @@ function EventsPanel({ from, to, fromDay }: { from: string; to: string; fromDay:
   // keys: one answer in the cache, whichever screen asked first.
   const battles = useQuery({ queryKey: ['blackGold', 'battles'], queryFn: fetchBattles });
   const kinds = useQuery({ queryKey: ['attendance-kinds-all'], queryFn: fetchAllEventKinds });
+  // The Zombie Siege tab's own read of the latest siege, under its key.
+  const siege = useQuery({
+    queryKey: siegeDayKey(allianceId, null),
+    queryFn: () => fetchSiegeDay(null),
+  });
 
   const labels: Record<string, string> = Object.fromEntries(
     (kinds.data ?? []).map((entry) => [entry.kind, entry.label]),
   );
-  const events = foldVerdicts(verdicts.data ?? []);
-  const recentBattles = (battles.data ?? []).filter(
-    (battle) => zonedDayKey(battle.battle_ended_at, SERVER_ZONE) >= fromDay,
+  // The newest of each event only, and of each Black Gold team (owner,
+  // 2026-12-11): a fortnight of Frankie was a column of near-identical rows.
+  const events = latestPerKind(foldVerdicts(verdicts.data ?? []));
+  const recentBattles = latestPerTeam(
+    (battles.data ?? []).filter(
+      (battle) => zonedDayKey(battle.battle_ended_at, SERVER_ZONE) >= fromDay,
+    ),
   );
+  // The latest siege whatever its age: sieges come about once a month, so a
+  // fortnight's window would leave the row empty most of the time. A siege
+  // that failed to load drops its row rather than the whole table.
+  const latestSiege = siege.data === undefined ? null : summariseSiege(siege.data);
+  const siegeDay = latestSiege?.heldOn ?? '';
   // Named even when not held, so a blank is an answer rather than a gap.
   const notHeld = alwaysListed.filter((kind) => !events.some((event) => event.kind === kind));
   const loading = verdicts.isPending || battles.isPending;
@@ -201,29 +295,19 @@ function EventsPanel({ from, to, fromDay }: { from: string; to: string; fromDay:
                   </td>
                 </tr>
               )}
-              {events.map((event) => (
-                <tr key={`${event.kind}:${event.day}:${event.round}`}>
-                  <td className="label">
-                    <a href={eventHref(event.kind)}>
-                      {kindLabel(event.kind, labels)}
-                      {event.round > 1 ? ` · ${t('round {round}', { round: event.round })}` : ''}
-                    </a>
-                  </td>
-                  <td>{event.day}</td>
-                  {/* Only Black Gold has a result we read. */}
-                  <td>—</td>
-                  <td title={t('Not known is not absent: nobody recorded them either way.')}>
-                    {t('{count} of {total}', {
-                      count: event.present,
-                      total: event.present + event.absent + event.unknown,
-                    })}
-                    {event.unknown > 0
-                      ? ` · ${t('{count} not known', { count: event.unknown })}`
-                      : ''}
-                  </td>
-                  <td>{verdictFigures(event, t)}</td>
-                </tr>
-              ))}
+              {/* The siege sits among the others by its date; with none read,
+                  after them. */}
+              {events
+                .filter((event) => event.day >= siegeDay)
+                .map((event) => (
+                  <EventRow event={event} key={`${event.kind}:${event.day}`} labels={labels} />
+                ))}
+              {siege.data !== undefined && <SiegeRow summary={latestSiege} />}
+              {events
+                .filter((event) => event.day < siegeDay)
+                .map((event) => (
+                  <EventRow event={event} key={`${event.kind}:${event.day}`} labels={labels} />
+                ))}
               {notHeld.map((kind) => (
                 <tr key={`none:${kind}`}>
                   <td className="label">

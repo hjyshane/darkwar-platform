@@ -130,6 +130,13 @@ export const ROUTE_DEFS = {
     section: 'alliance',
     tabKey: 'events',
   },
+  // Each member's siege score, online during it (0383, 0389).
+  zombieSiege: {
+    hash: '#/zombie-siege',
+    icon: 'participation',
+    section: 'alliance',
+    tabKey: 'events',
+  },
   participation: {
     hash: '#/participation',
     icon: 'participation',

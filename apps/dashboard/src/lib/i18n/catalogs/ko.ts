@@ -2933,4 +2933,32 @@ export const ko: Catalog = {
     '내 입력을 지웠어요. 계획이 다시 저장된 부대를 써요.',
   'Save my squads': '내 부대 저장',
   'Use the saved squads again': '저장된 부대로 되돌리기',
+  'Not captured yet': '아직 수집 안 됨',
+  Seen: '보임',
+  'Not seen': '안 보임',
+  'Score per member per siege': '시즈마다 멤버별 점수',
+  'Members on the board': '보드에 오른 멤버',
+  'Top score': '최고 점수',
+  'Online during the siege': '시즈 중 온라인',
+  'Board last read': '보드 마지막 읽기',
+  'Could not load the siege: {error}': '시즈를 불러오지 못했어요: {error}',
+  "No Zombie Siege board has been read yet. It is saved when somebody opens the siege's personal ranking during or after a siege.":
+    '아직 읽은 Zombie Siege 보드가 없어요. 시즈 중이나 끝난 뒤 누군가 시즈 개인 랭킹을 열면 저장돼요.',
+  'Siege day': '시즈 날짜',
+  'Could not load who was online: {error}': '누가 온라인이었는지 불러오지 못했어요: {error}',
+  'Waves survived': '버틴 웨이브',
+  Reinforced: '증원',
+  "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
+    '점수는 시즈 개인 랭킹이에요. 누군가 열 때마다 읽고, 그날 가장 최근 읽기를 써요. 대시는 마지막으로 읽었을 때 보드에 없던 멤버예요.',
+  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
+    '버틴 웨이브와 증원은 아직 수집하지 않아요: 시즈 전투 스트림에 있고, 아직 해석 중이에요.',
+  'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
+    '온라인은 {from}부터 {to}(서버 시각) 사이에 명단 확인이 그 멤버를 게임 안에서 봤는지예요. 안 보임이 오프라인은 아니에요: 명단 확인은 일부 시간만 잡아요.',
+  'No siege start is captured for this day, so the window is the span of the board reads.':
+    '이날 시즈 시작 시각이 수집되지 않아서 보드를 읽은 시각들의 범위를 기준으로 했어요.',
+  'Online during the siege is shown to officers and admins.':
+    '시즈 중 온라인은 간부와 관리자에게만 보여요.',
+  'no siege board read yet': '아직 읽은 시즈 보드 없음',
+  'Members with a score on the siege board.': '시즈 보드에 점수가 있는 멤버.',
+  'Zombie Siege': '좀비 시즈',
 };

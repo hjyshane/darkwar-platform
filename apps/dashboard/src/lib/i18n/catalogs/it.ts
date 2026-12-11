@@ -2988,4 +2988,32 @@ export const it: Catalog = {
     'Le tue squadre sono state tolte: i piani usano di nuovo quelle salvate.',
   'Save my squads': 'Salva le mie squadre',
   'Use the saved squads again': 'Usa di nuovo le squadre salvate',
+  'Not captured yet': 'Non ancora acquisito',
+  Seen: 'Visto',
+  'Not seen': 'Non visto',
+  'Score per member per siege': 'Punteggio per membro per assedio',
+  'Members on the board': 'Membri in classifica',
+  'Top score': 'Punteggio massimo',
+  'Online during the siege': "Online durante l'assedio",
+  'Board last read': 'Ultima lettura della classifica',
+  'Could not load the siege: {error}': "Impossibile caricare l'assedio: {error}",
+  "No Zombie Siege board has been read yet. It is saved when somebody opens the siege's personal ranking during or after a siege.":
+    "Nessuna classifica di Zombie Siege è stata ancora letta. Viene salvata quando qualcuno apre la classifica individuale dell'assedio durante o dopo un assedio.",
+  'Siege day': "Giorno dell'assedio",
+  'Could not load who was online: {error}': 'Impossibile caricare chi era online: {error}',
+  'Waves survived': 'Ondate superate',
+  Reinforced: 'Rinforzi inviati',
+  "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
+    "Il punteggio è la classifica individuale dell'assedio, letta ogni volta che qualcuno la apre; conta la lettura più recente del giorno. Un trattino è un membro che non era in classifica all'ultima lettura.",
+  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
+    "Ondate superate e rinforzi non sono ancora acquisiti: sono nel flusso di battaglia dell'assedio, ancora in fase di studio.",
+  'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
+    "Online indica se la rilevazione dell'elenco ha visto il membro in gioco tra {from} e {to} (ora del server). Non visto non significa offline: la rilevazione coglie solo una parte del tempo.",
+  'No siege start is captured for this day, so the window is the span of the board reads.':
+    "Per questo giorno non è stato acquisito l'inizio dell'assedio, quindi la finestra è l'intervallo delle letture della classifica.",
+  'Online during the siege is shown to officers and admins.':
+    "Online durante l'assedio è visibile solo a ufficiali e amministratori.",
+  'no siege board read yet': "nessuna classifica dell'assedio ancora letta",
+  'Members with a score on the siege board.':
+    "Membri con un punteggio nella classifica dell'assedio.",
 };
