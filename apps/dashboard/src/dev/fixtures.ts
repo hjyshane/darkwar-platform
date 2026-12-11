@@ -425,6 +425,8 @@ const CAPABILITIES = [
   },
   // 0251. Officers and admins by default.
   { capability: 'giftcodes.manage', label: 'Manage gift codes', description: '', sort_order: 140 },
+  // 0186. Officers set a migration's two instants and keep its candidate list.
+  { capability: 'migration.manage', label: 'Manage migrations', description: '', sort_order: 150 },
 ];
 
 const ROLES = ['viewer', 'member', 'officer', 'admin'] as const;
@@ -882,6 +884,7 @@ const ALARM_DELIVERIES_KEY = [
 export const HIVE_FORMATION_ID = '11111111-1111-4111-8111-1111111111f1';
 
 const MIGRATION_ID = '11111111-1111-4111-8111-1111111111e1';
+const EARLIER_MIGRATION_ID = '11111111-1111-4111-8111-1111111111e0';
 
 function migrationServer(serverId: number, counts: Record<string, number>) {
   return {
@@ -3276,8 +3279,78 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   // Server migration — one event, window open (settled_at null), a few moves.
   [
     ['migration', 'events'],
-    [{ event_id: MIGRATION_ID, name: 'Migration 1', baseline_at: ago(4320), settled_at: null }],
+    [
+      { event_id: MIGRATION_ID, name: 'Migration 1', baseline_at: ago(4320), settled_at: null },
+      {
+        event_id: EARLIER_MIGRATION_ID,
+        name: 'Migration 0',
+        baseline_at: ago(60 * 24 * 60),
+        settled_at: ago(59 * 24 * 60),
+      },
+    ],
   ],
+  // Candidates are kept per migration (0384): each has its own list and columns.
+  [
+    ['migration', 'candidates-saved', MIGRATION_ID],
+    [
+      {
+        candidate_id: '11111111-1111-4111-8111-11111111c001',
+        query: 'Nightfall',
+        game_uid: null,
+        desired_alliance_id: null,
+        extra: { '11111111-1111-4111-8111-11111111d002': 'Asked' },
+      },
+    ],
+  ],
+  [
+    ['migration', 'candidates-saved', MIGRATION_ID, 'columns'],
+    [
+      {
+        column_id: '11111111-1111-4111-8111-11111111d001',
+        label: 'Notes',
+        sort_order: 10,
+        kind: 'note',
+        options: [],
+      },
+      {
+        column_id: '11111111-1111-4111-8111-11111111d002',
+        label: 'Status',
+        sort_order: 20,
+        kind: 'dropdown',
+        options: ['Asked', 'Accepted'],
+      },
+    ],
+  ],
+  [
+    ['migration', 'candidates-saved', EARLIER_MIGRATION_ID],
+    [
+      {
+        candidate_id: '11111111-1111-4111-8111-11111111c101',
+        query: 'Old Friend',
+        game_uid: null,
+        desired_alliance_id: null,
+        extra: { '11111111-1111-4111-8111-11111111d101': 'moved in week 2' },
+      },
+    ],
+  ],
+  [
+    ['migration', 'candidates-saved', EARLIER_MIGRATION_ID, 'columns'],
+    [
+      {
+        column_id: '11111111-1111-4111-8111-11111111d101',
+        label: 'Notes',
+        sort_order: 10,
+        kind: 'note',
+        options: [],
+      },
+    ],
+  ],
+  [['migration', 'candidates-saved', 'alliances'], []],
+  [['migration', 'board'], null],
+  [['migration', 'candidates-lookup', { names: ['Nightfall'], uids: [] }], []],
+  [['migration', 'candidates-seen', { names: ['Nightfall'], uids: [] }], []],
+  [['migration', 'candidates-lookup', { names: ['Old Friend'], uids: [] }], []],
+  [['migration', 'candidates-seen', { names: ['Old Friend'], uids: [] }], []],
   [
     ['migration', 'servers', MIGRATION_ID],
     [
