@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseMembers, parseParams, parsePlan } from './data';
+import { paramsPatch, parseMembers, parseParams, parsePlan } from './data';
 import { DEFAULT_PARAMS } from './model';
 
 const FILE = {
@@ -113,9 +113,66 @@ describe('a stored plan', () => {
 });
 
 describe('parameters', () => {
-  it('are the defaults unless an officer set the guard', () => {
-    expect(parseParams({})).toBe(DEFAULT_PARAMS);
+  it('are the defaults with the guard an officer set', () => {
+    expect(parseParams(null)).toBe(DEFAULT_PARAMS);
+    expect(parseParams({})).toEqual(DEFAULT_PARAMS);
     expect(parseParams({ guard: 0.8 }).guard).toBe(0.8);
-    expect(parseParams({ guard: 7 })).toBe(DEFAULT_PARAMS);
+    expect(parseParams({ guard: 7 })).toEqual(DEFAULT_PARAMS);
+  });
+
+  it('take a refit, value by value: a bad one keeps its default', () => {
+    const params = parseParams({
+      basePoints: 90000,
+      pointsPerUnit: 0.009,
+      reinforcePace: 'fast',
+      maxReinforcements: 7.5,
+      outShare: 3,
+      clear: { a: 3, b: 2.5 },
+      squadCp: { a: 8.4 },
+      waves: [{ zombies: 1 }],
+    });
+    expect(params.basePoints).toBe(90000);
+    expect(params.pointsPerUnit).toBe(0.009);
+    expect(params.reinforcePace).toBe(DEFAULT_PARAMS.reinforcePace);
+    expect(params.maxReinforcements).toBe(DEFAULT_PARAMS.maxReinforcements);
+    expect(params.outShare).toBe(DEFAULT_PARAMS.outShare);
+    expect(params.clear).toEqual({ a: 3, b: 2.5 });
+    expect(params.squadCp).toEqual(DEFAULT_PARAMS.squadCp);
+    expect(params.waves).toBe(DEFAULT_PARAMS.waves);
+  });
+
+  it('a refit survives a plan being saved: only what differs is stored', () => {
+    expect(paramsPatch(DEFAULT_PARAMS)).toEqual({ guard: DEFAULT_PARAMS.guard });
+    const refit = parseParams({ guard: 0.5, basePoints: 90000, clear: { a: 3, b: 2.5 } });
+    const patch = paramsPatch(refit);
+    expect(patch).toEqual({ guard: 0.5, basePoints: 90000, clear: { a: 3, b: 2.5 } });
+    expect(parseParams(patch)).toEqual(refit);
+    const waves = DEFAULT_PARAMS.waves.map((w) => ({ ...w, ownPoints: w.ownPoints + 1 }));
+    expect(parseParams(paramsPatch(parseParams({ waves }))).waves).toEqual(waves);
+  });
+});
+
+describe('members keep where they live', () => {
+  it('city, pace and where the garrison figure came from survive a save', () => {
+    const [member] = parseMembers([
+      {
+        id: 'a',
+        gFull: 1,
+        pos: 441425,
+        pace: 0.83,
+        garrisonSource: 'arena',
+        garrisonSeen: '2026-12-04',
+        squads: [],
+      },
+    ]);
+    expect(member).toMatchObject({
+      pos: 441425,
+      pace: 0.83,
+      garrisonSource: 'arena',
+      garrisonSeen: '2026-12-04',
+    });
+    const [bad] = parseMembers([{ id: 'b', gFull: 1, pos: -3, pace: 0, squads: [] }]);
+    expect(bad?.pos).toBeUndefined();
+    expect(bad?.pace).toBeUndefined();
   });
 });

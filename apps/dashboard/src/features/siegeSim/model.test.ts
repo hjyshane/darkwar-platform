@@ -12,6 +12,10 @@ import {
   optimize,
   pClear,
   sentSet,
+  switchOf,
+  tiles,
+  walkGuardOk,
+  walkSeconds,
 } from './model';
 
 // Four members: a strong one with a default garrison lineup, a middling one,
@@ -176,5 +180,127 @@ describe('the search', () => {
     const plan = await eachForThemselves(MEMBERS, {}, DEFAULT_PARAMS);
     const e = evaluate(MEMBERS, plan, DEFAULT_PARAMS);
     expect(e.total).toBeGreaterThan(evaluate(MEMBERS, {}, DEFAULT_PARAMS).total);
+  });
+});
+
+describe('the walk between the phases (0386)', () => {
+  // Strong at (424, 441), Weak 25.18 tiles away at (399, 438), Mid far off at
+  // (99, 138): about 445 tiles from Strong.
+  const placed: Member[] = MEMBERS.map((m) =>
+    m.id === 'a'
+      ? { ...m, pos: 441425, pace: 0.8 }
+      : m.id === 'c'
+        ? { ...m, pos: 438400 }
+        : m.id === 'b'
+          ? { ...m, pos: 138100 }
+          : m,
+  );
+  const byId = new Map(placed.map((m) => [m.id, m]));
+  const strong = placed[0] as Member;
+
+  it('measures tiles between map points and walks them at the reinforcement pace', () => {
+    expect(tiles(441425, 438400)).toBeCloseTo(25.179, 3);
+    // 25.18 tiles x 0.8 s (Strong's join pace) x 1.35 (a reinforcement is slower).
+    expect(walkSeconds(strong, 441425, 438400, DEFAULT_PARAMS)).toBeCloseTo(27.19, 2);
+    // Unknown pace: the default 0.83.
+    expect(walkSeconds({ ...strong, pace: null }, 441425, 438400, DEFAULT_PARAMS)).toBeCloseTo(
+      28.21,
+      2,
+    );
+    expect(walkSeconds(strong, null, 438400, DEFAULT_PARAMS)).toBe(0);
+  });
+
+  it('costs nothing for a squad that stays, or a walk inside the gap between waves', () => {
+    expect(switchOf(strong, { A: 'c', B: 'c' }, byId, DEFAULT_PARAMS)).toEqual({
+      seconds: 0,
+      missed: 0,
+    });
+    // Home, then to Weak: 27 s, inside the 90 between waves 20 and 21.
+    const near = switchOf(strong, { A: null, B: 'c' }, byId, DEFAULT_PARAMS);
+    expect(near.seconds).toBeCloseTo(27.19, 2);
+    expect(near.missed).toBe(0);
+  });
+
+  it('makes a long walk leave early: back home from Weak, out to the far city', () => {
+    const far = switchOf(strong, { A: 'c', B: 'b' }, byId, DEFAULT_PARAMS);
+    // 27 s home, then about 480 s out: 507 s, so it leaves 5 waves early.
+    expect(far.seconds).toBeGreaterThan(500);
+    expect(far.missed).toBe(Math.ceil((far.seconds - 90) / 90));
+    expect(switchOf(strong, { A: 'c', B: 'b' }, new Map(), DEFAULT_PARAMS).missed).toBe(0);
+  });
+
+  it('takes the squad out of its phase-A city for the waves it leaves early', () => {
+    const plan: Plan = { a1: { A: 'c', B: 'b' } };
+    const walked = evaluate(placed, plan, DEFAULT_PARAMS);
+    const instant = evaluate(MEMBERS, plan, DEFAULT_PARAMS);
+    const missed = switchOf(strong, plan.a1, byId, DEFAULT_PARAMS).missed;
+    // Weak keeps the squad for waves 1..20-missed, then loses it.
+    const weak = (e: typeof walked) => e.members.c?.holds ?? [];
+    expect(weak(walked).slice(0, 20 - missed)).toEqual(weak(instant).slice(0, 20 - missed));
+    expect(weak(walked)[19]).toBeLessThan(weak(instant)[19] ?? 0);
+    expect(walked.members.c?.holds).toHaveLength(25);
+    // Fewer waves fought there: fewer reinforcement points for Strong.
+    expect(walked.members.a?.reinforce).toBeLessThan(instant.members.a?.reinforce ?? 0);
+    // One entry per city the squad stood in, however many segments.
+    expect(walked.members.a?.given.map((g) => [g.phase, g.to])).toEqual([
+      ['A', 'c'],
+      ['B', 'b'],
+    ]);
+  });
+
+  it('leaves its owner short while a squad that was home walks out early', () => {
+    const plan: Plan = { a1: { A: null, B: 'b' } };
+    const walked = evaluate(placed, plan, DEFAULT_PARAMS);
+    const instant = evaluate(MEMBERS, plan, DEFAULT_PARAMS);
+    expect(switchOf(strong, plan.a1, byId, DEFAULT_PARAMS).missed).toBeGreaterThan(0);
+    expect(walked.members.a?.own).toBeLessThanOrEqual(instant.members.a?.own ?? 0);
+    expect(walked.members.a?.holds[19]).toBeLessThan(instant.members.a?.holds[19] ?? 0);
+  });
+});
+
+describe('the burn guard and the walk (0386)', () => {
+  // Home at (424, 441); a weak city 100 tiles north at (424, 341): 100 tiles x
+  // 0.83 s x 1.35 = 112 s, so a squad home in phase A bound there leaves one
+  // wave early, and wave 20 is fought with the garrison it leaves behind.
+  const home: Member = {
+    id: 'h',
+    name: 'Home',
+    gFull: 0.5,
+    gOut: 0.2,
+    maxOut: 3,
+    pos: 441425,
+    squads: [{ id: 'h1', cp: 0.5, heroes: [] }],
+  };
+  const far: Member = {
+    id: 'w',
+    name: 'Far',
+    gFull: 0.01,
+    gOut: 0.01,
+    maxOut: 3,
+    pos: 341425,
+    squads: [],
+  };
+  const members = [home, far];
+  const byId = new Map(members.map((m) => [m.id, m]));
+
+  it('sees phase A short a squad that leaves early, where guardOk cannot', () => {
+    const plan: Plan = { h1: { A: null, B: 'w' } };
+    expect(switchOf(home, plan.h1, byId, DEFAULT_PARAMS).missed).toBe(1);
+    expect(guardOk(home, sentSet(home, plan, 'A'), 'A', DEFAULT_PARAMS)).toBe(true);
+    expect(walkGuardOk(home, plan, byId, DEFAULT_PARAMS)).toBe(false);
+    // The squad's walk is the problem: without a city, no walk, no breach.
+    expect(walkGuardOk({ ...home, pos: null }, plan, byId, DEFAULT_PARAMS)).toBe(true);
+    // Guard off: nothing to keep.
+    expect(walkGuardOk(home, plan, byId, { ...DEFAULT_PARAMS, guard: 0 })).toBe(true);
+  });
+
+  it('keeps the optimizer from walking a squad out under the guard', async () => {
+    const plan = await optimize(members, {}, DEFAULT_PARAMS, { kind: 'alliance' });
+    expect(walkGuardOk(home, plan, byId, DEFAULT_PARAMS)).toBe(true);
+    const e = evaluate(members, plan, DEFAULT_PARAMS);
+    const alone = evaluate(members, {}, DEFAULT_PARAMS);
+    // Wave 20 held alone above the guard; it still does.
+    expect(alone.members.h?.holds[19]).toBeGreaterThanOrEqual(DEFAULT_PARAMS.guard);
+    expect(e.members.h?.holds[19]).toBeGreaterThanOrEqual(DEFAULT_PARAMS.guard - 1e-9);
   });
 });

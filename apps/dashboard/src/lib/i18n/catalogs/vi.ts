@@ -2881,4 +2881,23 @@ export const vi: Catalog = {
   '{name} can have only {count} squads out at once.':
     '{name} chỉ được có {count} đội ra ngoài cùng lúc.',
   '{squad} in waves {waves}': '{squad} ở đợt {waves}',
+  // The siege simulator's game data, walks and model values (0386).
+  '{count} members after the update. Save to keep them.':
+    '{count} thành viên sau khi cập nhật. Hãy lưu để giữ lại.',
+  'Model values loaded. Save to keep them.': 'Đã tải giá trị mô hình. Hãy lưu để giữ lại.',
+  'Filled in from game data (rally lineups, arena decks, cities): not saved yet.':
+    'Điền từ dữ liệu game (đội hình tập kết, đội thủ đấu trường, thành): chưa lưu.',
+  'Game data unavailable: {error}': 'Không có dữ liệu game: {error}',
+  'Update from game data': 'Cập nhật từ dữ liệu game',
+  'Adds members and lineups the game has shown since; keeps what was imported or typed.':
+    'Thêm thành viên và đội hình game đã hiện từ đó; giữ nguyên những gì đã nhập hoặc gõ tay.',
+  '{seconds} s walk: leaves after wave {wave}': 'Hành quân {seconds} giây: rời đi sau đợt {wave}',
+  '{seconds} s walk': 'Hành quân {seconds} giây',
+  'Model values': 'Giá trị mô hình',
+  'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.':
+    'Cơ bản {base} điểm · {perUnit} điểm mỗi đơn vị chiến đấu · hành quân {pace} giây mỗi ô × {slower}.',
+  'Not saved yet.': 'Chưa lưu.',
+  'Load model values (JSON)': 'Tải giá trị mô hình (JSON)',
+  'Download model values': 'Tải xuống giá trị mô hình',
+  'Back to the 2026-12-10 fit': 'Quay về bộ số 2026-12-10',
 };

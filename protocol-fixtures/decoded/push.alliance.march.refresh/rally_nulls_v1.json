@@ -1,0 +1,66 @@
+{
+  "observation_id": "00000000-0000-4000-8000-00000000d385",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "push.alliance.march.refresh",
+  "captured_at": "2026-12-10T16:39:22.662872Z",
+  "collected_from_server_id": 580,
+  "payload": {
+    "uuid": 1446080795105182887,
+    "leaderMarch": {
+      "abbr": "T59c",
+      "armyBytes": "",
+      "endTime": 1796920788932,
+      "headSkinET": 0,
+      "headSkinId": 20051,
+      "monthCardEndTime": 0,
+      "ownerIcon": "",
+      "ownerIconVer": 16,
+      "ownerName": "P0082xxxxxxxxxx",
+      "ownerUid": "9008291043000578",
+      "path": "649611;647606",
+      "startId": 649611,
+      "startTime": 1796920722476,
+      "status": 6,
+      "target": 7,
+      "targetPos": 647606,
+      "teamUuid": 1446080795105182887,
+      "uuid": 1446080795105182886
+    },
+    "members": [
+      {
+        "armyBytes": "b64:CjUI+peeARD6l54BGKWIieik2uCIFCIQOTkxNDc3ODU2NTAwMDU4MDD6l54BOPqXngFFY9CAQxKUBQoPCgYxMDcyMDkQAxjMTkgCEmYIiaQBEAEYASABKgcImqDkBBAPKgcI/qDkBBAMKgcI4qHkBBALMPWJiabGzbSFEzjIAUAEYAJqBgj0gxkQKGoGCKCGGRAUagYIvIUZEBRqBgjYhBkQHnBoegYIiaQBEAuAAaidkwESXwj6BxBoGAEgAioHCLrq4wQQBSoHCJ7r4wQQDSoHCNDr4wQQASoHCNbp4wQQDDDviImav/O76xI4yAFABmACagQI1PYSagYIgPkSEBRqBAic+BJqBgi49xIQFIABgPxcEl4I+VUQARgBIAMqBwj6gOQEEA8qBwjegeQEEA8qBwjCguQEEA8wsoiJoPjXwvgSOMgBQARIBGACagYI9IMZEBVqBgighhkQFGoGCJz4EhAeagYI2IQZEBRwaIABwPdqElwI6wcQLRgBIAQqBwjii+MEEA8qBwiCxOMEEA8qBwjGjOMEEA8wkYiJ4JSSgpgTOMgBQARIAmACagYI9IMZEBRqBgighhkQFGoECJz4EmoGCLj3EhAecGiAAezoXxJhCPsHEAEYASAFKgcIuPPjBBABKgcIvvHjBBARKgcIovLjBBALKgcIhvPjBBAaMOKIieS197vrEjjIAUAGYAJqBgjU9hIQFGoECID5EmoECJz4EmoGCLj3EhAVcGiAAaCoYRoJUDkxNDd4eHh4IgRUNTljMAlYtpwBYgkIqcACFQCwM0aCATAI1gESBAgBEBQSBAgCEBMSBAgDEBMSBAgEEBQSBAgFEBMSBAgGEBMaBwiOueIEEAWKASoIAxIICLjqDhACGAUSCAj4qA8QARgJEggIsMAPEAEYCRIICOCwDxABGAmSAQIIAZoBAKIBBwjbARDRyWXIswTEBCADRdWLQU8=",
+        "endTime": 0,
+        "headSkinET": 0,
+        "headSkinId": 20022,
+        "ownerIcon": "",
+        "ownerIconVer": 9,
+        "ownerUid": "9914778565000580",
+        "startId": 0,
+        "startTime": 1796920762489,
+        "targetPos": 649611,
+        "teamUuid": 1446080795105182887,
+        "uuid": 1446080795109377061
+      },
+      {
+        "abbr": "T59c",
+        "armyBytes": null,
+        "endTime": 1796920785932,
+        "monthCardEndTime": 0,
+        "ownerIcon": "",
+        "ownerIconVer": 12,
+        "ownerName": "P8343xxx",
+        "ownerUid": "9834342221000580",
+        "path": "638636;649611",
+        "startId": 638636,
+        "startTime": 1796920762516,
+        "status": 1,
+        "target": 6,
+        "targetPos": 649611,
+        "teamUuid": 1446080795105182887,
+        "uuid": 1446080795109377062
+      }
+    ]
+  },
+  "schema_version": 1,
+  "direction": "inbound"
+}

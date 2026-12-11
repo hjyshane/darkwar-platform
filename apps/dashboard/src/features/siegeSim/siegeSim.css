@@ -143,3 +143,20 @@
   color: var(--fg-muted);
   font-weight: 400;
 }
+
+/* The walk between the phases, under the wave 21-25 choice (0386). */
+.siege-walk {
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  margin-top: 2px;
+}
+
+.siege-walk.late {
+  color: var(--danger-fg);
+}
+
+.siege-model {
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+}

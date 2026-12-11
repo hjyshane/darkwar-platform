@@ -6,17 +6,34 @@
 // prediction so a reader can see how far to trust it. Members read; officers
 // with data.enter import the members, correct them and save the plan the
 // alliance will use.
+//
+// Since 0386 the members need no file: with nothing saved, the page builds
+// them from the game (rally lineups, arena decks, cities and paces) and an
+// officer saves them; later, "Update from game data" adds what the game has
+// shown since without touching what an officer imported or typed.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ChangeEvent, useMemo, useState } from 'react';
 import { StatTile } from '../../components/StatTile';
 import { Tabs } from '../../components/ui/Tabs';
+import { heroName, useHeroCatalogue } from '../../lib/heroes';
 import { useT } from '../../lib/i18n';
 import { isAllowed, usePermissions } from '../../lib/permissions';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
-import { type SimData, fetchSiegeScores, fetchSimData, parseMembers, saveSimData } from './data';
 import {
+  type SimData,
+  fetchGameMembers,
+  fetchSiegeScores,
+  fetchSimData,
+  paramsPatch,
+  parseMembers,
+  parseParams,
+  saveSimData,
+} from './data';
+import { membersFromGame, mergeFromGame, prunePlan } from './gameData';
+import {
+  DEFAULT_PARAMS,
   DEFAULT_WAVES,
   type Evaluation,
   type Member,
@@ -27,12 +44,14 @@ import {
   type Phase,
   type Plan,
   type Squad,
+  type Switch,
   capOf,
   eachForThemselves,
   evaluate,
   holdCurve,
   optimize,
   squadsOut,
+  switchOf,
 } from './model';
 import './siegeSim.css';
 
@@ -136,8 +155,37 @@ export function SiegeSimPage() {
     queryFn: fetchSiegeScores,
     enabled: allianceId !== null,
   });
+  // What the game has shown of the members (0386). A failure here (the read
+  // not deployed yet, say) leaves the simulator working on what is saved.
+  const gameQuery = useQuery({
+    queryKey: ['siege-game', allianceId],
+    queryFn: fetchGameMembers,
+    enabled: allianceId !== null,
+  });
+  const catalogue = useHeroCatalogue();
+  const data = simQuery.data;
+  const game = useMemo(
+    () =>
+      gameQuery.data && data
+        ? membersFromGame(
+            gameQuery.data,
+            (id) => heroName(catalogue.data, id),
+            data.params,
+            new Date(),
+          )
+        : null,
+    [gameQuery.data, catalogue.data, data],
+  );
 
-  if (simQuery.isPending) {
+  // With nothing saved the members come from the game: wait for it AND for
+  // the hero names, each on its own, rather than mount members whose heroes
+  // are numbers (the simulator keeps its first members; they could be saved
+  // so). A query that will not run or has failed is not waited for.
+  const coming = (q: { isPending: boolean; fetchStatus: string }) =>
+    q.isPending && q.fetchStatus !== 'idle';
+  const waitingForGame =
+    data !== undefined && data.members.length === 0 && (coming(gameQuery) || coming(catalogue));
+  if (simQuery.isPending || waitingForGame) {
     return <p className="empty loading">{t('Loading…')}</p>;
   }
   if (simQuery.error) {
@@ -149,11 +197,14 @@ export function SiegeSimPage() {
   }
   // A row read for another alliance is never saved over this one's.
   const rowAlliance = simQuery.data.allianceId;
+  const fromGame = simQuery.data.members.length === 0 && (game?.length ?? 0) > 0;
   return (
     <SiegeSim
       allianceId={rowAlliance === null || rowAlliance === allianceId ? allianceId : null}
       data={simQuery.data}
-      key={`${allianceId}:${simQuery.data.updatedAt ?? 'empty'}`}
+      game={game}
+      gameError={gameQuery.error ? gameQuery.error.message : null}
+      key={`${allianceId}:${simQuery.data.updatedAt ?? 'empty'}:${fromGame ? 'game' : 'saved'}`}
       mayEdit={mayEdit}
       onSaved={() => void queryClient.invalidateQueries({ queryKey: ['siege-sim'] })}
       scores={scoresQuery.data?.byUid ?? null}
@@ -165,6 +216,8 @@ export function SiegeSimPage() {
 
 function SiegeSim({
   data,
+  game,
+  gameError,
   allianceId,
   mayEdit,
   onSaved,
@@ -173,6 +226,9 @@ function SiegeSim({
   scoresReadAt,
 }: {
   data: SimData;
+  /** Members built from the game data, or null before it loaded. */
+  game: Member[] | null;
+  gameError: string | null;
   allianceId: string | null;
   mayEdit: boolean;
   onSaved: () => void;
@@ -181,8 +237,12 @@ function SiegeSim({
   scoresReadAt: string | null;
 }) {
   const t = useT();
-  const [members, setMembers] = useState<Member[]>(data.members);
-  const [membersDirty, setMembersDirty] = useState(false);
+  // Nothing saved yet: start from the game, unsaved until an officer saves.
+  const startFromGame = data.members.length === 0 && (game?.length ?? 0) > 0;
+  const [members, setMembers] = useState<Member[]>(startFromGame ? (game ?? []) : data.members);
+  const [membersDirty, setMembersDirty] = useState(startFromGame);
+  const [model, setModel] = useState<Params>(data.params);
+  const [modelDirty, setModelDirty] = useState(false);
   const [plan, setPlan] = useState<Plan>(data.plan ?? {});
   const [preset, setPreset] = useState<Preset>(data.plan ? 'saved' : 'none');
   const [guard, setGuard] = useState(data.params.guard);
@@ -190,7 +250,7 @@ function SiegeSim({
   const [busy, setBusy] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const params = useMemo<Params>(() => ({ ...data.params, guard }), [data.params, guard]);
+  const params = useMemo<Params>(() => ({ ...model, guard }), [model, guard]);
   const evaluation = useMemo(() => evaluate(members, plan, params), [members, plan, params]);
   const baseline = useMemo(() => evaluate(members, {}, params), [members, params]);
   const live = members.filter((m) => m.gFull !== null);
@@ -239,11 +299,37 @@ function SiegeSim({
       await saveSimData(allianceId, {
         ...(membersDirty ? { members } : {}),
         plan: Object.keys(plan).length > 0 ? plan : null,
-        params: { guard },
+        params: paramsPatch(params),
       });
       setMessage(membersDirty ? t('Members saved.') : t('Plan saved.'));
       setMembersDirty(false);
+      setModelDirty(false);
       onSaved();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : String(error));
+    }
+  };
+
+  const updateFromGame = () => {
+    if (game === null) {
+      return;
+    }
+    const next = mergeFromGame(members, game);
+    setMembers(next);
+    setMembersDirty(true);
+    setPlan((current) => prunePlan(current, next));
+    setPreset('edited');
+    setMessage(t('{count} members after the update. Save to keep them.', { count: next.length }));
+  };
+
+  const loadModel = async (file: File | undefined) => {
+    if (file === undefined) {
+      return;
+    }
+    try {
+      setModel(parseParams(JSON.parse(await file.text())));
+      setModelDirty(true);
+      setMessage(t('Model values loaded. Save to keep them.'));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
     }
@@ -450,7 +536,29 @@ function SiegeSim({
           )}
           {view === 'members' && (
             <div className="panel">
+              {startFromGame && membersDirty && (
+                <p className="note">
+                  {t(
+                    'Filled in from game data (rally lineups, arena decks, cities): not saved yet.',
+                  )}
+                </p>
+              )}
+              {gameError && (
+                <p className="note">{t('Game data unavailable: {error}', { error: gameError })}</p>
+              )}
               <MembersTable members={members} />
+              {mayEdit && (game?.length ?? 0) > 0 && (
+                <p>
+                  <button onClick={updateFromGame} type="button">
+                    {t('Update from game data')}
+                  </button>{' '}
+                  <span className="note">
+                    {t(
+                      'Adds members and lineups the game has shown since; keeps what was imported or typed.',
+                    )}
+                  </span>
+                </p>
+              )}
               {mayEdit && (
                 <MembersEditor
                   members={members}
@@ -462,7 +570,18 @@ function SiegeSim({
                   }}
                 />
               )}
-              {membersDirty && (
+              {mayEdit && (
+                <ModelValues
+                  dirty={modelDirty}
+                  onLoad={(file) => void loadModel(file)}
+                  onReset={() => {
+                    setModel(DEFAULT_PARAMS);
+                    setModelDirty(true);
+                  }}
+                  params={params}
+                />
+              )}
+              {(membersDirty || modelDirty) && (
                 <button
                   className="primary"
                   disabled={allianceId === null}
@@ -542,6 +661,19 @@ function PlanView({
   const [search, setSearch] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const targets = members.filter((m) => m.gFull !== null);
+  const walks = useMemo(() => {
+    const byId = new Map(members.map((m) => [m.id, m]));
+    const out = new Map<string, Switch>();
+    for (const m of members) {
+      for (const q of m.squads) {
+        const walk = switchOf(m, plan[q.id], byId, params);
+        if (walk.seconds > 0) {
+          out.set(q.id, walk);
+        }
+      }
+    }
+    return out;
+  }, [members, plan, params]);
   const needle = search.trim().toLowerCase();
   const shown = members
     .filter(
@@ -591,6 +723,7 @@ function PlanView({
           plan={plan}
           result={evaluation.members[member.id]}
           targets={targets}
+          walks={walks}
         />
       ))}
     </div>
@@ -608,6 +741,7 @@ function MemberRow({
   board,
   plan,
   targets,
+  walks,
   onMove,
 }: {
   member: Member;
@@ -616,6 +750,7 @@ function MemberRow({
   board: number | undefined;
   plan: Plan;
   targets: Member[];
+  walks: ReadonlyMap<string, Switch>;
   onMove: (member: Member, squad: Squad, phase: Phase, target: string | null) => void;
 }) {
   const t = useT();
@@ -736,6 +871,9 @@ function MemberRow({
                                   </option>
                                 ))}
                             </select>
+                            {phase === 'B' && walks.has(squad.id) && (
+                              <WalkNote walk={walks.get(squad.id)} />
+                            )}
                           </td>
                         ))}
                         <td className="num">{earned > 0 ? `+${points(earned)}` : '—'}</td>
@@ -949,6 +1087,84 @@ function MyBestView({
   );
 }
 
+/** The walk between the phases, and the waves it costs. */
+function WalkNote({ walk }: { walk: Switch | undefined }) {
+  const t = useT();
+  if (walk === undefined) {
+    return null;
+  }
+  return (
+    <div className={`siege-walk${walk.missed > 0 ? ' late' : ''}`}>
+      {walk.missed > 0
+        ? t('{seconds} s walk: leaves after wave {wave}', {
+            seconds: Math.round(walk.seconds),
+            wave: PHASE_SPLIT - walk.missed,
+          })
+        : t('{seconds} s walk', { seconds: Math.round(walk.seconds) })}
+    </div>
+  );
+}
+
+/** The model's fitted values: load a refit (JSON) after a siege, or go back
+ * to the 2026-12-10 fit. */
+function ModelValues({
+  params,
+  dirty,
+  onLoad,
+  onReset,
+}: {
+  params: Params;
+  dirty: boolean;
+  onLoad: (file: File | undefined) => void;
+  onReset: () => void;
+}) {
+  const t = useT();
+  const download = () => {
+    const { guard: _guard, ...model } = params;
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(model, null, 2)], { type: 'application/json' }),
+    );
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'siege-model.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <div className="siege-model">
+      <h3>{t('Model values')}</h3>
+      <p className="note">
+        {t(
+          'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.',
+          {
+            base: points(params.basePoints),
+            perUnit: params.pointsPerUnit,
+            pace: params.defaultPace,
+            slower: params.reinforcePace,
+          },
+        )}
+        {dirty && ` ${t('Not saved yet.')}`}
+      </p>
+      <div className="siege-toolbar">
+        <label>
+          {t('Load model values (JSON)')}{' '}
+          <input
+            accept="application/json,.json"
+            onChange={(e) => onLoad(e.target.files?.[0])}
+            type="file"
+          />
+        </label>
+        <button onClick={download} type="button">
+          {t('Download model values')}
+        </button>
+        <button onClick={onReset} type="button">
+          {t('Back to the 2026-12-10 fit')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function MembersTable({ members }: { members: Member[] }) {
   const t = useT();
   return (
@@ -1113,21 +1329,23 @@ function MembersEditor({
               <DraftInput
                 label={t('Garrison')}
                 inputMode="decimal"
-                onCommit={(text) => update({ gFull: number(text) })}
+                onCommit={(text) => update({ gFull: number(text), garrisonSource: 'manual' })}
                 size={6}
                 value={member.gFull === null ? '' : String(member.gFull)}
               />
               <DraftInput
                 label={t('All squads out')}
                 inputMode="decimal"
-                onCommit={(text) => update({ gOut: number(text) })}
+                onCommit={(text) => update({ gOut: number(text), garrisonSource: 'manual' })}
                 size={6}
                 value={member.gOut === null ? '' : String(member.gOut)}
               />
               <label>
                 {t('Out at once')}
                 <select
-                  onChange={(e) => update({ maxOut: e.target.value === '4' ? 4 : 3 })}
+                  onChange={(e) =>
+                    update({ maxOut: e.target.value === '4' ? 4 : 3, maxOutSource: 'manual' })
+                  }
                   value={member.maxOut}
                 >
                   <option value={3}>3</option>
@@ -1142,7 +1360,9 @@ function MembersEditor({
               <DraftInput
                 label={'CP'}
                 inputMode="decimal"
-                onCommit={(text) => updateSquad(squad.id, { cp: number(text) ?? 0 })}
+                onCommit={(text) =>
+                  updateSquad(squad.id, { cp: number(text) ?? 0, source: 'manual' })
+                }
                 size={6}
                 value={String(squad.cp)}
               />
