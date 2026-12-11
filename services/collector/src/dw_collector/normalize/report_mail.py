@@ -21,6 +21,14 @@ namespace whichever command delivered it.
 
 `raw` is the mail WITHOUT its body: the body is report_content already, and
 at 10-20KB a report it is most of the row.
+
+A LONG MAIL COMES IN PIECES (1.1.0, 2026-12-11). Past some size the game
+sends `contentsArr` instead of `contentsLocal`: the same JSON document cut
+into 5,000-character strings, which join back into exactly what
+`contentsLocal` would have held. 1.0.0 read only `contentsLocal` and dropped
+the rest — in the Mac's journal 68 of 79 pushed PvP reports (type 72; every
+one after 10-25), 69 of 435 monster reports (109) and 89 inbox-page reports.
+A piece is not JSON on its own; only the join is.
 """
 
 from __future__ import annotations
@@ -31,7 +39,7 @@ from typing import Any
 
 from dw_collector.models import NormalizedRow, Observation, entry_idempotency_key, stable_uuid
 
-PARSER_VERSION = "1.0.0"
+PARSER_VERSION = "1.1.0"
 KEY_COMMAND = "report.mail"
 
 # Body key -> battle_report_ingests.report_kind. `mail_simple` is the kind
@@ -42,9 +50,24 @@ BODY_KINDS: dict[str, str] = {
 }
 
 
+# The two keys a mail's contents arrive under; neither belongs in `raw`.
+_CONTENT_KEYS = ("contentsLocal", "contentsArr")
+
+
+def _contents(raw_mail: dict[str, Any]) -> str | None:
+    """The mail's contents as one string, whole or joined from its pieces."""
+    whole = raw_mail.get("contentsLocal")
+    if isinstance(whole, str) and whole:
+        return whole
+    pieces = raw_mail.get("contentsArr")
+    if isinstance(pieces, list) and pieces and all(isinstance(p, str) for p in pieces):
+        return "".join(pieces)
+    return None
+
+
 def _body(raw_mail: dict[str, Any]) -> tuple[str, str] | None:
-    contents = raw_mail.get("contentsLocal")
-    if not isinstance(contents, str) or not contents.startswith("{"):
+    contents = _contents(raw_mail)
+    if contents is None or not contents.startswith("{"):
         return None
     try:
         parsed = json.loads(contents)
@@ -107,7 +130,7 @@ def ingest_rows(observation: Observation, raw_mail: dict[str, Any]) -> list[Norm
                 "captured_at": observation.captured_at.isoformat(),
                 "collector_id": str(observation.collector_id),
                 "collected_from_server_id": observation.collected_from_server_id,
-                "raw": {k: v for k, v in raw_mail.items() if k != "contentsLocal"},
+                "raw": {k: v for k, v in raw_mail.items() if k not in _CONTENT_KEYS},
                 "ingest_id": str(stable_uuid(key)),
                 "report_kind": kind,
                 "mail_uid": uid if isinstance(uid, str) else None,
