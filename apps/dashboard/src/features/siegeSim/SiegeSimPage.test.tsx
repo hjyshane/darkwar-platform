@@ -9,7 +9,10 @@ import { DEFAULT_PARAMS, type Member } from './model';
 
 const mock = vi.hoisted(() => ({
   role: 'member' as string,
+  alliance: 'a1',
   data: null as unknown,
+  /** What the fetch answers for an alliance; absent = still loading. */
+  byAlliance: null as Record<string, unknown> | null,
   save: vi.fn(),
 }));
 
@@ -28,14 +31,20 @@ vi.mock('../../lib/permissions', async (original) => ({
 }));
 vi.mock('../../lib/useMyAlliances', () => ({
   useActiveAlliance: () => ({
-    active: { alliance_id: 'a1', name: 'A', code: 'A', server_id: 580, role: mock.role },
+    active: { alliance_id: mock.alliance, name: 'A', code: 'A', server_id: 580, role: mock.role },
     alliances: [],
     switchTo: () => undefined,
   }),
 }));
 vi.mock('./data', async (original) => ({
   ...(await original<typeof import('./data')>()),
-  fetchSimData: async () => mock.data,
+  fetchSimData: () => {
+    if (mock.byAlliance === null) {
+      return Promise.resolve(mock.data);
+    }
+    const answer = mock.byAlliance[mock.alliance];
+    return answer === undefined ? new Promise(() => undefined) : Promise.resolve(answer);
+  },
   fetchSiegeScores: async () => ({
     heldOn: '2026-12-10',
     lastReadAt: '2026-12-10T16:41:00Z',
@@ -107,11 +116,13 @@ function data(over: Partial<SimData> = {}): SimData {
 
 function show() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const tree = () => (
     <QueryClientProvider client={client}>
       <SiegeSimPage />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const view = render(tree());
+  return { ...view, again: () => view.rerender(tree()) };
 }
 
 /** Open a member's row: its squads are drawn only while it is open. */
@@ -126,6 +137,8 @@ function openRow(name: string) {
 
 beforeEach(() => {
   mock.role = 'member';
+  mock.alliance = 'a1';
+  mock.byAlliance = null;
   mock.data = data();
   mock.save.mockReset();
   mock.save.mockResolvedValue(undefined);
@@ -252,5 +265,63 @@ describe('the siege simulator', () => {
     const rows = within(table.closest('table') as HTMLTableElement).getAllByRole('row');
     // A header, "None", and one row per squad.
     expect(rows).toHaveLength(1 + 1 + 4);
+  });
+
+  it("never shows one alliance's members while another is active", async () => {
+    mock.role = 'officer';
+    mock.byAlliance = { a1: data() };
+    const view = show();
+    expect(await screen.findByText('Save plan')).toBeTruthy();
+    // An admin switches alliance: the new one's row is still loading.
+    mock.alliance = 'a2';
+    view.again();
+    expect(await screen.findByText('Loading…')).toBeTruthy();
+    expect(screen.queryByText('Save plan')).toBeNull();
+    expect(screen.queryByText('Strong', { selector: '.name' })).toBeNull();
+  });
+
+  it('saves unsaved member edits with the plan, not over them', async () => {
+    mock.role = 'officer';
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    const garrison = screen.getByRole('textbox', { name: 'Garrison' }) as HTMLInputElement;
+    fireEvent.change(garrison, { target: { value: '3.1' } });
+    fireEvent.blur(garrison);
+    fireEvent.click(screen.getByText('Save plan'));
+    await waitFor(() => expect(mock.save).toHaveBeenCalledTimes(1));
+    const [, patch] = mock.save.mock.calls[0] ?? [];
+    expect(patch.members?.[0]).toMatchObject({ id: 'a', gFull: 3.1 });
+    expect(patch.params).toEqual({ guard: DEFAULT_PARAMS.guard });
+  });
+
+  it('keeps a decimal as typed until the field is left', async () => {
+    mock.role = 'officer';
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    const garrison = screen.getByRole('textbox', { name: 'Garrison' }) as HTMLInputElement;
+    fireEvent.change(garrison, { target: { value: '1.' } });
+    expect(garrison.value).toBe('1.');
+    fireEvent.change(garrison, { target: { value: '1.5' } });
+    fireEvent.blur(garrison);
+    expect(garrison.value).toBe('1.5');
+    expect(screen.getAllByText('1.50G').length).toBeGreaterThan(0);
+    // A hero list keeps its comma while typing.
+    const heroes = screen.getAllByRole('textbox', { name: 'Heroes' })[1] as HTMLInputElement;
+    fireEvent.change(heroes, { target: { value: 'Rosa, ' } });
+    expect(heroes.value).toBe('Rosa, ');
+  });
+
+  it('drops a My best result once the guard it was found under changes', async () => {
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    fireEvent.click(screen.getByText('Find my best'));
+    expect(await screen.findByText('Use this')).toBeTruthy();
+    fireEvent.change(screen.getByRole('combobox', { name: "Don't burn" }), {
+      target: { value: '0.5' },
+    });
+    expect(screen.queryByText('Use this')).toBeNull();
   });
 });

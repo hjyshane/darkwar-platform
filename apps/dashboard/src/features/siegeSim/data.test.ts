@@ -67,6 +67,31 @@ describe('importing members', () => {
       'member a: squad 1 has no CP',
     );
     expect(() => parseMembers([{ id: 'a' }, { id: 'a' }])).toThrow('member id a appears twice');
+    // Squad ids key the plan across the whole alliance.
+    expect(() =>
+      parseMembers([
+        { id: 'a', squads: [{ id: 's1', cp: 1 }] },
+        { id: 'b', squads: [{ id: 's1', cp: 1 }] },
+      ]),
+    ).toThrow('squad id s1 appears twice');
+    expect(() =>
+      parseMembers([
+        {
+          id: 'a',
+          squads: [
+            { id: 's1', cp: 1 },
+            { id: 's1', cp: 2 },
+          ],
+        },
+      ]),
+    ).toThrow('squad id s1 appears twice');
+    // A generated id that collides with a given one is caught too.
+    expect(() =>
+      parseMembers([
+        { id: 'a', squads: [{ cp: 1 }] },
+        { id: 'b', squads: [{ id: 'as1', cp: 1 }] },
+      ]),
+    ).toThrow('squad id as1 appears twice');
   });
 });
 

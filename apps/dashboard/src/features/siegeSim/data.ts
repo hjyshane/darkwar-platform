@@ -77,6 +77,9 @@ export function parseMembers(value: unknown): Member[] {
     throw new Error('expected a list of members');
   }
   const seen = new Set<string>();
+  // A plan is keyed by squad id across the whole alliance, so two squads with
+  // one id would always move together and break the out-at-once cap.
+  const seenSquads = new Set<string>();
   return list.map((raw, index) => {
     if (!isObject(raw)) {
       throw new Error(`member ${index + 1} is not an object`);
@@ -88,6 +91,12 @@ export function parseMembers(value: unknown): Member[] {
     seen.add(id);
     const name = typeof raw.name === 'string' && raw.name !== '' ? raw.name : id;
     const squads = Array.isArray(raw.squads) ? raw.squads.map((s, k) => parseSquad(s, id, k)) : [];
+    for (const squad of squads) {
+      if (seenSquads.has(squad.id)) {
+        throw new Error(`squad id ${squad.id} appears twice`);
+      }
+      seenSquads.add(squad.id);
+    }
     const member: Member = {
       id,
       name,

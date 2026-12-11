@@ -122,9 +122,20 @@ export function SiegeSimPage() {
   const { data: permissions } = usePermissions();
   const { active } = useActiveAlliance();
   const mayEdit = isAllowed(permissions?.grants, session?.role, 'data.enter');
-
-  const simQuery = useQuery({ queryKey: ['siege-sim'], queryFn: fetchSimData });
-  const scoresQuery = useQuery({ queryKey: ['siege-scores'], queryFn: fetchSiegeScores });
+  // Keyed by the alliance on screen. Switching alliance changes the header at
+  // once but only invalidates the cache, so a key without the alliance would
+  // keep showing the old alliance's members while saves went to the new one.
+  const allianceId = active?.alliance_id ?? null;
+  const simQuery = useQuery({
+    queryKey: ['siege-sim', allianceId],
+    queryFn: fetchSimData,
+    enabled: allianceId !== null,
+  });
+  const scoresQuery = useQuery({
+    queryKey: ['siege-scores', allianceId],
+    queryFn: fetchSiegeScores,
+    enabled: allianceId !== null,
+  });
 
   if (simQuery.isPending) {
     return <p className="empty loading">{t('Loading…')}</p>;
@@ -136,11 +147,13 @@ export function SiegeSimPage() {
       </p>
     );
   }
+  // A row read for another alliance is never saved over this one's.
+  const rowAlliance = simQuery.data.allianceId;
   return (
     <SiegeSim
-      allianceId={active?.alliance_id ?? null}
+      allianceId={rowAlliance === null || rowAlliance === allianceId ? allianceId : null}
       data={simQuery.data}
-      key={simQuery.data.updatedAt ?? 'empty'}
+      key={`${allianceId}:${simQuery.data.updatedAt ?? 'empty'}`}
       mayEdit={mayEdit}
       onSaved={() => void queryClient.invalidateQueries({ queryKey: ['siege-sim'] })}
       scores={scoresQuery.data?.byUid ?? null}
@@ -214,20 +227,22 @@ function SiegeSim({
     setBusy(null);
   };
 
-  const save = async (what: 'plan' | 'members') => {
+  // Saving reloads the row, which remounts this screen from it: anything not
+  // in the save is lost. So unsaved member edits always go with the plan, and
+  // the plan on screen (built against these members) goes with the members.
+  const save = async () => {
     if (allianceId === null) {
       return;
     }
     setMessage(null);
     try {
-      if (what === 'plan') {
-        await saveSimData(allianceId, { plan, params: { guard } });
-        setMessage(t('Plan saved.'));
-      } else {
-        await saveSimData(allianceId, { members, plan: null });
-        setMembersDirty(false);
-        setMessage(t('Members saved.'));
-      }
+      await saveSimData(allianceId, {
+        ...(membersDirty ? { members } : {}),
+        plan: Object.keys(plan).length > 0 ? plan : null,
+        params: { guard },
+      });
+      setMessage(membersDirty ? t('Members saved.') : t('Plan saved.'));
+      setMembersDirty(false);
       onSaved();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
@@ -306,7 +321,12 @@ function SiegeSim({
             />
           )}
           {membersDirty && (
-            <button className="primary" onClick={() => void save('members')} type="button">
+            <button
+              className="primary"
+              disabled={allianceId === null}
+              onClick={() => void save()}
+              type="button"
+            >
               {t('Save members')}
             </button>
           )}
@@ -366,7 +386,11 @@ function SiegeSim({
               </select>
             </label>
             {mayEdit && (
-              <button disabled={busy !== null} onClick={() => void save('plan')} type="button">
+              <button
+                disabled={busy !== null || allianceId === null}
+                onClick={() => void save()}
+                type="button"
+              >
                 {t('Save plan')}
               </button>
             )}
@@ -439,7 +463,12 @@ function SiegeSim({
                 />
               )}
               {membersDirty && (
-                <button className="primary" onClick={() => void save('members')} type="button">
+                <button
+                  className="primary"
+                  disabled={allianceId === null}
+                  onClick={() => void save()}
+                  type="button"
+                >
                   {t('Save members')}
                 </button>
               )}
@@ -723,6 +752,14 @@ function MemberRow({
   );
 }
 
+/** What a My best search was run against. */
+interface Inputs {
+  plan: Plan;
+  params: Params;
+  members: Member[];
+  who: string;
+}
+
 function MyBestView({
   members,
   plan,
@@ -739,10 +776,25 @@ function MyBestView({
   const t = useT();
   const candidates = members.filter((m) => m.gFull !== null && m.squads.length > 0);
   const [who, setWho] = useState(candidates[0]?.id ?? '');
-  const [best, setBest] = useState<{ plan: Plan; total: number } | null>(null);
-  const [locks, setLocks] = useState<{ squad: string | null; total: number }[] | null>(null);
+  const [found, setFound] = useState<{ plan: Plan; total: number; inputs: Inputs } | null>(null);
+  const [compared, setCompared] = useState<{
+    rows: { squad: string | null; total: number }[];
+    inputs: Inputs;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const member = members.find((m) => m.id === who);
+  // A result answers the plan, guard and members it was searched with. Once
+  // any of them changes (a preset, the guard, a hand edit) it is dropped from
+  // the screen, so "Use this" never brings back a superseded plan.
+  const inputs: Inputs = { plan, params, members, who };
+  const fresh = (result: { inputs: Inputs } | null) =>
+    result !== null &&
+    result.inputs.plan === plan &&
+    result.inputs.params === params &&
+    result.inputs.members === members &&
+    result.inputs.who === who;
+  const best = fresh(found) ? found : null;
+  const locks = fresh(compared) ? (compared?.rows ?? null) : null;
 
   const find = async () => {
     if (member === undefined) {
@@ -756,8 +808,13 @@ function MyBestView({
       start[q.id] = { A: null, B: null };
     }
     const objective = { kind: 'member', id: member.id } as const;
+    const asked = inputs;
     const next = await optimize(members, start, params, objective);
-    setBest({ plan: next, total: evaluate(members, next, params).members[member.id]?.total ?? 0 });
+    setFound({
+      plan: next,
+      total: evaluate(members, next, params).members[member.id]?.total ?? 0,
+      inputs: asked,
+    });
     setBusy(false);
   };
 
@@ -771,6 +828,7 @@ function MyBestView({
       start[q.id] = { A: null, B: null };
     }
     const objective = { kind: 'member', id: member.id } as const;
+    const asked = inputs;
     const rows: { squad: string | null; total: number }[] = [];
     for (const squad of [null, ...member.squads.map((q) => q.id)]) {
       const locked = squad === null ? new Set<string>() : new Set([squad]);
@@ -778,7 +836,7 @@ function MyBestView({
       rows.push({ squad, total: evaluate(members, next, params).members[member.id]?.total ?? 0 });
       await yieldToBrowser();
     }
-    setLocks(rows);
+    setCompared({ rows, inputs: asked });
     setBusy(false);
   };
 
@@ -799,8 +857,6 @@ function MyBestView({
           aria-label={t('Member')}
           onChange={(e) => {
             setWho(e.target.value);
-            setBest(null);
-            setLocks(null);
           }}
           value={who}
         >
@@ -939,6 +995,47 @@ function MembersTable({ members }: { members: Member[] }) {
 }
 
 /** For data.enter: import the members file, and correct one member at a time. */
+/** A text field that keeps what is typed and hands it over on leaving the
+ * field (or Enter). Parsing every keystroke and drawing the result back made
+ * "1." read 1, so 1.5 came out as 15, and ate the comma in a hero list. */
+function DraftInput({
+  label,
+  value,
+  onCommit,
+  size,
+  inputMode,
+}: {
+  label: string;
+  value: string;
+  onCommit: (text: string) => void;
+  size: number;
+  inputMode?: 'decimal';
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <label>
+      {label}
+      <input
+        inputMode={inputMode}
+        onBlur={() => {
+          if (draft !== null) {
+            onCommit(draft);
+            setDraft(null);
+          }
+        }}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.currentTarget.blur();
+          }
+        }}
+        size={size}
+        value={draft ?? value}
+      />
+    </label>
+  );
+}
+
 function MembersEditor({
   members,
   onChange,
@@ -949,7 +1046,7 @@ function MembersEditor({
   const t = useT();
   const [problem, setProblem] = useState<string | null>(null);
   const [who, setWho] = useState(members[0]?.id ?? '');
-  const member = members.find((m) => m.id === who);
+  const member = members.find((m) => m.id === who) ?? members[0];
 
   const importFile = async (file: File | undefined) => {
     if (file === undefined) {
@@ -999,7 +1096,11 @@ function MembersEditor({
       {members.length > 0 && (
         <>
           <p>
-            <select aria-label={t('Member')} onChange={(e) => setWho(e.target.value)} value={who}>
+            <select
+              aria-label={t('Member')}
+              onChange={(e) => setWho(e.target.value)}
+              value={member?.id ?? ''}
+            >
               {members.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -1009,24 +1110,20 @@ function MembersEditor({
           </p>
           {member && (
             <div className="siege-toolbar">
-              <label>
-                {t('Garrison')}
-                <input
-                  inputMode="decimal"
-                  onChange={(e) => update({ gFull: number(e.target.value) })}
-                  size={6}
-                  value={member.gFull ?? ''}
-                />
-              </label>
-              <label>
-                {t('All squads out')}
-                <input
-                  inputMode="decimal"
-                  onChange={(e) => update({ gOut: number(e.target.value) })}
-                  size={6}
-                  value={member.gOut ?? ''}
-                />
-              </label>
+              <DraftInput
+                label={t('Garrison')}
+                inputMode="decimal"
+                onCommit={(text) => update({ gFull: number(text) })}
+                size={6}
+                value={member.gFull === null ? '' : String(member.gFull)}
+              />
+              <DraftInput
+                label={t('All squads out')}
+                inputMode="decimal"
+                onCommit={(text) => update({ gOut: number(text) })}
+                size={6}
+                value={member.gOut === null ? '' : String(member.gOut)}
+              />
               <label>
                 {t('Out at once')}
                 <select
@@ -1042,31 +1139,27 @@ function MembersEditor({
           {member?.squads.map((squad, index) => (
             <div className="siege-toolbar" key={squad.id}>
               <strong>{teamName(squad, index, t)}</strong>
-              <label>
-                CP
-                <input
-                  inputMode="decimal"
-                  onChange={(e) => updateSquad(squad.id, { cp: number(e.target.value) ?? 0 })}
-                  size={6}
-                  value={squad.cp}
-                />
-              </label>
-              <label>
-                {t('Heroes')}
-                <input
-                  onChange={(e) =>
-                    updateSquad(squad.id, {
-                      heroes: e.target.value
-                        .split(',')
-                        .map((h) => h.trim())
-                        .filter((h) => h !== ''),
-                      source: 'manual',
-                    })
-                  }
-                  size={40}
-                  value={squad.heroes.join(', ')}
-                />
-              </label>
+              <DraftInput
+                label={'CP'}
+                inputMode="decimal"
+                onCommit={(text) => updateSquad(squad.id, { cp: number(text) ?? 0 })}
+                size={6}
+                value={String(squad.cp)}
+              />
+              <DraftInput
+                label={t('Heroes')}
+                onCommit={(text) =>
+                  updateSquad(squad.id, {
+                    heroes: text
+                      .split(',')
+                      .map((h) => h.trim())
+                      .filter((h) => h !== ''),
+                    source: 'manual',
+                  })
+                }
+                size={40}
+                value={squad.heroes.join(', ')}
+              />
               <label>
                 <input
                   checked={squad.home === true}
