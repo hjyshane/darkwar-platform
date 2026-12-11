@@ -11,6 +11,10 @@
 // them from the game (rally lineups, arena decks, cities and paces) and an
 // officer saves them; later, "Update from game data" adds what the game has
 // shown since without touching what an officer imported or typed.
+//
+// Since 0389 a member can put in their own siege squads (My best tab): a
+// rally lineup is often not the siege one. They are laid over the saved row
+// for that member everywhere on the page and are not saved into it.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ChangeEvent, useMemo, useState } from 'react';
@@ -22,16 +26,22 @@ import { isAllowed, usePermissions } from '../../lib/permissions';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import {
+  type MyPlayer,
+  type OwnEntry,
   type SimData,
+  deleteOwnSquads,
   fetchGameMembers,
+  fetchMyPlayers,
+  fetchOwnSquads,
   fetchSiegeScores,
   fetchSimData,
   paramsPatch,
   parseMembers,
   parseParams,
+  saveOwnSquads,
   saveSimData,
 } from './data';
-import { membersFromGame, mergeFromGame, prunePlan } from './gameData';
+import { applyOwn, membersFromGame, mergeFromGame, prunePlan } from './gameData';
 import {
   DEFAULT_PARAMS,
   DEFAULT_WAVES,
@@ -162,6 +172,18 @@ export function SiegeSimPage() {
     queryFn: fetchGameMembers,
     enabled: allianceId !== null,
   });
+  // Members' own siege squads (0389), and which characters are this account.
+  const ownQuery = useQuery({
+    queryKey: ['siege-own', allianceId],
+    queryFn: fetchOwnSquads,
+    enabled: allianceId !== null,
+  });
+  const userId = session?.userId ?? null;
+  const mineQuery = useQuery({
+    queryKey: ['siege-mine', userId],
+    queryFn: () => fetchMyPlayers(userId ?? ''),
+    enabled: userId !== null,
+  });
   const catalogue = useHeroCatalogue();
   const data = simQuery.data;
   const game = useMemo(
@@ -206,7 +228,10 @@ export function SiegeSimPage() {
       gameError={gameQuery.error ? gameQuery.error.message : null}
       key={`${allianceId}:${simQuery.data.updatedAt ?? 'empty'}:${fromGame ? 'game' : 'saved'}`}
       mayEdit={mayEdit}
+      mine={mineQuery.data ?? []}
+      onOwnSaved={() => void queryClient.invalidateQueries({ queryKey: ['siege-own'] })}
       onSaved={() => void queryClient.invalidateQueries({ queryKey: ['siege-sim'] })}
+      own={ownQuery.data ?? []}
       scores={scoresQuery.data?.byUid ?? null}
       scoresDay={scoresQuery.data?.heldOn ?? null}
       scoresReadAt={scoresQuery.data?.lastReadAt ?? null}
@@ -220,7 +245,10 @@ function SiegeSim({
   gameError,
   allianceId,
   mayEdit,
+  mine,
+  onOwnSaved,
   onSaved,
+  own,
   scores,
   scoresDay,
   scoresReadAt,
@@ -231,7 +259,12 @@ function SiegeSim({
   gameError: string | null;
   allianceId: string | null;
   mayEdit: boolean;
+  /** The characters the signed-in account is. */
+  mine: MyPlayer[];
+  onOwnSaved: () => void;
   onSaved: () => void;
+  /** Members' own siege squads (0389), laid over the saved members. */
+  own: OwnEntry[];
   scores: Map<number, number> | null;
   scoresDay: string | null;
   scoresReadAt: string | null;
@@ -239,11 +272,18 @@ function SiegeSim({
   const t = useT();
   // Nothing saved yet: start from the game, unsaved until an officer saves.
   const startFromGame = data.members.length === 0 && (game?.length ?? 0) > 0;
-  const [members, setMembers] = useState<Member[]>(startFromGame ? (game ?? []) : data.members);
+  // What is saved (or about to be): officers' members. What the page plans
+  // with is that with members' own squads laid over it.
+  const [baseMembers, setBaseMembers] = useState<Member[]>(
+    startFromGame ? (game ?? []) : data.members,
+  );
+  const members = useMemo(() => applyOwn(baseMembers, own), [baseMembers, own]);
   const [membersDirty, setMembersDirty] = useState(startFromGame);
   const [model, setModel] = useState<Params>(data.params);
   const [modelDirty, setModelDirty] = useState(false);
-  const [plan, setPlan] = useState<Plan>(data.plan ?? {});
+  const [rawPlan, setPlan] = useState<Plan>(data.plan ?? {});
+  // A squad a member replaced with their own is no longer in any plan.
+  const plan = useMemo(() => prunePlan(rawPlan, members), [rawPlan, members]);
   const [preset, setPreset] = useState<Preset>(data.plan ? 'saved' : 'none');
   const [guard, setGuard] = useState(data.params.guard);
   const [view, setView] = useState<View>('plan');
@@ -297,7 +337,7 @@ function SiegeSim({
     setMessage(null);
     try {
       await saveSimData(allianceId, {
-        ...(membersDirty ? { members } : {}),
+        ...(membersDirty ? { members: baseMembers } : {}),
         plan: Object.keys(plan).length > 0 ? plan : null,
         params: paramsPatch(params),
       });
@@ -314,10 +354,10 @@ function SiegeSim({
     if (game === null) {
       return;
     }
-    const next = mergeFromGame(members, game);
-    setMembers(next);
+    const next = mergeFromGame(baseMembers, game);
+    setBaseMembers(next);
     setMembersDirty(true);
-    setPlan((current) => prunePlan(current, next));
+    setPlan((current) => prunePlan(current, applyOwn(next, own)));
     setPreset('edited');
     setMessage(t('{count} members after the update. Save to keep them.', { count: next.length }));
   };
@@ -334,6 +374,20 @@ function SiegeSim({
       setMessage(error instanceof Error ? error.message : String(error));
     }
   };
+
+  // The account's characters that are planned for here: theirs to put in.
+  const ownDays = useMemo(
+    () => new Map(members.flatMap((m) => (m.own === undefined ? [] : [[m.id, m.own] as const]))),
+    [members],
+  );
+  const ownable = useMemo(
+    () =>
+      mine.flatMap((p) => {
+        const member = members.find((m) => m.gameUid === p.gameUid);
+        return member ? [{ playerId: p.playerId, member }] : [];
+      }),
+    [mine, members],
+  );
 
   const lastIndex = 24;
   const holdLast = (e: Evaluation) =>
@@ -394,9 +448,9 @@ function SiegeSim({
           </p>
           {mayEdit && (
             <MembersEditor
-              members={members}
+              members={baseMembers}
               onChange={(next) => {
-                setMembers(next);
+                setBaseMembers(next);
                 setMembersDirty(true);
                 setPlan({});
                 setPreset('none');
@@ -521,9 +575,13 @@ function SiegeSim({
               scoresReadAt={scoresReadAt}
             />
           )}
+          {view === 'me' && ownable.length > 0 && (
+            <OwnSquads allianceId={allianceId} mine={ownable} onSaved={onOwnSaved} />
+          )}
           {view === 'me' && (
             <MyBestView
               evaluation={evaluation}
+              initial={ownable[0]?.member.id}
               members={members}
               onApply={(next) => {
                 setPlan(next);
@@ -561,9 +619,10 @@ function SiegeSim({
               )}
               {mayEdit && (
                 <MembersEditor
-                  members={members}
+                  members={baseMembers}
+                  ownDays={ownDays}
                   onChange={(next) => {
-                    setMembers(next);
+                    setBaseMembers(next);
                     setMembersDirty(true);
                     setPlan({});
                     setPreset('none');
@@ -903,8 +962,11 @@ function MyBestView({
   plan,
   params,
   evaluation,
+  initial,
   onApply,
 }: {
+  /** Who to start on: the viewer's own character, when planned for. */
+  initial?: string;
   members: Member[];
   plan: Plan;
   params: Params;
@@ -913,7 +975,11 @@ function MyBestView({
 }) {
   const t = useT();
   const candidates = members.filter((m) => m.gFull !== null && m.squads.length > 0);
-  const [who, setWho] = useState(candidates[0]?.id ?? '');
+  const [who, setWho] = useState(
+    initial !== undefined && candidates.some((m) => m.id === initial)
+      ? initial
+      : (candidates[0]?.id ?? ''),
+  );
   const [found, setFound] = useState<{ plan: Plan; total: number; inputs: Inputs } | null>(null);
   const [compared, setCompared] = useState<{
     rows: { squad: string | null; total: number }[];
@@ -1195,10 +1261,16 @@ function MembersTable({ members }: { members: Member[] }) {
                 {m.garrisonHeroes && m.garrisonHeroes.length > 0 && (
                   <div className="siege-heroes muted">{m.garrisonHeroes.join(' · ')}</div>
                 )}
+                {m.own !== undefined && (
+                  <div className="note">{t('Own squads · {day}', { day: m.own || '—' })}</div>
+                )}
               </th>
               <td className="num">{cp(m.gFull)}</td>
               <td className="num">{cp(m.gOut)}</td>
-              <td className="num">{capOf(m)}</td>
+              <td className="num">
+                {capOf(m)}
+                <PassHint member={m} />
+              </td>
               <td className="siege-heroes">
                 {m.squads.map((q, i) => `${teamName(q, i, t)} ${cp(q.cp)}`).join(', ')}
               </td>
@@ -1254,9 +1326,12 @@ function DraftInput({
 
 function MembersEditor({
   members,
+  ownDays,
   onChange,
 }: {
   members: Member[];
+  /** Members who put in their own squads, and the day: those are used. */
+  ownDays?: ReadonlyMap<string, string>;
   onChange: (members: Member[]) => void;
 }) {
   const t = useT();
@@ -1324,6 +1399,14 @@ function MembersEditor({
               ))}
             </select>
           </p>
+          {member && ownDays?.has(member.id) && (
+            <p className="note">
+              {t('{name} put in their own squads ({day}); plans use those, not these.', {
+                name: member.name,
+                day: ownDays.get(member.id) || '—',
+              })}
+            </p>
+          )}
           {member && (
             <div className="siege-toolbar">
               <DraftInput
@@ -1400,6 +1483,250 @@ function MembersEditor({
         </>
       )}
     </div>
+  );
+}
+
+/** Why the cap is what it is: the evidence there is for a pass (0389). */
+function PassHint({ member }: { member: Member }) {
+  const t = useT();
+  const lines: string[] = [];
+  if (member.fourAtOnce) {
+    lines.push(t('4 out {day}', { day: member.fourAtOnce }));
+  }
+  if (member.passUntil) {
+    lines.push(t('pass until {day}', { day: member.passUntil }));
+  }
+  return lines.length === 0 ? null : <div className="note">{lines.join(' · ')}</div>;
+}
+
+/** Garrison plus four out: the most squads a member has. */
+const MAX_OWN_SQUADS = 5;
+
+/** The viewer's own siege squads (0389): a rally lineup is often not the
+ * siege one, so they put in their own and every plan uses it for them. */
+function OwnSquads({
+  allianceId,
+  mine,
+  onSaved,
+}: {
+  allianceId: string | null;
+  mine: { playerId: string; member: Member }[];
+  onSaved: () => void;
+}) {
+  const t = useT();
+  const [who, setWho] = useState(mine[0]?.playerId ?? '');
+  const [message, setMessage] = useState<string | null>(null);
+  const chosen = mine.find((x) => x.playerId === who) ?? mine[0];
+  if (chosen === undefined) {
+    return null;
+  }
+  return (
+    <div className="panel">
+      <h3>{t('My siege squads')}</h3>
+      <p className="note">
+        {t(
+          'Put in the squads you use in a siege: every plan then uses them for you. Everyone in the alliance sees them.',
+        )}
+      </p>
+      {mine.length > 1 && (
+        <p>
+          <select
+            aria-label={t('Character')}
+            onChange={(e) => {
+              setWho(e.target.value);
+              setMessage(null);
+            }}
+            value={chosen.playerId}
+          >
+            {mine.map((x) => (
+              <option key={x.playerId} value={x.playerId}>
+                {x.member.name}
+              </option>
+            ))}
+          </select>
+        </p>
+      )}
+      <OwnSquadsForm
+        allianceId={allianceId}
+        key={`${chosen.playerId}:${chosen.member.own ?? 'saved'}`}
+        member={chosen.member}
+        onMessage={setMessage}
+        onSaved={onSaved}
+        playerId={chosen.playerId}
+      />
+      {message && <p className="note">{message}</p>}
+    </div>
+  );
+}
+
+function OwnSquadsForm({
+  allianceId,
+  playerId,
+  member,
+  onMessage,
+  onSaved,
+}: {
+  allianceId: string | null;
+  playerId: string;
+  member: Member;
+  onMessage: (message: string | null) => void;
+  onSaved: () => void;
+}) {
+  const t = useT();
+  const [draft, setDraft] = useState<Member>(member);
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const update = (patch: Partial<Member>) => {
+    setDraft((d) => ({ ...d, ...patch }));
+    setDirty(true);
+    onMessage(null);
+  };
+  const updateSquad = (squadId: string, patch: Partial<Squad>) =>
+    update({ squads: draft.squads.map((q) => (q.id === squadId ? { ...q, ...patch } : q)) });
+  const number = (value: string) => {
+    const n = Number(value);
+    return value.trim() === '' || !Number.isFinite(n) ? null : n;
+  };
+  const fail = (error: unknown) =>
+    onMessage(error instanceof Error ? error.message : String(error));
+
+  const save = async () => {
+    if (allianceId === null) {
+      return;
+    }
+    setBusy(true);
+    try {
+      await saveOwnSquads(allianceId, playerId, draft);
+      setDirty(false);
+      onMessage(t('Your squads are saved: plans now use them for you.'));
+      onSaved();
+    } catch (error) {
+      fail(error);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const reset = async () => {
+    if (allianceId === null) {
+      return;
+    }
+    setBusy(true);
+    try {
+      await deleteOwnSquads(allianceId, playerId);
+      onMessage(t('Your squads are taken out: plans use the saved ones for you again.'));
+      onSaved();
+    } catch (error) {
+      fail(error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="siege-toolbar">
+        <DraftInput
+          label={t('Garrison')}
+          inputMode="decimal"
+          onCommit={(text) => update({ gFull: number(text) })}
+          size={6}
+          value={draft.gFull === null ? '' : String(draft.gFull)}
+        />
+        <DraftInput
+          label={t('All squads out')}
+          inputMode="decimal"
+          onCommit={(text) => update({ gOut: number(text) })}
+          size={6}
+          value={draft.gOut === null ? '' : String(draft.gOut)}
+        />
+        <label>
+          {t('Out at once')}
+          <select
+            onChange={(e) => update({ maxOut: e.target.value === '4' ? 4 : 3 })}
+            value={draft.maxOut}
+          >
+            <option value={3}>3</option>
+            <option value={4}>{t('4 (monthly pass)')}</option>
+          </select>
+        </label>
+        <PassHint member={member} />
+      </div>
+      {draft.squads.map((squad, index) => (
+        <div className="siege-toolbar" key={squad.id}>
+          <strong>{teamName(squad, index, t)}</strong>
+          <DraftInput
+            label={'CP'}
+            inputMode="decimal"
+            onCommit={(text) => updateSquad(squad.id, { cp: number(text) ?? 0 })}
+            size={6}
+            value={String(squad.cp)}
+          />
+          <DraftInput
+            label={t('Heroes')}
+            onCommit={(text) =>
+              updateSquad(squad.id, {
+                heroes: text
+                  .split(',')
+                  .map((h) => h.trim())
+                  .filter((h) => h !== ''),
+              })
+            }
+            size={40}
+            value={squad.heroes.join(', ')}
+          />
+          <label>
+            <input
+              checked={squad.home === true}
+              name={`own-home-${draft.id}`}
+              onChange={() =>
+                update({
+                  squads: draft.squads.map((q) =>
+                    q.id === squad.id ? { ...q, home: true } : { ...q, home: undefined },
+                  ),
+                })
+              }
+              type="radio"
+            />
+            {t('Garrison')}
+          </label>
+          <button
+            onClick={() => update({ squads: draft.squads.filter((q) => q.id !== squad.id) })}
+            type="button"
+          >
+            {t('Remove')}
+          </button>
+        </div>
+      ))}
+      <div className="siege-toolbar">
+        <button
+          disabled={draft.squads.length >= MAX_OWN_SQUADS}
+          onClick={() =>
+            update({
+              squads: [
+                ...draft.squads,
+                { id: `${draft.id}-own-${Date.now().toString(36)}`, cp: 0, heroes: [] },
+              ],
+            })
+          }
+          type="button"
+        >
+          {t('Add squad')}
+        </button>
+        <button
+          className="primary"
+          disabled={busy || !dirty || allianceId === null}
+          onClick={() => void save()}
+          type="button"
+        >
+          {t('Save my squads')}
+        </button>
+        {member.own !== undefined && (
+          <button disabled={busy || allianceId === null} onClick={() => void reset()} type="button">
+            {t('Use the saved squads again')}
+          </button>
+        )}
+      </div>
+    </>
   );
 }
 

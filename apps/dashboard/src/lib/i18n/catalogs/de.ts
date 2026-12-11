@@ -2925,4 +2925,20 @@ export const de: Catalog = {
   'Load model values (JSON)': 'Modellwerte laden (JSON)',
   'Download model values': 'Modellwerte herunterladen',
   'Back to the 2026-12-10 fit': 'Zurück zur Anpassung vom 2026-12-10',
+  // The siege simulator's own squads and pass evidence (0389).
+  'Add squad': 'Trupp hinzufügen',
+  'Own squads · {day}': 'Eigene Trupps · {day}',
+  '{name} put in their own squads ({day}); plans use those, not these.':
+    '{name} hat eigene Trupps eingetragen ({day}); Pläne nutzen diese, nicht die hier.',
+  '4 out {day}': '4 gleichzeitig am {day}',
+  'pass until {day}': 'Pass bis {day}',
+  'My siege squads': 'Meine Belagerungstrupps',
+  'Put in the squads you use in a siege: every plan then uses them for you. Everyone in the alliance sees them.':
+    'Trage die Trupps ein, die du in einer Belagerung nutzt: Jeder Plan verwendet sie dann für dich. Die ganze Allianz sieht sie.',
+  'Your squads are saved: plans now use them for you.':
+    'Deine Trupps sind gespeichert: Pläne nutzen sie jetzt für dich.',
+  'Your squads are taken out: plans use the saved ones for you again.':
+    'Deine Trupps sind entfernt: Pläne nutzen wieder die gespeicherten.',
+  'Save my squads': 'Meine Trupps speichern',
+  'Use the saved squads again': 'Wieder die gespeicherten Trupps nutzen',
 };

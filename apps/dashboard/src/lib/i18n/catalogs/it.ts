@@ -2937,4 +2937,20 @@ export const it: Catalog = {
   'Load model values (JSON)': 'Carica i valori del modello (JSON)',
   'Download model values': 'Scarica i valori del modello',
   'Back to the 2026-12-10 fit': 'Torna alla calibrazione del 2026-12-10',
+  // The siege simulator's own squads and pass evidence (0389).
+  'Add squad': 'Aggiungi squadra',
+  'Own squads · {day}': 'Squadre proprie · {day}',
+  '{name} put in their own squads ({day}); plans use those, not these.':
+    '{name} ha inserito le proprie squadre ({day}); i piani usano quelle, non queste.',
+  '4 out {day}': '4 insieme il {day}',
+  'pass until {day}': 'pass fino al {day}',
+  'My siege squads': "Le mie squadre d'assedio",
+  'Put in the squads you use in a siege: every plan then uses them for you. Everyone in the alliance sees them.':
+    "Inserisci le squadre che usi in un assedio: ogni piano le userà per te. Tutta l'alleanza le vede.",
+  'Your squads are saved: plans now use them for you.':
+    'Le tue squadre sono salvate: ora i piani le usano per te.',
+  'Your squads are taken out: plans use the saved ones for you again.':
+    'Le tue squadre sono state tolte: i piani usano di nuovo quelle salvate.',
+  'Save my squads': 'Salva le mie squadre',
+  'Use the saved squads again': 'Usa di nuovo le squadre salvate',
 };

@@ -2819,4 +2819,19 @@ export const zh: Catalog = {
   'Load model values (JSON)': '载入模型参数（JSON）',
   'Download model values': '下载模型参数',
   'Back to the 2026-12-10 fit': '恢复为 2026-12-10 的拟合',
+  // The siege simulator's own squads and pass evidence (0389).
+  'Add squad': '添加部队',
+  'Own squads · {day}': '本人填写的部队 · {day}',
+  '{name} put in their own squads ({day}); plans use those, not these.':
+    '{name} 已自行填写部队（{day}）；计划使用那些，而不是这里的。',
+  '4 out {day}': '{day} 同时出征 4 支',
+  'pass until {day}': '月卡至 {day}',
+  'My siege squads': '我的围城部队',
+  'Put in the squads you use in a siege: every plan then uses them for you. Everyone in the alliance sees them.':
+    '填写你在围城中使用的部队：之后所有计划都会按此为你计算。全联盟可见。',
+  'Your squads are saved: plans now use them for you.': '部队已保存：计划现在按此为你计算。',
+  'Your squads are taken out: plans use the saved ones for you again.':
+    '已移除你的部队：计划重新使用已保存的部队。',
+  'Save my squads': '保存我的部队',
+  'Use the saved squads again': '改回使用已保存的部队',
 };

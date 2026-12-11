@@ -9,20 +9,27 @@
 //   * the garrison is their arena defence deck (it matched the home garrison
 //     in the siege), or, without one, their strongest lineup, which then is
 //     not also a squad;
-//   * the monthly pass, when the newest march says it runs past now, lets a
-//     fourth squad out; a pass the march says has ended holds them to three.
+//   * a fourth squad out (the monthly pass) when four of their marches were
+//     seen out at once in the last PASS_EVIDENCE_DAYS, or a pass on record
+//     still runs. The game stopped showing anyone's pass in 2026-10 (0389),
+//     so this is the evidence there is - and fewer than four seen is NOT "no
+//     pass": the cap is raised by evidence and never lowered by its absence.
 //
 // What an officer typed is marked `manual` (garrison, squad, march cap) and
-// an update never overwrites it.
+// an update never overwrites it. What a member put in about themselves (0389)
+// is laid over all of it by applyOwn, and is not saved into the row.
 //
 // Saved members are not replaced by this: mergeFromGame fills what they lack
 // and refreshes what came from the game before, and keeps what an officer
 // typed or imported.
 
-import type { GameHero, GameLineup, GameMember } from './data';
+import type { GameHero, GameLineup, GameMember, OwnEntry } from './data';
 import type { Member, Params, Plan, Squad } from './model';
 
 const MAX_SQUADS = 4;
+
+/** Four marches out this recently is taken as a pass now: a month's pass. */
+export const PASS_EVIDENCE_DAYS = 30;
 
 /** Squad CP in G from a march's per-troop factor. */
 export function squadCpOf(factor: number | null, params: Params): number | null {
@@ -46,6 +53,16 @@ function heroKey(heroes: readonly GameHero[]): string {
 
 function shared(a: ReadonlySet<string>, b: readonly string[]): number {
   return b.reduce((n, h) => n + (a.has(h) ? 1 : 0), 0);
+}
+
+/** Evidence of a monthly pass now: four out at once lately, or a pass on
+ * record that has not run out. */
+function passNow(row: GameMember, now: Date): boolean {
+  const four =
+    row.fourAtOnceAt !== null &&
+    now.getTime() - Date.parse(row.fourAtOnceAt) <= PASS_EVIDENCE_DAYS * 86_400_000;
+  const running = row.passUntil !== null && Date.parse(row.passUntil) > now.getTime();
+  return four || running;
 }
 
 /** The id a member built from the game gets: stable across refreshes. */
@@ -78,9 +95,11 @@ export function memberFromGame(
     gameUid: row.gameUid,
     gFull: null,
     gOut: null,
-    maxOut: row.monthCardUntil !== null && Date.parse(row.monthCardUntil) > now.getTime() ? 4 : 3,
-    // Only a pass state the game showed is evidence; no pass seen is not.
-    ...(row.monthCardUntil !== null ? { maxOutSource: 'game' } : {}),
+    maxOut: passNow(row, now) ? 4 : 3,
+    // Only evidence of a pass says anything; none seen says nothing.
+    ...(passNow(row, now) ? { maxOutSource: 'game' } : {}),
+    ...(row.fourAtOnceAt && day(row.fourAtOnceAt) ? { fourAtOnce: day(row.fourAtOnceAt) } : {}),
+    ...(row.passUntil && day(row.passUntil) ? { passUntil: day(row.passUntil) } : {}),
     squads: [],
     pos: row.cityPos,
     pace: row.joinLegs > 0 ? row.joinPace : null,
@@ -248,10 +267,17 @@ export function mergeFromGame(current: readonly Member[], game: readonly Member[
       pace: g.pace ?? c.pace ?? null,
       squads: mergeSquads(c, g),
     };
-    // The pass the game showed, up or down; an officer's choice stands.
-    if (c.maxOutSource !== 'manual' && g.maxOutSource === 'game') {
+    // Evidence of a pass raises the cap; its absence never lowers it. An
+    // officer's choice, or the member's own, stands.
+    if (c.maxOutSource !== 'manual' && c.maxOutSource !== 'own' && g.maxOutSource === 'game') {
       next.maxOut = g.maxOut;
       next.maxOutSource = 'game';
+    }
+    if (g.fourAtOnce) {
+      next.fourAtOnce = g.fourAtOnce;
+    }
+    if (g.passUntil) {
+      next.passUntil = g.passUntil;
     }
     if (fromGame && g.gFull !== null) {
       next.gFull = g.gFull;
@@ -283,4 +309,38 @@ export function prunePlan(plan: Plan, members: readonly Member[]): Plan {
     }
   }
   return next;
+}
+
+/** Members with what they put in about themselves (0389) laid over them:
+ * garrison, cap and squads become theirs. Entries for characters not in the
+ * list are left out: the list says who is planned for. */
+export function applyOwn(members: Member[], own: readonly OwnEntry[]): Member[] {
+  if (own.length === 0) {
+    return members;
+  }
+  const byUid = new Map(own.map((o) => [o.gameUid, o]));
+  return members.map((m) => {
+    const o = m.gameUid === undefined ? undefined : byUid.get(m.gameUid);
+    if (o === undefined) {
+      return m;
+    }
+    const seen = day(o.updatedAt);
+    const next: Member = {
+      ...m,
+      gFull: o.gFull ?? m.gFull,
+      gOut: o.gOut ?? m.gOut,
+      maxOut: o.maxOut,
+      maxOutSource: 'own',
+      garrisonHeroes: o.garrisonHeroes.length > 0 ? o.garrisonHeroes : m.garrisonHeroes,
+      garrisonSource: 'own',
+      squads: o.squads.map((q) => ({ ...q, source: 'own', ...(seen ? { seen } : {}) })),
+    };
+    if (seen) {
+      next.garrisonSeen = seen;
+      next.own = seen;
+    } else {
+      next.own = '';
+    }
+    return next;
+  });
 }

@@ -45,11 +45,12 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from dw_collector.battle_report import parse as parse_message
+from dw_collector.fields import month_card_expires_at
 from dw_collector.models import NormalizedRow, Observation, entry_idempotency_key, stable_uuid
 from dw_collector.protocol.army import Army, ArmyDecodeError, decode_army
 from dw_collector.registry import register
 
-PARSER_VERSION = "1.0.0"
+PARSER_VERSION = "1.0.1"
 
 KEY_NAMESPACE = "push.alliance.march"
 _UID_SERVER_SUFFIX = 6
@@ -257,7 +258,9 @@ def _normalize(observation: Observation) -> list[NormalizedRow]:
                     "units": march.lineup.units,
                     "troop_factor": march.lineup.factor,
                     "heroes": _heroes(march.lineup.army),
-                    "month_card_until": _instant(march.month_card_end),
+                    # Seconds, not milliseconds like the times beside it (1.0.1; 1.0.0
+                    # read it as milliseconds - 0389 corrects the stored rows).
+                    "month_card_until": month_card_expires_at(march.month_card_end),
                 },
                 entity_refs={
                     "player": {

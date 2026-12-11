@@ -4,7 +4,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { GameMember, SimData } from './data';
+import type { GameMember, MyPlayer, OwnEntry, SimData } from './data';
 import { DEFAULT_PARAMS, type Member } from './model';
 
 const mock = vi.hoisted(() => ({
@@ -18,6 +18,11 @@ const mock = vi.hoisted(() => ({
   /** The hero names still on their way. */
   heroesPending: false,
   save: vi.fn(),
+  /** Members' own squads (0389), and the signed-in account's characters. */
+  own: [] as OwnEntry[],
+  mine: [] as MyPlayer[],
+  saveOwn: vi.fn(),
+  deleteOwn: vi.fn(),
 }));
 
 vi.mock('../../lib/supabase', () => ({ supabase: {} }));
@@ -57,6 +62,10 @@ vi.mock('./data', async (original) => ({
     byUid: new Map([[1001, 1_844_728]]),
   }),
   saveSimData: mock.save,
+  fetchOwnSquads: () => Promise.resolve(mock.own),
+  fetchMyPlayers: () => Promise.resolve(mock.mine),
+  saveOwnSquads: mock.saveOwn,
+  deleteOwnSquads: mock.deleteOwn,
 }));
 
 vi.mock('../../lib/heroes', async (original) => ({
@@ -138,7 +147,9 @@ const GAME_STRONG: GameMember = {
   cityPos: 441425,
   joinPace: 0.8,
   joinLegs: 9,
-  monthCardUntil: null,
+  maxAtOnce: null,
+  fourAtOnceAt: null,
+  passUntil: null,
   garrison: {
     power: 2_600_000_000,
     seenAt: '2026-12-04T00:00:00Z',
@@ -196,6 +207,12 @@ beforeEach(() => {
   mock.data = data();
   mock.save.mockReset();
   mock.save.mockResolvedValue(undefined);
+  mock.own = [];
+  mock.mine = [];
+  mock.saveOwn.mockReset();
+  mock.saveOwn.mockResolvedValue(undefined);
+  mock.deleteOwn.mockReset();
+  mock.deleteOwn.mockResolvedValue(undefined);
 });
 
 describe('the siege simulator', () => {
@@ -369,8 +386,9 @@ describe('the siege simulator', () => {
 
   it("keeps an officer's corrections through an update from the game", async () => {
     mock.role = 'officer';
-    // The game now says: garrison 2.6 G, the pass ended, Rosa's lineup at 400.
-    mock.game = [{ ...GAME_STRONG, monthCardUntil: '2026-12-01T00:00:00Z' }];
+    // The game now says: garrison 2.6 G, Rosa's lineup at 400, and four
+    // marches out at once yesterday: a pass.
+    mock.game = [{ ...GAME_STRONG, maxAtOnce: 4, fourAtOnceAt: '2026-12-09T12:00:00Z' }];
     // Strong's garrison, cap and Rosa's squad came from the game before.
     mock.data = data({
       members: MEMBERS.map((m) =>
@@ -402,7 +420,7 @@ describe('the siege simulator', () => {
     commit(screen.getByRole('textbox', { name: 'Garrison' }), '2.9');
     commit(screen.getAllByRole('textbox', { name: 'CP' })[1] as HTMLElement, '1.25');
     fireEvent.change(screen.getByRole('combobox', { name: 'Out at once' }), {
-      target: { value: '4' },
+      target: { value: '3' },
     });
     fireEvent.click(screen.getByText('Update from game data'));
     fireEvent.click(screen.getByText('Save members'));
@@ -410,7 +428,7 @@ describe('the siege simulator', () => {
     const [, patch] = mock.save.mock.calls[0] ?? [];
     const strong = patch.members.find((m: Member) => m.id === 'a');
     // Without the officer's edits all three would have taken the game's values.
-    expect(strong).toMatchObject({ gFull: 2.9, garrisonSource: 'manual', maxOut: 4 });
+    expect(strong).toMatchObject({ gFull: 2.9, garrisonSource: 'manual', maxOut: 3 });
     expect(strong.squads[1]).toMatchObject({ id: 'a1', cp: 1.25, source: 'manual' });
   });
 
@@ -556,5 +574,66 @@ describe('the siege simulator', () => {
       basePoints: 90000,
       reinforcePace: 1.2,
     });
+  });
+
+  it('lets a member put in their own siege squads, and plans with them', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    expect(await screen.findByText('My siege squads')).toBeTruthy();
+    // It starts from what is saved for them.
+    const heroes = screen.getAllByRole('textbox', { name: 'Heroes' }) as HTMLInputElement[];
+    expect(heroes.map((h) => h.value)).toEqual(['Darian, Lan', 'Rosa', '', 'Lucas']);
+    fireEvent.change(heroes[1] as HTMLElement, { target: { value: 'Rosa, Lucas' } });
+    fireEvent.blur(heroes[1] as HTMLElement);
+    fireEvent.click(screen.getAllByText('Remove')[3] as HTMLElement);
+    fireEvent.click(screen.getByText('Save my squads'));
+    await waitFor(() => expect(mock.saveOwn).toHaveBeenCalledTimes(1));
+    const [alliance, player, saved] = mock.saveOwn.mock.calls[0] ?? [];
+    expect([alliance, player]).toEqual(['a1', 'p-strong']);
+    expect(saved.squads.map((q: { id: string }) => q.id)).toEqual(['a0', 'a1', 'a2']);
+    expect(saved.squads[1].heroes).toEqual(['Rosa', 'Lucas']);
+    expect(screen.getByText(/Your squads are saved/)).toBeTruthy();
+    // An officer's save never carries them.
+    expect(mock.save).not.toHaveBeenCalled();
+  });
+
+  it("plans with a member's own squads, shows them, and keeps them out of the saved row", async () => {
+    mock.role = 'officer';
+    mock.own = [
+      {
+        playerId: 'p-strong',
+        gameUid: 1001,
+        updatedAt: '2026-12-11T09:00:00Z',
+        gFull: 2.8,
+        gOut: null,
+        maxOut: 4,
+        garrisonHeroes: [],
+        squads: [{ id: 'own-1', cp: 1.7, heroes: ['Megan'] }],
+      },
+    ];
+    show();
+    await screen.findByText('Predicted alliance score');
+    openRow('Strong');
+    expect(screen.getByText('Megan team')).toBeTruthy();
+    expect(screen.queryByText('Darian team')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    expect(screen.getByText('Own squads · 2026-12-11')).toBeTruthy();
+    expect(screen.getByText(/put in their own squads \(2026-12-11\)/)).toBeTruthy();
+    // The editor still holds what officers saved.
+    expect((screen.getAllByRole('textbox', { name: 'Heroes' })[0] as HTMLInputElement).value).toBe(
+      'Darian, Lan',
+    );
+    fireEvent.change(screen.getByRole('textbox', { name: 'Garrison' }), {
+      target: { value: '2.6' },
+    });
+    fireEvent.blur(screen.getByRole('textbox', { name: 'Garrison' }));
+    fireEvent.click(screen.getByText('Save members'));
+    await waitFor(() => expect(mock.save).toHaveBeenCalledTimes(1));
+    const [, patch] = mock.save.mock.calls[0] ?? [];
+    const strong = patch.members.find((m: Member) => m.id === 'a');
+    expect(strong.gFull).toBe(2.6);
+    expect(strong.squads.map((q: { id: string }) => q.id)).toEqual(['a0', 'a1', 'a2', 'a3']);
   });
 });

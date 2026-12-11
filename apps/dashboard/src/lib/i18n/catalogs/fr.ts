@@ -2944,4 +2944,20 @@ export const fr: Catalog = {
   'Load model values (JSON)': 'Charger les valeurs du modèle (JSON)',
   'Download model values': 'Télécharger les valeurs du modèle',
   'Back to the 2026-12-10 fit': "Revenir à l'ajustement du 2026-12-10",
+  // The siege simulator's own squads and pass evidence (0389).
+  'Add squad': 'Ajouter une escouade',
+  'Own squads · {day}': 'Escouades personnelles · {day}',
+  '{name} put in their own squads ({day}); plans use those, not these.':
+    '{name} a saisi ses propres escouades ({day}) ; les plans utilisent celles-là, pas celles-ci.',
+  '4 out {day}': '4 en même temps le {day}',
+  'pass until {day}': "pass jusqu'au {day}",
+  'My siege squads': 'Mes escouades de siège',
+  'Put in the squads you use in a siege: every plan then uses them for you. Everyone in the alliance sees them.':
+    "Saisissez les escouades que vous utilisez en siège : chaque plan les utilisera pour vous. Toute l'alliance les voit.",
+  'Your squads are saved: plans now use them for you.':
+    'Vos escouades sont enregistrées : les plans les utilisent désormais pour vous.',
+  'Your squads are taken out: plans use the saved ones for you again.':
+    'Vos escouades sont retirées : les plans utilisent de nouveau celles enregistrées.',
+  'Save my squads': 'Enregistrer mes escouades',
+  'Use the saved squads again': 'Réutiliser les escouades enregistrées',
 };

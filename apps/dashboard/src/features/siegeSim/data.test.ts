@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { paramsPatch, parseMembers, parseParams, parsePlan } from './data';
+import {
+  ownEntryOf,
+  paramsPatch,
+  parseMembers,
+  parseOwnEntry,
+  parseParams,
+  parsePlan,
+} from './data';
 import { DEFAULT_PARAMS } from './model';
 
 const FILE = {
@@ -174,5 +181,48 @@ describe('members keep where they live', () => {
     const [bad] = parseMembers([{ id: 'b', gFull: 1, pos: -3, pace: 0, squads: [] }]);
     expect(bad?.pos).toBeUndefined();
     expect(bad?.pace).toBeUndefined();
+  });
+});
+
+describe("a member's own squads (0389)", () => {
+  it('stores garrison, cap and squads, and reads them back', () => {
+    const entry = ownEntryOf({
+      id: 'm1',
+      name: 'Me',
+      gameUid: 1001,
+      gFull: 2.4,
+      gOut: 1.1,
+      maxOut: 4,
+      garrisonHeroes: ['Darian'],
+      squads: [
+        { id: 's1', cp: 1.1, heroes: ['Rosa'], source: 'rally', seen: '2026-12-01' },
+        { id: 's2', cp: 2.0, heroes: ['Darian'], home: true },
+      ],
+    });
+    // Only what the member says: no sources or days from elsewhere.
+    expect(entry).toEqual({
+      gFull: 2.4,
+      gOut: 1.1,
+      maxOut: 4,
+      garrisonHeroes: ['Darian'],
+      squads: [
+        { id: 's1', cp: 1.1, heroes: ['Rosa'] },
+        { id: 's2', cp: 2.0, heroes: ['Darian'], home: true },
+      ],
+    });
+    expect(parseOwnEntry(entry, 'p1')).toMatchObject({
+      gFull: 2.4,
+      maxOut: 4,
+      squads: [{ id: 's1' }, { id: 's2', home: true }],
+    });
+  });
+
+  it('reads an odd cap as three, and refuses what is not an entry', () => {
+    expect(parseOwnEntry({ maxOut: 7, squads: [] }, 'p1')).toMatchObject({
+      gFull: null,
+      maxOut: 3,
+      squads: [],
+    });
+    expect(() => parseOwnEntry([], 'p1')).toThrow(/not an object/);
   });
 });
