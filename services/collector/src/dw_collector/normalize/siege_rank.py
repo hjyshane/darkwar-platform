@@ -17,6 +17,12 @@ and a `rankList`) and type 14 (an unknown board without `score`). An unknown
 type is skipped rather than stored under a guessed meaning, as
 `rank.get.by.range` does.
 
+The type is read off the raw payload BEFORE anything is validated. Ingest and
+live capture both drop an observation whose normalizer raises a
+ValidationError, so holding a type-14 board (340 entries, none with `score`)
+to the siege schema would have lost the read from the journal, where every
+`rank.get` was kept before this parser existed.
+
 The board is only captured when somebody opens it. Every read also leaves one
 row in siege_score_reads, so the page can say when the board was last saved —
 the member rows dedupe on an unchanged entry and cannot say that.
@@ -82,9 +88,10 @@ def _entry_server(entry: _Entry, observation: Observation) -> int:
 
 @register("rank.get")
 def normalize(observation: Observation) -> list[NormalizedRow]:
-    payload = _Payload.model_validate(observation.payload)
-    if payload.board_type != SIEGE_PERSONAL_BOARD:
+    board_type = observation.payload.get("type")
+    if type(board_type) is not int or board_type != SIEGE_PERSONAL_BOARD:
         return []
+    payload = _Payload.model_validate(observation.payload)
     raw_entries: list[dict[str, Any]] = observation.payload.get("rankArr") or []
     held_on = _game_day(observation.captured_at)
 
