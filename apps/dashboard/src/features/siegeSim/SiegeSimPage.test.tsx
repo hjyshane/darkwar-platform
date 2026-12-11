@@ -415,9 +415,21 @@ describe('the siege simulator', () => {
     const [, patch] = mock.save.mock.calls[0] ?? [];
     const strong = patch.members.find((m: Member) => m.id === 'a');
     // The imported garrison stays; the city comes in; the unknown 0.6 G squad
-    // is not near the game lineup's CP, so it stays unknown.
+    // is not near the game lineup's CP, so it stays unknown; with three
+    // marching squads (a0 is the garrison) there is room for the game's one.
     expect(strong).toMatchObject({ gFull: 2.5, pos: 441425, pace: 0.8 });
-    expect(strong.squads.map((q: { id: string }) => q.id)).toEqual(['a0', 'a1', 'a2', 'a3']);
+    expect(strong.squads.map((q: { id: string }) => q.id)).toEqual([
+      'a0',
+      'a1',
+      'a2',
+      'a3',
+      'u1001-6.7.8.9.10',
+    ]);
+    expect(strong.squads[2].heroes).toEqual([]);
+    expect(strong.squads[4]).toMatchObject({
+      heroes: ['Cyrus', 'Francis', 'Katrina', 'Marcia', 'Noah'],
+      source: 'rally',
+    });
   });
 
   it('works on what is saved when the game read fails', async () => {
