@@ -8,10 +8,13 @@ own, and the mail rule is tested on both of the places mail arrives.
 from __future__ import annotations
 
 import json
+import sqlite3
 import uuid
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
+import pytest
 from typer.testing import CliRunner
 
 from dw_collector import samples
@@ -20,6 +23,7 @@ from dw_collector.models import NormalizedRow, Observation
 from dw_collector.pipeline import observe
 from dw_collector.request_log import request_observation
 from dw_collector.storage.journal import Journal
+from tests.conftest import load_observation
 
 COLLECTOR = uuid.UUID("00000000-0000-4000-8000-00000000c391")
 NOW = datetime(2026, 12, 11, 1, 45, 30, tzinfo=UTC)
@@ -266,7 +270,7 @@ def test_backfill_shares_the_live_counter(journal: Journal) -> None:
     assert len(queued(journal)) == 5
 
 
-def test_the_cli_reports_what_it_queued(tmp_path) -> None:  # type: ignore[no-untyped-def]
+def test_the_cli_reports_what_it_queued(tmp_path: Path) -> None:
     path = tmp_path / "journal.db"
     journal = Journal(path)
     journal.init_db()
@@ -277,3 +281,77 @@ def test_the_cli_reports_what_it_queued(tmp_path) -> None:  # type: ignore[no-un
     result = CliRunner().invoke(app, ["sample-backfill", "--db", str(path), "--days", "2"])
     assert result.exit_code == 0, result.output
     assert "queued responses=1 requests=0" in result.output
+
+
+# --- review fixes (#755) ----------------------------------------------------------
+
+
+def test_the_login_reply_is_never_sampled_whatever_its_name_says() -> None:
+    """`init` has no login word in it, and its parser strips what a raw
+    sample would carry (linked accounts, mail addresses, purchases)."""
+    for command in ("init", "login", "account.login.new"):
+        assert samples.excluded(command), command
+
+
+def test_backfill_does_not_take_a_deduplicated_parsed_payload_for_unparsed(
+    journal: Journal,
+) -> None:
+    """The same parsed payload under a second observation id keeps no rows of
+    its own (insert-or-ignore on the key): no row attached is not proof the
+    parser made nothing of it. A replayed capture does exactly this."""
+    first = load_observation("al.rank/cbfw_roster_v1.json")
+    again = first.model_copy(update={"observation_id": uuid.uuid4()})
+    record(journal, first)
+    record(journal, again)
+    attached = journal.conn.execute(
+        "select count(*) from normalized_rows where observation_id = ?",
+        (str(again.observation_id),),
+    ).fetchone()[0]
+    assert attached == 0  # the trap: it looks unparsed
+    record(journal, response(UNKNOWN, {"_id": 1}))
+    _forget_samples(journal)
+
+    assert journal.backfill_samples(since=NOW - timedelta(days=400)) == (1, 0)
+    assert [r["source_command"] for r in queued(journal)] == [UNKNOWN]
+
+
+def test_backfill_survives_another_process_committing_mid_scan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """dw-sync marks rows sent while backfill runs. A scan cursor held across
+    the writes pins a WAL snapshot, and the next write after the other
+    commit fails with "database is locked" (this test fails that way on the
+    first version of backfill)."""
+    path = tmp_path / "journal.db"
+    journal = Journal(path, busy_timeout=1)
+    journal.init_db()
+    for n in range(4):
+        record(journal, response(UNKNOWN, {"_id": n, "type": n}))
+    _forget_samples(journal)
+
+    other = sqlite3.connect(path, timeout=1)
+    real = samples.excluded
+
+    def with_a_commit_elsewhere(command: str) -> bool:
+        # Between rows, never inside the journal's own write.
+        if not journal.conn.in_transaction:
+            other.execute(
+                "insert into ingested_captures values (?, 'now', 0)", (str(uuid.uuid4()),)
+            )
+            other.commit()
+        return real(command)
+
+    monkeypatch.setattr(samples, "excluded", with_a_commit_elsewhere)
+    try:
+        assert journal.backfill_samples(since=NOW - timedelta(days=1)) == (4, 0)
+    finally:
+        other.close()
+        journal.close()
+
+
+def test_backfill_reads_in_batches(journal: Journal, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(Journal, "_BACKFILL_BATCH", 2)
+    for n in range(5):
+        record(journal, response(UNKNOWN, {"_id": n, "type": n}))
+    _forget_samples(journal)
+    assert journal.backfill_samples(since=NOW - timedelta(days=1)) == (5, 0)

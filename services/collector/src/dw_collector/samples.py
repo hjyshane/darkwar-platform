@@ -74,6 +74,11 @@ _PRIVATE_WORDS = frozenset(
         "realname",
     }
 )  # fmt: skip
+# Login traffic whose NAME carries no such word. `init` is the login reply
+# itself: linked-account names, mail addresses, purchases — account_state
+# strips them before anything syncs, and a raw sample would not. The same set
+# request_log keeps to shape only.
+_ALWAYS_EXCLUDED = frozenset({"init", "login", "account.login.new"})
 _CHAT_WORDS = frozenset({"chat", "msg"})
 _MAIL_WORDS = frozenset({"mail", "mails"})
 _MAIL_PUSH = "push.mail"
@@ -90,6 +95,8 @@ def _words(command: str) -> set[str]:
 
 def excluded(command: str) -> bool:
     """True for a command whose payloads are never sampled, by name alone."""
+    if command in _ALWAYS_EXCLUDED:
+        return True
     if command in (_MAIL_PUSH, _MAIL_INBOX):
         return False
     return bool(_words(command) & (_PRIVATE_WORDS | _CHAT_WORDS | _MAIL_WORDS))

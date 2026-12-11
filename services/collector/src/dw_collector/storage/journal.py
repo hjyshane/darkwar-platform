@@ -15,9 +15,10 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from dw_collector import samples
+from dw_collector import pipeline, samples
 from dw_collector.discovery import fingerprint, payload_shape
 from dw_collector.models import NormalizedRow, Observation, json_default
+from dw_collector.request_log import with_request
 
 _SCHEMA = """
 create table if not exists raw_observations (
@@ -434,89 +435,133 @@ class Journal:
         Same policy and same daily cap as the live path, which shares the
         counter — running this twice, or after the collector has already
         sampled today, adds nothing. Returns (responses, requests) queued.
-        A response qualifies when nothing but a discovery row came of it.
 
-        STREAMED. A production journal grows most of a gigabyte a day, and
-        almost all of it is over the cap (thousands of battle-round pushes a
-        day for five slots), so the scan reads ids, commands and `type` only
-        and loads a payload just while its slot is still open.
+        A response qualifies when TODAY'S PARSERS make nothing of it but a
+        discovery row — the live path's own test (`samples.wants_sample` on
+        the parser's output). Having no normalized row attached is not that:
+        the same payload journaled under a second observation id keeps its
+        rows on the first (insert-or-ignore on the key), and the second looks
+        unparsed. A capture replayed through another path does exactly this,
+        and taking it at its word would upload a parsed login reply raw. So
+        the missing rows only pick candidates, and the parser decides.
+
+        BATCHED, and nothing read is held across a write. The collector and
+        dw-sync write this journal while backfill runs; a SELECT cursor left
+        open pins a WAL snapshot, and the first write after another process
+        commits fails with "database is locked" that no busy timeout resolves.
+        Each batch is fetched whole before any of it is written, and each
+        sample is its own `begin immediate` transaction.
         """
-        cutoff = since.isoformat()
-        responses = self._backfill_from(
-            """
-            select r.observation_id, r.source_command, r.captured_at,
-                   json_extract(r.payload_json, '$.type')
-              from raw_observations r
-             where r.captured_at >= ?
-               and not exists (
-                     select 1 from normalized_rows n
-                      where n.observation_id = r.observation_id
-                        and n.target_table <> 'schema_observations')
-             order by r.captured_at
-            """,
-            "raw_observations",
-            "inbound",
-            cutoff,
-        )
-        requests = self._backfill_from(
-            """
-            select observation_id, source_command, captured_at,
-                   json_extract(payload_json, '$.type')
-              from request_observations
-             where captured_at >= ?
-             order by captured_at
-            """,
-            "request_observations",
-            "outbound",
-            cutoff,
-        )
-        return responses, requests
+        # Eligibility is the parsers' output, so they must be registered —
+        # an unregistered command would look unknown and every payload of it
+        # would qualify.
+        import dw_collector.normalize  # noqa: F401
 
-    def _backfill_from(self, scan: str, table: str, direction: str, cutoff: str) -> int:
+        cutoff = since.isoformat()
+        return (
+            self._backfill_from("raw_observations", "inbound", cutoff),
+            self._backfill_from("request_observations", "outbound", cutoff),
+        )
+
+    _BACKFILL_BATCH = 500
+
+    def _backfill_from(self, table: str, direction: str, cutoff: str) -> int:
+        # Responses: nothing but a discovery row ATTACHED — necessary, not
+        # sufficient (see backfill_samples). Cheap, and it skips the bulk.
+        candidates = (
+            " and not exists (select 1 from normalized_rows n"
+            "   where n.observation_id = t.observation_id"
+            "     and n.target_table <> 'schema_observations')"
+            if direction == "inbound"
+            else ""
+        )
+        # Walked in rowid order: neither table has an index on captured_at,
+        # and a keyset over rowid makes each batch a range read.
+        scan = (
+            "select t.rowid, t.observation_id, t.source_command, t.captured_at,"
+            "       json_extract(t.payload_json, '$.type')"
+            f"  from {table} t"
+            " where t.rowid > ? and t.captured_at >= ?" + candidates + " order by t.rowid limit ?"
+        )
         queued = 0
         # Per (day, command, type): slots already used, and payloads looked at
-        # without a sample coming of it (withheld mail, oversize, a repeat).
-        # The second bounds the work on a bucket that never yields one.
+        # without a sample coming of it (parsed after all, withheld mail,
+        # oversize, a repeat). The second bounds the work on a bucket that
+        # never yields one.
         used: dict[tuple[str, str, str], int] = {}
         misses: dict[tuple[str, str, str], int] = {}
-        for oid, command, captured, kind in self.conn.execute(scan, (cutoff,)):
-            if samples.excluded(command):
-                continue
-            when = datetime.fromisoformat(captured)
-            day = when.astimezone(UTC).date().isoformat()
-            key = (day, command, "" if kind is None else str(kind))
-            if key not in used:
-                taken = self.conn.execute(
-                    "select coalesce(sum(taken), 0) from payload_samples_taken"
-                    " where day = ? and direction = ? and source_command = ?"
-                    "   and bucket = ?",
-                    (day, direction, command, key[2]),
-                ).fetchone()[0]
-                used[key] = int(taken)
-            if used[key] >= samples.DAILY_CAP or misses.get(key, 0) >= 4 * samples.DAILY_CAP:
-                continue
-            found = self.conn.execute(
-                f"select collector_id, collected_from_server_id, payload_json"
-                f" from {table} where observation_id = ?",
-                (oid,),
-            ).fetchone()
-            if found is None:
-                continue
-            observation = Observation(
-                observation_id=oid,
-                collector_id=found[0],
-                source_command=command,
-                captured_at=when,
-                collected_from_server_id=found[1],
-                payload=json.loads(found[2]),
-                direction="inbound" if direction == "inbound" else "outbound",
-            )
-            with self.conn:
-                if self._queue_sample(observation):
+        last = 0
+        while True:
+            batch = self.conn.execute(scan, (last, cutoff, self._BACKFILL_BATCH)).fetchall()
+            if not batch:
+                return queued
+            last = batch[-1][0]
+            for _, oid, command, captured, kind in batch:
+                if samples.excluded(command):
+                    continue
+                when = datetime.fromisoformat(captured)
+                day = when.astimezone(UTC).date().isoformat()
+                key = (day, command, "" if kind is None else str(kind))
+                if key not in used:
+                    used[key] = int(
+                        self.conn.execute(
+                            "select coalesce(sum(taken), 0) from payload_samples_taken"
+                            " where day = ? and direction = ? and source_command = ?"
+                            "   and bucket = ?",
+                            (day, direction, command, key[2]),
+                        ).fetchall()[0][0]
+                    )
+                if used[key] >= samples.DAILY_CAP or misses.get(key, 0) >= 4 * samples.DAILY_CAP:
+                    continue
+                found = self.conn.execute(
+                    "select collector_id, collected_from_server_id, payload_json"
+                    f" from {table} where observation_id = ?",
+                    (oid,),
+                ).fetchall()
+                if not found:
+                    continue
+                collector_id, server_id, payload_json = found[0]
+                observation = Observation(
+                    observation_id=oid,
+                    collector_id=collector_id,
+                    source_command=command,
+                    captured_at=when,
+                    collected_from_server_id=server_id,
+                    payload=json.loads(payload_json),
+                    direction="inbound" if direction == "inbound" else "outbound",
+                )
+                if direction == "inbound" and not self._parses_to_nothing(observation):
+                    misses[key] = misses.get(key, 0) + 1
+                    continue
+                if self._queue_sample_alone(observation):
                     queued += 1
                     used[key] += 1
                 else:
                     misses[key] = misses.get(key, 0) + 1
+
+    def _parses_to_nothing(self, observation: Observation) -> bool:
+        """The live path's test, rerun: only a discovery row comes of it.
+
+        A parser that now rejects the payload is not "nothing" — the live path
+        never journals what its parser raises on, so this payload was parsed
+        once, by something; leave it home.
+        """
+        try:
+            rows = pipeline.observe(with_request(self.conn, observation))
+        except (ValueError, TypeError, KeyError):
+            return False
+        return samples.wants_sample(rows)
+
+    def _queue_sample_alone(self, observation: Observation) -> bool:
+        """`_queue_sample` in a transaction of its own, write lock first, so
+        the counter it reads cannot be from before another writer's commit."""
+        self.conn.execute("begin immediate")
+        try:
+            queued = self._queue_sample(observation)
+        except BaseException:
+            self.conn.rollback()
+            raise
+        self.conn.commit()
         return queued
 
     #: Rows somebody is watching for, sent ahead of the rest of the queue.
