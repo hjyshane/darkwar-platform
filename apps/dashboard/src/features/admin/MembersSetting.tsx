@@ -207,19 +207,31 @@ export function MembersSetting() {
   const [message, setMessage] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
+  // Every list here is keyed by the alliance it was read for. A switch
+  // invalidates everything, but an invalidated query keeps showing its old
+  // answer until the new one lands — and the writes below take `activeId`,
+  // which has already moved. Under one shared key the previous alliance's
+  // rows sat on screen for the length of the refetch, and a role chosen in
+  // them was written to the alliance just switched to — one way a CBFW viewer
+  // can turn into an ACE officer (seen 2026-12-11; an ACE officer code is the
+  // other). Keyed, a switch shows Loading until the alliance now in the
+  // header has answered.
   const { data, error, isPending } = useQuery({
-    queryKey: ['members-admin'],
+    queryKey: ['members-admin', activeId],
     queryFn: fetchMembers,
   });
   const { data: players } = useQuery({
-    queryKey: ['linkable-players'],
+    queryKey: ['linkable-players', activeId],
     queryFn: fetchLinkablePlayers,
   });
   const { data: claims } = useQuery({
-    queryKey: ['player-claims'],
+    queryKey: ['player-claims', activeId],
     queryFn: fetchPendingClaims,
   });
-  const { data: waiting } = useQuery({ queryKey: ['waiting-to-join'], queryFn: fetchWaiting });
+  const { data: waiting } = useQuery({
+    queryKey: ['waiting-to-join', activeId],
+    queryFn: fetchWaiting,
+  });
 
   function afterMembershipChange(text: string) {
     setFailed(false);
