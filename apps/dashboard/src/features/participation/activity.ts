@@ -30,6 +30,17 @@ import { type ParticipationRow, blackGoldExpected, tallyCounts } from './data';
 // SOUL STONE WAR. The season's weekly war, read from its member board: the
 // participation report's Furnace Fury. A Tuesday with no board for this
 // alliance (12-01, when both sides agreed not to fight) is not a war held.
+//
+// SOUL STONE WAR HOURS (2026-12-11). Unlike the clash, the war has no one
+// start: the record screens (0388) put the season group's battles at 04:00,
+// 13:00 and 22:00 UTC, an hour each, and CBFW fought at 13:00 one week and
+// 04:00 the next. So the hours are the hour before the chosen start, the
+// battle, and the hour after, and the screen offers each start seen. Checked
+// on the 12-08 wars from the journal's roster sweeps, 14 days before each:
+// CBFW at 04:00 — of members seen in 03:00-06:00 on three days or more, 45 of
+// 59 fought; of the rest, 5 of 32. ACE at 13:00 — 47 of 60 against 20 of 37.
+// The same split by the OTHER starts' hours told nothing apart (CBFW by
+// 13:00: 22 of 38 against 28 of 53), so it is the war's own hours that count.
 
 /** One row of `member_activity` (0381). One per current member. */
 export interface ActivityRow {
@@ -83,8 +94,12 @@ export const RULES = {
   /** UTC hours a member must be seen online in to count for Capital Clash:
    * the hour before its 14:00 start, and the battle. */
   clashHoursUtc: [13, 14, 15],
-  /** Days seen in those hours, per fourteen, to count as often there. */
+  /** Days seen in those hours, per fourteen, to count as often there. The
+   * Soul Stone war uses the same line: it split the 12-08 wars as well. */
   clashOftenPerFortnight: 3,
+  /** The hours around a Soul Stone war's start, as offsets from it: the hour
+   * before, the battle, the hour after. */
+  warHoursAround: [-1, 0, 1],
 } as const;
 
 export interface Share {
@@ -190,23 +205,42 @@ export interface ClashHours {
   fit: ClashFit;
 }
 
-const CLASH_MASK = RULES.clashHoursUtc.reduce((mask, hour) => mask | (1 << hour), 0);
+/** A mask with bit h set for each UTC hour h listed. */
+export function hourMask(hours: readonly number[]): number {
+  return hours.reduce((mask, hour) => mask | (1 << (((hour % 24) + 24) % 24)), 0);
+}
+
+const CLASH_MASK = hourMask(RULES.clashHoursUtc);
+
+/** The hours around a Soul Stone war starting at `startHour` (UTC). */
+export function warHourMask(startHour: number): number {
+  return hourMask(RULES.warHoursAround.map((offset) => startHour + offset));
+}
 
 /** The days needed to count as often there, in a range of `windowDays`. */
 export function clashOftenDays(windowDays: number): number {
   return Math.ceil((windowDays * RULES.clashOftenPerFortnight) / 14);
 }
 
-/** One member's fit, from their hour masks by UTC date (0389). */
+/** One member's fit for Capital Clash, from their hour masks by UTC date (0389). */
 export function clashHours(
   hours: Readonly<Record<string, number>> | undefined,
   windowDays: number,
+): ClashHours {
+  return hoursFit(hours, windowDays, CLASH_MASK);
+}
+
+/** One member's fit for the hours in `within`, from their masks by UTC date. */
+export function hoursFit(
+  hours: Readonly<Record<string, number>> | undefined,
+  windowDays: number,
+  within: number,
 ): ClashHours {
   let days = 0;
   let seen = 0;
   for (const mask of Object.values(hours ?? {})) {
     if (mask !== 0) seen += 1;
-    if ((mask & CLASH_MASK) !== 0) days += 1;
+    if ((mask & within) !== 0) days += 1;
   }
   const fit: ClashFit =
     seen === 0
@@ -248,31 +282,57 @@ export interface JudgedMember {
   clash: ClashHours | null;
   /** Null when no Soul Stone war was held for this alliance in the range. */
   soulStone: Share | null;
+  /** The fit for the Soul Stone war start chosen; null when the hours could
+   * not be read or no start is known. */
+  war: ClashHours | null;
 }
 
 /** Every member of the activity read, joined to their participation row and,
- * when they were read, their hours. */
+ * when they were read, their hours — for Capital Clash, and for a Soul Stone
+ * war starting at `warStart` (a UTC hour) when one is given. */
 export function judgeAll(
   activity: readonly ActivityRow[],
   participation: readonly ParticipationRow[],
   asOf: Date,
   hours: readonly OnlineHoursRow[] | null = null,
   windowDays = 14,
+  warStart: number | null = null,
 ): JudgedMember[] {
   const byPlayer = new Map(participation.map((row) => [row.player_id, row]));
   const hoursByPlayer =
     hours === null ? null : new Map(hours.map((row) => [row.player_id, row.hours]));
+  const warMask = warStart === null ? null : warHourMask(warStart);
   return activity.map((row) => {
     const match = byPlayer.get(row.player_id);
+    const own = hoursByPlayer?.get(row.player_id);
     return {
       activity: row,
       participation: match,
       judged: judge(row, match, asOf),
-      clash:
-        hoursByPlayer === null ? null : clashHours(hoursByPlayer.get(row.player_id), windowDays),
+      clash: hoursByPlayer === null ? null : clashHours(own, windowDays),
       soulStone: soulStoneShare(match),
+      war: hoursByPlayer === null || warMask === null ? null : hoursFit(own, windowDays, warMask),
     };
   });
+}
+
+/** For each war start, how many members are often online around it: the
+ * starts an alliance can fight at, side by side. Counts the members `hours`
+ * has, which `member_online_hours` makes the current ones. */
+export function oftenByStart(
+  hours: readonly OnlineHoursRow[],
+  windowDays: number,
+  starts: readonly number[],
+): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const start of starts) {
+    const mask = warHourMask(start);
+    out.set(
+      start,
+      hours.filter((row) => hoursFit(row.hours, windowDays, mask).fit === 'often').length,
+    );
+  }
+  return out;
 }
 
 export function countByStanding(members: readonly JudgedMember[]): Record<Standing, number> {
@@ -314,6 +374,8 @@ export interface MemberFilter {
   reasons: readonly Reason[];
   clash: readonly ClashFit[];
   soulStone: readonly SoulStoneKey[];
+  /** The fit for the Soul Stone war start chosen on the screen. */
+  war: readonly ClashFit[];
   query: string;
 }
 
@@ -323,10 +385,11 @@ export const NO_FILTER: MemberFilter = {
   reasons: [],
   clash: [],
   soulStone: [],
+  war: [],
   query: '',
 };
 
-type Facet = 'standings' | 'ranks' | 'reasons' | 'clash' | 'soulStone';
+type Facet = 'standings' | 'ranks' | 'reasons' | 'clash' | 'soulStone' | 'war';
 
 export function isFiltered(filter: MemberFilter): boolean {
   return (
@@ -335,6 +398,7 @@ export function isFiltered(filter: MemberFilter): boolean {
     filter.reasons.length > 0 ||
     filter.clash.length > 0 ||
     filter.soulStone.length > 0 ||
+    filter.war.length > 0 ||
     filter.query.trim() !== ''
   );
 }
@@ -342,6 +406,11 @@ export function isFiltered(filter: MemberFilter): boolean {
 /** A member's clash fit, or 'none' when the hours were not read. */
 function fitOf(member: JudgedMember): ClashFit {
   return member.clash?.fit ?? 'none';
+}
+
+/** A member's Soul Stone war fit, or 'none' when it is not known. */
+function warFitOf(member: JudgedMember): ClashFit {
+  return member.war?.fit ?? 'none';
 }
 
 /** Whether a member passes the filter, leaving one group out when asked: the
@@ -362,6 +431,9 @@ function passes(member: JudgedMember, filter: MemberFilter, skip?: Facet): boole
   }
   if (skip !== 'soulStone' && filter.soulStone.length > 0) {
     if (!filter.soulStone.includes(soulStoneKey(member.soulStone))) return false;
+  }
+  if (skip !== 'war' && filter.war.length > 0) {
+    if (!filter.war.includes(warFitOf(member))) return false;
   }
   const needle = filter.query.trim().toLocaleLowerCase();
   if (needle !== '') {
@@ -384,6 +456,7 @@ export interface FacetCounts {
   reasons: Record<Reason, number>;
   clash: Record<ClashFit, number>;
   soulStone: Record<SoulStoneKey, number>;
+  war: Record<ClashFit, number>;
 }
 
 /** The number on each chip: members that would show if it were chosen, with
@@ -411,7 +484,11 @@ export function facetCounts(members: readonly JudgedMember[], filter: MemberFilt
   for (const member of members) {
     if (passes(member, filter, 'soulStone')) soulStone[soulStoneKey(member.soulStone)] += 1;
   }
-  return { standings, ranks, reasons, clash, soulStone };
+  const war: Record<ClashFit, number> = { often: 0, sometimes: 0, never: 0, none: 0 };
+  for (const member of members) {
+    if (passes(member, filter, 'war')) war[warFitOf(member)] += 1;
+  }
+  return { standings, ranks, reasons, clash, soulStone, war };
 }
 
 /** Add a choice to a group, or take it out if it is there. */

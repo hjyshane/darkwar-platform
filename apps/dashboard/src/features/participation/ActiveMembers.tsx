@@ -4,8 +4,8 @@
 //
 // The verdict is activity.ts's; this screen only shows it, says why, and lets
 // an officer narrow it — by standing, in-game rank, reason, Capital Clash
-// hours, Soul Stone war and name, any of them together — sort it two ways, and
-// copy the names shown into chat.
+// hours, Soul Stone war, Soul Stone war hours and name, any of them together —
+// sort it two ways, and copy the names shown into chat.
 
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -13,13 +13,13 @@ import { Explain } from '../../components/Explain';
 import { SortableTh } from '../../components/SortableTh';
 import { TableSearch } from '../../components/TableSearch';
 import { BarCell } from '../../components/ui/BarCell';
-import { Select } from '../../components/ui/Select';
 import { Tabs } from '../../components/ui/Tabs';
 import { compactNumber } from '../../lib/compactNumber';
 import { formatAge } from '../../lib/freshness';
 import { useT } from '../../lib/i18n';
 import type { Translate } from '../../lib/i18n/core';
 import { type SortState, nextSortKeys, sortRows } from '../../lib/tableControls';
+import { ChipGroup, SortControls, WarStartPicker } from './ActiveMembersControls';
 import {
   CLASH_FITS,
   type ClashFit,
@@ -45,12 +45,14 @@ import {
   isFiltered,
   judgeAll,
   namesOf,
+  oftenByStart,
   rankKey,
   rankKeysOf,
   soulStoneKey,
   toggled,
 } from './activity';
 import { fetchParticipation } from './data';
+import { fetchWarStarts, startLabel } from './warStarts';
 
 const STALE_TIME = 5 * 60_000;
 const figure = compactNumber(1);
@@ -140,6 +142,8 @@ interface Row {
   /** Days seen online in the clash hours; null when not known. */
   clash: number | null;
   soulStone: number | null;
+  /** Days seen online around the chosen Soul Stone war start. */
+  war: number | null;
 }
 
 type SortKey = Exclude<keyof Row, 'member'>;
@@ -157,6 +161,7 @@ const SORT_KEYS: readonly SortKey[] = [
   'events',
   'clash',
   'soulStone',
+  'war',
 ];
 
 function sortLabel(key: SortKey, t: Translate): string {
@@ -183,6 +188,8 @@ function sortLabel(key: SortKey, t: Translate): string {
       return t('Capital Clash hours');
     case 'soulStone':
       return t('Soul Stone war');
+    case 'war':
+      return t('Soul Stone war hours');
   }
 }
 
@@ -197,7 +204,7 @@ function rankLabel(key: string, t: Translate): string {
 }
 
 function toRow(member: JudgedMember): Row {
-  const { activity, judged, clash } = member;
+  const { activity, judged, clash, war } = member;
   return {
     member,
     name: activity.current_name ?? String(activity.game_uid),
@@ -214,6 +221,7 @@ function toRow(member: JudgedMember): Row {
     events: pct(judged.events),
     clash: clash === null || clash.fit === 'none' ? null : clash.days,
     soulStone: pct(member.soulStone),
+    war: war === null || war.fit === 'none' ? null : war.days,
   };
 }
 
@@ -236,130 +244,15 @@ function signed(value: number): string {
   return `${value > 0 ? '+' : '−'}${figure.format(Math.abs(value))}`;
 }
 
-/** One filter group: toggle buttons, any number pressed, none pressed = all.
- * A chip whose count fell to 0 under the other filters is disabled rather than
- * hidden, so the row does not jump about — unless it is pressed, which must
- * stay reachable to un-press. */
-function ChipGroup<T extends string>({
-  label,
-  options,
-  chosen,
-  counts,
-  name,
-  onToggle,
-}: {
-  label: string;
-  options: readonly T[];
-  chosen: readonly T[];
-  counts: Partial<Record<T, number>>;
-  name: (value: T) => string;
-  onToggle: (value: T) => void;
-}) {
-  return (
-    <fieldset className="activity-filter">
-      <legend className="activity-filter-label">{label}</legend>
-      {options.map((value) => {
-        const pressed = chosen.includes(value);
-        const count = counts[value] ?? 0;
-        return (
-          <button
-            aria-pressed={pressed}
-            className="server-link"
-            disabled={count === 0 && !pressed}
-            key={value}
-            onClick={() => onToggle(value)}
-            type="button"
-          >
-            {name(value)} {count}
-          </button>
-        );
-      })}
-    </fieldset>
-  );
-}
-
-/** The sort, as controls a phone can use: shift-click on a header is the same
- * thing for a mouse, and both edit the one state. */
-function SortControls({
-  sort,
-  onChange,
-}: {
-  sort: readonly SortState[];
-  onChange: (next: SortState[]) => void;
-}) {
-  const t = useT();
-  const [first, second] = sort;
-  const flip = (entry: SortState): SortState => ({
-    key: entry.key,
-    direction: entry.direction === 'desc' ? 'asc' : 'desc',
-  });
-  const arrow = (entry: SortState) => (entry.direction === 'desc' ? '▼' : '▲');
-  return (
-    <div className="row activity-sort">
-      <label>
-        {t('Sort by')}{' '}
-        <Select
-          onChange={(key) => {
-            const kept = second !== undefined && second.key !== key ? [second] : [];
-            onChange([{ key, direction: 'desc' }, ...kept]);
-          }}
-          value={first?.key ?? ''}
-        >
-          {SORT_KEYS.map((key) => (
-            <option key={key} value={key}>
-              {sortLabel(key, t)}
-            </option>
-          ))}
-        </Select>
-      </label>
-      {first !== undefined && (
-        <button
-          aria-label={t('Reverse the order')}
-          onClick={() => onChange([flip(first), ...(second ? [second] : [])])}
-          title={t('Reverse the order')}
-          type="button"
-        >
-          {arrow(first)}
-        </button>
-      )}
-      <label>
-        {t('Then by')}{' '}
-        <Select
-          onChange={(key) =>
-            onChange(
-              first === undefined ? [] : key === '' ? [first] : [first, { key, direction: 'desc' }],
-            )
-          }
-          value={second?.key ?? ''}
-        >
-          <option value="">{t('None')}</option>
-          {SORT_KEYS.filter((key) => key !== first?.key).map((key) => (
-            <option key={key} value={key}>
-              {sortLabel(key, t)}
-            </option>
-          ))}
-        </Select>
-      </label>
-      {first !== undefined && second !== undefined && (
-        <button
-          aria-label={t('Reverse the order')}
-          onClick={() => onChange([first, flip(second)])}
-          title={t('Reverse the order')}
-          type="button"
-        >
-          {arrow(second)}
-        </button>
-      )}
-    </div>
-  );
-}
-
 export function ActiveMembers({ now }: { now: Date }) {
   const t = useT();
   const [days, setDays] = useState<WindowDays>(14);
   const [filter, setFilter] = useState<MemberFilter>(NO_FILTER);
   const [sort, setSort] = useState<SortState[]>(DEFAULT_SORT);
   const [copied, setCopied] = useState(false);
+  // The war start chosen; null until an officer picks one, which means the
+  // start of this alliance's last war.
+  const [warChoice, setWarChoice] = useState<number | null>(null);
   const range = useMemo(() => activityWindow(now, days), [now, days]);
 
   // Keyed by the window's whole days, not by the instant it runs to: each fetch
@@ -385,6 +278,18 @@ export function ActiveMembers({ now }: { now: Date }) {
     queryFn: () => fetchOnlineHours(range.from, range.eventsTo),
     staleTime: STALE_TIME,
   });
+  // The war's starts (0388). Like the hours, only a column: if they cannot be
+  // read the rest of the screen stands.
+  const warStarts = useQuery({
+    queryKey: ['furnace-fury-war-starts'],
+    queryFn: () => fetchWarStarts(now),
+    staleTime: STALE_TIME,
+  });
+  const starts = useMemo(() => warStarts.data?.starts ?? [], [warStarts.data]);
+  const warStart =
+    warChoice !== null && starts.includes(warChoice)
+      ? warChoice
+      : (warStarts.data?.last ?? starts[0] ?? null);
 
   // The participation report is the heavy call (a Capital Clash day reads the
   // map). If it fails, the standings still stand on play and last online, and
@@ -402,9 +307,14 @@ export function ActiveMembers({ now }: { now: Date }) {
             new Date(activity.data.asOf),
             hours.data ?? null,
             days,
+            warStart,
           )
         : [],
-    [activity.data, participation.data, eventsFailed, hours.data, hoursFailed, days],
+    [activity.data, participation.data, eventsFailed, hours.data, hoursFailed, days, warStart],
+  );
+  const oftenAt = useMemo(
+    () => (hours.data ? oftenByStart(hours.data, days, starts) : new Map<number, number>()),
+    [hours.data, days, starts],
   );
   const counts = facetCounts(members, filter);
   // The chips are the values the WHOLE list has, so narrowing never removes one.
@@ -425,6 +335,9 @@ export function ActiveMembers({ now }: { now: Date }) {
         members.some((member) => soulStoneKey(member.soulStone) === key),
       )
     : [];
+  const warPresent = CLASH_FITS.filter((fit) =>
+    members.some((member) => member.war !== null && member.war.fit === fit),
+  );
   const rows = sortRows(filterMembers(members, filter).map(toRow), [
     ...sort,
     { key: 'name', direction: 'asc' },
@@ -491,6 +404,18 @@ export function ActiveMembers({ now }: { now: Date }) {
           {t('The hours members are online could not be loaded ({error}).', {
             error: hours.error?.message ?? '',
           })}
+        </p>
+      )}
+      {warStarts.error !== null && members.length > 0 && (
+        <p className="error">
+          {t("The Soul Stone war's start times could not be loaded ({error}).", {
+            error: warStarts.error.message,
+          })}
+        </p>
+      )}
+      {warStarts.data && starts.length === 0 && members.length > 0 && (
+        <p className="subtle">
+          {t('No Soul Stone war start is recorded yet, so the war hours column is empty.')}
         </p>
       )}
 
@@ -566,9 +491,36 @@ export function ActiveMembers({ now }: { now: Date }) {
                 options={soulStonePresent}
               />
             )}
+            {warStart !== null && hours.data && (
+              <WarStartPicker
+                chosen={warStart}
+                last={warStarts.data?.last ?? null}
+                often={oftenAt}
+                onChoose={(start) => {
+                  setWarChoice(start);
+                  setCopied(false);
+                }}
+                starts={starts}
+              />
+            )}
+            {warPresent.length > 0 && (
+              <ChipGroup
+                chosen={filter.war}
+                counts={counts.war}
+                label={t('Soul Stone war hours')}
+                name={(fit: ClashFit) => clashLabel(fit, t)}
+                onToggle={(fit) => narrow({ ...filter, war: toggled(filter.war, fit) })}
+                options={warPresent}
+              />
+            )}
           </div>
 
-          <SortControls onChange={setSort} sort={sort} />
+          <SortControls
+            keys={SORT_KEYS}
+            label={(key) => sortLabel(key, t)}
+            onChange={setSort}
+            sort={sort}
+          />
 
           {rows.length === 0 && <p className="empty">{t('No member matches these filters.')}</p>}
 
@@ -610,12 +562,15 @@ export function ActiveMembers({ now }: { now: Date }) {
                     <SortableTh numeric onSort={onSort} sort={sort} sortKey="soulStone">
                       {t('Soul Stone war')}
                     </SortableTh>
+                    <SortableTh numeric onSort={onSort} sort={sort} sortKey="war">
+                      {t('Soul Stone war hours')}
+                    </SortableTh>
                     <th>{t('Why')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map(({ member, name, power }) => {
-                    const { activity: a, judged, clash, soulStone } = member;
+                    const { activity: a, judged, clash, soulStone, war } = member;
                     return (
                       <tr key={a.player_id}>
                         <td className="label">
@@ -711,6 +666,25 @@ export function ActiveMembers({ now }: { now: Date }) {
                             { done: soulStone?.done ?? 0, of: soulStone?.of ?? 0 },
                           )}
                         />
+                        <ShareCell
+                          low={war !== null && war.fit !== 'often'}
+                          share={
+                            war === null || war.fit === 'none'
+                              ? null
+                              : { done: war.days, of: war.of }
+                          }
+                          title={t(
+                            'Seen online between {from} and {to} UTC, the hour before a Soul Stone war at {start}, the battle and the hour after it, on {days} of the last {of} days; seen online at all on {seen}.',
+                            {
+                              from: warStart === null ? '—' : startLabel((warStart + 23) % 24),
+                              to: warStart === null ? '—' : startLabel((warStart + 2) % 24),
+                              start: warStart === null ? '—' : startLabel(warStart),
+                              days: war?.days ?? 0,
+                              of: war?.of ?? 0,
+                              seen: war?.seen ?? 0,
+                            },
+                          )}
+                        />
                         <td className="subtle activity-why">
                           {judged.reasons.map((reason) => reasonLabel(reason, t)).join(', ')}
                         </td>
@@ -753,6 +727,11 @@ export function ActiveMembers({ now }: { now: Date }) {
         <p className="note">
           {t(
             "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.",
+          )}
+        </p>
+        <p className="note">
+          {t(
+            "Soul Stone war hours: the days a member was seen online from the hour before the chosen war start to the hour after the battle, counted like Capital Clash hours. Wars start at different times, so pick a start above; each shows how many members are often online around it, and it opens on this alliance's last war. At the wars on 12-08, of the members seen around that war's start on three days or more of the fortnight before, three in four fought, against one in six (CBFW) and about half (ACE) of the rest; their hours around the other starts told nothing apart.",
           )}
         </p>
       </Explain>

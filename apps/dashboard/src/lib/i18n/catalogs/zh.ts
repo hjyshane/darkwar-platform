@@ -2819,7 +2819,7 @@ export const zh: Catalog = {
   'Load model values (JSON)': '载入模型参数（JSON）',
   'Download model values': '下载模型参数',
   'Back to the 2026-12-10 fit': '恢复为 2026-12-10 的拟合',
-  // Participation: Capital Clash hours and the Soul Stone war (0385)
+  // Participation: Capital Clash hours and the Soul Stone war (0389)
   '[clash] Often': '经常',
   '[clash] Sometimes': '有时',
   '[clash] Never': '从不',
@@ -2839,4 +2839,19 @@ export const zh: Catalog = {
     'Capital Clash 时段：成员在 UTC 13:00–16:00 之间（Capital Clash 开始前一小时及战斗本身）被看到在线的天数。被看到在线指名单扫描时在线，或在该小时内下线，因此成员在这些时段实际玩的可能比显示的更频繁。在这 {days} 天中达到 {often} 天或以上即为经常。在 10-17 和 11-14 的两场 Clash 中，按战力处于较弱一半、且前两周在这些时段被看到少于三天的成员，无一人参战。',
   "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
     '灵魂石争夺战：成员出战的场次，来自争夺战的成员榜（参与报告中的 Furnace Fury）。本联盟没有读到成员榜的一周（例如双方约定不打的那场）不计入。',
+  // Participation: Soul Stone war hours (2026-12-11)
+  'Soul Stone war hours': '灵魂石争夺战时段',
+  'Soul Stone war start (UTC)': '灵魂石争夺战开始时间（UTC）',
+  '{count} members often online around a war at {start} UTC.':
+    '在 UTC {start} 的争夺战前后常在线的成员 {count} 名。',
+  '{start} (last war) · {count} often': '{start}（上一场）· 常在线 {count}',
+  '{start} · {count} often': '{start} · 常在线 {count}',
+  'Seen online between {from} and {to} UTC, the hour before a Soul Stone war at {start}, the battle and the hour after it, on {days} of the last {of} days; seen online at all on {seen}.':
+    '在最近 {of} 天中有 {days} 天于 UTC {from}–{to}（{start} 灵魂石争夺战开始前一小时、战斗期间及之后一小时）在线；共有 {seen} 天被看到在线。',
+  "Soul Stone war hours: the days a member was seen online from the hour before the chosen war start to the hour after the battle, counted like Capital Clash hours. Wars start at different times, so pick a start above; each shows how many members are often online around it, and it opens on this alliance's last war. At the wars on 12-08, of the members seen around that war's start on three days or more of the fortnight before, three in four fought, against one in six (CBFW) and about half (ACE) of the rest; their hours around the other starts told nothing apart.":
+    '灵魂石争夺战时段：成员从所选开战时间前一小时到战斗结束后一小时之间被看到在线的天数，计法与 Capital Clash 时段相同。争夺战开始时间不固定，请在上方选择开始时间；每个时间都会显示前后常在线的成员数，默认打开本联盟上一场战争的时间。在 12-08 的战争中，前两周有三天或以上在该战开始时间前后被看到在线的成员，四人中有三人出战；其余成员中，CBFW 六人中一人、ACE 约一半出战。用其他开始时间前后的在线情况则区分不出差别。',
+  "The Soul Stone war's start times could not be loaded ({error}).":
+    '无法加载灵魂石争夺战的开始时间（{error}）。',
+  'No Soul Stone war start is recorded yet, so the war hours column is empty.':
+    '尚未记录任何灵魂石争夺战开始时间，因此争夺战时段一列为空。',
 };

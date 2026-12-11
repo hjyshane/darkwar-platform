@@ -5,6 +5,7 @@ import {
   type ClashHours,
   type JudgedMember,
   NO_FILTER,
+  type OnlineHoursRow,
   RULES,
   type Reason,
   type Share,
@@ -19,14 +20,17 @@ import {
   fetchActivity,
   fetchOnlineHours,
   filterMembers,
+  hoursFit,
   isFiltered,
   judge,
   judgeAll,
   namesOf,
+  oftenByStart,
   rankKeysOf,
   soulStoneKey,
   soulStoneShare,
   toggled,
+  warHourMask,
 } from './activity';
 import type { ParticipationRow } from './data';
 
@@ -332,11 +336,12 @@ describe('filtering', () => {
     rank: number | null,
     standing: Standing,
     reasons: Reason[] = [],
-    extra: { clash?: ClashHours | null; soulStone?: Share | null } = {},
+    extra: { clash?: ClashHours | null; soulStone?: Share | null; war?: ClashHours | null } = {},
   ): JudgedMember {
     return {
       clash: extra.clash ?? null,
       soulStone: extra.soulStone ?? null,
+      war: extra.war ?? null,
       activity: activity(name, { member_rank: rank, game_uid: name.charCodeAt(0) * 1000 + 7 }),
       participation: undefined,
       judged: {
@@ -351,9 +356,13 @@ describe('filtering', () => {
   }
   const fit = (f: ClashFit): ClashHours => ({ days: 0, of: 14, seen: 0, fit: f });
   const roster = [
-    member('Ace', 5, 'core', [], { clash: fit('often'), soulStone: { done: 1, of: 1 } }),
+    member('Ace', 5, 'core', [], {
+      clash: fit('often'),
+      soulStone: { done: 1, of: 1 },
+      war: fit('often'),
+    }),
     member('Bea', 4, 'core', [], { clash: fit('often'), soulStone: { done: 0, of: 1 } }),
-    member('Cid', 4, 'active', ['events'], { clash: fit('sometimes') }),
+    member('Cid', 4, 'active', ['events'], { clash: fit('sometimes'), war: fit('never') }),
     member('Dee', 3, 'low', ['play', 'duel'], {
       clash: fit('never'),
       soulStone: { done: 0, of: 1 },
@@ -428,6 +437,23 @@ describe('filtering', () => {
     });
   });
 
+  it('narrows by the Soul Stone war hours, no start or no hours counting as not seen', () => {
+    const often = { ...NO_FILTER, war: ['often'] as ClashFit[] };
+    expect(names(filterMembers(roster, often))).toEqual(['Ace']);
+    expect(isFiltered(often)).toBe(true);
+    const none = { ...NO_FILTER, war: ['none'] as ClashFit[] };
+    expect(names(filterMembers(roster, none))).toEqual(['Bea', 'Dee', 'Eve', 'Fox']);
+    expect(facetCounts(roster, NO_FILTER).war).toEqual({
+      often: 1,
+      sometimes: 0,
+      never: 1,
+      none: 4,
+    });
+    // The other groups narrow the war's counts, not the other way round.
+    const core = { ...NO_FILTER, standings: ['core'] as Standing[] };
+    expect(facetCounts(roster, core).war).toEqual({ often: 1, sometimes: 0, never: 0, none: 1 });
+  });
+
   it('orders ranks R5 first and the unranked last', () => {
     expect(rankKeysOf(roster)).toEqual(['R5', 'R4', 'R3', 'none']);
   });
@@ -485,6 +511,70 @@ describe('Capital Clash hours', () => {
     });
     rpc.mockResolvedValue({ data: null, error: { message: 'not allowed' } });
     await expect(fetchOnlineHours('a', 'b')).rejects.toThrow('hours query failed: not allowed');
+  });
+});
+
+describe('Soul Stone war hours', () => {
+  const bit = (...hours: number[]) => hours.reduce((mask, hour) => mask | (1 << hour), 0);
+
+  it('takes the hour before the start, the battle and the hour after', () => {
+    expect(RULES.warHoursAround).toEqual([-1, 0, 1]);
+    expect(warHourMask(4)).toBe(bit(3, 4, 5));
+    expect(warHourMask(13)).toBe(bit(12, 13, 14));
+  });
+
+  it('wraps round midnight', () => {
+    expect(warHourMask(0)).toBe(bit(23, 0, 1));
+    expect(warHourMask(23)).toBe(bit(22, 23, 0));
+  });
+
+  it('counts the days seen around the start, like the clash', () => {
+    const hours = {
+      '2026-12-01': bit(3),
+      '2026-12-02': bit(5, 14),
+      // 02:59 and 06:00 are outside a 04:00 war.
+      '2026-12-03': bit(2, 6),
+      '2026-12-04': bit(4),
+    };
+    expect(hoursFit(hours, 14, warHourMask(4))).toEqual({
+      days: 3,
+      of: 14,
+      seen: 4,
+      fit: 'often',
+    });
+    expect(hoursFit(hours, 14, warHourMask(13)).fit).toBe('sometimes');
+    expect(hoursFit(hours, 14, warHourMask(22)).fit).toBe('never');
+  });
+
+  it('judges each member at the start given, and not at all without one', () => {
+    const rows = [activity('Ana'), activity('Bo')];
+    const hours: OnlineHoursRow[] = [
+      { player_id: 'id-Ana', hours: { a: bit(4), b: bit(3), c: bit(5) } },
+      { player_id: 'id-Bo', hours: { a: bit(13) } },
+    ];
+    const at4 = judgeAll(rows, [], AS_OF, hours, 14, 4);
+    expect(at4.map((m) => m.war?.fit)).toEqual(['often', 'never']);
+    const at13 = judgeAll(rows, [], AS_OF, hours, 14, 13);
+    expect(at13.map((m) => m.war?.fit)).toEqual(['never', 'sometimes']);
+    // The clash does not move with the war's start.
+    expect(at4.map((m) => m.clash)).toEqual(at13.map((m) => m.clash));
+    expect(judgeAll(rows, [], AS_OF, hours, 14).map((m) => m.war)).toEqual([null, null]);
+    expect(judgeAll(rows, [], AS_OF, null, 14, 4).map((m) => m.war)).toEqual([null, null]);
+  });
+
+  it('counts the members often online around each start', () => {
+    const hours: OnlineHoursRow[] = [
+      { player_id: 'a', hours: { x: bit(4), y: bit(4), z: bit(4) } },
+      { player_id: 'b', hours: { x: bit(3, 13), y: bit(5, 13), z: bit(4, 14) } },
+      { player_id: 'c', hours: {} },
+    ];
+    expect(oftenByStart(hours, 14, [4, 13, 22])).toEqual(
+      new Map([
+        [4, 2],
+        [13, 1],
+        [22, 0],
+      ]),
+    );
   });
 });
 

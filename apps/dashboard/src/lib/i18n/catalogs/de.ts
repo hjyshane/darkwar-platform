@@ -2925,7 +2925,7 @@ export const de: Catalog = {
   'Load model values (JSON)': 'Modellwerte laden (JSON)',
   'Download model values': 'Modellwerte herunterladen',
   'Back to the 2026-12-10 fit': 'Zurück zur Anpassung vom 2026-12-10',
-  // Participation: Capital Clash hours and the Soul Stone war (0385)
+  // Participation: Capital Clash hours and the Soul Stone war (0389)
   '[clash] Often': 'Oft',
   '[clash] Sometimes': 'Manchmal',
   '[clash] Never': 'Nie',
@@ -2945,4 +2945,19 @@ export const de: Catalog = {
     'Capital-Clash-Zeiten: die Tage, an denen das Mitglied zwischen 13:00 und 16:00 UTC online gesehen wurde, also in der Stunde vor Beginn des Capital Clash und während der Schlacht. Online gesehen heißt: online, als die Mitgliederliste erfasst wurde, oder in dieser Stunde abgemeldet. Ein Mitglied kann zu diesen Zeiten also öfter spielen, als es hier aussieht. Oft heißt {often} Tage oder mehr von diesen {days}. Bei den Clashes am 17.10. und 14.11. hat kein Mitglied aus der nach Macht schwächeren Hälfte teilgenommen, das in den zwei Wochen davor an weniger als drei Tagen zu diesen Zeiten gesehen wurde.',
   "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
     'Seelenstein-Krieg: die Kriege, in denen das Mitglied gekämpft hat, laut Mitgliedertafel des Kriegs (Furnace Fury im Teilnahmebericht). Eine Woche ohne gelesene Tafel für diese Allianz, etwa ein Krieg, den beide Seiten nicht zu führen vereinbart haben, wird nicht gezählt.',
+  // Participation: Soul Stone war hours (2026-12-11)
+  'Soul Stone war hours': 'Seelenstein-Krieg-Zeiten',
+  'Soul Stone war start (UTC)': 'Beginn des Seelenstein-Kriegs (UTC)',
+  '{count} members often online around a war at {start} UTC.':
+    '{count} Mitglieder oft online rund um einen Krieg um {start} UTC.',
+  '{start} (last war) · {count} often': '{start} (letzter Krieg) · {count} oft',
+  '{start} · {count} often': '{start} · {count} oft',
+  'Seen online between {from} and {to} UTC, the hour before a Soul Stone war at {start}, the battle and the hour after it, on {days} of the last {of} days; seen online at all on {seen}.':
+    'Zwischen {from} und {to} UTC (die Stunde vor einem Seelenstein-Krieg um {start}, die Schlacht und die Stunde danach) an {days} der letzten {of} Tage online gesehen; insgesamt an {seen} Tagen online gesehen.',
+  "Soul Stone war hours: the days a member was seen online from the hour before the chosen war start to the hour after the battle, counted like Capital Clash hours. Wars start at different times, so pick a start above; each shows how many members are often online around it, and it opens on this alliance's last war. At the wars on 12-08, of the members seen around that war's start on three days or more of the fortnight before, three in four fought, against one in six (CBFW) and about half (ACE) of the rest; their hours around the other starts told nothing apart.":
+    'Seelenstein-Krieg-Zeiten: die Tage, an denen ein Mitglied von der Stunde vor dem gewählten Kriegsbeginn bis zur Stunde nach der Schlacht online gesehen wurde, gezählt wie die Capital-Clash-Zeiten. Kriege beginnen zu unterschiedlichen Zeiten, also oben einen Beginn wählen; jeder zeigt, wie viele Mitglieder rund um ihn oft online sind, und geöffnet wird mit dem letzten Krieg dieser Allianz. Bei den Kriegen am 12-08 kämpften von den Mitgliedern, die in den zwei Wochen davor an drei oder mehr Tagen rund um den Beginn dieses Kriegs gesehen wurden, drei von vier, von den übrigen einer von sechs (CBFW) und etwa die Hälfte (ACE); ihre Zeiten rund um die anderen Beginne unterschieden nichts.',
+  "The Soul Stone war's start times could not be loaded ({error}).":
+    'Die Beginnzeiten des Seelenstein-Kriegs konnten nicht geladen werden ({error}).',
+  'No Soul Stone war start is recorded yet, so the war hours column is empty.':
+    'Noch kein Beginn eines Seelenstein-Kriegs erfasst, daher ist die Spalte der Kriegszeiten leer.',
 };

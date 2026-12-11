@@ -2900,7 +2900,7 @@ export const vi: Catalog = {
   'Load model values (JSON)': 'Tải giá trị mô hình (JSON)',
   'Download model values': 'Tải xuống giá trị mô hình',
   'Back to the 2026-12-10 fit': 'Quay về bộ số 2026-12-10',
-  // Participation: Capital Clash hours and the Soul Stone war (0385)
+  // Participation: Capital Clash hours and the Soul Stone war (0389)
   '[clash] Often': 'Thường xuyên',
   '[clash] Sometimes': 'Thỉnh thoảng',
   '[clash] Never': 'Không bao giờ',
@@ -2920,4 +2920,19 @@ export const vi: Catalog = {
     'Giờ Capital Clash: số ngày thành viên được thấy trực tuyến trong khoảng 13:00–16:00 UTC, tức một giờ trước khi Capital Clash bắt đầu và chính trận chiến. Được thấy trực tuyến nghĩa là đang trực tuyến khi danh sách được quét, hoặc đăng xuất trong giờ đó, nên thành viên có thể chơi vào các giờ này thường xuyên hơn mức hiển thị. Thường xuyên là từ {often} ngày trở lên trong {days} ngày này. Ở các trận Clash ngày 17/10 và 14/11, không thành viên nào thuộc nửa yếu hơn theo sức mạnh mà được thấy vào các giờ này ít hơn ba ngày trong hai tuần trước đó đã tham gia.',
   "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
     'Chiến tranh Soul Stone: các trận thành viên đã chiến đấu, theo bảng thành viên của trận chiến (Furnace Fury trong báo cáo tham gia). Tuần không đọc được bảng cho liên minh này, chẳng hạn trận mà hai bên thỏa thuận không đánh, không được tính.',
+  // Participation: Soul Stone war hours (2026-12-11)
+  'Soul Stone war hours': 'Giờ Chiến tranh Soul Stone',
+  'Soul Stone war start (UTC)': 'Giờ bắt đầu Chiến tranh Soul Stone (UTC)',
+  '{count} members often online around a war at {start} UTC.':
+    '{count} thành viên thường trực tuyến quanh trận chiến lúc {start} UTC.',
+  '{start} (last war) · {count} often': '{start} (trận gần nhất) · {count} thường xuyên',
+  '{start} · {count} often': '{start} · {count} thường xuyên',
+  'Seen online between {from} and {to} UTC, the hour before a Soul Stone war at {start}, the battle and the hour after it, on {days} of the last {of} days; seen online at all on {seen}.':
+    'Được thấy trực tuyến trong khoảng {from}–{to} UTC (một giờ trước Chiến tranh Soul Stone lúc {start}, trận chiến và một giờ sau đó) vào {days} trên {of} ngày gần nhất; tổng cộng được thấy trực tuyến {seen} ngày.',
+  "Soul Stone war hours: the days a member was seen online from the hour before the chosen war start to the hour after the battle, counted like Capital Clash hours. Wars start at different times, so pick a start above; each shows how many members are often online around it, and it opens on this alliance's last war. At the wars on 12-08, of the members seen around that war's start on three days or more of the fortnight before, three in four fought, against one in six (CBFW) and about half (ACE) of the rest; their hours around the other starts told nothing apart.":
+    'Giờ Chiến tranh Soul Stone: số ngày một thành viên được thấy trực tuyến từ một giờ trước giờ bắt đầu đã chọn đến một giờ sau trận chiến, tính như giờ Capital Clash. Các trận bắt đầu vào những giờ khác nhau, nên hãy chọn giờ bắt đầu ở trên; mỗi giờ cho biết bao nhiêu thành viên thường trực tuyến quanh giờ đó, và màn hình mở với trận gần nhất của liên minh này. Ở các trận ngày 12-08, trong số thành viên được thấy quanh giờ bắt đầu của trận đó từ ba ngày trở lên trong hai tuần trước, ba trên bốn người đã chiến đấu, so với một trên sáu (CBFW) và khoảng một nửa (ACE) ở những người còn lại; giờ của họ quanh các giờ bắt đầu khác không phân biệt được gì.',
+  "The Soul Stone war's start times could not be loaded ({error}).":
+    'Không tải được giờ bắt đầu của Chiến tranh Soul Stone ({error}).',
+  'No Soul Stone war start is recorded yet, so the war hours column is empty.':
+    'Chưa có giờ bắt đầu Chiến tranh Soul Stone nào được ghi lại, nên cột giờ chiến tranh đang trống.',
 };

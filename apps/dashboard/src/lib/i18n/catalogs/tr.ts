@@ -2909,7 +2909,7 @@ export const tr: Catalog = {
   'Load model values (JSON)': 'Model değerlerini yükle (JSON)',
   'Download model values': 'Model değerlerini indir',
   'Back to the 2026-12-10 fit': '2026-12-10 uyumuna dön',
-  // Participation: Capital Clash hours and the Soul Stone war (0385)
+  // Participation: Capital Clash hours and the Soul Stone war (0389)
   '[clash] Often': 'Sık',
   '[clash] Sometimes': 'Bazen',
   '[clash] Never': 'Hiç',
@@ -2929,4 +2929,19 @@ export const tr: Catalog = {
     'Capital Clash saatleri: üyenin 13:00–16:00 UTC arasında, yani Capital Clash başlamadan bir saat önce ve savaşın kendisi sırasında çevrimiçi görüldüğü günler. Çevrimiçi görülmek, kadro tarandığında çevrimiçi olmak ya da o saatte çıkış yapmak demektir; bu yüzden üye o saatlerde gösterilenden daha sık oynuyor olabilir. Bu {days} günün {often} günü veya daha fazlası sık sayılır. 17.10 ve 14.11 savaşlarında, güce göre zayıf yarıdaki üyelerden önceki iki haftada bu saatlerde üç günden az görülenlerin hiçbiri katılmadı.',
   "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
     'Soul Stone savaşı: üyenin savaştığı savaşlar, savaşın üye tablosundan (katılım raporunda Furnace Fury). Bu ittifak için tablo okunmayan bir hafta, örneğin iki tarafın savaşmamaya karar verdiği bir savaş, sayılmaz.',
+  // Participation: Soul Stone war hours (2026-12-11)
+  'Soul Stone war hours': 'Soul Stone savaşı saatleri',
+  'Soul Stone war start (UTC)': 'Soul Stone savaşı başlangıcı (UTC)',
+  '{count} members often online around a war at {start} UTC.':
+    '{start} UTC savaşı civarında sık çevrimiçi olan {count} üye.',
+  '{start} (last war) · {count} often': '{start} (son savaş) · {count} sık',
+  '{start} · {count} often': '{start} · {count} sık',
+  'Seen online between {from} and {to} UTC, the hour before a Soul Stone war at {start}, the battle and the hour after it, on {days} of the last {of} days; seen online at all on {seen}.':
+    'Son {of} günün {days} gününde {from}–{to} UTC arasında ({start} Soul Stone savaşından bir saat önce, savaş boyunca ve sonraki bir saat) çevrimiçi görüldü; toplam {seen} gün çevrimiçi görüldü.',
+  "Soul Stone war hours: the days a member was seen online from the hour before the chosen war start to the hour after the battle, counted like Capital Clash hours. Wars start at different times, so pick a start above; each shows how many members are often online around it, and it opens on this alliance's last war. At the wars on 12-08, of the members seen around that war's start on three days or more of the fortnight before, three in four fought, against one in six (CBFW) and about half (ACE) of the rest; their hours around the other starts told nothing apart.":
+    'Soul Stone savaşı saatleri: bir üyenin seçilen savaş başlangıcından bir saat önceden savaştan sonraki bir saate kadar çevrimiçi görüldüğü günler; Capital Clash saatleri gibi sayılır. Savaşlar farklı saatlerde başlar, bu yüzden yukarıdan bir başlangıç seçin; her biri çevresinde kaç üyenin sık çevrimiçi olduğunu gösterir ve ekran bu ittifakın son savaşıyla açılır. 12-08 savaşlarında, önceki iki haftada o savaşın başlangıcı civarında üç gün veya daha fazla görülen üyelerin dörtte üçü savaştı; geri kalanlarda bu oran altıda bir (CBFW) ve yaklaşık yarıydı (ACE). Diğer başlangıçlar civarındaki saatleri hiçbir fark göstermedi.',
+  "The Soul Stone war's start times could not be loaded ({error}).":
+    'Soul Stone savaşının başlangıç saatleri yüklenemedi ({error}).',
+  'No Soul Stone war start is recorded yet, so the war hours column is empty.':
+    'Henüz kayıtlı bir Soul Stone savaşı başlangıcı yok, bu yüzden savaş saatleri sütunu boş.',
 };

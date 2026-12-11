@@ -2768,6 +2768,8 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ACTIVITY_PARTICIPATION,
   ],
   [['member-online-hours', ACTIVITY_WINDOW.from, ACTIVITY_WINDOW.eventsTo], ACTIVITY_HOURS],
+  // The season group's three war starts (0388); this alliance last fought at 04:00.
+  [['furnace-fury-war-starts'], { starts: [4, 13, 22], last: 4 }],
   [['attendance-kinds'], ATTENDANCE_KINDS],
   // The days 0212 declares for the event the recorder opens on.
   [
