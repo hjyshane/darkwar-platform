@@ -503,6 +503,18 @@ describe('the siege simulator', () => {
     expect(screen.queryByText('Use this')).toBeNull();
   });
 
+  it('drops a My best result once the team switch it was found under changes', async () => {
+    mock.data = data({ members: MEMBERS.map((m) => ({ ...m, team: m.id === 'c' ? 2 : 1 })) });
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    fireEvent.click(screen.getByLabelText('Only within teams'));
+    fireEvent.click(screen.getByText('Find my best'));
+    expect(await screen.findByText('Use this')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Only within teams'));
+    expect(screen.queryByText('Use this')).toBeNull();
+  });
+
   it('fills the members in from the game when nothing is saved', async () => {
     mock.role = 'officer';
     mock.data = data({ members: [], updatedAt: null, source: null });

@@ -9,7 +9,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(17);
+select plan(18);
 
 update public.alliances set is_own = false where is_own;
 insert into public.alliances (alliance_id, server_id, external_id, current_name, is_own, member_count)
@@ -56,7 +56,7 @@ $$;
 
 create function pg_temp.leg(
   n int, uid bigint, server int, march text, formation text, kind int, speed real,
-  from_pos int, to_pos int, age interval
+  from_pos int, to_pos int, age interval, started interval default null
 ) returns void language sql as $$
   insert into public.player_march_speeds
     (snapshot_id, observation_id, source_command, parser_version, idempotency_key,
@@ -68,14 +68,16 @@ create function pg_temp.leg(
      ('00000000-0000-4000-8000-0000000f95' || lpad(n::text, 2, '0'))::uuid,
      'push.world.march.world.get.new', 'test', 'test:394:leg' || n, now() - age,
      '00000000-0000-4000-8000-000000000c01', 580, server, uid, march, formation, kind, 1,
-     speed, from_pos, to_pos, now() - age);
+     speed, from_pos, to_pos, now() - coalesce(started, age));
 $$;
 
 -- Alpha's home is 438405. F1 reinforces 441400; the march is redrawn a minute
--- later (two rows, one leg). F1 again, older. F2 joins a rally. F1 walks home
+-- later (two rows, one leg: same start), and the same march later walks back
+-- (a leg of its own). F1 again, older. F2 joins a rally. F1 walks home
 -- beaten (0.9, toward home: the reader returns it, the simulator drops it).
 select pg_temp.leg(1, 9394000000000101, 580, 'w1', 'F1', 0, 0.636, 438405, 441400, interval '2 days');
-select pg_temp.leg(2, 9394000000000101, 580, 'w1', 'F1', 0, 0.636, 438405, 441400, interval '2 days' - interval '1 minute');
+select pg_temp.leg(2, 9394000000000101, 580, 'w1', 'F1', 0, 0.636, 438405, 441400, interval '2 days' - interval '1 minute', interval '2 days');
+select pg_temp.leg(10, 9394000000000101, 580, 'w1', 'F1', 0, 0.468, 441400, 438405, interval '36 hours');
 select pg_temp.leg(3, 9394000000000101, 580, 'w2', 'F1', 0, 0.640, 438405, 440410, interval '5 days');
 select pg_temp.leg(4, 9394000000000101, 580, 'w3', 'F1', 0, 0.900, 441400, 438405, interval '1 day');
 select pg_temp.leg(5, 9394000000000101, 580, 'w4', 'F2', 1, 1.709, 438405, 440410, interval '3 days');
@@ -148,16 +150,19 @@ select is(
           and jsonb_array_length(bravo.formations) = 0 from bravo),
   true, 'a member with no city, no legs and a join with no lineup still has a row');
 select is(
-  (select jsonb_array_length(legs) from alpha), 3,
-  'Alpha''s own legs once each, in the window, on this server: w3, w1, w2');
+  (select jsonb_array_length(legs) from alpha), 4,
+  'Alpha''s own legs once each, in the window, on this server: w3, w1 back, w1 out, w2');
 select is(
   (select legs -> 0 ->> 'to_pos' from alpha), '438405',
   'newest first: the walk home is returned, with its ends');
 select is(
-  (select (legs -> 1 ->> 'speed')::real from alpha), 0.636::real,
+  (select (legs -> 2 ->> 'speed')::real from alpha), 0.636::real,
   'a redrawn leg is one leg');
 select is(
-  (select legs -> 1 ->> 'formation' from alpha), 'F1',
+  (select legs -> 1 ->> 'from_pos' || '>' || (legs -> 1 ->> 'to_pos') from alpha), '441400>438405',
+  'the same march walking back is a leg of its own, and does not hide the way out');
+select is(
+  (select legs -> 2 ->> 'formation' from alpha), 'F1',
   'a leg names its squad slot');
 select is(
   (select legs @> '[{"speed": 1.709}]' from alpha), false,

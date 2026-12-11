@@ -126,15 +126,17 @@ as $$
       ) c
   ),
   seen as (
-    -- One leg once, its newest reading.
-    select distinct on (s.march_uuid)
+    -- One leg once, its newest reading. A leg is the march and its ends and
+    -- start, as the parser keys it: the same march walking out and back is
+    -- two legs, and only the one out of home is a speed the simulator uses.
+    select distinct on (s.march_uuid, s.from_pos, s.to_pos, s.started_at)
            s.game_uid, s.march_uuid, s.formation_uuid, s.march_type, s.speed,
            s.from_pos, s.to_pos, s.captured_at
       from public.player_march_speeds s
       join members m on m.game_uid = s.game_uid
      where s.server_id = (select a.server_id from alliance a)
        and s.captured_at >= now() - p_since
-     order by s.march_uuid, s.captured_at desc
+     order by s.march_uuid, s.from_pos, s.to_pos, s.started_at, s.captured_at desc
   ),
   legs as (
     select k.game_uid,

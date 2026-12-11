@@ -42,7 +42,8 @@
 //
 // Between waves 20 and 21 a squad that changes city leaves when its wave-20
 // battle is over, walks home and out again, and fights wave 21 from when it
-// arrives.
+// arrives. One that comes home for waves 21-25 is in its owner's garrison
+// only from the first wave that starts after it gets there.
 //
 // CP is in G (1e9) throughout, as officers say it.
 
@@ -430,9 +431,11 @@ export interface CityRun {
 }
 
 /** Plays one city's waves `first`..`first + count - 1`. Cities do not touch
- * each other inside a phase, so this is the whole simulation of one. */
+ * each other inside a phase, so this is the whole simulation of one. The
+ * garrison is one CP for every wave, or one per wave of the run (a squad
+ * still walking home is not in it yet). */
 export function runCity(
-  garrison: number,
+  garrison: number | readonly number[],
   guests: readonly Guest[],
   first: number,
   count: number,
@@ -454,9 +457,11 @@ export function runCity(
       break;
     }
     const start = i * T;
+    const home =
+      typeof garrison === 'number' ? garrison : (garrison[k] ?? garrison[garrison.length - 1] ?? 0);
     // How long the battle runs decides how much of it a late squad sees;
     // judge it by who is in place when it starts.
-    let inPlace = garrison;
+    let inPlace = home;
     guests.forEach((g, n) => {
       if ((arrive[n] ?? 0) <= start + 1e-9) {
         inPlace += g.squad.cp * (f[n] ?? 0);
@@ -470,7 +475,7 @@ export function runCity(
       }
       return at < start + opening ? (start + opening - at) / opening : 0;
     });
-    let defending = garrison;
+    let defending = home;
     guests.forEach((g, n) => {
       defending += g.squad.cp * (f[n] ?? 0) * (present[n] ?? 0);
     });
@@ -501,7 +506,8 @@ export function runCity(
         f[n] = 1;
         beaten[n] = (beaten[n] ?? 0) + 1;
       } else if (g.recall !== null && left < g.recall) {
-        const leaves = start + battle;
+        // Not before it got there: a squad that arrived late fought on.
+        const leaves = Math.max(arrive[n] ?? 0, start + battle);
         arrive[n] = leaves + out * params.homeBoost + params.resendDelay + out;
         f[n] = 1;
         recalled[n] = (recalled[n] ?? 0) + 1;
@@ -596,7 +602,12 @@ export function evaluate(
       ? `${g.squad.id}:${g.recall ?? ''}:${g.f.toFixed(6)}:${g.arrive.toFixed(3)}`
       : `${g.squad.id}:${g.recall ?? ''}`;
 
-  const play = (phase: Phase, guestsAt: Map<string, Guest[]>, sent: Map<string, Set<string>>) => {
+  const play = (
+    phase: Phase,
+    guestsAt: Map<string, Guest[]>,
+    sent: Map<string, Set<string>>,
+    returning: Map<string, { squad: string; at: number }[]> = new Map(),
+  ) => {
     const runs = new Map<string, CityRun>();
     const first = phase === 'A' ? 0 : PHASE_SPLIT;
     const count = phase === 'A' ? PHASE_SPLIT : params.waves.length - PHASE_SPLIT;
@@ -613,9 +624,23 @@ export function evaluate(
       if (garrison === null) {
         continue;
       }
+      // A squad on its way home is not defending yet: the waves that start
+      // before it arrives have it out.
+      const back = returning.get(m.id) ?? [];
+      const byWave: number | number[] =
+        back.length === 0
+          ? garrison
+          : Array.from({ length: count }, (_, k) => {
+              const start = (first + k) * T;
+              const away = new Set([
+                ...out,
+                ...back.filter((r) => r.at > start).map((r) => r.squad),
+              ]);
+              return garrisonFor(m, away) ?? 0;
+            });
       const guests = guestsAt.get(m.id) ?? [];
-      const key = `${phase}|${m.id}|${garrison}|${guests.map((g) => guestKey(g, phase === 'B')).join(',')}`;
-      const run = cachedRun(cache, key, () => runCity(garrison, guests, first, count, params));
+      const key = `${phase}|${m.id}|${String(byWave)}|${guests.map((g) => guestKey(g, phase === 'B')).join(',')}`;
+      const run = cachedRun(cache, key, () => runCity(byWave, guests, first, count, params));
       runs.set(m.id, run);
       result.own += run.own;
       result.holds.push(...run.holds);
@@ -673,11 +698,29 @@ export function evaluate(
     sentB.set(m.id, new Set());
   }
   const lastWaveA = (PHASE_SPLIT - 1) * T;
+  // Squads out in waves 1-20 and home for 21-25: when each gets home.
+  const returning = new Map<string, { squad: string; at: number }[]>();
   for (const m of members) {
     for (const q of m.squads) {
       const entry = plan[q.id];
       const target = entry?.B;
       if (!valid(m, target)) {
+        const before = endA.get(q.id);
+        if (before !== undefined) {
+          const leaves = Math.max(
+            before.arrive,
+            lastWaveA + (runsA.get(before.city)?.lastBattle ?? 0),
+          );
+          const walk =
+            (distance(byId.get(before.city)?.pos, m.pos) / speedOf(m, q, params)) *
+            params.homeBoost;
+          const at = leaves + walk;
+          const result = results[m.id];
+          if (result !== undefined && walk > 0) {
+            result.switches[q.id] = { seconds: walk, late: at - PHASE_SPLIT * T };
+          }
+          returning.set(m.id, [...(returning.get(m.id) ?? []), { squad: q.id, at }]);
+        }
         continue;
       }
       sentB.get(m.id)?.add(q.id);
@@ -709,7 +752,7 @@ export function evaluate(
       guestsB.set(target, list);
     }
   }
-  play('B', guestsB, sentB);
+  play('B', guestsB, sentB, returning);
 
   let total = 0;
   for (const m of members) {

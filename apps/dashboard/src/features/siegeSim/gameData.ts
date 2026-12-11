@@ -121,6 +121,9 @@ export function memberFromGame(
       null,
     );
     if (strongest === null) {
+      // Nothing to plan with, but where the city stands still counts: an
+      // officer or the member may put the squads in themselves.
+      applyWalks(member, row, name);
       return member;
     }
     member.gFull = strongest.cp;
@@ -221,15 +224,21 @@ export function applyWalks(
   }
 }
 
+/** Every member the game read has, plannable or not: the hints (a city,
+ * speeds, a pass) reach saved members the game has no lineup for. */
 export function membersFromGame(
   rows: readonly GameMember[],
   name: (heroId: number) => string,
   params: Params,
   now: Date,
 ): Member[] {
-  return rows
-    .map((row) => memberFromGame(row, name, params, now))
-    .filter((m) => m.gFull !== null || m.squads.length > 0);
+  return rows.map((row) => memberFromGame(row, name, params, now));
+}
+
+/** The members there is something to plan with: a garrison or a squad. Only
+ * these are added to the list from the game. */
+export function plannable(members: readonly Member[]): Member[] {
+  return members.filter((m) => m.gFull !== null || m.squads.length > 0);
 }
 
 function sameHeroes(a: readonly string[], b: readonly string[]): boolean {
@@ -368,7 +377,7 @@ export function mergeFromGame(current: readonly Member[], game: readonly Member[
     }
     return next;
   });
-  return [...merged, ...byUid.values()];
+  return [...merged, ...plannable([...byUid.values()])];
 }
 
 /** The plan with squads and cities that no longer exist taken out. */

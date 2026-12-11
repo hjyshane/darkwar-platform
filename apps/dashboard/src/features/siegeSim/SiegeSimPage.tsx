@@ -42,7 +42,14 @@ import {
   saveSimData,
 } from './data';
 import { cp, percent, points } from './format';
-import { applyOwn, membersFromGame, mergeFromGame, prunePlan, withGameHints } from './gameData';
+import {
+  applyOwn,
+  membersFromGame,
+  mergeFromGame,
+  plannable,
+  prunePlan,
+  withGameHints,
+} from './gameData';
 import {
   DEFAULT_PARAMS,
   DEFAULT_WAVES,
@@ -273,14 +280,15 @@ function SiegeSim({
 }) {
   const t = useT();
   // Nothing saved yet: start from the game, unsaved until an officer saves.
-  const startFromGame = data.members.length === 0 && (game?.length ?? 0) > 0;
+  const fromGame = useMemo(() => plannable(game ?? []), [game]);
+  const startFromGame = data.members.length === 0 && fromGame.length > 0;
   // What is saved (or about to be): officers' members. What the page plans
   // with is that with members' own squads laid over it.
-  const [baseMembers, setBaseMembers] = useState<Member[]>(
-    startFromGame ? (game ?? []) : data.members,
-  );
+  const [baseMembers, setBaseMembers] = useState<Member[]>(startFromGame ? fromGame : data.members);
   const members = useMemo(
-    () => applyOwn(withGameHints(baseMembers, game), own),
+    // The game's hints go on last, so a squad a member put in themselves
+    // still gets the speed measured for its lineup.
+    () => withGameHints(applyOwn(baseMembers, own), game),
     [baseMembers, game, own],
   );
   const [membersDirty, setMembersDirty] = useState(startFromGame);
@@ -1028,6 +1036,8 @@ interface Inputs {
   params: Params;
   members: Member[];
   who: string;
+  /** The teams it kept to, or none: switching "Only within teams" changes it. */
+  teams: ReadonlyMap<string, number> | undefined;
 }
 
 function MyBestView({
@@ -1062,16 +1072,18 @@ function MyBestView({
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const member = members.find((m) => m.id === who);
-  // A result answers the plan, guard and members it was searched with. Once
-  // any of them changes (a preset, the guard, a hand edit) it is dropped from
-  // the screen, so "Use this" never brings back a superseded plan.
-  const inputs: Inputs = { plan, params, members, who };
+  // A result answers the plan, guard, members and teams it was searched
+  // with. Once any of them changes (a preset, the guard, a hand edit, the
+  // team switch) it is dropped from the screen, so "Use this" never brings
+  // back a superseded plan.
+  const inputs: Inputs = { plan, params, members, who, teams };
   const fresh = (result: { inputs: Inputs } | null) =>
     result !== null &&
     result.inputs.plan === plan &&
     result.inputs.params === params &&
     result.inputs.members === members &&
-    result.inputs.who === who;
+    result.inputs.who === who &&
+    result.inputs.teams === teams;
   const best = fresh(found) ? found : null;
   const locks = fresh(compared) ? (compared?.rows ?? null) : null;
 

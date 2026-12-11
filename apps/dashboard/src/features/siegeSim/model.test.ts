@@ -258,6 +258,16 @@ describe('a city wave by wave (0394)', () => {
     expect(after.points[0]).toBe(0);
   });
 
+  it('never calls a late squad home before it has arrived', () => {
+    // Wave 21 starts at 1808 s; the squad gets there at 1853, after the
+    // battle the garrison alone would have fought.
+    const run = runCity(0.01, [guest(0.5, { arrive: 1853, dist: 1, recall: 0.8 })], 20, 1, P);
+    if ((run.recalled[0] ?? 0) > 0) {
+      expect(run.end[0]?.arrive).toBeGreaterThan(1853);
+    }
+    expect(run.end[0]?.arrive).toBeGreaterThanOrEqual(1853);
+  });
+
   it("walks at the squad's own speed, else the member's, else the default", () => {
     const m = { ...(MEMBERS[1] as Member), speed: 0.5 };
     expect(speedOf(m, squad('x', 1, { speed: 0.9 }), P)).toBe(0.9);
@@ -299,6 +309,26 @@ describe('walking between the phases (0394)', () => {
   it('walks a squad home in waves 1-20 straight out from home', () => {
     const e = evaluate(placed, { a2: { A: null, B: 'c' } }, DEFAULT_PARAMS);
     expect(e.members.a?.switches.a2?.seconds).toBeCloseTo(10 / DEFAULT_PARAMS.defaultSpeed, 9);
+  });
+
+  it('keeps a squad walking home out of the garrison until it gets there', () => {
+    const P = DEFAULT_PARAMS;
+    // Strong's Rosa-sized squad at a city 300 tiles off in waves 1-20, home for 21-25.
+    const far = placed.map((m) => (m.id === 'c' ? { ...m, pos: 438105 } : m));
+    const away = evaluate(far, { a1: { A: 'c', B: null } }, P);
+    const walk = away.members.a?.switches.a1;
+    expect(walk?.seconds).toBeCloseTo((300 / P.defaultSpeed) * P.homeBoost, 6);
+    expect(walk?.late).toBeGreaterThan(4 * P.waveSeconds);
+    // Waves 21-25 are fought as if it were still out.
+    const out = evaluate(far, { a1: { A: 'c', B: 'c' } }, P);
+    const home = evaluate(far, { a1: { A: null, B: null } }, P);
+    expect(away.members.a?.holds.slice(20)).toEqual(
+      home.members.a?.holds.slice(20).map((_, i) => out.members.a?.holds[20 + i]),
+    );
+    // Next door, it is home before wave 21 and defends all five.
+    const near = evaluate(placed, { a1: { A: 'b', B: null } }, P);
+    expect(near.members.a?.switches.a1?.late).toBeLessThan(0);
+    expect(near.members.a?.holds.slice(20)).toEqual(home.members.a?.holds.slice(20));
   });
 
   it('earns less at a far city than at a near one, all else equal', () => {

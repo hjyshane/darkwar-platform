@@ -6,6 +6,7 @@ import {
   memberFromGame,
   membersFromGame,
   mergeFromGame,
+  plannable,
   prunePlan,
   squadCpOf,
   withGameHints,
@@ -147,7 +148,7 @@ describe('a member from the game', () => {
 
   it('leaves out a member the game has shown nothing of', () => {
     const empty = { ...ROW, gameUid: 9100000002000580, garrison: null, lineups: [] };
-    expect(membersFromGame([ROW, empty], name, DEFAULT_PARAMS, NOW)).toHaveLength(1);
+    expect(plannable(membersFromGame([ROW, empty], name, DEFAULT_PARAMS, NOW))).toHaveLength(1);
   });
 });
 
@@ -446,6 +447,50 @@ describe('where cities stand and how fast squads walk (0394)', () => {
     const m = memberFromGame(ROW, name, DEFAULT_PARAMS, NOW);
     expect(m.speed).toBeUndefined();
     expect(m.squads.every((q) => q.speed === undefined)).toBe(true);
+  });
+
+  it('places a member the game has no lineup for, without adding them', () => {
+    const bare: GameMember = {
+      ...walked,
+      gameUid: 9100000003000580,
+      name: 'Bare',
+      cityPos: null,
+      garrison: null,
+      lineups: [],
+    };
+    const game = membersFromGame([bare], name, DEFAULT_PARAMS, NOW);
+    expect(game[0]?.pos).toBe(438405);
+    expect(plannable(game)).toEqual([]);
+    expect(mergeFromGame([], game)).toEqual([]);
+    const typed: Member = {
+      id: 'm1',
+      name: 'Bare',
+      gameUid: bare.gameUid,
+      gFull: 1,
+      gOut: 0.6,
+      maxOut: 3,
+      squads: [],
+    };
+    expect(withGameHints([typed], game)[0]?.pos).toBe(438405);
+  });
+
+  it("gives a member's own squad the speed measured for its lineup", () => {
+    const game = membersFromGame([walked], name, DEFAULT_PARAMS, NOW);
+    const id = gameMemberId(walked.gameUid);
+    const own: OwnEntry = {
+      playerId: 'p1',
+      gameUid: walked.gameUid,
+      updatedAt: '2026-12-11T00:00:00Z',
+      gFull: 2,
+      gOut: 1.5,
+      maxOut: 3,
+      garrisonHeroes: [],
+      squads: [
+        { id: `${id}-own1`, cp: 0.9, heroes: ['Corleone', 'Guy', 'Lucas', 'Megan', 'Tristan'] },
+      ],
+    };
+    const [m] = withGameHints(applyOwn(game, [own]), game);
+    expect(m?.squads.find((q) => q.cp === 0.9)?.speed).toBe(1.1);
   });
 
   it('lays speeds and a newer city over saved members, unsaved', () => {
