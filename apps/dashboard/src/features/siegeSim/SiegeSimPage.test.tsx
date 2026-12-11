@@ -636,4 +636,29 @@ describe('the siege simulator', () => {
     expect(strong.gFull).toBe(2.6);
     expect(strong.squads.map((q: { id: string }) => q.id)).toEqual(['a0', 'a1', 'a2', 'a3']);
   });
+
+  it("keeps a plan's entry for a member's own squad through an officer's save", async () => {
+    mock.role = 'officer';
+    mock.own = [
+      {
+        playerId: 'p-strong',
+        gameUid: 1001,
+        updatedAt: '2026-12-11T09:00:00Z',
+        gFull: 2.8,
+        gOut: null,
+        maxOut: 4,
+        garrisonHeroes: [],
+        squads: [{ id: 'own-1', cp: 1.7, heroes: ['Megan'] }],
+      },
+    ];
+    // As fetchSimData now gives it: not filtered by the saved members.
+    mock.data = data({ plan: { 'own-1': { A: 'c', B: null }, gone: { A: 'c', B: null } } });
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByText('Save plan'));
+    await waitFor(() => expect(mock.save).toHaveBeenCalledTimes(1));
+    const [, patch] = mock.save.mock.calls[0] ?? [];
+    expect(patch.plan).toEqual({ 'own-1': { A: 'c', B: null } });
+    expect(patch.members).toBeUndefined();
+  });
 });

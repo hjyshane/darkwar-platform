@@ -25,8 +25,11 @@
 --                       (rally marches only, inside p_since);
 --      four_at_once_at  the newest moment four were out: four out means a
 --                       pass at that moment;
---      pass_until       the last pass expiry the game showed (officers only:
---                       player_month_cards is officer-read, 0092);
+--      pass_until       the last pass expiry the game showed: the later of
+--                       the rally march's and player_month_cards' (that
+--                       table is officer-read, 0092, so a member sees only
+--                       what the marches carried - and the dashboard never
+--                       saves this into the member-readable siege_sim_data);
 --      pass_seen_at     when that was observed.
 --    Over the iPhone journal since 2026-10: 34 of CBFW's 91 were seen with
 --    four out, none with more. Of the five who sent four in the 2026-12-10

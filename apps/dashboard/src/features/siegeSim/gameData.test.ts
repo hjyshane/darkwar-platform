@@ -8,6 +8,7 @@ import {
   mergeFromGame,
   prunePlan,
   squadCpOf,
+  withGameHints,
 } from './gameData';
 import { DEFAULT_PARAMS, type Member } from './model';
 
@@ -352,5 +353,27 @@ describe("a member's own squads laid over the saved ones (0390)", () => {
     expect(saved[0]?.gFull).toBe(3.0);
     expect(applyOwn(saved, [])).toBe(saved);
     expect(applyOwn(saved, [{ ...own, gameUid: 4242 }])).toEqual(saved);
+  });
+});
+
+describe('the pass evidence from the latest game read (0390)', () => {
+  const saved: Member[] = [
+    { id: 'm1', name: 'A', gameUid: 1, gFull: 1, gOut: 0.5, maxOut: 4, squads: [] },
+    { id: 'm2', name: 'B', gameUid: 2, gFull: 1, gOut: 0.5, maxOut: 3, squads: [] },
+  ];
+  const game: Member[] = [
+    { ...(saved[0] as Member), fourAtOnce: '2026-12-02', passUntil: '2027-04-04', maxOut: 3 },
+    { ...(saved[1] as Member) },
+  ];
+
+  it('shows it on saved members without touching the cap', () => {
+    const [a, b] = withGameHints(saved, game);
+    expect(a).toMatchObject({ maxOut: 4, fourAtOnce: '2026-12-02', passUntil: '2027-04-04' });
+    expect(b).toBe(saved[1]);
+  });
+
+  it('leaves members alone without a game read', () => {
+    expect(withGameHints(saved, null)).toBe(saved);
+    expect(withGameHints(saved, [])).toBe(saved);
   });
 });

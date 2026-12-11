@@ -344,3 +344,27 @@ export function applyOwn(members: Member[], own: readonly OwnEntry[]): Member[] 
     return next;
   });
 }
+
+/** The latest game read's evidence of a pass, put on members for showing
+ * (0390): four out at once, and a pass on record. The pass date is not
+ * saved with the members (membersForSave), so it comes from here each visit;
+ * the cap itself is not touched. */
+export function withGameHints(members: Member[], game: readonly Member[] | null): Member[] {
+  if (game === null || game.length === 0) {
+    return members;
+  }
+  const byUid = new Map(
+    game.flatMap((g) => (g.gameUid === undefined ? [] : [[g.gameUid, g] as const])),
+  );
+  return members.map((m) => {
+    const g = m.gameUid === undefined ? undefined : byUid.get(m.gameUid);
+    if (g === undefined || (g.fourAtOnce === undefined && g.passUntil === undefined)) {
+      return m;
+    }
+    return {
+      ...m,
+      ...(g.fourAtOnce !== undefined ? { fourAtOnce: g.fourAtOnce } : {}),
+      ...(g.passUntil !== undefined ? { passUntil: g.passUntil } : {}),
+    };
+  });
+}

@@ -130,6 +130,9 @@ export function parseMembers(value: unknown): Member[] {
     if (typeof raw.maxOutSource === 'string') {
       member.maxOutSource = raw.maxOutSource;
     }
+    if (typeof raw.fourAtOnce === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.fourAtOnce)) {
+      member.fourAtOnce = raw.fourAtOnce;
+    }
     const pos = num(raw.pos);
     if (pos !== null && Number.isInteger(pos) && pos > 0) {
       member.pos = pos;
@@ -142,17 +145,22 @@ export function parseMembers(value: unknown): Member[] {
   });
 }
 
-/** A stored plan, keeping only squads that exist and targets that are members. */
-export function parsePlan(value: unknown, members: readonly Member[]): Plan | null {
+/** A stored plan. Given members, it keeps only squads that exist and
+ * targets that are members; without them it keeps every well-formed entry,
+ * for a caller that knows more squads than the saved members (0390: a
+ * member's own squads are not in the saved row, and their assignments must
+ * survive the reload that follows a save). */
+export function parsePlan(value: unknown, members?: readonly Member[]): Plan | null {
   if (!isObject(value)) {
     return null;
   }
-  const memberIds = new Set(members.map((m) => m.id));
-  const squadIds = new Set(members.flatMap((m) => m.squads.map((q) => q.id)));
-  const target = (t: unknown) => (typeof t === 'string' && memberIds.has(t) ? t : null);
+  const memberIds = members ? new Set(members.map((m) => m.id)) : null;
+  const squadIds = members ? new Set(members.flatMap((m) => m.squads.map((q) => q.id))) : null;
+  const target = (t: unknown) =>
+    typeof t === 'string' && (memberIds === null || memberIds.has(t)) ? t : null;
   const plan: Plan = {};
   for (const [id, entry] of Object.entries(value)) {
-    if (squadIds.has(id) && isObject(entry)) {
+    if ((squadIds === null || squadIds.has(id)) && isObject(entry)) {
       plan[id] = { A: target(entry.A), B: target(entry.B) };
     }
   }
@@ -277,7 +285,9 @@ export async function fetchSimData(): Promise<SimData> {
     allianceId: data.alliance_id,
     members,
     params: parseParams(data.params),
-    plan: parsePlan(data.plan, members),
+    // Not filtered by these members: the page prunes it once members' own
+    // squads are laid over them, which these do not have.
+    plan: parsePlan(data.plan),
     source: data.source,
     updatedAt: data.updated_at,
   };
@@ -290,6 +300,15 @@ export interface SimPatch {
   source?: string | null;
 }
 
+/** Members as the alliance's row stores them. Every member reads that row,
+ * so a pass on record (from player_month_cards, which only officers may
+ * read) stays out, and so does the mark of a member's own squads, which are
+ * laid over the row, not saved in it. The page puts both back from the game
+ * read and the own squads each visit. */
+export function membersForSave(members: readonly Member[]): Member[] {
+  return members.map(({ passUntil: _pass, own: _own, ...member }) => member);
+}
+
 /** Write the alliance's row; RLS lets only data.enter do it. */
 export async function saveSimData(allianceId: string, patch: SimPatch): Promise<void> {
   const row: {
@@ -300,7 +319,7 @@ export async function saveSimData(allianceId: string, patch: SimPatch): Promise<
     source?: string | null;
   } = { alliance_id: allianceId };
   if (patch.members !== undefined) {
-    row.members = patch.members as unknown as Json;
+    row.members = membersForSave(patch.members) as unknown as Json;
   }
   if (patch.plan !== undefined) {
     row.plan = patch.plan as unknown as Json;

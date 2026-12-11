@@ -41,7 +41,7 @@ import {
   saveOwnSquads,
   saveSimData,
 } from './data';
-import { applyOwn, membersFromGame, mergeFromGame, prunePlan } from './gameData';
+import { applyOwn, membersFromGame, mergeFromGame, prunePlan, withGameHints } from './gameData';
 import {
   DEFAULT_PARAMS,
   DEFAULT_WAVES,
@@ -207,7 +207,10 @@ export function SiegeSimPage() {
     q.isPending && q.fetchStatus !== 'idle';
   const waitingForGame =
     data !== undefined && data.members.length === 0 && (coming(gameQuery) || coming(catalogue));
-  if (simQuery.isPending || waitingForGame) {
+  // Members' own squads too: the plan is pruned against members with them
+  // laid over, so mounting before they arrive would drop their assignments
+  // from the next save. A failed read is not waited for.
+  if (simQuery.isPending || waitingForGame || coming(ownQuery)) {
     return <p className="empty loading">{t('Loading…')}</p>;
   }
   if (simQuery.error) {
@@ -277,7 +280,10 @@ function SiegeSim({
   const [baseMembers, setBaseMembers] = useState<Member[]>(
     startFromGame ? (game ?? []) : data.members,
   );
-  const members = useMemo(() => applyOwn(baseMembers, own), [baseMembers, own]);
+  const members = useMemo(
+    () => applyOwn(withGameHints(baseMembers, game), own),
+    [baseMembers, game, own],
+  );
   const [membersDirty, setMembersDirty] = useState(startFromGame);
   const [model, setModel] = useState<Params>(data.params);
   const [modelDirty, setModelDirty] = useState(false);
