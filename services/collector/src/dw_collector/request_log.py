@@ -15,11 +15,14 @@ showing `<masked:int>`; the cost of a miss is a credential in a SQLite file.
 
 from __future__ import annotations
 
+import json
 import re
+import sqlite3
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
+from dw_collector import registry
 from dw_collector.models import Observation
 
 # `uid` anywhere in the key (leaderUid, targetUid, uids): in a request it names
@@ -116,3 +119,65 @@ def request_observation(
         payload=mask_request(command, payload),
         direction="outbound",
     )
+
+
+# How long a response may trail the request it answers. Measured gaps are tens
+# of milliseconds (domain.al.war.member.score.his, 2026-12-11: 30-43 ms); the
+# client's `_id` counter restarts with each login, so the window is what keeps
+# a reused id from another session out.
+REQUEST_PAIR_WINDOW = timedelta(seconds=60)
+
+
+def paired_request(conn: sqlite3.Connection, observation: Observation) -> dict[str, Any] | None:
+    """The masked request a response answers, read from `request_observations`.
+
+    The game echoes the request's `_id` in its response. Matched on that id,
+    the command, the collector, and a request at most REQUEST_PAIR_WINDOW
+    before the response; the latest such request wins, one on the response's
+    own server first. None when there is no `_id` or no such request — a
+    capture that lost the request, or a journal that predates request logging.
+    """
+    request_id = observation.payload.get("_id")
+    if not isinstance(request_id, int) or isinstance(request_id, bool):
+        return None
+    at = observation.captured_at
+    try:
+        row = conn.execute(
+            "select payload_json from request_observations"
+            " where source_command = ? and collector_id = ? and request_id = ?"
+            "   and captured_at between ? and ?"
+            " order by collected_from_server_id = ? desc, captured_at desc"
+            " limit 1",
+            (
+                observation.source_command,
+                str(observation.collector_id),
+                request_id,
+                (at - REQUEST_PAIR_WINDOW).isoformat(),
+                at.isoformat(),
+                observation.collected_from_server_id,
+            ),
+        ).fetchone()
+    except sqlite3.OperationalError as exc:
+        # A journal older than request logging (renormalize reads those).
+        # Anything else — a locked file above all — is the caller's to handle.
+        if "no such table" not in str(exc):
+            raise
+        return None
+    if row is None:
+        return None
+    payload = json.loads(row[0])
+    return payload if isinstance(payload, dict) else None
+
+
+def with_request(conn: sqlite3.Connection, observation: Observation) -> Observation:
+    """`observation` with its request attached, when its command wants one.
+
+    Every producer calls this between building an Observation and normalizing
+    it — the ingest loop, the live session, backfill and renormalize — so a
+    normalizer sees the same request whichever path brought the response.
+    Commands that do not want a request pass through untouched (and cost no
+    query).
+    """
+    if observation.request is not None or not registry.wants_request(observation.source_command):
+        return observation
+    return observation.model_copy(update={"request": paired_request(conn, observation)})

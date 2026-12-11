@@ -4260,6 +4260,159 @@ export type Database = {
           },
         ]
       }
+      furnace_fury_wars: {
+        Row: {
+          alliance_external_id: string
+          alliance_id: string | null
+          attacker: boolean | null
+          captured_at: string
+          centres_destroyed: number | null
+          collected_from_server_id: number
+          collector_id: string
+          created_at: string
+          decided_at: string | null
+          ended_at: string
+          fighters: number | null
+          held_on: string
+          idempotency_key: string
+          knockout: boolean
+          observation_id: string
+          opponent_external_id: string
+          opponent_server_id: number | null
+          parser_version: string
+          rank_change: number | null
+          raw: Json
+          ready_at: string
+          season_points: number | null
+          season_score: number | null
+          server_id: number
+          snapshot_id: string
+          source_command: string
+          started_at: string
+          war_score: number | null
+          won: boolean | null
+        }
+        Insert: {
+          alliance_external_id: string
+          alliance_id?: string | null
+          attacker?: boolean | null
+          captured_at: string
+          centres_destroyed?: number | null
+          collected_from_server_id: number
+          collector_id: string
+          created_at?: string
+          decided_at?: string | null
+          ended_at: string
+          fighters?: number | null
+          held_on: string
+          idempotency_key: string
+          knockout: boolean
+          observation_id: string
+          opponent_external_id: string
+          opponent_server_id?: number | null
+          parser_version: string
+          rank_change?: number | null
+          raw?: Json
+          ready_at: string
+          season_points?: number | null
+          season_score?: number | null
+          server_id: number
+          snapshot_id: string
+          source_command: string
+          started_at: string
+          war_score?: number | null
+          won?: boolean | null
+        }
+        Update: {
+          alliance_external_id?: string
+          alliance_id?: string | null
+          attacker?: boolean | null
+          captured_at?: string
+          centres_destroyed?: number | null
+          collected_from_server_id?: number
+          collector_id?: string
+          created_at?: string
+          decided_at?: string | null
+          ended_at?: string
+          fighters?: number | null
+          held_on?: string
+          idempotency_key?: string
+          knockout?: boolean
+          observation_id?: string
+          opponent_external_id?: string
+          opponent_server_id?: number | null
+          parser_version?: string
+          rank_change?: number | null
+          raw?: Json
+          ready_at?: string
+          season_points?: number | null
+          season_score?: number | null
+          server_id?: number
+          snapshot_id?: string
+          source_command?: string
+          started_at?: string
+          war_score?: number | null
+          won?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "furnace_fury_wars_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "furnace_fury_wars_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "furnace_fury_wars_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "furnace_fury_wars_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "furnace_fury_wars_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "furnace_fury_wars_collector_id_fkey"
+            columns: ["collector_id"]
+            isOneToOne: false
+            referencedRelation: "collectors"
+            referencedColumns: ["collector_id"]
+          },
+          {
+            foreignKeyName: "furnace_fury_wars_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "furnace_fury_wars_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+        ]
+      }
       game_datatable_names: {
         Row: {
           name_en: string | null
@@ -12218,6 +12371,34 @@ export type Database = {
       freeze_alliance_settings: {
         Args: { p_old_primary?: string }
         Returns: undefined
+      }
+      furnace_fury_war_history: {
+        Args: never
+        Returns: {
+          attacker: boolean
+          board_members: number
+          captured_at: string
+          centres_destroyed: number
+          decided_at: string
+          ended_at: string
+          fighters: number
+          held_on: string
+          knockout: boolean
+          opponent_centres_destroyed: number
+          opponent_code: string
+          opponent_external_id: string
+          opponent_fighters: number
+          opponent_name: string
+          opponent_season_points: number
+          opponent_server_id: number
+          opponent_war_score: number
+          rank_change: number
+          season_points: number
+          season_score: number
+          started_at: string
+          war_score: number
+          won: boolean
+        }[]
       }
       game_login_attach: {
         Args: {

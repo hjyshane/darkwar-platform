@@ -48,6 +48,13 @@ class Observation(BaseModel):
     # never handed to a normalizer: its payload is masked (request_log.py)
     # and a request is not a fact about the game.
     direction: Literal["inbound", "outbound"] = "inbound"
+    # The MASKED payload of the client request this response answers, for the
+    # few responses that do not say what they are about. Filled only for a
+    # command registered with `wants_request=True`, from the journal's
+    # request_observations (request_log.with_request), never persisted with
+    # the raw row: a replay pairs it again. The history Furnace Fury board is
+    # why it exists — its response names no battle, its request's `flag` does.
+    request: dict[str, Any] | None = None
 
     @field_validator("captured_at")
     @classmethod

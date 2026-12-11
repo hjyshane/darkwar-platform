@@ -1,0 +1,12 @@
+{
+  "observation_id": "00000000-0000-4000-8000-000000038802",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "domain.al.his",
+  "captured_at": "2026-11-30T03:23:22.130515+00:00",
+  "collected_from_server_id": 580,
+  "payload": {
+    "_id": 2234,
+    "_time": 0,
+    "warHis": []
+  }
+}

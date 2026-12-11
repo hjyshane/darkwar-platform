@@ -798,8 +798,86 @@ def sanitize_rank_get(payload: dict[str, Any]) -> dict[str, Any]:
     return sanitized
 
 
+def _sanitize_board_alliance(alliance: dict[str, Any]) -> dict[str, Any]:
+    """One alliance as a Furnace Fury payload names it. Every stand-in comes
+    from the shared md5 of the id, so one real alliance reads the same in the
+    battle list, the results list and its member board — the fixtures can
+    then pin that the two lists meet on one key. Scores and roles stay."""
+    clean = dict(alliance)
+    fake = _fake_alliance_id(str(clean.get("allianceId") or ""))
+    if "allianceId" in clean:
+        clean["allianceId"] = fake
+    if "alName" in clean:
+        clean["alName"] = f"Alliance {fake[:6]}"
+    if "abbr" in clean:
+        clean["abbr"] = fake[:4].upper()
+    if clean.get("alIcon"):
+        clean["alIcon"] = "1;1;1;1"
+    return clean
+
+
+def sanitize_furnace_fury_wars(payload: dict[str, Any]) -> dict[str, Any]:
+    """`domain.al.his` (`warHis`) and `domain.al.war.result` (`array`): the
+    Furnace Fury battles, each with its two alliances in `vsInfo`. Times,
+    scores and results stay: they are what the parser reads."""
+    sanitized = dict(payload)
+    for key in ("warHis", "array"):
+        battles = payload.get(key)
+        if not isinstance(battles, list):
+            continue
+        cleaned = []
+        for battle in battles:
+            if not isinstance(battle, dict):
+                cleaned.append(battle)
+                continue
+            out = dict(battle)
+            sides = battle.get("vsInfo")
+            if isinstance(sides, list):
+                out["vsInfo"] = [
+                    _sanitize_board_alliance(side) if isinstance(side, dict) else side
+                    for side in sides
+                ]
+            cleaned.append(out)
+        sanitized[key] = cleaned
+    return sanitized
+
+
+def sanitize_furnace_fury_board(payload: dict[str, Any]) -> dict[str, Any]:
+    """A Furnace Fury member board — the day's (`al.fight.act.member.score`)
+    or a past battle's (`domain.al.war.member.score.his`), the same shape:
+    `alInfo` plus `memberScores`. uids remapped with the server suffix kept,
+    names derived from the fake uid (so one member reads the same on the day's
+    board and the history's, whatever the order), avatars dropped; scores
+    stay."""
+    sanitized = dict(payload)
+    if isinstance(payload.get("alInfo"), dict):
+        sanitized["alInfo"] = _sanitize_board_alliance(payload["alInfo"])
+    members = payload.get("memberScores")
+    if isinstance(members, list):
+        cleaned = []
+        for member in members:
+            if not isinstance(member, dict):
+                cleaned.append(member)
+                continue
+            out = dict(member)
+            fake = _fake_uid(str(out.get("uid", "")))
+            if "uid" in out:
+                out["uid"] = fake
+            if "name" in out:
+                out["name"] = f"Player {fake[1:7]}"
+            if out.get("pic"):
+                out["pic"] = ""
+            cleaned.append(out)
+        sanitized["memberScores"] = cleaned
+    return sanitized
+
+
 SANITIZERS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "init": sanitize_init,
+    "domain.al.his": sanitize_furnace_fury_wars,
+    "domain.al.war.result": sanitize_furnace_fury_wars,
+    "domain.al.war.member.score.his": sanitize_furnace_fury_board,
+    "al.fight.act.member.score": sanitize_furnace_fury_board,
     "push.mail": sanitize_push_mail,
     "dragon.activity.info": sanitize_dragon_activity_info,
     "dragon.assign.player.info": sanitize_dragon_assign_player_info,

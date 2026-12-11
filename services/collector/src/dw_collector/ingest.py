@@ -42,7 +42,7 @@ from dw_collector.protocol.pcapng import (
     StreamTable,
     iter_extension_events,
 )
-from dw_collector.request_log import request_observation
+from dw_collector.request_log import request_observation, with_request
 from dw_collector.storage.journal import Journal
 
 
@@ -170,6 +170,10 @@ def _ingest_capture(
             collected_from_server_id=collected_from_server,
             payload=dict(event.payload),
         )
+        # Its request was journalled a moment ago, earlier in this loop or in
+        # an earlier file; only a few commands look (request_log.with_request).
+        if registry.wants_request(observation.source_command):
+            observation = with_request(journal.conn, observation)
         try:
             rows = pipeline.observe(observation)
         except ValidationError:
