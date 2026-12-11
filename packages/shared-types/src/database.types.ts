@@ -788,8 +788,8 @@ export type Database = {
           parser_version: string
           player_id: string | null
           player_name: string | null
-          raw: Json
           rally_uuid: string
+          raw: Json
           server_id: number
           snapshot_id: string
           source_command: string
@@ -818,8 +818,8 @@ export type Database = {
           parser_version: string
           player_id?: string | null
           player_name?: string | null
-          raw?: Json
           rally_uuid: string
+          raw?: Json
           server_id: number
           snapshot_id: string
           source_command: string
@@ -848,8 +848,8 @@ export type Database = {
           parser_version?: string
           player_id?: string | null
           player_name?: string | null
-          raw?: Json
           rally_uuid?: string
+          raw?: Json
           server_id?: number
           snapshot_id?: string
           source_command?: string
