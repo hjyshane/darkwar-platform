@@ -1,0 +1,13 @@
+{
+  "file": "live.db",
+  "sha256": "not applicable — extracted from the Windows collector journal, not a PCAP",
+  "location": "outside the repo (C:\\DW_data\\live.db on the Windows collector)",
+  "captured_at_approx": "2026-12-11T01:45:28Z",
+  "note": "Soul Stone war (Furnace Fury) history screens, opened on the main account on 2026-12-11 01:45–01:46 UTC: Record → recent war → contribution, then the season-group results tab. Extracted from raw_observations because the ring deletes each PCAP once it is ingested; the request each response answers comes from request_observations, paired by the echoed `_id`. decoded/domain.al.his/history_v1.json is journal observation 56646cae-c16d-573e-810f-0a6c75cb899a (2026-12-11T01:45:28Z, two battles: 12-08 04:00 UTC defended and lost by knockout, 12-01 13:00 UTC attacked and lost on time); history_empty_v1.json is 43a162c9-07a8-518a-aaf4-c9baf861393f (2026-11-30T03:23Z, warHis empty). decoded/domain.al.war.result/results_v1.json is 482f0639-3428-5204-92ce-2a3679cb29d2 (2026-12-11T01:45:40Z, ten battles of season group 570/571/579/580). decoded/domain.al.war.member.score.his/board_v1.json is 0cb8f25c-5ae6-5c26-aa57-d975bec35e26 (2026-12-11T01:45:32Z, 50 members of the 12-08 battle) with its request (request_id 211, flag 1796702400000 = 2026-12-08T04:00Z); board_empty_v1.json is 0fc3997b-3a0b-58b3-aee0-5070b0f15895 (01:45:38Z, request flag 1796130000000 = the 12-01 13:00Z battle, memberScores empty). decoded/al.fight.act.member.score/board_2026-12-08_v1.json is the live day board of that battle, 67982cac-12d6-56a8-b256-4c14abadba0e (2026-12-08T04:34:48Z), kept beside it so a test can show the history board and the day board share their row keys. Sanitized by sanitize_furnace_fury_wars (alliance ids md5, names and tags derived from the md5, icons blanked) and sanitize_furnace_fury_board (uids remapped with the server suffix kept, player names derived from the remapped uid so one member has one stand-in across boards, avatars blanked, alliance as above); the request's allianceId is replaced by the same md5 and its _sig was already masked in the journal. Verified: 0 of the 415 real uids, player names, alliance ids, names and tags in the source payloads survive in any fixture. history_nulls_v1.json, history_malformed_v1.json (startTime in seconds), history_one_side_v1.json, board_unpaired_v1.json and board_malformed_v1.json are hand-edited from the sanitized fixtures.",
+  "commands_extracted": [
+    "domain.al.his",
+    "domain.al.war.result",
+    "domain.al.war.member.score.his",
+    "al.fight.act.member.score"
+  ]
+}

@@ -23,7 +23,7 @@ from typing import Any
 import structlog
 from pydantic import ValidationError
 
-from dw_collector import clock, pipeline
+from dw_collector import clock, pipeline, registry
 from dw_collector.models import Observation
 from dw_collector.protocol.frames import extract_extension_event
 from dw_collector.protocol.pcapng import (
@@ -33,7 +33,7 @@ from dw_collector.protocol.pcapng import (
     TcpSegment,
     game_port_set,
 )
-from dw_collector.request_log import request_observation
+from dw_collector.request_log import request_observation, with_request
 from dw_collector.storage.journal import Journal
 
 log = structlog.get_logger()
@@ -234,6 +234,8 @@ class CaptureSession:
             collected_from_server_id=self.collected_from_server_id,
             payload=dict(event.payload),
         )
+        if registry.wants_request(observation.source_command):
+            observation = with_request(self.journal.conn, observation)
         try:
             rows = pipeline.observe(observation)
         except ValidationError as exc:

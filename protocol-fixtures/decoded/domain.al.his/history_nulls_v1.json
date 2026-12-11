@@ -1,0 +1,57 @@
+{
+  "observation_id": "00000000-0000-4000-8000-000000038803",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "domain.al.his",
+  "captured_at": "2026-12-11T01:45:28.887626+00:00",
+  "collected_from_server_id": 580,
+  "payload": {
+    "_id": 208,
+    "_time": 1,
+    "warHis": [
+      {
+        "endTime": 1796133600000,
+        "readyTime": 1796130000000,
+        "seasonChangeScore": -1058728,
+        "startTime": 1796130000000,
+        "vsInfo": [
+          {
+            "abbr": null,
+            "alIcon": "1;1;1;1",
+            "alName": null,
+            "alScore": null,
+            "allianceId": "f8516dc0aa8fbaeee1998d518e36e478",
+            "allianceSeasonScore": null,
+            "changeRank": null,
+            "crashtc": null,
+            "crashwb": 0,
+            "createtc": 3,
+            "fightMember": null,
+            "isAtk": null,
+            "isWin": null,
+            "occupy": 0,
+            "placeAssemble": null,
+            "serverId": null
+          },
+          {
+            "abbr": null,
+            "alIcon": "1;1;1;1",
+            "alName": null,
+            "alScore": null,
+            "allianceId": "ea0779fbfd36ae375e22ade7b93a6eec",
+            "allianceSeasonScore": null,
+            "changeRank": null,
+            "crashtc": null,
+            "crashwb": 0,
+            "createtc": 3,
+            "fightMember": null,
+            "isAtk": null,
+            "isWin": null,
+            "occupy": 0,
+            "placeAssemble": null,
+            "serverId": null
+          }
+        ]
+      }
+    ]
+  }
+}
