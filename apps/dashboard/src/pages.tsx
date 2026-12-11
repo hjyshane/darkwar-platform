@@ -128,6 +128,9 @@ const PlannerPage = lazyPage(() =>
   import('./features/planner/PlannerPage').then((m) => m.PlannerPage),
 );
 const SiegePage = lazyPage(() => import('./features/siege/SiegePage').then((m) => m.SiegePage));
+const TradeShopPage = lazyPage(() =>
+  import('./features/tradeShop/TradeShopPage').then((m) => m.TradeShopPage),
+);
 const SiegeSimPage = lazyPage(() =>
   import('./features/siegeSim/SiegeSimPage').then((m) => m.SiegeSimPage),
 );
@@ -397,6 +400,8 @@ export const PAGES = {
   serverClash: screen(() => <ServerClashPage />),
   // Member-only (0383); the online column is officers' (0389).
   zombieSiege: screen(() => <SiegePage />),
+  // Member-only (0391); planning is hive.plan, the candidates read officers'.
+  tradeShop: screen(() => <TradeShopPage />),
   // Member-only (0215); editing values is gated by RLS to officers and admins.
   shopValue: screen(() => <ShopValuePage />),
   // Member-only (0248).
