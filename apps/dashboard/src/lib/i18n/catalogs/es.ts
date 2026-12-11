@@ -2929,6 +2929,41 @@ export const es: Catalog = {
   'Load model values (JSON)': 'Cargar valores del modelo (JSON)',
   'Download model values': 'Descargar valores del modelo',
   'Back to the 2026-12-10 fit': 'Volver al ajuste del 2026-12-10',
+  // Participation: Capital Clash hours and the Soul Stone war (0389)
+  '[clash] Often': 'A menudo',
+  '[clash] Sometimes': 'A veces',
+  '[clash] Never': 'Nunca',
+  'Not seen online': 'No visto en línea',
+  Fought: 'Combatió',
+  'Did not fight': 'No combatió',
+  'No war': 'Sin guerra',
+  'Capital Clash hours': 'Horas del Capital Clash',
+  'Soul Stone war': 'Guerra de Soul Stone',
+  'The hours members are online could not be loaded ({error}).':
+    'No se pudieron cargar las horas de conexión de los miembros ({error}).',
+  'Seen online between 13:00 and 16:00 UTC, the hour before Capital Clash and the battle, on {days} of the last {of} days; seen online at all on {seen}.':
+    'Visto en línea entre las 13:00 y las 16:00 UTC (la hora antes del Capital Clash y la batalla) en {days} de los últimos {of} días; visto en línea en total {seen}.',
+  'Fought in {done} of the {of} Soul Stone wars held for this alliance in the range.':
+    'Combatió en {done} de las {of} guerras de Soul Stone celebradas para esta alianza en el periodo.',
+  'Capital Clash hours: the days a member was seen online between 13:00 and 16:00 UTC, the hour before Capital Clash starts and the battle itself. Seen online means online when the roster was swept, or logging off in that hour, so a member may play then more often than this shows. Often is {often} days or more of these {days}. At the clashes on 10-17 and 11-14, no member in the weaker half by power seen in those hours on fewer than three days of the fortnight before took part.':
+    'Horas del Capital Clash: los días en que se vio al miembro en línea entre las 13:00 y las 16:00 UTC, la hora antes de que empiece el Capital Clash y la batalla misma. Visto en línea significa en línea cuando se barrió la lista, o desconectándose en esa hora, así que un miembro puede jugar a esas horas más a menudo de lo que se ve. A menudo es {often} días o más de estos {days}. En los Clash del 17/10 y del 14/11, ningún miembro de la mitad más débil por poder visto en esas horas menos de tres días en la quincena anterior participó.',
+  "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
+    'Guerra de Soul Stone: las guerras en que combatió el miembro, según el tablero de miembros de la guerra (Furnace Fury en el informe de participación). Una semana sin tablero leído para esta alianza, como una guerra que ambos bandos acordaron no librar, no se cuenta.',
+  // Participation: Soul Stone war hours (2026-12-11)
+  'Soul Stone war hours': 'Horas de la Guerra de Soul Stone',
+  'Soul Stone war start (UTC)': 'Inicio de la Guerra de Soul Stone (UTC)',
+  '{count} members often online around a war at {start} UTC.':
+    '{count} miembros suelen estar en línea en torno a una guerra a las {start} UTC.',
+  '{start} (last war) · {count} often': '{start} (última guerra) · {count} a menudo',
+  '{start} · {count} often': '{start} · {count} a menudo',
+  'Seen online between {from} and {to} UTC, the hour before a Soul Stone war at {start}, the battle and the hour after it, on {days} of the last {of} days; seen online at all on {seen}.':
+    'Visto en línea entre las {from} y las {to} UTC (la hora antes de una Guerra de Soul Stone a las {start}, la batalla y la hora siguiente) en {days} de los últimos {of} días; visto en línea en total {seen}.',
+  "Soul Stone war hours: the days a member was seen online from the hour before the chosen war start to the hour after the battle, counted like Capital Clash hours. Wars start at different times, so pick a start above; each shows how many members are often online around it, and it opens on this alliance's last war. At the wars on 12-08, of the members seen around that war's start on three days or more of the fortnight before, three in four fought, against one in six (CBFW) and about half (ACE) of the rest; their hours around the other starts told nothing apart.":
+    'Horas de la Guerra de Soul Stone: los días en que un miembro fue visto en línea desde la hora antes del inicio de guerra elegido hasta la hora después de la batalla, contados como las horas del Capital Clash. Las guerras empiezan a horas distintas, así que elige un inicio arriba; cada uno muestra cuántos miembros suelen estar en línea en torno a él, y se abre en la última guerra de esta alianza. En las guerras del 12-08, de los miembros vistos en torno al inicio de esa guerra tres días o más en las dos semanas anteriores, combatieron tres de cada cuatro, frente a uno de cada seis (CBFW) y cerca de la mitad (ACE) del resto; sus horas en torno a los otros inicios no distinguieron nada.',
+  "The Soul Stone war's start times could not be loaded ({error}).":
+    'No se pudieron cargar las horas de inicio de la Guerra de Soul Stone ({error}).',
+  'No Soul Stone war start is recorded yet, so the war hours column is empty.':
+    'Aún no hay ningún inicio de la Guerra de Soul Stone registrado, así que la columna de horas de guerra está vacía.',
   // The siege simulator's own squads and pass evidence (0390).
   'Add squad': 'Añadir escuadrón',
   'Own squads · {day}': 'Escuadrones propios · {day}',

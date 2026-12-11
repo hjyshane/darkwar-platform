@@ -2882,6 +2882,41 @@ export const ko: Catalog = {
   'Load model values (JSON)': '모델 값 불러오기 (JSON)',
   'Download model values': '모델 값 내려받기',
   'Back to the 2026-12-10 fit': '2026-12-10 값으로 되돌리기',
+  // Participation: Capital Clash hours and the Soul Stone war (0389)
+  '[clash] Often': '자주',
+  '[clash] Sometimes': '가끔',
+  '[clash] Never': '안 맞음',
+  'Not seen online': '접속 기록 없음',
+  Fought: '출전',
+  'Did not fight': '안 함',
+  'No war': '전쟁 없음',
+  'Capital Clash hours': '수도전 시간대',
+  'Soul Stone war': '소울 스톤 쟁탈전',
+  'The hours members are online could not be loaded ({error}).':
+    '멤버 접속 시간대를 불러오지 못했어요({error}).',
+  'Seen online between 13:00 and 16:00 UTC, the hour before Capital Clash and the battle, on {days} of the last {of} days; seen online at all on {seen}.':
+    'UTC 13:00~16:00(수도전 한 시간 전부터 전투까지)에 접속한 날: 최근 {of}일 중 {days}일. 접속한 날은 모두 {seen}일.',
+  'Fought in {done} of the {of} Soul Stone wars held for this alliance in the range.':
+    '이 기간에 이 연맹이 치른 소울 스톤 쟁탈전 {of}번 중 {done}번 출전했어요.',
+  'Capital Clash hours: the days a member was seen online between 13:00 and 16:00 UTC, the hour before Capital Clash starts and the battle itself. Seen online means online when the roster was swept, or logging off in that hour, so a member may play then more often than this shows. Often is {often} days or more of these {days}. At the clashes on 10-17 and 11-14, no member in the weaker half by power seen in those hours on fewer than three days of the fortnight before took part.':
+    '수도전 시간대: UTC 13:00~16:00, 즉 수도전 시작 한 시간 전부터 전투가 끝날 때까지 접속한 날 수예요. 명단을 수집할 때 접속 중이었거나 그 시간에 로그아웃한 경우만 잡혀서, 실제로는 이보다 더 자주 그 시간에 플레이할 수 있어요. {days}일 중 {often}일 이상이면 자주예요. 10-17과 11-14 수도전에서, 전투력 하위 절반 중 직전 2주 동안 이 시간대 접속이 3일 미만이던 멤버는 한 명도 참여하지 않았어요.',
+  "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
+    '소울 스톤 쟁탈전: 쟁탈전 멤버 보드로 본 출전 횟수예요(참여 보고서의 Furnace Fury). 양쪽이 싸우지 않기로 합의한 주처럼 이 연맹의 보드를 읽지 못한 주는 세지 않아요.',
+  // Participation: Soul Stone war hours (2026-12-11)
+  'Soul Stone war hours': '쟁탈전 시간대',
+  'Soul Stone war start (UTC)': '쟁탈전 시작 시각 (UTC)',
+  '{count} members often online around a war at {start} UTC.':
+    'UTC {start} 쟁탈전 전후에 자주 접속하는 멤버 {count}명.',
+  '{start} (last war) · {count} often': '{start} (지난 전쟁) · 자주 {count}명',
+  '{start} · {count} often': '{start} · 자주 {count}명',
+  'Seen online between {from} and {to} UTC, the hour before a Soul Stone war at {start}, the battle and the hour after it, on {days} of the last {of} days; seen online at all on {seen}.':
+    'UTC {from}~{to}(쟁탈전 {start} 시작 한 시간 전, 전투, 그 뒤 한 시간)에 접속한 날: 최근 {of}일 중 {days}일. 접속한 날은 모두 {seen}일.',
+  "Soul Stone war hours: the days a member was seen online from the hour before the chosen war start to the hour after the battle, counted like Capital Clash hours. Wars start at different times, so pick a start above; each shows how many members are often online around it, and it opens on this alliance's last war. At the wars on 12-08, of the members seen around that war's start on three days or more of the fortnight before, three in four fought, against one in six (CBFW) and about half (ACE) of the rest; their hours around the other starts told nothing apart.":
+    '쟁탈전 시간대: 고른 쟁탈전 시작 한 시간 전부터 전투가 끝난 뒤 한 시간까지 접속한 날 수예요. 수도전 시간대와 같은 방식으로 세요. 쟁탈전은 시작 시각이 매번 달라서 위에서 시작 시각을 고르세요. 시각마다 그 전후에 자주 접속하는 멤버 수가 나오고, 처음에는 이 연맹의 지난 전쟁 시각으로 열려요. 12-08 전쟁에서, 직전 2주 동안 그 전쟁 시작 시각 전후에 3일 이상 접속한 멤버는 넷 중 셋이 출전했고, 나머지는 CBFW에서 여섯 중 하나, ACE에서 절반 정도였어요. 다른 시작 시각 전후의 접속으로는 차이가 나지 않았어요.',
+  "The Soul Stone war's start times could not be loaded ({error}).":
+    '쟁탈전 시작 시각을 불러오지 못했어요({error}).',
+  'No Soul Stone war start is recorded yet, so the war hours column is empty.':
+    '아직 기록된 쟁탈전 시작 시각이 없어서 쟁탈전 시간대 열이 비어 있어요.',
   // The siege simulator's own squads and pass evidence (0390).
   'Add squad': '부대 추가',
   'Own squads · {day}': '본인 입력 부대 · {day}',
