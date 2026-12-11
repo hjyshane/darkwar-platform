@@ -37,7 +37,6 @@ import {
   HIVE,
   type HiveTab,
   MEMBERS,
-  MERCHANT_TESTER,
   type MembersTab,
   OVERVIEW_TABS,
   RANKING_TABS,
@@ -48,7 +47,6 @@ import {
   eventsTabOffered,
   isEventGuideTabOpen,
   isRankingRoute,
-  merchantTesterOffered,
 } from './route';
 import { ALL_ROUTES, routeDef } from './routeTable';
 import type { Season } from './seasons';
@@ -216,6 +214,15 @@ function calculatorChildren(ctx: NavContext): NavChild[] {
             current: ctx.route === 'siegeSim',
             screen: true,
           },
+          // The Merchant builder, Trade Shop war teams (0393): a tool, filed
+          // here (owner, 2026-12-11).
+          {
+            key: '#/merchant-builder',
+            href: '#/merchant-builder',
+            label: t('Merchant builder'),
+            current: ctx.route === 'tradeShop',
+            screen: true,
+          },
         ]),
   ];
 }
@@ -345,7 +352,11 @@ function buildCommunityNav(ctx: NavContext): NavGroup[] {
     icon: iconFor(tab.route),
     // The planner and the siege simulator are filed under it, so it stays
     // current there too.
-    current: tab.route === ctx.route || ctx.route === 'planner' || ctx.route === 'siegeSim',
+    current:
+      tab.route === ctx.route ||
+      ctx.route === 'planner' ||
+      ctx.route === 'siegeSim' ||
+      ctx.route === 'tradeShop',
     children: calculatorChildren(ctx),
   }));
   const guideTab = ctx.eventGuideTab ?? 'today';
@@ -531,18 +542,9 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
           },
         ]
       : []),
-    // The Merchant tester, for officers and admins (owner, 2026-11-20).
-    ...(shown('hive') && merchantTesterOffered(ctx) && ctx.isCommunity !== true
-      ? [
-          {
-            key: MERCHANT_TESTER,
-            href: MERCHANT_TESTER,
-            label: t('Merchant tester'),
-            current: route === 'basePlacement',
-            screen: true,
-          },
-        ]
-      : []),
+    // The Merchant tester had a line here from 2026-11-20 to 2026-12-11, when
+    // Tools › Trade Shop took over its job (owner: archive it). Its address
+    // still opens for officers; its geometry is what Trade Shop's rings use.
     ...(shown('events') ? eventsEntry(ctx) : []),
   ];
 
@@ -579,7 +581,10 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
               '#/calculator',
               t('Tools'),
               'calculator',
-              route === 'calculator' || route === 'planner' || route === 'siegeSim',
+              route === 'calculator' ||
+                route === 'planner' ||
+                route === 'siegeSim' ||
+                route === 'tradeShop',
             ),
             children: calculatorChildren(ctx),
           },

@@ -58,6 +58,7 @@ export const zh: Catalog = {
   Members: '成员',
   Menu: '菜单',
   'Merchant tester': '商人测试',
+  'Merchant builder': '商人构建',
   Migration: '移民',
   Mon: '周一',
   'Month cards': '月卡',
@@ -2899,6 +2900,9 @@ export const zh: Catalog = {
   'A shop needs both X and Y, or neither.': '商店坐标需要同时填写 X 和 Y，或都不填。',
   'Add a team': '添加队伍',
   'An old reading: probably higher now': '旧数据：现在可能更高',
+  Unknown: '未知',
+  'Not in a team': '未分队',
+  'Filter by war hour': '按战时在线筛选',
   'At the war hour': '战时在线',
   'At the war hour is how often the member was seen in the game between 11:40 and 13:00 server time, on the days the roster was watched then. It is a floor: a session between two sweeps leaves no mark.':
     '“战时在线”是该成员在服务器时间 11:40 至 13:00 之间被看到在游戏中的频率，只统计那段时间查看过名单的日子。这是下限：两次查看之间的上线不会留下记录。',

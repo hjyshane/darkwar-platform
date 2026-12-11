@@ -45,15 +45,17 @@
   border-width: 2px;
 }
 
-/* The map beside the list on a wide screen, above it on a narrow one. */
+/* The map beside the list on a wide screen, above it on a narrow one. It was
+ * 16rem at most and the names were too small to read (owner, 2026-12-11): it
+ * now takes up to half the card. */
 .tw-team-body {
   align-items: start;
   display: grid;
   gap: var(--space-3);
-  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  grid-template-columns: minmax(20rem, 1fr) minmax(0, 1fr);
 }
 
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   .tw-team-body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -103,7 +105,7 @@
 .tw-map {
   display: block;
   margin: 0 auto;
-  max-width: 18rem;
+  max-width: 36rem;
   width: 100%;
 }
 

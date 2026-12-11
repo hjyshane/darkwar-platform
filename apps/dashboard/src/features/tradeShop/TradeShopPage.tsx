@@ -7,11 +7,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { Explain } from '../../components/Explain';
+import { SortableTh } from '../../components/SortableTh';
+import { TableSearch } from '../../components/TableSearch';
 import { Tabs } from '../../components/ui/Tabs';
 import { compactNumber } from '../../lib/compactNumber';
 import { type Translate, useT } from '../../lib/i18n';
 import { isAllowed, usePermissions } from '../../lib/permissions';
 import { shareCoordinate } from '../../lib/shareCoordinate';
+import {
+  type SortState,
+  nextSort,
+  nextSortKeys,
+  searchRows,
+  sortRows,
+} from '../../lib/tableControls';
 import { TILE_H, TILE_W } from '../../lib/tileShape';
 import { SERVER_ZONE, zonedDayKey } from '../../lib/timezone';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
@@ -34,6 +43,17 @@ import {
   usePlans,
 } from './data';
 import { SPOTS, type Spot, spotAt, spotCoordinate } from './geometry';
+import {
+  MEMBER_SORT,
+  type MemberFilter,
+  NO_MEMBER_FILTER,
+  chipsOn,
+  filterMembers,
+  memberRows,
+  tierCounts,
+  tierScore,
+  toggleTier,
+} from './memberTable';
 import { SHOPS, shopNumberAt } from './shops';
 import {
   type Candidate,
@@ -89,6 +109,8 @@ function tierLabel(tier: Tier, t: Translate): string {
       return t('△ Sometimes');
     case 'new':
       return t('New member');
+    case 'unknown':
+      return t('Unknown');
     default:
       return t('× Rarely');
   }
@@ -231,13 +253,13 @@ function TeamMap({
           <text
             className={seat.isLeader ? 'leader' : undefined}
             dominantBaseline="central"
-            fontSize={TILE_H * 0.75}
+            fontSize={TILE_H * 0.9}
             key={`${spot.x},${spot.y}`}
             textAnchor="middle"
             x={(spot.x + 0.5) * TILE_W}
             y={(spot.y + 0.5) * TILE_H}
           >
-            {nameOf(seat.playerId).slice(0, 5)}
+            {nameOf(seat.playerId).slice(0, 6)}
           </text>
         );
       })}
@@ -742,6 +764,9 @@ function DraftEditor({
   const [draft, setDraft] = useState<Draft>(base.draft);
   const dates = warDatesOf(level, today, 3);
   const [confirm, setConfirm] = useState<'rebuild' | 'delete' | null>(null);
+  const [filter, setFilter] = useState<MemberFilter>(NO_MEMBER_FILTER);
+  const [sort, setSort] = useState<readonly SortState[]>(MEMBER_SORT);
+  const onSort = (key: string, additive: boolean) => setSort(nextSortKeys(sort, key, additive));
   // The open team, clamped: removing a team moves the rest up.
   const shown = Math.max(0, Math.min(picked, draft.teams.length - 1));
   const unsaved = isUnsaved(draft, base.draft);
@@ -806,11 +831,19 @@ function DraftEditor({
   const absentPlaced = draft.seats.filter((s) => absent.has(s.playerId));
   const leftPlaced =
     candidates.length === 0 ? [] : draft.seats.filter((s) => !byId.has(s.playerId));
-  const rows = [...candidates].sort(
-    (a, b) =>
-      TIER_ORDER.indexOf(tiers.get(a.playerId) ?? 'rarely') -
-        TIER_ORDER.indexOf(tiers.get(b.playerId) ?? 'rarely') ||
-      (b.arenaPower ?? 0) - (a.arenaPower ?? 0),
+  const allRows = memberRows({ candidates, tiers, covered, absent, seats: draft.seats });
+  const rows = sortRows(filterMembers(allRows, filter), sort);
+  const counts = tierCounts(allRows);
+  const chip = (pressed: boolean, label: string, onClick: () => void, key?: string) => (
+    <button
+      aria-pressed={pressed}
+      className="filter-chip"
+      key={key}
+      onClick={onClick}
+      type="button"
+    >
+      {label}
+    </button>
   );
   const staleBefore = new Date(Date.now() - STALE_ARENA_DAYS * 86_400_000).toISOString();
 
@@ -969,6 +1002,8 @@ function DraftEditor({
               byId={byId}
               draft={draft}
               index={shown}
+              // A fresh search and sort for each team.
+              key={shown}
               level={level}
               nameOf={nameOf}
               onChange={setDraft}
@@ -983,30 +1018,72 @@ function DraftEditor({
       {candidates.length > 0 && (
         <details className="hive-new" open>
           <summary>{t('Members ({count})', { count: candidates.length })}</summary>
+          <TableSearch
+            filtered={chipsOn(filter)}
+            label={t('Find a member')}
+            onChange={(query) => setFilter({ ...filter, query })}
+            shown={rows.length}
+            total={allRows.length}
+            unit={t('members')}
+            value={filter.query}
+          >
+            <fieldset aria-label={t('Filter by war hour')} className="member-filter-ranks">
+              {TIER_ORDER.filter(
+                (tier) => (counts.get(tier) ?? 0) > 0 || filter.tiers.includes(tier),
+              ).map((tier) =>
+                chip(
+                  filter.tiers.includes(tier),
+                  `${tierLabel(tier, t)} · ${counts.get(tier) ?? 0}`,
+                  () => setFilter(toggleTier(filter, tier)),
+                  tier,
+                ),
+              )}
+            </fieldset>
+            {chip(filter.i5Only, 'i5', () => setFilter({ ...filter, i5Only: !filter.i5Only }))}
+            {chip(filter.unplacedOnly, t('Not in a team'), () =>
+              setFilter({ ...filter, unplacedOnly: !filter.unplacedOnly }),
+            )}
+            {chip(filter.absentOnly, t("Can't come"), () =>
+              setFilter({ ...filter, absentOnly: !filter.absentOnly }),
+            )}
+            {(chipsOn(filter) || filter.query !== '') && (
+              <button onClick={() => setFilter(NO_MEMBER_FILTER)} type="button">
+                {t('Clear')}
+              </button>
+            )}
+          </TableSearch>
+          {rows.length === 0 && <p className="empty">{t('No member matches these filters.')}</p>}
           <div className="table-wrap">
             <table className="compact">
               <thead>
                 <tr>
-                  <th className="label" scope="col">
+                  <SortableTh className="label" onSort={onSort} sort={sort} sortKey="name">
                     {t('Member')}
-                  </th>
-                  <th scope="col">{t('At the war hour')}</th>
-                  <th className="num" scope="col">
+                  </SortableTh>
+                  <SortableTh onSort={onSort} sort={sort} sortKey="tierScore">
+                    {t('At the war hour')}
+                  </SortableTh>
+                  <SortableTh numeric onSort={onSort} sort={sort} sortKey="hq">
                     HQ
-                  </th>
-                  <th className="num" scope="col">
+                  </SortableTh>
+                  <SortableTh numeric onSort={onSort} sort={sort} sortKey="arena">
                     {t('Squad 1 power')}
-                  </th>
-                  <th scope="col">{t("Can't come")}</th>
-                  <th scope="col">{t('Team')}</th>
+                  </SortableTh>
+                  <SortableTh onSort={onSort} sort={sort} sortKey="absent">
+                    {t("Can't come")}
+                  </SortableTh>
+                  <SortableTh onSort={onSort} sort={sort} sortKey="team">
+                    {t('Team')}
+                  </SortableTh>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((c) => {
-                  const tier = tiers.get(c.playerId) ?? 'rarely';
-                  const seen = c.windowDates.filter((d) => covered.includes(d)).length;
+                {rows.map((row) => {
+                  const c = byId.get(row.playerId);
+                  if (!c) return null;
+                  const { tier, seen } = row;
                   const seat = seatOf.get(c.playerId);
-                  const isAbsent = absent.has(c.playerId);
+                  const isAbsent = row.absent;
                   return (
                     <tr key={c.playerId}>
                       <th className={isAbsent ? 'label tw-absent' : 'label'} scope="row">
@@ -1019,7 +1096,9 @@ function DraftEditor({
                           covered: covered.length,
                         })}
                       >
-                        {tierLabel(tier, t)} ({seen}/{covered.length})
+                        {tier === 'unknown'
+                          ? tierLabel(tier, t)
+                          : `${tierLabel(tier, t)} (${seen}/${covered.length})`}
                       </td>
                       <td className="num">{c.hqLevel ?? '—'}</td>
                       <td className="num">
@@ -1111,6 +1190,23 @@ function TeamEditor({
   const t = useT();
   const seats = ordered(seatsOf(draft, index));
   const holder = (spot: Spot) => seats.find((s) => s.dx === spot.x && s.dy === spot.y);
+  // The seats open in ring order (null sort); any column re-sorts them.
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<SortState | null>(null);
+  const onSort = (key: string) => setSort(nextSort(sort, key));
+  const seatRows = seats.map((s) => {
+    const spot = SPOTS.findIndex((p) => p.x === s.dx && p.y === s.dy);
+    const tier = tiers.get(s.playerId) ?? 'unknown';
+    return {
+      seat: s,
+      name: nameOf(s.playerId),
+      spot: spot === -1 ? null : spot,
+      tierScore: tierScore(tier),
+      arena: byId.get(s.playerId)?.arenaPower ?? null,
+      leader: s.isLeader,
+    };
+  });
+  const shownSeats = sortRows(searchRows(seatRows, query, ['name']), sort);
   const shopNumber = shopNumberAt(level, team.shopX, team.shopY);
   // Which team on the same server already holds one of this level's shops.
   const takenBy = (x: number, y: number) =>
@@ -1214,9 +1310,40 @@ function TeamEditor({
           <p className="empty">{t('Nobody in this team yet.')}</p>
         ) : (
           <div className="table-wrap">
+            <TableSearch
+              label={t('Find a member')}
+              onChange={setQuery}
+              shown={shownSeats.length}
+              total={seatRows.length}
+              unit={t('members')}
+              value={query}
+            />
             <table className="compact tw-seats">
+              <thead>
+                <tr>
+                  <SortableTh onSort={onSort} sort={sort} sortKey="spot">
+                    {t('Spot')}
+                  </SortableTh>
+                  <SortableTh className="label" onSort={onSort} sort={sort} sortKey="name">
+                    {t('Member')}
+                  </SortableTh>
+                  <SortableTh onSort={onSort} sort={sort} sortKey="tierScore">
+                    {t('At the war hour')}
+                  </SortableTh>
+                  <SortableTh numeric onSort={onSort} sort={sort} sortKey="arena">
+                    {t('Squad 1 power')}
+                  </SortableTh>
+                  <SortableTh onSort={onSort} sort={sort} sortKey="leader">
+                    {t('Leader')}
+                  </SortableTh>
+                  <th scope="col">{t('Location')}</th>
+                  <th scope="col">
+                    <span className="visually-hidden">{t('Remove')}</span>
+                  </th>
+                </tr>
+              </thead>
               <tbody>
-                {seats.map((s) => {
+                {shownSeats.map(({ seat: s }) => {
                   const c = byId.get(s.playerId);
                   return (
                     <tr key={s.playerId}>
@@ -1258,7 +1385,7 @@ function TeamEditor({
                         {nameOf(s.playerId)}
                         {c && isI5(c) && <span className="tw-badge">i5</span>}
                       </th>
-                      <td className="subtle">{tierLabel(tiers.get(s.playerId) ?? 'rarely', t)}</td>
+                      <td className="subtle">{tierLabel(tiers.get(s.playerId) ?? 'unknown', t)}</td>
                       <td className="num">
                         {c?.arenaPower == null ? '—' : compact.format(c.arenaPower)}
                       </td>
@@ -1336,7 +1463,7 @@ export function TradeShopPage() {
             TS
           </span>
           <div>
-            <h2 id="trade-shop-heading">{t('Trade Shop')}</h2>
+            <h2 id="trade-shop-heading">{t('Merchant builder')}</h2>
             <p className="entity-meta">
               <span>{t('Teams for the Trade Shop war, Monday, Wednesday and Friday')}</span>
               <span>{t('12:00 server time (UTC−2)')}</span>

@@ -1407,6 +1407,21 @@ const TRADE_CANDIDATES: TradeCandidate[] = [
     daysSeen: 22,
     windowDates: TRADE_WATCHED.slice(0, 6),
   },
+  // Never seen in the game at any hour: the war-hour column reads Unknown,
+  // not Rarely (2026-12-11).
+  {
+    playerId: 'trade-unseen',
+    gameUid: 958_000_000_102,
+    name: 'Fennel',
+    memberRank: 1,
+    hqLevel: 41,
+    power: 60_000_000,
+    arenaPower: null,
+    arenaSeenAt: null,
+    joinedAt: null,
+    daysSeen: 0,
+    windowDates: [],
+  },
 ];
 const TRADE_MONDAY = warDatesOf(1, TRADE_TODAY, 1)[0] ?? TRADE_TODAY;
 // Level 1 shops 1, 4 and 2 (features/tradeShop/shops.ts), and one team left
