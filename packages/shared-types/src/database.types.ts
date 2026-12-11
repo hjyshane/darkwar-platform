@@ -13957,15 +13957,6 @@ export type Database = {
           player_id: string
         }[]
       }
-      siege_member_walks: {
-        Args: { p_since?: string }
-        Returns: {
-          city: Json
-          formations: Json
-          game_uid: number
-          legs: Json
-        }[]
-      }
       siege_member_scores: {
         Args: { p_held_on?: string }
         Returns: {
@@ -13978,6 +13969,15 @@ export type Database = {
           player_id: string
           rank: number
           score: number
+        }[]
+      }
+      siege_member_walks: {
+        Args: { p_since?: string }
+        Returns: {
+          city: Json
+          formations: Json
+          game_uid: number
+          legs: Json
         }[]
       }
       siege_own_squads_writable: {
