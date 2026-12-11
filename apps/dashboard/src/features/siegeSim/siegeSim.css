@@ -1,0 +1,145 @@
+/* The siege simulator. Tokens from index.css only. Imported from SiegeSimPage. */
+
+.siege-toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.siege-toolbar label {
+  align-items: center;
+  color: var(--fg-muted);
+  display: inline-flex;
+  font-size: var(--text-sm);
+  gap: var(--space-1);
+}
+
+.siege-waves {
+  align-items: end;
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  height: 8rem;
+  margin-top: var(--space-2);
+}
+
+.siege-wave {
+  background: var(--bg-raised);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  height: 100%;
+  position: relative;
+}
+
+.siege-wave-bar {
+  background: var(--accent);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  bottom: 0;
+  left: 0;
+  position: absolute;
+  right: 0;
+}
+
+.siege-wave.late .siege-wave-bar {
+  background: var(--warn-fg);
+}
+
+.siege-wave-base {
+  border-top: 2px dashed var(--fg-muted);
+  left: 0;
+  position: absolute;
+  right: 0;
+}
+
+.siege-wave-axis {
+  color: var(--fg-muted);
+  display: grid;
+  font-size: var(--text-xs);
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  text-align: center;
+}
+
+.siege-member {
+  border-bottom: 1px solid var(--border);
+}
+
+.siege-member > summary {
+  align-items: baseline;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) 0;
+}
+
+.siege-member > summary .name {
+  font-weight: 600;
+  min-width: 10rem;
+}
+
+.siege-member > summary .meta {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+
+.siege-member > summary .score {
+  margin-left: auto;
+}
+
+.siege-member .keeper {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  margin: 0 0 var(--space-2);
+}
+
+.siege-heroes {
+  font-size: var(--text-sm);
+}
+
+.siege-tag {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  margin-left: var(--space-1);
+  padding: 0 var(--space-1);
+  white-space: nowrap;
+}
+
+.siege-holds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+}
+
+.siege-holds .siege-tag.low {
+  border-color: var(--danger-fg);
+  color: var(--danger-fg);
+}
+
+.siege-best {
+  background: var(--accent-fill);
+}
+
+.siege-notice {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  min-height: 16rem;
+  width: 100%;
+}
+
+/* A lineup's row header carries names, not a column label: not small caps. */
+.siege-member tbody th.label {
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.siege-member tbody th.label .siege-heroes {
+  color: var(--fg-muted);
+  font-weight: 400;
+}

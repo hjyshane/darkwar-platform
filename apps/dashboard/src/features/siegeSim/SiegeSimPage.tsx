@@ -1,0 +1,1135 @@
+// Tools › Siege simulator (0384): where each member's squads should stand in a
+// Zombie Siege, and what that scores.
+//
+// Every number here is the model's (model.ts), fitted to the 2026-12-10 siege;
+// the one real score on the page is the server's board (0383), shown beside the
+// prediction so a reader can see how far to trust it. Members read; officers
+// with data.enter import the members, correct them and save the plan the
+// alliance will use.
+
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { type ChangeEvent, useMemo, useState } from 'react';
+import { StatTile } from '../../components/StatTile';
+import { Tabs } from '../../components/ui/Tabs';
+import { useT } from '../../lib/i18n';
+import { isAllowed, usePermissions } from '../../lib/permissions';
+import { useActiveAlliance } from '../../lib/useMyAlliances';
+import { useSession } from '../../lib/useSession';
+import { type SimData, fetchSiegeScores, fetchSimData, parseMembers, saveSimData } from './data';
+import {
+  DEFAULT_WAVES,
+  type Evaluation,
+  type Member,
+  type MemberResult,
+  PHASES,
+  PHASE_SPLIT,
+  type Params,
+  type Phase,
+  type Plan,
+  type Squad,
+  capOf,
+  eachForThemselves,
+  evaluate,
+  holdCurve,
+  optimize,
+  squadsOut,
+} from './model';
+import './siegeSim.css';
+
+type View = 'plan' | 'me' | 'members' | 'notice';
+type Preset = 'saved' | 'alliance' | 'each' | 'none' | 'edited';
+type Translate = ReturnType<typeof useT>;
+
+const GUARDS = [0.95, 0.9, 0.8, 0.5, 0] as const;
+const WAVE_LEVELS = DEFAULT_WAVES.map((wave) => wave.level);
+
+const yieldToBrowser = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+function points(value: number | null | undefined): string {
+  return value == null ? '—' : Math.round(value).toLocaleString();
+}
+
+function cp(value: number | null | undefined): string {
+  return value == null ? '—' : `${value.toFixed(2)}G`;
+}
+
+function percent(value: number): string {
+  return `${Math.round(value * 100)}%`;
+}
+
+function teamName(squad: Squad, index: number, t: Translate): string {
+  const lead = squad.heroes[0];
+  return lead ? t('{hero} team', { hero: lead }) : t('Squad {n}', { n: index + 1 });
+}
+
+function sourceLabel(squad: Squad, t: Translate): string | null {
+  const kind =
+    squad.source === 'siege'
+      ? t('Siege')
+      : squad.source === 'rally'
+        ? t('Rally')
+        : squad.source === 'truck'
+          ? t('Truck')
+          : squad.source === 'arena'
+            ? t('Arena deck')
+            : squad.source === 'manual'
+              ? t('Typed')
+              : null;
+  if (kind === null) {
+    return null;
+  }
+  return squad.seen ? `${kind} ${squad.seen.slice(5)}` : kind;
+}
+
+/** Why a squad cannot go there, or null when it can. */
+function moveProblem(
+  members: readonly Member[],
+  plan: Plan,
+  member: Member,
+  squad: Squad,
+  phase: Phase,
+  target: string | null,
+  params: Params,
+  t: Translate,
+): string | null {
+  if (target === null) {
+    return null;
+  }
+  const out = member.squads.filter((q) => q.id !== squad.id && plan[q.id]?.[phase]).length;
+  if (out >= capOf(member)) {
+    return t('{name} can have only {count} squads out at once.', {
+      name: member.name,
+      count: capOf(member),
+    });
+  }
+  const there = Object.entries(plan).filter(
+    ([id, e]) => id !== squad.id && e[phase] === target,
+  ).length;
+  if (there >= params.maxReinforcements) {
+    const name = members.find((m) => m.id === target)?.name ?? target;
+    return t('{name} already has {count} reinforcements in this phase.', {
+      name,
+      count: params.maxReinforcements,
+    });
+  }
+  return null;
+}
+
+export function SiegeSimPage() {
+  const t = useT();
+  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+  const { data: permissions } = usePermissions();
+  const { active } = useActiveAlliance();
+  const mayEdit = isAllowed(permissions?.grants, session?.role, 'data.enter');
+
+  const simQuery = useQuery({ queryKey: ['siege-sim'], queryFn: fetchSimData });
+  const scoresQuery = useQuery({ queryKey: ['siege-scores'], queryFn: fetchSiegeScores });
+
+  if (simQuery.isPending) {
+    return <p className="empty loading">{t('Loading…')}</p>;
+  }
+  if (simQuery.error) {
+    return (
+      <p className="error">
+        {t('Could not load the siege simulator: {error}', { error: simQuery.error.message })}
+      </p>
+    );
+  }
+  return (
+    <SiegeSim
+      allianceId={active?.alliance_id ?? null}
+      data={simQuery.data}
+      key={simQuery.data.updatedAt ?? 'empty'}
+      mayEdit={mayEdit}
+      onSaved={() => void queryClient.invalidateQueries({ queryKey: ['siege-sim'] })}
+      scores={scoresQuery.data?.byUid ?? null}
+      scoresDay={scoresQuery.data?.heldOn ?? null}
+      scoresReadAt={scoresQuery.data?.lastReadAt ?? null}
+    />
+  );
+}
+
+function SiegeSim({
+  data,
+  allianceId,
+  mayEdit,
+  onSaved,
+  scores,
+  scoresDay,
+  scoresReadAt,
+}: {
+  data: SimData;
+  allianceId: string | null;
+  mayEdit: boolean;
+  onSaved: () => void;
+  scores: Map<number, number> | null;
+  scoresDay: string | null;
+  scoresReadAt: string | null;
+}) {
+  const t = useT();
+  const [members, setMembers] = useState<Member[]>(data.members);
+  const [membersDirty, setMembersDirty] = useState(false);
+  const [plan, setPlan] = useState<Plan>(data.plan ?? {});
+  const [preset, setPreset] = useState<Preset>(data.plan ? 'saved' : 'none');
+  const [guard, setGuard] = useState(data.params.guard);
+  const [view, setView] = useState<View>('plan');
+  const [busy, setBusy] = useState<number | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const params = useMemo<Params>(() => ({ ...data.params, guard }), [data.params, guard]);
+  const evaluation = useMemo(() => evaluate(members, plan, params), [members, plan, params]);
+  const baseline = useMemo(() => evaluate(members, {}, params), [members, params]);
+  const live = members.filter((m) => m.gFull !== null);
+
+  const run = async (next: Preset) => {
+    setMessage(null);
+    if (next === 'none') {
+      setPlan({});
+      setPreset('none');
+      return;
+    }
+    if (next === 'saved') {
+      setPlan(data.plan ?? {});
+      setPreset('saved');
+      return;
+    }
+    setBusy(0);
+    // The search takes seconds on a real alliance (about 6 s for 91 members):
+    // hand the browser back a frame every 50 ms so the page keeps answering.
+    let lastYield = Date.now();
+    const onStep = async (done: number, of: number) => {
+      if (Date.now() - lastYield >= 50) {
+        setBusy(of > 0 ? done / of : 0);
+        await yieldToBrowser();
+        lastYield = Date.now();
+      }
+    };
+    const result =
+      next === 'alliance'
+        ? await optimize(members, {}, params, { kind: 'alliance' }, { onStep })
+        : await eachForThemselves(members, {}, params, { onStep });
+    setPlan(result);
+    setPreset(next);
+    setBusy(null);
+  };
+
+  const save = async (what: 'plan' | 'members') => {
+    if (allianceId === null) {
+      return;
+    }
+    setMessage(null);
+    try {
+      if (what === 'plan') {
+        await saveSimData(allianceId, { plan, params: { guard } });
+        setMessage(t('Plan saved.'));
+      } else {
+        await saveSimData(allianceId, { members, plan: null });
+        setMembersDirty(false);
+        setMessage(t('Members saved.'));
+      }
+      onSaved();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : String(error));
+    }
+  };
+
+  const lastIndex = 24;
+  const holdLast = (e: Evaluation) =>
+    live.filter((m) => (e.members[m.id]?.holds[lastIndex] ?? 0) >= 0.5).length;
+
+  return (
+    <section aria-labelledby="siege-heading" className="participation-screen">
+      <div className="entity">
+        <header className="entity-head">
+          <span aria-hidden="true" className="entity-mark">
+            ZS
+          </span>
+          <div>
+            <h2 id="siege-heading">{t('Siege simulator')}</h2>
+            <p className="entity-meta">
+              <span>{t('Zombie Siege level 5 · model fitted to the 2026-12-10 siege')}</span>
+              {data.source && <span>{data.source}</span>}
+            </p>
+          </div>
+        </header>
+        {members.length > 0 && (
+          <div className="strip">
+            <StatTile
+              hero
+              label={t('Predicted alliance score')}
+              note={t('{gain} more than sending nothing', {
+                gain: points(evaluation.total - baseline.total),
+              })}
+              value={points(evaluation.total)}
+            />
+            <StatTile
+              label={t('Cities holding wave 25')}
+              note={t('{count} with nothing sent', { count: holdLast(baseline) })}
+              value={`${holdLast(evaluation)} / ${live.length}`}
+            />
+            <StatTile
+              label={t('Squads out')}
+              note={t('waves 1–20 / 21–25')}
+              value={`${squadsOut(plan, 'A')} / ${squadsOut(plan, 'B')}`}
+            />
+            <StatTile
+              label={t('Last siege board')}
+              note={
+                scores === null ? undefined : t('{count} members on it', { count: scores.size })
+              }
+              value={scoresDay ?? null}
+            />
+          </div>
+        )}
+      </div>
+
+      {members.length === 0 ? (
+        <div className="panel">
+          <p className="empty">
+            {mayEdit
+              ? t('No members to plan with yet. Import the members file below.')
+              : t('No members to plan with yet. An officer has to import them first.')}
+          </p>
+          {mayEdit && (
+            <MembersEditor
+              members={members}
+              onChange={(next) => {
+                setMembers(next);
+                setMembersDirty(true);
+                setPlan({});
+                setPreset('none');
+                // The page fills in once members exist; open it where they
+                // can be checked and saved.
+                setView('members');
+              }}
+            />
+          )}
+          {membersDirty && (
+            <button className="primary" onClick={() => void save('members')} type="button">
+              {t('Save members')}
+            </button>
+          )}
+          {message && <p className="note">{message}</p>}
+        </div>
+      ) : (
+        <>
+          <div className="siege-toolbar">
+            <button
+              className={preset === 'alliance' ? 'primary' : undefined}
+              disabled={busy !== null}
+              onClick={() => void run('alliance')}
+              type="button"
+            >
+              {t('Best for the alliance')}
+            </button>
+            <button
+              className={preset === 'each' ? 'primary' : undefined}
+              disabled={busy !== null}
+              onClick={() => void run('each')}
+              type="button"
+            >
+              {t('Each member for themselves')}
+            </button>
+            <button
+              className={preset === 'none' ? 'primary' : undefined}
+              disabled={busy !== null}
+              onClick={() => void run('none')}
+              type="button"
+            >
+              {t('Send nothing')}
+            </button>
+            {data.plan && (
+              <button
+                className={preset === 'saved' ? 'primary' : undefined}
+                disabled={busy !== null}
+                onClick={() => void run('saved')}
+                type="button"
+              >
+                {t('Saved plan')}
+              </button>
+            )}
+            <label>
+              {t("Don't burn")}
+              <select
+                onChange={(e) => {
+                  setGuard(Number(e.target.value));
+                  setPreset('edited');
+                }}
+                value={guard}
+              >
+                {GUARDS.map((g) => (
+                  <option key={g} value={g}>
+                    {g === 0 ? t('Off') : percent(g)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {mayEdit && (
+              <button disabled={busy !== null} onClick={() => void save('plan')} type="button">
+                {t('Save plan')}
+              </button>
+            )}
+            {busy !== null && (
+              <span className="note">{t('Working… {pct}', { pct: percent(busy) })}</span>
+            )}
+            {preset === 'edited' && busy === null && (
+              <span className="note">{t('Edited by hand')}</span>
+            )}
+            {message && <span className="note">{message}</span>}
+          </div>
+
+          <WaveChart
+            baseline={holdCurve(baseline, members)}
+            curve={holdCurve(evaluation, members)}
+          />
+
+          <Tabs
+            items={[
+              { id: 'plan', label: t('Plan') },
+              { id: 'me', label: t('My best') },
+              { id: 'members', label: t('Members') },
+              { id: 'notice', label: t('Notice') },
+            ]}
+            label={t('Siege simulator')}
+            onChange={setView}
+            value={view}
+          />
+
+          {view === 'plan' && (
+            <PlanView
+              evaluation={evaluation}
+              baseline={baseline}
+              members={members}
+              onPlan={(next) => {
+                setPlan(next);
+                setPreset('edited');
+              }}
+              params={params}
+              plan={plan}
+              scores={scores}
+              scoresReadAt={scoresReadAt}
+            />
+          )}
+          {view === 'me' && (
+            <MyBestView
+              evaluation={evaluation}
+              members={members}
+              onApply={(next) => {
+                setPlan(next);
+                setPreset('edited');
+                setView('plan');
+              }}
+              params={params}
+              plan={plan}
+            />
+          )}
+          {view === 'members' && (
+            <div className="panel">
+              <MembersTable members={members} />
+              {mayEdit && (
+                <MembersEditor
+                  members={members}
+                  onChange={(next) => {
+                    setMembers(next);
+                    setMembersDirty(true);
+                    setPlan({});
+                    setPreset('none');
+                  }}
+                />
+              )}
+              {membersDirty && (
+                <button className="primary" onClick={() => void save('members')} type="button">
+                  {t('Save members')}
+                </button>
+              )}
+            </div>
+          )}
+          {view === 'notice' && <NoticeView members={members} plan={plan} />}
+        </>
+      )}
+    </section>
+  );
+}
+
+function WaveChart({ curve, baseline }: { curve: number[]; baseline: number[] }) {
+  const t = useT();
+  return (
+    <div className="panel">
+      <h3>{t('Cities holding each wave')}</h3>
+      <div aria-label={t('Cities holding each wave')} className="siege-waves" role="img">
+        {WAVE_LEVELS.map((level) => (
+          <div
+            className={`siege-wave${level > PHASE_SPLIT ? ' late' : ''}`}
+            key={level}
+            title={t('Wave {n}: {pct} hold ({base} with nothing sent)', {
+              n: level,
+              pct: percent(curve[level - 1] ?? 0),
+              base: percent(baseline[level - 1] ?? 0),
+            })}
+          >
+            <div className="siege-wave-bar" style={{ height: percent(curve[level - 1] ?? 0) }} />
+            <div
+              className="siege-wave-base"
+              style={{ bottom: percent(baseline[level - 1] ?? 0) }}
+            />
+          </div>
+        ))}
+      </div>
+      <div aria-hidden="true" className="siege-wave-axis">
+        {WAVE_LEVELS.map((level) => (
+          <span key={level}>{level}</span>
+        ))}
+      </div>
+      <p className="note">
+        {t(
+          'Bars: the plan. Dashed line: nobody sends anything. Waves 21–25 are where cities fall.',
+        )}
+      </p>
+    </div>
+  );
+}
+
+function PlanView({
+  members,
+  plan,
+  params,
+  evaluation,
+  baseline,
+  onPlan,
+  scores,
+  scoresReadAt,
+}: {
+  members: Member[];
+  plan: Plan;
+  params: Params;
+  evaluation: Evaluation;
+  baseline: Evaluation;
+  onPlan: (plan: Plan) => void;
+  scores: Map<number, number> | null;
+  scoresReadAt: string | null;
+}) {
+  const t = useT();
+  const [search, setSearch] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  const targets = members.filter((m) => m.gFull !== null);
+  const needle = search.trim().toLowerCase();
+  const shown = members
+    .filter(
+      (m) =>
+        needle === '' ||
+        m.name.toLowerCase().includes(needle) ||
+        m.squads.some((q) => q.heroes.some((h) => h.toLowerCase().includes(needle))),
+    )
+    .sort(
+      (a, b) => (evaluation.members[b.id]?.total ?? -1) - (evaluation.members[a.id]?.total ?? -1),
+    );
+
+  const move = (member: Member, squad: Squad, phase: Phase, target: string | null) => {
+    const why = moveProblem(members, plan, member, squad, phase, target, params, t);
+    setProblem(why);
+    if (why !== null) {
+      return;
+    }
+    const entry = plan[squad.id] ?? { A: null, B: null };
+    onPlan({ ...plan, [squad.id]: { ...entry, [phase]: target } });
+  };
+
+  return (
+    <div className="panel">
+      <input
+        aria-label={t('Search a member or hero')}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder={t('Search a member or hero')}
+        type="search"
+        value={search}
+      />
+      {problem && <p className="error">{problem}</p>}
+      {scoresReadAt && (
+        <p className="note">
+          {t("Board: the score on the server's siege board, last read {at}.", {
+            at: new Date(scoresReadAt).toLocaleString(),
+          })}
+        </p>
+      )}
+      {shown.map((member) => (
+        <MemberRow
+          baseline={baseline.members[member.id]?.total ?? 0}
+          board={member.gameUid === undefined ? undefined : scores?.get(member.gameUid)}
+          key={member.id}
+          member={member}
+          onMove={move}
+          plan={plan}
+          result={evaluation.members[member.id]}
+          targets={targets}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** One member: a summary line always; the squads and their selects only while
+ * the row is open. Every select lists every city, so drawing all of them is
+ * 40,000 options for 91 members, and each progress tick of a search redrew
+ * them. */
+function MemberRow({
+  member,
+  result,
+  baseline,
+  board,
+  plan,
+  targets,
+  onMove,
+}: {
+  member: Member;
+  result: MemberResult | undefined;
+  baseline: number;
+  board: number | undefined;
+  plan: Plan;
+  targets: Member[];
+  onMove: (member: Member, squad: Squad, phase: Phase, target: string | null) => void;
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const gain = (result?.total ?? 0) - baseline;
+  const keeperName = (phase: Phase) => {
+    const id = result?.keeper[phase];
+    const index = member.squads.findIndex((q) => q.id === id);
+    const squad = member.squads[index];
+    return squad ? teamName(squad, index, t) : t('nobody');
+  };
+  return (
+    <details
+      className="siege-member"
+      onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
+    >
+      <summary>
+        <span className="name">{member.name}</span>
+        <span className="meta">
+          {t('Garrison {cp} · up to {count} out', {
+            cp: cp(member.gFull),
+            count: capOf(member),
+          })}
+        </span>
+        {board !== undefined && (
+          <span className="meta">{t('Board: {score}', { score: points(board) })}</span>
+        )}
+        <span className="score num">
+          {points(result?.total)}
+          {result?.total != null && gain > 0.5 && (
+            <span className="growth-up"> +{points(gain)}</span>
+          )}
+        </span>
+      </summary>
+      {open && (
+        <>
+          {member.gFull === null ? (
+            <p className="note">{t('No garrison CP on record, so this city is not simulated.')}</p>
+          ) : (
+            <>
+              {member.squads.some((q) => q.home) && (
+                <p className="keeper">
+                  {t('Defending at home: waves 1–20 {a} ({cpA}) · 21–25 {b} ({cpB})', {
+                    a: keeperName('A'),
+                    cpA: cp(result?.garrison.A),
+                    b: keeperName('B'),
+                    cpB: cp(result?.garrison.B),
+                  })}
+                </p>
+              )}
+              <div className="siege-holds">
+                {WAVE_LEVELS.filter((level) => level > PHASE_SPLIT).map((level) => {
+                  const p = result?.holds[level - 1] ?? 0;
+                  return (
+                    <span className={`siege-tag${p < 0.5 ? ' low' : ''}`} key={level}>
+                      {t('Wave {n}: {pct}', { n: level, pct: percent(p) })}
+                    </span>
+                  );
+                })}
+              </div>
+            </>
+          )}
+          {member.squads.length > 0 && (
+            <div className="table-wrap">
+              <table className="compact">
+                <thead>
+                  <tr>
+                    <th className="label" scope="col">
+                      {t('Lineup')}
+                    </th>
+                    <th className="num" scope="col">
+                      CP
+                    </th>
+                    <th scope="col">{t('Waves 1–20')}</th>
+                    <th scope="col">{t('Waves 21–25')}</th>
+                    <th className="num" scope="col">
+                      {t('Points')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {member.squads.map((squad, index) => {
+                    const earned = (result?.given ?? [])
+                      .filter((g) => g.squad === squad.id)
+                      .reduce((sum, g) => sum + g.points, 0);
+                    const source = sourceLabel(squad, t);
+                    return (
+                      <tr key={squad.id}>
+                        <th className="label" scope="row">
+                          {teamName(squad, index, t)}
+                          {squad.home && <span className="siege-tag">{t('Garrison')}</span>}
+                          {source && <span className="siege-tag">{source}</span>}
+                          <div className="siege-heroes muted">
+                            {squad.heroes.length > 0
+                              ? squad.heroes.join(' · ')
+                              : t('Heroes unknown')}
+                          </div>
+                        </th>
+                        <td className="num">{cp(squad.cp)}</td>
+                        {PHASES.map((phase) => (
+                          <td key={phase}>
+                            <select
+                              aria-label={t('{squad} in waves {waves}', {
+                                squad: teamName(squad, index, t),
+                                waves: phase === 'A' ? '1–20' : '21–25',
+                              })}
+                              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                                onMove(member, squad, phase, e.target.value || null)
+                              }
+                              value={plan[squad.id]?.[phase] ?? ''}
+                            >
+                              <option value="">{t('Stay home')}</option>
+                              {targets
+                                .filter((m) => m.id !== member.id)
+                                .map((m) => (
+                                  <option key={m.id} value={m.id}>
+                                    {m.name}
+                                  </option>
+                                ))}
+                            </select>
+                          </td>
+                        ))}
+                        <td className="num">{earned > 0 ? `+${points(earned)}` : '—'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </details>
+  );
+}
+
+function MyBestView({
+  members,
+  plan,
+  params,
+  evaluation,
+  onApply,
+}: {
+  members: Member[];
+  plan: Plan;
+  params: Params;
+  evaluation: Evaluation;
+  onApply: (plan: Plan) => void;
+}) {
+  const t = useT();
+  const candidates = members.filter((m) => m.gFull !== null && m.squads.length > 0);
+  const [who, setWho] = useState(candidates[0]?.id ?? '');
+  const [best, setBest] = useState<{ plan: Plan; total: number } | null>(null);
+  const [locks, setLocks] = useState<{ squad: string | null; total: number }[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const member = members.find((m) => m.id === who);
+
+  const find = async () => {
+    if (member === undefined) {
+      return;
+    }
+    setBusy(true);
+    // Start from the plan on screen with this member's squads home, so the
+    // answer is their best against what everybody else is doing.
+    const start: Plan = { ...plan };
+    for (const q of member.squads) {
+      start[q.id] = { A: null, B: null };
+    }
+    const objective = { kind: 'member', id: member.id } as const;
+    const next = await optimize(members, start, params, objective);
+    setBest({ plan: next, total: evaluate(members, next, params).members[member.id]?.total ?? 0 });
+    setBusy(false);
+  };
+
+  const compare = async () => {
+    if (member === undefined) {
+      return;
+    }
+    setBusy(true);
+    const start: Plan = { ...plan };
+    for (const q of member.squads) {
+      start[q.id] = { A: null, B: null };
+    }
+    const objective = { kind: 'member', id: member.id } as const;
+    const rows: { squad: string | null; total: number }[] = [];
+    for (const squad of [null, ...member.squads.map((q) => q.id)]) {
+      const locked = squad === null ? new Set<string>() : new Set([squad]);
+      const next = await optimize(members, start, params, objective, { locked });
+      rows.push({ squad, total: evaluate(members, next, params).members[member.id]?.total ?? 0 });
+      await yieldToBrowser();
+    }
+    setLocks(rows);
+    setBusy(false);
+  };
+
+  const now = member ? evaluation.members[member.id]?.total : null;
+  const bestLock = locks ? Math.max(...locks.map((r) => r.total)) : null;
+  const nameOf = (id: string | null) =>
+    id === null ? t('Stay home') : (members.find((m) => m.id === id)?.name ?? id);
+
+  return (
+    <div className="panel">
+      <p className="note">
+        {t(
+          'Your squads only, everybody else as the plan has them: where to send each squad for your highest score, within the burn guard.',
+        )}
+      </p>
+      <div className="siege-toolbar">
+        <select
+          aria-label={t('Member')}
+          onChange={(e) => {
+            setWho(e.target.value);
+            setBest(null);
+            setLocks(null);
+          }}
+          value={who}
+        >
+          {candidates.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+        <button disabled={busy || member === undefined} onClick={() => void find()} type="button">
+          {t('Find my best')}
+        </button>
+        <button
+          disabled={busy || member === undefined}
+          onClick={() => void compare()}
+          type="button"
+        >
+          {t('Which squad to keep home')}
+        </button>
+        {busy && <span className="note">{t('Working…')}</span>}
+      </div>
+      {member && best && (
+        <>
+          <p>
+            {t('Now {now}. Best {best}.', { now: points(now), best: points(best.total) })}{' '}
+            <button className="primary" onClick={() => onApply(best.plan)} type="button">
+              {t('Use this')}
+            </button>
+          </p>
+          <div className="table-wrap">
+            <table className="compact">
+              <thead>
+                <tr>
+                  <th className="label" scope="col">
+                    {t('Lineup')}
+                  </th>
+                  <th scope="col">{t('Waves 1–20')}</th>
+                  <th scope="col">{t('Waves 21–25')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {member.squads.map((squad, index) => (
+                  <tr key={squad.id}>
+                    <th className="label" scope="row">
+                      {teamName(squad, index, t)} <span className="muted">{cp(squad.cp)}</span>
+                    </th>
+                    <td>{nameOf(best.plan[squad.id]?.A ?? null)}</td>
+                    <td>{nameOf(best.plan[squad.id]?.B ?? null)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      {member && locks && (
+        <div className="table-wrap">
+          <table className="compact">
+            <thead>
+              <tr>
+                <th className="label" scope="col">
+                  {t('Kept home the whole siege')}
+                </th>
+                <th className="num" scope="col">
+                  {t('Best score')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {locks.map((row) => {
+                const index = member.squads.findIndex((q) => q.id === row.squad);
+                const squad = member.squads[index];
+                return (
+                  <tr
+                    className={row.total === bestLock ? 'siege-best' : undefined}
+                    key={row.squad ?? 'none'}
+                  >
+                    <th className="label" scope="row">
+                      {squad ? teamName(squad, index, t) : t('None: everything may go')}
+                    </th>
+                    <td className="num">{points(row.total)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MembersTable({ members }: { members: Member[] }) {
+  const t = useT();
+  return (
+    <div className="table-wrap">
+      <table className="compact">
+        <thead>
+          <tr>
+            <th className="label" scope="col">
+              {t('Member')}
+            </th>
+            <th className="num" scope="col">
+              {t('Garrison')}
+            </th>
+            <th className="num" scope="col">
+              {t('All squads out')}
+            </th>
+            <th className="num" scope="col">
+              {t('Out at once')}
+            </th>
+            <th scope="col">{t('Squads')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {members.map((m) => (
+            <tr key={m.id}>
+              <th className="label" scope="row">
+                {m.name}
+                {m.garrisonHeroes && m.garrisonHeroes.length > 0 && (
+                  <div className="siege-heroes muted">{m.garrisonHeroes.join(' · ')}</div>
+                )}
+              </th>
+              <td className="num">{cp(m.gFull)}</td>
+              <td className="num">{cp(m.gOut)}</td>
+              <td className="num">{capOf(m)}</td>
+              <td className="siege-heroes">
+                {m.squads.map((q, i) => `${teamName(q, i, t)} ${cp(q.cp)}`).join(', ')}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** For data.enter: import the members file, and correct one member at a time. */
+function MembersEditor({
+  members,
+  onChange,
+}: {
+  members: Member[];
+  onChange: (members: Member[]) => void;
+}) {
+  const t = useT();
+  const [problem, setProblem] = useState<string | null>(null);
+  const [who, setWho] = useState(members[0]?.id ?? '');
+  const member = members.find((m) => m.id === who);
+
+  const importFile = async (file: File | undefined) => {
+    if (file === undefined) {
+      return;
+    }
+    try {
+      onChange(parseMembers(JSON.parse(await file.text())));
+      setProblem(null);
+    } catch (error) {
+      setProblem(
+        t('Could not import that file: {error}', {
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      );
+    }
+  };
+
+  const update = (patch: Partial<Member>) => {
+    if (member === undefined) {
+      return;
+    }
+    onChange(members.map((m) => (m.id === member.id ? { ...m, ...patch } : m)));
+  };
+  const updateSquad = (squadId: string, patch: Partial<Squad>) => {
+    if (member === undefined) {
+      return;
+    }
+    update({ squads: member.squads.map((q) => (q.id === squadId ? { ...q, ...patch } : q)) });
+  };
+  const number = (value: string) => {
+    const n = Number(value);
+    return value.trim() === '' || !Number.isFinite(n) ? null : n;
+  };
+
+  return (
+    <div className="panel">
+      <h3>{t('Edit members')}</h3>
+      <label>
+        {t('Import members (JSON)')}{' '}
+        <input
+          accept="application/json,.json"
+          onChange={(e) => void importFile(e.target.files?.[0])}
+          type="file"
+        />
+      </label>
+      {problem && <p className="error">{problem}</p>}
+      {members.length > 0 && (
+        <>
+          <p>
+            <select aria-label={t('Member')} onChange={(e) => setWho(e.target.value)} value={who}>
+              {members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </p>
+          {member && (
+            <div className="siege-toolbar">
+              <label>
+                {t('Garrison')}
+                <input
+                  inputMode="decimal"
+                  onChange={(e) => update({ gFull: number(e.target.value) })}
+                  size={6}
+                  value={member.gFull ?? ''}
+                />
+              </label>
+              <label>
+                {t('All squads out')}
+                <input
+                  inputMode="decimal"
+                  onChange={(e) => update({ gOut: number(e.target.value) })}
+                  size={6}
+                  value={member.gOut ?? ''}
+                />
+              </label>
+              <label>
+                {t('Out at once')}
+                <select
+                  onChange={(e) => update({ maxOut: e.target.value === '4' ? 4 : 3 })}
+                  value={member.maxOut}
+                >
+                  <option value={3}>3</option>
+                  <option value={4}>{t('4 (monthly pass)')}</option>
+                </select>
+              </label>
+            </div>
+          )}
+          {member?.squads.map((squad, index) => (
+            <div className="siege-toolbar" key={squad.id}>
+              <strong>{teamName(squad, index, t)}</strong>
+              <label>
+                CP
+                <input
+                  inputMode="decimal"
+                  onChange={(e) => updateSquad(squad.id, { cp: number(e.target.value) ?? 0 })}
+                  size={6}
+                  value={squad.cp}
+                />
+              </label>
+              <label>
+                {t('Heroes')}
+                <input
+                  onChange={(e) =>
+                    updateSquad(squad.id, {
+                      heroes: e.target.value
+                        .split(',')
+                        .map((h) => h.trim())
+                        .filter((h) => h !== ''),
+                      source: 'manual',
+                    })
+                  }
+                  size={40}
+                  value={squad.heroes.join(', ')}
+                />
+              </label>
+              <label>
+                <input
+                  checked={squad.home === true}
+                  name={`home-${member.id}`}
+                  onChange={() =>
+                    update({
+                      squads: member.squads.map((q) =>
+                        q.id === squad.id ? { ...q, home: true } : { ...q, home: undefined },
+                      ),
+                    })
+                  }
+                  type="radio"
+                />
+                {t('Garrison')}
+              </label>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+function NoticeView({ members, plan }: { members: Member[]; plan: Plan }) {
+  const t = useT();
+  const [copied, setCopied] = useState(false);
+  const nameOf = (id: string | null) =>
+    id === null ? t('home') : (members.find((m) => m.id === id)?.name ?? id);
+  const lines: string[] = [t('Zombie Siege plan')];
+  for (const member of members) {
+    member.squads.forEach((squad, index) => {
+      const entry = plan[squad.id];
+      if (!entry || (entry.A === null && entry.B === null)) {
+        return;
+      }
+      lines.push(
+        t('{member} · {team}: waves 1–20 → {a}, 21–25 → {b}', {
+          member: member.name,
+          team: teamName(squad, index, t),
+          a: nameOf(entry.A),
+          b: nameOf(entry.B),
+        }),
+      );
+    });
+  }
+  if (lines.length === 1) {
+    lines.push(t('Nobody sends anything in this plan.'));
+  }
+  const text = lines.join('\n');
+  return (
+    <div className="panel">
+      <p className="siege-toolbar">
+        <button
+          onClick={() => {
+            void navigator.clipboard.writeText(text).then(() => setCopied(true));
+          }}
+          type="button"
+        >
+          {t('Copy')}
+        </button>
+        {copied && <span className="note">{t('Copied.')}</span>}
+      </p>
+      <textarea aria-label={t('Notice')} className="siege-notice" readOnly value={text} />
+    </div>
+  );
+}

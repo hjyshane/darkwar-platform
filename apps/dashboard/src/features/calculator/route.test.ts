@@ -51,6 +51,7 @@ describe('the calculator route', () => {
       'Resource wait time',
       'Virus resistance',
       'Planner',
+      'Siege simulator',
     ]);
     expect(routeFromHash('#/calculator/resistance')).toBe('calculator');
   });

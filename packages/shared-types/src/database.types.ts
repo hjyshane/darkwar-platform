@@ -9563,6 +9563,65 @@ export type Database = {
           },
         ]
       }
+      siege_sim_data: {
+        Row: {
+          alliance_id: string
+          members: Json
+          params: Json
+          plan: Json | null
+          source: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          alliance_id: string
+          members?: Json
+          params?: Json
+          plan?: Json | null
+          source?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          alliance_id?: string
+          members?: Json
+          params?: Json
+          plan?: Json | null
+          source?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "siege_sim_data_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "siege_sim_data_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "siege_sim_data_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "siege_sim_data_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       tab_visibility: {
         Row: {
           role: Database["public"]["Enums"]["app_role"]

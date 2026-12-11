@@ -190,8 +190,16 @@ describe('sidebar tabs for the alliance screens', () => {
         ['Resource wait time', '#/calculator/wait', false],
         ['Virus resistance', '#/calculator/resistance', false],
         ['Planner', '#/planner', true],
+        ['Siege simulator', '#/siege-sim', false],
       ]);
     }
+    // The siege simulator is filed there too (0384), and keeps Tools current.
+    const siege = under(base({ route: 'siegeSim' }));
+    expect(siege?.current).toBe(true);
+    expect(siege?.children?.filter((child) => child.current).map((child) => child.href)).toEqual([
+      '#/siege-sim',
+    ]);
+    expect(routeFromHash('#/siege-sim')).toBe('siegeSim');
     const wait = under(base({ route: 'calculator', tabs: { calculator: 'wait' } }));
     expect(wait?.children?.filter((child) => child.current).map((child) => child.label)).toEqual([
       'Resource wait time',
