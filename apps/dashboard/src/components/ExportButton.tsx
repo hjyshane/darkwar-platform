@@ -8,8 +8,11 @@ const POSTGREST_ROW_CAP = 1000;
  *
  * Client-side on purpose: it can only write what this reader's query already
  * returned, so RLS and the view gates apply unchanged and there is nothing new
- * to authorise. It exports the loaded rows, not the filtered ones — a search box
- * is a way of looking, not a choice of what to take.
+ * to authorise. It exports exactly the rows it is handed, and which those are
+ * is the page's call: a search box is a way of looking, not a choice of what to
+ * take, so a page with one hands over every loaded row; a member filter (rank,
+ * tower level — MemberFilterBar) IS a choice of whom to take, so those pages
+ * hand over the filtered rows and name the file after the filter.
  */
 export function ExportButton<Row>({
   rows,

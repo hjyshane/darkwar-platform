@@ -3,6 +3,7 @@
 // every day (`event_board`, the same verdicts the Participation report tallies);
 // this folds them into the page's two views.
 
+import type { CsvColumn } from '../../lib/csv';
 import { supabase } from '../../lib/supabase';
 
 /** One member on one event day, as `event_board` returns it. */
@@ -214,4 +215,53 @@ export function sortMembers(
         : String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' });
     return order === 0 ? a.name.localeCompare(b.name) : order * sign;
   });
+}
+
+/** The member table as a spreadsheet (headers in English, as on every export).
+ *
+ * Each event day is its own column of verdicts — "took part", "not there", or
+ * empty for not known, which is never an absence — and, where the event keeps
+ * a score or damage, a column of those beside it. Mixing a verdict and a
+ * number in one column would leave a spreadsheet nothing to sum. */
+export function eventBoardCsv(
+  report: Pick<BoardReport, 'days' | 'hasScore' | 'hasDamage'>,
+  levelOf: (playerId: string) => number | null,
+): CsvColumn<MemberSeries>[] {
+  const columns: CsvColumn<MemberSeries>[] = [
+    { header: 'Member', value: (m) => m.name },
+    { header: 'Game rank (R1-R5)', value: (m) => m.member_rank },
+    { header: 'Tower level (now)', value: (m) => levelOf(m.player_id) },
+    { header: 'Took part', value: (m) => m.present },
+    { header: 'Not there', value: (m) => m.absent },
+    { header: 'Events on record', value: (m) => m.held },
+  ];
+  if (report.hasScore) {
+    columns.push(
+      { header: 'Total score', value: (m) => m.totalScore },
+      {
+        header: 'Average score',
+        value: (m) => (m.averageScore === null ? null : Math.round(m.averageScore)),
+      },
+      { header: 'Best score', value: (m) => m.bestScore },
+    );
+  }
+  if (report.hasDamage) {
+    columns.push({ header: 'Total damage', value: (m) => m.totalDamage });
+  }
+  report.days.forEach((day, index) => {
+    columns.push({
+      header: day,
+      value: (m) => {
+        const mark = m.marks[index] ?? null;
+        return mark === null ? null : mark ? 'took part' : 'not there';
+      },
+    });
+    if (report.hasScore) {
+      columns.push({ header: `${day} score`, value: (m) => m.scores[index] ?? null });
+    }
+    if (report.hasDamage) {
+      columns.push({ header: `${day} damage`, value: (m) => m.damages[index] ?? null });
+    }
+  });
+  return columns;
 }

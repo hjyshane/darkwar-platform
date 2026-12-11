@@ -10,11 +10,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Explain } from '../../components/Explain';
+import { ExportButton } from '../../components/ExportButton';
+import { MemberFilterBar } from '../../components/MemberFilterBar';
 import { SortableTh } from '../../components/SortableTh';
 import { StatTile } from '../../components/StatTile';
 import { Sparkline } from '../../components/ui/Sparkline';
 import { rich, useT } from '../../lib/i18n';
+import { exportName } from '../../lib/memberFilter';
 import { type SortState, nextSort } from '../../lib/tableControls';
+import { useMemberFilter } from '../../lib/useMemberFilter';
 import { useLowShare } from '../participation/data';
 import {
   type FrankieSortKey,
@@ -22,6 +26,7 @@ import {
   compactDamage,
   fetchBossDamage,
   foldBossDamage,
+  frankieCsv,
   sortMembers,
 } from './data';
 
@@ -125,6 +130,13 @@ export function FrankiePage() {
   const rows = useMemo(
     () => sortMembers(report.members, sort.key as FrankieSortKey, sort.direction === 'desc'),
     [report.members, sort],
+  );
+  // Who the member table and its export hold. The strip and the by-event
+  // table stay the whole alliance's.
+  const members = useMemberFilter(
+    rows,
+    (member) => member.member_rank,
+    (member) => member.player_id,
   );
 
   const latest = report.events.at(-1);
@@ -268,6 +280,16 @@ export function FrankiePage() {
       {report.events.length > 0 && (
         <div className="panel participation-board" data-tour="board-by-member">
           <h3>{t('By member')}</h3>
+          <MemberFilterBar {...members.bar}>
+            <ExportButton
+              columns={frankieCsv(report.days, members.levelOf)}
+              filename={exportName('frankie', members.filter)}
+              rows={members.rows}
+            />
+          </MemberFilterBar>
+          {members.rows.length === 0 && (
+            <p className="empty">{t('No member matches these filters.')}</p>
+          )}
           <div className="table-wrap">
             <table className="compact">
               <thead>
@@ -299,7 +321,7 @@ export function FrankiePage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((member) => (
+                {members.rows.map((member) => (
                   <MemberRow days={report.days} key={member.player_id} member={member} />
                 ))}
               </tbody>
