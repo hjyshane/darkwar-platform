@@ -58,6 +58,7 @@ export const tr: Catalog = {
   Members: 'Üyeler',
   Menu: 'Menü',
   'Merchant tester': 'Tüccar testi',
+  'Merchant builder': 'Tüccar kurucu',
   Migration: 'Göç',
   Mon: 'Pzt',
   'Month cards': 'Aylık kartlar',
@@ -2988,6 +2989,9 @@ export const tr: Catalog = {
     'Bir dükkân için X ve Y birlikte girilmeli ya da ikisi de boş kalmalı.',
   'Add a team': 'Takım ekle',
   'An old reading: probably higher now': 'Eski bir okuma: şu an muhtemelen daha yüksek',
+  Unknown: 'Bilinmiyor',
+  'Not in a team': 'Takımda değil',
+  'Filter by war hour': 'Savaş saatine göre süz',
   'At the war hour': 'Savaş saatinde',
   'At the war hour is how often the member was seen in the game between 11:40 and 13:00 server time, on the days the roster was watched then. It is a floor: a session between two sweeps leaves no mark.':
     'Savaş saatinde, üyenin sunucu saatiyle 11:40 ile 13:00 arasında oyunda ne sıklıkla görüldüğünü gösterir; yalnızca listenin o saatte izlendiği günler sayılır. Bu bir alt sınırdır: iki tarama arasındaki bir oturum iz bırakmaz.',

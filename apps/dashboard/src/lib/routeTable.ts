@@ -137,12 +137,17 @@ export const ROUTE_DEFS = {
     section: 'alliance',
     tabKey: 'events',
   },
-  // Trade Shop war teams and each member's spot (0393).
+  // The Merchant builder: Trade Shop war teams and each member's spot (0393).
+  // A tool, so filed under Tools beside the siege simulator and named for the
+  // Merchant tester it replaces (owner, 2026-12-11). It opened as Events ›
+  // Trade Shop at #/trade-shop the same day; that address still lands here.
   tradeShop: {
-    hash: '#/trade-shop',
-    icon: 'participation',
+    hash: '#/merchant-builder',
+    aliases: ['#/trade-shop'],
+    title: 'Merchant builder',
+    icon: 'planner',
     section: 'alliance',
-    tabKey: 'events',
+    tabKey: null,
   },
   participation: {
     hash: '#/participation',
@@ -187,7 +192,14 @@ export const ROUTE_DEFS = {
     tabKey: 'calculator',
   },
   // The Merchant tester, a sub-entry under Hive for officers and admins.
-  basePlacement: { hash: '#/base-placement', section: 'alliance', tabKey: null },
+  // The Merchant tester, archived 2026-12-11 (owner): no menu line since
+  // Tools › Trade Shop does its job, but the address still opens for officers.
+  basePlacement: {
+    hash: '#/base-placement',
+    title: 'Merchant tester',
+    section: 'alliance',
+    tabKey: null,
+  },
   giftCodes: {
     hash: '#/gift-codes',
     title: 'Gift codes',

@@ -144,7 +144,8 @@ describe('sidebar tabs for the alliance screens', () => {
   });
 
   it('keeps the hive steps on Hive, a screen under the alliance, for a planner only (2026-11-24)', () => {
-    // A member, so the officer-only Merchant tester is not beside it.
+    // A member (the Merchant tester that once stood beside Hive for officers
+    // was archived on 2026-12-11).
     const hive = (mayPlanHive: boolean | undefined, tab?: 'people') =>
       filed(
         base({ route: 'hive', mayPlanHive, tabs: { hive: tab }, isOfficer: false }),
@@ -191,6 +192,7 @@ describe('sidebar tabs for the alliance screens', () => {
         ['Virus resistance', '#/calculator/resistance', false],
         ['Planner', '#/planner', true],
         ['Siege simulator', '#/siege-sim', false],
+        ['Merchant builder', '#/merchant-builder', false],
       ]);
     }
     // The siege simulator is filed there too (0385), and keeps Tools current.
@@ -200,6 +202,14 @@ describe('sidebar tabs for the alliance screens', () => {
       '#/siege-sim',
     ]);
     expect(routeFromHash('#/siege-sim')).toBe('siegeSim');
+    // So is the Merchant builder (2026-12-11); its first address still lands.
+    const builder = under(base({ route: 'tradeShop' }));
+    expect(builder?.current).toBe(true);
+    expect(builder?.children?.filter((child) => child.current).map((child) => child.href)).toEqual([
+      '#/merchant-builder',
+    ]);
+    expect(routeFromHash('#/merchant-builder')).toBe('tradeShop');
+    expect(routeFromHash('#/trade-shop')).toBe('tradeShop');
     const wait = under(base({ route: 'calculator', tabs: { calculator: 'wait' } }));
     expect(wait?.children?.filter((child) => child.current).map((child) => child.label)).toEqual([
       'Resource wait time',
@@ -328,43 +338,25 @@ describe('sidebar tabs for the alliance screens', () => {
   });
 });
 
-describe('the Merchant tester beside Hive, under the alliance (2026-11-20, moved 2026-11-24)', () => {
-  const own = (over: Partial<NavContext>) => entry(base(over), 'watch', 'CBFW');
-  const ownScreens = (over: Partial<NavContext>) =>
-    own(over)
-      ?.children?.slice(0, 3)
-      .map((c) => c.label);
-  const tester = { label: 'Merchant tester', href: '#/base-placement', screen: true };
-
-  it('is offered to an officer and to an admin, right after Hive', () => {
-    for (const ctx of [{ isOfficer: true }, { isOfficer: false, isAdmin: true }]) {
-      expect(ownScreens({ ...ctx, mayPlanHive: true })).toEqual([
-        'Overview',
-        'Hive',
-        'Merchant tester',
-      ]);
+describe('the Merchant tester, archived on 2026-12-11', () => {
+  // It stood beside Hive for officers from 2026-11-20 (moved 2026-11-24); Tools
+  // › Merchant builder does its job now. No line for anybody, but the address
+  // still opens the page.
+  it('has no line for anybody', () => {
+    for (const over of [
+      { isOfficer: true },
+      { isOfficer: false, isAdmin: true },
+      { isOfficer: false },
+      { isOfficer: true, isCommunity: true },
+    ]) {
+      const every = buildNav(base(over))
+        .flatMap((group) => group.items)
+        .flatMap((item) => [item.label, ...(item.children ?? []).map((c) => c.label)]);
+      expect(every).not.toContain('Merchant tester');
     }
   });
 
-  it('is offered to an officer who does not plan the hive', () => {
-    expect(own({ mayPlanHive: false })?.children?.[2]).toMatchObject(tester);
-  });
-
-  it('is not offered to a member or a community account', () => {
-    expect(
-      own({ isOfficer: false, mayPlanHive: true })?.children?.map((c) => c.label),
-    ).not.toContain('Merchant tester');
-    const community = buildNav(base({ isOfficer: true, isCommunity: true }))
-      .flatMap((group) => group.items)
-      .flatMap((item) => [item.label, ...(item.children ?? []).map((c) => c.label)]);
-    expect(community).not.toContain('Merchant tester');
-  });
-
-  it('marks itself and the alliance entry current on its own page, and not Hive', () => {
-    const open = own({ route: 'basePlacement' });
-    expect(open?.current).toBe(true);
-    expect(open?.children?.filter((c) => c.current).map((c) => c.label)).toEqual([
-      'Merchant tester',
-    ]);
+  it('still opens at its address', () => {
+    expect(routeFromHash('#/base-placement')).toBe('basePlacement');
   });
 });

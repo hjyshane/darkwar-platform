@@ -66,10 +66,12 @@ describe('the admin arranging the menu', () => {
     expect(alliance?.children?.find((c) => c.key === '#/black-gold')).toBeUndefined();
     expect(alliance?.children?.find((c) => c.key === '#/hive')?.edit).toBeDefined();
     const tools = under(ctx(stored([])), 'Tools');
-    // The calculator's pages are the page's own tabs; the planner is a screen.
+    // The calculator's pages are the page's own tabs; the planner, the siege
+    // simulator and the Merchant builder (2026-12-11) are screens.
     expect(tools?.children?.filter((c) => c.edit !== undefined).map((c) => c.label)).toEqual([
       'Planner',
       'Siege simulator',
+      'Merchant builder',
     ]);
   });
 

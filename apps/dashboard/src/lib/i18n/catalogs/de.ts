@@ -58,6 +58,7 @@ export const de: Catalog = {
   Members: 'Mitglieder',
   Menu: 'Menü',
   'Merchant tester': 'Händler-Tester',
+  'Merchant builder': 'Händler-Planer',
   Migration: 'Migration',
   Mon: 'Mo',
   'Month cards': 'Monatskarten',
@@ -3005,6 +3006,9 @@ export const de: Catalog = {
   'A shop needs both X and Y, or neither.': 'Ein Laden braucht X und Y – oder keins von beiden.',
   'Add a team': 'Team hinzufügen',
   'An old reading: probably higher now': 'Alter Wert: inzwischen wohl höher',
+  Unknown: 'Unbekannt',
+  'Not in a team': 'In keinem Team',
+  'Filter by war hour': 'Nach Anwesenheit zur Kriegszeit filtern',
   'At the war hour': 'Zur Kriegszeit',
   'At the war hour is how often the member was seen in the game between 11:40 and 13:00 server time, on the days the roster was watched then. It is a floor: a session between two sweeps leaves no mark.':
     '„Zur Kriegszeit“ zeigt, wie oft das Mitglied zwischen 11:40 und 13:00 Serverzeit im Spiel gesehen wurde – an den Tagen, an denen die Liste zu dieser Zeit beobachtet wurde. Das ist eine Untergrenze: Eine Sitzung zwischen zwei Abfragen hinterlässt keine Spur.',

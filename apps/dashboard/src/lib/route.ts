@@ -154,14 +154,6 @@ export const HIVE = tabbed<HiveTab>('#/hive', [
   { id: 'people', label: 'Who goes where' },
 ]);
 
-/** The Merchant tester: where 3x3 bases can go around a structure. A sub-entry
- * under Hive, offered to officers and admins only (owner, 2026-11-20). Hides the
- * entry and the page; it reads and writes nothing, so there is no policy to match. */
-export const MERCHANT_TESTER = '#/base-placement';
-export function merchantTesterOffered(who: { isAdmin: boolean; isOfficer: boolean }): boolean {
-  return who.isAdmin || who.isOfficer;
-}
-
 /** Starting a new formation: a page of the hive screen reached by a button,
  * not a tab. It is done once a move rather than switched between, so it has
  * no place in the tab bar or the sidebar — but it has an address, so the back
@@ -561,9 +553,6 @@ export const EVENTS_HUB_TABS: ReadonlyArray<NavTab> = [
   { route: 'serverClash', hash: '#/server-clash', label: 'Server Clash' },
   // Each member's siege score and whether they were seen online (0383).
   { route: 'zombieSiege', hash: '#/zombie-siege', label: 'Zombie Siege' },
-  // Trade Shop war teams: who is usually online, i5 leaders, spots round each
-  // shop (0393). Members read the live plan and say when they cannot come.
-  { route: 'tradeShop', hash: '#/trade-shop', label: 'Trade Shop' },
   // Every member against every event, plus the ones only an officer can
   // record (0204). Member-only at the policy level, so no capability gate.
   { route: 'participation', hash: '#/participation', label: 'Participation' },

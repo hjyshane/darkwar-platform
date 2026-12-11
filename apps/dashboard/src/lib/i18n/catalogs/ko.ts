@@ -59,6 +59,7 @@ export const ko: Catalog = {
   Members: '멤버',
   Menu: '메뉴',
   'Merchant tester': '상인 테스터',
+  'Merchant builder': '상인 빌더',
   Migration: '서버 이전',
   Mon: '월',
   'Month cards': '월간 카드',
@@ -2962,6 +2963,9 @@ export const ko: Catalog = {
   'A shop needs both X and Y, or neither.': '상회 좌표는 X와 Y를 둘 다 넣거나 둘 다 비워 두세요.',
   'Add a team': '팀 추가',
   'An old reading: probably higher now': '오래된 값이에요: 지금은 더 높을 거예요',
+  Unknown: '알 수 없음',
+  'Not in a team': '팀 없음',
+  'Filter by war hour': '전쟁 시간 접속으로 거르기',
   'At the war hour': '전쟁 시간 접속',
   'At the war hour is how often the member was seen in the game between 11:40 and 13:00 server time, on the days the roster was watched then. It is a floor: a session between two sweeps leaves no mark.':
     '전쟁 시간 접속은 서버 시간 11:40~13:00 사이에 그 멤버가 게임 안에서 보인 빈도예요. 그 시간에 명단을 확인한 날만 셉니다. 최소치예요: 두 번의 확인 사이에 들어왔다 나간 접속은 흔적이 남지 않아요.',

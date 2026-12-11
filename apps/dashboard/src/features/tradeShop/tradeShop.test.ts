@@ -81,6 +81,22 @@ describe('who is usually online at the war hour', () => {
     expect(tier(member('y'))).toBe('rarely');
   });
 
+  it('says unknown, not rarely, when there is nothing to judge by', () => {
+    const covered = coveredDates(all);
+    // Never seen in the game at any hour.
+    expect(tierOf(member('z', { daysSeen: 0 }), covered)).toBe('unknown');
+    // Even when newly joined: no record is no record.
+    expect(
+      tierOf(member('z', { daysSeen: 0, joinedAt: '2026-12-06T10:00:00+00:00' }), covered),
+    ).toBe('unknown');
+    // No watched day at all: missing the hour was never seen, so it is unknown.
+    expect(tierOf(member('w'), [])).toBe('unknown');
+    expect(tierOf(member('w', { windowDates: ['2026-12-05'] }), [])).toBe('unknown');
+    expect(tierOf(member('w', { windowDates: ['2026-12-05', '2026-12-06'] }), [])).toBe(
+      'sometimes',
+    );
+  });
+
   it('calls somebody who joined after the first watched date new', () => {
     const covered = coveredDates(all);
     expect(

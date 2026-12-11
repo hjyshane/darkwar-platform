@@ -59,6 +59,7 @@ export const vi: Catalog = {
   Members: 'Thành viên',
   Menu: 'Menu',
   'Merchant tester': 'Thử thương nhân',
+  'Merchant builder': 'Xây dựng thương nhân',
   Migration: 'Di cư',
   Mon: 'T2',
   'Month cards': 'Thẻ tháng',
@@ -2979,6 +2980,9 @@ export const vi: Catalog = {
   'A shop needs both X and Y, or neither.': 'Cửa hàng cần cả X và Y, hoặc bỏ trống cả hai.',
   'Add a team': 'Thêm đội',
   'An old reading: probably higher now': 'Số liệu cũ: giờ có lẽ đã cao hơn',
+  Unknown: 'Không rõ',
+  'Not in a team': 'Chưa vào đội',
+  'Filter by war hour': 'Lọc theo giờ chiến',
   'At the war hour': 'Vào giờ chiến',
   'At the war hour is how often the member was seen in the game between 11:40 and 13:00 server time, on the days the roster was watched then. It is a floor: a session between two sweeps leaves no mark.':
     '“Vào giờ chiến” là mức độ thường xuyên thành viên được thấy trong game từ 11:40 đến 13:00 giờ máy chủ, vào những ngày danh sách được theo dõi lúc đó. Đây là mức tối thiểu: một phiên giữa hai lần quét không để lại dấu vết.',
