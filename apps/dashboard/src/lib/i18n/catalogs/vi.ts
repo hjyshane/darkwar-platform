@@ -2781,4 +2781,13 @@ export const vi: Catalog = {
   'Then by': 'Sau đó theo',
   'Reverse the order': 'Đảo thứ tự',
   'No member matches these filters.': 'Không có thành viên nào khớp các bộ lọc này.',
+  'Event detail': 'Chi tiết sự kiện',
+  'Earlier event': 'Sự kiện trước',
+  'Later event': 'Sự kiện sau',
+  '{present} took part · {absent} not there · {unknown} not known':
+    '{present} đã tham gia · {absent} không có mặt · {unknown} không rõ',
+  'Show every member on this day': 'Xem mọi thành viên trong ngày này',
+  'This event could not be loaded.': 'Không tải được sự kiện này.',
+  'Nothing recorded for this event in the range.':
+    'Không có ghi nhận nào cho sự kiện này trong khoảng thời gian.',
 };

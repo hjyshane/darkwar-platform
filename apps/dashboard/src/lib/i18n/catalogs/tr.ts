@@ -2791,4 +2791,12 @@ export const tr: Catalog = {
   'Then by': 'Sonra',
   'Reverse the order': 'Sırayı ters çevir',
   'No member matches these filters.': 'Bu filtrelere uyan üye yok.',
+  'Event detail': 'Etkinlik ayrıntısı',
+  'Earlier event': 'Önceki etkinlik',
+  'Later event': 'Sonraki etkinlik',
+  '{present} took part · {absent} not there · {unknown} not known':
+    '{present} katıldı · {absent} yok · {unknown} bilinmiyor',
+  'Show every member on this day': 'Bu gündeki tüm üyeleri göster',
+  'This event could not be loaded.': 'Bu etkinlik yüklenemedi.',
+  'Nothing recorded for this event in the range.': 'Bu aralıkta bu etkinlik için kayıt yok.',
 };

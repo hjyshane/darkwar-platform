@@ -2823,4 +2823,13 @@ export const fr: Catalog = {
   'Then by': 'Puis par',
   'Reverse the order': "Inverser l'ordre",
   'No member matches these filters.': 'Aucun membre ne correspond à ces filtres.',
+  'Event detail': 'Détail de l’événement',
+  'Earlier event': 'Événement précédent',
+  'Later event': 'Événement suivant',
+  '{present} took part · {absent} not there · {unknown} not known':
+    '{present} ont participé · {absent} absents · {unknown} inconnus',
+  'Show every member on this day': 'Voir tous les membres ce jour-là',
+  'This event could not be loaded.': 'Impossible de charger cet événement.',
+  'Nothing recorded for this event in the range.':
+    'Rien d’enregistré pour cet événement sur la période.',
 };

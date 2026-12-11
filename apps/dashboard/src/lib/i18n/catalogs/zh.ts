@@ -2704,4 +2704,12 @@ export const zh: Catalog = {
   'Then by': '其次',
   'Reverse the order': '反转顺序',
   'No member matches these filters.': '没有符合这些筛选条件的成员。',
+  'Event detail': '活动详情',
+  'Earlier event': '上一场活动',
+  'Later event': '下一场活动',
+  '{present} took part · {absent} not there · {unknown} not known':
+    '{present} 人已参加 · {absent} 人不在 · {unknown} 人未知',
+  'Show every member on this day': '查看这一天的全部成员',
+  'This event could not be loaded.': '无法加载此活动。',
+  'Nothing recorded for this event in the range.': '此期间内没有该活动的记录。',
 };

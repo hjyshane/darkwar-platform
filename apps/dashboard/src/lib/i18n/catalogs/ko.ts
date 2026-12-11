@@ -2766,4 +2766,12 @@ export const ko: Catalog = {
   'Then by': '그다음',
   'Reverse the order': '순서 뒤집기',
   'No member matches these filters.': '이 필터에 맞는 멤버가 없어요.',
+  'Event detail': '이벤트별 상세',
+  'Earlier event': '이전 이벤트',
+  'Later event': '다음 이벤트',
+  '{present} took part · {absent} not there · {unknown} not known':
+    '참여 {present} · 없음 {absent} · 알 수 없음 {unknown}',
+  'Show every member on this day': '이 날의 멤버 전체 보기',
+  'This event could not be loaded.': '이 이벤트를 불러오지 못했어요.',
+  'Nothing recorded for this event in the range.': '이 기간에 이 이벤트 기록이 없어요.',
 };
