@@ -12,6 +12,8 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
+import pytest
+
 from dw_collector import pipeline
 from dw_collector.models import Observation
 from dw_collector.normalize import black_gold_report, report_mail
@@ -135,3 +137,63 @@ def test_no_activity_facts() -> None:
     rows = pipeline.process(_inbox(_mail(8, "scoutContent", SCOUT_BODY)))
 
     assert {r.target_table for r in rows} == {"battle_report_ingests"}
+
+
+# --- 1.1.0: a long mail comes in pieces ---------------------------------------
+
+
+def _pieced(mail: dict[str, Any], size: int = 7) -> dict[str, Any]:
+    """The same mail as the game sends a long one: no `contentsLocal`, the
+    contents cut into strings (5,000 characters each on the wire; shorter
+    here so the stand-in body still spans several)."""
+    contents = mail["contentsLocal"]
+    pieced = {k: v for k, v in mail.items() if k != "contentsLocal"}
+    pieced["contentsArr"] = [contents[i : i + size] for i in range(0, len(contents), size)]
+    return pieced
+
+
+def test_a_pushed_report_in_pieces_is_kept() -> None:
+    whole = _mail(72, "battleContent", BATTLE_BODY)
+    pieced = _pieced(whole)
+    assert len(pieced["contentsArr"]) > 3
+    with pytest.raises(json.JSONDecodeError):
+        json.loads(pieced["contentsArr"][0])  # a piece alone is not JSON
+
+    (row,) = black_gold_report.normalize_pushed(_observation("push.mail", pieced))
+
+    assert row.row["report_kind"] == "mail_simple"
+    assert row.row["report_content"] == BATTLE_BODY
+    assert row.row["parser_version"] == report_mail.PARSER_VERSION
+    assert "contentsArr" not in row.row["raw"]
+    assert row.row["raw"]["type"] == 72
+
+
+def test_whole_and_pieced_copies_are_one_report() -> None:
+    whole = _mail(109, "battleContent", BATTLE_BODY)
+    (a,) = black_gold_report.normalize_pushed(_observation("push.mail", whole))
+    (b,) = black_gold_report.normalize(_inbox(_pieced(whole)))
+
+    assert a.idempotency_key == b.idempotency_key
+
+
+def test_pieces_that_do_not_make_a_report_write_nothing() -> None:
+    whole = _mail(72, "battleContent", BATTLE_BODY)
+    not_strings = {**_pieced(whole), "contentsArr": ["{", 7, "}"]}
+    truncated = {**_pieced(whole)}
+    truncated["contentsArr"] = truncated["contentsArr"][:-1]
+    empty = {**_pieced(whole), "contentsArr": []}
+
+    for mail in (not_strings, truncated, empty):
+        assert report_mail.ingest_rows(_inbox(), mail) == []
+
+
+def test_a_page_keeps_whole_and_pieced_reports_alike() -> None:
+    rows = black_gold_report.normalize(
+        _inbox(
+            _mail(8, "scoutContent", SCOUT_BODY),
+            _pieced(_mail(72, "battleContent", BATTLE_BODY)),
+            _pieced(_mail(3, None, "")),
+        )
+    )
+
+    assert sorted(r.row["report_kind"] for r in rows) == ["mail_simple", "scout"]

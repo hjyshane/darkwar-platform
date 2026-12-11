@@ -97,12 +97,20 @@ def test_an_outbound_frame_is_journalled_masked_and_not_routed(
     assert session.stats.ingested == 0
     assert journal.conn.execute("select count(*) from raw_observations").fetchone()[0] == 0
     assert journal.conn.execute("select count(*) from normalized_rows").fetchone()[0] == 0
-    # Only the request's SHAPE is queued for the cloud, never a value.
-    queued = journal.conn.execute("select event_type, payload_json from sync_outbox").fetchall()
-    assert [q[0] for q in queued] == ["snapshot.command_request_shapes"]
-    assert UID not in queued[0][1]
-    assert SIGNATURE not in queued[0][1]
-    assert '"viewLvl":"integer"' in queued[0][1].replace(" ", "")
+    # The request's SHAPE is queued for the cloud and, since 0392, a sample of
+    # the MASKED request: values, but never the uid or the signature.
+    queued = dict(
+        journal.conn.execute("select event_type, payload_json from sync_outbox").fetchall()
+    )
+    assert sorted(queued) == [
+        "snapshot.command_payload_samples",
+        "snapshot.command_request_shapes",
+    ]
+    for body in queued.values():
+        assert UID not in body
+        assert SIGNATURE not in body
+    assert '"viewLvl":"integer"' in queued["snapshot.command_request_shapes"].replace(" ", "")
+    assert '"viewLvl":1' in queued["snapshot.command_payload_samples"].replace(" ", "")
     dump = " ".join(str(r) for r in journal.conn.iterdump())
     assert UID not in dump
     assert SIGNATURE not in dump
@@ -210,7 +218,10 @@ def test_a_request_shape_is_queued_once_however_often_it_repeats(journal: Journa
         )
 
     def queued() -> int:
-        return journal.conn.execute("select count(*) from sync_outbox").fetchone()[0]
+        # Shapes only: payload samples (0392) have their own daily cap.
+        return journal.conn.execute(
+            "select count(*) from sync_outbox where event_type = 'snapshot.command_request_shapes'"
+        ).fetchone()[0]
 
     send(1, {"_id": 1, "x": 5})
     send(2, {"_id": 2, "x": 9})  # same shape, different values
