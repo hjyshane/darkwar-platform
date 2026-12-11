@@ -194,10 +194,12 @@ export function cells(value: unknown): Record<string, string> {
   );
 }
 
-export async function fetchSavedCandidates(): Promise<Candidate[]> {
+/** One migration's list (0384): each migration keeps its own candidates. */
+export async function fetchSavedCandidates(eventId: string): Promise<Candidate[]> {
   const { data, error } = await supabase
     .from('migration_candidates')
     .select('candidate_id, query, game_uid, desired_alliance_id, extra')
+    .eq('event_id', eventId)
     .order('created_at', { ascending: true })
     .limit(1000);
   if (error) throw new Error(`candidates query failed: ${error.message}`);
@@ -208,10 +210,12 @@ function toKind(value: string): ColumnKind {
   return value === 'number' || value === 'dropdown' || value === 'note' ? value : 'text';
 }
 
-export async function fetchCandidateColumns(): Promise<CandidateColumn[]> {
+/** One migration's columns (0384). A new migration starts with a copy of the previous one's. */
+export async function fetchCandidateColumns(eventId: string): Promise<CandidateColumn[]> {
   const { data, error } = await supabase
     .from('migration_candidate_columns')
     .select('column_id, label, sort_order, kind, options')
+    .eq('event_id', eventId)
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: true });
   if (error) throw new Error(`candidate columns query failed: ${error.message}`);

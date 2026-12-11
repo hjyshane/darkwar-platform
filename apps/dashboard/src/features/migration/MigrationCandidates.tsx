@@ -39,6 +39,7 @@ import {
   queryOf,
   unlistedTier,
 } from './candidates';
+import type { MigrationEvent } from './data';
 import { num, power } from './format';
 
 const STALE_TIME = 60_000;
@@ -327,16 +328,23 @@ function FilterBar({
   );
 }
 
-export function MigrationCandidates() {
+/** One migration's candidates (0384): each migration keeps its own list and columns. The
+ * page keys this by the migration, so switching starts with no filters or sort carried over. */
+export function MigrationCandidates({ migration }: { migration: MigrationEvent }) {
+  const eventId = migration.event_id;
   const client = useQueryClient();
   const [text, setText] = useState('');
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [sort, setSort] = useState<Sort | null>(null);
 
-  const saved = useQuery({ queryKey: KEY, queryFn: fetchSavedCandidates, staleTime: STALE_TIME });
+  const saved = useQuery({
+    queryKey: [...KEY, eventId],
+    queryFn: () => fetchSavedCandidates(eventId),
+    staleTime: STALE_TIME,
+  });
   const columns = useQuery({
-    queryKey: [...KEY, 'columns'],
-    queryFn: fetchCandidateColumns,
+    queryKey: [...KEY, eventId, 'columns'],
+    queryFn: () => fetchCandidateColumns(eventId),
     staleTime: STALE_TIME,
   });
   const alliances = useQuery({
@@ -373,8 +381,8 @@ export function MigrationCandidates() {
       const known = new Set(list.map((c) => c.query.trim().toLowerCase()));
       const entered = parseQuery(text);
       const rows = [
-        ...entered.names.map((query) => ({ query })),
-        ...entered.uids.map((uid) => ({ query: String(uid), game_uid: uid })),
+        ...entered.names.map((query) => ({ event_id: eventId, query })),
+        ...entered.uids.map((uid) => ({ event_id: eventId, query: String(uid), game_uid: uid })),
       ].filter((r) => !known.has(r.query.toLowerCase()));
       if (rows.length === 0) return;
       const { error } = await supabase.from('migration_candidates').insert(rows);
@@ -424,6 +432,7 @@ export function MigrationCandidates() {
     mutationFn: async (draft: ColumnDraft) => {
       const order = Math.max(0, ...(columns.data ?? []).map((c) => c.sort_order)) + 10;
       const { error } = await supabase.from('migration_candidate_columns').insert({
+        event_id: eventId,
         label: draft.label,
         kind: draft.kind,
         options: draft.options,
@@ -490,6 +499,10 @@ export function MigrationCandidates() {
 
   return (
     <>
+      <p className="note">
+        The list and its columns belong to <strong>{migration.name}</strong>. Each migration keeps
+        its own; a new one starts with no candidates and the previous one's columns.
+      </p>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -516,7 +529,11 @@ export function MigrationCandidates() {
         onAdd={(draft) => addColumn.mutate(draft)}
         onUpdate={(id, draft) => updateColumn.mutate({ id, ...draft })}
         onRemove={(column) => {
-          if (window.confirm(`Remove the column “${column.label}” for everyone?`)) {
+          if (
+            window.confirm(
+              `Remove the column “${column.label}” from ${migration.name} for everyone?`,
+            )
+          ) {
             removeColumn.mutate(column.column_id);
           }
         }}
@@ -528,7 +545,9 @@ export function MigrationCandidates() {
         <p className="empty loading">Loading…</p>
       )}
 
-      {saved.data && list.length === 0 && <p className="empty">No candidates yet.</p>}
+      {saved.data && list.length === 0 && (
+        <p className="empty">No candidates for {migration.name} yet.</p>
+      )}
       {list.length > 0 && (
         <FilterBar
           filters={filters}
