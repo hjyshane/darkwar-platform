@@ -2892,11 +2892,8 @@ export const vi: Catalog = {
   'Update from game data': 'Cập nhật từ dữ liệu game',
   'Adds members and lineups the game has shown since; keeps what was imported or typed.':
     'Thêm thành viên và đội hình game đã hiện từ đó; giữ nguyên những gì đã nhập hoặc gõ tay.',
-  '{seconds} s walk: leaves after wave {wave}': 'Hành quân {seconds} giây: rời đi sau đợt {wave}',
   '{seconds} s walk': 'Hành quân {seconds} giây',
   'Model values': 'Giá trị mô hình',
-  'Base {base} points · {perUnit} points a battle unit · walks {pace} s a tile × {slower}.':
-    'Cơ bản {base} điểm · {perUnit} điểm mỗi đơn vị chiến đấu · hành quân {pace} giây mỗi ô × {slower}.',
   'Not saved yet.': 'Chưa lưu.',
   'Load model values (JSON)': 'Tải giá trị mô hình (JSON)',
   'Download model values': 'Tải xuống giá trị mô hình',
@@ -3066,4 +3063,35 @@ export const vi: Catalog = {
   'Shop {number} · {x}, {y}': 'Cửa hàng {number} · {x}, {y}',
   'Not chosen': 'Chưa chọn',
   'Typed in': 'Nhập tay',
+  // The siege simulator's walks, calling back and teams (0394).
+  'Base {base} points · {perUnit} points a battle unit · squads walk {speed} tiles/s where none was seen · beaten below {below} and home at {beaten} tiles/s.':
+    'Cơ bản {base} điểm · {perUnit} điểm mỗi đơn vị chiến đấu · đội chưa thấy tốc độ đi {speed} ô/giây · dưới {below} là bị đánh bại, về nhà {beaten} ô/giây.',
+  'Called back below {pct}': 'Gọi về khi dưới {pct}',
+  'Cities where the map last saw them, or the rally they were last worked out from. Drag a box over cities to put them in the team chosen, or click one.':
+    'Thành ở nơi bản đồ thấy lần cuối, hoặc suy ra từ lần tập kết cuối. Kéo khung qua các thành để đưa vào đội đã chọn, hoặc bấm một thành.',
+  'Clear teams': 'Xóa các đội',
+  'Comes home': 'Về nhà',
+  'Every squad out comes home': 'Mọi đội ra ngoài về nhà',
+  'Garrison CP': 'CP thủ thành',
+  'Member cities': 'Thành của thành viên',
+  'No team': 'Không đội',
+  'Only within teams': 'Chỉ trong đội',
+  'Predicted score': 'Điểm dự đoán',
+  'Put in': 'Đưa vào',
+  'Search a member': 'Tìm thành viên',
+  'Seen on the map': 'Thấy trên bản đồ',
+  'Split by distance': 'Chia theo khoảng cách',
+  'Squads CP': 'CP các đội',
+  'Team for {name}': 'Đội của {name}',
+  'Team to put cities in': 'Đội để đưa thành vào',
+  'Team {n}': 'Đội {n}',
+  'Teams changed. Save to keep them.': 'Đã đổi đội. Hãy lưu để giữ lại.',
+  'Tiles from the middle': 'Số ô từ giữa',
+  'When beaten': 'Khi bị đánh bại',
+  'When {squad} comes home': 'Khi {squad} về nhà',
+  '{beaten} beaten · {recalled} called back': '{beaten} lần bị đánh bại · {recalled} lần gọi về',
+  '{count} without a city on record': '{count} người chưa có thành',
+  '{seconds} s walk: arrives {late} s into wave 21':
+    '{seconds} giây di chuyển: tới sau {late} giây của đợt 21',
+  '{speed} tiles/s': '{speed} ô/giây',
 };

@@ -38,7 +38,8 @@ _EVIDENCE = (
 )
 
 
-def _owner(march: dict[str, Any]) -> str | None:
+def march_owner(march: dict[str, Any]) -> str | None:
+    """The march's owner uid as text, or None; march_speeds reads it too."""
     value = march.get("ownerUid")
     if isinstance(value, bool) or value in (None, "", 0):
         return None
@@ -51,7 +52,7 @@ def sighting_rows(observation: Observation, march: object) -> list[NormalizedRow
     """The pass this march shows its owner holds: up to one row per evidence."""
     if not isinstance(march, dict):
         return []
-    owner = _owner(march)
+    owner = march_owner(march)
     if owner is None:
         return []
     game_uid, server_id = int(owner), int(owner[-6:])

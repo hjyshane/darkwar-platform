@@ -7348,6 +7348,121 @@ export type Database = {
           },
         ]
       }
+      player_march_speeds: {
+        Row: {
+          captured_at: string
+          collected_from_server_id: number
+          collector_id: string
+          created_at: string
+          formation_uuid: string | null
+          from_pos: number | null
+          game_uid: number
+          idempotency_key: string
+          march_status: number
+          march_type: number
+          march_uuid: string
+          observation_id: string
+          parser_version: string
+          player_id: string | null
+          raw: Json
+          server_id: number
+          snapshot_id: string
+          source_command: string
+          speed: number
+          started_at: string | null
+          to_pos: number | null
+        }
+        Insert: {
+          captured_at: string
+          collected_from_server_id: number
+          collector_id: string
+          created_at?: string
+          formation_uuid?: string | null
+          from_pos?: number | null
+          game_uid: number
+          idempotency_key: string
+          march_status: number
+          march_type: number
+          march_uuid: string
+          observation_id: string
+          parser_version: string
+          player_id?: string | null
+          raw?: Json
+          server_id: number
+          snapshot_id: string
+          source_command: string
+          speed: number
+          started_at?: string | null
+          to_pos?: number | null
+        }
+        Update: {
+          captured_at?: string
+          collected_from_server_id?: number
+          collector_id?: string
+          created_at?: string
+          formation_uuid?: string | null
+          from_pos?: number | null
+          game_uid?: number
+          idempotency_key?: string
+          march_status?: number
+          march_type?: number
+          march_uuid?: string
+          observation_id?: string
+          parser_version?: string
+          player_id?: string | null
+          raw?: Json
+          server_id?: number
+          snapshot_id?: string
+          source_command?: string
+          speed?: number
+          started_at?: string | null
+          to_pos?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_march_speeds_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "player_march_speeds_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "player_march_speeds_collector_id_fkey"
+            columns: ["collector_id"]
+            isOneToOne: false
+            referencedRelation: "collectors"
+            referencedColumns: ["collector_id"]
+          },
+          {
+            foreignKeyName: "player_march_speeds_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "player_march_speeds_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "player_march_speeds_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+        ]
+      }
       player_month_cards: {
         Row: {
           expires_at: string
@@ -13854,6 +13969,15 @@ export type Database = {
           player_id: string
           rank: number
           score: number
+        }[]
+      }
+      siege_member_walks: {
+        Args: { p_since?: string }
+        Returns: {
+          city: Json
+          formations: Json
+          game_uid: number
+          legs: Json
         }[]
       }
       siege_own_squads_writable: {

@@ -1,4 +1,4 @@
--- 0394: retention that keeps up - the map, the arena and season buildings.
+-- 0395: retention that keeps up - the map, the arena and season buildings.
 --
 -- On 2026-12-11 the hosted database was about 25 GB against its 8 GB allowance
 -- (`storage_report`): world_city_snapshots 15 GB (11.6 million rows),
@@ -48,7 +48,7 @@ set search_path = ''
 as $$
 declare
   -- Every name and predicate is a literal here; the cutoffs and the clash
-  -- windows ($3, 0394) are bound with USING and the batch size is an int
+  -- windows ($3, 0395) are bound with USING and the batch size is an int
   -- formatted with %s, so nothing a caller supplies is interpolated as SQL text
   -- (0070's argument, unchanged).
   v_rules text[][] := array[
@@ -85,7 +85,7 @@ declare
      || ' and exists (select 1 from public.alliance_snapshots n'
      || ' where n.alliance_id = alliance_snapshots.alliance_id'
      || ' and n.captured_at > alliance_snapshots.captured_at)'],
-    -- THE ARENA (0394): two weeks of boards, and every player's newest entry
+    -- THE ARENA (0395): two weeks of boards, and every player's newest entry
     -- whatever its age. The siege simulator fills a member's garrison from
     -- their newest arena deck (0386/0387), so a member who has not been on a
     -- board for a fortnight keeps the last one seen. Entries go first (their
@@ -107,7 +107,7 @@ declare
     -- sweep coverage reads the last time an area was swept); every sighting before it is
     -- history of where somebody WAS. Every server, ours included.
     --
-    -- Except while a Capital Clash ran (0394): the clash verdicts (0289/0290,
+    -- Except while a Capital Clash ran (0395): the clash verdicts (0289/0290,
     -- event_verdicts and event_board's 180 days) read where each member's city
     -- was seen DURING the battle. Those sightings are kept, for every window in
     -- capital_clash_windows; outside them a base keeps a day and its newest.
@@ -131,7 +131,7 @@ declare
      || ' and n.center_x = world_viewport_snapshots.center_x'
      || ' and n.center_y = world_viewport_snapshots.center_y'
      || ' and n.captured_at > world_viewport_snapshots.captured_at)'],
-    -- SEASON BUILDINGS (0394): thirty days, and the newest reading of every
+    -- SEASON BUILDINGS (0395): thirty days, and the newest reading of every
     -- building of every player whatever its age. What reads the history needs a
     -- building's level when a period STARTED - the participation report's
     -- levels gained (0290) and the rank's lab level at a period's end (0378) -
@@ -210,7 +210,7 @@ $$;
 
 
 comment on function public.retention_purge(boolean, interval, interval, int) is
-  'The retention rules (0302, 0394): rankings keep a figure''s history for the '
+  'The retention rules (0302, 0395): rankings keep a figure''s history for the '
   'window and its newest value always; the map keeps a day, the newest of each '
   'base and every Capital Clash window; arena two weeks and each player''s '
   'newest entry; season buildings thirty days and the newest of each building. '
