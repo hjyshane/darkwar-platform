@@ -593,6 +593,27 @@ def retry_outbox(
     typer.echo(f"queued={affected} outbox={counts}")
 
 
+@app.command("sample-backfill")
+def sample_backfill(
+    db: Annotated[Path | None, _DB_OPTION] = None,
+    days: Annotated[
+        int, typer.Option(min=1, max=30, help="how far back; the cloud keeps 30 days (0392)")
+    ] = 30,
+) -> None:
+    """Queue payload samples for traffic journaled before sampling (0392).
+
+    Same rules and daily cap as live capture (samples.py); a second run adds
+    nothing. The running dw-sync sends them, or run `sync` after.
+    """
+    since = datetime.now(tz=UTC) - timedelta(days=days)
+    journal = _open_journal(db)
+    try:
+        responses, requests = journal.backfill_samples(since=since)
+    finally:
+        journal.close()
+    typer.echo(f"queued responses={responses} requests={requests} since={since.date()}")
+
+
 @app.command("extract-fixture")
 def extract_fixture(
     pcap: Annotated[Path, typer.Option(exists=True, dir_okay=False)],

@@ -3458,6 +3458,56 @@ export type Database = {
         }
         Relationships: []
       }
+      command_payload_samples: {
+        Row: {
+          bucket: string
+          captured_at: string
+          collected_from_server_id: number | null
+          collector_id: string | null
+          command_payload_sample_id: string
+          created_at: string
+          direction: string
+          idempotency_key: string
+          observation_id: string
+          payload: Json
+          source_command: string
+        }
+        Insert: {
+          bucket?: string
+          captured_at: string
+          collected_from_server_id?: number | null
+          collector_id?: string | null
+          command_payload_sample_id?: string
+          created_at?: string
+          direction: string
+          idempotency_key: string
+          observation_id: string
+          payload: Json
+          source_command: string
+        }
+        Update: {
+          bucket?: string
+          captured_at?: string
+          collected_from_server_id?: number | null
+          collector_id?: string | null
+          command_payload_sample_id?: string
+          created_at?: string
+          direction?: string
+          idempotency_key?: string
+          observation_id?: string
+          payload?: Json
+          source_command?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "command_payload_samples_collector_id_fkey"
+            columns: ["collector_id"]
+            isOneToOne: false
+            referencedRelation: "collectors"
+            referencedColumns: ["collector_id"]
+          },
+        ]
+      }
       command_request_shapes: {
         Row: {
           collector_id: string | null
