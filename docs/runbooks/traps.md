@@ -299,6 +299,40 @@ curl은 통과시키므로 놓치기 쉽다. 즐겨찾기 해제가 안 되는 �
 
 ---
 
+## 함정 — 머지 전 브랜치에서 운영에 넣은 번호는, main에서 그 번호를 가져간 다른 마이그레이션을 조용히 건너뛰게 한다
+
+CLAUDE.md의 "번호는 push할 때 `origin/main`에서" 규칙은 **두 브랜치가 main에서** 부딪치는 경우다.
+이건 그 앞 단계다. 브랜치가 머지되기 전에 그 마이그레이션을 운영에 넣으면(브랜치에서 `db push`,
+또는 SQL Editor + 기록 행), 운영의 `supabase_migrations.schema_migrations`에 **그 번호가 먼저
+기록된다.** 그 뒤 다른 PR이 같은 번호로 main에 들어가면, 운영은 그 번호를 "이미 적용"으로 본다.
+
+2026-12-11에 이렇게 됐다. #755(`command_payload_samples`)가 0391을 달고 머지 전에 운영에
+들어갔다. 이어서 #757(`player_pass_sightings`)이 0391로 main에 머지됐고, #755는 0392로 번호를
+옮겼다. 운영 기록은 `20260728000391 | command_payload_samples`였다. 주인의 `db push`는 아무 말
+없이 끝났고, `player_pass_sightings`는 404였다. 그동안 맥 수집기가 보낸 그 테이블 행 473개는
+8번 실패해 dead letter가 됐다(다른 테이블은 영향 없음).
+
+- **`db push`와 `migration list`는 번호만 비교한다.** 기록 행의 `name`이 파일 이름과 달라도
+  아무도 알려 주지 않는다. "Remote database is up to date"나 할 일 없는 push가 "적용됨"의
+  증거가 아니다. 새 테이블·함수 하나를 직접 읽어 본다(PostgREST에서 404 `PGRST205`면 없는 것).
+- **확인법**: SQL Editor에서 `select version, name from supabase_migrations.schema_migrations
+  order by version desc limit 5`. 이름이 main의 파일과 다르면 이 함정이다.
+- **고침** (그날 한 것): 먼저 들어간 쪽의 기록 행 번호를 그 PR의 새 번호로 바꾼다(`update …
+  set version = '…0392' where version = '…0391' and name = 'command_payload_samples'`). 그다음
+  main의 0391을 SQL Editor로 넣는다. 파일 전체와 기록 행을 `begin`/`commit` 하나로 감싸고,
+  맨 앞에 가드를 둔다(`if exists (…version = '…0391')`나 `to_regclass('public.<새 테이블>') is not
+  null`이면 `raise exception`). 가드가 있으면 두 번 눌러도 아무것도 안 바뀐다. 실제로 그날 두 번
+  막혔고, 두 번 다 롤백이었다.
+- **그 사이 쌓인 수집 행**: 기록이 바로잡히면 `uv run dw-collector retry-outbox --db <저널>
+  --dead-letters`로 다시 보낸다. 지워진 것은 없다.
+- **피하는 법**: 머지 전에 운영에 넣지 않는다. 꼭 먼저 넣어야 하면(새 열을 머지 전에 올리는 경우,
+  log/2026-09 「순서 사고」), 그 PR이 번호를 옮길 때 운영 기록 행도 같이 옮긴다. 이건 사람 몫이라
+  PR 설명과 handover에 적어 둔다.
+
+*출처: log/2026-12.md, 2026-12-11 (월정액을 테두리와 차량으로 읽기, 0391)*
+
+---
+
 ## 함정 — 게임 포트는 서버마다 다르다: 8100 + 서버 번호
 
 `tcp port 8680`은 **580 서버 하나**의 포트다(579 → 8679, 615 → 8715; `account.login.new`의
