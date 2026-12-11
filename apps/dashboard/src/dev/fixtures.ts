@@ -35,6 +35,15 @@ import { activityWindow } from '../features/participation/activity';
 import { gameDate, seasonPeriod } from '../features/participation/periods';
 import type { Goal, Step, StepBook } from '../features/planner/plan';
 import { SEASON3_BUILDINGS, levelKey } from '../features/season/buildings';
+import type { PlanDetail as TradePlanDetail, WarPlan } from '../features/tradeShop/data';
+import {
+  type Candidate as TradeCandidate,
+  autoBuild,
+  tiersOf,
+  usualTeams,
+  warDatesOf,
+} from '../features/tradeShop/tradeShop';
+import { SERVER_ZONE, zonedDayKey } from '../lib/timezone';
 
 const PLAYER = {
   shane: '11111111-1111-4111-8111-111111111101',
@@ -1332,6 +1341,111 @@ function devRole(): string {
   const asked = new URLSearchParams(globalThis.location?.search ?? '').get('role');
   return asked === 'officer' || asked === 'member' || asked === 'viewer' ? asked : 'admin';
 }
+
+/** Trade Shop war (0393): made-up members, a live Monday plan built by the
+ * page's own auto-build, a Friday draft, and two who cannot make Monday. */
+const TRADE_TODAY = zonedDayKey(new Date(NOW).toISOString(), SERVER_ZONE);
+const TRADE_DAY = (back: number) =>
+  new Date(Date.parse(`${TRADE_TODAY}T00:00:00Z`) - back * 86_400_000).toISOString().slice(0, 10);
+const TRADE_WATCHED = [1, 3, 5, 8, 10, 12, 15].map(TRADE_DAY);
+const TRADE_NAMES = [
+  'Ardent',
+  'Bramble',
+  'Cinder',
+  'Dusk',
+  'Ember',
+  'Fable',
+  'Gale',
+  'Harrow',
+  'Iris',
+  'Juno',
+  'Kestrel',
+  'Lark',
+  'Moss',
+  'Nettle',
+  'Onyx',
+  'Pike',
+  'Quill',
+  'Rook',
+  'Sable',
+  'Thorn',
+  'Umber',
+  'Vale',
+  'Wren',
+  'Yarrow',
+  'Zephyr',
+  'Ash',
+  'Birch',
+  'Clove',
+  'Drift',
+  'Elm',
+];
+const TRADE_CANDIDATES: TradeCandidate[] = [
+  ...TRADE_NAMES.map((name, i) => ({
+    playerId: `trade-${i}`,
+    gameUid: 958_000_000_000 + i,
+    name,
+    memberRank: i < 2 ? 4 : 2,
+    hqLevel: i % 4 === 0 || i < 3 ? 55 : 48 + (i % 7),
+    power: 900_000_000 - i * 20_000_000,
+    arenaPower: Math.round(3_200_000_000 / (1 + i * 0.35)),
+    arenaSeenAt: i === 17 ? '2026-09-02T14:00:00+00:00' : ago(60 * 24 * 3),
+    joinedAt: i === 29 ? `${TRADE_DAY(4)}T10:00:00+00:00` : '2026-11-01T00:00:00+00:00',
+    daysSeen: i === 29 ? 3 : 20,
+    windowDates: TRADE_WATCHED.filter((_, d) => (i % 9 === 8 ? d < 2 : (d + i) % 7 < 7 - (i % 5))),
+  })),
+  {
+    playerId: PLAYER.shane,
+    gameUid: 958_000_000_101,
+    name: 'Shane',
+    memberRank: 4,
+    hqLevel: 53,
+    power: 400_000_000,
+    arenaPower: 720_000_000,
+    arenaSeenAt: ago(60 * 24),
+    joinedAt: '2026-11-01T00:00:00+00:00',
+    daysSeen: 22,
+    windowDates: TRADE_WATCHED.slice(0, 6),
+  },
+];
+const TRADE_MONDAY = warDatesOf(1, TRADE_TODAY, 1)[0] ?? TRADE_TODAY;
+// Level 1 shops 1, 4 and 2 (features/tradeShop/shops.ts), and one team left
+// to choose, so the look-around shows both.
+const TRADE_MONDAY_SHOPS: Record<number, { shopX: number; shopY: number }> = {
+  0: { shopX: 725, shopY: 617 },
+  1: { shopX: 457, shopY: 250 },
+  3: { shopX: 537, shopY: 750 },
+};
+const TRADE_MONDAY_TEAMS = usualTeams(1, 580).map((team, i) => ({
+  ...team,
+  ...TRADE_MONDAY_SHOPS[i],
+  label: i === 0 ? 'North' : team.label,
+}));
+const TRADE_MONDAY_PLAN: TradePlanDetail = {
+  version: 3,
+  draft: {
+    teams: TRADE_MONDAY_TEAMS,
+    seats: autoBuild({
+      teams: TRADE_MONDAY_TEAMS,
+      homeServer: 580,
+      candidates: TRADE_CANDIDATES,
+      tiers: tiersOf(TRADE_CANDIDATES),
+      absent: new Set(),
+    }),
+  },
+  names: new Map(TRADE_CANDIDATES.map((c) => [c.playerId, c.name])),
+};
+const tradePlan = (planId: string, level: 1 | 2 | 3, name: string, isLive: boolean): WarPlan => ({
+  planId,
+  level,
+  name,
+  note: '',
+  isLive,
+  version: 3,
+  editedAt: ago(90),
+  editedByName: 'Mira',
+  deletedAt: null,
+});
 
 /** One siege (0383), as `fetchSiegeDay` folds it: scores where the board
  * named the member, null where it did not. Waves and reinforcements are not
@@ -4528,6 +4642,35 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ],
   ],
   [['siege', 'time', null, '2026-12-10'], { startsAt: '2026-12-10T15:30:00Z', endsAt: null }],
+
+  // Trade Shop war teams (0393). No `my-alliances` here either: asked under null.
+  [
+    ['tradeWar', 'mine', SESSION.userId],
+    [{ playerId: PLAYER.shane, gameUid: 958_000_000_101, name: 'Shane' }],
+  ],
+  [
+    ['tradeWar', 'absences', null, TRADE_TODAY],
+    [
+      { playerId: PLAYER.shane, warDate: TRADE_MONDAY, setByName: 'Shane' },
+      { playerId: 'trade-4', warDate: TRADE_MONDAY, setByName: 'Ember' },
+      { playerId: 'trade-11', warDate: TRADE_MONDAY, setByName: 'Mira' },
+    ],
+  ],
+  [['tradeWar', 'candidates', null], TRADE_CANDIDATES],
+  [
+    ['tradeWar', 'plans', null, 1],
+    [
+      tradePlan('trade-plan-1', 1, 'Monday', true),
+      tradePlan('trade-plan-1b', 1, 'Monday, fewer at home', false),
+    ],
+  ],
+  [['tradeWar', 'plans', null, 2], []],
+  [['tradeWar', 'plans', null, 3], [tradePlan('trade-plan-3', 3, 'Friday draft', false)]],
+  [['tradeWar', 'detail', 'trade-plan-1'], TRADE_MONDAY_PLAN],
+  [
+    ['tradeWar', 'detail', 'trade-plan-3'],
+    { version: 1, draft: { teams: [], seats: [] }, names: new Map() },
+  ],
   [
     ['siege', 'online', null, '2026-12-10T15:00:00.000Z', '2026-12-10T17:00:00.000Z'],
     SIEGE_DAY.members.map((member, index) => ({

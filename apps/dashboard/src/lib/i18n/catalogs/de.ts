@@ -3004,4 +3004,89 @@ export const de: Catalog = {
   'no siege board read yet': 'noch keine Belagerungsrangliste gelesen',
   'Members with a score on the siege board.':
     'Mitglieder mit Punkten auf der Belagerungsrangliste.',
+  '12:00 server time (UTC−2)': '12:00 Serverzeit (UTC−2)',
+  'A shop needs both X and Y, or neither.': 'Ein Laden braucht X und Y – oder keins von beiden.',
+  'Add a team': 'Team hinzufügen',
+  'An old reading: probably higher now': 'Alter Wert: inzwischen wohl höher',
+  'At the war hour': 'Zur Kriegszeit',
+  'At the war hour is how often the member was seen in the game between 11:40 and 13:00 server time, on the days the roster was watched then. It is a floor: a session between two sweeps leaves no mark.':
+    '„Zur Kriegszeit“ zeigt, wie oft das Mitglied zwischen 11:40 und 13:00 Serverzeit im Spiel gesehen wurde – an den Tagen, an denen die Liste zu dieser Zeit beobachtet wurde. Das ist eine Untergrenze: Eine Sitzung zwischen zwei Abfragen hinterlässt keine Spur.',
+  'Auto-build': 'Automatisch aufstellen',
+  "Auto-build leaves out whoever can't come, leads each team with an i5 who is almost always there, sends the strongest squad 1 power to the expedition server, and fills the inner ring before the outer one.":
+    'Die automatische Aufstellung lässt aus, wer nicht kommen kann, setzt an die Spitze jedes Teams einen i5, der fast immer da ist, schickt die stärkste Trupp-1-Macht auf den Expeditionsserver und füllt den inneren Ring vor dem äußeren.',
+  "Can't come": 'Kann nicht',
+  'Copy all coordinates': 'Alle Koordinaten kopieren',
+  'Could not copy': 'Kopieren fehlgeschlagen',
+  'Delete plan': 'Plan löschen',
+  'Delete this plan? It can be restored for 30 days.':
+    'Diesen Plan löschen? Er lässt sich 30 Tage lang wiederherstellen.',
+  'Each team holds one shop. Inner spots are the eight bases that seal the shop’s territory; outer spots are a second ring ten tiles out, so the other side cannot land a base closer than thirteen tiles.':
+    'Jedes Team hält einen Laden. Innere Plätze sind die acht Basen, die sein Gebiet abriegeln; äußere Plätze bilden einen zweiten Ring zehn Felder entfernt, sodass die Gegenseite keine Basis näher als dreizehn Felder setzen kann.',
+  'Every team needs a server number.': 'Jedes Team braucht eine Servernummer.',
+  'Inner {number}': 'Innen {number}',
+  Leader: 'Anführer',
+  'Level 1 · Monday': 'Stufe 1 · Montag',
+  'Level 2 · Wednesday': 'Stufe 2 · Mittwoch',
+  'Level 3 · Friday': 'Stufe 3 · Freitag',
+  'Level {level} plan {number}': 'Plan Stufe {level} Nr. {number}',
+  'Link your account to a character to say which wars you cannot make.':
+    'Verknüpfe dein Konto mit einer Figur, um anzugeben, bei welchen Kriegen du nicht kannst.',
+  'Link your account to a character to see your spot.':
+    'Verknüpfe dein Konto mit einer Figur, um deinen Platz zu sehen.',
+  'Make live': 'Veröffentlichen',
+  'Members ({count})': 'Mitglieder ({count})',
+  'New member': 'Neues Mitglied',
+  'No longer in the alliance, so the save will be refused: {names}':
+    'Nicht mehr in der Allianz, das Speichern wird abgelehnt: {names}',
+  'No plan for this level yet. Start one above.':
+    'Noch kein Plan für diese Stufe. Starte oben einen.',
+  'No plan is live for this level yet. Officers build one before the war; your team and spot will appear here when they do.':
+    'Für diese Stufe ist noch kein Plan veröffentlicht. Offiziere erstellen einen vor dem Krieg; dein Team und dein Platz erscheinen dann hier.',
+  'No teams yet. Use the usual teams, add one, or auto-build.':
+    'Noch keine Teams. Nimm die üblichen Teams, füge eins hinzu oder stelle automatisch auf.',
+  'Nobody in this team yet.': 'Noch niemand in diesem Team.',
+  'Outer {number}': 'Außen {number}',
+  "Placed but can't come on {date}: {names}": 'Eingeteilt, aber am {date} verhindert: {names}',
+  'Remove team': 'Team entfernen',
+  'Replace everyone placed?': 'Alle Einteilungen ersetzen?',
+  'Save first': 'Erst speichern',
+  'Seen on {seen} of {covered} watched days': 'An {seen} von {covered} beobachteten Tagen gesehen',
+  'Shop X': 'Laden X',
+  'Shop Y': 'Laden Y',
+  'Shop level': 'Ladenstufe',
+  'Somebody else saved this plan while you were editing it.':
+    'Jemand anderes hat diesen Plan gespeichert, während du ihn bearbeitet hast.',
+  Spot: 'Platz',
+  'Squad 1 power': 'Trupp-1-Macht',
+  'Standing by': 'In Reserve',
+  'Take {name} out of the team': '{name} aus dem Team nehmen',
+  'Team {number} · #{server}': 'Team {number} · #{server}',
+  'Teams for the Trade Shop war, Monday, Wednesday and Friday':
+    'Teams für den Trade-Shop-Krieg, Montag, Mittwoch und Freitag',
+  'This plan was deleted while you were editing it.':
+    'Dieser Plan wurde gelöscht, während du ihn bearbeitet hast.',
+  'Use the usual teams': 'Übliche Teams verwenden',
+  'War date': 'Kriegsdatum',
+  "Wars you can't make": 'Kriege, bei denen du nicht kannst',
+  'Where each base stands round the shop': 'Wo jede Basis um den Laden steht',
+  'Who is usually online is read for officers and admins only, so auto-build has nobody to place from this account.':
+    'Wer üblicherweise online ist, wird nur für Offiziere und Admins gelesen – von diesem Konto aus hat die automatische Aufstellung niemanden einzuteilen.',
+  'Yes, build again': 'Ja, neu aufstellen',
+  'You are not in this plan.': 'Du bist in diesem Plan nicht eingeteilt.',
+  'shop not set': 'Laden nicht gesetzt',
+  "{count} can't come": '{count} können nicht',
+  '{name}: {team}, {spot}': '{name}: {team}, {spot}',
+  '{people} people · {spots} on spots · {power}':
+    '{people} Personen · {spots} auf Plätzen · {power}',
+  '× Rarely': '× Selten',
+  '△ Sometimes': '△ Manchmal',
+  '○ Often': '○ Oft',
+  '◎ Almost always': '◎ Fast immer',
+  Teams: 'Teams',
+  'No leader yet': 'Noch kein Anführer',
+  '{count} people': '{count} Personen',
+  'Shop {number}': 'Laden {number}',
+  'Shop {number} · {x}, {y}': 'Laden {number} · {x}, {y}',
+  'Not chosen': 'Nicht gewählt',
+  'Typed in': 'Von Hand eingegeben',
 };

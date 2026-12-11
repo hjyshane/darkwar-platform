@@ -10016,6 +10016,251 @@ export type Database = {
         }
         Relationships: []
       }
+      trade_war_absences: {
+        Row: {
+          alliance_id: string
+          created_at: string
+          player_id: string
+          set_by: string | null
+          set_by_name: string | null
+          war_date: string
+        }
+        Insert: {
+          alliance_id: string
+          created_at?: string
+          player_id: string
+          set_by?: string | null
+          set_by_name?: string | null
+          war_date: string
+        }
+        Update: {
+          alliance_id?: string
+          created_at?: string
+          player_id?: string
+          set_by?: string | null
+          set_by_name?: string | null
+          war_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_war_absences_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "trade_war_absences_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "trade_war_absences_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "trade_war_absences_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_id"]
+          },
+        ]
+      }
+      trade_war_assignments: {
+        Row: {
+          assignment_id: string
+          created_at: string
+          dx: number | null
+          dy: number | null
+          is_leader: boolean
+          ordinal: number
+          plan_id: string
+          player_id: string
+          team_id: string
+        }
+        Insert: {
+          assignment_id?: string
+          created_at?: string
+          dx?: number | null
+          dy?: number | null
+          is_leader?: boolean
+          ordinal?: number
+          plan_id: string
+          player_id: string
+          team_id: string
+        }
+        Update: {
+          assignment_id?: string
+          created_at?: string
+          dx?: number | null
+          dy?: number | null
+          is_leader?: boolean
+          ordinal?: number
+          plan_id?: string
+          player_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_war_assignments_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "trade_war_plans"
+            referencedColumns: ["plan_id"]
+          },
+          {
+            foreignKeyName: "trade_war_assignments_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "trade_war_assignments_team_id_plan_id_fkey"
+            columns: ["team_id", "plan_id"]
+            isOneToOne: false
+            referencedRelation: "trade_war_teams"
+            referencedColumns: ["team_id", "plan_id"]
+          },
+        ]
+      }
+      trade_war_plans: {
+        Row: {
+          alliance_id: string | null
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          deleted_by: string | null
+          deleted_by_name: string | null
+          edited_at: string
+          edited_by: string | null
+          edited_by_name: string | null
+          is_live: boolean
+          level: number
+          name: string
+          note: string
+          plan_id: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          alliance_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deleted_by_name?: string | null
+          edited_at?: string
+          edited_by?: string | null
+          edited_by_name?: string | null
+          is_live?: boolean
+          level: number
+          name: string
+          note?: string
+          plan_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          alliance_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deleted_by_name?: string | null
+          edited_at?: string
+          edited_by?: string | null
+          edited_by_name?: string | null
+          is_live?: boolean
+          level?: number
+          name?: string
+          note?: string
+          plan_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_war_plans_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "trade_war_plans_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "trade_war_plans_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+        ]
+      }
+      trade_war_teams: {
+        Row: {
+          label: string
+          ordinal: number
+          plan_id: string
+          server_id: number
+          shop_x: number | null
+          shop_y: number | null
+          team_id: string
+        }
+        Insert: {
+          label?: string
+          ordinal: number
+          plan_id: string
+          server_id: number
+          shop_x?: number | null
+          shop_y?: number | null
+          team_id?: string
+        }
+        Update: {
+          label?: string
+          ordinal?: number
+          plan_id?: string
+          server_id?: number
+          shop_x?: number | null
+          shop_y?: number | null
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_war_teams_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "trade_war_plans"
+            referencedColumns: ["plan_id"]
+          },
+          {
+            foreignKeyName: "trade_war_teams_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "trade_war_teams_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+        ]
+      }
       ui_overrides: {
         Row: {
           key: string
@@ -12308,6 +12553,7 @@ export type Database = {
         Args: { p_building_type_id: number; p_season_id: number }
         Returns: undefined
       }
+      delete_trade_war_plan: { Args: { p_plan_id: string }; Returns: undefined }
       enqueue_gift_claims: {
         Args: { p_code_ids: string[]; p_game_uids?: number[] }
         Returns: number
@@ -12536,6 +12782,10 @@ export type Database = {
       make_bgb_plan_live: { Args: { p_plan_id: string }; Returns: undefined }
       make_hive_formation_live: {
         Args: { p_formation_id: string }
+        Returns: undefined
+      }
+      make_trade_war_plan_live: {
+        Args: { p_plan_id: string }
         Returns: undefined
       }
       map_atlas: { Args: { p_server_id: number }; Returns: Json }
@@ -13161,6 +13411,7 @@ export type Database = {
         Args: { p_formation_id: string }
         Returns: Json
       }
+      restore_trade_war_plan: { Args: { p_plan_id: string }; Returns: Json }
       retention_purge: {
         Args: {
           p_batch?: number
@@ -13254,6 +13505,17 @@ export type Database = {
           p_stall_hours?: number
         }
         Returns: undefined
+      }
+      save_trade_war_plan: {
+        Args: {
+          p_assignments: Json
+          p_name: string
+          p_note: string
+          p_plan_id: string
+          p_teams: Json
+          p_version: number
+        }
+        Returns: Json
       }
       season_unnamed_buildings: {
         Args: never
@@ -13373,6 +13635,10 @@ export type Database = {
         Args: { p_enabled: boolean }
         Returns: undefined
       }
+      set_trade_war_absence: {
+        Args: { p_absent: boolean; p_player_id: string; p_war_date: string }
+        Returns: undefined
+      }
       set_ui_override: {
         Args: {
           p_key: string
@@ -13459,6 +13725,22 @@ export type Database = {
         Returns: string
       }
       tier_rank: { Args: { p_tier: string }; Returns: number }
+      trade_war_candidates: {
+        Args: { p_days?: number; p_from_minute?: number; p_to_minute?: number }
+        Returns: {
+          arena_power: number
+          arena_seen_at: string
+          days_seen: number
+          game_uid: number
+          hq_level: number
+          joined_at: string
+          member_rank: number
+          name: string
+          player_id: string
+          power: number
+          window_dates: string[]
+        }[]
+      }
       unlink_player: { Args: { p_player_id: string }; Returns: undefined }
       waiting_to_join: {
         Args: never
