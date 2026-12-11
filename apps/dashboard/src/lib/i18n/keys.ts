@@ -53,6 +53,7 @@ export const NAMES: ReadonlySet<string> = new Set([
   'Frankie',
   'Capital Clash',
   'Server Clash',
+  'Zombie Siege',
   'Alliance Duel',
   'Survival Preparedness',
   'Hive',

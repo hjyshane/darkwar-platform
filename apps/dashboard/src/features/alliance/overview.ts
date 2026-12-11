@@ -115,6 +115,36 @@ export function foldVerdicts(rows: readonly Verdict[]): EventSummary[] {
   );
 }
 
+/** The newest of each event only (owner, 2026-12-11: "duplicate events, only
+ * the latest"). `events` is `foldVerdicts`' order, newest first, so the first
+ * of each kind is the one kept — the later round when a day had two. */
+export function latestPerKind(events: readonly EventSummary[]): EventSummary[] {
+  const seen = new Set<string>();
+  return events.filter((event) => {
+    if (seen.has(event.kind)) return false;
+    seen.add(event.kind);
+    return true;
+  });
+}
+
+/** The newest battle of each team, team A first: Black Gold is fought by two
+ * teams, and each is its own event (owner, 2026-12-11: "per team, if teams"). */
+export function latestPerTeam<T extends { team_index: number; battle_ended_at: string }>(
+  battles: readonly T[],
+): T[] {
+  const byTeam = new Map<number, T>();
+  for (const battle of battles) {
+    const held = byTeam.get(battle.team_index);
+    if (
+      held === undefined ||
+      Date.parse(battle.battle_ended_at) > Date.parse(held.battle_ended_at)
+    ) {
+      byTeam.set(battle.team_index, battle);
+    }
+  }
+  return [...byTeam.values()].sort((a, b) => a.team_index - b.team_index);
+}
+
 /** One game day of our duel board (0074: the day's largest reading). */
 export interface DuelDay {
   game_day: string;
@@ -170,6 +200,8 @@ export function eventHref(kind: string): string {
       return '#/capital-clash';
     case 'server_clash':
       return '#/server-clash';
+    case 'zombie_siege':
+      return '#/zombie-siege';
     default:
       return '#/participation';
   }

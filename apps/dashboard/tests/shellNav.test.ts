@@ -139,6 +139,7 @@ describe('buildNav', () => {
       '#/frankie',
       '#/capital-clash',
       '#/server-clash',
+      '#/zombie-siege',
       '#/participation',
       '#/alarms',
       '#/season',
@@ -178,6 +179,7 @@ describe('buildNav', () => {
       '#/frankie',
       '#/capital-clash',
       '#/server-clash',
+      '#/zombie-siege',
       '#/participation',
       '#/alarms',
       '#/season',
@@ -221,6 +223,7 @@ describe('buildNav', () => {
       '#/frankie',
       '#/capital-clash',
       '#/server-clash',
+      '#/zombie-siege',
       '#/participation',
       '#/season',
     ]) {
@@ -239,6 +242,7 @@ describe('buildNav', () => {
       ['Gold rush', '#/black-gold'],
       ['Capital Clash', '#/capital-clash'],
       ['Server Clash', '#/server-clash'],
+      ['Zombie Siege', '#/zombie-siege'],
       ['Alarms', '#/alarms'],
       ['Season 3', '#/season'],
     ]);
@@ -259,6 +263,7 @@ describe('buildNav', () => {
       'Frankie',
       'Capital Clash',
       'Server Clash',
+      'Zombie Siege',
       'Alarms',
     ]);
     // The bare `#/events` address opens the first as arranged.
@@ -331,6 +336,7 @@ describe('buildNav', () => {
       'frankie',
       'capitalClash',
       'serverClash',
+      'zombieSiege',
       'participation',
       'alarms',
       'season',

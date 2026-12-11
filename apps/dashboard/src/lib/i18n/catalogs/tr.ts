@@ -2960,4 +2960,31 @@ export const tr: Catalog = {
     'Birliklerin kaldırıldı: planlar yeniden kayıtlı olanları kullanıyor.',
   'Save my squads': 'Birliklerimi kaydet',
   'Use the saved squads again': 'Kayıtlı birlikleri yeniden kullan',
+  'Not captured yet': 'Henüz yakalanmadı',
+  Seen: 'Görüldü',
+  'Not seen': 'Görülmedi',
+  'Score per member per siege': 'Kuşatma başına üye puanı',
+  'Members on the board': 'Tablodaki üyeler',
+  'Top score': 'En yüksek puan',
+  'Online during the siege': 'Kuşatma sırasında çevrimiçi',
+  'Board last read': 'Tablo son okunma',
+  'Could not load the siege: {error}': 'Kuşatma yüklenemedi: {error}',
+  "No Zombie Siege board has been read yet. It is saved when somebody opens the siege's personal ranking during or after a siege.":
+    'Henüz hiç Zombie Siege tablosu okunmadı. Biri kuşatma sırasında ya da sonrasında kuşatmanın bireysel sıralamasını açtığında kaydedilir.',
+  'Siege day': 'Kuşatma günü',
+  'Could not load who was online: {error}': 'Kimin çevrimiçi olduğu yüklenemedi: {error}',
+  'Waves survived': 'Dayanılan dalga',
+  Reinforced: 'Takviye gönderdi',
+  "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
+    'Puan, kuşatmanın bireysel sıralamasıdır; biri her açtığında okunur ve günün en son okuması geçerlidir. Tire, son okunduğunda tabloda olmayan bir üyedir.',
+  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
+    'Dayanılan dalgalar ve takviyeler henüz yakalanmıyor: kuşatmanın savaş akışında yer alıyorlar ve hâlâ çözümleniyor.',
+  'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
+    'Çevrimiçi, üye listesi taramasının üyeyi {from} ile {to} arasında (sunucu saati) oyunda görüp görmediğidir. Görülmedi, çevrimdışı demek değildir: tarama zamanın yalnızca bir kısmını yakalar.',
+  'No siege start is captured for this day, so the window is the span of the board reads.':
+    'Bu gün için kuşatma başlangıcı yakalanmadı, bu yüzden pencere tablo okumalarının aralığıdır.',
+  'Online during the siege is shown to officers and admins.':
+    'Kuşatma sırasında çevrimiçi yalnızca subaylara ve yöneticilere gösterilir.',
+  'no siege board read yet': 'henüz kuşatma tablosu okunmadı',
+  'Members with a score on the siege board.': 'Kuşatma tablosunda puanı olan üyeler.',
 };

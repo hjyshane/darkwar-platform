@@ -1333,6 +1333,30 @@ function devRole(): string {
   return asked === 'officer' || asked === 'member' || asked === 'viewer' ? asked : 'admin';
 }
 
+/** One siege (0383), as `fetchSiegeDay` folds it: scores where the board
+ * named the member, null where it did not. Waves and reinforcements are not
+ * captured, so null throughout. */
+const SIEGE_DAY = {
+  heldOn: '2026-12-10',
+  lastReadAt: '2026-12-10T16:23:00Z',
+  members: [
+    ['Mira', 1_840_220, 4],
+    ['Shane', 962_379, 23],
+    ['Kova', 514_833, 91],
+    ['Dex', 220_400, 160],
+    ['Ren', null, null],
+    ['Lio', null, null],
+  ].map(([name, score, rank], index) => ({
+    playerId: `siege-${index}`,
+    name: name as string,
+    memberRank: index === 0 ? 5 : 2,
+    score: score as number | null,
+    rank: rank as number | null,
+    wavesSurvived: null,
+    reinforced: null,
+  })),
+};
+
 /** `?unlinked` shows an account with no character, which for a member or
  * officer is the character picker in front of every page (lib/characterGate). */
 const UNLINKED = new URLSearchParams(globalThis.location?.search ?? '').has('unlinked');
@@ -4489,6 +4513,28 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ],
   ],
   [['attendance-kinds-all'], ATTENDANCE_KINDS],
+
+  // The Zombie Siege tab and the overview's siege row (one read for both). This
+  // build has no `my-alliances`, so the tab asks under a null alliance and
+  // server; the overview under ours.
+  [['siege', 'day', null, null], SIEGE_DAY],
+  [['siege', 'day', ALLIANCE.ours, null], SIEGE_DAY],
+  [
+    ['siege', 'reads', null],
+    [
+      { heldOn: '2026-12-10', capturedAt: '2026-12-10T16:23:00Z' },
+      { heldOn: '2026-12-10', capturedAt: '2026-12-10T16:11:00Z' },
+      { heldOn: '2026-11-05', capturedAt: '2026-11-05T14:02:00Z' },
+    ],
+  ],
+  [['siege', 'time', null, '2026-12-10'], { startsAt: '2026-12-10T15:30:00Z', endsAt: null }],
+  [
+    ['siege', 'online', null, '2026-12-10T15:00:00.000Z', '2026-12-10T17:00:00.000Z'],
+    SIEGE_DAY.members.map((member, index) => ({
+      player_id: member.playerId,
+      hours: index % 3 === 2 ? { '2026-12-10': 1 << 9 } : { '2026-12-10': 1 << 16 },
+    })),
+  ],
 
   // One alliance's trends. The board readings come in PAIRS — a server board and
   // a cross-server board three minutes apart, same power, different rank — which

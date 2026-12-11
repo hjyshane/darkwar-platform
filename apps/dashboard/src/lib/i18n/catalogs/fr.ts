@@ -2995,4 +2995,31 @@ export const fr: Catalog = {
     'Vos escouades sont retirées : les plans utilisent de nouveau celles enregistrées.',
   'Save my squads': 'Enregistrer mes escouades',
   'Use the saved squads again': 'Réutiliser les escouades enregistrées',
+  'Not captured yet': 'Pas encore capté',
+  Seen: 'Vu',
+  'Not seen': 'Pas vu',
+  'Score per member per siege': 'Score par membre et par siège',
+  'Members on the board': 'Membres au classement',
+  'Top score': 'Meilleur score',
+  'Online during the siege': 'En ligne pendant le siège',
+  'Board last read': 'Dernière lecture du classement',
+  'Could not load the siege: {error}': 'Impossible de charger le siège : {error}',
+  "No Zombie Siege board has been read yet. It is saved when somebody opens the siege's personal ranking during or after a siege.":
+    "Aucun classement de Zombie Siege n'a encore été lu. Il est enregistré quand quelqu'un ouvre le classement individuel du siège pendant ou après un siège.",
+  'Siege day': 'Jour du siège',
+  'Could not load who was online: {error}': 'Impossible de charger qui était en ligne : {error}',
+  'Waves survived': 'Vagues tenues',
+  Reinforced: 'Renforts envoyés',
+  "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
+    "Le score est le classement individuel du siège, lu chaque fois que quelqu'un l'ouvre ; la lecture la plus récente du jour compte. Un tiret est un membre absent du classement lors de sa dernière lecture.",
+  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
+    "Les vagues tenues et les renforts ne sont pas encore captés : ils sont dans le flux de combat du siège, encore à l'étude.",
+  'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
+    "En ligne indique si le relevé de la liste a vu le membre en jeu entre {from} et {to} (heure du serveur). Pas vu ne veut pas dire hors ligne : le relevé ne couvre qu'une partie du temps.",
+  'No siege start is captured for this day, so the window is the span of the board reads.':
+    "Aucun début de siège n'est capté pour ce jour ; la fenêtre est donc l'intervalle des lectures du classement.",
+  'Online during the siege is shown to officers and admins.':
+    "En ligne pendant le siège n'est visible que des officiers et des admins.",
+  'no siege board read yet': "aucun classement de siège lu pour l'instant",
+  'Members with a score on the siege board.': 'Membres ayant un score au classement du siège.',
 };

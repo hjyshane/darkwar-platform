@@ -2869,4 +2869,30 @@ export const zh: Catalog = {
     '已移除你的部队：计划重新使用已保存的部队。',
   'Save my squads': '保存我的部队',
   'Use the saved squads again': '改回使用已保存的部队',
+  'Not captured yet': '尚未采集',
+  Seen: '已见到',
+  'Not seen': '未见到',
+  'Score per member per siege': '每次围城的成员得分',
+  'Members on the board': '上榜成员',
+  'Top score': '最高分',
+  'Online during the siege': '围城期间在线',
+  'Board last read': '榜单最后读取',
+  'Could not load the siege: {error}': '无法加载围城：{error}',
+  "No Zombie Siege board has been read yet. It is saved when somebody opens the siege's personal ranking during or after a siege.":
+    '尚未读取过 Zombie Siege 榜单。在围城期间或结束后有人打开围城个人排行时会保存。',
+  'Siege day': '围城日期',
+  'Could not load who was online: {error}': '无法加载在线情况：{error}',
+  'Waves survived': '坚守波数',
+  Reinforced: '已增援',
+  "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
+    '得分来自围城个人排行，每次有人打开时读取；以当天最新一次读取为准。短横表示最后一次读取时不在榜上的成员。',
+  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
+    '坚守波数和增援尚未采集：它们在围城的战斗数据流中，仍在解析。',
+  'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
+    '在线表示名单巡查是否在 {from} 到 {to}（服务器时间）之间看到该成员在游戏中。未见到不代表离线：巡查只覆盖部分时间。',
+  'No siege start is captured for this day, so the window is the span of the board reads.':
+    '这一天没有采集到围城开始时间，因此时间窗口取榜单读取的时间范围。',
+  'Online during the siege is shown to officers and admins.': '围城期间在线仅对官员和管理员显示。',
+  'no siege board read yet': '尚未读取围城榜单',
+  'Members with a score on the siege board.': '在围城榜单上有得分的成员。',
 };

@@ -559,6 +559,8 @@ export const EVENTS_HUB_TABS: ReadonlyArray<NavTab> = [
   // how it moves (0290).
   { route: 'capitalClash', hash: '#/capital-clash', label: 'Capital Clash' },
   { route: 'serverClash', hash: '#/server-clash', label: 'Server Clash' },
+  // Each member's siege score and whether they were seen online (0383).
+  { route: 'zombieSiege', hash: '#/zombie-siege', label: 'Zombie Siege' },
   // Every member against every event, plus the ones only an officer can
   // record (0204). Member-only at the policy level, so no capability gate.
   { route: 'participation', hash: '#/participation', label: 'Participation' },

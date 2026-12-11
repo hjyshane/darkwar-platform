@@ -61,6 +61,7 @@ describe('the member menu', () => {
       'Frankie',
       'Capital Clash',
       'Server Clash',
+      'Zombie Siege',
       'Participation',
       'Season 3',
     ]);
@@ -148,6 +149,7 @@ describe('the member menu', () => {
       'Frankie',
       'Capital Clash',
       'Server Clash',
+      'Zombie Siege',
       'Participation',
       'Alarms',
       'Season 3',
@@ -167,6 +169,7 @@ describe('the member menu', () => {
       'Frankie',
       'Capital Clash',
       'Server Clash',
+      'Zombie Siege',
       'Participation',
       'Alarms',
       'Season 3',
