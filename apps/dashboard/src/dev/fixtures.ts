@@ -3791,7 +3791,9 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   // and nothing caught the gap until the page went white. `satisfies` on
   // this one array puts tsc back in the loop for the row that crashed.
   [
-    ['members-admin'],
+    // Keyed by the viewed alliance (as are the two lists below); null, as this
+    // build has no `my-alliances` fixture to name one.
+    ['members-admin', null],
     [
       {
         user_id: '33333333-3333-4333-8333-333333333301',
@@ -3849,7 +3851,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   // wrong: unguarded, `new Date(null)` is the epoch, so the row read
   // "1 Jan 1970" rather than admitting it did not know.
   [
-    ['waiting-to-join'],
+    ['waiting-to-join', null],
     [
       {
         user_id: '33333333-3333-4333-8333-333333333304',
@@ -3864,7 +3866,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ] satisfies Waiting[],
   ],
   [
-    ['linkable-players'],
+    ['linkable-players', null],
     ROSTER.map((row) => ({ player_id: row.player_id, current_name: row.current_name })),
   ],
   [
