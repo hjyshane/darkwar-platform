@@ -69,6 +69,7 @@ describe('the admin arranging the menu', () => {
     // The calculator's pages are the page's own tabs; the planner is a screen.
     expect(tools?.children?.filter((c) => c.edit !== undefined).map((c) => c.label)).toEqual([
       'Planner',
+      'Siege simulator',
     ]);
   });
 

@@ -69,14 +69,17 @@ describe('the member menu', () => {
       .flatMap((g) => g.items)
       .find((i) => i.label === 'CBFW')?.children;
     expect(filed?.every((c) => c.screen === true)).toBe(true);
-    // Tools (Calculator until 2026-11-24) carries the calculator's three pages
-    // and the planner (2026-11-20).
+    // Tools (Calculator until 2026-11-24) carries the calculator's three pages,
+    // the planner (2026-11-20) and the siege simulator (0385).
     expect(children(member(), 'Tools')).toEqual([
       'Upgrade cost',
       'Resource wait time',
       'Virus resistance',
       'Planner',
+      'Siege simulator',
     ]);
+    // The simulator plans with our members: a community account is not offered it.
+    expect(children(member({ isCommunity: true }), 'Tools')).not.toContain('Siege simulator');
     // Home and Map have nothing under them.
     for (const label of ['Home', 'Map']) {
       const entry = buildNav(member())

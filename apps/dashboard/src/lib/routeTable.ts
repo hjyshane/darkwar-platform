@@ -156,6 +156,14 @@ export const ROUTE_DEFS = {
     community: true,
     tabKey: null,
   },
+  // Filed under Calculator too, but about our members (0385): not community.
+  siegeSim: {
+    hash: '#/siege-sim',
+    title: 'Siege simulator',
+    icon: 'planner',
+    section: 'alliance',
+    tabKey: null,
+  },
   // Game-wide reference costs, nothing of ours.
   calculator: {
     hash: '#/calculator',

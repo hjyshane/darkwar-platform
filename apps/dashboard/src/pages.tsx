@@ -127,6 +127,9 @@ const ParticipationPage = lazyPage(() =>
 const PlannerPage = lazyPage(() =>
   import('./features/planner/PlannerPage').then((m) => m.PlannerPage),
 );
+const SiegeSimPage = lazyPage(() =>
+  import('./features/siegeSim/SiegeSimPage').then((m) => m.SiegeSimPage),
+);
 const PlayerPage = lazyPage(() => import('./features/player/PlayerPage').then((m) => m.PlayerPage));
 const RankingsPanel = lazyPage(() =>
   import('./features/rankings/RankingsPanel').then((m) => m.RankingsPanel),
@@ -378,6 +381,7 @@ export const PAGES = {
   blackMoney: screen(() => <BlackGoldPage />),
   // Owner-or-admin at the policy level (0205).
   planner: screen(() => <PlannerPage />),
+  siegeSim: screen(() => <SiegeSimPage />),
   // The game's own tables, readable by every signed-in role (0283).
   calculator: screen(CalculatorScreen),
   basePlacement: screen(BasePlacementScreen),

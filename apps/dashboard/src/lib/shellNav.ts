@@ -187,7 +187,9 @@ function rankingBoards(ctx: NavContext): NavChild[] {
 
 /** What sits under Calculator (owner, 2026-11-20): its pages, then the
  * planner, which is a screen of its own filed here. The planner had been
- * archived since 2026-11-12; the wait-time page came off the season board. */
+ * archived since 2026-11-12; the wait-time page came off the season board.
+ * The siege simulator (0385) follows, for the alliance only: it plans with our
+ * members, so a community account is not offered it. */
 function calculatorChildren(ctx: NavContext): NavChild[] {
   const t = ctx.t ?? english;
   return [
@@ -204,6 +206,17 @@ function calculatorChildren(ctx: NavContext): NavChild[] {
       current: ctx.route === 'planner',
       screen: true,
     },
+    ...(ctx.isCommunity
+      ? []
+      : [
+          {
+            key: '#/siege-sim',
+            href: '#/siege-sim',
+            label: t('Siege simulator'),
+            current: ctx.route === 'siegeSim',
+            screen: true,
+          },
+        ]),
   ];
 }
 
@@ -330,8 +343,9 @@ function buildCommunityNav(ctx: NavContext): NavGroup[] {
     href: tab.hash,
     label: t(tab.label),
     icon: iconFor(tab.route),
-    // The planner is filed under it, so it stays current there too.
-    current: tab.route === ctx.route || ctx.route === 'planner',
+    // The planner and the siege simulator are filed under it, so it stays
+    // current there too.
+    current: tab.route === ctx.route || ctx.route === 'planner' || ctx.route === 'siegeSim',
     children: calculatorChildren(ctx),
   }));
   const guideTab = ctx.eventGuideTab ?? 'today';
@@ -565,7 +579,7 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
               '#/calculator',
               t('Tools'),
               'calculator',
-              route === 'calculator' || route === 'planner',
+              route === 'calculator' || route === 'planner' || route === 'siegeSim',
             ),
             children: calculatorChildren(ctx),
           },
