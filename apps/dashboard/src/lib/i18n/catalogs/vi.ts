@@ -2796,4 +2796,24 @@ export const vi: Catalog = {
   'This event could not be loaded.': 'Không tải được sự kiện này.',
   'Nothing recorded for this event in the range.':
     'Không có ghi nhận nào cho sự kiện này trong khoảng thời gian.',
+  // Participation: Capital Clash hours and the Soul Stone war (0385)
+  '[clash] Often': 'Thường xuyên',
+  '[clash] Sometimes': 'Thỉnh thoảng',
+  '[clash] Never': 'Không bao giờ',
+  'Not seen online': 'Không thấy trực tuyến',
+  Fought: 'Đã chiến đấu',
+  'Did not fight': 'Không chiến đấu',
+  'No war': 'Không có chiến tranh',
+  'Capital Clash hours': 'Giờ Capital Clash',
+  'Soul Stone war': 'Chiến tranh Soul Stone',
+  'The hours members are online could not be loaded ({error}).':
+    'Không tải được giờ trực tuyến của thành viên ({error}).',
+  'Seen online between 13:00 and 16:00 UTC, the hour before Capital Clash and the battle, on {days} of the last {of} days; seen online at all on {seen}.':
+    'Được thấy trực tuyến trong khoảng 13:00–16:00 UTC (một giờ trước Capital Clash và trận chiến) vào {days} trên {of} ngày gần nhất; tổng cộng được thấy trực tuyến {seen} ngày.',
+  'Fought in {done} of the {of} Soul Stone wars held for this alliance in the range.':
+    'Đã chiến đấu trong {done} trên {of} trận chiến tranh Soul Stone diễn ra cho liên minh này trong khoảng thời gian.',
+  'Capital Clash hours: the days a member was seen online between 13:00 and 16:00 UTC, the hour before Capital Clash starts and the battle itself. Seen online means online when the roster was swept, or logging off in that hour, so a member may play then more often than this shows. Often is {often} days or more of these {days}. At the clashes on 10-17 and 11-14, no member in the weaker half by power seen in those hours on fewer than three days of the fortnight before took part.':
+    'Giờ Capital Clash: số ngày thành viên được thấy trực tuyến trong khoảng 13:00–16:00 UTC, tức một giờ trước khi Capital Clash bắt đầu và chính trận chiến. Được thấy trực tuyến nghĩa là đang trực tuyến khi danh sách được quét, hoặc đăng xuất trong giờ đó, nên thành viên có thể chơi vào các giờ này thường xuyên hơn mức hiển thị. Thường xuyên là từ {often} ngày trở lên trong {days} ngày này. Ở các trận Clash ngày 17/10 và 14/11, không thành viên nào thuộc nửa yếu hơn theo sức mạnh mà được thấy vào các giờ này ít hơn ba ngày trong hai tuần trước đó đã tham gia.',
+  "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
+    'Chiến tranh Soul Stone: các trận thành viên đã chiến đấu, theo bảng thành viên của trận chiến (Furnace Fury trong báo cáo tham gia). Tuần không đọc được bảng cho liên minh này, chẳng hạn trận mà hai bên thỏa thuận không đánh, không được tính.',
 };

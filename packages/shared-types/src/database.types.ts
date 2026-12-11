@@ -12125,6 +12125,13 @@ export type Database = {
           steps_presence_known: number
         }[]
       }
+      member_online_hours: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          hours: Json
+          player_id: string
+        }[]
+      }
       member_participation: {
         Args: {
           p_donation_min?: number

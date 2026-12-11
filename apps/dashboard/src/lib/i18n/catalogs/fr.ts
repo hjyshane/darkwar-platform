@@ -2838,4 +2838,24 @@ export const fr: Catalog = {
   'This event could not be loaded.': 'Impossible de charger cet événement.',
   'Nothing recorded for this event in the range.':
     'Rien d’enregistré pour cet événement sur la période.',
+  // Participation: Capital Clash hours and the Soul Stone war (0385)
+  '[clash] Often': 'Souvent',
+  '[clash] Sometimes': 'Parfois',
+  '[clash] Never': 'Jamais',
+  'Not seen online': 'Jamais vu en ligne',
+  Fought: 'A combattu',
+  'Did not fight': "N'a pas combattu",
+  'No war': 'Pas de guerre',
+  'Capital Clash hours': 'Heures du Capital Clash',
+  'Soul Stone war': "Guerre des Pierres d'âme",
+  'The hours members are online could not be loaded ({error}).':
+    'Impossible de charger les heures de connexion des membres ({error}).',
+  'Seen online between 13:00 and 16:00 UTC, the hour before Capital Clash and the battle, on {days} of the last {of} days; seen online at all on {seen}.':
+    "Vu en ligne entre 13 h 00 et 16 h 00 UTC (l'heure avant le Capital Clash et la bataille) sur {days} des {of} derniers jours ; vu en ligne au total sur {seen}.",
+  'Fought in {done} of the {of} Soul Stone wars held for this alliance in the range.':
+    "A combattu dans {done} des {of} guerres des Pierres d'âme tenues pour cette alliance sur la période.",
+  'Capital Clash hours: the days a member was seen online between 13:00 and 16:00 UTC, the hour before Capital Clash starts and the battle itself. Seen online means online when the roster was swept, or logging off in that hour, so a member may play then more often than this shows. Often is {often} days or more of these {days}. At the clashes on 10-17 and 11-14, no member in the weaker half by power seen in those hours on fewer than three days of the fortnight before took part.':
+    "Heures du Capital Clash : les jours où le membre a été vu en ligne entre 13 h 00 et 16 h 00 UTC, l'heure avant le début du Capital Clash et la bataille elle-même. Vu en ligne signifie en ligne au moment du relevé de la liste, ou déconnecté pendant cette heure : un membre peut donc jouer à ces heures plus souvent que ce qui apparaît. Souvent : {often} jours ou plus sur ces {days}. Lors des clashs du 17/10 et du 14/11, aucun membre de la moitié la plus faible en puissance, vu à ces heures moins de trois jours dans la quinzaine précédente, n'a participé.",
+  "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
+    "Guerre des Pierres d'âme : les guerres que le membre a menées, d'après le tableau des membres de la guerre (Furnace Fury dans le rapport de participation). Une semaine sans tableau lu pour cette alliance, comme une guerre que les deux camps ont convenu de ne pas mener, n'est pas comptée.",
 };

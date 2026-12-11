@@ -2824,4 +2824,24 @@ export const es: Catalog = {
   'This event could not be loaded.': 'No se pudo cargar este evento.',
   'Nothing recorded for this event in the range.':
     'No hay nada registrado de este evento en el periodo.',
+  // Participation: Capital Clash hours and the Soul Stone war (0385)
+  '[clash] Often': 'A menudo',
+  '[clash] Sometimes': 'A veces',
+  '[clash] Never': 'Nunca',
+  'Not seen online': 'No visto en línea',
+  Fought: 'Combatió',
+  'Did not fight': 'No combatió',
+  'No war': 'Sin guerra',
+  'Capital Clash hours': 'Horas del Capital Clash',
+  'Soul Stone war': 'Guerra de Soul Stone',
+  'The hours members are online could not be loaded ({error}).':
+    'No se pudieron cargar las horas de conexión de los miembros ({error}).',
+  'Seen online between 13:00 and 16:00 UTC, the hour before Capital Clash and the battle, on {days} of the last {of} days; seen online at all on {seen}.':
+    'Visto en línea entre las 13:00 y las 16:00 UTC (la hora antes del Capital Clash y la batalla) en {days} de los últimos {of} días; visto en línea en total {seen}.',
+  'Fought in {done} of the {of} Soul Stone wars held for this alliance in the range.':
+    'Combatió en {done} de las {of} guerras de Soul Stone celebradas para esta alianza en el periodo.',
+  'Capital Clash hours: the days a member was seen online between 13:00 and 16:00 UTC, the hour before Capital Clash starts and the battle itself. Seen online means online when the roster was swept, or logging off in that hour, so a member may play then more often than this shows. Often is {often} days or more of these {days}. At the clashes on 10-17 and 11-14, no member in the weaker half by power seen in those hours on fewer than three days of the fortnight before took part.':
+    'Horas del Capital Clash: los días en que se vio al miembro en línea entre las 13:00 y las 16:00 UTC, la hora antes de que empiece el Capital Clash y la batalla misma. Visto en línea significa en línea cuando se barrió la lista, o desconectándose en esa hora, así que un miembro puede jugar a esas horas más a menudo de lo que se ve. A menudo es {often} días o más de estos {days}. En los Clash del 17/10 y del 14/11, ningún miembro de la mitad más débil por poder visto en esas horas menos de tres días en la quincena anterior participó.',
+  "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
+    'Guerra de Soul Stone: las guerras en que combatió el miembro, según el tablero de miembros de la guerra (Furnace Fury en el informe de participación). Una semana sin tablero leído para esta alianza, como una guerra que ambos bandos acordaron no librar, no se cuenta.',
 };

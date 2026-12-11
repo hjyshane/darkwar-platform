@@ -2780,4 +2780,24 @@ export const ko: Catalog = {
   'Show every member on this day': '이 날의 멤버 전체 보기',
   'This event could not be loaded.': '이 이벤트를 불러오지 못했어요.',
   'Nothing recorded for this event in the range.': '이 기간에 이 이벤트 기록이 없어요.',
+  // Participation: Capital Clash hours and the Soul Stone war (0385)
+  '[clash] Often': '자주',
+  '[clash] Sometimes': '가끔',
+  '[clash] Never': '안 맞음',
+  'Not seen online': '접속 기록 없음',
+  Fought: '출전',
+  'Did not fight': '안 함',
+  'No war': '전쟁 없음',
+  'Capital Clash hours': '수도전 시간대',
+  'Soul Stone war': '소울 스톤 쟁탈전',
+  'The hours members are online could not be loaded ({error}).':
+    '멤버 접속 시간대를 불러오지 못했어요({error}).',
+  'Seen online between 13:00 and 16:00 UTC, the hour before Capital Clash and the battle, on {days} of the last {of} days; seen online at all on {seen}.':
+    'UTC 13:00~16:00(수도전 한 시간 전부터 전투까지)에 접속한 날: 최근 {of}일 중 {days}일. 접속한 날은 모두 {seen}일.',
+  'Fought in {done} of the {of} Soul Stone wars held for this alliance in the range.':
+    '이 기간에 이 연맹이 치른 소울 스톤 쟁탈전 {of}번 중 {done}번 출전했어요.',
+  'Capital Clash hours: the days a member was seen online between 13:00 and 16:00 UTC, the hour before Capital Clash starts and the battle itself. Seen online means online when the roster was swept, or logging off in that hour, so a member may play then more often than this shows. Often is {often} days or more of these {days}. At the clashes on 10-17 and 11-14, no member in the weaker half by power seen in those hours on fewer than three days of the fortnight before took part.':
+    '수도전 시간대: UTC 13:00~16:00, 즉 수도전 시작 한 시간 전부터 전투가 끝날 때까지 접속한 날 수예요. 명단을 수집할 때 접속 중이었거나 그 시간에 로그아웃한 경우만 잡혀서, 실제로는 이보다 더 자주 그 시간에 플레이할 수 있어요. {days}일 중 {often}일 이상이면 자주예요. 10-17과 11-14 수도전에서, 전투력 하위 절반 중 직전 2주 동안 이 시간대 접속이 3일 미만이던 멤버는 한 명도 참여하지 않았어요.',
+  "Soul Stone war: the wars a member fought, from the war's member board (Furnace Fury on the participation report). A week with no board read for this alliance, such as a war both sides agreed not to fight, is not counted.":
+    '소울 스톤 쟁탈전: 쟁탈전 멤버 보드로 본 출전 횟수예요(참여 보고서의 Furnace Fury). 양쪽이 싸우지 않기로 합의한 주처럼 이 연맹의 보드를 읽지 못한 주는 세지 않아요.',
 };

@@ -17,6 +17,20 @@
 import { supabase } from '../../lib/supabase';
 import { type ParticipationRow, blackGoldExpected, tallyCounts } from './data';
 
+// Two figures beside the standing, for planning the battles that matter most
+// (2026-12-10). Neither changes a standing.
+//
+// CAPITAL CLASH HOURS. The clash has started at 14:00 UTC every time and ran
+// to about 15:20. At the two with evidence (CBFW, 10-17 and 11-14), no member
+// in the weaker half by power who was seen online between 13:00 and 16:00 UTC
+// on fewer than three of the fourteen days before took part (0 of 25); of
+// those seen then on three days or more, 56% of the weaker half did and 92% of
+// the stronger. The hours come from `member_online_hours` (0385), a floor.
+//
+// SOUL STONE WAR. The season's weekly war, read from its member board: the
+// participation report's Furnace Fury. A Tuesday with no board for this
+// alliance (12-01, when both sides agreed not to fight) is not a war held.
+
 /** One row of `member_activity` (0381). One per current member. */
 export interface ActivityRow {
   player_id: string;
@@ -66,6 +80,11 @@ export const RULES = {
   onlineCoreHours: 48,
   onlineActiveHours: 72,
   onlineDormantHours: 168,
+  /** UTC hours a member must be seen online in to count for Capital Clash:
+   * the hour before its 14:00 start, and the battle. */
+  clashHoursUtc: [13, 14, 15],
+  /** Days seen in those hours, per fourteen, to count as often there. */
+  clashOftenPerFortnight: 3,
 } as const;
 
 export interface Share {
@@ -155,22 +174,104 @@ export function judge(
   return { ...base, standing: short.length === 0 ? 'core' : 'active', reasons: short };
 }
 
+/** How a member's hours sit with Capital Clash. `none`: never seen online in
+ * the range, which says nothing about the hours. */
+export type ClashFit = 'often' | 'sometimes' | 'never' | 'none';
+
+export const CLASH_FITS: readonly ClashFit[] = ['often', 'sometimes', 'never', 'none'];
+
+export interface ClashHours {
+  /** Days in the range the member was seen online in the clash hours. */
+  days: number;
+  /** Whole game days in the range. */
+  of: number;
+  /** Days seen online at all. */
+  seen: number;
+  fit: ClashFit;
+}
+
+const CLASH_MASK = RULES.clashHoursUtc.reduce((mask, hour) => mask | (1 << hour), 0);
+
+/** The days needed to count as often there, in a range of `windowDays`. */
+export function clashOftenDays(windowDays: number): number {
+  return Math.ceil((windowDays * RULES.clashOftenPerFortnight) / 14);
+}
+
+/** One member's fit, from their hour masks by UTC date (0385). */
+export function clashHours(
+  hours: Readonly<Record<string, number>> | undefined,
+  windowDays: number,
+): ClashHours {
+  let days = 0;
+  let seen = 0;
+  for (const mask of Object.values(hours ?? {})) {
+    if (mask !== 0) seen += 1;
+    if ((mask & CLASH_MASK) !== 0) days += 1;
+  }
+  const fit: ClashFit =
+    seen === 0
+      ? 'none'
+      : days >= clashOftenDays(windowDays)
+        ? 'often'
+        : days > 0
+          ? 'sometimes'
+          : 'never';
+  return { days, of: windowDays, seen, fit };
+}
+
+/** The participation report's name for the Soul Stone war. */
+export const SOUL_STONE_KIND = 'furnace_fury';
+
+/** Wars fought of those held, or null when none was held in the range. */
+export function soulStoneShare(row: ParticipationRow | undefined): Share | null {
+  const tally = row?.typed_events[SOUL_STONE_KIND];
+  if (tally === undefined) return null;
+  const counts = tallyCounts(SOUL_STONE_KIND, tally);
+  const of = counts.attended + counts.missed;
+  return of === 0 ? null : { done: counts.attended, of };
+}
+
+export type SoulStoneKey = 'fought' | 'missed' | 'none';
+
+export const SOUL_STONE_KEYS: readonly SoulStoneKey[] = ['fought', 'missed', 'none'];
+
+/** Fought in any war of the range, in none of them, or no war to judge by. */
+export function soulStoneKey(share: Share | null): SoulStoneKey {
+  return share === null ? 'none' : share.done > 0 ? 'fought' : 'missed';
+}
+
 export interface JudgedMember {
   activity: ActivityRow;
   participation: ParticipationRow | undefined;
   judged: Judged;
+  /** Null when the hours could not be read. */
+  clash: ClashHours | null;
+  /** Null when no Soul Stone war was held for this alliance in the range. */
+  soulStone: Share | null;
 }
 
-/** Every member of the activity read, joined to their participation row. */
+/** Every member of the activity read, joined to their participation row and,
+ * when they were read, their hours. */
 export function judgeAll(
   activity: readonly ActivityRow[],
   participation: readonly ParticipationRow[],
   asOf: Date,
+  hours: readonly OnlineHoursRow[] | null = null,
+  windowDays = 14,
 ): JudgedMember[] {
   const byPlayer = new Map(participation.map((row) => [row.player_id, row]));
+  const hoursByPlayer =
+    hours === null ? null : new Map(hours.map((row) => [row.player_id, row.hours]));
   return activity.map((row) => {
     const match = byPlayer.get(row.player_id);
-    return { activity: row, participation: match, judged: judge(row, match, asOf) };
+    return {
+      activity: row,
+      participation: match,
+      judged: judge(row, match, asOf),
+      clash:
+        hoursByPlayer === null ? null : clashHours(hoursByPlayer.get(row.player_id), windowDays),
+      soulStone: soulStoneShare(match),
+    };
   });
 }
 
@@ -211,20 +312,36 @@ export interface MemberFilter {
   ranks: readonly string[];
   /** A member matches when ANY of their reasons is chosen. */
   reasons: readonly Reason[];
+  clash: readonly ClashFit[];
+  soulStone: readonly SoulStoneKey[];
   query: string;
 }
 
-export const NO_FILTER: MemberFilter = { standings: [], ranks: [], reasons: [], query: '' };
+export const NO_FILTER: MemberFilter = {
+  standings: [],
+  ranks: [],
+  reasons: [],
+  clash: [],
+  soulStone: [],
+  query: '',
+};
 
-type Facet = 'standings' | 'ranks' | 'reasons';
+type Facet = 'standings' | 'ranks' | 'reasons' | 'clash' | 'soulStone';
 
 export function isFiltered(filter: MemberFilter): boolean {
   return (
     filter.standings.length > 0 ||
     filter.ranks.length > 0 ||
     filter.reasons.length > 0 ||
+    filter.clash.length > 0 ||
+    filter.soulStone.length > 0 ||
     filter.query.trim() !== ''
   );
+}
+
+/** A member's clash fit, or 'none' when the hours were not read. */
+function fitOf(member: JudgedMember): ClashFit {
+  return member.clash?.fit ?? 'none';
 }
 
 /** Whether a member passes the filter, leaving one group out when asked: the
@@ -239,6 +356,12 @@ function passes(member: JudgedMember, filter: MemberFilter, skip?: Facet): boole
   }
   if (skip !== 'reasons' && filter.reasons.length > 0) {
     if (!judged.reasons.some((reason) => filter.reasons.includes(reason))) return false;
+  }
+  if (skip !== 'clash' && filter.clash.length > 0) {
+    if (!filter.clash.includes(fitOf(member))) return false;
+  }
+  if (skip !== 'soulStone' && filter.soulStone.length > 0) {
+    if (!filter.soulStone.includes(soulStoneKey(member.soulStone))) return false;
   }
   const needle = filter.query.trim().toLocaleLowerCase();
   if (needle !== '') {
@@ -259,6 +382,8 @@ export interface FacetCounts {
   standings: Record<Standing, number>;
   ranks: Record<string, number>;
   reasons: Record<Reason, number>;
+  clash: Record<ClashFit, number>;
+  soulStone: Record<SoulStoneKey, number>;
 }
 
 /** The number on each chip: members that would show if it were chosen, with
@@ -278,7 +403,15 @@ export function facetCounts(members: readonly JudgedMember[], filter: MemberFilt
     if (!passes(member, filter, 'reasons')) continue;
     for (const reason of member.judged.reasons) reasons[reason] += 1;
   }
-  return { standings, ranks, reasons };
+  const clash: Record<ClashFit, number> = { often: 0, sometimes: 0, never: 0, none: 0 };
+  for (const member of members) {
+    if (passes(member, filter, 'clash')) clash[fitOf(member)] += 1;
+  }
+  const soulStone: Record<SoulStoneKey, number> = { fought: 0, missed: 0, none: 0 };
+  for (const member of members) {
+    if (passes(member, filter, 'soulStone')) soulStone[soulStoneKey(member.soulStone)] += 1;
+  }
+  return { standings, ranks, reasons, clash, soulStone };
 }
 
 /** Add a choice to a group, or take it out if it is there. */
@@ -334,4 +467,21 @@ export async function fetchActivity(
     throw new Error(`activity query failed: ${error.message}`);
   }
   return { rows: (data ?? []) as unknown as ActivityRow[], asOf };
+}
+
+/** One row of `member_online_hours` (0385): UTC date -> a mask with bit h set
+ * for each hour h (UTC) the member was seen online. One per current member. */
+export interface OnlineHoursRow {
+  player_id: string;
+  hours: Record<string, number>;
+}
+
+/** The hours over whole game days only, [from, to): a fit judged on today's
+ * first hours would move through the day. */
+export async function fetchOnlineHours(from: string, to: string): Promise<OnlineHoursRow[]> {
+  const { data, error } = await supabase.rpc('member_online_hours', { p_from: from, p_to: to });
+  if (error) {
+    throw new Error(`hours query failed: ${error.message}`);
+  }
+  return (data ?? []) as unknown as OnlineHoursRow[];
 }
