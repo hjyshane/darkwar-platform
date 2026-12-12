@@ -44,6 +44,20 @@ export function inBox(members: readonly Member[], box: Box): string[] {
   });
 }
 
+/** What a tap or a box over these cities does with `team` chosen: puts them
+ * in it — or, when every one of them is in it already, takes them out, so the
+ * same tap or box twice is undone. Team 0 takes them out of any team. */
+export function paintTeams(
+  members: readonly Member[],
+  ids: readonly string[],
+  team: number,
+): Map<string, number | null> {
+  const teamOf = new Map(members.map((m) => [m.id, m.team]));
+  const already = team !== 0 && ids.every((id) => teamOf.get(id) === team);
+  const to = team === 0 || already ? null : team;
+  return new Map(ids.map((id) => [id, to]));
+}
+
 /** member id → team, for the search. */
 export function teamMap(members: readonly Member[]): Map<string, number> {
   return new Map(members.flatMap((m) => (m.team === undefined ? [] : [[m.id, m.team] as const])));

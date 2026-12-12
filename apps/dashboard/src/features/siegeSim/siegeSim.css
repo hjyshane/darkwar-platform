@@ -197,14 +197,33 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* Names hang under their dot, centred, outlined in the map's ground so they
+ * stay readable over a neighbour's dot. */
 .siege-map-label {
-  dominant-baseline: middle;
+  dominant-baseline: hanging;
   fill: var(--fg);
   paint-order: stroke;
   pointer-events: none;
   stroke: var(--bg-raised);
   stroke-width: 3;
+  text-anchor: middle;
   vector-effect: non-scaling-stroke;
+}
+
+/* A city the member search found: a ring, and its name in full. */
+.siege-map-found {
+  pointer-events: none;
+}
+
+.siege-map-found circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.siege-map-found text {
+  fill: var(--accent);
+  font-weight: 600;
 }
 
 .siege-map-box {

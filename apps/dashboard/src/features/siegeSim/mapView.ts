@@ -133,3 +133,41 @@ export function coreExtent(points: readonly { x: number; y: number }[]): Extent 
   const reach = Math.max(CORE_FLOOR, typical * CORE_REACH);
   return extentOf(points.filter((_, i) => (away[i] as number) <= reach));
 }
+
+/** Roughly how wide a character is, in ems: Hangul, CJK, full-width forms and
+ * anything past the basic plane (emoji) take a full em, the rest about 0.6.
+ * An estimate — the map has no text measuring to hand — erring wide. */
+function charEms(ch: string): number {
+  const code = ch.codePointAt(0) ?? 0;
+  const wide =
+    (code >= 0x1100 && code <= 0x11ff) ||
+    (code >= 0x2e80 && code <= 0x9fff) ||
+    (code >= 0xac00 && code <= 0xd7af) ||
+    (code >= 0xf900 && code <= 0xfaff) ||
+    (code >= 0xff00 && code <= 0xffef) ||
+    code > 0xffff;
+  return wide ? 1 : 0.6;
+}
+
+/** A name cut to about `px` pixels at `fontPx`, with an ellipsis when cut,
+ * so neighbouring names do not run into each other. Empty when not even one
+ * character and the ellipsis fit. */
+export function fitName(name: string, px: number, fontPx: number): string {
+  const chars = Array.from(name);
+  const width = (list: readonly string[]) => list.reduce((s, ch) => s + charEms(ch), 0) * fontPx;
+  if (width(chars) <= px) {
+    return name;
+  }
+  const room = px - 0.6 * fontPx;
+  let kept = 0;
+  let used = 0;
+  for (const ch of chars) {
+    const next = used + charEms(ch) * fontPx;
+    if (next > room) {
+      break;
+    }
+    used = next;
+    kept += 1;
+  }
+  return kept === 0 ? '' : `${chars.slice(0, kept).join('')}…`;
+}

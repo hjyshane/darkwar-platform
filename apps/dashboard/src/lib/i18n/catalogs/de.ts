@@ -3099,8 +3099,8 @@ export const de: Catalog = {
   'Clear teams': 'Teams leeren',
   'Back to the hive': 'Zurück zur Hive',
   'Box select': 'Rahmen ziehen',
-  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.':
-    'Strg + Mausrad oder zwei Finger zoomen. Mit gedrückter Strg-Taste oder im Modus Verschieben lässt sich die Karte ziehen.',
+  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map. A tap or a box over cities already in the team chosen takes them out.':
+    'Strg + Mausrad oder zwei Finger zoomen. Mit gedrückter Strg-Taste oder im Modus Verschieben lässt sich die Karte ziehen. Ein Tippen oder Rahmen über Städte, die schon im gewählten Team sind, nimmt sie heraus.',
   'Every city': 'Alle Städte',
   'What a drag does': 'Was Ziehen bewirkt',
   'Comes home': 'Kommt heim',
