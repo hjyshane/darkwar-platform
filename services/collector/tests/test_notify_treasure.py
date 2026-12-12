@@ -14,7 +14,13 @@ from datetime import UTC, datetime, timedelta
 import httpx
 
 from dw_collector.notify.compose import treasure_message
-from dw_collector.notify.worker import TREASURE_SEASON_ID, NotifyConfig, NotifyWorker, Row
+from dw_collector.notify.worker import (
+    TREASURE_SEASON_ID,
+    NotifyConfig,
+    NotifyWorker,
+    Row,
+    treasure_servers,
+)
 
 NOW = datetime(2026, 11, 10, 1, 10, 26, tzinfo=UTC)
 ROUTING: dict[str, Row] = {"treasure_spots": {"enabled": True, "channel": "season4"}}
@@ -165,6 +171,85 @@ def test_in_season_each_server_gets_its_own_list() -> None:
         ("season4", "Large Treasure Spots · #581 · 1"),
     ]
     assert all(m.event == "treasure_spots" for m in messages)
+
+
+def _three_servers() -> list[Row]:
+    return [
+        _site(),
+        _site(server_id=579, game_x=200, game_y=200),
+        _site(server_id=581, game_x=100, game_y=100),
+    ]
+
+
+def test_a_room_that_picked_servers_hears_only_about_those() -> None:
+    worker = _worker(
+        {"seasons": [_season(TREASURE_SEASON_ID)], "season_sites_live": _three_servers()}
+    )
+    routing: dict[str, Row] = {
+        "treasure_spots": {"enabled": True, "channel": "season4", "servers": [580, 581]}
+    }
+
+    messages = worker.treasure_candidates(routing)
+
+    assert [m.title for m in messages] == [
+        "Large Treasure Spots · #580 · 1",
+        "Large Treasure Spots · #581 · 1",
+    ]
+
+
+def test_an_empty_or_missing_pick_means_every_server() -> None:
+    # A room saved before picks existed has no `servers` at all; it must keep
+    # getting every server, not go quiet.
+    answers = {"seasons": [_season(TREASURE_SEASON_ID)], "season_sites_live": _three_servers()}
+    empty: dict[str, Row] = {
+        "treasure_spots": {"enabled": True, "channel": "season4", "servers": []}
+    }
+
+    assert len(_worker(answers).treasure_candidates(ROUTING)) == 3
+    assert len(_worker(answers).treasure_candidates(empty)) == 3
+
+
+def test_each_alliance_room_gets_its_own_pick() -> None:
+    worker = _worker(
+        {"seasons": [_season(TREASURE_SEASON_ID)], "season_sites_live": _three_servers()}
+    )
+    worker._alliance_routing = {
+        "ace": {"treasure_spots": {"enabled": True, "channel": "ace-s4", "servers": [579]}}
+    }
+    routing: dict[str, Row] = {
+        "treasure_spots": {"enabled": True, "channel": "season4", "servers": [580]}
+    }
+
+    messages = worker.treasure_candidates(routing)
+
+    assert [(m.channel, m.title) for m in messages] == [
+        ("season4", "Large Treasure Spots · #580 · 1"),
+        ("ace-s4", "Large Treasure Spots · #579 · 1"),
+    ]
+
+
+def test_one_channel_named_twice_gets_the_union_and_all_wins() -> None:
+    worker = _worker({})
+    worker._alliance_routing = {
+        "a": {"treasure_spots": {"enabled": True, "channel": "shared", "servers": [579]}},
+        "b": {"treasure_spots": {"enabled": True, "channel": "wide"}},
+    }
+    routing: dict[str, Row] = {
+        "treasure_spots": {"enabled": True, "channel": "shared", "servers": [580]}
+    }
+    assert worker._treasure_rooms(routing) == {"shared": {579, 580}, "wide": None}
+
+    worker._alliance_routing["c"] = {
+        "treasure_spots": {"enabled": True, "channel": "shared", "servers": []}
+    }
+    assert worker._treasure_rooms(routing)["shared"] is None
+
+
+def test_a_malformed_pick_falls_back_to_every_server() -> None:
+    assert treasure_servers(None) is None
+    assert treasure_servers({"servers": "580"}) is None
+    assert treasure_servers({"servers": [True, "580"]}) is None
+    assert treasure_servers({"servers": [580, "x", 581]}) == {580, 581}
 
 
 def test_a_row_without_a_game_coordinate_is_left_out_not_guessed() -> None:

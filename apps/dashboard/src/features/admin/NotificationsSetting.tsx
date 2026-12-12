@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { FreshnessBadge } from '../../components/FreshnessBadge';
 import { Select } from '../../components/ui/Select';
 import { supabase } from '../../lib/supabase';
+import { useTrackedServers } from '../../lib/trackedServers';
 
 /** Discord webhooks, and which events go down them.
  *
@@ -30,8 +31,23 @@ interface Channel {
   last_error: string | null;
 }
 
+interface Route {
+  channel: string;
+  enabled: boolean;
+  /** Only on an event that takes a server pick. Absent or empty: every server. */
+  servers?: number[];
+}
+
 interface Routing {
-  [event: string]: { channel: string; enabled: boolean } | undefined;
+  [event: string]: Route | undefined;
+}
+
+/** `servers` with one server ticked or unticked, ascending. */
+function toggleServer(servers: readonly number[] | undefined, id: number): number[] {
+  const current = servers ?? [];
+  return current.includes(id)
+    ? current.filter((s) => s !== id)
+    : [...current, id].sort((a, b) => a - b);
 }
 
 /** The events the worker knows how to send. Listed here rather than derived from
@@ -54,7 +70,13 @@ interface Routing {
  * No migration either: the routing lives in one `app_settings` jsonb blob and an
  * absent key reads as off.
  */
-const EVENTS: { event: string; label: string; note: string }[] = [
+const EVENTS: {
+  event: string;
+  label: string;
+  note: string;
+  /** Takes a pick of servers, saved as the route's `servers` (2026-12-12). */
+  servers?: true;
+}[] = [
   {
     event: 'rank_period',
     label: 'Rank period built',
@@ -123,14 +145,15 @@ const EVENTS: { event: string; label: string; note: string }[] = [
   {
     event: 'treasure_spots',
     label: 'Large Treasure Spots on the map',
-    note: 'Every Large Treasure Spot the sweep can see — the lanterns still hiding one and the spots already open — as a list of the game’s own coordinates (#580[X:456 Y:261]), one message per server whenever the list changes. Only while Season 4 is the current season; off-season it sends nothing even when switched on.',
+    note: 'Every Large Treasure Spot the sweep can see — the lanterns still hiding one and the spots already open — as a list of the game’s own coordinates (#580[X:456 Y:261]), one message per server whenever the list changes. Tick servers to hear about only those; none ticked means every server the sweep covers. Only while Season 4 is the current season; off-season it sends nothing even when switched on.',
+    servers: true,
   },
 ];
 
 /** What a row's switch and channel add up to, when that is "nothing is sent"
  * for a reason the row does not show at a glance. Null when it posts, or when
  * it is plainly off (no channel, no tick). */
-function routeState(route: { channel: string; enabled: boolean }): string | null {
+function routeState(route: Route): string | null {
   if (route.enabled && route.channel === '') {
     return 'On, but no channel picked: nothing is sent.';
   }
@@ -195,6 +218,7 @@ export function NotificationsSetting() {
     queryKey: ['discord-notifications'],
     queryFn: fetchAll,
   });
+  const tracked = useTrackedServers();
 
   function report(text: string, bad = false): void {
     setFailed(bad);
@@ -455,7 +479,9 @@ export function NotificationsSetting() {
                       ...routing,
                       // Choosing where an event goes is asking for it to go
                       // there; clearing the channel leaves the switch alone.
+                      // Spread first so a server pick survives a new channel.
                       [entry.event]: {
+                        ...current,
                         channel: chosen,
                         enabled: chosen === '' ? current.enabled : true,
                       },
@@ -472,6 +498,41 @@ export function NotificationsSetting() {
                 </Select>
               </div>
               {state && <p className="announce-list__state">{state}</p>}
+              {entry.servers && (
+                <fieldset className="announce-list__servers" disabled={saveRouting.isPending}>
+                  <legend>
+                    Servers{' '}
+                    <span className="subtle">
+                      {(current.servers ?? []).length === 0
+                        ? '— none ticked: every server'
+                        : `— only ${(current.servers ?? []).map((s) => `#${s}`).join(', ')}`}
+                    </span>
+                  </legend>
+                  {/* The tracked group, plus anything picked that has since left
+                      it, so a pick can always be unticked. */}
+                  {[...new Set([...tracked, ...(current.servers ?? [])])]
+                    .sort((a, b) => a - b)
+                    .map((id) => (
+                      <label className="check" key={id}>
+                        <input
+                          aria-label={`${entry.label} on server ${id}`}
+                          checked={(current.servers ?? []).includes(id)}
+                          onChange={() =>
+                            saveRouting.mutate({
+                              ...routing,
+                              [entry.event]: {
+                                ...current,
+                                servers: toggleServer(current.servers, id),
+                              },
+                            })
+                          }
+                          type="checkbox"
+                        />{' '}
+                        #{id}
+                      </label>
+                    ))}
+                </fieldset>
+              )}
               <p className="stat-note">{entry.note}</p>
             </li>
           );
