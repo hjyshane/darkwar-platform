@@ -113,6 +113,11 @@ const EVENTS: {
     note: 'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. Sent by the database, like calendar reminders.',
   },
   {
+    event: 'member_attacked',
+    label: 'Member under attack (kill day)',
+    note: 'On the kill day only (Saturday 02:00 to Sunday 02:00 UTC): when enemies hit a member’s base, the member is named here and mentioned if their account has Discord linked. A rally on them is told at once, with when it sets off; attacks at most every ten minutes per member, with a count and who hit them. Attacks land seconds after they show on the map, so this says “being hit”, not “coming”. Only what the collector’s map view sees: keep the hive on its screen. Sent by the database, like calendar reminders.',
+  },
+  {
     event: 'gift_key_expired',
     label: 'Gift Center key expired',
     note: 'When the Gift Center refuses a member’s key, that member is mentioned here with a link to scan the QR again — their codes wait until they do. Only a character linked to an account with Discord linked, only while this alliance still sends it codes (not Left out), and once per expiry. Keys are found expired only when a code is sent with them, so these come in a burst as a new code goes out. Sent by the database, like calendar reminders.',

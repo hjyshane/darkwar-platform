@@ -1,0 +1,57 @@
+{
+  "observation_id": "7c2d4e6f-8a1b-5c3d-9e4f-1a2b3c4d5e03",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "push.world.march.world.get.new",
+  "captured_at": "2026-12-05T02:02:00.000000+00:00",
+  "collected_from_server_id": 580,
+  "schema_version": 1,
+  "payload": {
+    "serverId": 580,
+    "marchInfos": [
+      "not a march",
+      null,
+      {
+        "ownerUid": "9200000001000585",
+        "server": 580,
+        "target": 11,
+        "targetUuid": 1357000000000000501,
+        "type": [0],
+        "uuid": 1446000000000000010
+      },
+      {
+        "ownerUid": "9200000001000585",
+        "server": 580,
+        "target": 11,
+        "targetUuid": 1357000000000000501,
+        "type": 0,
+        "uuid": true
+      },
+      {
+        "ownerUid": "9200000001000585",
+        "server": 580,
+        "target": 11,
+        "targetUuid": -5,
+        "type": 0,
+        "uuid": 1446000000000000011
+      },
+      {
+        "ownerUid": "9200000001000585",
+        "server": "five-eighty",
+        "target": 11,
+        "targetUuid": 1357000000000000501,
+        "type": 0,
+        "uuid": 1446000000000000012
+      },
+      {
+        "armyWeight": -1,
+        "inBattle": "yes",
+        "ownerUid": "9200000001000585",
+        "server": 580,
+        "target": "11",
+        "targetUuid": "1357000000000000505",
+        "type": "0",
+        "uuid": "1446000000000000013"
+      }
+    ]
+  }
+}

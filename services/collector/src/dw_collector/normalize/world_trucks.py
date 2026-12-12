@@ -39,7 +39,7 @@ from datetime import UTC, datetime
 from typing import Any, TypeGuard
 
 from dw_collector.models import NormalizedRow, Observation, entry_idempotency_key
-from dw_collector.normalize import march_speeds, pass_sightings
+from dw_collector.normalize import city_attacks, march_speeds, pass_sightings
 from dw_collector.registry import register
 
 # 1.1.0: a listed truck's escort squad (squadNo, power, heroInfo) goes to
@@ -298,12 +298,13 @@ def normalize_info(observation: Observation) -> list[NormalizedRow]:
 @register("push.world.march.new")
 def normalize_march(observation: Observation) -> list[NormalizedRow]:
     """The truck as a march, the monthly pass any march shows its owner holds,
-    and the speed of a march on the move."""
+    the speed of a march on the move, and a march aimed at a city."""
     payload = observation.payload
     return (
         _march_rows(observation, payload)
         + pass_sightings.sighting_rows(observation, payload)
         + march_speeds.speed_rows(observation, payload)
+        + city_attacks.attack_rows(observation, payload)
     )
 
 
@@ -335,6 +336,7 @@ def normalize_viewport_marches(observation: Observation) -> list[NormalizedRow]:
             _march_rows(observation, march)
             + pass_sightings.sighting_rows(observation, march)
             + march_speeds.speed_rows(observation, march)
+            + city_attacks.attack_rows(observation, march)
         )
         for row in found:
             if row.idempotency_key in seen:

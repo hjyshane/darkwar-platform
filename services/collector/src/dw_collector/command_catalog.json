@@ -179,6 +179,18 @@
       "verdict": "재캡처 필요"
     },
     {
+      "command": "push.alliance.attacker.add",
+      "status": "reference",
+      "verdict": "참고 (2026-12-12) — 연맹원을 친 적의 uid만, 피해자 없음",
+      "note": "{uid, expire}: an enemy who hit somebody in the alliance, marked for an hour (expire = push + 3,600,000 ms). 3,222 pushes on the 2026-12-05 kill day, all between 02:00 and 01:59 UTC. It never says WHO was hit, so the attack alert reads the march instead (world_attack_marches, 0397)"
+    },
+    {
+      "command": "get.world.attacker.info",
+      "status": "reference",
+      "verdict": "참고 (2026-12-12) — 표시된 적의 도시 위치",
+      "note": "arr[] of {uid, p, bId}: each marked attacker's city (p = y*1000+x, bId 400000 = a city) on the map named by server. The attackers push.alliance.attacker.add marks, where they stand - not whom they hit"
+    },
+    {
       "command": "push.world.point.update",
       "status": "promoted",
       "verdict": "승격 (2026-10-18 · 파서 1.0.0, 0287)"
@@ -207,8 +219,8 @@
     {
       "command": "push.world.march.world.get.new",
       "status": "promoted",
-      "verdict": "승격 완료 (2026-11-18 · world_trucks 파서 1.2.0, 0334; 2026-12-11 월정액 테두리·차량 → player_pass_sightings 1.0.0, 0391; 2026-12-11 행군 속도 → player_march_speeds 1.0.0, 0394)",
-      "note": "the marches drawn on whatever map the camera is on (marchInfos, serverId); type 15 is a Dark Syndicate truck and goes to world_truck_snapshots like push.world.march.new, which only covers the collector's own server. Every march, truck or not, also shows its owner's monthly pass when it wears the pass frame (headSkinId 20002, headSkinET ms) or drives the pass vehicle (skinId 40016, skinExpireTime ms): those go to player_pass_sightings (0391). A march out of a member's own (type 0) or into a rally (type 1), on the move (status 1), also goes to player_march_speeds (0394): its speed in tiles a second, its ends, start and squad slot, for the siege simulator. Nothing else of other marches is stored"
+      "verdict": "승격 완료 (2026-11-18 · world_trucks 파서 1.2.0, 0334; 2026-12-11 월정액 테두리·차량 → player_pass_sightings 1.0.0, 0391; 2026-12-11 행군 속도 → player_march_speeds 1.0.0, 0394; 2026-12-12 도시를 노린 행군(공격·정찰·집결) → world_attack_marches 1.0.0, 0397)",
+      "note": "the marches drawn on whatever map the camera is on (marchInfos, serverId); type 15 is a Dark Syndicate truck and goes to world_truck_snapshots like push.world.march.new, which only covers the collector's own server. Every march, truck or not, also shows its owner's monthly pass when it wears the pass frame (headSkinId 20002, headSkinET ms) or drives the pass vehicle (skinId 40016, skinExpireTime ms): those go to player_pass_sightings (0391). A march out of a member's own (type 0) or into a rally (type 1), on the move (status 1), also goes to player_march_speeds (0394): its speed in tiles a second, its ends, start and squad slot, for the siege simulator. A march aimed at a city - (type 0, target 11) attack, (4, 17) scout, (1, 12) rally - goes to world_attack_marches (0397), one row per march at its first sighting, its targetUuid being the city tile's own id (world_city_snapshots raw \"100\"); the database mentions a member in Discord when an enemy hits them on the kill day. Nothing else of other marches is stored"
     },
     {
       "command": "get.battlepass.info",
