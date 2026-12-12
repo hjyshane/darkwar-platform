@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Member } from './model';
-import { autoTeams, inBox, pointOf, teamMap, withTeams } from './teams';
+import { autoTeams, inBox, paintTeams, pointOf, teamMap, withTeams } from './teams';
 
 const at = (id: string, x: number, y: number, team?: number): Member => ({
   id,
@@ -64,5 +64,33 @@ describe('teams', () => {
     expect(next[0]?.team).toBeUndefined();
     expect(next[1]?.team).toBe(2);
     expect(teamMap(next)).toEqual(new Map([['b', 2]]));
+  });
+
+  it('puts tapped or boxed cities in the team chosen, and takes them out when all are in it', () => {
+    const members = [at('a', 1, 1, 2), at('b', 2, 2, 2), at('c', 3, 3, 1), at('d', 4, 4)];
+    // Some are not in Team 2 yet: all go in.
+    expect(paintTeams(members, ['a', 'c', 'd'], 2)).toEqual(
+      new Map([
+        ['a', 2],
+        ['c', 2],
+        ['d', 2],
+      ]),
+    );
+    // Every one is in Team 2 already: the same box takes them out.
+    expect(paintTeams(members, ['a', 'b'], 2)).toEqual(
+      new Map([
+        ['a', null],
+        ['b', null],
+      ]),
+    );
+    // A tap on one already in the team is the same rule with one city.
+    expect(paintTeams(members, ['c'], 1)).toEqual(new Map([['c', null]]));
+    // "No team" chosen takes them out of whatever team they are in.
+    expect(paintTeams(members, ['a', 'c'], 0)).toEqual(
+      new Map([
+        ['a', null],
+        ['c', null],
+      ]),
+    );
   });
 });

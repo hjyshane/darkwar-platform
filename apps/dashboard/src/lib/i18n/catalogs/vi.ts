@@ -3072,8 +3072,8 @@ export const vi: Catalog = {
   'Clear teams': 'Xóa các đội',
   'Back to the hive': 'Về Hive',
   'Box select': 'Chọn bằng khung',
-  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.':
-    'Ctrl + cuộn chuột hoặc chụm hai ngón để thu phóng. Giữ Ctrl, hoặc chuyển sang Di chuyển, để kéo bản đồ.',
+  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map. A tap or a box over cities already in the team chosen takes them out.':
+    'Ctrl + cuộn chuột hoặc chụm hai ngón để thu phóng. Giữ Ctrl, hoặc chuyển sang Di chuyển, để kéo bản đồ. Chạm hoặc khoanh các thành đã ở trong đội đã chọn sẽ đưa chúng ra khỏi đội.',
   'Every city': 'Tất cả thành',
   'What a drag does': 'Kéo để làm gì',
   'Comes home': 'Về nhà',

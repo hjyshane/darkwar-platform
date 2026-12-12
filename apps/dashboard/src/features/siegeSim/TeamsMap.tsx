@@ -20,6 +20,7 @@ import {
   type MapView,
   coreExtent,
   extentOf,
+  fitName,
   fitView,
   panned,
   viewBoxOf,
@@ -35,10 +36,15 @@ const DRAG_PX = 4;
 const DOT_PX = 5;
 /** Closest a dot is drawn, in tiles: a city's own size. */
 const DOT_TILES = 0.6;
-/** Pixels per tile from which names are drawn beside the dots: cities stand
- * about three tiles apart, and a name wants about sixty pixels. */
-const LABEL_SCALE = 20;
-const LABEL_PX = 11;
+/** Pixels per tile from which names are drawn under the dots, cut to the
+ * room a city has: cities stand about three tiles apart, so at this zoom a
+ * name gets about thirty pixels — a few letters, enough to tell who is who.
+ * Closer in, it gets the whole name. */
+const LABEL_SCALE = 11;
+const LABEL_TILES = 3;
+const LABEL_PX = 10;
+/** The ring round a city the member search found. */
+const RING_PX = 4;
 /** The strip at the top the buttons lie over, kept clear when fitting. */
 const TOOLS_PX = 48;
 /** Kept clear round a fitted frame, so an edge city's dot is whole. */
@@ -81,11 +87,14 @@ export function citiesOf(members: readonly Member[]): MapCity[] {
 export function TeamsMap({
   cities,
   colour,
+  found = null,
   onPick,
   onPickBox,
 }: {
   cities: readonly MapCity[];
   colour: (team: number | undefined) => string;
+  /** The cities a search found: ringed, and named in full at any zoom. */
+  found?: ReadonlySet<string> | null;
   /** A tap on one city. */
   onPick: (id: string) => void;
   /** A box dragged over the map, in the game's coordinates. */
@@ -310,6 +319,14 @@ export function TeamsMap({
         {tiles.map(({ city, p }) => {
           const at = toSvg(p);
           const where = `${city.name} (${p.x}, ${p.y})`;
+          const isFound = found?.has(city.id) ?? false;
+          // Found cities are named in full in the layer above; the rest are
+          // cut to their room so neighbours' names do not run together.
+          const name = isFound
+            ? ''
+            : labelled
+              ? fitName(city.name, LABEL_TILES * shown.scale - 4, LABEL_PX)
+              : '';
           return (
             <g data-city={city.id} key={city.id}>
               <circle cx={at.x + 0.5} cy={at.y + 0.5} fill={colour(city.team)} r={r}>
@@ -319,19 +336,38 @@ export function TeamsMap({
                     : `${where} · ${t('Team {n}', { n: city.team })}`}
                 </title>
               </circle>
-              {labelled && (
+              {name !== '' && (
                 <text
                   className="siege-map-label"
                   fontSize={LABEL_PX / shown.scale}
-                  x={at.x + 0.5 + r * 1.3}
-                  y={at.y + 0.5}
+                  x={at.x + 0.5}
+                  y={at.y + 0.5 + r + 2 / shown.scale}
                 >
-                  {city.name}
+                  {name}
                 </text>
               )}
             </g>
           );
         })}
+        {found !== null &&
+          tiles
+            .filter(({ city }) => found.has(city.id))
+            .map(({ city, p }) => {
+              const at = toSvg(p);
+              return (
+                <g className="siege-map-found" key={`found-${city.id}`}>
+                  <circle cx={at.x + 0.5} cy={at.y + 0.5} r={r + RING_PX / shown.scale} />
+                  <text
+                    className="siege-map-label"
+                    fontSize={(LABEL_PX + 1) / shown.scale}
+                    x={at.x + 0.5}
+                    y={at.y + 0.5 + r + (RING_PX + 2) / shown.scale}
+                  >
+                    {city.name}
+                  </text>
+                </g>
+              );
+            })}
         {drag !== null && (
           <rect
             className="siege-map-box"

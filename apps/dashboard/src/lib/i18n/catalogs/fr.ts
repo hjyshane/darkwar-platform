@@ -3116,8 +3116,8 @@ export const fr: Catalog = {
   'Clear teams': 'Effacer les équipes',
   'Back to the hive': 'Revenir à la Hive',
   'Box select': 'Sélection par cadre',
-  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.':
-    'Ctrl + molette ou pincer pour zoomer. Maintenez Ctrl, ou passez en Déplacer, pour faire glisser la carte.',
+  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map. A tap or a box over cities already in the team chosen takes them out.':
+    "Ctrl + molette ou pincer pour zoomer. Maintenez Ctrl, ou passez en Déplacer, pour faire glisser la carte. Toucher ou encadrer des villes déjà dans l'équipe choisie les en retire.",
   'Every city': 'Toutes les villes',
   'What a drag does': 'Effet du glisser',
   'Comes home': 'Rentre',

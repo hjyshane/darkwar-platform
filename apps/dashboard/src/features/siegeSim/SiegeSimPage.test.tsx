@@ -377,6 +377,31 @@ describe('the siege simulator', () => {
       (screen.getByRole('combobox', { name: 'Team for Weak' }) as HTMLSelectElement).value,
     ).toBe('4');
     expect(screen.getByText('Teams changed. Save to keep them.')).toBeTruthy();
+    // The same tap again takes Weak back out.
+    fireEvent.pointerDown(dot);
+    fireEvent.pointerUp(dot);
+    expect(
+      (screen.getByRole('combobox', { name: 'Team for Weak' }) as HTMLSelectElement).value,
+    ).toBe('0');
+  });
+
+  it('rings and names on the map the members a search finds', async () => {
+    mock.data = data({
+      members: MEMBERS.map((m) => ({
+        ...m,
+        pos: { a: 438405, b: 440405, c: 470440 }[m.id] ?? null,
+      })),
+    });
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'Teams' }));
+    expect(document.querySelectorAll('.siege-map-found')).toHaveLength(0);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search a member' }), {
+      target: { value: 'wea' },
+    });
+    const rings = document.querySelectorAll('.siege-map-found');
+    expect(rings).toHaveLength(1);
+    expect(rings[0]?.textContent).toBe('Weak');
   });
 
   it('keeps the chosen team in the picker after its last member leaves it', async () => {
