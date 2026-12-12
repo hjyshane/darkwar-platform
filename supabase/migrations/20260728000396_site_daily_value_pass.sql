@@ -312,8 +312,10 @@ begin
      where r.pos <= 99
        and jsonb_typeof(r.cell) = 'object'
        and jsonb_typeof(r.cell -> 'free') = 'object'
-       and r.cell -> 'free' ->> 'status' = '1'
-       and (r.cell -> 'day' is null or r.cell ->> 'day' = r.pos::text)
+       -- The number 1, as the page's `1 === status`; not the string "1".
+       and r.cell -> 'free' -> 'status' = '1'::jsonb
+       -- A missing or null day is the position itself.
+       and coalesce(r.cell ->> 'day', r.pos::text) = r.pos::text
      order by r.pos
      limit 60;
     get diagnostics v_pass_claims = row_count;

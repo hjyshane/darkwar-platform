@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(17);
+select plan(18);
 
 -- --------------------------------------------------------------- fixtures
 insert into public.alliances (alliance_id, server_id, external_id, current_name, is_own, member_count)
@@ -99,21 +99,36 @@ select is(
 
 -- ----------------------------------------------------------------- the claims
 -- Made-up answer: tier 1 claimed, 2 and 3 available (2 with a paid cell
--- available too), 4 locked, the fifth entry calling itself day 9.
+-- available too), 4 locked, the fifth entry calling itself day 9, the sixth
+-- with no free cell, the seventh with status "1" as a string (the page's
+-- `1 === status` would not light it), the eighth with a null day.
 select pg_temp.read_all(9396000000000001,
-  '{"code":0,"curDay":5,"advUnlock":0,"supUnlock":0,"reward":['
+  '{"code":0,"curDay":8,"advUnlock":0,"supUnlock":0,"reward":['
   || '{"day":1,"free":{"status":2},"adv":{"status":0}},'
   || '{"day":2,"free":{"status":1},"adv":{"status":1}},'
   || '{"day":3,"free":{"status":1},"sup":{"status":1}},'
   || '{"day":4,"free":{"status":0}},'
-  || '{"day":9,"free":{"status":1}}]}');
+  || '{"day":9,"free":{"status":1}},'
+  || '{"day":6,"adv":{"status":1}},'
+  || '{"day":7,"free":{"status":"1"}},'
+  || '{"day":null,"free":{"status":1}}]}');
 
 select is(pg_temp.queued(9396000000000001),
   'sendwarpass.php {"day": 2, "tier": "free"}; sendwarpass.php {"day": 3, "tier": "free"}; '
-  || 'getwarpass.php',
+  || 'sendwarpass.php {"day": 8, "tier": "free"}; getwarpass.php',
   'each available free cell once, by position; no paid cell; an entry whose day '
-  || 'disagrees with its place is skipped; then the pass read back - and only the pass, '
-  || 'since nothing else was claimed');
+  || 'disagrees with its place, one without a free cell and a status that is not the '
+  || 'number 1 are skipped; a null day is its place; then the pass read back - and only '
+  || 'the pass, since nothing else was claimed');
+select is(
+  (select string_agg(
+            (internal.site_daily_claim_body(endpoint, 9396000000000001,
+               '2a190807-ed0c-4b1a-8928-37465a5b6c01', 'en', params)
+             - 'uid' - 'uuid' - 'fromkoc' - 'lang')::text, '; ' order by step_id)
+     from internal.site_daily_steps
+    where game_uid = 9396000000000001 and endpoint = 'sendwarpass.php'),
+  '{"day": 2, "tier": "free"}; {"day": 3, "tier": "free"}; {"day": 8, "tier": "free"}',
+  'and what is planned is what the claim body sends');
 
 select pg_temp.read_all(9396000000000002, null);
 select is(pg_temp.queued(9396000000000002), '', 'a character that only reads claims nothing');
