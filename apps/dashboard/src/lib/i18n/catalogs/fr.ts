@@ -3114,6 +3114,12 @@ export const fr: Catalog = {
   'Cities where the map last saw them, or the rally they were last worked out from. Drag a box over cities to put them in the team chosen, or click one.':
     "Villes là où la carte les a vues en dernier, sinon déduites du dernier ralliement. Tracez un cadre sur des villes pour les mettre dans l'équipe choisie, ou cliquez sur une.",
   'Clear teams': 'Effacer les équipes',
+  'Back to the hive': 'Revenir à la Hive',
+  'Box select': 'Sélection par cadre',
+  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.':
+    'Ctrl + molette ou pincer pour zoomer. Maintenez Ctrl, ou passez en Déplacer, pour faire glisser la carte.',
+  'Every city': 'Toutes les villes',
+  'What a drag does': 'Effet du glisser',
   'Comes home': 'Rentre',
   'Every squad out comes home': 'Toutes les escouades sorties rentrent',
   'Garrison CP': 'PC de la garnison',

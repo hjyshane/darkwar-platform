@@ -161,28 +161,102 @@
   padding-top: var(--space-3);
 }
 
-/* The Teams tab (0394): the hive's cities, a box being dragged, team colours. */
+/* The Teams tab (0394): the hive's cities, a box being dragged, team colours.
+ * A fixed height rather than the picture's own shape: the viewBox follows the
+ * window (mapView.ts), so a frame hundreds of tiles wide no longer squashes
+ * the map into a strip. */
+.siege-map-frame {
+  height: clamp(18rem, 62vh, 36rem);
+  margin: var(--space-2) 0;
+  position: relative;
+}
+
 .siege-map {
   background: var(--bg-raised);
   border-radius: var(--radius-sm);
   cursor: crosshair;
   display: block;
-  margin: var(--space-2) 0;
-  max-height: 28rem;
+  height: 100%;
   touch-action: none;
+  user-select: none;
   width: 100%;
 }
 
+.siege-map--move {
+  cursor: grab;
+}
+
+.siege-map--move:active {
+  cursor: grabbing;
+}
+
+/* Strokes in screen pixels, whatever the zoom. */
 .siege-map circle {
   stroke: var(--bg);
-  stroke-width: 0.12;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.siege-map-label {
+  dominant-baseline: middle;
+  fill: var(--fg);
+  paint-order: stroke;
+  pointer-events: none;
+  stroke: var(--bg-raised);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
 }
 
 .siege-map-box {
   fill: var(--accent);
   fill-opacity: 0.15;
   stroke: var(--accent);
-  stroke-width: 0.15;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Laid over the map's corners, like the hive map's controls. */
+.siege-map-modes,
+.siege-map-tools {
+  background: color-mix(in srgb, var(--bg-raised) 88%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  display: flex;
+  font-size: var(--text-sm);
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  position: absolute;
+  top: 8px;
+}
+
+.siege-map-modes {
+  left: 8px;
+}
+
+/* A narrow column down the right edge, like the hive map's: in a row with
+ * worded buttons it wrapped to three rows on a phone and covered the hive. */
+.siege-map-tools {
+  flex-direction: column;
+  right: 8px;
+}
+
+.siege-map-modes button,
+.siege-map-tools button {
+  align-items: center;
+  display: inline-flex;
+  height: 1.9rem;
+  justify-content: center;
+  line-height: 1;
+  min-width: 1.9rem;
+  padding: 0 0.5rem;
+}
+
+.siege-map-modes button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
 }
 
 .siege-swatch {

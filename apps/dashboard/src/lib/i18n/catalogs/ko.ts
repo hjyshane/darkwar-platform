@@ -3052,6 +3052,12 @@ export const ko: Catalog = {
   'Cities where the map last saw them, or the rally they were last worked out from. Drag a box over cities to put them in the team chosen, or click one.':
     '도시 위치는 지도에서 마지막으로 본 곳, 없으면 마지막 집결에서 추정한 곳이에요. 도시들 위로 상자를 끌거나 하나를 누르면 고른 팀에 들어가요.',
   'Clear teams': '팀 모두 지우기',
+  'Back to the hive': 'Hive로 돌아가기',
+  'Box select': '상자 선택',
+  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.':
+    'Ctrl + 휠이나 두 손가락으로 확대·축소해요. Ctrl을 누른 채 끌거나 이동으로 바꾸면 지도를 움직여요.',
+  'Every city': '모든 도시',
+  'What a drag does': '끌기 동작',
   'Comes home': '귀환',
   'Every squad out comes home': '나간 부대 전부의 귀환 기준',
   'Garrison CP': '수비대 CP',

@@ -2982,6 +2982,12 @@ export const zh: Catalog = {
   'Cities where the map last saw them, or the rally they were last worked out from. Drag a box over cities to put them in the team chosen, or click one.':
     '城市位置取自地图最后一次看到的地方，否则取自最近一次集结的推算。在城市上拖出方框可放入所选队伍，也可单击一个城市。',
   'Clear teams': '清除队伍',
+  'Back to the hive': '回到 hive',
+  'Box select': '框选',
+  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.':
+    '按住 Ctrl 滚动滚轮或双指捏合可缩放。按住 Ctrl 或切换到“移动”即可拖动地图。',
+  'Every city': '全部城市',
+  'What a drag does': '拖动的作用',
   'Comes home': '回城',
   'Every squad out comes home': '所有派出部队的回城方式',
   'Garrison CP': '驻防战力',

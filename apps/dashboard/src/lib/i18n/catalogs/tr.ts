@@ -3079,6 +3079,12 @@ export const tr: Catalog = {
   'Cities where the map last saw them, or the rally they were last worked out from. Drag a box over cities to put them in the team chosen, or click one.':
     'Şehirler haritanın onları son gördüğü yerde, yoksa son toplanmadan çıkarılan yerde. Şehirlerin üzerine kutu sürükleyin ya da birine tıklayın; seçilen takıma girerler.',
   'Clear teams': 'Takımları temizle',
+  'Back to the hive': "Hive'a dön",
+  'Box select': 'Kutu seçimi',
+  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.':
+    "Yakınlaştırmak için Ctrl + tekerlek ya da iki parmak. Haritayı sürüklemek için Ctrl'e basılı tutun ya da Taşı'ya geçin.",
+  'Every city': 'Tüm şehirler',
+  'What a drag does': 'Sürüklemenin işlevi',
   'Comes home': 'Eve döner',
   'Every squad out comes home': 'Dışarıdaki tüm birlikler eve döner',
   'Garrison CP': 'Garnizon GP',
