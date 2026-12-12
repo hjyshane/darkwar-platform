@@ -231,8 +231,9 @@ select is(
   (select last_run_done || ' read, ' || last_run_claimed || ' claimed, '
           || last_run_failed || ' failed, ' || last_run_waiting || ' waiting'
      from public.site_daily_status()),
-  '21 read, 1 claimed, 1 failed, 8 waiting',
-  'and the run in numbers: a claim the store refused counts as failed');
+  '23 read, 1 claimed, 1 failed, 8 waiting',
+  'and the run in numbers: a claim the store refused counts as failed '
+  || '(the two that claim also read the Value Pass, 0396)');
 reset role;
 
 select * from finish();
