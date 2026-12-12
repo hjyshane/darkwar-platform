@@ -11,7 +11,7 @@ import { useTableView } from '../../lib/useTableView';
 import { TeamsMap, citiesOf } from './TeamsMap';
 import { cp, points } from './format';
 import type { Evaluation, Member } from './model';
-import { type Box, autoTeams, inBox, pointOf } from './teams';
+import { type Box, autoTeams, inBox, paintTeams, pointOf } from './teams';
 
 /** How many teams the pickers offer: every team in use, every one added with
  * the button since, the one chosen under "Put in", and always at least one.
@@ -130,9 +130,14 @@ export function TeamsView({
 
   const assign = (ids: readonly string[]) => {
     if (ids.length > 0) {
-      onTeams(new Map(ids.map((id) => [id, paint === 0 ? null : paint])));
+      onTeams(paintTeams(members, ids, paint));
     }
   };
+  // The cities the member search finds, ringed and named on the map.
+  const found = useMemo(
+    () => (citiesView.query.trim() === '' ? null : new Set(citiesView.view.map((r) => r.id))),
+    [citiesView.query, citiesView.view],
+  );
   const addTeam = () => {
     const next = offered + 1;
     setAdded(next);
@@ -208,14 +213,27 @@ export function TeamsView({
         )}
       </div>
 
+      {/* Above the map, not under it: a name typed here rings that city on
+          the map as well as filtering the table at the bottom. */}
+      <TableSearch
+        label={t('Search a member')}
+        onChange={citiesView.setQuery}
+        shown={citiesView.shown}
+        total={citiesView.total}
+        unit={t('members')}
+        value={citiesView.query}
+      />
       {cities.length > 0 && (
         <>
           <p className="note">
-            {t('Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.')}
+            {t(
+              'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map. A tap or a box over cities already in the team chosen takes them out.',
+            )}
           </p>
           <TeamsMap
             cities={cities}
             colour={colour}
+            found={found}
             onPick={(id) => assign([id])}
             onPickBox={(box: Box) => assign(inBox(members, box))}
           />
@@ -295,14 +313,6 @@ export function TeamsView({
         </div>
       )}
 
-      <TableSearch
-        label={t('Search a member')}
-        onChange={citiesView.setQuery}
-        shown={citiesView.shown}
-        total={citiesView.total}
-        unit={t('members')}
-        value={citiesView.query}
-      />
       <div className="table-wrap">
         <table className="compact">
           <thead>

@@ -2984,8 +2984,8 @@ export const zh: Catalog = {
   'Clear teams': '清除队伍',
   'Back to the hive': '回到 hive',
   'Box select': '框选',
-  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.':
-    '按住 Ctrl 滚动滚轮或双指捏合可缩放。按住 Ctrl 或切换到“移动”即可拖动地图。',
+  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map. A tap or a box over cities already in the team chosen takes them out.':
+    '按住 Ctrl 滚动滚轮或双指捏合可缩放。按住 Ctrl 或切换到“移动”即可拖动地图。点按或框选已在所选队伍中的城市，会将其移出。',
   'Every city': '全部城市',
   'What a drag does': '拖动的作用',
   'Comes home': '回城',

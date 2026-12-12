@@ -3081,8 +3081,8 @@ export const tr: Catalog = {
   'Clear teams': 'Takımları temizle',
   'Back to the hive': "Hive'a dön",
   'Box select': 'Kutu seçimi',
-  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.':
-    "Yakınlaştırmak için Ctrl + tekerlek ya da iki parmak. Haritayı sürüklemek için Ctrl'e basılı tutun ya da Taşı'ya geçin.",
+  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map. A tap or a box over cities already in the team chosen takes them out.':
+    "Yakınlaştırmak için Ctrl + tekerlek ya da iki parmak. Haritayı sürüklemek için Ctrl'e basılı tutun ya da Taşı'ya geçin. Seçili takımda olan şehirlere dokunmak ya da kutuya almak onları takımdan çıkarır.",
   'Every city': 'Tüm şehirler',
   'What a drag does': 'Sürüklemenin işlevi',
   'Comes home': 'Eve döner',

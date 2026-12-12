@@ -5,6 +5,7 @@ import {
   MIN_SCALE,
   coreExtent,
   extentOf,
+  fitName,
   fitView,
   panned,
   viewBoxOf,
@@ -91,5 +92,23 @@ describe('the team pickers', () => {
     expect(countFrom('3')).toBe(3);
     expect(countFrom('2.7')).toBe(2);
     expect(countFrom('-4')).toBe(1);
+  });
+});
+
+describe('names on the map', () => {
+  it('keeps a name that fits, and cuts one that does not', () => {
+    // 0.6 em a Latin letter: "Rosa" at 10 px is 24 px.
+    expect(fitName('Rosa', 30, 10)).toBe('Rosa');
+    expect(fitName('Alexandra', 30, 10)).toBe('Alex…');
+  });
+
+  it('counts Hangul and CJK as wide', () => {
+    expect(fitName('제이와이', 40, 10)).toBe('제이와이');
+    expect(fitName('제이와이샤인', 40, 10)).toBe('제이와…');
+    expect(fitName('成员城市名', 30, 10)).toBe('成员…');
+  });
+
+  it('draws nothing when not one letter fits', () => {
+    expect(fitName('Alexandra', 8, 10)).toBe('');
   });
 });

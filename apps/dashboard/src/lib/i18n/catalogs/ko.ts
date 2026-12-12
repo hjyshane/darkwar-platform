@@ -3054,8 +3054,8 @@ export const ko: Catalog = {
   'Clear teams': '팀 모두 지우기',
   'Back to the hive': 'Hive로 돌아가기',
   'Box select': '상자 선택',
-  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.':
-    'Ctrl + 휠이나 두 손가락으로 확대·축소해요. Ctrl을 누른 채 끌거나 이동으로 바꾸면 지도를 움직여요.',
+  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map. A tap or a box over cities already in the team chosen takes them out.':
+    'Ctrl + 휠이나 두 손가락으로 확대·축소해요. Ctrl을 누른 채 끌거나 이동으로 바꾸면 지도를 움직여요. 이미 고른 팀에 있는 도시를 누르거나 상자로 묶으면 팀에서 빠져요.',
   'Every city': '모든 도시',
   'What a drag does': '끌기 동작',
   'Comes home': '귀환',
