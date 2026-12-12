@@ -154,6 +154,23 @@ GUIDE_BACKLOG = timedelta(days=7)
 TREASURE_SEASON_ID = 4
 
 
+def treasure_servers(entry: object) -> set[int] | None:
+    """The servers a `treasure_spots` routing entry picked, or None for all.
+
+    None for an entry with no `servers`, an empty list, or anything that is not
+    a list of server ids: a malformed pick falls back to what the event did
+    before picks existed, rather than to silence nobody would notice. A bool
+    is not a server id, though Python counts it as an int.
+    """
+    if not isinstance(entry, dict):
+        return None
+    servers = entry.get("servers")
+    if not isinstance(servers, list):
+        return None
+    picked = {s for s in servers if isinstance(s, int) and not isinstance(s, bool)}
+    return picked or None
+
+
 def targets(row: Row, fallback: str) -> list[str]:
     """Where one post announces: its own channels, or the settings default.
 
@@ -555,13 +572,15 @@ class NotifyWorker:
 
         PER ALLIANCE ROOM, like everything since 0199: the primary's routing and
         each other alliance's own decide where it goes; the spots themselves
-        belong to nobody, so every room that wants them gets the same list.
+        belong to nobody, so every room that wants them gets the same list —
+        of the servers that room asked for. See `_treasure_rooms`.
         """
         if not self._anyone_wants(routing, "treasure_spots"):
             return []
         now = datetime.now(UTC)
         if not self._treasure_season_is_on(now):
             return []
+        rooms = self._treasure_rooms(routing)
         rows = self._get(
             "season_sites_live?select=server_id,game_x,game_y,status,expires_at,"
             "revealed_at,limit_seconds,participant_count"
@@ -573,18 +592,42 @@ class NotifyWorker:
             server_id = row.get("server_id")
             if isinstance(server_id, int):
                 by_server.setdefault(server_id, []).append(row)
-        rooms = [self._target(routing, "treasure_spots")] + [
-            self._target(r, "treasure_spots") for r in self._alliance_routing.values()
-        ]
         messages: list[Message] = []
-        for channel in dict.fromkeys(room for room in rooms if room):
+        for channel, wanted in rooms.items():
             for server_id, sites in sorted(by_server.items()):
+                if wanted is not None and server_id not in wanted:
+                    continue
                 message = treasure_message(
                     channel=channel, server_id=server_id, sites=sites, now=now
                 )
                 if message is not None:
                     messages.append(message)
         return messages
+
+    def _treasure_rooms(self, routing: dict[str, Row]) -> dict[str, set[int] | None]:
+        """Each room that wants treasure spots, and which servers' lists it wants.
+
+        The routing entry's `servers` is the room's pick (2026-12-12). ABSENT OR
+        EMPTY MEANS EVERY SERVER — what the event did before there was a pick,
+        so a room saved before then keeps getting what it got. None stands for
+        "every server" below.
+
+        A channel named by two routings gets the union of their picks, and
+        "every server" wins outright: it is one room, and a narrower pick from
+        one alliance must not take away what the other asked to see there.
+        """
+        rooms: dict[str, set[int] | None] = {}
+        for entry_routing in [routing, *self._alliance_routing.values()]:
+            channel = self._target(entry_routing, "treasure_spots")
+            if channel is None:
+                continue
+            picked = treasure_servers(entry_routing.get("treasure_spots"))
+            if channel in rooms:
+                current = rooms[channel]
+                rooms[channel] = None if current is None or picked is None else current | picked
+            else:
+                rooms[channel] = picked
+        return rooms
 
     def notice_candidates(self, routing: dict[str, Row]) -> list[Message]:
         """Notices that are live and not yet announced.

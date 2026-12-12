@@ -5239,3 +5239,32 @@ FIXTURES.push([
     author: 'you',
   },
 ]);
+
+// Settings › Discord: two rooms, treasure spots picked down to two servers
+// (2026-12-12), so the server ticks under that event have something to show.
+FIXTURES.push([
+  ['discord-notifications'],
+  {
+    channels: [
+      {
+        channel: 'reports',
+        webhook_url: 'https://discord.com/api/webhooks/0/fixture',
+        enabled: true,
+        last_delivered_at: ago(30),
+        last_error: null,
+      },
+      {
+        channel: 'season4',
+        webhook_url: 'https://discord.com/api/webhooks/1/fixture',
+        enabled: true,
+        last_delivered_at: ago(5),
+        last_error: null,
+      },
+    ],
+    routing: {
+      rank_period: { channel: 'reports', enabled: true },
+      treasure_spots: { channel: 'season4', enabled: true, servers: [579, 580] },
+    },
+    outbox: [],
+  },
+]);
