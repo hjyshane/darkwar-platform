@@ -379,6 +379,33 @@ describe('the siege simulator', () => {
     expect(screen.getByText('Teams changed. Save to keep them.')).toBeTruthy();
   });
 
+  it('keeps the chosen team in the picker after its last member leaves it', async () => {
+    mock.role = 'officer';
+    mock.data = data({
+      members: MEMBERS.map((m) => ({
+        ...m,
+        pos: { a: 438405, b: 440405, c: 470440 }[m.id] ?? null,
+        team: m.id === 'c' ? 2 : 1,
+      })),
+    });
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'Teams' }));
+    const picker = screen.getByLabelText('Team to put cities in') as HTMLSelectElement;
+    fireEvent.change(picker, { target: { value: '2' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Team for Weak' }), {
+      target: { value: '1' },
+    });
+    // Team 2 is empty now, and still what a click on the map puts cities in.
+    expect(picker.value).toBe('2');
+    const dot = document.querySelector('[data-city="a"] circle') as SVGCircleElement;
+    fireEvent.pointerDown(dot);
+    fireEvent.pointerUp(dot);
+    expect(
+      (screen.getByRole('combobox', { name: 'Team for Strong' }) as HTMLSelectElement).value,
+    ).toBe('2');
+  });
+
   it('lets an officer import the members file and save it', async () => {
     mock.role = 'officer';
     mock.data = data({ members: [], updatedAt: null });

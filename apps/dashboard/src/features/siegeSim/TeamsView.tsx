@@ -14,13 +14,17 @@ import type { Evaluation, Member } from './model';
 import { type Box, autoTeams, inBox, pointOf } from './teams';
 
 /** How many teams the pickers offer: every team in use, every one added with
- * the button since, and always at least one.
+ * the button since, the one chosen under "Put in", and always at least one.
  *
  * THERE USED TO BE NO BUTTON. The list offered the teams in use and one more,
  * so with Team 1 and Team 2 empty-handed it read as "two teams, fixed": Team 3
- * only appeared once somebody had been put in Team 2. */
-export function teamsOffered(highest: number, added: number): number {
-  return Math.max(1, highest, added);
+ * only appeared once somebody had been put in Team 2.
+ *
+ * THE CHOSEN TEAM STAYS. Move Team 2's last member out while Team 2 is chosen
+ * and it would leave the list: the picker would read "No team" while a click
+ * on the map still put cities in Team 2. */
+export function teamsOffered(highest: number, added: number, chosen = 0): number {
+  return Math.max(1, highest, added, chosen);
 }
 
 /** What the "Teams" box asks the split for: a whole number, at least one. An
@@ -72,7 +76,7 @@ export function TeamsView({
   const [paint, setPaint] = useState(1);
   const [countText, setCountText] = useState(String(Math.max(1, Math.round(placed.length / 8))));
   const [added, setAdded] = useState(0);
-  const offered = teamsOffered(highest, added);
+  const offered = teamsOffered(highest, added, paint);
   const cities = useMemo(() => citiesOf(members), [members]);
 
   const teamRows = useMemo<TeamRow[]>(() => {

@@ -82,6 +82,8 @@ describe('the team pickers', () => {
     expect(teamsOffered(2, 0)).toBe(2);
     expect(teamsOffered(2, 5)).toBe(5);
     expect(teamsOffered(6, 3)).toBe(6);
+    // The team chosen under "Put in" stays offered after its last member leaves.
+    expect(teamsOffered(1, 0, 2)).toBe(2);
   });
 
   it('read the split count as typed, emptied included', () => {
