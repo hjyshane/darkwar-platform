@@ -3,16 +3,32 @@
 // The searches keep each member's squads inside their team while the switch
 // above the tabs is on. Teams are saved with the members.
 
-import { type PointerEvent, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { SortableTh } from '../../components/SortableTh';
 import { TableSearch } from '../../components/TableSearch';
 import { useT } from '../../lib/i18n';
 import { useTableView } from '../../lib/useTableView';
+import { TeamsMap, citiesOf } from './TeamsMap';
 import { cp, points } from './format';
 import type { Evaluation, Member } from './model';
-import { type Box, type Point, autoTeams, inBox, pointOf } from './teams';
+import { type Box, autoTeams, inBox, pointOf } from './teams';
 
-const PAD = 2;
+/** How many teams the pickers offer: every team in use, every one added with
+ * the button since, and always at least one.
+ *
+ * THERE USED TO BE NO BUTTON. The list offered the teams in use and one more,
+ * so with Team 1 and Team 2 empty-handed it read as "two teams, fixed": Team 3
+ * only appeared once somebody had been put in Team 2. */
+export function teamsOffered(highest: number, added: number): number {
+  return Math.max(1, highest, added);
+}
+
+/** What the "Teams" box asks the split for: a whole number, at least one. An
+ * emptied box is left empty while typing rather than snapping back to 1 — that
+ * snap turned "3" typed over "2" into "13". */
+export function countFrom(text: string): number {
+  return Math.max(1, Math.floor(Number(text)) || 1);
+}
 
 /** A team's colour: the chart series, round again after ten. */
 function colour(team: number | undefined): string {
@@ -54,23 +70,10 @@ export function TeamsView({
   const placed = members.filter((m) => m.pos != null);
   const highest = Math.max(0, ...members.map((m) => m.team ?? 0));
   const [paint, setPaint] = useState(1);
-  const [count, setCount] = useState(Math.max(1, Math.round(placed.length / 8)));
-  const [drag, setDrag] = useState<Box | null>(null);
-
-  const bounds = useMemo(() => {
-    const points = placed.map((m) => pointOf(m.pos as number));
-    if (points.length === 0) {
-      return null;
-    }
-    const xs = points.map((p) => p.x);
-    const ys = points.map((p) => p.y);
-    return {
-      minX: Math.min(...xs),
-      maxX: Math.max(...xs),
-      minY: Math.min(...ys),
-      maxY: Math.max(...ys),
-    };
-  }, [placed]);
+  const [countText, setCountText] = useState(String(Math.max(1, Math.round(placed.length / 8))));
+  const [added, setAdded] = useState(0);
+  const offered = teamsOffered(highest, added);
+  const cities = useMemo(() => citiesOf(members), [members]);
 
   const teamRows = useMemo<TeamRow[]>(() => {
     const byTeam = new Map<number, Member[]>();
@@ -121,30 +124,23 @@ export function TeamsView({
   );
   const citiesView = useTableView(cityRows, CITY_SEARCH, { key: 'team', direction: 'asc' });
 
-  // The map counts y upward, the screen downward: a tile's row on screen is
-  // maxY - y, and the flip is undone here and nowhere else.
-  const tileAt = (e: PointerEvent<SVGSVGElement>): Point | null => {
-    const svg = e.currentTarget;
-    const matrix = svg.getScreenCTM?.();
-    if (!matrix || bounds === null) {
-      return null;
-    }
-    const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
-    return { x: Math.floor(at.x), y: bounds.maxY - Math.floor(at.y) };
-  };
-  const assign = (box: Box) => {
-    const ids = inBox(members, box);
+  const assign = (ids: readonly string[]) => {
     if (ids.length > 0) {
       onTeams(new Map(ids.map((id) => [id, paint === 0 ? null : paint])));
     }
   };
+  const addTeam = () => {
+    const next = offered + 1;
+    setAdded(next);
+    setPaint(next);
+  };
 
-  // The teams there are, one more to start, and none.
+  // The teams offered, and none.
   const teamChoices = [
     <option key={0} value={0}>
       {t('No team')}
     </option>,
-    ...Array.from({ length: highest + 1 }, (_, i) => i + 1).map((n) => (
+    ...Array.from({ length: offered }, (_, i) => i + 1).map((n) => (
       <option key={n} value={n}>
         {t('Team {n}', { n })}
       </option>
@@ -169,27 +165,34 @@ export function TeamsView({
             {teamChoices}
           </select>
         </label>
+        <button onClick={addTeam} type="button">
+          {t('Add a team')}
+        </button>
         <label>
           {t('Teams')}
           <input
             className="siege-count"
             max={Math.max(1, placed.length)}
             min={1}
-            onChange={(e) => setCount(Math.max(1, Number(e.target.value) || 1))}
+            onChange={(e) => setCountText(e.target.value)}
             type="number"
-            value={count}
+            value={countText}
           />
         </label>
         <button
           disabled={placed.length === 0}
-          onClick={() => onTeams(autoTeams(members, count))}
+          onClick={() => onTeams(autoTeams(members, countFrom(countText)))}
           type="button"
         >
           {t('Split by distance')}
         </button>
         <button
           disabled={highest === 0}
-          onClick={() => onTeams(new Map(members.map((m) => [m.id, null])))}
+          onClick={() => {
+            onTeams(new Map(members.map((m) => [m.id, null])));
+            setAdded(0);
+            setPaint(1);
+          }}
           type="button"
         >
           {t('Clear teams')}
@@ -201,62 +204,18 @@ export function TeamsView({
         )}
       </div>
 
-      {bounds !== null && (
-        <svg
-          aria-label={t('Member cities')}
-          className="siege-map"
-          onPointerDown={(e) => {
-            const at = tileAt(e);
-            if (at !== null) {
-              e.currentTarget.setPointerCapture?.(e.pointerId);
-              setDrag({ x0: at.x, y0: at.y, x1: at.x, y1: at.y });
-            }
-          }}
-          onPointerMove={(e) => {
-            const at = tileAt(e);
-            if (drag !== null && at !== null) {
-              setDrag({ ...drag, x1: at.x, y1: at.y });
-            }
-          }}
-          onPointerUp={() => {
-            if (drag !== null) {
-              assign(drag);
-            }
-            setDrag(null);
-          }}
-          role="img"
-          viewBox={`${bounds.minX - PAD} ${-PAD} ${bounds.maxX - bounds.minX + 1 + PAD * 2} ${
-            bounds.maxY - bounds.minY + 1 + PAD * 2
-          }`}
-        >
-          {placed.map((m) => {
-            const p = pointOf(m.pos as number);
-            return (
-              <circle
-                cx={p.x + 0.5}
-                cy={bounds.maxY - p.y + 0.5}
-                fill={colour(m.team)}
-                key={m.id}
-                r={0.6}
-              >
-                <title>
-                  {m.team === undefined
-                    ? `${m.name} (${p.x}, ${p.y})`
-                    : `${m.name} (${p.x}, ${p.y}) · ${t('Team {n}', { n: m.team })}`}
-                </title>
-              </circle>
-            );
-          })}
-          {drag !== null && (
-            <rect
-              className="siege-map-box"
-              height={Math.abs(drag.y1 - drag.y0) + 1}
-              width={Math.abs(drag.x1 - drag.x0) + 1}
-              x={Math.min(drag.x0, drag.x1)}
-              y={bounds.maxY - Math.max(drag.y0, drag.y1)}
-            />
-          )}
-        </svg>
+      {cities.length > 0 && (
+        <>
+          <p className="note">
+            {t('Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.')}
+          </p>
+          <TeamsMap
+            cities={cities}
+            colour={colour}
+            onPick={(id) => assign([id])}
+            onPickBox={(box: Box) => assign(inBox(members, box))}
+          />
+        </>
       )}
 
       {teamRows.length > 0 && (

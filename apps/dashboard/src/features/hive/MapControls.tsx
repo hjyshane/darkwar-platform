@@ -54,8 +54,8 @@ export function Icon({ d }: { d: string }) {
   );
 }
 
-const HOUSE = 'M3 11 12 4l9 7M5.5 9.5V20h4.5v-6h4v6h4.5V9.5';
-const FRAME = 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5';
+export const HOUSE = 'M3 11 12 4l9 7M5.5 9.5V20h4.5v-6h4v6h4.5V9.5';
+export const FRAME = 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5';
 const SHRINK = 'M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5';
 
 /** The view buttons in the map's top-right corner: closer, a slider, further,

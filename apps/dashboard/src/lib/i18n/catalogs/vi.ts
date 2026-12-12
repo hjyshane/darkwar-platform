@@ -3070,6 +3070,12 @@ export const vi: Catalog = {
   'Cities where the map last saw them, or the rally they were last worked out from. Drag a box over cities to put them in the team chosen, or click one.':
     'Thành ở nơi bản đồ thấy lần cuối, hoặc suy ra từ lần tập kết cuối. Kéo khung qua các thành để đưa vào đội đã chọn, hoặc bấm một thành.',
   'Clear teams': 'Xóa các đội',
+  'Back to the hive': 'Về Hive',
+  'Box select': 'Chọn bằng khung',
+  'Ctrl + wheel or a pinch zooms. Hold Ctrl, or switch to Move, to drag the map.':
+    'Ctrl + cuộn chuột hoặc chụm hai ngón để thu phóng. Giữ Ctrl, hoặc chuyển sang Di chuyển, để kéo bản đồ.',
+  'Every city': 'Tất cả thành',
+  'What a drag does': 'Kéo để làm gì',
   'Comes home': 'Về nhà',
   'Every squad out comes home': 'Mọi đội ra ngoài về nhà',
   'Garrison CP': 'CP thủ thành',

@@ -324,6 +324,9 @@ describe('the siege simulator', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Team for Mid' }), {
       target: { value: '1' },
     });
+    // Team 2 is offered once it has been added, and the button picks it.
+    fireEvent.click(screen.getByText('Add a team'));
+    expect((screen.getByLabelText('Team to put cities in') as HTMLSelectElement).value).toBe('2');
     fireEvent.change(screen.getByRole('combobox', { name: 'Team for Weak' }), {
       target: { value: '2' },
     });
@@ -346,6 +349,34 @@ describe('the siege simulator', () => {
     }[]) {
       expect([entry.A, entry.B]).not.toContain('c');
     }
+  });
+
+  it('adds as many teams as asked, and puts a tapped city in the one chosen', async () => {
+    mock.role = 'officer';
+    mock.data = data({
+      members: MEMBERS.map((m) => ({
+        ...m,
+        pos: { a: 438405, b: 440405, c: 470440 }[m.id] ?? null,
+      })),
+    });
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'Teams' }));
+    const picker = screen.getByLabelText('Team to put cities in') as HTMLSelectElement;
+    // No team and Team 1 to start; each press adds the next and picks it.
+    expect(picker.options).toHaveLength(2);
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByText('Add a team'));
+    }
+    expect(picker.options).toHaveLength(5);
+    expect(picker.value).toBe('4');
+    const dot = document.querySelector('[data-city="c"] circle') as SVGCircleElement;
+    fireEvent.pointerDown(dot);
+    fireEvent.pointerUp(dot);
+    expect(
+      (screen.getByRole('combobox', { name: 'Team for Weak' }) as HTMLSelectElement).value,
+    ).toBe('4');
+    expect(screen.getByText('Teams changed. Save to keep them.')).toBeTruthy();
   });
 
   it('lets an officer import the members file and save it', async () => {
