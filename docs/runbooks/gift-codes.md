@@ -582,3 +582,30 @@ select case
 
 파일: `supabase/migrations/20260728000379_gift_key_expiry_alerts.sql`, `supabase/tests/379_gift_key_expiry_alerts_test.sql`(76번의 소유 이벤트 목록도),
 `notify/worker.py` `DATABASE_OWNED`(+ 테스트), `features/admin/NotificationsSetting.tsx` 두 줄.
+
+## 0396: 상점 일일 보상 — Value Pass(특가 패스) 무료 칸 수령
+
+- 2026-12-11 주인 요청("value pass 데일리 공짜 클레임"). **웹 상점**의 Value Pass다 — 게임 안 상점의 주간 카드 무료 상자
+  (`get.week.card.info`의 `dailyFree`, 수령 `receive.week.free.reward {}`)와 다르다. 그건 ADR-0003 목록에 없고 만들지 않았다.
+- 근거: 상점 번들 **assets_v2026-12-11**(이날 새로 나옴, 청크 `index-zww2kp9b.js`). 우리 답은 아직 본 적 없다.
+  - 읽기 `getwarpass.php {uid, uuid, fromkoc}`(lang 없음) → `code` 0일 때만 씀. `reward[]`는 칸(tier)마다 `free`·`adv`·`sup`
+    트랙 `{status, unlock, goods}`. 칸 클래스: 0 잠김, **1 받을 수 있음**, 2 받음. 하루에 무료 칸 하나가 열린다("00:00 Doomsday Time").
+  - 수령 `sendwarpass.php {day, tier, uid, uuid, fromkoc, lang}` → `code` 0. 무료 칸은 status 1일 때만 `tier "free"`,
+    `day` = 칸 **위치**(1부터, 페이지가 `reward[day-1]`을 그린다). Claim All은 `{day: 0, tier: "all"}`, `adv`·`sup`은 유료 트랙.
+    구매는 다른 버튼(결제 페이지)이고 이 호출이 아니다.
+- 하는 일: **Also claim을 켠 글로벌 상점 캐릭터만** 실행 읽기에 `getwarpass`가 붙는다(출석 읽기 뒤, seq 6 — seq 7이 여전히 마지막
+  읽기). 그 답에서 무료 칸 중 status 1인 것마다 `sendwarpass {day, tier:"free"}`(seq 8), 뒤에 `getwarpass` 다시 읽기(seq 9).
+  `day` 값이 자기 위치와 다른 항목은 건너뛴다. `internal.site_daily_claim_body`가 day 1–99와 `"free"`만 받는다 — `"all"`·유료 트랙·day 0은
+  보낼 수 없다. 0375의 읽기 셋(임무·출석·멤버 센터)은 이제 0375 수령이 있을 때만.
+- VN 상점: 같은 날 VN 번들도 `getwarpass`/`sendwarpass`를 선언하지만 쓰는 페이지가 없다 → 읽지 않는다. 페이지가 생기면 enqueue의
+  `k.store = 'global'` 조건을 푼다.
+- 계정 페이지 「Store daily rewards」 문구에 "Value Pass 무료 보상"을 더했다(8개 언어, 이름은 상점 자체 번역: 특가 패스, Wert-Pass …).
+- 주인 몫: `db push`(0396). 수집기 재시작 없음(Python 변경 없음). 다음 02:10 UTC 정기 실행부터, 바로 보려면 `select internal.site_daily_run_now();`.
+- 확인(실행 3–4분 뒤):
+  `select game_uid::text, seq, endpoint, params::text, http_status, answer->>'code' code, left(coalesce(answer::text, answer_text), 300) from internal.site_daily_steps where endpoint in ('getwarpass.php', 'sendwarpass.php') and run_at > now() - interval '1 day' order by step_id;`
+  보는 것: ① seq 6 `getwarpass`가 200에 JSON, `code` 0, `reward[].free.status` ② 1이던 칸마다 `sendwarpass`가 `code` 0
+  ③ seq 9 `getwarpass`에서 그 칸들이 2. 그날 손으로 먼저 받았으면 수령은 없다(정상).
+- **확인 못 한 것**: 실제 `getwarpass` 답(번들만 읽음), 같은 칸을 두 번 보낼 때의 답(0376에서 다른 수령은 HTTP 200·JSON 아님 → failed로 셈).
+
+파일: `supabase/migrations/20260728000396_site_daily_value_pass.sql`, `supabase/tests/396_site_daily_value_pass_test.sql`(375·376의 읽기 수도),
+`apps/dashboard/src/features/account/SiteDailySetting.tsx`와 `catalogs/*.ts`.

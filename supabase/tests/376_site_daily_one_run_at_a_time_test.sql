@@ -42,7 +42,8 @@ $$;
 select internal.set_site_daily_running(true);
 
 -- ------------------------------------------------------------ one run at a time
-select is(internal.site_daily_run_now(), 7, 'a run queues the character''s seven reads');
+select is(internal.site_daily_run_now(), 8,
+  'a run queues the character''s eight reads (seven, and the Value Pass for one that claims, 0396)');
 select is(internal.site_daily_run_now(), 0,
   'run again while those are queued, it queues nothing for that character');
 
@@ -70,7 +71,7 @@ select is(
 -- ------------------------------------------------------- after the run is over
 update internal.site_daily_steps set status = 'done', done_at = now(), http_status = 200
  where game_uid = 9376000000000001 and status in ('pending', 'sent');
-select is(internal.site_daily_run_now(), 7, 'once the run is over, a new one can start');
+select is(internal.site_daily_run_now(), 8, 'once the run is over, a new one can start');
 
 select * from finish();
 rollback;
