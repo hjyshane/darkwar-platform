@@ -10686,6 +10686,135 @@ export type Database = {
           },
         ]
       }
+      world_attack_marches: {
+        Row: {
+          army_weight: number | null
+          captured_at: string
+          collected_from_server_id: number
+          collector_id: string
+          created_at: string
+          ends_at: string | null
+          from_pos: number | null
+          idempotency_key: string
+          in_battle: boolean | null
+          kind: string
+          march_status: number | null
+          march_target: number
+          march_type: number
+          march_uuid: string
+          observation_id: string
+          owner_alliance_code: string | null
+          owner_alliance_name: string | null
+          owner_game_uid: number
+          owner_name: string | null
+          owner_server_id: number | null
+          parser_version: string
+          raw: Json
+          server_id: number
+          snapshot_id: string
+          source_command: string
+          started_at: string | null
+          target_pos: number | null
+          target_uuid: number
+        }
+        Insert: {
+          army_weight?: number | null
+          captured_at: string
+          collected_from_server_id: number
+          collector_id: string
+          created_at?: string
+          ends_at?: string | null
+          from_pos?: number | null
+          idempotency_key: string
+          in_battle?: boolean | null
+          kind: string
+          march_status?: number | null
+          march_target: number
+          march_type: number
+          march_uuid: string
+          observation_id: string
+          owner_alliance_code?: string | null
+          owner_alliance_name?: string | null
+          owner_game_uid: number
+          owner_name?: string | null
+          owner_server_id?: number | null
+          parser_version: string
+          raw?: Json
+          server_id: number
+          snapshot_id: string
+          source_command: string
+          started_at?: string | null
+          target_pos?: number | null
+          target_uuid: number
+        }
+        Update: {
+          army_weight?: number | null
+          captured_at?: string
+          collected_from_server_id?: number
+          collector_id?: string
+          created_at?: string
+          ends_at?: string | null
+          from_pos?: number | null
+          idempotency_key?: string
+          in_battle?: boolean | null
+          kind?: string
+          march_status?: number | null
+          march_target?: number
+          march_type?: number
+          march_uuid?: string
+          observation_id?: string
+          owner_alliance_code?: string | null
+          owner_alliance_name?: string | null
+          owner_game_uid?: number
+          owner_name?: string | null
+          owner_server_id?: number | null
+          parser_version?: string
+          raw?: Json
+          server_id?: number
+          snapshot_id?: string
+          source_command?: string
+          started_at?: string | null
+          target_pos?: number | null
+          target_uuid?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "world_attack_marches_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "world_attack_marches_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "world_attack_marches_collector_id_fkey"
+            columns: ["collector_id"]
+            isOneToOne: false
+            referencedRelation: "collectors"
+            referencedColumns: ["collector_id"]
+          },
+          {
+            foreignKeyName: "world_attack_marches_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "world_attack_marches_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+        ]
+      }
       world_city_snapshots: {
         Row: {
           alliance_code: string | null

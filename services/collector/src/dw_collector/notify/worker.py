@@ -87,6 +87,7 @@ DATABASE_OWNED = (
     "shield_alert",
     "gift_key_expired",
     "gift_key_expired_officers",
+    "member_attacked",
 )
 # How long a collector may go without checking in before it is announced.
 #
