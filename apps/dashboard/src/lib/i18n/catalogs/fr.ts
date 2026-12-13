@@ -2648,6 +2648,8 @@ export const fr: Catalog = {
   'Shield alerts': 'Alertes de bouclier',
   'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
     "Avant la fin du bouclier d'un de vos personnages, le salon Discord de l'alliance vous mentionne. L'heure du bouclier est lue sur la carte : elle n'est à jour que depuis la dernière fois que la base a été vue.",
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
+    "Pendant le Kill Day (samedi 02:00 à dimanche 02:00 UTC), il vous mentionne aussi quand votre base est vue sans le bouclier qu'elle avait.",
   'Discord: {name}': 'Discord : {name}',
   connected: 'connecté',
   'Connect Discord': 'Connecter Discord',

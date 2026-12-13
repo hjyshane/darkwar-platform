@@ -2617,6 +2617,8 @@ export const tr: Catalog = {
   'Shield alerts': 'Kalkan uyarıları',
   'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
     'Karakterlerinden birinin kalkanı bitmeden önce ittifakın Discord kanalı seni etiketler. Kalkan süresi haritadan okunur; bu yüzden üssün en son görüldüğü an kadar günceldir.',
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
+    "Kill Day'de (cumartesi 02:00 – pazar 02:00 UTC) üssün sahip olduğu kalkan olmadan görüldüğünde de seni etiketler.",
   'Discord: {name}': 'Discord: {name}',
   connected: 'bağlı',
   'Connect Discord': "Discord'u bağla",

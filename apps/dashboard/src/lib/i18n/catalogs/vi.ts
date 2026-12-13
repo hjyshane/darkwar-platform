@@ -2606,6 +2606,8 @@ export const vi: Catalog = {
   'Shield alerts': 'Cảnh báo khiên',
   'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
     'Trước khi khiên của một nhân vật của bạn hết, kênh Discord của liên minh sẽ nhắc bạn. Thời gian khiên được đọc từ bản đồ, nên chỉ mới bằng lần cuối căn cứ được nhìn thấy.',
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
+    'Vào Kill Day (thứ Bảy 02:00 đến Chủ nhật 02:00 UTC), kênh cũng nhắc bạn khi căn cứ của bạn được nhìn thấy mà không còn khiên đã có.',
   'Discord: {name}': 'Discord: {name}',
   connected: 'đã kết nối',
   'Connect Discord': 'Kết nối Discord',

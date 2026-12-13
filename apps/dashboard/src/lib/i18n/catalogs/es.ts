@@ -2635,6 +2635,8 @@ export const es: Catalog = {
   'Shield alerts': 'Avisos de escudo',
   'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
     'Antes de que termine el escudo de uno de tus personajes, el canal de Discord de la alianza te menciona. La hora del escudo se lee del mapa, así que solo es tan reciente como la última vez que se vio la base.',
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
+    'En el Kill Day (sábado 02:00 a domingo 02:00 UTC) también te menciona cuando tu base se ve sin el escudo que tenía.',
   'Discord: {name}': 'Discord: {name}',
   connected: 'conectado',
   'Connect Discord': 'Conectar Discord',
