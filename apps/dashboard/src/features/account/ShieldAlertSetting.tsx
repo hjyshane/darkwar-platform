@@ -97,6 +97,11 @@ export function ShieldAlertSetting() {
           'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.',
         )}
       </p>
+      <p>
+        {t(
+          'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.',
+        )}
+      </p>
       {linked ? (
         <p className="muted">
           {t('Discord: {name}', { name: discord.data?.name ?? t('connected') })}

@@ -2592,6 +2592,8 @@ export const ko: Catalog = {
   'Shield alerts': '쉴드 알림',
   'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
     '캐릭터의 쉴드가 끝나기 전에 연맹 Discord 채널에서 태그해 드려요. 쉴드 시각은 지도에서 읽기 때문에, 그 기지를 마지막으로 본 때만큼만 정확해요.',
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
+    '킬데이(토요일 02:00 ~ 일요일 02:00 UTC)에는 기지가 쓰고 있던 쉴드 없이 보일 때도 태그해 드려요.',
   'Discord: {name}': 'Discord: {name}',
   connected: '연결됨',
   'Connect Discord': 'Discord 연결',

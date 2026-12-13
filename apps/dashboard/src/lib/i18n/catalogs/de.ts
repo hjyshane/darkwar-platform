@@ -2631,6 +2631,8 @@ export const de: Catalog = {
   'Shield alerts': 'Schild-Warnungen',
   'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
     'Bevor der Schild einer deiner Figuren endet, erwähnt dich der Discord-Kanal der Allianz. Die Schildzeit wird von der Karte gelesen und ist daher nur so aktuell wie die letzte Sichtung der Basis.',
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
+    'Am Kill-Tag (Samstag 02:00 bis Sonntag 02:00 UTC) erwähnt dich der Kanal außerdem, wenn deine Basis ohne den Schild gesehen wird, den sie hatte.',
   'Discord: {name}': 'Discord: {name}',
   connected: 'verbunden',
   'Connect Discord': 'Discord verbinden',

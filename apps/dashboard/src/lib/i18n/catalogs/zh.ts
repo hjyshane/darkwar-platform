@@ -2536,6 +2536,8 @@ export const zh: Catalog = {
   'Shield alerts': '护盾提醒',
   'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
     '在你的角色护盾结束前，联盟的 Discord 频道会提及你。护盾时间读自地图，所以只与该基地最后一次被看到时一样新。',
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
+    '在击杀日（UTC 周六 02:00 至周日 02:00），如果看到你的基地原有的护盾已经没了，也会提及你。',
   'Discord: {name}': 'Discord：{name}',
   connected: '已连接',
   'Connect Discord': '连接 Discord',
