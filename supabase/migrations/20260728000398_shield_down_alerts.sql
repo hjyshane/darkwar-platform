@@ -18,7 +18,13 @@
 --     after the sighting - a broken shield reads as ended) and is under 15
 --     minutes old, so a base last seen on Friday is not reported as open now;
 --   * the base was seen WITH a shield earlier, within the week - a member who
---     never shields is not told so every Saturday;
+--     never shields is not told so every Saturday. The map does not keep a
+--     week: retention (0395) keeps a base's last day of sightings and its
+--     newest, so a shield seen on Thursday is gone by Saturday. The detector
+--     therefore runs every minute of every day, and outside the kill day only
+--     writes down each watched base's newest shielded sighting
+--     (internal.shield_last_up, one row per character); the kill day reads
+--     the newer of that and what the map still holds;
 --   * and seen without it at least twice since: one tile without the field is
 --     not enough (0262's decoder does drop it now and then - one base in 91
 --     flipped shield, none, the same shield in three days of captures);
@@ -35,7 +41,8 @@
 -- Not here: telling anybody about a base other than their own, the other
 -- six days of the week, and using a shield (not on ADR-0003's list).
 --
--- Every UPDATE has a WHERE (hosted pg_safeupdate, 0253). There is none here.
+-- Every UPDATE has a WHERE (hosted pg_safeupdate, 0253): the record's only
+-- update is an ON CONFLICT with one.
 
 -- --------------------------------------------------------------- the text
 
@@ -62,6 +69,24 @@ as $$
     || chr(10) || 'If you dropped it yourself by attacking, ignore this.';
 $$;
 
+-- ------------------------------------------------------------ the record
+
+-- The newest sighting of a watched base WITH its shield up, kept past the map's
+-- one-day retention. Written only by detect_shield_down.
+create table internal.shield_last_up (
+  player_id uuid primary key references public.players (player_id) on delete cascade,
+  shield_end_at timestamptz not null,
+  seen_at timestamptz not null
+);
+
+comment on table internal.shield_last_up is
+  'Per character with shield alerts on, the newest map sighting that showed its shield up '
+  '(0398). world_city_snapshots keeps a day (0395); the kill-day "shield down" alert needs '
+  'the shield the base had, however long ago within the week it was seen.';
+
+-- Hosted default privileges hand new tables more than this: say it outright.
+revoke all on internal.shield_last_up from public, anon, authenticated;
+
 -- ------------------------------------------------------------ the detector
 
 create function internal.detect_shield_down(p_now timestamptz default now())
@@ -73,6 +98,27 @@ as $$
 declare
   v_written int := 0;
 begin
+  -- Every minute, every day: remember the newest shielded sighting of each
+  -- watched base. A repeat of the same sighting writes nothing.
+  insert into internal.shield_last_up as k (player_id, shield_end_at, seen_at)
+  select s.player_id, n.shield_end_at, n.captured_at
+    from public.shield_alerts s
+    join public.players p on p.player_id = s.player_id
+    cross join lateral (
+      select x.captured_at, x.shield_end_at
+        from public.world_city_snapshots x
+       where x.game_uid = p.game_uid
+         and x.captured_at <= p_now
+       order by x.captured_at desc
+       limit 1
+    ) n
+   where s.enabled
+     and n.shield_end_at > n.captured_at
+  on conflict (player_id) do update
+     set shield_end_at = excluded.shield_end_at,
+         seen_at = excluded.seen_at
+   where k.seen_at < excluded.seen_at;
+
   if not internal.is_kill_day(p_now) then
     return 0;
   end if;
@@ -102,18 +148,30 @@ begin
        and n.captured_at > p_now - interval '15 minutes'
   ),
   lost as materialized (
-    -- The last sighting before it with a shield up, within the week.
+    -- The last sighting before it with a shield up, within the week: the newer
+    -- of what the map still holds and what the record kept.
     select o.*, u.captured_at as up_at, u.shield_end_at
       from open_now o
       cross join lateral (
-        select x.captured_at, x.shield_end_at
-          from public.world_city_snapshots x
-         where x.game_uid = o.game_uid
-           and x.captured_at < o.seen_at
-           and x.captured_at > p_now - interval '7 days'
-           and x.shield_end_at > x.captured_at
-         order by x.captured_at desc
-         limit 1
+        select h.captured_at, h.shield_end_at
+          from (
+            select x.captured_at, x.shield_end_at
+              from public.world_city_snapshots x
+             where x.game_uid = o.game_uid
+               and x.captured_at < o.seen_at
+               and x.captured_at > p_now - interval '7 days'
+               and x.shield_end_at > x.captured_at
+             order by x.captured_at desc
+             limit 1
+          ) h
+        union all
+        select k.seen_at, k.shield_end_at
+          from internal.shield_last_up k
+         where k.player_id = o.player_id
+           and k.seen_at < o.seen_at
+           and k.seen_at > p_now - interval '7 days'
+        order by 1 desc
+        limit 1
       ) u
   ),
   confirmed as materialized (
@@ -184,7 +242,8 @@ end;
 $$;
 
 comment on function internal.detect_shield_down(timestamptz) is
-  'Queues a kill-day "shield down" alert (0398) for a member with shield alerts on whose '
+  'Each minute records the newest shielded sighting of every watched base; on the kill '
+  'day queues a "shield down" alert (0398) for a member with shield alerts on whose '
   'base, seen with a shield in the past week, is now seen twice without one; once per '
   'shield, at most every ten minutes, routed by the roster like 0367.';
 
@@ -192,6 +251,23 @@ revoke execute on function internal.shield_down_body(text, timestamptz, timestam
   from public, anon, authenticated;
 revoke execute on function internal.detect_shield_down(timestamptz)
   from public, anon, authenticated;
+
+-- The record starts from what the map still holds, so the first kill day after
+-- this is pushed already knows the shields seen in the last day.
+insert into internal.shield_last_up (player_id, shield_end_at, seen_at)
+select s.player_id, u.shield_end_at, u.captured_at
+  from public.shield_alerts s
+  join public.players p on p.player_id = s.player_id
+  cross join lateral (
+    select x.captured_at, x.shield_end_at
+      from public.world_city_snapshots x
+     where x.game_uid = p.game_uid
+       and x.shield_end_at > x.captured_at
+     order by x.captured_at desc
+     limit 1
+  ) u
+ where s.enabled
+on conflict (player_id) do nothing;
 
 -- ------------------------------------------------------------------- clock
 -- 0397's minute tick, one detector longer, delivery still last so a row queued

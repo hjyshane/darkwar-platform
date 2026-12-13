@@ -1,11 +1,12 @@
 -- 0398: shield down on the kill day. A member with shield alerts on is
 -- mentioned when their base, seen with a shield, is seen twice without one:
 -- once per shield, at most every ten minutes, never off the kill day, never for
--- a base never shielded, a stale sighting, one stray tile, or a loss already told.
+-- a base never shielded, a stale sighting, one stray tile, or a loss already told;
+-- and a shield seen days before still counts once the map has dropped it.
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(25);
+select plan(29);
 
 -- ---------------------------------------------------------------- set-up
 
@@ -36,7 +37,8 @@ insert into public.players (player_id, server_id, game_uid, current_name) values
   ('00000000-0000-4000-8000-000000398b07', 580, 9398000000000007, 'Elsewhere'),
   ('00000000-0000-4000-8000-000000398b08', 580, 9398000000000008, 'Told'),
   ('00000000-0000-4000-8000-000000398b09', 580, 9398000000000009, 'Expired'),
-  ('00000000-0000-4000-8000-000000398b10', 580, 9398000000000010, 'Covered');
+  ('00000000-0000-4000-8000-000000398b10', 580, 9398000000000010, 'Covered'),
+  ('00000000-0000-4000-8000-000000398b11', 580, 9398000000000011, 'Remembered');
 
 insert into public.collectors (collector_id, name)
 values ('00000000-0000-4000-8000-000000398c01', 'shield down probe');
@@ -141,6 +143,9 @@ select pg_temp.seen(9398000000000010, pg_temp.t0() - interval '60 minutes', pg_t
 select pg_temp.seen(9398000000000010, pg_temp.t0() - interval '30 minutes', null);
 select pg_temp.seen(9398000000000010, pg_temp.t0() - interval '20 minutes', null);
 select pg_temp.seen(9398000000000010, pg_temp.t0() - interval '1 minute', pg_temp.t0() + interval '1 day');
+-- Remembered: shielded three days before the kill day (its open sightings come
+-- after the map has forgotten this one - see "the record").
+select pg_temp.seen(9398000000000011, pg_temp.t0() - interval '3 days', pg_temp.t0() + interval '1 day');
 
 create function pg_temp.downs(p_name text) returns bigint language sql as $$
   select count(*) from public.notification_outbox o
@@ -153,10 +158,30 @@ select is(internal.detect_shield_down(pg_temp.t0() - interval '31 minutes'), 0,
   'Friday''s game day: nothing, whatever the map shows');
 select is(internal.detect_shield_down('2026-12-06T02:00:00Z'), 0, 'Sunday 02:00 UTC: nothing');
 
+-- ------------------------------------------------------------- the record
+select is(
+  (select row(k.seen_at, k.shield_end_at)::text from internal.shield_last_up k
+    where k.player_id = '00000000-0000-4000-8000-000000398b11'),
+  row(pg_temp.t0() - interval '3 days', pg_temp.t0() + interval '1 day')::text,
+  'off the kill day the tick still writes down the shield it last saw');
+-- Retention (0395) keeps a base's last day: by the kill day the shielded
+-- sighting is gone, and the open ones arrive.
+delete from public.world_city_snapshots where game_uid = 9398000000000011;
+select pg_temp.seen(9398000000000011, pg_temp.t0() - interval '5 minutes', null);
+select pg_temp.seen(9398000000000011, pg_temp.t0() - interval '2 minutes', null);
+
 -- ------------------------------------------------------------ the kill day
-select is(internal.detect_shield_down(pg_temp.t0()), 2, 'two bases lost their shield: Fighter and Expired');
+select is(internal.detect_shield_down(pg_temp.t0()), 3,
+  'three bases lost their shield: Fighter, Expired and Remembered');
 select is(pg_temp.downs('Fighter'), 1::bigint, 'Fighter is told');
 select is(pg_temp.downs('Expired'), 1::bigint, 'Expired is told');
+select is(pg_temp.downs('Remembered'), 1::bigint,
+  'Remembered is told, though the map no longer holds its shielded sighting');
+select is(
+  (select o.anchor_at from public.notification_outbox o
+    where o.player_id = '00000000-0000-4000-8000-000000398b11'),
+  pg_temp.t0() + interval '1 day',
+  'anchored on the shield the record kept');
 select is(pg_temp.downs('Never'), 0::bigint, 'a base never seen shielded is not');
 select is(pg_temp.downs('Once'), 0::bigint, 'one tile without a shield is not enough');
 select is(pg_temp.downs('Stale'), 0::bigint, 'a sighting twenty minutes old is not now');
@@ -225,6 +250,11 @@ select ok(
   not has_function_privilege('authenticated',
     'internal.shield_down_body(text, timestamptz, timestamptz, integer, integer, integer)', 'execute'),
   'nor call its text helper');
+select ok(
+  not has_table_privilege('authenticated', 'internal.shield_last_up', 'select')
+  and not has_table_privilege('anon', 'internal.shield_last_up', 'select')
+  and not has_table_privilege('authenticated', 'internal.shield_last_up', 'insert'),
+  'nobody signed in or out reads or writes the shield record');
 
 select * from finish();
 rollback;
