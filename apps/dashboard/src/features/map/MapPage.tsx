@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { TERMS } from '../../lib/terms';
+import { useActiveAlliance, useMyAlliances } from '../../lib/useMyAlliances';
 import { AtlasPage } from './AtlasPage';
 import { MapLoadError } from './MapLoadError';
-import { useScannedServers } from './mapLocations';
+import { defaultMapServer, useScannedServers } from './mapLocations';
 
 /** The map, one server at a time: where every swept base is, coloured by
  * alliance, with the trucks and plunder missions worth a march on top.
@@ -15,14 +16,18 @@ import { useScannedServers } from './mapLocations';
 export function MapPage({ serverId }: { serverId: number | null }) {
   const t = useT();
   const { data: servers, isPending, error, refetch } = useScannedServers();
+  const { isPending: alliancesPending } = useMyAlliances();
+  const { active: viewing } = useActiveAlliance();
   const [chosen, setChosen] = useState<number | null>(serverId);
 
-  // The address wins on first paint; after that the tabs do. Falling back to
-  // the most recently swept server means the tab opens on the ground somebody
-  // was actually just looking at.
-  const active = chosen ?? serverId ?? servers?.[0]?.serverId ?? null;
+  // The address wins on first paint; after that the tabs do. With neither,
+  // the viewed alliance's server (defaultMapServer), so switching alliance in
+  // the header moves the map with it.
+  const active = chosen ?? serverId ?? defaultMapServer(servers ?? [], viewing?.server_id ?? null);
 
-  if (isPending) {
+  // Without an address, wait for the alliance: opening the newest sweep first
+  // and then jumping would ask for a map nobody wanted.
+  if (isPending || (chosen === null && serverId === null && alliancesPending)) {
     return <p className="empty loading">{t('Loading…')}</p>;
   }
   if (error) {
