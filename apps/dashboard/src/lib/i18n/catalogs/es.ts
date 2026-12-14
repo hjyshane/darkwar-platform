@@ -711,7 +711,7 @@ export const es: Catalog = {
   'Hero gear': 'Equipo de héroe',
   'Hero gear code {id}': 'Código de equipo de héroe {id}',
   'Hero grade': 'Grado del héroe',
-  'Hero shards': 'Fragmentos de héroe',
+  'Gold fragments': 'Fragmentos de oro',
   'Hero {id}': 'Héroe {id}',
   Heroes: 'Héroes',
   'Heroes & gear': 'Héroes y equipo',
@@ -1471,8 +1471,7 @@ export const es: Catalog = {
   'Server time (UTC−2).': 'Hora del servidor (UTC−2).',
   'Server time, UTC−2': 'Hora del servidor, UTC−2',
   'Server time, UTC−2.': 'Hora del servidor, UTC−2.',
-  'Server {server} ({trucks} · {shards} shards)':
-    'Servidor {server} ({trucks} · {shards} fragmentos)',
+  'Server {server} ({trucks} · {gold} gold)': 'Servidor {server} ({trucks} · {gold} oro)',
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     'El servidor {server} se barrió por última vez {age}. Las bases de aquí pueden haberse movido o marchado, así que toma este mapa como una instantánea, no en vivo.',
   'Set anchor here': 'Poner el ancla aquí',
@@ -1483,10 +1482,7 @@ export const es: Catalog = {
     'Poner el ancla en una base o estructura: nada del mapa se mueve',
   'Settled {date}': 'Cerrado el {date}',
   'Shapes to stamp': 'Formas para estampar',
-  'Shards: 1+': 'Fragmentos: 1+',
-  'Shards: 2+': 'Fragmentos: 2+',
-  'Shards: 3+': 'Fragmentos: 3+',
-  'Shards: any': 'Fragmentos: cualquiera',
+  '{min}+ gold ({count})': '{min}+ oro ({count})',
   'Share of the value resting on estimated item values':
     'Parte del valor que depende de valores de objetos estimados',
   Shield: 'Escudo',
@@ -1546,7 +1542,7 @@ export const es: Catalog = {
   'Sort by': 'Ordenar por',
   'Sort the list by': 'Ordenar la lista por',
   'Sort: most loots': 'Orden: más saqueos',
-  'Sort: most shards': 'Orden: más fragmentos',
+  'Sort: most gold': 'Orden: más oro',
   'Sort: soonest': 'Orden: lo más pronto',
   'Soul Stone': 'Soul Stone',
   "Soul Stone and influence are the game's own season figures. Neither is power, and neither is comparable with the cross-server boards.":
@@ -2141,8 +2137,8 @@ export const es: Catalog = {
   '{count} days': '{count} días',
   '{count} duplicate of the same chip': '{count} duplicado del mismo chip',
   '{count} duplicates of the same chip': '{count} duplicados del mismo chip',
-  '{count} hero shard': '{count} fragmento de héroe',
-  '{count} hero shards': '{count} fragmentos de héroe',
+  '{count} gold fragment': '{count} fragmento de oro',
+  '{count} gold fragments': '{count} fragmentos de oro',
   '{count} items': '{count} objetos',
   "{count} items have no name. Each is listed with the packs and shop entries it comes in, and what the game data says about it — the icon name is often the best clue: items sharing an icon are usually one family at different levels. An item found nowhere but the game's own price list is often one the game has retired, its text gone from every language.":
     '{count} objetos no tienen nombre. Cada uno aparece con los packs y entradas de tienda en que viene, y lo que dicen de él los datos del juego: el nombre del icono suele ser la mejor pista, ya que los objetos que comparten icono suelen ser una familia en distintos niveles. Un objeto que solo aparece en la lista de precios del propio juego suele ser uno que el juego retiró, con su texto borrado de todos los idiomas.',
@@ -2186,7 +2182,6 @@ export const es: Catalog = {
   '{count} read only once': '{count} leídos solo una vez',
   '{count} rubies': '{count} rubíes',
   '{count} selected': '{count} seleccionados',
-  '{count} shard': '{count} fragmento',
   '{count} shielded': '{count} con escudo',
   '{count} shown': '{count} mostrados',
   '{count} steps. Build time {build} after buffs.':

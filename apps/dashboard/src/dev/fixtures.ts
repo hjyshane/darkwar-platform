@@ -601,26 +601,29 @@ export const SESSION_KEY = ['session'] as const;
  * it to appear as swept or the tab never offers it. */
 const MAP_SERVER_ID = 581;
 
-/** Trucks and plunder missions over the map: two trucks on this server (one mid-leg,
- * one only known by where it set off from), one on another server, and two missions. */
+/** Trucks and plunder missions over the map: three trucks on this server (two
+ * mid-leg with 2 and 4 gold fragments, one only known by where it set off from
+ * with 1), one with 3 on another server, and two missions. */
 function huntTrucksFixture() {
   const minutes = (n: number) => new Date(Date.now() + n * 60_000);
-  const truck = (id: string, serverId: number, quality: number, shards: number, rob: number) => ({
+  type Leg = {
+    from: { x: number; y: number };
+    to: { x: number; y: number };
+    startAt: Date;
+    endAt: Date;
+  };
+  const truck = (id: string, serverId: number, quality: number, gold: number, rob: number) => ({
     truckUuid: id,
     serverId,
     ownerName: `Hauler ${id}`,
     allianceAbbr: 'EXMP',
     quality,
-    heroFragments: shards,
+    goldFragments: gold,
     robTimes: rob,
-    arriveAt: minutes(60 + shards * 20),
-    leg: null as null | {
-      from: { x: number; y: number };
-      to: { x: number; y: number };
-      startAt: Date;
-      endAt: Date;
-    },
-    route: null,
+    arriveAt: minutes(60 + gold * 20),
+    leg: null as null | Leg,
+    route: null as null | { stations: number[]; index: number; startAt: Date },
+    path: [] as Leg[],
     origin: null as null | { x: number; y: number },
     positionSeenAt: null,
     cargoSeenAt: minutes(-3),
@@ -634,10 +637,22 @@ function huntTrucksFixture() {
   };
   const settingOff = truck('1002', MAP_SERVER_ID, 4, 1, 1);
   settingOff.origin = { x: 700, y: 620 };
+  // Only a route from the list, placed through HUNT_STATIONS: the map follows
+  // it past the leg it was read on, and draws the rest when it is picked.
+  const heavy = truck('1004', MAP_SERVER_ID, 5, 4, 0);
+  heavy.route = { stations: [1, 2, 3, 4], index: 1, startAt: minutes(-2) };
   const elsewhere = truck('1003', 583, 5, 3, 0);
   elsewhere.origin = { x: 200, y: 700 };
-  return [moving, settingOff, elsewhere];
+  return [moving, settingOff, heavy, elsewhere];
 }
+
+/** Station points for the route fixture above. */
+const HUNT_STATIONS = new Map<number, { x: number; y: number }>([
+  [1, { x: 600, y: 250 }],
+  [2, { x: 420, y: 160 }],
+  [3, { x: 300, y: 220 }],
+  [4, { x: 240, y: 380 }],
+]);
 
 function huntMissionsFixture() {
   const minutes = (n: number) => new Date(Date.now() + n * 60_000);
@@ -2964,7 +2979,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   [['map', 'servers'], [{ serverId: MAP_SERVER_ID, sweptAt: ago(20) }]],
   [['map', 'atlas', MAP_SERVER_ID], atlasFixture()],
   [['map', 'trucks'], huntTrucksFixture()],
-  [['map', 'stations'], new Map<number, { x: number; y: number }>()],
+  [['map', 'stations'], HUNT_STATIONS],
   [['map', 'missions', MAP_SERVER_ID], huntMissionsFixture()],
   // Two Large Treasure Spots: a lantern nobody has lit, and one already open.
   [

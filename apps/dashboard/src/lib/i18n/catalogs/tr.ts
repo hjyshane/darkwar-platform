@@ -705,7 +705,7 @@ export const tr: Catalog = {
   'Hero gear': 'Kahraman ekipmanı',
   'Hero gear code {id}': 'Kahraman ekipman kodu {id}',
   'Hero grade': 'Kahraman derecesi',
-  'Hero shards': 'Kahraman kırıkları',
+  'Gold fragments': 'Altın kırıklar',
   'Hero {id}': 'Kahraman {id}',
   Heroes: 'Kahramanlar',
   'Heroes & gear': 'Kahramanlar ve ekipman',
@@ -1458,7 +1458,7 @@ export const tr: Catalog = {
   'Server time (UTC−2).': 'Sunucu saati (UTC−2).',
   'Server time, UTC−2': 'Sunucu saati, UTC−2',
   'Server time, UTC−2.': 'Sunucu saati, UTC−2.',
-  'Server {server} ({trucks} · {shards} shards)': 'Sunucu {server} ({trucks} · {shards} kırık)',
+  'Server {server} ({trucks} · {gold} gold)': 'Sunucu {server} ({trucks} · {gold} altın)',
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     '{server} sunucusu en son {age} tarandı. Buradaki üsler taşınmış veya ayrılmış olabilir, bu yüzden bu haritayı canlı değil, bir anlık görüntü olarak gör.',
   'Set anchor here': 'Çapayı buraya koy',
@@ -1469,10 +1469,7 @@ export const tr: Catalog = {
     'Çapayı bir üs veya yapıya koy — haritada hiçbir şey taşınmaz',
   'Settled {date}': 'Sonuçlandı: {date}',
   'Shapes to stamp': 'Damgalanacak şekiller',
-  'Shards: 1+': 'Kırık: 1+',
-  'Shards: 2+': 'Kırık: 2+',
-  'Shards: 3+': 'Kırık: 3+',
-  'Shards: any': 'Kırık: herhangi',
+  '{min}+ gold ({count})': '{min}+ altın ({count})',
   'Share of the value resting on estimated item values':
     'Değerin tahmini öğe değerlerine dayanan kısmı',
   Shield: 'Kalkan',
@@ -1531,7 +1528,7 @@ export const tr: Catalog = {
   'Sort by': 'Sırala',
   'Sort the list by': 'Listeyi sırala',
   'Sort: most loots': 'Sırala: en çok yağma',
-  'Sort: most shards': 'Sırala: en çok kırık',
+  'Sort: most gold': 'Sırala: en çok altın',
   'Sort: soonest': 'Sırala: en yakın',
   'Soul Stone': 'Soul Stone',
   "Soul Stone and influence are the game's own season figures. Neither is power, and neither is comparable with the cross-server boards.":
@@ -2124,8 +2121,8 @@ export const tr: Catalog = {
   '{count} days': '{count} gün',
   '{count} duplicate of the same chip': 'aynı çipten {count} kopya',
   '{count} duplicates of the same chip': 'aynı çipten {count} kopya',
-  '{count} hero shard': '{count} kahraman kırığı',
-  '{count} hero shards': '{count} kahraman kırığı',
+  '{count} gold fragment': '{count} altın kırık',
+  '{count} gold fragments': '{count} altın kırık',
   '{count} items': '{count} öğe',
   "{count} items have no name. Each is listed with the packs and shop entries it comes in, and what the game data says about it — the icon name is often the best clue: items sharing an icon are usually one family at different levels. An item found nowhere but the game's own price list is often one the game has retired, its text gone from every language.":
     '{count} öğenin adı yok. Her biri içinde bulunduğu paketler ve mağaza kayıtları ile oyun verilerinin onun hakkında söyledikleriyle listelenir — simge adı çoğu zaman en iyi ipucudur: aynı simgeyi paylaşan öğeler genellikle farklı seviyelerdeki tek bir ailedir. Oyunun kendi fiyat listesi dışında hiçbir yerde bulunmayan bir öğe çoğunlukla oyunun kullanımdan kaldırdığı, metni her dilden silinmiş bir öğedir.',
@@ -2169,7 +2166,6 @@ export const tr: Catalog = {
   '{count} read only once': '{count} tanesi yalnızca bir kez okundu',
   '{count} rubies': '{count} Ruby',
   '{count} selected': '{count} seçildi',
-  '{count} shard': '{count} kırık',
   '{count} shielded': '{count} kalkanlı',
   '{count} shown': '{count} gösteriliyor',
   '{count} steps. Build time {build} after buffs.':

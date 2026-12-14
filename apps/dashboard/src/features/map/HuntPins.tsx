@@ -3,15 +3,19 @@ import { useEffect, useRef, useState } from 'react';
 import { useIcons, useItemIcons } from '../../lib/gameIcons';
 import { useT } from '../../lib/i18n';
 import { shareCoordinate } from '../../lib/shareCoordinate';
-import { who } from './HuntLists';
+import { goldCount, who } from './HuntLists';
 import { useMapZoom } from './PannableMap';
 import {
   type Mission,
   ORANGE_SKILL_BOOK,
   type Truck,
+  currentLeg,
+  goldTier,
+  legsAhead,
   missionShare,
   timeLeft,
   truckHeading,
+  truckPosition,
   truckSpot,
 } from './hunt';
 import { type TreasureSite, closesAt, isUnlit, shareLabel, siteTitle } from './sites';
@@ -29,7 +33,10 @@ function useTick(active: boolean): Date {
 }
 
 /** The dashed roads of the trucks, drawn in the plot's own layout pixels so the
- * stroke can be divided by the zoom and stay a hairline at any scale. */
+ * stroke can be divided by the zoom and stay a hairline at any scale. Each truck
+ * shows the leg it is on, from where it is now; the picked one shows the rest of
+ * its route too, station by station to the end of the trip, so a march can be
+ * sent to meet it further on. */
 function Routes({
   trucks,
   now,
@@ -46,6 +53,10 @@ function Routes({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+  const toPoint = (at: { x: number; y: number }) => {
+    const f = toFraction(at);
+    return `${f.left * box.w},${f.top * box.h}`;
+  };
   return (
     <svg
       aria-hidden="true"
@@ -54,18 +65,18 @@ function Routes({
       viewBox={`0 0 ${box.w || 1} ${box.h || 1}`}
     >
       {trucks.flatMap((truck) => {
-        const leg = truck.leg;
-        if (leg === null || leg.endAt.getTime() <= now.getTime()) return [];
-        const a = toFraction(leg.from);
-        const b = toFraction(leg.to);
+        const ahead = legsAhead(truck, now);
+        const here = truckPosition(truck, now);
+        if (ahead.length === 0 || here === null) return [];
+        const on = truck.truckUuid === picked;
+        const legs = on ? ahead : ahead.slice(0, 1);
+        const points = [here.at, ...legs.map((leg) => leg.to)].map(toPoint).join(' ');
         return [
-          <line
-            className={truck.truckUuid === picked ? 'atlas-route atlas-route--on' : 'atlas-route'}
+          <polyline
+            className={on ? 'atlas-route atlas-route--on' : 'atlas-route'}
+            fill="none"
             key={truck.truckUuid}
-            x1={a.left * box.w}
-            x2={b.left * box.w}
-            y1={a.top * box.h}
-            y2={b.top * box.h}
+            points={points}
           />,
         ];
       })}
@@ -116,10 +127,11 @@ function LuckyCat() {
  * marker for a reader the icons are not served to.
  *
  * Positioned like the base dots, as percentages of the plot, and drawn above
- * them. A faded diamond is a truck whose spot is only where it set off from, or
- * where it was last known: the leg it was on has ended and the next one is not
- * in the data. A ringed cat is a spot already open: go explore rather than
- * go light.
+ * them. A faded truck is one whose spot is only where it set off from, or
+ * where it was last known: its route runs on to a station the table does not
+ * have. A truck with 2, 3 or 4+ gold fragments wears a ring of its own colour
+ * and the count, at every zoom. A ringed cat is a spot already open: go
+ * explore rather than go light.
  */
 export function HuntPins({
   trucks,
@@ -153,45 +165,50 @@ export function HuntPins({
   return (
     <>
       <Routes now={now} picked={picked} trucks={trucks} />
-      {placed.map(({ truck, spot }) => (
-        <button
-          className={[
-            'map-pin',
-            'map-pin--truck',
-            'map-pin--clickable',
-            spot.live ? '' : 'map-pin--faded',
-            truck.truckUuid === picked ? 'map-pin--on' : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-          key={truck.truckUuid}
-          onClick={() =>
-            onChoose(truck.truckUuid, spot.at, shareCoordinate(truck.serverId, spot.at))
-          }
-          style={place(spot.at)}
-          title={`${spot.origin ? t('Truck (set off from here)') : t('Truck')} · ${who(truck.ownerName, truck.allianceAbbr, t)} · ${t('{count} shard', { count: truck.heroFragments })}`}
-          type="button"
-        >
-          {sprites?.get(`${truck.quality}-${truckHeading(truck.leg)}`) ? (
-            <img
-              alt=""
-              className="atlas-truck"
-              draggable={false}
-              src={sprites.get(`${truck.quality}-${truckHeading(truck.leg)}`)}
-            />
-          ) : (
-            <span className="map-pin__dot" />
-          )}
-          {(truck.truckUuid === picked || zoom >= 6) && (
-            <span className="atlas-truck-tag">
-              {truck.allianceAbbr ? `[${truck.allianceAbbr}] ` : ''}
-              {truck.ownerName ?? t('unknown')} ·{' '}
-              {t('{count} shard', { count: truck.heroFragments })} ·{' '}
-              {timeLeft(truck.arriveAt, now, t)}
-            </span>
-          )}
-        </button>
-      ))}
+      {placed.map(({ truck, spot }) => {
+        const tier = goldTier(truck.goldFragments);
+        const sprite = sprites?.get(`${truck.quality}-${truckHeading(currentLeg(truck, now))}`);
+        const gold = goldCount(truck.goldFragments, t);
+        return (
+          <button
+            className={[
+              'map-pin',
+              'map-pin--truck',
+              'map-pin--clickable',
+              tier >= 2 ? `map-pin--gold map-pin--gold-${tier}` : '',
+              spot.live ? '' : 'map-pin--faded',
+              truck.truckUuid === picked ? 'map-pin--on' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            data-gold={truck.goldFragments}
+            key={truck.truckUuid}
+            onClick={() =>
+              onChoose(truck.truckUuid, spot.at, shareCoordinate(truck.serverId, spot.at))
+            }
+            style={place(spot.at)}
+            title={`${spot.origin ? t('Truck (set off from here)') : t('Truck')} · ${who(truck.ownerName, truck.allianceAbbr, t)} · ${gold}`}
+            type="button"
+          >
+            {sprite ? (
+              <img alt="" className="atlas-truck" draggable={false} src={sprite} />
+            ) : (
+              <span className="map-pin__dot" />
+            )}
+            {tier >= 2 && (
+              <span aria-hidden="true" className="atlas-truck-gold">
+                {truck.goldFragments}
+              </span>
+            )}
+            {(truck.truckUuid === picked || zoom >= 6) && (
+              <span className="atlas-truck-tag">
+                {truck.allianceAbbr ? `[${truck.allianceAbbr}] ` : ''}
+                {truck.ownerName ?? t('unknown')} · {gold} · {timeLeft(truck.arriveAt, now, t)}
+              </span>
+            )}
+          </button>
+        );
+      })}
       {missions.map((mission) => (
         <button
           className={[

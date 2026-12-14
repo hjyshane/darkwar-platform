@@ -8,12 +8,12 @@ import {
   useMissions,
   useStations,
   useTrucks,
-  withRouteLeg,
+  withRoute,
 } from './hunt';
 import { type TreasureSite, siteIsStanding, useTreasureSites } from './sites';
 
 export interface HuntData {
-  /** Trucks worth a march, every server's, with a leg wherever the route gives one. */
+  /** Trucks worth a march, every server's, each with its road as far as the route gives it. */
   worth: Truck[];
   /** Missions on this server worth plundering now: paying books, finished,
    * still standing, steals left. Freshest sighting first. */
@@ -41,7 +41,7 @@ export function useHuntData(serverId: number): HuntData {
   const known = stations.data ?? new Map();
   return {
     worth: (trucks.data ?? [])
-      .map((truck) => withRouteLeg(truck, known))
+      .map((truck) => withRoute(truck, known))
       .filter((truck) => isWorthTaking(truck, now)),
     open: sortMissions((missions.data ?? []).filter((mission) => isWorthPlundering(mission, now))),
     treasure: (sites.data ?? []).filter((site) => siteIsStanding(site, now)),

@@ -62,6 +62,12 @@
   /* The shield ring and the shield mark. Not the accent: ours is the accent,
    * and a shielded own base must still show two colours. */
   --map-shield: #facc15;
+  /* Trucks by gold fragments aboard (hunt.ts goldTier): 2 gold, 3 orange,
+   * 4 or more red, on the map and in the Trucks list alike, with the map's
+   * own dark surface as the ink on them. */
+  --truck-gold-2: #f5c542;
+  --truck-gold-3: #ff8a1f;
+  --truck-gold-4: #ff3d71;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 
   --text-sm: 0.8125rem;
@@ -8594,6 +8600,135 @@ button.server-link {
 
 .map-pin--truck.map-pin--on:has(.atlas-truck)::before {
   border-color: var(--map-ring);
+}
+
+/* Gold fragments aboard: 2 gold, 3 orange, 4 or more red. The ring under the
+ * truck takes the colour and glows, and a count sits on its shoulder at every
+ * zoom: the pin is scaled back to its own size, so it reads the same on a phone
+ * as on a wall. Picking one still rings it in the usual colour. */
+.map-pin--gold-2 {
+  --truck-gold: var(--truck-gold-2);
+}
+
+.map-pin--gold-3 {
+  --truck-gold: var(--truck-gold-3);
+}
+
+.map-pin--gold-4 {
+  --truck-gold: var(--truck-gold-4);
+}
+
+.map-pin--gold:has(.atlas-truck)::before {
+  border-color: var(--truck-gold);
+  border-width: 3px;
+  box-shadow: 0 0 10px 2px var(--truck-gold);
+}
+
+/* Without the truck picture: the gold dot itself. Out-ranks the shared
+ * `.map-plot .map-pin--truck .map-pin__dot` (packages/ui/src/map.css). */
+.map-plot .map-pin--truck.map-pin--gold .map-pin__dot {
+  background: var(--truck-gold);
+  box-shadow: 0 0 0 2px var(--map-bg), 0 0 8px 3px var(--truck-gold);
+}
+
+.map-pin--gold.map-pin--on:has(.atlas-truck)::before {
+  border-color: var(--map-ring);
+}
+
+/* Hung from the pin's centre, not its edge, so it sits on the truck's shoulder
+ * whether the pin is the 44px picture or the 12px fallback dot. */
+.atlas-truck-gold {
+  position: absolute;
+  left: calc(50% + 6px);
+  bottom: calc(50% + 4px);
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 2px solid var(--map-bg);
+  border-radius: 999px;
+  background: var(--truck-gold);
+  color: var(--map-bg);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* The same colours in the Trucks list: a count badge on every row, solid for
+ * 2+, and a bar down the row's edge. */
+.truck-row__head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.truck-gold-badge {
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid var(--truck-gold-2);
+  border-radius: 999px;
+  color: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.truck-gold-badge--2,
+.truck-gold-badge--3,
+.truck-gold-badge--4 {
+  border-color: transparent;
+  color: var(--map-bg);
+}
+
+.truck-gold-badge--2 {
+  background: var(--truck-gold-2);
+}
+
+.truck-gold-badge--3 {
+  background: var(--truck-gold-3);
+}
+
+.truck-gold-badge--4 {
+  background: var(--truck-gold-4);
+}
+
+.map-results button.truck-row--gold-2 {
+  box-shadow: inset 3px 0 0 var(--truck-gold-2);
+}
+
+.map-results button.truck-row--gold-3 {
+  box-shadow: inset 3px 0 0 var(--truck-gold-3);
+}
+
+.map-results button.truck-row--gold-4 {
+  box-shadow: inset 3px 0 0 var(--truck-gold-4);
+}
+
+.truck-gold-filter {
+  margin-bottom: var(--space-2);
+}
+
+.truck-gold-tab::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+
+.truck-gold-tab--2::before {
+  background: var(--truck-gold-2);
+}
+
+.truck-gold-tab--3::before {
+  background: var(--truck-gold-3);
+}
+
+.truck-gold-tab--4::before {
+  background: var(--truck-gold-4);
 }
 
 /* A mission as what it pays (the game's Orange Skill Book) and a treasure spot

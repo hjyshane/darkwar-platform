@@ -1,3 +1,4 @@
+import { Tabs } from '../../components/ui/Tabs';
 import { formatAge } from '../../lib/freshness';
 import { useT } from '../../lib/i18n';
 import { type Translate, english } from '../../lib/i18n/core';
@@ -8,7 +9,9 @@ import {
   type Truck,
   type TruckFilter,
   type TruckSort,
+  countByGold,
   countByServer,
+  goldTier,
   lootsLeft,
   lootsSeenAt,
   missionLine,
@@ -34,7 +37,15 @@ export function CopyHint({ copied }: { copied: string | null }) {
 export const who = (name: string | null, abbr: string | null, t: Translate = english) =>
   `${abbr ? `[${abbr}] ` : ''}${name ?? t('unknown')}`;
 
-/** Trucks carrying hero fragments: a server chooser, filters, and the list.
+/** "1 gold fragment", "3 gold fragments". */
+export const goldCount = (count: number, t: Translate = english) =>
+  count === 1 ? t('{count} gold fragment', { count }) : t('{count} gold fragments', { count });
+
+/** The gold filter's steps: every truck listed carries at least one. */
+const GOLD_STEPS = [0, 2, 3, 4] as const;
+
+/** Trucks carrying gold fragments: a server chooser, filters, and the list. A
+ * truck with 2, 3 or 4+ is marked in its own colour, as its pin is.
  *
  * The list holds every server's trucks, because the interception list covers the
  * whole group; the map only has a pin for those that belong to the server on
@@ -68,8 +79,23 @@ export function TrucksList({
 }) {
   const t = useT();
   const servers = countByServer(worth);
+  const byGold = countByGold(worth);
   return (
     <>
+      <Tabs
+        className="truck-gold-filter"
+        items={GOLD_STEPS.map((min) => ({
+          id: min,
+          label:
+            min === 0
+              ? t('All ({count})', { count: worth.length })
+              : t('{min}+ gold ({count})', { min, count: byGold[min] }),
+          className: min === 0 ? undefined : `truck-gold-tab truck-gold-tab--${min}`,
+        }))}
+        label={t('Gold fragments')}
+        onChange={(minGold) => onFilter({ ...filter, minGold })}
+        value={filter.minGold}
+      />
       {/* Small controls over the list, so the list itself is what is on screen. */}
       <div className="atlas-toolbar">
         <select
@@ -85,10 +111,10 @@ export function TrucksList({
           <option value="">{t('All servers ({count})', { count: worth.length })}</option>
           {servers.map((entry) => (
             <option key={entry.serverId} value={entry.serverId}>
-              {t('Server {server} ({trucks} · {shards} shards)', {
+              {t('Server {server} ({trucks} · {gold} gold)', {
                 server: entry.serverId,
                 trucks: entry.trucks,
-                shards: entry.shards,
+                gold: entry.gold,
               })}
             </option>
           ))}
@@ -103,22 +129,12 @@ export function TrucksList({
           <option value={2}>{t('Loots: 2')}</option>
         </select>
         <select
-          aria-label={t('Hero shards')}
-          onChange={(event) => onFilter({ ...filter, minShards: Number(event.target.value) })}
-          value={filter.minShards}
-        >
-          <option value={0}>{t('Shards: any')}</option>
-          <option value={1}>{t('Shards: 1+')}</option>
-          <option value={2}>{t('Shards: 2+')}</option>
-          <option value={3}>{t('Shards: 3+')}</option>
-        </select>
-        <select
           aria-label={t('Sort by')}
           onChange={(event) => onSort(event.target.value as TruckSort)}
           value={sort}
         >
           <option value="time">{t('Sort: soonest')}</option>
-          <option value="shards">{t('Sort: most shards')}</option>
+          <option value="gold">{t('Sort: most gold')}</option>
           <option value="loots">{t('Sort: most loots')}</option>
         </select>
       </div>
@@ -134,18 +150,36 @@ export function TrucksList({
         <p className="empty">{t('No truck matches that filter.')}</p>
       )}
       <ul className="map-results">
-        {shown.map((truck) => (
-          <li key={truck.truckUuid}>
-            <button
-              className={truck.truckUuid === picked ? 'map-result--on' : undefined}
-              onClick={() => onChoose(truck)}
-              type="button"
-            >
-              <strong>◆ {who(truck.ownerName, truck.allianceAbbr, t)}</strong>
-              <span className="subtle">{truckLine(truck, mapServer, now, t)}</span>
-            </button>
-          </li>
-        ))}
+        {shown.map((truck) => {
+          const tier = goldTier(truck.goldFragments);
+          return (
+            <li key={truck.truckUuid}>
+              <button
+                className={
+                  [
+                    tier >= 2 ? `truck-row--gold truck-row--gold-${tier}` : '',
+                    truck.truckUuid === picked ? 'map-result--on' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ') || undefined
+                }
+                onClick={() => onChoose(truck)}
+                type="button"
+              >
+                <strong className="truck-row__head">
+                  <span
+                    className={`truck-gold-badge truck-gold-badge--${tier}`}
+                    title={goldCount(truck.goldFragments, t)}
+                  >
+                    ◆ {truck.goldFragments}
+                  </span>
+                  {who(truck.ownerName, truck.allianceAbbr, t)}
+                </strong>
+                <span className="subtle">{truckLine(truck, mapServer, now, t)}</span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </>
   );
@@ -267,9 +301,7 @@ function truckLine(truck: Truck, mapServer: number, now: Date, t: Translate = en
   return [
     t('server {server}', { server: truck.serverId }),
     qualityName(truck.quality, t),
-    truck.heroFragments === 1
-      ? t('{count} hero shard', { count: truck.heroFragments })
-      : t('{count} hero shards', { count: truck.heroFragments }),
+    goldCount(truck.goldFragments, t),
     `${left === 1 ? t('{count} loot left', { count: left }) : t('{count} loots left', { count: left })}${counted}`,
     where,
     t('arrives in {time}', { time: timeLeft(truck.arriveAt, now, t) }),
