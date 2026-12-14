@@ -65,6 +65,15 @@ export interface MapInset {
  * 3.05px wide and 2.55px tall. Tiles are NOT square in this picture and are
  * not meant to be; the projection stretches the grid over the interior, which
  * is why `toFraction` returns fractions and never pixels.
+ *
+ * THE PICTURE WAS REDRAWN TO FIT THIS RULE, not the other way round
+ * (2026-12-14). As drawn by hand, its buildings sat 25-35px from where the
+ * game puts them, and its Capital was about 20% too big and pushed north-west,
+ * so the alliances camped on the Capital's border showed inside it.
+ * `scripts/map/redraw_picture.py` moved the picture's icons onto the game's 60
+ * known buildings and its Capital onto the block bases leave empty, holding
+ * the frame still. The frame and the size are unchanged, so these numbers
+ * are too. A new picture from the game needs that script's treatment again.
  */
 export const MAP_INSET: MapInset = {
   left: 55 / 3164,
