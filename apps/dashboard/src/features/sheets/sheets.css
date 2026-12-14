@@ -355,6 +355,13 @@
   border-color: var(--border-strong);
 }
 
+/* Over the active cell but not editing, the frame lets the mouse through: a
+ * double-click there opens the editor and a click on a checkbox toggles it,
+ * both handled by the table body underneath. */
+.sheet-input:not(.editing) {
+  pointer-events: none;
+}
+
 .sheet-input.editing {
   background: var(--bg-cell);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);

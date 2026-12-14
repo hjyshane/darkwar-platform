@@ -6,10 +6,12 @@ test('roster topics refetch the roster and the overview', () => {
   // The overview summarises the same rows, so a topic that changes the
   // roster has to reach both — a stat tile that disagrees with the table
   // under it is worse than one that is a moment late.
+  // A member sheet's rows are the roster too (0402), so an open one follows it.
   expect(queryKeysForTopic('alliance_member_snapshots')).toEqual([
     ['roster'],
     ['overview'],
     ['player'],
+    ['sheets', 'rows'],
   ]);
   expect(queryKeysForTopic('alliance_contribution_snapshots')).toEqual([
     ['roster'],

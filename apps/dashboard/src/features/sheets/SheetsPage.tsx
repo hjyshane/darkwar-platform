@@ -53,6 +53,7 @@ import {
   cellValue,
   emptyRow,
   gridColumns,
+  liveFilters,
   materialize,
   undoOf,
   visibleRows,
@@ -488,13 +489,23 @@ function SheetView({
           )
         : t('Delete {count} rows? This cannot be undone.', { count: ids.length });
     if (!window.confirm(question)) return;
-    try {
-      await deleteRows(ids);
-      setFailure(null);
-    } catch (error) {
-      setFailure((error as Error).message);
-    }
-    await client.invalidateQueries({ queryKey: rowsKey(sheet.sheetId) });
+    const sheetId = sheet.sheetId;
+    // Behind the cell writes still on their way, in the same queue: a queued
+    // write to a member's row would otherwise run after the delete and bring
+    // the row back, and one to a free row would fail on a row already gone.
+    // What undo holds may name these rows, so it goes too.
+    const done = queue.current
+      .then(() => deleteRows(ids))
+      .then(
+        () => {
+          undoStack.current = [];
+          setFailure(null);
+        },
+        (error: Error) => setFailure(error.message),
+      )
+      .then(() => client.invalidateQueries({ queryKey: rowsKey(sheetId) }));
+    queue.current = done;
+    await done;
   };
 
   const exportColumns = grid.map((col) => ({
@@ -514,7 +525,7 @@ function SheetView({
   const loaded = columnsQuery.data !== undefined && rowsQuery.data !== undefined;
   const loading = !loaded && (columnsQuery.isPending || rowsQuery.isPending);
   const filtering =
-    Object.values(filters.values).some((values) => values.length > 0) ||
+    liveFilters(filters, grid).length > 0 ||
     (sheet.kind === 'members' && member.bar.shown !== member.bar.total);
 
   return (

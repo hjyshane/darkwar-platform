@@ -13931,6 +13931,22 @@ export type Database = {
         Args: { period_start: string }
         Returns: string[]
       }
+      read_sheet: {
+        Args: { p_sheet_id: string }
+        Returns: {
+          cells: Json
+          edited_by_name: string
+          hq_level: number
+          member_rank: number
+          name: string
+          on_roster: boolean
+          player_id: string
+          position: number
+          power: number
+          row_id: string
+          updated_at: string
+        }[]
+      }
       reanchor_hive_formation: {
         Args: {
           p_formation_id: string
@@ -13954,22 +13970,6 @@ export type Database = {
           overridden: boolean
           period_end: string
           period_start: string
-        }[]
-      }
-      read_sheet: {
-        Args: { p_sheet_id: string }
-        Returns: {
-          cells: Json
-          edited_by_name: string
-          hq_level: number
-          member_rank: number
-          name: string
-          on_roster: boolean
-          player_id: string
-          position: number
-          power: number
-          row_id: string
-          updated_at: string
         }[]
       }
       recommend_step_pairs: {

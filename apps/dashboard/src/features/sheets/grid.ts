@@ -148,6 +148,19 @@ export interface Filters {
 
 export const NO_FILTERS: Filters = { values: {}, former: false };
 
+/** The value filters that narrow anything: a value chosen, on a column the grid
+ * still has. A column removed with its filter on took its cells with it (0402),
+ * so its filter would empty the sheet with no chip left to clear it. */
+export function liveFilters(
+  filters: Filters,
+  columns: readonly GridColumn[],
+): Array<[string, readonly string[]]> {
+  const ids = new Set(columns.map((c) => c.columnId));
+  return Object.entries(filters.values).filter(
+    ([columnId, values]) => values.length > 0 && ids.has(columnId),
+  );
+}
+
 /** The rows to draw: filtered, searched, sorted. With no sort a free sheet runs
  * in the order its rows were added, and a member sheet by rank, then name. */
 export function visibleRows(
@@ -155,12 +168,12 @@ export function visibleRows(
   columns: readonly GridColumn[],
   options: { search: string; sort: readonly SortState[]; filters: Filters; kind: SheetKind },
 ): SheetRow[] {
+  const live = liveFilters(options.filters, columns);
   const kept = rows.filter((row) => {
     if (options.kind === 'members' && row.onRoster === false && !options.filters.former) {
       return false;
     }
-    for (const [columnId, values] of Object.entries(options.filters.values)) {
-      if (values.length === 0) continue;
+    for (const [columnId, values] of live) {
       if (!values.includes(row.cells[columnId] ?? '')) return false;
     }
     return true;

@@ -14,7 +14,9 @@ const TOPIC_QUERY_KEYS: Record<string, readonly (readonly string[])[]> = {
   // naming it here reaches whichever player is open. The page had no topic at
   // all until the arena block went on it: contribution, power breakdown and
   // presence all sat there going stale until a manual reload.
-  alliance_member_snapshots: [['roster'], ['overview'], ['player']],
+  // A member sheet's rows are the roster (0402's read_sheet), so a roster write
+  // refreshes an open one: who joined gets a row, who left is marked.
+  alliance_member_snapshots: [['roster'], ['overview'], ['player'], ['sheets', 'rows']],
   alliance_contribution_snapshots: [['roster'], ['overview'], ['player']],
   player_snapshots: [['roster'], ['crossRankings'], ['overview'], ['player']],
   alliance_snapshots: [['rankings']],

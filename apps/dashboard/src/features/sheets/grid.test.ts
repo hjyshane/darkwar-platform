@@ -7,6 +7,7 @@ import {
   clearChanges,
   copySelection,
   gridColumns,
+  liveFilters,
   materialize,
   pasteChanges,
   rectOf,
@@ -135,6 +136,16 @@ describe('visibleRows', () => {
         kind: 'free',
       }).map((r) => r.rowId),
     ).toEqual(['r2', 'r3']);
+  });
+
+  it('ignores a filter left on a column that was removed', () => {
+    // The removed column took its cells with it, so the filter would empty the
+    // sheet, and its chips went with the column: nothing would clear it.
+    const filters = { values: { 'c-gone': ['1'], 'c-status': [] }, former: false };
+    expect(liveFilters(filters, free)).toEqual([]);
+    expect(
+      visibleRows(rows, free, { search: '', sort: [], filters, kind: 'free' }).map((r) => r.rowId),
+    ).toEqual(['r1', 'r2', 'r3']);
   });
 
   it('runs a member sheet by rank, then name, and hides members who left until asked', () => {
