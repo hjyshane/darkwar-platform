@@ -7,6 +7,9 @@
       Phone-sized cards (1080 x 1920) for members, in two sets, one card per load:
         guide.html?lang=ko&set=account&card=2   link, Gift Center key, daily rewards
         guide.html?lang=ko&set=site&card=3      getting in, Home, alarms, calculator
+        guide.html?lang=ko&set=tools&card=3     planner, wait/resistance, siege, merchant
+        guide.html?lang=ko&set=guides&card=3    boards, game guide, map, your records
+        guide.html?lang=ko&set=officer&card=3   hive shape, hive people, merchant build, merchant live
       render.mjs saves every language x card as PNG. Mock screens are drawn in
       the dashboard's own colours with the dashboard's own words (labels.js), so
       they look like what the member sees; the game steps are teal, the site's
@@ -15,15 +18,22 @@
     -->
     <link rel="stylesheet" href="guide.css" />
     <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="more.css" />
   </head>
   <body>
     <div id="card" class="card"></div>
     <script src="labels.js"></script>
     <script src="text.js"></script>
     <script src="text-site.js"></script>
+    <script src="text-tools.js"></script>
+    <script src="text-guides.js"></script>
+    <script src="text-officer.js"></script>
     <script src="guide.js"></script>
     <script src="cards-account.js"></script>
     <script src="cards-site.js"></script>
+    <script src="cards-tools.js"></script>
+    <script src="cards-guides.js"></script>
+    <script src="cards-officer.js"></script>
     <script>
       start();
     </script>

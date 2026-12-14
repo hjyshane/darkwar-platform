@@ -1,7 +1,7 @@
 // Renders the member guide cards to PNG: every language x set x card, and one
 // sheet per language and set with that set's cards side by side.
 //
-//   node --experimental-strip-types docs/guides/member-start/render.mjs [lang ...]
+//   node --experimental-strip-types docs/guides/member-start/render.mjs [lang ...] [--set=name ...]
 //
 // 1. labels.js: the dashboard's own words for every button the cards name, read
 //    from apps/dashboard/src/lib/i18n/catalogs (English is the key itself), so
@@ -23,12 +23,39 @@ const LANGS = ['en', 'de', 'es', 'fr', 'it', 'ko', 'tr', 'vi', 'zh'];
 const SETS = {
   account: ['1-link-character', '2-gift-codes', '3-daily-rewards'],
   site: ['site-1-get-started', 'site-2-home-and-hive', 'site-3-alarms', 'site-4-calculator'],
+  tools: [
+    'tools-1-planner',
+    'tools-2-wait-and-resistance',
+    'tools-3-siege-simulator',
+    'tools-4-merchant-builder',
+  ],
+  guides: [
+    'guides-1-notices-and-guides',
+    'guides-2-game-guide',
+    'guides-3-map',
+    'guides-4-your-records',
+  ],
+  officer: [
+    'officer-1-hive-shape',
+    'officer-2-hive-people',
+    'officer-3-merchant-build',
+    'officer-4-merchant-live',
+  ],
 };
 const CARD = { width: 1080, height: 1920 };
 const GAP = 40; // sheet.html's padding and gutter
 
 // Kept in English on the site itself: the brand, and game feature names.
-const ENGLISH_ON_PURPOSE = new Set(['Dark War dashboard', 'Hive']);
+const ENGLISH_ON_PURPOSE = new Set([
+  'Dark War dashboard',
+  'Hive',
+  'Black Gold',
+  'Frankie',
+  'Capital Clash',
+  'Server Clash',
+  'Zombie Siege',
+  'Trade Shop',
+]);
 
 // Every [[label]] in text.js / text-site.js and every label() in the card builders.
 const KEYS = [
@@ -105,6 +132,210 @@ const KEYS = [
   'Copied',
   'Planner',
   'Plans',
+  // the tools set: planner
+  'Material planner',
+  'Account',
+  'Enter by hand',
+  'Pick a character…',
+  'Buildings',
+  'Research',
+  'Heroes',
+  'Vehicle',
+  'Pets',
+  'What to raise',
+  'What it takes',
+  'Material',
+  'Needed',
+  'Have',
+  'Missing',
+  'Plan name',
+  'Save plan',
+  'Saved. It is under {link}.',
+  'My account → Plans',
+  'Open in the planner',
+  // wait time and virus resistance
+  'Output per hour',
+  'Current amount',
+  'Amount needed to upgrade',
+  'Time to wait',
+  'Monster',
+  'rally',
+  'Level',
+  'Lv.{level}',
+  'Your virus resistance',
+  'Required',
+  'Shortfall',
+  'Your damage',
+  'Monster damage',
+  'Insufficient resistance. Certain defeat.',
+  "Monster's figure (optional)",
+  // siege simulator
+  'Siege simulator',
+  'Best for the alliance',
+  'Each member for themselves',
+  'Send nothing',
+  'Saved plan',
+  '{hero} team',
+  'Plan',
+  'My best',
+  'Teams',
+  'Notice',
+  'Garrison {cp} · up to {count} out',
+  'Lineup',
+  'Waves 1–20',
+  'Waves 21–25',
+  'Stay home',
+  'My siege squads',
+  'Garrison',
+  'All squads out',
+  'Out at once',
+  'Save my squads',
+  'Member',
+  'Find my best',
+  'Now {now}. Best {best}.',
+  // Merchant builder
+  'Merchant builder',
+  "Wars you can't make",
+  'War',
+  "Can't come",
+  'Level 1 · Monday',
+  'Level 2 · Wednesday',
+  'Level 3 · Friday',
+  'Shop level',
+  '{name}: {team}, {spot}',
+  'Team {number} · #{server}',
+  'Inner {number}',
+  'Outer {number}',
+  'Leader',
+  'Copy',
+  'Copy coordinates',
+  // the guides set: boards
+  'Notices',
+  'Alliance guides',
+  'On the board',
+  'Archived',
+  'Search titles and text',
+  'All',
+  'Information',
+  'Strategy',
+  'Tip',
+  'Comments',
+  'Write a comment',
+  'Comment',
+  'Reply',
+  '{count} new reply',
+  'Mark all read',
+  'Translate into {language}',
+  'Translated by your browser.',
+  'Show original',
+  'Scrap this',
+  'Scraps',
+  // game guide
+  'Alliance events',
+  'in {time}',
+  '{hours} h',
+  'Slot',
+  'Mon',
+  'Tue',
+  'Wed',
+  'Thu',
+  'Fri',
+  'Sat',
+  'Sun',
+  // map
+  'Map',
+  'State',
+  '{hours}h ago',
+  '{bases} bases · {alliances} alliances',
+  'Player, alliance or X:Y',
+  'Shield',
+  'No shield',
+  'Real power',
+  'HQ',
+  '{time} left',
+  'Copied {text}',
+  'Territory',
+  'Plunder',
+  'Layers',
+  // your records
+  'Black Gold',
+  'Frankie',
+  'Capital Clash',
+  'Server Clash',
+  'Zombie Siege',
+  'Participation',
+  'Hit',
+  'Total',
+  'Best',
+  'Season',
+  'Duel round',
+  'Week',
+  'Duel days',
+  'Donation total',
+  'Season buildings',
+  'Players',
+  // The officers' set (cards-officer.js, text-officer.js).
+  'New formation',
+  'Server',
+  'Name',
+  'Draw the shape',
+  'Who goes where',
+  'Fill an area',
+  'Draw a boundary',
+  'Erase an area',
+  'Select',
+  'Shapes to stamp',
+  'Save the shape',
+  'Discard changes',
+  'Fill in order of',
+  'Fill the empty tiles',
+  'Pin R4 and R5',
+  'Pin',
+  'Save',
+  'Make this the live plan',
+  'Copy the list',
+  'Start a new plan',
+  'War date',
+  'Use the usual teams',
+  'Auto-build',
+  'Squad 1 power',
+  'Not in a team',
+  'Team',
+  'Unknown',
+  '× Rarely',
+  'Trade Shop',
+  'Shop X',
+  'Shop Y',
+  'Spot',
+  'Standing by',
+  'Make live',
+  'Copy all coordinates',
+  'Load their version',
+  'Anchor x',
+  'Create on server {server}',
+  'Bear rally',
+  '{count} tiles drawn',
+  'Power, strongest first',
+  'Empty every tile',
+  'Pin every filled tile',
+  '{pinned} of {count} filled tiles pinned',
+  'Ring',
+  'Teleport to',
+  '{members} — nobody has told them where to go',
+  '{count} members not placed',
+  'New plan',
+  'Name (optional)',
+  "{count} can't come",
+  '{count} people',
+  'Members ({count})',
+  'At the war hour',
+  '◎ Almost always',
+  '△ Sometimes',
+  'Shop {number} · {x}, {y}',
+  "Placed but can't come on {date}: {names}",
+  'Live — members are reading this plan.',
+  'Move a base',
+  '○ Often',
 ];
 
 async function writeLabels() {
@@ -179,14 +410,20 @@ function shootSheet(exe, profile, lang, set) {
   return screenshot(exe, profile, url, file, width, CARD.height + 2 * GAP);
 }
 
-const wanted = process.argv.slice(2);
+const args = process.argv.slice(2);
+const wanted = args.filter((a) => !a.startsWith('--'));
 const langs = wanted.length > 0 ? LANGS.filter((l) => wanted.includes(l)) : LANGS;
+// --set=tools renders only that set (several may be given); none, every set.
+const setsWanted = args.filter((a) => a.startsWith('--set=')).map((a) => a.slice(6));
+const sets = Object.entries(SETS).filter(
+  ([set]) => setsWanted.length === 0 || setsWanted.includes(set),
+);
 await writeLabels();
 const exe = browser();
 const profile = mkdtempSync(join(tmpdir(), 'guide-render-'));
 try {
   for (const lang of langs) {
-    for (const [set, names] of Object.entries(SETS)) {
+    for (const [set, names] of sets) {
       for (let card = 1; card <= names.length; card++)
         process.stdout.write(`${shootCard(exe, profile, lang, set, card)}\n`);
       process.stdout.write(`${shootSheet(exe, profile, lang, set)}\n`);
