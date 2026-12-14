@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
+  type Mission,
   NO_FILTER,
   type Truck,
   type TruckFilter,
   countByServer,
   filterTrucks,
   huntStrip,
+  isWorthPlundering,
   isWorthTaking,
   lootsLeft,
   missionFromRow,
-  missionIsOpen,
+  missionLine,
   missionShare,
   pointToCoordinate,
+  sortMissions,
   sortTrucks,
+  stealsLeft,
   timeLeft,
   truckFromRow,
   truckHeading,
@@ -168,14 +172,114 @@ describe('rows from the views', () => {
       alliance_abbr: 'EXMP',
       orange_books: 6,
       steal_max: 3,
-      ends_at: '2026-10-09T14:00:00Z',
+      plunderers: 1,
+      ends_at: '2026-10-09T11:00:00Z',
+      last_seen_at: '2026-10-09T11:50:00Z',
     };
 
-    expect(missionFromRow(mission)?.orangeBooks).toBe(6);
+    expect(missionFromRow(mission)).toMatchObject({
+      orangeBooks: 6,
+      stealMax: 3,
+      plunderers: 1,
+      lastSeenAt: at(-10),
+    });
     expect(missionFromRow({ ...mission, x: null })).toBeNull();
     expect(missionFromRow({ ...mission, ends_at: null })).toBeNull();
-    expect(missionIsOpen({ endsAt: at(1) }, NOW)).toBe(true);
-    expect(missionIsOpen({ endsAt: at(-1) }, NOW)).toBe(false);
+  });
+
+  it('keeps an unknown plunderer count, books and sighting as unknown', () => {
+    const built = missionFromRow({
+      mission_uuid: 'm1',
+      server_id: 580,
+      x: 446,
+      y: 393,
+      owner_name: null,
+      alliance_abbr: null,
+      orange_books: null,
+      steal_max: null,
+      plunderers: null,
+      ends_at: '2026-10-09T11:00:00Z',
+      last_seen_at: null,
+    });
+    expect(built).toMatchObject({
+      orangeBooks: 0,
+      stealMax: null,
+      plunderers: null,
+      lastSeenAt: null,
+    });
+  });
+});
+
+describe('missions worth plundering (0400)', () => {
+  function mission(over: Partial<Mission> = {}): Mission {
+    return {
+      missionUuid: 'm1',
+      serverId: 580,
+      at: { x: 446, y: 393 },
+      ownerName: 'Owner',
+      allianceAbbr: 'EXMP',
+      orangeBooks: 6,
+      stealMax: 3,
+      plunderers: 0,
+      endsAt: at(-30),
+      lastSeenAt: at(-5),
+      ...over,
+    };
+  }
+
+  it('takes a finished mission that pays books and has steals left', () => {
+    expect(isWorthPlundering(mission(), NOW)).toBe(true);
+    expect(isWorthPlundering(mission({ plunderers: 2 }), NOW)).toBe(true);
+  });
+
+  it('takes one the minute its timer runs out', () => {
+    expect(isWorthPlundering(mission({ endsAt: NOW }), NOW)).toBe(true);
+  });
+
+  it('leaves a running mission: nobody can plunder it yet', () => {
+    expect(isWorthPlundering(mission({ endsAt: at(1) }), NOW)).toBe(false);
+  });
+
+  it('leaves one plundered as often as it can be', () => {
+    expect(isWorthPlundering(mission({ plunderers: 3 }), NOW)).toBe(false);
+    expect(isWorthPlundering(mission({ plunderers: 4 }), NOW)).toBe(false);
+  });
+
+  it('leaves one that pays no books', () => {
+    expect(isWorthPlundering(mission({ orangeBooks: 0 }), NOW)).toBe(false);
+  });
+
+  it('takes one whose plunderers or limit are unknown', () => {
+    expect(isWorthPlundering(mission({ plunderers: null }), NOW)).toBe(true);
+    expect(isWorthPlundering(mission({ stealMax: null, plunderers: 5 }), NOW)).toBe(true);
+  });
+
+  it('counts the steals left, never below none', () => {
+    expect(stealsLeft(mission({ plunderers: 1 }))).toBe(2);
+    expect(stealsLeft(mission({ plunderers: null }))).toBe(3);
+    expect(stealsLeft(mission({ plunderers: 7 }))).toBe(0);
+    expect(stealsLeft(mission({ stealMax: null }))).toBeNull();
+  });
+
+  it('lists the freshest sighting first, an unseen one last', () => {
+    const order = sortMissions([
+      mission({ missionUuid: 'old', lastSeenAt: at(-120) }),
+      mission({ missionUuid: 'unseen', lastSeenAt: null }),
+      mission({ missionUuid: 'fresh', lastSeenAt: at(-2) }),
+    ]).map((m) => m.missionUuid);
+    expect(order).toEqual(['fresh', 'old', 'unseen']);
+  });
+
+  it('says what a steal pays, how many are left and how old the sighting is', () => {
+    expect(missionLine(mission({ plunderers: 1 }), NOW)).toBe(
+      '#580[X:446 Y:393] · 6 Orange Skill Books per steal · 2 loots left · Last seen 5m ago',
+    );
+    expect(missionLine(mission({ plunderers: 2, lastSeenAt: null }), NOW)).toBe(
+      '#580[X:446 Y:393] · 6 Orange Skill Books per steal · 1 loot left',
+    );
+    expect(missionLine(mission({ stealMax: null }), NOW)).toBe(
+      '#580[X:446 Y:393] · 6 Orange Skill Books per steal · Last seen 5m ago',
+    );
   });
 });
 

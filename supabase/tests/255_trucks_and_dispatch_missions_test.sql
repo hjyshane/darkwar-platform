@@ -1,6 +1,7 @@
 -- 0254: trucks and dispatch missions. A member reads them, a signed-in user with
--- no role does not, a truck joins its position to its cargo, and what has
--- finished is gone from the views.
+-- no role does not, a truck joins its position to its cargo, and a truck that
+-- has arrived is gone. A finished mission stays: it is the one that can be
+-- plundered (0400).
 begin;
 create extension if not exists pgtap with schema extensions;
 
@@ -73,8 +74,8 @@ select pg_temp.truck('t2:cargo', '888', now() - interval '1 hour', now() - inter
 select pg_temp.act_as('00000000-0000-4000-8000-00000000e301');
 set local role authenticated;
 
-select is((select count(*)::int from public.dispatch_missions_live), 2,
-  'the open mission and the twice-seen one; the finished one is gone');
+select is((select count(*)::int from public.dispatch_missions_live), 3,
+  'the running mission, the twice-seen one, and the finished one still standing (0400)');
 select is((select count(*)::int from public.dispatch_missions_live where mission_uuid = 'm-twice'), 1,
   'a mission seen twice is one row');
 select is((select orange_books from public.dispatch_missions_live where mission_uuid = 'm-open'), 6,

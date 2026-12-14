@@ -70,7 +70,7 @@ select is(pg_temp.listed('m-340-gone'), 0,
 select is(pg_temp.listed('m-340-there'), 1,
   'a mission that pan names stays, though its own row is an hour older');
 select is(pg_temp.listed('m-340-unseen'), 1,
-  'a mission nobody looked at again stays until its finish instant');
+  'a mission nobody looked at again stays');
 select is(pg_temp.listed('m-340-oldpan'), 1,
   'a pan from before the sighting says nothing about it');
 select is(pg_temp.listed('m-340-nolist'), 1,

@@ -1009,8 +1009,8 @@ export const tr: Catalog = {
     'Son {days} günde hiçbir duel tablosu okunmadı.',
   'No event recorded by officers yet.': 'Yetkililer henüz etkinlik kaydetmedi.',
   'No formation has been drawn yet.': 'Henüz dizilim çizilmedi.',
-  'No gold mission paying Orange Skill Books is open on server {server} as far as the map has seen. A mission shows up once a sweep passes its tile after it was started.':
-    'Haritanın gördüğü kadarıyla {server} sunucusunda Orange Skill Book veren açık bir altın görevi yok. Bir görev, başladıktan sonra bir tarama yerinin üzerinden geçtiğinde görünür.',
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
+    'Haritanın gördüğü kadarıyla {server} sunucusunda yağmalanabilecek, Orange Skill Book veren bir altın görevi yok. Bir görev, süresi dolduktan sonra, sahibi toplayana ya da çalma hakları bitene kadar yağmalanabilir.',
   'No hive plan for {server}': 'Hive planı yok: {server}',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     'Orada anahtar bulunamadı. Bağlantıda uuid= sonrasında 8-4-4-4-12 harf ve rakam şeklinde görünür.',
@@ -1935,7 +1935,6 @@ export const tr: Catalog = {
   'effect {effect} +{value} (until {end})': 'etki {effect} +{value} ({end} tarihine kadar)',
   "empty = the game's name": 'boş = oyunun adı',
   ends: 'bitiş',
-  'ends in {time}': 'bitişe {time}',
   estimated: 'tahmini',
   'every base has a member': 'her üssün bir üyesi var',
   'everything an upgrade costs, and how much you hold':
@@ -2083,7 +2082,6 @@ export const tr: Catalog = {
   'unlit lantern': 'yanmamış fener',
   unnamed: 'adsız',
   'until {time} UTC': "{time} UTC'ye kadar",
-  'up to {count} steals': 'en fazla {count} çalma',
   'vs {enemy}': 'karşı: {enemy}',
   'who played is known only from a report': 'kimin oynadığı yalnızca bir rapordan bilinir',
   wk: 'hf',

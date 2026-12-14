@@ -1,4 +1,4 @@
-// Trucks worth taking and dispatch missions worth plundering (0254).
+// Trucks worth taking and dispatch missions worth plundering (0254, 0400).
 //
 // Two layers on the map, both for the same reason: they are the things an
 // alliance wants to hit that the game does not point out. Pure functions here
@@ -7,6 +7,7 @@
 
 import type { Coordinate } from '@dw/ui';
 import { useQuery } from '@tanstack/react-query';
+import { formatAge } from '../../lib/freshness';
 import { type Translate, english } from '../../lib/i18n/core';
 import { shareCoordinate } from '../../lib/shareCoordinate';
 import { supabase } from '../../lib/supabase';
@@ -83,7 +84,14 @@ export interface Mission {
   allianceAbbr: string | null;
   orangeBooks: number;
   stealMax: number | null;
+  /** Players the tile lists as having plundered it (f101.f7, 0400). Null when
+   * the tile did not decode: unknown, not none. */
+  plunderers: number | null;
+  /** When its timer runs out. A mission is plundered after this, not before. */
   endsAt: Date;
+  /** The newest sighting of it, or the newest pan that named it (0400). A
+   * finished mission waits only until its owner collects it. */
+  lastSeenAt: Date | null;
 }
 
 /** `y * 1000 + x + 1`, the game's point id — the same unpacking the collector uses. */
@@ -227,8 +235,41 @@ export function timeLeft(until: Date, now: Date, t: Translate = english): string
   return `${hours}h ${String(minutes % 60).padStart(2, '0')}m`;
 }
 
-export function missionIsOpen(mission: Pick<Mission, 'endsAt'>, now: Date): boolean {
-  return mission.endsAt.getTime() > now.getTime();
+/** Steals a mission has left: the catalogue's limit less the players its tile
+ * lists. Null when the catalogue gives no limit. An unreadable list counts as
+ * untouched, the way a truck's unread loot count does. */
+export function stealsLeft(mission: Pick<Mission, 'stealMax' | 'plunderers'>): number | null {
+  if (mission.stealMax === null) return null;
+  return Math.max(0, mission.stealMax - (mission.plunderers ?? 0));
+}
+
+/** A mission worth a march: it pays Orange Skill Books, its timer has run out
+ * and it has steals left. A mission is plundered AFTER it finishes - it stays
+ * on the map until its owner collects it - and a running one cannot be
+ * touched: in the committed viewport fixture none of the 17 running missions
+ * lists a plunderer, 4 of the 21 finished ones do (0400). The query already
+ * asks for books; the rule says it again, as isWorthTaking does for trucks. */
+export function isWorthPlundering(
+  mission: Pick<Mission, 'orangeBooks' | 'endsAt' | 'stealMax' | 'plunderers'>,
+  now: Date,
+): boolean {
+  return (
+    mission.orangeBooks > 0 &&
+    mission.endsAt.getTime() <= now.getTime() &&
+    stealsLeft(mission) !== 0
+  );
+}
+
+/** The freshest sighting first: a finished mission is gone once its owner
+ * collects it, so the newest reading is the likeliest still to be there. */
+export function sortMissions(missions: readonly Mission[]): Mission[] {
+  const seen = (mission: Mission) => mission.lastSeenAt?.getTime() ?? 0;
+  return [...missions].sort(
+    (a, b) =>
+      seen(b) - seen(a) ||
+      a.endsAt.getTime() - b.endsAt.getTime() ||
+      a.missionUuid.localeCompare(b.missionUuid),
+  );
 }
 
 /** What clicking a truck copies: `#566[X:512 Y:300]`, on the TRUCK's server,
@@ -247,6 +288,27 @@ export function truckShare(
  * against a link the game shared. */
 export function missionShare(mission: Pick<Mission, 'serverId' | 'at'>): string {
   return shareCoordinate(mission.serverId, mission.at);
+}
+
+/** A plunderable mission's row in the Missions list: where, what a steal pays,
+ * how many steals are left, and how old the sighting is - the last because a
+ * finished mission is gone the moment its owner collects it. */
+export function missionLine(mission: Mission, now: Date, t: Translate = english): string {
+  const left = stealsLeft(mission);
+  return [
+    missionShare(mission),
+    t('{count} Orange Skill Books per steal', { count: mission.orangeBooks }),
+    left === null
+      ? null
+      : left === 1
+        ? t('{count} loot left', { count: left })
+        : t('{count} loots left', { count: left }),
+    mission.lastSeenAt === null
+      ? null
+      : t('Last seen {ago}', { ago: formatAge(mission.lastSeenAt.toISOString(), now, t) }),
+  ]
+    .filter((part): part is string => part !== null)
+    .join(' · ');
 }
 
 export interface HuntStripInput {
@@ -379,7 +441,9 @@ type MissionRow = {
   alliance_abbr: string | null;
   orange_books: number | null;
   steal_max: number | null;
+  plunderers: number | null;
   ends_at: string | null;
+  last_seen_at: string | null;
 };
 
 export function missionFromRow(row: MissionRow): Mission | null {
@@ -401,7 +465,9 @@ export function missionFromRow(row: MissionRow): Mission | null {
     allianceAbbr: row.alliance_abbr,
     orangeBooks: row.orange_books ?? 0,
     stealMax: row.steal_max,
+    plunderers: row.plunderers,
     endsAt,
+    lastSeenAt: date(row.last_seen_at),
   };
 }
 
@@ -430,16 +496,19 @@ export async function fetchTrucks(): Promise<Truck[]> {
   return trucks;
 }
 
+/** Every gold mission paying books that still stands on this server, running
+ * or finished. Running ones are fetched too so a mission turns plunderable on
+ * screen the minute its timer ends, not at the next refresh; the screen shows
+ * only what `isWorthPlundering` passes. */
 export async function fetchMissions(serverId: number): Promise<Mission[]> {
   const { data, error } = await supabase
     .from('dispatch_missions_live')
     .select(
-      'mission_uuid, server_id, x, y, owner_name, alliance_abbr, orange_books, steal_max, ends_at',
+      'mission_uuid, server_id, x, y, owner_name, alliance_abbr, orange_books, steal_max, plunderers, ends_at, last_seen_at',
     )
     .eq('server_id', serverId)
     .eq('color', MISSION_GOLD_COLOR)
     .gt('orange_books', 0)
-    .gt('ends_at', new Date().toISOString())
     .order('ends_at', { ascending: true });
   if (error) {
     if (error.code === '42501') return [];

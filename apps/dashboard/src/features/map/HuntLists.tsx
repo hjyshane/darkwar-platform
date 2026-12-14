@@ -11,7 +11,7 @@ import {
   countByServer,
   lootsLeft,
   lootsSeenAt,
-  missionShare,
+  missionLine,
   timeLeft,
   truckSpot,
 } from './hunt';
@@ -151,7 +151,8 @@ export function TrucksList({
   );
 }
 
-/** Gold missions paying Orange Skill Books on the server on screen. */
+/** Gold missions paying Orange Skill Books on the server on screen that can be
+ * plundered now: finished, still standing, steals left (0400). */
 export function PlunderList({
   open,
   serverId,
@@ -173,7 +174,7 @@ export function PlunderList({
       {loaded && open.length === 0 && (
         <p className="empty">
           {t(
-            'No gold mission paying Orange Skill Books is open on server {server} as far as the map has seen. A mission shows up once a sweep passes its tile after it was started.',
+            'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.',
             { server: serverId },
           )}
         </p>
@@ -187,13 +188,7 @@ export function PlunderList({
               type="button"
             >
               <strong>■ {who(mission.ownerName, mission.allianceAbbr, t)}</strong>
-              <span className="subtle">
-                {missionShare(mission)} ·{' '}
-                {t('{count} Orange Skill Books per steal', { count: mission.orangeBooks })}
-                {mission.stealMax !== null &&
-                  ` · ${t('up to {count} steals', { count: mission.stealMax })}`}{' '}
-                · {t('ends in {time}', { time: timeLeft(mission.endsAt, now, t) })}
-              </span>
+              <span className="subtle">{missionLine(mission, now, t)}</span>
             </button>
           </li>
         ))}

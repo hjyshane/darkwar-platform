@@ -999,8 +999,8 @@ export const ko: Catalog = {
     '최근 {days}일 동안 읽은 결투 보드가 없어요.',
   'No event recorded by officers yet.': '아직 간부가 기록한 이벤트가 없어요.',
   'No formation has been drawn yet.': '아직 그려진 포메이션이 없어요.',
-  'No gold mission paying Orange Skill Books is open on server {server} as far as the map has seen. A mission shows up once a sweep passes its tile after it was started.':
-    '지도에서 확인한 범위 안에는 {server} 서버에 주황 스킬북을 주는 골드 미션이 열려 있지 않아요. 미션은 시작된 뒤 탐색이 그 타일을 지나가야 나타나요.',
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
+    '지도에서 확인한 범위 안에는 {server} 서버에 약탈할 수 있는 주황 스킬북 골드 미션이 없어요. 미션은 타이머가 끝난 뒤부터, 주인이 수령하거나 약탈 횟수가 다 찰 때까지 약탈할 수 있어요.',
   'No hive plan for {server}': '{server}의 Hive 계획 없음',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     '키를 찾지 못했어요. 링크의 uuid= 뒤에 있는 8-4-4-4-12자리 영문·숫자 형식이에요.',
@@ -1917,7 +1917,6 @@ export const ko: Catalog = {
   'effect {effect} +{value} (until {end})': '효과 {effect} +{value} ({end}까지)',
   "empty = the game's name": '비우면 게임 이름',
   ends: '종료',
-  'ends in {time}': '종료까지 {time}',
   estimated: '추정',
   'every base has a member': '모든 기지에 멤버가 있어요',
   'everything an upgrade costs, and how much you hold': '업그레이드에 드는 모든 비용과 보유량',
@@ -2063,7 +2062,6 @@ export const ko: Catalog = {
   'unlit lantern': '꺼진 랜턴',
   unnamed: '이름 없음',
   'until {time} UTC': 'UTC {time}까지',
-  'up to {count} steals': '최대 {count}회 약탈',
   'vs {enemy}': 'vs {enemy}',
   'who played is known only from a report': '참전자는 보고서로만 알 수 있어요',
   wk: '주',

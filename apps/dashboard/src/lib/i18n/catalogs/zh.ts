@@ -983,8 +983,8 @@ export const zh: Catalog = {
   'No duel board has been read in the last {days} days.': '最近 {days} 天未读取到 Duel 榜单。',
   'No event recorded by officers yet.': '官员尚未记录任何活动。',
   'No formation has been drawn yet.': '尚未绘制任何布局。',
-  'No gold mission paying Orange Skill Books is open on server {server} as far as the map has seen. A mission shows up once a sweep passes its tile after it was started.':
-    '根据地图所见，{server} 服没有开放的、奖励橙色技能书的黄金任务。任务开始后，扫描经过其地块时才会显示。',
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
+    '根据地图所见，{server} 服没有可掠夺的、奖励橙色技能书的黄金任务。任务计时结束后即可掠夺，直到主人领取或掠夺次数用完。',
   'No hive plan for {server}': '{server} 没有 hive 规划',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     '未找到密钥。它的格式为 8-4-4-4-12 位字母和数字，位于链接中 uuid= 之后。',
@@ -1870,7 +1870,6 @@ export const zh: Catalog = {
   'effect {effect} +{value} (until {end})': '效果 {effect} +{value}（至 {end}）',
   "empty = the game's name": '留空 = 游戏中的名称',
   ends: '结束',
-  'ends in {time}': '{time}后结束',
   estimated: '估算',
   'every base has a member': '每个基地都有成员',
   'everything an upgrade costs, and how much you hold': '升级的全部消耗，以及你的持有量',
@@ -2015,7 +2014,6 @@ export const zh: Catalog = {
   'unlit lantern': '未点亮的灯笼',
   unnamed: '未命名',
   'until {time} UTC': '至 UTC {time}',
-  'up to {count} steals': '最多偷取 {count} 次',
   'vs {enemy}': '对阵 {enemy}',
   'who played is known only from a report': '参战人员只能从战报得知',
   wk: '周',
