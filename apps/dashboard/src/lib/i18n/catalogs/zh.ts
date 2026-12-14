@@ -983,8 +983,8 @@ export const zh: Catalog = {
   'No duel board has been read in the last {days} days.': '最近 {days} 天未读取到 Duel 榜单。',
   'No event recorded by officers yet.': '官员尚未记录任何活动。',
   'No formation has been drawn yet.': '尚未绘制任何布局。',
-  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
-    '根据地图所见，{server} 服没有可掠夺的、奖励橙色技能书的黄金任务。任务计时结束后即可掠夺，直到主人领取或掠夺次数用完。',
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up. One not seen for {hours} hours is hidden.':
+    '根据地图所见，{server} 服没有可掠夺的、奖励橙色技能书的黄金任务。任务计时结束后即可掠夺，直到主人领取或掠夺次数用完。超过 {hours} 小时未见到的任务会被隐藏。',
   'No hive plan for {server}': '{server} 没有 hive 规划',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     '未找到密钥。它的格式为 8-4-4-4-12 位字母和数字，位于链接中 uuid= 之后。',
@@ -1416,6 +1416,7 @@ export const zh: Catalog = {
   'Server time, UTC−2': '服务器时间，UTC−2',
   'Server time, UTC−2.': '服务器时间，UTC−2。',
   'Server {server} ({trucks} · {gold} gold)': '{server} 服（{trucks} · {gold} 金色）',
+  'Server {server} has not been swept.': '{server} 服从未扫描过。',
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     '{server} 服最后扫描于 {age}。这里的基地可能已移动或离开，请将此地图视为快照，而非实时。',
   'Set anchor here': '将锚点设在此处',

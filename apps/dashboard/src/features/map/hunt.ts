@@ -53,6 +53,12 @@ export const TRUCK_STATION_STOP_MS = 7_400;
 /** Gold in aps_dispatch_tasks.color: 2 blue, 3 purple, 4 gold. */
 export const MISSION_GOLD_COLOR = 4;
 
+/** A finished mission is listed only while it was seen this recently. It
+ * stands only until its owner collects it, and the map shows no collect time:
+ * on 2026-12-14, 22 of 580's 28 listed missions were last seen 7 to 22 hours
+ * earlier, and the operator chose to hide anything older than this. */
+export const MISSION_FRESH_HOURS = 6;
+
 /** The Orange Skill Book's item id: what a gold mission pays, and its pin. */
 export const ORANGE_SKILL_BOOK = '230101';
 
@@ -332,20 +338,24 @@ export function stealsLeft(mission: Pick<Mission, 'stealMax' | 'plunderers'>): n
   return Math.max(0, mission.stealMax - (mission.plunderers ?? 0));
 }
 
-/** A mission worth a march: it pays Orange Skill Books, its timer has run out
- * and it has steals left. A mission is plundered AFTER it finishes - it stays
- * on the map until its owner collects it - and a running one cannot be
- * touched: in the committed viewport fixture none of the 17 running missions
- * lists a plunderer, 4 of the 21 finished ones do (0400). The query already
- * asks for books; the rule says it again, as isWorthTaking does for trucks. */
+/** A mission worth a march: it pays Orange Skill Books, its timer has run out,
+ * it has steals left, and it was seen in the last MISSION_FRESH_HOURS. A
+ * mission is plundered AFTER it finishes - it stays on the map until its owner
+ * collects it - and a running one cannot be touched: in the committed viewport
+ * fixture none of the 17 running missions lists a plunderer, 4 of the 21
+ * finished ones do (0400). The query already asks for books; the rule says it
+ * again, as isWorthTaking does for trucks. A mission with no sighting time is
+ * not known to be fresh, so it is left out. */
 export function isWorthPlundering(
-  mission: Pick<Mission, 'orangeBooks' | 'endsAt' | 'stealMax' | 'plunderers'>,
+  mission: Pick<Mission, 'orangeBooks' | 'endsAt' | 'stealMax' | 'plunderers' | 'lastSeenAt'>,
   now: Date,
 ): boolean {
   return (
     mission.orangeBooks > 0 &&
     mission.endsAt.getTime() <= now.getTime() &&
-    stealsLeft(mission) !== 0
+    stealsLeft(mission) !== 0 &&
+    mission.lastSeenAt !== null &&
+    now.getTime() - mission.lastSeenAt.getTime() <= MISSION_FRESH_HOURS * 3_600_000
   );
 }
 

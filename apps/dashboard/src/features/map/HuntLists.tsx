@@ -4,6 +4,7 @@ import { useT } from '../../lib/i18n';
 import { type Translate, english } from '../../lib/i18n/core';
 import { shareCoordinate } from '../../lib/shareCoordinate';
 import {
+  MISSION_FRESH_HOURS,
   type Mission,
   QUALITY_NAMES,
   type Truck,
@@ -208,8 +209,8 @@ export function PlunderList({
       {loaded && open.length === 0 && (
         <p className="empty">
           {t(
-            'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.',
-            { server: serverId },
+            'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up. One not seen for {hours} hours is hidden.',
+            { server: serverId, hours: MISSION_FRESH_HOURS },
           )}
         </p>
       )}

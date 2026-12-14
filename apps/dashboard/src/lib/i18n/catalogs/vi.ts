@@ -1005,8 +1005,8 @@ export const vi: Catalog = {
     'Không có bảng Duel nào được đọc trong {days} ngày qua.',
   'No event recorded by officers yet.': 'Sĩ quan chưa ghi sự kiện nào.',
   'No formation has been drawn yet.': 'Chưa vẽ bố cục nào.',
-  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
-    'Không có nhiệm vụ vàng nào trả Orange Skill Books có thể cướp trên máy chủ {server} theo những gì bản đồ đã thấy. Nhiệm vụ có thể bị cướp khi hết giờ, cho đến khi chủ nhận thưởng hoặc hết lượt cướp.',
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up. One not seen for {hours} hours is hidden.':
+    'Không có nhiệm vụ vàng nào trả Orange Skill Books có thể cướp trên máy chủ {server} theo những gì bản đồ đã thấy. Nhiệm vụ có thể bị cướp khi hết giờ, cho đến khi chủ nhận thưởng hoặc hết lượt cướp. Nhiệm vụ không được thấy trong {hours} giờ sẽ bị ẩn.',
   'No hive plan for {server}': 'Không có kế hoạch Hive cho {server}',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     'Không tìm thấy khóa ở đó. Nó có dạng 8-4-4-4-12 chữ cái và chữ số, sau uuid= trong liên kết.',
@@ -1454,6 +1454,7 @@ export const vi: Catalog = {
   'Server time, UTC−2': 'Giờ máy chủ, UTC−2',
   'Server time, UTC−2.': 'Giờ máy chủ, UTC−2.',
   'Server {server} ({trucks} · {gold} gold)': 'Máy chủ {server} ({trucks} · {gold} vàng)',
+  'Server {server} has not been swept.': 'Máy chủ {server} chưa từng được quét.',
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     'Máy chủ {server} được quét lần cuối {age}. Căn cứ ở đây có thể đã di chuyển hoặc rời đi, nên hãy coi bản đồ này là ảnh chụp, không phải trực tiếp.',
   'Set anchor here': 'Đặt điểm neo ở đây',

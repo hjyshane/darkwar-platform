@@ -1025,8 +1025,8 @@ export const fr: Catalog = {
     'Aucun classement de duel lu ces {days} derniers jours.',
   'No event recorded by officers yet.': "Aucun événement noté par les officiers pour l'instant.",
   'No formation has been drawn yet.': "Aucune formation n'a encore été dessinée.",
-  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
-    "Aucune mission d'or rapportant des Livres de compétence orange ne peut être pillée sur le serveur {server}, d'après ce que la carte a vu. Une mission peut être pillée dès que son minuteur est écoulé, jusqu'à ce que son propriétaire la récupère ou que ses vols soient épuisés.",
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up. One not seen for {hours} hours is hidden.':
+    "Aucune mission d'or rapportant des Livres de compétence orange ne peut être pillée sur le serveur {server}, d'après ce que la carte a vu. Une mission peut être pillée dès que son minuteur est écoulé, jusqu'à ce que son propriétaire la récupère ou que ses vols soient épuisés. Une mission non vue depuis {hours} heures est masquée.",
   'No hive plan for {server}': 'Aucun plan de Hive pour {server}',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     'Aucune clé trouvée. Elle ressemble à 8-4-4-4-12 lettres et chiffres, après uuid= dans le lien.',
@@ -1481,6 +1481,7 @@ export const fr: Catalog = {
   'Server time, UTC−2': 'Heure du serveur, UTC−2',
   'Server time, UTC−2.': 'Heure du serveur, UTC−2.',
   'Server {server} ({trucks} · {gold} gold)': 'Serveur {server} ({trucks} · {gold} or)',
+  'Server {server} has not been swept.': "Le serveur {server} n'a jamais été balayé.",
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     'Le serveur {server} a été balayé pour la dernière fois {age}. Les bases ont pu bouger ou partir, voyez donc cette carte comme un instantané, pas comme du temps réel.',
   'Set anchor here': "Placer l'ancre ici",

@@ -1016,8 +1016,8 @@ export const de: Catalog = {
     'In den letzten {days} Tagen wurde keine Duelltafel gelesen.',
   'No event recorded by officers yet.': 'Noch kein Event von Offizieren eingetragen.',
   'No formation has been drawn yet.': 'Noch keine Formation gezeichnet.',
-  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
-    'Keine Goldmission mit Orangen Fertigkeitsbüchern kann auf Server {server} geplündert werden, soweit die Karte gesehen hat. Eine Mission kann geplündert werden, sobald ihr Timer abgelaufen ist, bis der Besitzer sie abholt oder ihre Plünderungen aufgebraucht sind.',
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up. One not seen for {hours} hours is hidden.':
+    'Keine Goldmission mit Orangen Fertigkeitsbüchern kann auf Server {server} geplündert werden, soweit die Karte gesehen hat. Eine Mission kann geplündert werden, sobald ihr Timer abgelaufen ist, bis der Besitzer sie abholt oder ihre Plünderungen aufgebraucht sind. Eine Mission, die {hours} Stunden nicht gesehen wurde, wird ausgeblendet.',
   'No hive plan for {server}': 'Kein Hive-Plan für {server}',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     'Dort wurde kein Schlüssel gefunden. Er sieht aus wie 8-4-4-4-12 Buchstaben und Ziffern, nach uuid= im Link.',
@@ -1469,6 +1469,7 @@ export const de: Catalog = {
   'Server time, UTC−2': 'Serverzeit, UTC−2',
   'Server time, UTC−2.': 'Serverzeit, UTC−2.',
   'Server {server} ({trucks} · {gold} gold)': 'Server {server} ({trucks} · {gold} Gold)',
+  'Server {server} has not been swept.': 'Server {server} wurde noch nie gescannt.',
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     'Server {server} wurde zuletzt {age} gescannt. Basen hier können umgezogen oder weg sein, also sieh diese Karte als Momentaufnahme, nicht als live.',
   'Set anchor here': 'Anker hierher setzen',
