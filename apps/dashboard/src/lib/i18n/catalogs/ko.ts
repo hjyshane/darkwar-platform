@@ -1445,6 +1445,7 @@ export const ko: Catalog = {
   'Server time, UTC−2': '서버 시간, UTC−2',
   'Server time, UTC−2.': '서버 시간, UTC−2.',
   'Server {server} ({trucks} · {shards} shards)': '{server} 서버 ({trucks} · 파편 {shards}개)',
+  'Server {server} has not been swept.': '{server} 서버는 탐색된 적이 없어요.',
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     '{server} 서버는 {age}에 마지막으로 탐색됐어요. 기지가 옮겨졌거나 떠났을 수 있으니 이 지도는 실시간이 아닌 스냅샷으로 보세요.',
   'Set anchor here': '여기에 앵커 설정',

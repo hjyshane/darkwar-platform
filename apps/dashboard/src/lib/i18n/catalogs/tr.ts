@@ -1459,6 +1459,7 @@ export const tr: Catalog = {
   'Server time, UTC−2': 'Sunucu saati, UTC−2',
   'Server time, UTC−2.': 'Sunucu saati, UTC−2.',
   'Server {server} ({trucks} · {shards} shards)': 'Sunucu {server} ({trucks} · {shards} kırık)',
+  'Server {server} has not been swept.': '{server} sunucusu hiç taranmadı.',
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     '{server} sunucusu en son {age} tarandı. Buradaki üsler taşınmış veya ayrılmış olabilir, bu yüzden bu haritayı canlı değil, bir anlık görüntü olarak gör.',
   'Set anchor here': 'Çapayı buraya koy',

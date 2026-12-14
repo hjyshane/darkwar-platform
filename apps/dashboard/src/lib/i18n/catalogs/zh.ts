@@ -1416,6 +1416,7 @@ export const zh: Catalog = {
   'Server time, UTC−2': '服务器时间，UTC−2',
   'Server time, UTC−2.': '服务器时间，UTC−2。',
   'Server {server} ({trucks} · {shards} shards)': '{server} 服（{trucks} · {shards} 碎片）',
+  'Server {server} has not been swept.': '{server} 服从未扫描过。',
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     '{server} 服最后扫描于 {age}。这里的基地可能已移动或离开，请将此地图视为快照，而非实时。',
   'Set anchor here': '将锚点设在此处',

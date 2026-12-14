@@ -1477,6 +1477,7 @@ export const it: Catalog = {
   'Server time, UTC−2': 'Ora del server, UTC−2',
   'Server time, UTC−2.': 'Ora del server, UTC−2.',
   'Server {server} ({trucks} · {shards} shards)': 'Server {server} ({trucks} · {shards} schegge)',
+  'Server {server} has not been swept.': 'Il server {server} non è mai stato scansionato.',
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     "Il server {server} è stato scansionato l'ultima volta {age}. Le basi qui potrebbero essersi spostate o essere andate via, quindi considera questa mappa un'istantanea, non una vista in tempo reale.",
   'Set anchor here': "Imposta l'ancora qui",
