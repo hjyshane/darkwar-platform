@@ -999,8 +999,8 @@ export const ko: Catalog = {
     '최근 {days}일 동안 읽은 결투 보드가 없어요.',
   'No event recorded by officers yet.': '아직 간부가 기록한 이벤트가 없어요.',
   'No formation has been drawn yet.': '아직 그려진 포메이션이 없어요.',
-  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
-    '지도에서 확인한 범위 안에는 {server} 서버에 약탈할 수 있는 주황 스킬북 골드 미션이 없어요. 미션은 타이머가 끝난 뒤부터, 주인이 수령하거나 약탈 횟수가 다 찰 때까지 약탈할 수 있어요.',
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up. One not seen for {hours} hours is hidden.':
+    '지도에서 확인한 범위 안에는 {server} 서버에 약탈할 수 있는 주황 스킬북 골드 미션이 없어요. 미션은 타이머가 끝난 뒤부터, 주인이 수령하거나 약탈 횟수가 다 찰 때까지 약탈할 수 있어요. {hours}시간 넘게 보이지 않은 미션은 숨겨요.',
   'No hive plan for {server}': '{server}의 Hive 계획 없음',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     '키를 찾지 못했어요. 링크의 uuid= 뒤에 있는 8-4-4-4-12자리 영문·숫자 형식이에요.',

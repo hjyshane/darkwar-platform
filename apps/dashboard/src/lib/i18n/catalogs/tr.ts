@@ -1009,8 +1009,8 @@ export const tr: Catalog = {
     'Son {days} günde hiçbir duel tablosu okunmadı.',
   'No event recorded by officers yet.': 'Yetkililer henüz etkinlik kaydetmedi.',
   'No formation has been drawn yet.': 'Henüz dizilim çizilmedi.',
-  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
-    'Haritanın gördüğü kadarıyla {server} sunucusunda yağmalanabilecek, Orange Skill Book veren bir altın görevi yok. Bir görev, süresi dolduktan sonra, sahibi toplayana ya da çalma hakları bitene kadar yağmalanabilir.',
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up. One not seen for {hours} hours is hidden.':
+    'Haritanın gördüğü kadarıyla {server} sunucusunda yağmalanabilecek, Orange Skill Book veren bir altın görevi yok. Bir görev, süresi dolduktan sonra, sahibi toplayana ya da çalma hakları bitene kadar yağmalanabilir. {hours} saattir görülmeyen görev gizlenir.',
   'No hive plan for {server}': 'Hive planı yok: {server}',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     'Orada anahtar bulunamadı. Bağlantıda uuid= sonrasında 8-4-4-4-12 harf ve rakam şeklinde görünür.',
