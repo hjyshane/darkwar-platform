@@ -1037,6 +1037,15 @@ th:has(.sort) {
     inset: -0.75rem -0.375rem;
     position: absolute;
   }
+
+  /* A marker drawn on a map picture is not a control in a row: the map sets
+   * its size and place. The 44px above turned every 7px base dot on the atlas
+   * into a 7 x 44 stalk, and 2,937 of them hid the map under a grey haze
+   * (2026-12-14). Same specificity as `button:not(.favourite)`, so it wins by
+   * coming later. */
+  .map-plot button {
+    min-height: 0;
+  }
 }
 
 /* --- badges -------------------------------------------------------------- */
@@ -8393,8 +8402,13 @@ button.server-link {
 }
 
 @media (max-width: 50rem) {
-  .map-screen {
+  /* The map, then the panel under it, and the page scrolls. Written with the
+   * same `.shell-content` as the full-height rule above: a bare `.map-screen`
+   * lost to it on specificity, so a phone kept the fixed height and the
+   * overflow: hidden, and the list below the map could not be scrolled to. */
+  .shell-content .map-screen {
     height: auto;
+    overflow: visible;
   }
 
   .atlas {
