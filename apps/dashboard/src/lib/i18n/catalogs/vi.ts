@@ -1454,6 +1454,7 @@ export const vi: Catalog = {
   'Server time, UTC−2': 'Giờ máy chủ, UTC−2',
   'Server time, UTC−2.': 'Giờ máy chủ, UTC−2.',
   'Server {server} ({trucks} · {shards} shards)': 'Máy chủ {server} ({trucks} · {shards} mảnh)',
+  'Server {server} has not been swept.': 'Máy chủ {server} chưa từng được quét.',
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     'Máy chủ {server} được quét lần cuối {age}. Căn cứ ở đây có thể đã di chuyển hoặc rời đi, nên hãy coi bản đồ này là ảnh chụp, không phải trực tiếp.',
   'Set anchor here': 'Đặt điểm neo ở đây',

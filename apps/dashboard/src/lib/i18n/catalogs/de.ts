@@ -1469,6 +1469,7 @@ export const de: Catalog = {
   'Server time, UTC−2': 'Serverzeit, UTC−2',
   'Server time, UTC−2.': 'Serverzeit, UTC−2.',
   'Server {server} ({trucks} · {shards} shards)': 'Server {server} ({trucks} · {shards} Splitter)',
+  'Server {server} has not been swept.': 'Server {server} wurde noch nie gescannt.',
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     'Server {server} wurde zuletzt {age} gescannt. Basen hier können umgezogen oder weg sein, also sieh diese Karte als Momentaufnahme, nicht als live.',
   'Set anchor here': 'Anker hierher setzen',

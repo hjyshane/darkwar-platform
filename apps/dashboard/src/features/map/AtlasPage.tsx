@@ -14,6 +14,7 @@ import { HuntPins } from './HuntPins';
 import { MapLoadError } from './MapLoadError';
 import { MapLayerMenu, type MapMode, MapModeMenu } from './MapModes';
 import { PannableMap } from './PannableMap';
+import { ServerPicker } from './ServerPicker';
 import {
   type AtlasBase,
   type BaseFilter,
@@ -341,16 +342,7 @@ export function AtlasPage({
 
       <aside className="hunt-side">
         <div className="atlas-side__top" data-tour="map-server">
-          <label className="atlas-state">
-            <span>{t('State')}</span>
-            <select onChange={(event) => onServer(Number(event.target.value))} value={serverId}>
-              {servers.map((server) => (
-                <option key={server.serverId} value={server.serverId}>
-                  {server.serverId} · {formatAge(server.sweptAt, now, t)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <ServerPicker now={now} onServer={onServer} serverId={serverId} servers={servers} />
           <span className="atlas-meta">
             {t('{bases} bases · {alliances} alliances', {
               bases: atlas.bases.length.toLocaleString('en'),

@@ -79,3 +79,36 @@ export function defaultMapServer(
   }
   return servers[0]?.serverId ?? null;
 }
+
+/** What a server number typed into the map's picker means so far.
+ *
+ * - `go`: a swept server no other swept server's number starts with. The
+ *   picker opens it at once, because a phone's number pad has no Enter key.
+ * - `exact`: a swept server, but a longer one starts the same way (15 while
+ *   150 exists): Enter, or picking it from the list, opens it.
+ * - `partial`: the start of one or more swept servers.
+ * - `unknown`: no swept server is or begins with it - say so, ask for nothing.
+ * - `empty`: nothing typed yet.
+ *
+ * Only digits count, so "#580" and "580 " read as 580.
+ */
+export type TypedServer =
+  | { kind: 'go' | 'exact' | 'unknown'; serverId: number }
+  | { kind: 'partial' | 'empty' };
+
+export function resolveTypedServer(text: string, servers: readonly ScannedServer[]): TypedServer {
+  const digits = text.replace(/\D/g, '');
+  if (digits === '') {
+    return { kind: 'empty' };
+  }
+  const serverId = Number(digits);
+  const exact = servers.some((server) => server.serverId === serverId);
+  const longer = servers.some((server) => {
+    const id = String(server.serverId);
+    return id.length > digits.length && id.startsWith(digits);
+  });
+  if (exact) {
+    return { kind: longer ? 'exact' : 'go', serverId };
+  }
+  return longer ? { kind: 'partial' } : { kind: 'unknown', serverId };
+}
