@@ -193,11 +193,6 @@ _MISSION_OWNER_UID = 3
 _MISSION_ALLIANCE_ID = 4
 _MISSION_STARTED_MS = 5
 _MISSION_FINISH_MS = 6
-# f7 (not decoded here) is a repeated uid text, read as the players who have
-# plundered the mission: it appears only once the mission has FINISHED (4 of
-# the 21 finished missions in the committed 580 viewport, none of the 17
-# running ones), which is when a mission can be plundered. The tile is kept in
-# raw, and dispatch_missions_live counts it there (0400).
 
 #: `f2` of a season site: the client's WorldLuckyCatStatueObject, which the
 #: server calls `luckyCat` in world.get.detail.new and which each season skins
