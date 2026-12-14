@@ -78,6 +78,13 @@ create trigger migration_events_lock
 
 -- Definer's rights for the one lookup: whether the row's migration is locked must not
 -- depend on what the caller may read of migration_events.
+--
+-- The lookup is serialized with the lock itself. A plain read could see the committed
+-- `locked_at = null` while an officer's lock is still in flight, and the list write would
+-- then commit after the lock, changing a record that says it is frozen. FOR SHARE on the
+-- parent row conflicts with the lock's update: whichever comes second waits for the first
+-- to commit, and the check that follows is a new statement, so under read committed it
+-- sees that commit.
 create function public.migration_list_lock()
 returns trigger
 language plpgsql
@@ -85,20 +92,29 @@ security definer
 set search_path = ''
 as $$
 declare
+  v_ids uuid[];
   v_name text;
 begin
   if pg_trigger_depth() > 1 then
     return case when tg_op = 'DELETE' then old else new end;
   end if;
 
+  v_ids := case tg_op
+             when 'INSERT' then array[new.event_id]
+             when 'DELETE' then array[old.event_id]
+             else array[old.event_id, new.event_id]
+           end;
+
+  perform 1
+    from public.migration_events e
+   where e.event_id = any (v_ids)
+   order by e.event_id
+     for share;
+
   select e.name into v_name
     from public.migration_events e
    where e.locked_at is not null
-     and e.event_id = any (case tg_op
-                             when 'INSERT' then array[new.event_id]
-                             when 'DELETE' then array[old.event_id]
-                             else array[old.event_id, new.event_id]
-                           end)
+     and e.event_id = any (v_ids)
    limit 1;
   if v_name is not null then
     raise exception 'migration "%" is locked: its candidate list cannot be changed', v_name;
