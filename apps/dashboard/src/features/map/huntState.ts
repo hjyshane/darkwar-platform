@@ -16,7 +16,8 @@ export interface HuntData {
   /** Trucks worth a march, every server's, with a leg wherever the route gives one. */
   worth: Truck[];
   /** Missions on this server worth plundering now: paying books, finished,
-   * still standing, steals left. Freshest sighting first. */
+   * still standing, steals left, seen in the last MISSION_FRESH_HOURS.
+   * Freshest sighting first. */
   open: Mission[];
   /** Large Treasure Spots on this server: lanterns still hiding one, and spots
    * already open (0315). */

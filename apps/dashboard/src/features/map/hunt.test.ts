@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MISSION_FRESH_HOURS,
   type Mission,
   NO_FILTER,
   type Truck,
@@ -247,6 +248,17 @@ describe('missions worth plundering (0400)', () => {
 
   it('leaves one that pays no books', () => {
     expect(isWorthPlundering(mission({ orangeBooks: 0 }), NOW)).toBe(false);
+  });
+
+  it('leaves one last seen more than six hours ago: its owner has likely collected it', () => {
+    expect(MISSION_FRESH_HOURS).toBe(6);
+    expect(isWorthPlundering(mission({ lastSeenAt: at(-6 * 60) }), NOW)).toBe(true);
+    expect(isWorthPlundering(mission({ lastSeenAt: at(-6 * 60 - 1) }), NOW)).toBe(false);
+    expect(isWorthPlundering(mission({ lastSeenAt: at(-22 * 60) }), NOW)).toBe(false);
+  });
+
+  it('leaves one with no sighting time: it is not known to be fresh', () => {
+    expect(isWorthPlundering(mission({ lastSeenAt: null }), NOW)).toBe(false);
   });
 
   it('takes one whose plunderers or limit are unknown', () => {

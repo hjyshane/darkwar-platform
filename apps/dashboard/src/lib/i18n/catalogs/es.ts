@@ -1019,8 +1019,8 @@ export const es: Catalog = {
     'No se ha leído ningún tablero de Duel en los últimos {days} días.',
   'No event recorded by officers yet.': 'Los oficiales aún no han registrado ningún evento.',
   'No formation has been drawn yet.': 'Aún no se ha dibujado ninguna formación.',
-  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
-    'No hay ninguna misión de oro que pague Orange Skill Books que se pueda saquear en el servidor {server}, hasta donde ha visto el mapa. Una misión se puede saquear cuando su temporizador termina, hasta que su dueño la recoja o se agoten sus robos.',
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up. One not seen for {hours} hours is hidden.':
+    'No hay ninguna misión de oro que pague Orange Skill Books que se pueda saquear en el servidor {server}, hasta donde ha visto el mapa. Una misión se puede saquear cuando su temporizador termina, hasta que su dueño la recoja o se agoten sus robos. Una misión que no se ha visto en {hours} horas se oculta.',
   'No hive plan for {server}': 'No hay plan de Hive para {server}',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     'No se encontró ninguna clave ahí. Tiene el formato 8-4-4-4-12 letras y dígitos, después de uuid= en el enlace.',

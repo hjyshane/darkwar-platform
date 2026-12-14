@@ -1022,8 +1022,8 @@ export const it: Catalog = {
     'Nessuna classifica Duel letta negli ultimi {days} giorni.',
   'No event recorded by officers yet.': 'Nessun evento ancora registrato dagli ufficiali.',
   'No formation has been drawn yet.': 'Non è stata ancora disegnata nessuna formazione.',
-  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
-    "Nessuna missione d'oro che paga Libri abilità arancioni può essere saccheggiata sul server {server}, per quanto ha visto la mappa. Una missione si può saccheggiare quando il suo timer è scaduto, finché il proprietario non la ritira o i furti non sono esauriti.",
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up. One not seen for {hours} hours is hidden.':
+    "Nessuna missione d'oro che paga Libri abilità arancioni può essere saccheggiata sul server {server}, per quanto ha visto la mappa. Una missione si può saccheggiare quando il suo timer è scaduto, finché il proprietario non la ritira o i furti non sono esauriti. Una missione non vista da {hours} ore viene nascosta.",
   'No hive plan for {server}': 'Nessun piano Hive per {server}',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     'Nessuna chiave trovata lì. Ha la forma 8-4-4-4-12 lettere e cifre, dopo uuid= nel link.',
