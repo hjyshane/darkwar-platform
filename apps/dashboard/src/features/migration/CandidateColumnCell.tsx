@@ -7,11 +7,13 @@ export function CandidateColumnCell({
   column,
   value,
   label,
+  disabled = false,
   onSave,
 }: {
   column: CandidateColumn;
   value: string;
   label: string;
+  disabled?: boolean;
   onSave: (next: string) => void;
 }) {
   if (column.kind === 'dropdown') {
@@ -19,7 +21,12 @@ export function CandidateColumnCell({
     // changed: dropping it silently would look like the cell had been emptied.
     const removed = value !== '' && !column.options.includes(value);
     return (
-      <Select aria-label={label} value={value} onChange={(next) => onSave(next)}>
+      <Select
+        aria-label={label}
+        disabled={disabled}
+        value={value}
+        onChange={(next) => onSave(next)}
+      >
         <option value="">—</option>
         {removed && <option value={value}>{value} (not in the list)</option>}
         {column.options.map((option) => (
@@ -35,6 +42,7 @@ export function CandidateColumnCell({
       <textarea
         key={value}
         aria-label={label}
+        disabled={disabled}
         rows={2}
         defaultValue={value}
         onBlur={(event) => {
@@ -48,6 +56,7 @@ export function CandidateColumnCell({
     <input
       key={value}
       aria-label={label}
+      disabled={disabled}
       type={column.kind === 'number' ? 'number' : 'text'}
       step={column.kind === 'number' ? 'any' : undefined}
       inputMode={column.kind === 'number' ? 'decimal' : undefined}

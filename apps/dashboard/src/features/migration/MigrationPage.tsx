@@ -10,6 +10,7 @@ import { MigrationAlliances } from './MigrationAlliances';
 import { MigrationAnalytics } from './MigrationAnalytics';
 import { MigrationCandidates } from './MigrationCandidates';
 import { MigrationEventForm } from './MigrationEventForm';
+import { MigrationLockButton } from './MigrationLockButton';
 import { MigrationMoveHistory } from './MigrationMoveHistory';
 import { MigrationMovers } from './MigrationMovers';
 import { MigrationQuotas } from './MigrationQuotas';
@@ -54,6 +55,8 @@ function Window({ event }: { event: MigrationEvent }) {
       {event.settled_at === null
         ? 'After: live — anything captured since.'
         : `After: newest reading since ${serverTime(event.settled_at)}.`}
+      {event.locked_at !== null &&
+        ` Locked ${serverTime(event.locked_at)} — its name, times and candidate list are kept as they are until it is unlocked.`}
     </p>
   );
 }
@@ -70,6 +73,7 @@ export function MigrationPage() {
 
   const list = events.data ?? [];
   const event = list.find((e) => e.event_id === chosen) ?? list[0] ?? null;
+  const locked = event !== null && event.locked_at !== null;
 
   return (
     <section aria-labelledby="migration-heading" className="board-screen">
@@ -83,6 +87,7 @@ export function MigrationPage() {
             <p className="entity-meta">
               <span>Who moved between servers</span>
               {event && <span>{event.name}</span>}
+              {locked && <span>Locked</span>}
             </p>
           </div>
         </header>
@@ -127,24 +132,35 @@ export function MigrationPage() {
               <button type="button" onClick={() => setEditing(editing === 'new' ? null : 'new')}>
                 Add migration
               </button>
-              {event && (
+              {event && !locked && (
                 <button
                   type="button"
                   onClick={() => setEditing(editing === 'current' ? null : 'current')}
                 >
-                  Edit times
+                  Rename, edit or delete
                 </button>
+              )}
+              {event && (
+                <MigrationLockButton
+                  key={event.event_id}
+                  event={event}
+                  onLocked={() => setEditing(null)}
+                />
               )}
             </>
           )}
         </div>
 
-        {editing !== null && (
+        {(editing === 'new' || (editing === 'current' && !locked)) && (
           <MigrationEventForm
             key={editing === 'new' ? 'new' : event?.event_id}
             event={editing === 'new' ? null : event}
             onSaved={(eventId) => {
               setChosen(eventId);
+              setEditing(null);
+            }}
+            onDeleted={() => {
+              setChosen(null);
               setEditing(null);
             }}
           />

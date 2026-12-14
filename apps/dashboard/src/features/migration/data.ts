@@ -8,6 +8,9 @@ export interface MigrationEvent {
   name: string;
   baseline_at: string;
   settled_at: string | null;
+  /** Set once the migration is locked (0401): its name, times and candidate list are
+   * then the record and refuse edits until someone unlocks it. */
+  locked_at: string | null;
 }
 
 /** moved and stayed need both sides; the other two are one-sided, and
@@ -90,13 +93,59 @@ export interface MigrationAlliance {
 export async function fetchMigrationEvents(): Promise<MigrationEvent[]> {
   const { data, error } = await supabase
     .from('migration_events')
-    .select('event_id, name, baseline_at, settled_at')
+    .select('event_id, name, baseline_at, settled_at, locked_at')
     .order('baseline_at', { ascending: false })
     .limit(100);
   if (error) {
     throw new Error(`migration events query failed: ${error.message}`);
   }
   return data ?? [];
+}
+
+/** How many people are lined up for one migration — what deleting it would take with it. */
+export async function countMigrationCandidates(eventId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from('migration_candidates')
+    .select('candidate_id', { count: 'exact', head: true })
+    .eq('event_id', eventId);
+  if (error) {
+    throw new Error(`candidate count failed: ${error.message}`);
+  }
+  return count ?? 0;
+}
+
+/** Delete one migration. Its candidates and columns go with it (0384's cascade). RLS
+ * answers a refused delete with no rows rather than an error, so an empty answer is
+ * reported as a refusal instead of looking like success. */
+export async function deleteMigrationEvent(eventId: string): Promise<void> {
+  const { data, error } = await supabase
+    .from('migration_events')
+    .delete()
+    .eq('event_id', eventId)
+    .select('event_id');
+  if (error) {
+    throw new Error(error.message);
+  }
+  if ((data ?? []).length === 0) {
+    throw new Error(
+      'nothing was deleted — it may be gone already, or your role may not manage migrations.',
+    );
+  }
+}
+
+/** Lock or unlock one migration (0401). The database stamps who and when. */
+export async function setMigrationLock(eventId: string, locked: boolean): Promise<void> {
+  const { data, error } = await supabase
+    .from('migration_events')
+    .update({ locked_at: locked ? new Date().toISOString() : null })
+    .eq('event_id', eventId)
+    .select('event_id');
+  if (error) {
+    throw new Error(error.message);
+  }
+  if ((data ?? []).length === 0) {
+    throw new Error('nothing changed — your role may not manage migrations.');
+  }
 }
 
 // The generated types call every returned column non-null, which is what the

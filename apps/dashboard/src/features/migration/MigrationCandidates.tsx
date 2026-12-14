@@ -110,6 +110,7 @@ function Row({
   columns,
   alliances,
   anyMigratePower,
+  readOnly,
   onPatch,
   onCell,
   onRemove,
@@ -118,6 +119,8 @@ function Row({
   columns: CandidateColumn[];
   alliances: OwnAlliance[];
   anyMigratePower: boolean;
+  /** The migration is locked (0401): show what was decided, change nothing. */
+  readOnly: boolean;
   onPatch: (patch: { game_uid?: number | null; desired_alliance_id?: string | null }) => void;
   onCell: (columnId: string, text: string) => void;
   onRemove: () => void;
@@ -148,6 +151,7 @@ function Row({
           <Select
             aria-label={`Which ${candidate.query}`}
             title="Several players share this name — pick the one"
+            disabled={readOnly}
             value={best.game_uid}
             onChange={(uid) => onPatch({ game_uid: Number(uid) })}
           >
@@ -208,6 +212,7 @@ function Row({
       <td>
         <Select
           aria-label={`580 alliance for ${candidate.query}`}
+          disabled={readOnly}
           value={candidate.desired_alliance_id ?? ''}
           onChange={(id) => onPatch({ desired_alliance_id: id === '' ? null : id })}
         >
@@ -225,15 +230,18 @@ function Row({
             column={c}
             label={`${c.label} for ${candidate.query}`}
             value={candidate.extra[c.column_id] ?? ''}
+            disabled={readOnly}
             onSave={(text) => onCell(c.column_id, text)}
           />
         </td>
       ))}
-      <td>
-        <button type="button" onClick={onRemove} aria-label={`Remove ${candidate.query}`}>
-          ×
-        </button>
-      </td>
+      {!readOnly && (
+        <td>
+          <button type="button" onClick={onRemove} aria-label={`Remove ${candidate.query}`}>
+            ×
+          </button>
+        </td>
+      )}
     </tr>
   );
 }
@@ -332,6 +340,7 @@ function FilterBar({
  * page keys this by the migration, so switching starts with no filters or sort carried over. */
 export function MigrationCandidates({ migration }: { migration: MigrationEvent }) {
   const eventId = migration.event_id;
+  const readOnly = migration.locked_at !== null;
   const client = useQueryClient();
   const [text, setText] = useState('');
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
@@ -502,42 +511,53 @@ export function MigrationCandidates({ migration }: { migration: MigrationEvent }
       <p className="note">
         The list and its columns belong to <strong>{migration.name}</strong>. Each migration keeps
         its own; a new one starts with no candidates and the previous one's columns.
+        {readOnly && (
+          <>
+            {' '}
+            <strong>It is locked</strong>: the list is kept as it was. Unlock the migration to
+            change it.
+          </>
+        )}
       </p>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          add.mutate();
-        }}
-      >
-        <label>
-          Add candidates — one name (or uid) per line, e.g. pasted from the sheet
-          <textarea
-            rows={5}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder={'Name one\nName two\n1343375089000584'}
-          />
-        </label>
-        <button type="submit" disabled={add.isPending || text.trim() === ''}>
-          Add
-        </button>
-      </form>
+      {!readOnly && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            add.mutate();
+          }}
+        >
+          <label>
+            Add candidates — one name (or uid) per line, e.g. pasted from the sheet
+            <textarea
+              rows={5}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder={'Name one\nName two\n1343375089000584'}
+            />
+          </label>
+          <button type="submit" disabled={add.isPending || text.trim() === ''}>
+            Add
+          </button>
+        </form>
+      )}
 
-      <CandidateColumnsManager
-        columns={cols}
-        pending={addColumn.isPending || updateColumn.isPending}
-        onAdd={(draft) => addColumn.mutate(draft)}
-        onUpdate={(id, draft) => updateColumn.mutate({ id, ...draft })}
-        onRemove={(column) => {
-          if (
-            window.confirm(
-              `Remove the column “${column.label}” from ${migration.name} for everyone?`,
-            )
-          ) {
-            removeColumn.mutate(column.column_id);
-          }
-        }}
-      />
+      {!readOnly && (
+        <CandidateColumnsManager
+          columns={cols}
+          pending={addColumn.isPending || updateColumn.isPending}
+          onAdd={(draft) => addColumn.mutate(draft)}
+          onUpdate={(id, draft) => updateColumn.mutate({ id, ...draft })}
+          onRemove={(column) => {
+            if (
+              window.confirm(
+                `Remove the column “${column.label}” from ${migration.name} for everyone?`,
+              )
+            ) {
+              removeColumn.mutate(column.column_id);
+            }
+          }}
+        />
+      )}
 
       {failure && <p className="error">{failure.message}</p>}
       {!info.isPending && <Coverage info={info.data ?? null} />}
@@ -600,9 +620,11 @@ export function MigrationCandidates({ migration }: { migration: MigrationEvent }
                     numeric={c.kind === 'number'}
                   />
                 ))}
-                <th scope="col">
-                  <span className="visually-hidden">Remove</span>
-                </th>
+                {!readOnly && (
+                  <th scope="col">
+                    <span className="visually-hidden">Remove</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -613,6 +635,7 @@ export function MigrationCandidates({ migration }: { migration: MigrationEvent }
                   columns={cols}
                   alliances={ownAlliances}
                   anyMigratePower={anyMigratePower}
+                  readOnly={readOnly}
                   onPatch={(values) => patch.mutate({ id: view.candidate.candidate_id, values })}
                   onCell={(columnId, value) =>
                     setCell.mutate({ candidate: view.candidate, columnId, text: value })

@@ -2,9 +2,21 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { SERVER_ZONE, fromInputValue, toInputValue } from '../../lib/timezone';
-import type { MigrationEvent } from './data';
+import { type MigrationEvent, countMigrationCandidates, deleteMigrationEvent } from './data';
 
-/** Add a migration, or set the two instants of the one on screen.
+/** What the delete asks before it goes: what it takes with it, and that a wrong name or
+ * time is fixed with Save, which keeps the list. */
+export function deleteQuestion(name: string, candidates: number): string {
+  const list =
+    candidates === 0
+      ? 'Its candidate list is empty; its columns are deleted with it.'
+      : `Its candidate list (${candidates} ${candidates === 1 ? 'person' : 'people'}) and its columns are deleted with it.`;
+  const instead =
+    'If only the name or a time is wrong, cancel and change it here instead — Save keeps the list.';
+  return `Delete the migration “${name}”? ${list} This cannot be undone.\n\n${instead}`;
+}
+
+/** Add a migration, or set the two instants of the one on screen — or delete it.
  *
  * Both times are typed on the game's clock (UTC−2), because that is the clock
  * the migration is announced on. The database decides who may write — the
@@ -13,9 +25,11 @@ import type { MigrationEvent } from './data';
 export function MigrationEventForm({
   event,
   onSaved,
+  onDeleted,
 }: {
   event: MigrationEvent | null;
   onSaved: (eventId: string) => void;
+  onDeleted: () => void;
 }) {
   const client = useQueryClient();
   const [name, setName] = useState(event?.name ?? '');
@@ -49,6 +63,23 @@ export function MigrationEventForm({
     },
   });
 
+  // Asked inside the mutation so the count is the one at the moment of asking.
+  const remove = useMutation({
+    mutationFn: async (target: MigrationEvent): Promise<boolean> => {
+      const candidates = await countMigrationCandidates(target.event_id);
+      if (!window.confirm(deleteQuestion(target.name, candidates))) {
+        return false;
+      }
+      await deleteMigrationEvent(target.event_id);
+      return true;
+    },
+    onSuccess: async (deleted) => {
+      if (!deleted) return;
+      await client.invalidateQueries({ queryKey: ['migration'] });
+      onDeleted();
+    },
+  });
+
   function submit(e: FormEvent) {
     e.preventDefault();
     save.mutate();
@@ -72,10 +103,21 @@ export function MigrationEventForm({
         After side settled at <span className="muted">(blank while the window is open)</span>
         <input type="datetime-local" value={settled} onChange={(e) => setSettled(e.target.value)} />
       </label>
-      <button type="submit" disabled={save.isPending}>
+      <button type="submit" disabled={save.isPending || remove.isPending}>
         {event === null ? 'Add migration' : 'Save'}
       </button>
+      {event !== null && (
+        <button
+          type="button"
+          className="danger"
+          disabled={save.isPending || remove.isPending}
+          onClick={() => remove.mutate(event)}
+        >
+          Delete migration
+        </button>
+      )}
       {save.error && <p className="error">Not saved: {save.error.message}</p>}
+      {remove.error && <p className="error">Not deleted: {remove.error.message}</p>}
     </form>
   );
 }

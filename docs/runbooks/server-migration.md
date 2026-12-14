@@ -36,7 +36,17 @@ baseline 이전 14일보다 오래된 기록은 "이전 상태"로 쓰지 않는
 ## 이민 후
 
 1. 1–4와 같은 스윕을 다시.
-2. **Edit times** → settled에 그 스윕 **직전** 시각. 이후 보드는 이 시각 이후 캡처만 읽는다.
+2. **Rename, edit or delete** → settled에 그 스윕 **직전** 시각. 이후 보드는 이 시각 이후 캡처만 읽는다.
+3. 끝난 이민은 **Lock**(0401). 잠기면 이름·시각·후보 명단·열을 바꿀 수 없고 지울 수도 없다 —
+   DB 트리거가 거부한다. 고칠 일이 생기면 **Unlock** 하고 고친 뒤 다시 Lock(둘 다
+   migration.manage; 잠금 해제와 수정은 한 요청에 같이 못 한다).
+
+잘못 만든 이민은 같은 폼의 **Delete migration**으로 지운다(migration.manage). 그 이민의
+후보 명단과 열도 함께 지워지고(0384 cascade) 되돌릴 수 없다 — 이름이나 시각만 틀렸으면
+지우지 말고 고쳐서 Save(명단 유지). 새로 만든 이민은 빈 명단으로 시작하고, 열 정의만
+baseline이 가장 늦은 기존 이민에서 복사된다(0384 트리거). Movers·Move history·Top 226·
+Servers·Top 150·Alliances·Seats & rules는 이민과 상관없는 실시간 보드라 새로 만들어도
+초기화되지 않는다; 이민별로 갈리는 것은 Candidates, Analytics, 「Before and after」뿐.
 
 ## 하지 말 것
 

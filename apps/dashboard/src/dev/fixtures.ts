@@ -3496,12 +3496,20 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   [
     ['migration', 'events'],
     [
-      { event_id: MIGRATION_ID, name: 'Migration 1', baseline_at: ago(4320), settled_at: null },
+      {
+        event_id: MIGRATION_ID,
+        name: 'Migration 1',
+        baseline_at: ago(4320),
+        settled_at: null,
+        locked_at: null,
+      },
+      // Concluded and locked (0401): its list shows read-only.
       {
         event_id: EARLIER_MIGRATION_ID,
         name: 'Migration 0',
         baseline_at: ago(60 * 24 * 60),
         settled_at: ago(59 * 24 * 60),
+        locked_at: ago(58 * 24 * 60),
       },
     ],
   ],

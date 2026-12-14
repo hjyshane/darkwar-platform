@@ -6580,6 +6580,8 @@ export type Database = {
           created_at: string
           created_by: string | null
           event_id: string
+          locked_at: string | null
+          locked_by: string | null
           name: string
           settled_at: string | null
         }
@@ -6588,6 +6590,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           event_id?: string
+          locked_at?: string | null
+          locked_by?: string | null
           name: string
           settled_at?: string | null
         }
@@ -6596,6 +6600,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           event_id?: string
+          locked_at?: string | null
+          locked_by?: string | null
           name?: string
           settled_at?: string | null
         }
