@@ -3079,4 +3079,92 @@ export const ko: Catalog = {
   '{seconds} s walk: arrives {late} s into wave 21':
     '{seconds}초 이동: 21웨이브 {late}초 늦게 도착',
   '{speed} tiles/s': '초당 {speed}칸',
+  // Sheets (0402)
+  'A column needs a name.': '열 이름을 입력하세요.',
+  'A dropdown needs at least one choice.': '드롭다운에는 선택지가 하나 이상 필요해요.',
+  'A member sheet follows the roster: somebody who joins gets a row, and somebody who leaves keeps theirs only if something was written in it.':
+    '멤버 시트는 명단을 따라가요. 새로 들어온 사람은 줄이 생기고, 나간 사람은 무언가 적혀 있을 때만 줄이 남아요.',
+  Accepted: '수락',
+  'Add column': '열 추가',
+  Arrived: '도착',
+  'Blank member sheet': '빈 멤버 시트',
+  'Blank sheet': '빈 시트',
+  Checkbox: '체크박스',
+  'Choices, one per line': '선택지 (한 줄에 하나씩)',
+  'Clear selected rows ({count})': '선택한 줄 비우기 ({count})',
+  'Clear what is written in {count} rows? The members stay on the sheet. This cannot be undone.':
+    '{count}줄에 적힌 내용을 지울까요? 멤버는 시트에 그대로 남아요. 되돌릴 수 없어요.',
+  'Click a cell and type to fill it; Enter or Tab keeps it and moves on, Esc leaves it as it was. Double-click or F2 changes what is there.':
+    '칸을 누르고 입력하면 채워져요. Enter나 Tab은 저장하고 다음 칸으로, Esc는 원래대로 둬요. 더블클릭이나 F2로 있는 내용을 고쳐요.',
+  'Columns ({count})': '열 ({count})',
+  Contacted: '연락함',
+  'Copy cells from Excel or Google Sheets and paste them here with Ctrl+V: a free sheet grows to fit. Copy out the same way.':
+    '엑셀이나 구글 시트에서 칸을 복사해 Ctrl+V로 여기 붙여넣으세요. 일반 시트는 붙여넣은 만큼 줄이 늘어나요. 밖으로 복사할 때도 똑같이 하면 돼요.',
+  Create: '만들기',
+  Date: '날짜',
+  Declined: '거절',
+  'Delete selected rows ({count})': '선택한 줄 삭제 ({count})',
+  'Delete sheet': '시트 삭제',
+  'Delete the sheet “{title}” and everything in it, for everyone? This cannot be undone.':
+    '“{title}” 시트와 그 안의 모든 내용을 모두에게서 삭제할까요? 되돌릴 수 없어요.',
+  'Delete {count} rows? This cannot be undone.': '{count}줄을 삭제할까요? 되돌릴 수 없어요.',
+  Dropdown: '드롭다운',
+  Empty: '비어 있음',
+  'Lists and checklists the alliance keeps, like a spreadsheet':
+    '연맹이 엑셀처럼 관리하는 리스트와 체크리스트',
+  'Member checklist': '멤버 체크리스트',
+  'Migration list': '이민 리스트',
+  'Move left': '왼쪽으로',
+  'Move right': '오른쪽으로',
+  'Name, server, power, status and a note, for people moving in':
+    '이름, 서버, 전투력, 상태, 메모 — 이민 오는 사람용',
+  'New row': '새 줄',
+  'New sheet': '새 시트',
+  'No rows.': '줄이 없어요.',
+  'No sheets yet. Start one with New sheet: a list of people moving in, a checklist of members, anything with rows and columns.':
+    '아직 시트가 없어요. 새 시트로 시작하세요. 이민 오는 사람 리스트, 멤버 체크리스트 등 줄과 열이 있는 무엇이든 돼요.',
+  'Not a date. Write it as 2026-12-14.': '날짜가 아니에요. 2026-12-14처럼 쓰세요.',
+  'Not a number. Write it as 1500000, 1,500,000 or 1.5M.':
+    '숫자가 아니에요. 1500000, 1,500,000 또는 1.5M처럼 쓰세요.',
+  'Not one of this column’s choices': '이 열의 선택지가 아님',
+  'Not ticked': '체크 안 됨',
+  'Note (several lines)': '메모 (여러 줄)',
+  'Nothing to undo.': '되돌릴 것이 없어요.',
+  Number: '숫자',
+  'Numbers take 1,500,000 or 1.5M; a checkbox takes TRUE, O or ✓ when pasted; a date is written 2026-12-14.':
+    '숫자는 1,500,000이나 1.5M, 체크박스는 붙여넣을 때 TRUE, O, ✓, 날짜는 2026-12-14처럼 써요.',
+  'One row per member of the roster now': '지금 명단의 멤버 한 명당 한 줄',
+  'Only officers can change this sheet.': '간부만 이 시트를 고칠 수 있어요.',
+  'Remove the column “{label}” and what is written in it, for everyone?':
+    '“{label}” 열과 그 안에 적힌 내용을 모두에게서 지울까요?',
+  Row: '줄',
+  'Rows typed or pasted in': '직접 입력하거나 붙여넣은 줄',
+  'Rows you type or paste in': '직접 입력하거나 붙여넣는 줄',
+  'Search this sheet': '이 시트에서 검색',
+  'Sheet settings': '시트 설정',
+  Sheets: '시트',
+  'Shift with the arrows, or a drag, selects several cells; Delete empties them. Ctrl+Z undoes your last change to cells.':
+    'Shift+방향키나 드래그로 여러 칸을 선택하고, Delete로 비워요. Ctrl+Z는 마지막으로 고친 칸을 되돌려요.',
+  'Show {count} who left': '나간 사람 {count}명 보기',
+  'Start from': '시작 방식',
+  'That change was not saved: {reason}': '저장되지 않았어요: {reason}',
+  'This column comes from the roster.': '이 열은 명단에서 가져와요.',
+  'This sheet has no columns yet. Add one under Columns.':
+    '아직 열이 없어요. 열 메뉴에서 추가하세요.',
+  Ticked: '체크됨',
+  'Too long for one cell.': '한 칸에 넣기엔 너무 길어요.',
+  Type: '종류',
+  Undo: '되돌리기',
+  'Undone.': '되돌렸어요.',
+  empty: '비어 있음',
+  left: '나감',
+  rows: '줄',
+  'the sheets': '시트 목록',
+  'this sheet': '이 시트',
+  '{column}, row {row}: {value}': '{column}, {row}번째 줄: {value}',
+  '{count} cells fell outside the sheet, or on a roster column, and were left out.':
+    '{count}칸은 시트 밖이거나 명단 열이라 빠졌어요.',
+  '{count} cells were not values of their column and were left out.':
+    '{count}칸은 그 열에 맞는 값이 아니라 빠졌어요.',
+  'One row per member, with a tick and a note': '멤버 한 명당 한 줄, 체크와 메모',
 };

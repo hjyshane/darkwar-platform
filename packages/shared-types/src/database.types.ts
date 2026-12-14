@@ -9548,6 +9548,153 @@ export type Database = {
         }
         Relationships: []
       }
+      sheet_columns: {
+        Row: {
+          column_id: string
+          created_at: string
+          kind: string
+          label: string
+          options: Json
+          position: number
+          sheet_id: string
+        }
+        Insert: {
+          column_id?: string
+          created_at?: string
+          kind?: string
+          label: string
+          options?: Json
+          position?: number
+          sheet_id: string
+        }
+        Update: {
+          column_id?: string
+          created_at?: string
+          kind?: string
+          label?: string
+          options?: Json
+          position?: number
+          sheet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sheet_columns_sheet_id_fkey"
+            columns: ["sheet_id"]
+            isOneToOne: false
+            referencedRelation: "sheets"
+            referencedColumns: ["sheet_id"]
+          },
+        ]
+      }
+      sheet_rows: {
+        Row: {
+          cells: Json
+          created_at: string
+          edited_by_name: string | null
+          player_id: string | null
+          position: number
+          row_id: string
+          sheet_id: string
+          updated_at: string
+        }
+        Insert: {
+          cells?: Json
+          created_at?: string
+          edited_by_name?: string | null
+          player_id?: string | null
+          position?: number
+          row_id?: string
+          sheet_id: string
+          updated_at?: string
+        }
+        Update: {
+          cells?: Json
+          created_at?: string
+          edited_by_name?: string | null
+          player_id?: string | null
+          position?: number
+          row_id?: string
+          sheet_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sheet_rows_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "sheet_rows_sheet_id_fkey"
+            columns: ["sheet_id"]
+            isOneToOne: false
+            referencedRelation: "sheets"
+            referencedColumns: ["sheet_id"]
+          },
+        ]
+      }
+      sheets: {
+        Row: {
+          alliance_id: string
+          created_at: string
+          created_by: string | null
+          edited_by_name: string | null
+          kind: string
+          note: string
+          position: number
+          sheet_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          alliance_id?: string
+          created_at?: string
+          created_by?: string | null
+          edited_by_name?: string | null
+          kind: string
+          note?: string
+          position?: number
+          sheet_id?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          alliance_id?: string
+          created_at?: string
+          created_by?: string | null
+          edited_by_name?: string | null
+          kind?: string
+          note?: string
+          position?: number
+          sheet_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sheets_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "sheets_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "sheets_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+        ]
+      }
       shield_alerts: {
         Row: {
           created_at: string
@@ -13809,6 +13956,22 @@ export type Database = {
           period_start: string
         }[]
       }
+      read_sheet: {
+        Args: { p_sheet_id: string }
+        Returns: {
+          cells: Json
+          edited_by_name: string
+          hq_level: number
+          member_rank: number
+          name: string
+          on_roster: boolean
+          player_id: string
+          position: number
+          power: number
+          row_id: string
+          updated_at: string
+        }[]
+      }
       recommend_step_pairs: {
         Args: { p_buildings: Json; p_science: Json }
         Returns: Json
@@ -14272,6 +14435,10 @@ export type Database = {
           half_x: number
           half_y: number
         }[]
+      }
+      write_sheet: {
+        Args: { p_cells?: Json; p_new_rows?: string[]; p_sheet_id: string }
+        Returns: undefined
       }
     }
     Enums: {

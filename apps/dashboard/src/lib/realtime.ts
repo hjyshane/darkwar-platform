@@ -67,6 +67,10 @@ const TOPIC_QUERY_KEYS: Record<string, readonly (readonly string[])[]> = {
     ['tradeWar', 'detail'],
     ['tradeWar', 'absences'],
   ],
+  // Sheets (0402): one topic for the sheets, their columns and their rows, so
+  // a cell an officer types reaches everybody with the sheet open. The grid
+  // lays unsaved writes over what comes back, so a refetch under it is safe.
+  sheets: [['sheets']],
   arena_entries: [['arena'], ['player']],
   // Written by an admin rather than the collector, and the only topic here
   // that fires on delete too — a notice taken down has to disappear.

@@ -3097,4 +3097,92 @@ export const vi: Catalog = {
   '{seconds} s walk: arrives {late} s into wave 21':
     '{seconds} giây di chuyển: tới sau {late} giây của đợt 21',
   '{speed} tiles/s': '{speed} ô/giây',
+  // Sheets (0402)
+  'A column needs a name.': 'Cột cần có tên.',
+  'A dropdown needs at least one choice.': 'Danh sách thả xuống cần ít nhất một lựa chọn.',
+  'A member sheet follows the roster: somebody who joins gets a row, and somebody who leaves keeps theirs only if something was written in it.':
+    'Bảng thành viên đi theo danh sách thành viên: ai vào sẽ có một dòng, ai rời đi chỉ giữ dòng của mình nếu trong đó đã có ghi gì.',
+  Accepted: 'Đã nhận lời',
+  'Add column': 'Thêm cột',
+  Arrived: 'Đã đến',
+  'Blank member sheet': 'Bảng thành viên trống',
+  'Blank sheet': 'Bảng trống',
+  Checkbox: 'Ô đánh dấu',
+  'Choices, one per line': 'Các lựa chọn, mỗi dòng một',
+  'Clear selected rows ({count})': 'Xóa nội dung dòng đã chọn ({count})',
+  'Clear what is written in {count} rows? The members stay on the sheet. This cannot be undone.':
+    'Xóa những gì ghi trong {count} dòng? Thành viên vẫn ở trong bảng. Không thể hoàn tác.',
+  'Click a cell and type to fill it; Enter or Tab keeps it and moves on, Esc leaves it as it was. Double-click or F2 changes what is there.':
+    'Bấm vào một ô và gõ để điền; Enter hoặc Tab giữ lại và đi tiếp, Esc để nguyên như cũ. Nhấp đúp hoặc F2 để sửa nội dung đang có.',
+  'Columns ({count})': 'Cột ({count})',
+  Contacted: 'Đã liên hệ',
+  'Copy cells from Excel or Google Sheets and paste them here with Ctrl+V: a free sheet grows to fit. Copy out the same way.':
+    'Sao chép ô từ Excel hoặc Google Sheets rồi dán vào đây bằng Ctrl+V: bảng tự do sẽ tự thêm dòng cho vừa. Sao chép ra ngoài cũng vậy.',
+  Create: 'Tạo',
+  Date: 'Ngày',
+  Declined: 'Đã từ chối',
+  'Delete selected rows ({count})': 'Xóa dòng đã chọn ({count})',
+  'Delete sheet': 'Xóa bảng',
+  'Delete the sheet “{title}” and everything in it, for everyone? This cannot be undone.':
+    'Xóa bảng “{title}” và mọi thứ trong đó, cho tất cả mọi người? Không thể hoàn tác.',
+  'Delete {count} rows? This cannot be undone.': 'Xóa {count} dòng? Không thể hoàn tác.',
+  Dropdown: 'Danh sách thả xuống',
+  Empty: 'Trống',
+  'Lists and checklists the alliance keeps, like a spreadsheet':
+    'Danh sách và danh mục kiểm tra mà liên minh quản lý như một bảng tính',
+  'Member checklist': 'Danh mục kiểm tra thành viên',
+  'Migration list': 'Danh sách di cư',
+  'Move left': 'Sang trái',
+  'Move right': 'Sang phải',
+  'Name, server, power, status and a note, for people moving in':
+    'Tên, máy chủ, sức mạnh, trạng thái và ghi chú, cho những người chuyển đến',
+  'New row': 'Dòng mới',
+  'New sheet': 'Bảng mới',
+  'No rows.': 'Không có dòng nào.',
+  'No sheets yet. Start one with New sheet: a list of people moving in, a checklist of members, anything with rows and columns.':
+    'Chưa có bảng nào. Bắt đầu bằng Bảng mới: danh sách người chuyển đến, danh mục kiểm tra thành viên, bất cứ thứ gì có dòng và cột.',
+  'Not a date. Write it as 2026-12-14.': 'Không phải ngày. Hãy viết như 2026-12-14.',
+  'Not a number. Write it as 1500000, 1,500,000 or 1.5M.':
+    'Không phải số. Hãy viết như 1500000, 1,500,000 hoặc 1.5M.',
+  'Not one of this column’s choices': 'Không phải một lựa chọn của cột này',
+  'Not ticked': 'Chưa đánh dấu',
+  'Note (several lines)': 'Ghi chú (nhiều dòng)',
+  'Nothing to undo.': 'Không có gì để hoàn tác.',
+  Number: 'Số',
+  'Numbers take 1,500,000 or 1.5M; a checkbox takes TRUE, O or ✓ when pasted; a date is written 2026-12-14.':
+    'Số nhận 1,500,000 hoặc 1.5M; ô đánh dấu nhận TRUE, O hoặc ✓ khi dán; ngày viết là 2026-12-14.',
+  'One row per member of the roster now': 'Mỗi thành viên trong danh sách hiện tại một dòng',
+  'Only officers can change this sheet.': 'Chỉ sĩ quan mới sửa được bảng này.',
+  'Remove the column “{label}” and what is written in it, for everyone?':
+    'Xóa cột “{label}” và những gì ghi trong đó, cho tất cả mọi người?',
+  Row: 'Dòng',
+  'Rows typed or pasted in': 'Dòng được gõ hoặc dán vào',
+  'Rows you type or paste in': 'Dòng bạn gõ hoặc dán vào',
+  'Search this sheet': 'Tìm trong bảng này',
+  'Sheet settings': 'Cài đặt bảng',
+  Sheets: 'Bảng tính',
+  'Shift with the arrows, or a drag, selects several cells; Delete empties them. Ctrl+Z undoes your last change to cells.':
+    'Shift với phím mũi tên, hoặc kéo chuột, để chọn nhiều ô; Delete để xóa trống. Ctrl+Z hoàn tác thay đổi gần nhất của bạn trên các ô.',
+  'Show {count} who left': 'Hiện {count} người đã rời',
+  'Start from': 'Bắt đầu từ',
+  'That change was not saved: {reason}': 'Thay đổi đó chưa được lưu: {reason}',
+  'This column comes from the roster.': 'Cột này lấy từ danh sách thành viên.',
+  'This sheet has no columns yet. Add one under Columns.':
+    'Bảng này chưa có cột nào. Thêm một cột ở mục Cột.',
+  Ticked: 'Đã đánh dấu',
+  'Too long for one cell.': 'Quá dài cho một ô.',
+  Type: 'Loại',
+  Undo: 'Hoàn tác',
+  'Undone.': 'Đã hoàn tác.',
+  empty: 'trống',
+  left: 'đã rời',
+  rows: 'dòng',
+  'the sheets': 'các bảng',
+  'this sheet': 'bảng này',
+  '{column}, row {row}: {value}': '{column}, dòng {row}: {value}',
+  '{count} cells fell outside the sheet, or on a roster column, and were left out.':
+    '{count} ô nằm ngoài bảng hoặc trên cột lấy từ danh sách thành viên, nên đã bị bỏ qua.',
+  '{count} cells were not values of their column and were left out.':
+    '{count} ô không phải giá trị hợp lệ của cột nên đã bị bỏ qua.',
+  'One row per member, with a tick and a note': 'Mỗi thành viên một dòng, có dấu tích và ghi chú',
 };

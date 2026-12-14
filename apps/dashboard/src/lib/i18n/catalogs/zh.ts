@@ -3009,4 +3009,91 @@ export const zh: Catalog = {
   '{seconds} s walk: arrives {late} s into wave 21':
     '行军 {seconds} 秒：第 21 波开始后 {late} 秒到达',
   '{speed} tiles/s': '每秒 {speed} 格',
+  // Sheets (0402)
+  'A column needs a name.': '列需要一个名称。',
+  'A dropdown needs at least one choice.': '下拉列表至少需要一个选项。',
+  'A member sheet follows the roster: somebody who joins gets a row, and somebody who leaves keeps theirs only if something was written in it.':
+    '成员表跟随名单：新加入的人会有一行，离开的人只有在那一行写过内容时才保留。',
+  Accepted: '已接受',
+  'Add column': '添加列',
+  Arrived: '已到达',
+  'Blank member sheet': '空白成员表',
+  'Blank sheet': '空白表',
+  Checkbox: '复选框',
+  'Choices, one per line': '选项，每行一个',
+  'Clear selected rows ({count})': '清空所选行（{count}）',
+  'Clear what is written in {count} rows? The members stay on the sheet. This cannot be undone.':
+    '清除 {count} 行中写的内容？成员仍留在表中。此操作无法撤销。',
+  'Click a cell and type to fill it; Enter or Tab keeps it and moves on, Esc leaves it as it was. Double-click or F2 changes what is there.':
+    '点击单元格并输入即可填写；Enter 或 Tab 保留并移到下一格，Esc 保持原样。双击或 F2 修改已有内容。',
+  'Columns ({count})': '列（{count}）',
+  Contacted: '已联系',
+  'Copy cells from Excel or Google Sheets and paste them here with Ctrl+V: a free sheet grows to fit. Copy out the same way.':
+    '从 Excel 或 Google 表格复制单元格，在这里用 Ctrl+V 粘贴：自由表会按需增加行。复制出去也一样。',
+  Create: '创建',
+  Date: '日期',
+  Declined: '已拒绝',
+  'Delete selected rows ({count})': '删除所选行（{count}）',
+  'Delete sheet': '删除表',
+  'Delete the sheet “{title}” and everything in it, for everyone? This cannot be undone.':
+    '为所有人删除表“{title}”及其全部内容？此操作无法撤销。',
+  'Delete {count} rows? This cannot be undone.': '删除 {count} 行？此操作无法撤销。',
+  Dropdown: '下拉列表',
+  Empty: '空',
+  'Lists and checklists the alliance keeps, like a spreadsheet':
+    '联盟像电子表格一样维护的列表和清单',
+  'Member checklist': '成员清单',
+  'Migration list': '移民名单',
+  'Move left': '左移',
+  'Move right': '右移',
+  'Name, server, power, status and a note, for people moving in':
+    '名字、服务器、战力、状态和备注，用于记录迁入的人',
+  'New row': '新行',
+  'New sheet': '新建表',
+  'No rows.': '没有行。',
+  'No sheets yet. Start one with New sheet: a list of people moving in, a checklist of members, anything with rows and columns.':
+    '还没有表。用“新建表”开始一个：迁入人员名单、成员清单，任何有行有列的东西。',
+  'Not a date. Write it as 2026-12-14.': '不是日期。请写成 2026-12-14。',
+  'Not a number. Write it as 1500000, 1,500,000 or 1.5M.':
+    '不是数字。请写成 1500000、1,500,000 或 1.5M。',
+  'Not one of this column’s choices': '不是此列的选项',
+  'Not ticked': '未勾选',
+  'Note (several lines)': '备注（多行）',
+  'Nothing to undo.': '没有可撤销的操作。',
+  Number: '数字',
+  'Numbers take 1,500,000 or 1.5M; a checkbox takes TRUE, O or ✓ when pasted; a date is written 2026-12-14.':
+    '数字可写 1,500,000 或 1.5M；粘贴时复选框接受 TRUE、O 或 ✓；日期写成 2026-12-14。',
+  'One row per member of the roster now': '当前名单中每位成员一行',
+  'Only officers can change this sheet.': '只有官员可以修改此表。',
+  'Remove the column “{label}” and what is written in it, for everyone?':
+    '为所有人删除列“{label}”及其中写的内容？',
+  Row: '行',
+  'Rows typed or pasted in': '输入或粘贴的行',
+  'Rows you type or paste in': '你输入或粘贴的行',
+  'Search this sheet': '在此表中搜索',
+  'Sheet settings': '表设置',
+  Sheets: '表格',
+  'Shift with the arrows, or a drag, selects several cells; Delete empties them. Ctrl+Z undoes your last change to cells.':
+    'Shift 加方向键或拖动可选中多个单元格；Delete 清空它们。Ctrl+Z 撤销你对单元格的上一次修改。',
+  'Show {count} who left': '显示已离开的 {count} 人',
+  'Start from': '起点',
+  'That change was not saved: {reason}': '该修改未保存：{reason}',
+  'This column comes from the roster.': '此列来自名单。',
+  'This sheet has no columns yet. Add one under Columns.': '此表还没有列。请在“列”中添加。',
+  Ticked: '已勾选',
+  'Too long for one cell.': '对一个单元格来说太长了。',
+  Type: '类型',
+  Undo: '撤销',
+  'Undone.': '已撤销。',
+  empty: '空',
+  left: '已离开',
+  rows: '行',
+  'the sheets': '表格列表',
+  'this sheet': '此表',
+  '{column}, row {row}: {value}': '{column}，第 {row} 行：{value}',
+  '{count} cells fell outside the sheet, or on a roster column, and were left out.':
+    '{count} 个单元格落在表外或名单列上，已略过。',
+  '{count} cells were not values of their column and were left out.':
+    '{count} 个单元格不是其列的有效值，已略过。',
+  'One row per member, with a tick and a note': '每位成员一行，带勾选和备注',
 };

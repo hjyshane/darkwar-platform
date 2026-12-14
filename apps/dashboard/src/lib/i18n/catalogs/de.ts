@@ -3124,4 +3124,93 @@ export const de: Catalog = {
   '{seconds} s walk: arrives {late} s into wave 21':
     '{seconds} s Weg: kommt {late} s nach Beginn von Welle 21 an',
   '{speed} tiles/s': '{speed} Felder/s',
+  // Sheets (0402)
+  'A column needs a name.': 'Eine Spalte braucht einen Namen.',
+  'A dropdown needs at least one choice.': 'Eine Auswahlliste braucht mindestens eine Auswahl.',
+  'A member sheet follows the roster: somebody who joins gets a row, and somebody who leaves keeps theirs only if something was written in it.':
+    'Eine Mitgliedertabelle folgt der Aufstellung: Wer beitritt, bekommt eine Zeile, und wer geht, behält seine nur, wenn etwas darin stand.',
+  Accepted: 'Angenommen',
+  'Add column': 'Spalte hinzufügen',
+  Arrived: 'Angekommen',
+  'Blank member sheet': 'Leere Mitgliedertabelle',
+  'Blank sheet': 'Leere Tabelle',
+  Checkbox: 'Kontrollkästchen',
+  'Choices, one per line': 'Auswahlen, eine pro Zeile',
+  'Clear selected rows ({count})': 'Gewählte Zeilen leeren ({count})',
+  'Clear what is written in {count} rows? The members stay on the sheet. This cannot be undone.':
+    'Was in {count} Zeilen steht, löschen? Die Mitglieder bleiben in der Tabelle. Das lässt sich nicht rückgängig machen.',
+  'Click a cell and type to fill it; Enter or Tab keeps it and moves on, Esc leaves it as it was. Double-click or F2 changes what is there.':
+    'Klicke eine Zelle an und tippe, um sie zu füllen; Enter oder Tab übernimmt und geht weiter, Esc lässt sie, wie sie war. Doppelklick oder F2 ändert, was drinsteht.',
+  'Columns ({count})': 'Spalten ({count})',
+  Contacted: 'Kontaktiert',
+  'Copy cells from Excel or Google Sheets and paste them here with Ctrl+V: a free sheet grows to fit. Copy out the same way.':
+    'Kopiere Zellen aus Excel oder Google Sheets und füge sie hier mit Strg+V ein: Eine freie Tabelle wächst mit. Hinauskopieren geht genauso.',
+  Create: 'Erstellen',
+  Date: 'Datum',
+  Declined: 'Abgelehnt',
+  'Delete selected rows ({count})': 'Gewählte Zeilen löschen ({count})',
+  'Delete sheet': 'Tabelle löschen',
+  'Delete the sheet “{title}” and everything in it, for everyone? This cannot be undone.':
+    'Die Tabelle „{title}“ und alles darin für alle löschen? Das lässt sich nicht rückgängig machen.',
+  'Delete {count} rows? This cannot be undone.':
+    '{count} Zeilen löschen? Das lässt sich nicht rückgängig machen.',
+  Dropdown: 'Auswahlliste',
+  Empty: 'Leer',
+  'Lists and checklists the alliance keeps, like a spreadsheet':
+    'Listen und Checklisten, die die Allianz wie eine Tabellenkalkulation führt',
+  'Member checklist': 'Mitglieder-Checkliste',
+  'Migration list': 'Migrationsliste',
+  'Move left': 'Nach links',
+  'Move right': 'Nach rechts',
+  'Name, server, power, status and a note, for people moving in':
+    'Name, Server, Stärke, Status und eine Notiz, für Leute, die zu uns wechseln',
+  'New row': 'Neue Zeile',
+  'New sheet': 'Neue Tabelle',
+  'No rows.': 'Keine Zeilen.',
+  'No sheets yet. Start one with New sheet: a list of people moving in, a checklist of members, anything with rows and columns.':
+    'Noch keine Tabellen. Beginne eine mit Neue Tabelle: eine Liste der Leute, die zu uns wechseln, eine Checkliste der Mitglieder, alles mit Zeilen und Spalten.',
+  'Not a date. Write it as 2026-12-14.': 'Kein Datum. Schreibe es als 2026-12-14.',
+  'Not a number. Write it as 1500000, 1,500,000 or 1.5M.':
+    'Keine Zahl. Schreibe sie als 1500000, 1,500,000 oder 1.5M.',
+  'Not one of this column’s choices': 'Keine der Auswahlen dieser Spalte',
+  'Not ticked': 'Nicht abgehakt',
+  'Note (several lines)': 'Notiz (mehrere Zeilen)',
+  'Nothing to undo.': 'Nichts rückgängig zu machen.',
+  Number: 'Zahl',
+  'Numbers take 1,500,000 or 1.5M; a checkbox takes TRUE, O or ✓ when pasted; a date is written 2026-12-14.':
+    'Zahlen nehmen 1,500,000 oder 1.5M; ein Kontrollkästchen nimmt beim Einfügen TRUE, O oder ✓; ein Datum wird 2026-12-14 geschrieben.',
+  'One row per member of the roster now': 'Eine Zeile pro Mitglied der aktuellen Aufstellung',
+  'Only officers can change this sheet.': 'Nur Offiziere können diese Tabelle ändern.',
+  'Remove the column “{label}” and what is written in it, for everyone?':
+    'Die Spalte „{label}“ und was darin steht für alle entfernen?',
+  Row: 'Zeile',
+  'Rows typed or pasted in': 'Eingetippte oder eingefügte Zeilen',
+  'Rows you type or paste in': 'Zeilen, die du eintippst oder einfügst',
+  'Search this sheet': 'In dieser Tabelle suchen',
+  'Sheet settings': 'Tabelleneinstellungen',
+  Sheets: 'Tabellen',
+  'Shift with the arrows, or a drag, selects several cells; Delete empties them. Ctrl+Z undoes your last change to cells.':
+    'Umschalt mit den Pfeilen oder Ziehen wählt mehrere Zellen; Entf leert sie. Strg+Z macht deine letzte Änderung an Zellen rückgängig.',
+  'Show {count} who left': '{count} Ausgetretene zeigen',
+  'Start from': 'Beginnen mit',
+  'That change was not saved: {reason}': 'Diese Änderung wurde nicht gespeichert: {reason}',
+  'This column comes from the roster.': 'Diese Spalte kommt aus der Aufstellung.',
+  'This sheet has no columns yet. Add one under Columns.':
+    'Diese Tabelle hat noch keine Spalten. Füge unter Spalten eine hinzu.',
+  Ticked: 'Abgehakt',
+  'Too long for one cell.': 'Zu lang für eine Zelle.',
+  Type: 'Art',
+  Undo: 'Rückgängig',
+  'Undone.': 'Rückgängig gemacht.',
+  empty: 'leer',
+  left: 'gegangen',
+  rows: 'Zeilen',
+  'the sheets': 'die Tabellen',
+  'this sheet': 'diese Tabelle',
+  '{column}, row {row}: {value}': '{column}, Zeile {row}: {value}',
+  '{count} cells fell outside the sheet, or on a roster column, and were left out.':
+    '{count} Zellen lagen außerhalb der Tabelle oder auf einer Spalte aus der Aufstellung und wurden ausgelassen.',
+  '{count} cells were not values of their column and were left out.':
+    '{count} Zellen waren keine Werte ihrer Spalte und wurden ausgelassen.',
+  'One row per member, with a tick and a note': 'Eine Zeile pro Mitglied, mit Haken und Notiz',
 };

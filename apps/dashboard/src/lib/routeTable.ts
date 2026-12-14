@@ -149,6 +149,14 @@ export const ROUTE_DEFS = {
     section: 'alliance',
     tabKey: null,
   },
+  // The alliance's sheets: lists and checklists kept like a spreadsheet (0402).
+  sheets: {
+    hash: '#/sheets',
+    title: 'Sheets',
+    icon: 'planner',
+    section: 'alliance',
+    tabKey: null,
+  },
   participation: {
     hash: '#/participation',
     icon: 'participation',
