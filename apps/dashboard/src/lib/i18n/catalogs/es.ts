@@ -3125,4 +3125,92 @@ export const es: Catalog = {
   '{seconds} s walk: arrives {late} s into wave 21':
     '{seconds} s de marcha: llega {late} s después del inicio de la oleada 21',
   '{speed} tiles/s': '{speed} casillas/s',
+  // Sheets (0402)
+  'A column needs a name.': 'Una columna necesita un nombre.',
+  'A dropdown needs at least one choice.': 'Un desplegable necesita al menos una opción.',
+  'A member sheet follows the roster: somebody who joins gets a row, and somebody who leaves keeps theirs only if something was written in it.':
+    'Una hoja de miembros sigue a la plantilla: quien entra recibe una fila, y quien se va solo conserva la suya si había algo escrito en ella.',
+  Accepted: 'Aceptado',
+  'Add column': 'Añadir columna',
+  Arrived: 'Llegó',
+  'Blank member sheet': 'Hoja de miembros en blanco',
+  'Blank sheet': 'Hoja en blanco',
+  Checkbox: 'Casilla',
+  'Choices, one per line': 'Opciones, una por línea',
+  'Clear selected rows ({count})': 'Vaciar filas elegidas ({count})',
+  'Clear what is written in {count} rows? The members stay on the sheet. This cannot be undone.':
+    '¿Borrar lo escrito en {count} filas? Los miembros siguen en la hoja. No se puede deshacer.',
+  'Click a cell and type to fill it; Enter or Tab keeps it and moves on, Esc leaves it as it was. Double-click or F2 changes what is there.':
+    'Haz clic en una celda y escribe para rellenarla; Intro o Tab la guarda y avanza, Esc la deja como estaba. Doble clic o F2 cambia lo que hay.',
+  'Columns ({count})': 'Columnas ({count})',
+  Contacted: 'Contactado',
+  'Copy cells from Excel or Google Sheets and paste them here with Ctrl+V: a free sheet grows to fit. Copy out the same way.':
+    'Copia celdas de Excel o Google Sheets y pégalas aquí con Ctrl+V: una hoja libre crece hasta caber. Para copiar hacia fuera, igual.',
+  Create: 'Crear',
+  Date: 'Fecha',
+  Declined: 'Rechazado',
+  'Delete selected rows ({count})': 'Eliminar filas elegidas ({count})',
+  'Delete sheet': 'Eliminar hoja',
+  'Delete the sheet “{title}” and everything in it, for everyone? This cannot be undone.':
+    '¿Eliminar la hoja «{title}» y todo lo que contiene, para todos? No se puede deshacer.',
+  'Delete {count} rows? This cannot be undone.': '¿Eliminar {count} filas? No se puede deshacer.',
+  Dropdown: 'Desplegable',
+  Empty: 'Vacío',
+  'Lists and checklists the alliance keeps, like a spreadsheet':
+    'Listas y listas de control que la alianza lleva como una hoja de cálculo',
+  'Member checklist': 'Lista de control de miembros',
+  'Migration list': 'Lista de migración',
+  'Move left': 'Mover a la izquierda',
+  'Move right': 'Mover a la derecha',
+  'Name, server, power, status and a note, for people moving in':
+    'Nombre, servidor, poder, estado y una nota, para quienes llegan',
+  'New row': 'Nueva fila',
+  'New sheet': 'Nueva hoja',
+  'No rows.': 'No hay filas.',
+  'No sheets yet. Start one with New sheet: a list of people moving in, a checklist of members, anything with rows and columns.':
+    'Aún no hay hojas. Empieza una con Nueva hoja: una lista de quienes llegan, una lista de control de miembros, cualquier cosa con filas y columnas.',
+  'Not a date. Write it as 2026-12-14.': 'No es una fecha. Escríbela como 2026-12-14.',
+  'Not a number. Write it as 1500000, 1,500,000 or 1.5M.':
+    'No es un número. Escríbelo como 1500000, 1,500,000 o 1.5M.',
+  'Not one of this column’s choices': 'No es una de las opciones de esta columna',
+  'Not ticked': 'Sin marcar',
+  'Note (several lines)': 'Nota (varias líneas)',
+  'Nothing to undo.': 'Nada que deshacer.',
+  Number: 'Número',
+  'Numbers take 1,500,000 or 1.5M; a checkbox takes TRUE, O or ✓ when pasted; a date is written 2026-12-14.':
+    'Los números admiten 1,500,000 o 1.5M; una casilla admite TRUE, O o ✓ al pegar; una fecha se escribe 2026-12-14.',
+  'One row per member of the roster now': 'Una fila por miembro de la plantilla actual',
+  'Only officers can change this sheet.': 'Solo los oficiales pueden cambiar esta hoja.',
+  'Remove the column “{label}” and what is written in it, for everyone?':
+    '¿Quitar la columna «{label}» y lo escrito en ella, para todos?',
+  Row: 'Fila',
+  'Rows typed or pasted in': 'Filas escritas o pegadas',
+  'Rows you type or paste in': 'Filas que escribes o pegas',
+  'Search this sheet': 'Buscar en esta hoja',
+  'Sheet settings': 'Ajustes de la hoja',
+  Sheets: 'Hojas',
+  'Shift with the arrows, or a drag, selects several cells; Delete empties them. Ctrl+Z undoes your last change to cells.':
+    'Mayús con las flechas, o arrastrar, selecciona varias celdas; Supr las vacía. Ctrl+Z deshace tu último cambio en celdas.',
+  'Show {count} who left': 'Mostrar los {count} que se fueron',
+  'Start from': 'Empezar desde',
+  'That change was not saved: {reason}': 'Ese cambio no se guardó: {reason}',
+  'This column comes from the roster.': 'Esta columna viene de la plantilla.',
+  'This sheet has no columns yet. Add one under Columns.':
+    'Esta hoja aún no tiene columnas. Añade una en Columnas.',
+  Ticked: 'Marcado',
+  'Too long for one cell.': 'Demasiado largo para una celda.',
+  Type: 'Tipo',
+  Undo: 'Deshacer',
+  'Undone.': 'Deshecho.',
+  empty: 'vacía',
+  left: 'se fue',
+  rows: 'filas',
+  'the sheets': 'las hojas',
+  'this sheet': 'esta hoja',
+  '{column}, row {row}: {value}': '{column}, fila {row}: {value}',
+  '{count} cells fell outside the sheet, or on a roster column, and were left out.':
+    '{count} celdas caían fuera de la hoja o en una columna de la plantilla y se dejaron fuera.',
+  '{count} cells were not values of their column and were left out.':
+    '{count} celdas no eran valores de su columna y se dejaron fuera.',
+  'One row per member, with a tick and a note': 'Una fila por miembro, con una marca y una nota',
 };

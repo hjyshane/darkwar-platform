@@ -82,6 +82,9 @@ export function useShellNav(
     mayManageGiftCodes: isPending
       ? undefined
       : isAllowed(permissions?.grants, session?.role, 'giftcodes.manage'),
+    mayManageSheets: isPending
+      ? undefined
+      : isAllowed(permissions?.grants, session?.role, 'sheets.manage'),
     overrides,
     showHiddenMenu: editingMenu,
     tabShown: (tab) => isTabShown(tabRules, tab, session?.role),

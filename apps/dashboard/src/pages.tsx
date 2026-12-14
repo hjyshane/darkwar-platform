@@ -131,6 +131,7 @@ const SiegePage = lazyPage(() => import('./features/siege/SiegePage').then((m) =
 const TradeShopPage = lazyPage(() =>
   import('./features/tradeShop/TradeShopPage').then((m) => m.TradeShopPage),
 );
+const SheetsPage = lazyPage(() => import('./features/sheets/SheetsPage').then((m) => m.SheetsPage));
 const SiegeSimPage = lazyPage(() =>
   import('./features/siegeSim/SiegeSimPage').then((m) => m.SiegeSimPage),
 );
@@ -259,6 +260,15 @@ function GiftCodesScreen() {
   if (mayManage === undefined) return <Loading />;
   if (!mayManage) return <p className="empty">Gift codes are kept for officers.</p>;
   return <GiftCodesPage />;
+}
+
+function SheetsScreen() {
+  // Officers and admins (owner, 2026-12-14), by `sheets.manage`: the tables and
+  // functions refuse everybody else too (0402). This says why.
+  const mayManage = useMayView('sheets.manage');
+  if (mayManage === undefined) return <Loading />;
+  if (!mayManage) return <p className="empty">Sheets are kept for officers.</p>;
+  return <SheetsPage />;
 }
 
 function ArenaScreen() {
@@ -402,6 +412,8 @@ export const PAGES = {
   zombieSiege: screen(() => <SiegePage />),
   // Member-only (0391); planning is hive.plan, the candidates read officers'.
   tradeShop: screen(() => <TradeShopPage />),
+  // Officers and admins (0402), filed under Tools.
+  sheets: screen(() => <SheetsScreen />),
   // Member-only (0215); editing values is gated by RLS to officers and admins.
   shopValue: screen(() => <ShopValuePage />),
   // Member-only (0248).

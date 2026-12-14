@@ -270,6 +270,20 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
     expect(item({ ...withOwn, route: 'overview' }, 'CBFW')?.current).toBe(false);
   });
 
+  test('files Sheets under Tools, for holders of sheets.manage only (0402)', () => {
+    const officer = { ...withOwn, isOfficer: true, mayManageSheets: true };
+    expect(childLabels(officer, 'Tools')).toContain('Sheets');
+    expect(childLabels(officer, 'CBFW')).not.toContain('Sheets');
+    expect(item({ ...officer, route: 'sheets' }, 'Tools')?.current).toBe(true);
+    expect(child({ ...officer, route: 'sheets' }, 'Tools', 'Sheets')?.current).toBe(true);
+    expect(item({ ...officer, route: 'sheets' }, 'CBFW')?.current).toBe(false);
+    // A member, and anybody while the grid has not answered, is not offered it.
+    expect(childLabels({ ...withOwn, mayManageSheets: false }, 'Tools')).not.toContain('Sheets');
+    expect(childLabels({ ...withOwn, mayManageSheets: undefined }, 'Tools')).not.toContain(
+      'Sheets',
+    );
+  });
+
   test('an admin can still hide each screen (0295)', () => {
     const noHive = { ...withOwn, tabShown: (tab: string) => tab !== 'hive' };
     // "Hive" hides the hive plan; the entries are the same five, since Hive is

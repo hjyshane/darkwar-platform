@@ -3106,4 +3106,92 @@ export const tr: Catalog = {
   '{seconds} s walk: arrives {late} s into wave 21':
     '{seconds} sn yürüyüş: 21. dalganın {late}. saniyesinde varır',
   '{speed} tiles/s': 'saniyede {speed} kare',
+  // Sheets (0402)
+  'A column needs a name.': 'Sütunun bir adı olmalı.',
+  'A dropdown needs at least one choice.': 'Açılır listenin en az bir seçeneği olmalı.',
+  'A member sheet follows the roster: somebody who joins gets a row, and somebody who leaves keeps theirs only if something was written in it.':
+    'Üye sayfası kadroyu izler: katılan herkes bir satır alır, ayrılan ise yalnızca satırına bir şey yazılmışsa onu korur.',
+  Accepted: 'Kabul etti',
+  'Add column': 'Sütun ekle',
+  Arrived: 'Geldi',
+  'Blank member sheet': 'Boş üye sayfası',
+  'Blank sheet': 'Boş sayfa',
+  Checkbox: 'Onay kutusu',
+  'Choices, one per line': 'Seçenekler, her satıra bir tane',
+  'Clear selected rows ({count})': 'Seçili satırları temizle ({count})',
+  'Clear what is written in {count} rows? The members stay on the sheet. This cannot be undone.':
+    '{count} satırda yazılanlar silinsin mi? Üyeler sayfada kalır. Bu geri alınamaz.',
+  'Click a cell and type to fill it; Enter or Tab keeps it and moves on, Esc leaves it as it was. Double-click or F2 changes what is there.':
+    'Bir hücreye tıklayıp yazarak doldurun; Enter veya Tab kaydedip ilerler, Esc olduğu gibi bırakır. Çift tıklama veya F2 içindekini değiştirir.',
+  'Columns ({count})': 'Sütunlar ({count})',
+  Contacted: 'İletişime geçildi',
+  'Copy cells from Excel or Google Sheets and paste them here with Ctrl+V: a free sheet grows to fit. Copy out the same way.':
+    'Excel ya da Google Sheets’ten hücreleri kopyalayıp burada Ctrl+V ile yapıştırın: serbest sayfa sığacak kadar büyür. Dışarı kopyalamak da aynı şekilde.',
+  Create: 'Oluştur',
+  Date: 'Tarih',
+  Declined: 'Reddetti',
+  'Delete selected rows ({count})': 'Seçili satırları sil ({count})',
+  'Delete sheet': 'Sayfayı sil',
+  'Delete the sheet “{title}” and everything in it, for everyone? This cannot be undone.':
+    '“{title}” sayfası ve içindeki her şey herkes için silinsin mi? Bu geri alınamaz.',
+  'Delete {count} rows? This cannot be undone.': '{count} satır silinsin mi? Bu geri alınamaz.',
+  Dropdown: 'Açılır liste',
+  Empty: 'Boş',
+  'Lists and checklists the alliance keeps, like a spreadsheet':
+    'İttifakın bir tablo gibi tuttuğu listeler ve kontrol listeleri',
+  'Member checklist': 'Üye kontrol listesi',
+  'Migration list': 'Göç listesi',
+  'Move left': 'Sola taşı',
+  'Move right': 'Sağa taşı',
+  'Name, server, power, status and a note, for people moving in':
+    'Ad, sunucu, güç, durum ve not; gelenler için',
+  'New row': 'Yeni satır',
+  'New sheet': 'Yeni sayfa',
+  'No rows.': 'Satır yok.',
+  'No sheets yet. Start one with New sheet: a list of people moving in, a checklist of members, anything with rows and columns.':
+    'Henüz sayfa yok. Yeni sayfa ile başlayın: gelenlerin listesi, üyelerin kontrol listesi, satırı ve sütunu olan her şey.',
+  'Not a date. Write it as 2026-12-14.': 'Tarih değil. 2026-12-14 şeklinde yazın.',
+  'Not a number. Write it as 1500000, 1,500,000 or 1.5M.':
+    'Sayı değil. 1500000, 1,500,000 veya 1.5M şeklinde yazın.',
+  'Not one of this column’s choices': 'Bu sütunun seçeneklerinden biri değil',
+  'Not ticked': 'İşaretli değil',
+  'Note (several lines)': 'Not (birkaç satır)',
+  'Nothing to undo.': 'Geri alınacak bir şey yok.',
+  Number: 'Sayı',
+  'Numbers take 1,500,000 or 1.5M; a checkbox takes TRUE, O or ✓ when pasted; a date is written 2026-12-14.':
+    'Sayılar 1,500,000 veya 1.5M alır; onay kutusu yapıştırırken TRUE, O veya ✓ alır; tarih 2026-12-14 şeklinde yazılır.',
+  'One row per member of the roster now': 'Şu anki kadrodaki her üyeye bir satır',
+  'Only officers can change this sheet.': 'Bu sayfayı yalnızca yetkililer değiştirebilir.',
+  'Remove the column “{label}” and what is written in it, for everyone?':
+    '“{label}” sütunu ve içinde yazılanlar herkes için kaldırılsın mı?',
+  Row: 'Satır',
+  'Rows typed or pasted in': 'Yazılan veya yapıştırılan satırlar',
+  'Rows you type or paste in': 'Sizin yazdığınız veya yapıştırdığınız satırlar',
+  'Search this sheet': 'Bu sayfada ara',
+  'Sheet settings': 'Sayfa ayarları',
+  Sheets: 'Sayfalar',
+  'Shift with the arrows, or a drag, selects several cells; Delete empties them. Ctrl+Z undoes your last change to cells.':
+    'Shift ile oklar veya sürükleme birkaç hücre seçer; Delete onları boşaltır. Ctrl+Z hücrelerdeki son değişikliğinizi geri alır.',
+  'Show {count} who left': 'Ayrılan {count} kişiyi göster',
+  'Start from': 'Başlangıç',
+  'That change was not saved: {reason}': 'Bu değişiklik kaydedilmedi: {reason}',
+  'This column comes from the roster.': 'Bu sütun kadrodan gelir.',
+  'This sheet has no columns yet. Add one under Columns.':
+    'Bu sayfada henüz sütun yok. Sütunlar altından bir tane ekleyin.',
+  Ticked: 'İşaretli',
+  'Too long for one cell.': 'Bir hücre için çok uzun.',
+  Type: 'Tür',
+  Undo: 'Geri al',
+  'Undone.': 'Geri alındı.',
+  empty: 'boş',
+  left: 'ayrıldı',
+  rows: 'satır',
+  'the sheets': 'sayfalar',
+  'this sheet': 'bu sayfa',
+  '{column}, row {row}: {value}': '{column}, satır {row}: {value}',
+  '{count} cells fell outside the sheet, or on a roster column, and were left out.':
+    '{count} hücre sayfanın dışına ya da bir kadro sütununa düştü ve dışarıda bırakıldı.',
+  '{count} cells were not values of their column and were left out.':
+    '{count} hücre sütununun değeri değildi ve dışarıda bırakıldı.',
+  'One row per member, with a tick and a note': 'Her üyeye bir satır, bir işaret ve bir notla',
 };

@@ -14,7 +14,9 @@ const TOPIC_QUERY_KEYS: Record<string, readonly (readonly string[])[]> = {
   // naming it here reaches whichever player is open. The page had no topic at
   // all until the arena block went on it: contribution, power breakdown and
   // presence all sat there going stale until a manual reload.
-  alliance_member_snapshots: [['roster'], ['overview'], ['player']],
+  // A member sheet's rows are the roster (0402's read_sheet), so a roster write
+  // refreshes an open one: who joined gets a row, who left is marked.
+  alliance_member_snapshots: [['roster'], ['overview'], ['player'], ['sheets', 'rows']],
   alliance_contribution_snapshots: [['roster'], ['overview'], ['player']],
   player_snapshots: [['roster'], ['crossRankings'], ['overview'], ['player']],
   alliance_snapshots: [['rankings']],
@@ -67,6 +69,10 @@ const TOPIC_QUERY_KEYS: Record<string, readonly (readonly string[])[]> = {
     ['tradeWar', 'detail'],
     ['tradeWar', 'absences'],
   ],
+  // Sheets (0402): one topic for the sheets, their columns and their rows, so
+  // a cell an officer types reaches everybody with the sheet open. The grid
+  // lays unsaved writes over what comes back, so a refetch under it is safe.
+  sheets: [['sheets']],
   arena_entries: [['arena'], ['player']],
   // Written by an admin rather than the collector, and the only topic here
   // that fires on delete too — a notice taken down has to disappear.

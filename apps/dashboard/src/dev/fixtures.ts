@@ -436,6 +436,8 @@ const CAPABILITIES = [
   { capability: 'giftcodes.manage', label: 'Manage gift codes', description: '', sort_order: 140 },
   // 0186. Officers set a migration's two instants and keep its candidate list.
   { capability: 'migration.manage', label: 'Manage migrations', description: '', sort_order: 150 },
+  // 0402. Officers make the alliance's sheets and read the ones kept for them.
+  { capability: 'sheets.manage', label: 'Manage sheets', description: '', sort_order: 150 },
 ];
 
 const ROLES = ['viewer', 'member', 'officer', 'admin'] as const;
@@ -1356,6 +1358,138 @@ function devRole(): string {
   const asked = new URLSearchParams(globalThis.location?.search ?? '').get('role');
   return asked === 'officer' || asked === 'member' || asked === 'viewer' ? asked : 'admin';
 }
+
+/** Sheets (0402, officers and admins): the two the owner asked for — a
+ * migration list, and a member checklist whose rows are the roster (one
+ * member has left and keeps a row because something was written). */
+const SHEET = {
+  migration: '44444444-4444-4444-8444-444444440201',
+  checklist: '44444444-4444-4444-8444-444444440202',
+};
+const SHEETS = [
+  {
+    sheetId: SHEET.migration,
+    title: 'Migration list',
+    kind: 'free',
+    note: '',
+    position: 10,
+    updatedAt: ago(35),
+    editedByName: 'Shane',
+  },
+  {
+    sheetId: SHEET.checklist,
+    title: 'Zombie Siege check',
+    kind: 'members',
+    note: '',
+    position: 20,
+    updatedAt: ago(60 * 5),
+    editedByName: 'Mira',
+  },
+];
+const sheetColumn = (
+  columnId: string,
+  label: string,
+  kind: string,
+  position: number,
+  options: string[] = [],
+) => ({ columnId, label, kind, options, position });
+const SHEET_COLUMNS = {
+  migration: [
+    sheetColumn('col-m-name', 'Name', 'text', 10),
+    sheetColumn('col-m-server', 'Server', 'number', 20),
+    sheetColumn('col-m-power', 'Power', 'number', 30),
+    sheetColumn('col-m-status', 'Status', 'dropdown', 40, [
+      'Contacted',
+      'Accepted',
+      'Declined',
+      'Arrived',
+    ]),
+    sheetColumn('col-m-date', 'Arrives', 'date', 50),
+    sheetColumn('col-m-note', 'Note', 'note', 60),
+  ],
+  checklist: [
+    sheetColumn('col-c-done', 'Joined', 'checkbox', 10),
+    sheetColumn('col-c-shield', 'Shield up', 'checkbox', 20),
+    sheetColumn('col-c-note', 'Note', 'note', 30),
+  ],
+};
+const MIGRATION_ENTRIES: Array<[string, string, string, string, string, string]> = [
+  ['Rook', '583', '72400000', 'Accepted', '2026-12-18', 'Brings two friends'],
+  ['Vela', '577', '55100000', 'Contacted', '', ''],
+  ['Torin', '584', '91250000', 'Arrived', '2026-12-09', ''],
+  ['Ilsa', '579', '38800000', 'Declined', '', 'Staying for the season'],
+  ['Brann', '581', '64000000', 'Considering', '', 'Asked to wait a week'],
+  ['', '', '', '', '', ''],
+];
+const MIGRATION_ROWS = MIGRATION_ENTRIES.filter((entry) => entry[0] !== '').map(
+  ([name, server, power, status, date, note], index) => {
+    const cells: Record<string, string> = {
+      'col-m-name': name,
+      'col-m-server': server,
+      'col-m-power': power,
+      'col-m-status': status,
+      'col-m-date': date,
+      'col-m-note': note,
+    };
+    for (const key of Object.keys(cells)) if (cells[key] === '') delete cells[key];
+    const rowId = `44444444-4444-4444-8444-4444444403${String(index).padStart(2, '0')}`;
+    return {
+      key: rowId,
+      target: { row: rowId },
+      rowId,
+      playerId: null,
+      position: (index + 1) * 10,
+      name: null,
+      memberRank: null,
+      hqLevel: null,
+      power: null,
+      onRoster: null,
+      cells,
+      updatedAt: ago(35 + index * 60),
+      editedByName: 'Shane',
+    };
+  },
+);
+const CHECKLIST_ROWS = [
+  ...ROSTER.map((m, index) => ({
+    key: `p:${m.player_id}`,
+    target: { player: m.player_id },
+    rowId:
+      index % 2 === 0
+        ? `44444444-4444-4444-8444-4444444404${String(index).padStart(2, '0')}`
+        : null,
+    playerId: m.player_id,
+    position: 0,
+    name: m.current_name,
+    memberRank: m.member_rank,
+    hqLevel: m.hq_level,
+    power: m.power,
+    onRoster: true,
+    cells:
+      index % 2 === 0
+        ? { 'col-c-done': '1', ...(index % 4 === 0 ? { 'col-c-shield': '1' } : {}) }
+        : index === 3
+          ? { 'col-c-note': 'Online after 21:00' }
+          : {},
+    updatedAt: index % 2 === 0 ? ago(60 * 5) : null,
+    editedByName: index % 2 === 0 ? 'Mira' : null,
+  })),
+  {
+    key: 'p:gone-player',
+    target: { player: 'gone-player' },
+    rowId: '44444444-4444-4444-8444-444444440499',
+    playerId: 'gone-player',
+    position: 0,
+    name: 'Drifter',
+    memberRank: 2,
+    hqLevel: 27,
+    power: 21_000_000,
+    onRoster: false,
+    cells: { 'col-c-done': '1', 'col-c-note': 'Moved to 584 on Friday' },
+    updatedAt: ago(60 * 30),
+    editedByName: 'Shane',
+  },
+];
 
 /** Trade Shop war (0393): made-up members, a live Monday plan built by the
  * page's own auto-build, a Friday draft, and two who cannot make Monday. */
@@ -4680,6 +4814,13 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ],
   ],
   [['siege', 'time', null, '2026-12-10'], { startsAt: '2026-12-10T15:30:00Z', endsAt: null }],
+
+  // Sheets (0402). No `my-alliances` here either: listed under null.
+  [['sheets', 'list', null], SHEETS],
+  [['sheets', 'columns', SHEET.migration], SHEET_COLUMNS.migration],
+  [['sheets', 'columns', SHEET.checklist], SHEET_COLUMNS.checklist],
+  [['sheets', 'rows', SHEET.migration], MIGRATION_ROWS],
+  [['sheets', 'rows', SHEET.checklist], CHECKLIST_ROWS],
 
   // Trade Shop war teams (0393). No `my-alliances` here either: asked under null.
   [

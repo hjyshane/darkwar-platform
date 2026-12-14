@@ -160,6 +160,9 @@ export interface NavContext {
   mayViewArena?: boolean | undefined;
   /** Whether this reader holds `giftcodes.manage` (0251). Undefined while unknown. */
   mayManageGiftCodes?: boolean | undefined;
+  /** Whether this reader holds `sheets.manage` (0402): officers and admins by
+   * default. Undefined while unknown. */
+  mayManageSheets?: boolean | undefined;
   /** The reader's language (lib/i18n). English when absent, which is what the
    * tests read. An admin's own names (0279) and season names are not passed
    * through it: they are already what somebody chose to call them. */
@@ -224,6 +227,19 @@ function calculatorChildren(ctx: NavContext): NavChild[] {
             screen: true,
           },
         ]),
+    // Sheets (0402): the officers' and admins' spreadsheet-like lists, filed
+    // here (owner, 2026-12-14). The page and the tables refuse anybody else.
+    ...(ctx.mayManageSheets === true && !ctx.isCommunity
+      ? [
+          {
+            key: '#/sheets',
+            href: '#/sheets',
+            label: t('Sheets'),
+            current: ctx.route === 'sheets',
+            screen: true,
+          },
+        ]
+      : []),
   ];
 }
 
@@ -356,7 +372,8 @@ function buildCommunityNav(ctx: NavContext): NavGroup[] {
       tab.route === ctx.route ||
       ctx.route === 'planner' ||
       ctx.route === 'siegeSim' ||
-      ctx.route === 'tradeShop',
+      ctx.route === 'tradeShop' ||
+      ctx.route === 'sheets',
     children: calculatorChildren(ctx),
   }));
   const guideTab = ctx.eventGuideTab ?? 'today';
@@ -584,7 +601,8 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
               route === 'calculator' ||
                 route === 'planner' ||
                 route === 'siegeSim' ||
-                route === 'tradeShop',
+                route === 'tradeShop' ||
+                route === 'sheets',
             ),
             children: calculatorChildren(ctx),
           },
