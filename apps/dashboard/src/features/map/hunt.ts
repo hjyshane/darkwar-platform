@@ -26,6 +26,30 @@ export const TRUCK_MIN_QUALITY = 4;
 /** A truck can be looted twice. */
 export const TRUCK_MAX_LOOTS = 2;
 
+/** The gold fragment: item 210454, the Orange Universal Hero Fragment, as it
+ * sits in a truck's cargo (`goods`, from the interception list).
+ *
+ * The collector counts three items as hero fragments (210318, 210319, 210454),
+ * but across 708 trucks read off the interception list between 2026-10-17 and
+ * 12-11 only 210454 was ever aboard: 63 trucks with one, 3 with two, none with
+ * more. Counting the one item by id keeps a purple fragment, if the game ever
+ * loads one, from passing as gold. A map sweep never carries cargo, so a truck
+ * only has a count once the list has been read while it was on the road. */
+export const GOLD_FRAGMENT_ITEM = '210454';
+
+/** The most gold fragments the map and the list tell apart: 4 stands for 4 or more. */
+export const GOLD_TIER_MAX = 4;
+
+/** A truck drives at a quarter of a tile a second: a leg's time is its straight
+ * distance over this, to the millisecond, on 8,739 legs seen 2026-10 to 12. */
+export const TRUCK_TILES_PER_SECOND = 0.25;
+
+/** And stands this long at every station before the next leg: 7,400 ms on all
+ * 271 pairs of consecutive legs seen. With the speed above, a position predicted
+ * from one reading matched where a later sweep saw the truck to 0.0 tiles on
+ * 4,153 later readings, 33 of them more than three hours on. */
+export const TRUCK_STATION_STOP_MS = 7_400;
+
 /** Gold in aps_dispatch_tasks.color: 2 blue, 3 purple, 4 gold. */
 export const MISSION_GOLD_COLOR = 4;
 
@@ -52,15 +76,20 @@ export interface Truck {
   ownerName: string | null;
   allianceAbbr: string | null;
   quality: number;
-  heroFragments: number;
+  /** Gold fragments aboard (`GOLD_FRAGMENT_ITEM`); 0 when the cargo was not read. */
+  goldFragments: number;
   /** Loots already taken from it. */
   robTimes: number | null;
   /** When the whole trip ends. */
   arriveAt: Date;
+  /** The leg a march push showed it on. */
   leg: TruckLeg | null;
   /** The route and current leg from the interception list, which names stations
-   * by number; `withRouteLeg` turns it into a `leg` once the stations are known. */
+   * by number; `withRoute` turns it into a `path` once the stations are known. */
   route: TruckRoute | null;
+  /** Every leg from the one it was read on to the end of its route, as far as
+   * the stations are known, in time order (`withRoute`). Empty until then. */
+  path: TruckLeg[];
   /** Where the interception list says it set off from. Not where it is. */
   origin: Coordinate | null;
   positionSeenAt: Date | null;
@@ -69,10 +98,12 @@ export interface Truck {
 
 export interface TruckRoute {
   stations: number[];
-  /** The station it is heading for; the leg starts at the one before. */
+  /** The station it is heading for; the leg starts at the one before, or at the
+   * truck's origin for the first (708 of 708 first legs seen). */
   index: number;
+  /** When that leg set off. Its end is worked out from the distance: while the
+   * truck stands at a station the game's own end time is the end of the stop. */
   startAt: Date;
-  endAt: Date;
 }
 
 export interface TruckLeg {
@@ -105,12 +136,31 @@ export function pointToCoordinate(point: number): Coordinate {
   return { x: (point % 1000) - 1, y: Math.floor(point / 1000) };
 }
 
-/** A truck that is worth a march: top quality, carrying a hero fragment, still
+/** How many gold fragments a cargo list holds: the `num` of every
+ * `GOLD_FRAGMENT_ITEM` slot. Anything that is not a well-formed slot counts 0. */
+export function goldFragmentsIn(goods: unknown): number {
+  if (!Array.isArray(goods)) return 0;
+  let gold = 0;
+  for (const slot of goods) {
+    if (typeof slot !== 'object' || slot === null) continue;
+    const { id, num } = slot as { id?: unknown; num?: unknown };
+    if (String(id) === GOLD_FRAGMENT_ITEM && typeof num === 'number' && num > 0) gold += num;
+  }
+  return gold;
+}
+
+/** 0-4: how loudly the map marks a truck. 1 is an ordinary target; 2, 3 and
+ * 4 (or more) each get their own colour and the count on the pin. */
+export function goldTier(gold: number): number {
+  return Math.min(GOLD_TIER_MAX, Math.max(0, Math.floor(gold)));
+}
+
+/** A truck that is worth a march: top quality, carrying a gold fragment, still
  * on the road. */
 export function isWorthTaking(truck: Truck, now: Date): boolean {
   return (
     truck.quality >= TRUCK_MIN_QUALITY &&
-    truck.heroFragments > 0 &&
+    truck.goldFragments >= 1 &&
     truck.arriveAt.getTime() > now.getTime() &&
     lootsLeft(truck) > 0
   );
@@ -133,27 +183,58 @@ export function lootsSeenAt(truck: Pick<Truck, 'positionSeenAt' | 'cargoSeenAt'>
 
 export interface TruckPosition {
   at: Coordinate;
-  /** True while the leg the position came from is still being walked. After it
-   * ends the truck has moved on to a leg we did not see, and this is only the
+  /** True while the position comes from a leg known to be under way, or a stop
+   * between two known legs. After the last known leg ends the truck has moved on
+   * to one we cannot place (a station not in the table), and this is only the
    * last place it was known to be. */
   live: boolean;
 }
 
-/** Where a truck is: straight along the leg it was last seen on. */
-export function truckPosition(truck: Pick<Truck, 'leg'>, now: Date): TruckPosition | null {
-  const leg = truck.leg;
-  if (leg === null) return null;
-  const span = leg.endAt.getTime() - leg.startAt.getTime();
-  const gone = now.getTime() - leg.startAt.getTime();
-  if (span <= 0 || gone >= span) return { at: leg.to, live: false };
-  const t = Math.max(0, gone / span);
-  return {
-    at: {
-      x: Math.round(leg.from.x + (leg.to.x - leg.from.x) * t),
-      y: Math.round(leg.from.y + (leg.to.y - leg.from.y) * t),
-    },
-    live: true,
-  };
+/** What a truck's position is worked out from: the whole known `path` when the
+ * route gave one, otherwise the one leg a march push showed. */
+type Placeable = Pick<Truck, 'leg'> & Partial<Pick<Truck, 'path'>>;
+
+function legsOf(truck: Placeable): readonly TruckLeg[] {
+  if (truck.path !== undefined && truck.path.length > 0) return truck.path;
+  return truck.leg === null ? [] : [truck.leg];
+}
+
+/** Where a truck is: straight along whichever known leg it is on now, standing
+ * at the station between two of them, and at the start of the first one before
+ * it sets off. */
+export function truckPosition(truck: Placeable, now: Date): TruckPosition | null {
+  const legs = legsOf(truck);
+  const t = now.getTime();
+  for (const leg of legs) {
+    const start = leg.startAt.getTime();
+    const end = leg.endAt.getTime();
+    if (t < start) return { at: leg.from, live: true };
+    if (t < end) {
+      const f = (t - start) / (end - start);
+      return {
+        at: {
+          x: Math.round(leg.from.x + (leg.to.x - leg.from.x) * f),
+          y: Math.round(leg.from.y + (leg.to.y - leg.from.y) * f),
+        },
+        live: true,
+      };
+    }
+  }
+  const last = legs[legs.length - 1];
+  return last === undefined ? null : { at: last.to, live: false };
+}
+
+/** The leg a truck is on now, or the next one while it stands at a station; the
+ * last known one once they have all ended. Null without any. */
+export function currentLeg(truck: Placeable, now: Date): TruckLeg | null {
+  const legs = legsOf(truck);
+  return legs.find((leg) => leg.endAt.getTime() > now.getTime()) ?? legs[legs.length - 1] ?? null;
+}
+
+/** The legs still ahead of a truck, the one it is on first: what its road on the
+ * map is drawn from. */
+export function legsAhead(truck: Placeable, now: Date): TruckLeg[] {
+  return legsOf(truck).filter((leg) => leg.endAt.getTime() > now.getTime());
 }
 
 /** Which of the client's eight truck pictures faces the way a truck is going:
@@ -173,62 +254,70 @@ export interface TruckSpot extends TruckPosition {
   origin: boolean;
 }
 
-/** What to draw for a truck: its position when a march gave one, otherwise
- * where the list says it left from, otherwise nothing. */
-export function truckSpot(truck: Pick<Truck, 'leg' | 'origin'>, now: Date): TruckSpot | null {
+/** What to draw for a truck: its position when a route or a march gave one,
+ * otherwise where the list says it left from, otherwise nothing. */
+export function truckSpot(truck: Placeable & Pick<Truck, 'origin'>, now: Date): TruckSpot | null {
   const position = truckPosition(truck, now);
   if (position !== null) return { ...position, origin: false };
   if (truck.origin !== null) return { at: truck.origin, live: false, origin: true };
   return null;
 }
 
-export type TruckSort = 'time' | 'shards' | 'loots';
+export type TruckSort = 'time' | 'gold' | 'loots';
 
 export interface TruckFilter {
   /** Null: every server. */
   serverId: number | null;
   /** At least this many loots left (1 or 2). 0: no minimum. */
   minLoots: number;
-  /** At least this many hero fragments. 0: no minimum. */
-  minShards: number;
+  /** At least this many gold fragments (2-4). 0 or 1: every truck listed, since
+   * each carries one. */
+  minGold: number;
 }
 
-export const NO_FILTER: TruckFilter = { serverId: null, minLoots: 0, minShards: 0 };
+export const NO_FILTER: TruckFilter = { serverId: null, minLoots: 0, minGold: 0 };
 
 export function filterTrucks(trucks: readonly Truck[], filter: TruckFilter): Truck[] {
   return trucks.filter(
     (truck) =>
       (filter.serverId === null || truck.serverId === filter.serverId) &&
       lootsLeft(truck) >= filter.minLoots &&
-      truck.heroFragments >= filter.minShards,
+      goldTier(truck.goldFragments) >= filter.minGold,
   );
 }
 
-/** Most shards first, most loots left first, or soonest to arrive first; ties
+/** Most gold first, most loots left first, or soonest to arrive first; ties
  * fall back to the arrival time so the order never shuffles between refreshes. */
 export function sortTrucks(trucks: readonly Truck[], by: TruckSort): Truck[] {
   const arrival = (a: Truck, b: Truck) => a.arriveAt.getTime() - b.arriveAt.getTime();
   const key = (truck: Truck) =>
-    by === 'shards' ? truck.heroFragments : by === 'loots' ? lootsLeft(truck) : 0;
+    by === 'gold' ? truck.goldFragments : by === 'loots' ? lootsLeft(truck) : 0;
   return [...trucks].sort((a, b) => key(b) - key(a) || arrival(a, b));
 }
 
 export interface ServerCount {
   serverId: number;
   trucks: number;
-  shards: number;
+  gold: number;
 }
 
-/** How many trucks, and how many hero fragments in them, each server has. */
+/** How many trucks, and how many gold fragments in them, each server has. */
 export function countByServer(trucks: readonly Truck[]): ServerCount[] {
   const found = new Map<number, ServerCount>();
   for (const truck of trucks) {
-    const entry = found.get(truck.serverId) ?? { serverId: truck.serverId, trucks: 0, shards: 0 };
+    const entry = found.get(truck.serverId) ?? { serverId: truck.serverId, trucks: 0, gold: 0 };
     entry.trucks += 1;
-    entry.shards += truck.heroFragments;
+    entry.gold += truck.goldFragments;
     found.set(truck.serverId, entry);
   }
   return [...found.values()].sort((a, b) => a.serverId - b.serverId);
+}
+
+/** How many trucks carry at least 2, 3 and 4 gold fragments: the counts on the
+ * list's gold filter. */
+export function countByGold(trucks: readonly Truck[]): Record<2 | 3 | 4, number> {
+  const at = (min: number) => trucks.filter((truck) => goldTier(truck.goldFragments) >= min).length;
+  return { 2: at(2), 3: at(3), 4: at(4) };
 }
 
 /** "1h 12m", "9m", "under a minute"; "gone" once it has passed. */
@@ -286,7 +375,7 @@ export function sortMissions(missions: readonly Mission[]): Mission[] {
  * so a truck listed while another map is open still pastes as a place on its
  * own ground. Null when nothing says where it is. */
 export function truckShare(
-  truck: Pick<Truck, 'serverId' | 'leg' | 'origin'>,
+  truck: Placeable & Pick<Truck, 'serverId' | 'origin'>,
   now: Date,
 ): string | null {
   const spot = truckSpot(truck, now);
@@ -339,7 +428,7 @@ export function huntStrip(input: HuntStripInput): StripCell[] {
       value: count(input.trucks, 'truck', 'trucks'),
       note:
         input.trucks === null || input.trucks === 0
-          ? 'purple or orange, carrying a hero fragment'
+          ? 'purple or orange, carrying a gold fragment'
           : `${input.placed} placed on the map`,
     },
     {
@@ -356,7 +445,8 @@ type TruckRow = {
   owner_name: string | null;
   alliance_abbr: string | null;
   quality: number | null;
-  hero_fragments: number | null;
+  /** The cargo as `[{id, num}]`; null when the list never read it. */
+  goods: unknown;
   rob_times: number | null;
   arrive_at: string | null;
   start_pos: number | null;
@@ -369,38 +459,63 @@ type TruckRow = {
   stations: unknown;
   station_index: number | null;
   leg_start_at: string | null;
-  leg_end_at: string | null;
 };
 
 const date = (value: string | null): Date | null => (value === null ? null : new Date(value));
 
 function routeFromRow(row: TruckRow): TruckRoute | null {
   const startAt = date(row.leg_start_at);
-  const endAt = date(row.leg_end_at);
   if (
     !Array.isArray(row.stations) ||
     !row.stations.every((n) => typeof n === 'number') ||
     row.station_index === null ||
-    startAt === null ||
-    endAt === null
+    startAt === null
   ) {
     return null;
   }
-  return { stations: row.stations as number[], index: row.station_index, startAt, endAt };
+  return { stations: row.stations as number[], index: row.station_index, startAt };
 }
 
-/** A truck whose road was never pushed gets one from its route: the leg to
- * `stations[index]` starts at `stations[index - 1]`. Left alone when a march
- * already gave a leg, or when either station is not in the table. */
-export function withRouteLeg(truck: Truck, stations: ReadonlyMap<number, Coordinate>): Truck {
-  const route = truck.route;
-  if (truck.leg !== null || route === null || route.index < 1) return truck;
-  const fromNo = route.stations[route.index - 1];
-  const toNo = route.stations[route.index];
-  const from = fromNo === undefined ? undefined : stations.get(fromNo);
-  const to = toNo === undefined ? undefined : stations.get(toNo);
-  if (from === undefined || to === undefined) return truck;
-  return { ...truck, leg: { from, to, startAt: route.startAt, endAt: route.endAt } };
+const legMs = (from: Coordinate, to: Coordinate) =>
+  (Math.hypot(to.x - from.x, to.y - from.y) / TRUCK_TILES_PER_SECOND) * 1000;
+
+/** Every leg of a listed truck's route from the one it was read on: the leg to
+ * `stations[i]` starts at `stations[i - 1]` (the first at its origin), takes
+ * its distance at `TRUCK_TILES_PER_SECOND`, and the next sets off
+ * `TRUCK_STATION_STOP_MS` after it ends. It stops short at the first station
+ * the table does not have, rather than guess past it. */
+export function routePath(
+  route: TruckRoute,
+  origin: Coordinate | null,
+  stations: ReadonlyMap<number, Coordinate>,
+): TruckLeg[] {
+  const legs: TruckLeg[] = [];
+  let startMs = route.startAt.getTime();
+  for (let i = Math.max(0, route.index); i < route.stations.length; i++) {
+    const fromNo = route.stations[i - 1];
+    const toNo = route.stations[i];
+    const from = i === 0 ? origin : fromNo === undefined ? undefined : stations.get(fromNo);
+    const to = toNo === undefined ? undefined : stations.get(toNo);
+    if (from === null || from === undefined || to === undefined) break;
+    const endMs = startMs + legMs(from, to);
+    legs.push({ from, to, startAt: new Date(startMs), endAt: new Date(endMs) });
+    startMs = endMs + TRUCK_STATION_STOP_MS;
+  }
+  return legs;
+}
+
+/** A truck's whole known road: its route's legs once the stations are known,
+ * so it keeps moving on the map for as long as the trip lasts, not only along
+ * the leg it was read on. A march leg stays the road when there is no route,
+ * and is added when it ends later than the route could be followed. */
+export function withRoute(truck: Truck, stations: ReadonlyMap<number, Coordinate>): Truck {
+  const path = truck.route === null ? [] : routePath(truck.route, truck.origin, stations);
+  const last = path[path.length - 1];
+  const leg = truck.leg;
+  if (leg !== null && (last === undefined || leg.endAt.getTime() > last.endAt.getTime())) {
+    path.push(leg);
+  }
+  return { ...truck, path };
 }
 
 /** A row is dropped, not guessed at, when it lacks what the rules need. */
@@ -431,11 +546,12 @@ export function truckFromRow(row: TruckRow): Truck | null {
     ownerName: row.owner_name,
     allianceAbbr: row.alliance_abbr,
     quality: row.quality,
-    heroFragments: row.hero_fragments ?? 0,
+    goldFragments: goldFragmentsIn(row.goods),
     robTimes: row.rob_times,
     arriveAt,
     leg,
     route: routeFromRow(row),
+    path: [],
     origin: row.origin_pos === null ? null : pointToCoordinate(row.origin_pos),
     positionSeenAt: date(row.position_seen_at),
     cargoSeenAt: date(row.cargo_seen_at),
@@ -489,9 +605,11 @@ export async function fetchTrucks(): Promise<Truck[]> {
   const { data, error } = await supabase
     .from('world_trucks_latest')
     .select(
-      'truck_uuid, server_id, owner_name, alliance_abbr, quality, hero_fragments, rob_times, arrive_at, start_pos, target_pos, segment_start_at, segment_end_at, position_seen_at, cargo_seen_at, origin_pos, stations, station_index, leg_start_at, leg_end_at',
+      'truck_uuid, server_id, owner_name, alliance_abbr, quality, goods, rob_times, arrive_at, start_pos, target_pos, segment_start_at, segment_end_at, position_seen_at, cargo_seen_at, origin_pos, stations, station_index, leg_start_at',
     )
     .gte('quality', TRUCK_MIN_QUALITY)
+    // Every gold fragment is a hero fragment, so this only trims the rows sent;
+    // which of them carry gold is read from `goods`.
     .gt('hero_fragments', 0)
     .order('arrive_at', { ascending: true });
   if (error) {

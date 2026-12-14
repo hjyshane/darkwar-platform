@@ -714,7 +714,7 @@ export const it: Catalog = {
   'Hero gear': 'Equipaggiamento eroe',
   'Hero gear code {id}': 'Codice equipaggiamento eroe {id}',
   'Hero grade': 'Grado eroe',
-  'Hero shards': 'Schegge eroe',
+  'Gold fragments': "Schegge d'oro",
   'Hero {id}': 'Eroe {id}',
   Heroes: 'Eroi',
   'Heroes & gear': 'Eroi ed equipaggiamento',
@@ -1476,7 +1476,7 @@ export const it: Catalog = {
   'Server time (UTC−2).': 'Ora del server (UTC−2).',
   'Server time, UTC−2': 'Ora del server, UTC−2',
   'Server time, UTC−2.': 'Ora del server, UTC−2.',
-  'Server {server} ({trucks} · {shards} shards)': 'Server {server} ({trucks} · {shards} schegge)',
+  'Server {server} ({trucks} · {gold} gold)': 'Server {server} ({trucks} · {gold} oro)',
   'Server {server} has not been swept.': 'Il server {server} non è mai stato scansionato.',
   'Server {server} was last swept {age}. Bases here may have moved or left, so treat this map as a snapshot, not as live.':
     "Il server {server} è stato scansionato l'ultima volta {age}. Le basi qui potrebbero essersi spostate o essere andate via, quindi considera questa mappa un'istantanea, non una vista in tempo reale.",
@@ -1488,10 +1488,7 @@ export const it: Catalog = {
     "Imposta l'ancora su una base o struttura: niente sulla mappa si sposta",
   'Settled {date}': 'Concluso il {date}',
   'Shapes to stamp': 'Forme da timbrare',
-  'Shards: 1+': 'Schegge: 1+',
-  'Shards: 2+': 'Schegge: 2+',
-  'Shards: 3+': 'Schegge: 3+',
-  'Shards: any': 'Schegge: qualsiasi',
+  '{min}+ gold ({count})': '{min}+ oro ({count})',
   'Share of the value resting on estimated item values':
     'Quota del valore basata su valori stimati degli oggetti',
   Shield: 'Scudo',
@@ -1550,7 +1547,7 @@ export const it: Catalog = {
   'Sort by': 'Ordina per',
   'Sort the list by': "Ordina l'elenco per",
   'Sort: most loots': 'Ordine: più saccheggi',
-  'Sort: most shards': 'Ordine: più schegge',
+  'Sort: most gold': 'Ordine: più oro',
   'Sort: soonest': 'Ordine: più vicini',
   'Soul Stone': 'Soul Stone',
   "Soul Stone and influence are the game's own season figures. Neither is power, and neither is comparable with the cross-server boards.":
@@ -2150,8 +2147,8 @@ export const it: Catalog = {
   '{count} days': '{count} giorni',
   '{count} duplicate of the same chip': '{count} duplicato dello stesso chip',
   '{count} duplicates of the same chip': '{count} duplicati dello stesso chip',
-  '{count} hero shard': '{count} scheggia eroe',
-  '{count} hero shards': '{count} schegge eroe',
+  '{count} gold fragment': "{count} scheggia d'oro",
+  '{count} gold fragments': "{count} schegge d'oro",
   '{count} items': '{count} oggetti',
   "{count} items have no name. Each is listed with the packs and shop entries it comes in, and what the game data says about it — the icon name is often the best clue: items sharing an icon are usually one family at different levels. An item found nowhere but the game's own price list is often one the game has retired, its text gone from every language.":
     "{count} oggetti non hanno nome. Ognuno è elencato con i pacchetti e le voci del negozio in cui compare, e con ciò che dicono di lui i dati di gioco: il nome dell'icona è spesso l'indizio migliore, perché oggetti con la stessa icona sono di solito una famiglia a livelli diversi. Un oggetto che compare solo nel listino del gioco è spesso uno che il gioco ha ritirato, con il testo sparito da ogni lingua.",
@@ -2195,7 +2192,6 @@ export const it: Catalog = {
   '{count} read only once': '{count} letti una sola volta',
   '{count} rubies': '{count} rubini',
   '{count} selected': '{count} selezionati',
-  '{count} shard': '{count} scheggia',
   '{count} shielded': '{count} con scudo',
   '{count} shown': '{count} mostrati',
   '{count} steps. Build time {build} after buffs.':
