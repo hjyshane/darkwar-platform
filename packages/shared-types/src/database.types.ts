@@ -11836,11 +11836,13 @@ export type Database = {
           color: number | null
           ends_at: string | null
           is_special: boolean | null
+          last_seen_at: string | null
           mission_id: number | null
           mission_uuid: string | null
           orange_books: number | null
           owner_game_uid: number | null
           owner_name: string | null
+          plunderers: number | null
           point_id: number | null
           seen_at: string | null
           server_id: number | null
@@ -13021,6 +13023,7 @@ export type Database = {
         Returns: undefined
       }
       delete_trade_war_plan: { Args: { p_plan_id: string }; Returns: undefined }
+      dispatch_mission_plunderers: { Args: { p_raw: Json }; Returns: number }
       enqueue_gift_claims: {
         Args: { p_code_ids: string[]; p_game_uids?: number[] }
         Returns: number

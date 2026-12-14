@@ -1022,8 +1022,8 @@ export const it: Catalog = {
     'Nessuna classifica Duel letta negli ultimi {days} giorni.',
   'No event recorded by officers yet.': 'Nessun evento ancora registrato dagli ufficiali.',
   'No formation has been drawn yet.': 'Non è stata ancora disegnata nessuna formazione.',
-  'No gold mission paying Orange Skill Books is open on server {server} as far as the map has seen. A mission shows up once a sweep passes its tile after it was started.':
-    "Nessuna missione d'oro che paga Libri abilità arancioni è aperta sul server {server}, per quanto ha visto la mappa. Una missione compare quando una scansione passa sulla sua casella dopo che è iniziata.",
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
+    "Nessuna missione d'oro che paga Libri abilità arancioni può essere saccheggiata sul server {server}, per quanto ha visto la mappa. Una missione si può saccheggiare quando il suo timer è scaduto, finché il proprietario non la ritira o i furti non sono esauriti.",
   'No hive plan for {server}': 'Nessun piano Hive per {server}',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     'Nessuna chiave trovata lì. Ha la forma 8-4-4-4-12 lettere e cifre, dopo uuid= nel link.',
@@ -1960,7 +1960,6 @@ export const it: Catalog = {
   'effect {effect} +{value} (until {end})': 'effetto {effect} +{value} (fino a {end})',
   "empty = the game's name": 'vuoto = nome del gioco',
   ends: 'termina',
-  'ends in {time}': 'termina tra {time}',
   estimated: 'stimato',
   'every base has a member': 'ogni base ha un membro',
   'everything an upgrade costs, and how much you hold':
@@ -2108,7 +2107,6 @@ export const it: Catalog = {
   'unlit lantern': 'lanterna spenta',
   unnamed: 'senza nome',
   'until {time} UTC': 'fino alle {time} UTC',
-  'up to {count} steals': 'fino a {count} furti',
   'vs {enemy}': 'vs {enemy}',
   'who played is known only from a report': 'chi ha giocato si sa solo da un rapporto',
   wk: 'sett.',

@@ -2,8 +2,9 @@ import { useT } from '../../lib/i18n';
 import {
   type Mission,
   type Truck,
+  isWorthPlundering,
   isWorthTaking,
-  missionIsOpen,
+  sortMissions,
   useMissions,
   useStations,
   useTrucks,
@@ -14,7 +15,8 @@ import { type TreasureSite, siteIsStanding, useTreasureSites } from './sites';
 export interface HuntData {
   /** Trucks worth a march, every server's, with a leg wherever the route gives one. */
   worth: Truck[];
-  /** Plunder missions still open on this server. */
+  /** Missions on this server worth plundering now: paying books, finished,
+   * still standing, steals left. Freshest sighting first. */
   open: Mission[];
   /** Large Treasure Spots on this server: lanterns still hiding one, and spots
    * already open (0315). */
@@ -41,7 +43,7 @@ export function useHuntData(serverId: number): HuntData {
     worth: (trucks.data ?? [])
       .map((truck) => withRouteLeg(truck, known))
       .filter((truck) => isWorthTaking(truck, now)),
-    open: (missions.data ?? []).filter((mission) => missionIsOpen(mission, now)),
+    open: sortMissions((missions.data ?? []).filter((mission) => isWorthPlundering(mission, now))),
     treasure: (sites.data ?? []).filter((site) => siteIsStanding(site, now)),
     loading: trucks.isPending || missions.isPending,
     trucksLoaded: trucks.data !== undefined,

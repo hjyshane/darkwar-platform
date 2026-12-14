@@ -1016,8 +1016,8 @@ export const de: Catalog = {
     'In den letzten {days} Tagen wurde keine Duelltafel gelesen.',
   'No event recorded by officers yet.': 'Noch kein Event von Offizieren eingetragen.',
   'No formation has been drawn yet.': 'Noch keine Formation gezeichnet.',
-  'No gold mission paying Orange Skill Books is open on server {server} as far as the map has seen. A mission shows up once a sweep passes its tile after it was started.':
-    'Keine Goldmission mit Orangen Fertigkeitsbüchern ist auf Server {server} offen, soweit die Karte gesehen hat. Eine Mission erscheint, sobald ein Scan ihr Feld nach dem Start passiert.',
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
+    'Keine Goldmission mit Orangen Fertigkeitsbüchern kann auf Server {server} geplündert werden, soweit die Karte gesehen hat. Eine Mission kann geplündert werden, sobald ihr Timer abgelaufen ist, bis der Besitzer sie abholt oder ihre Plünderungen aufgebraucht sind.',
   'No hive plan for {server}': 'Kein Hive-Plan für {server}',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     'Dort wurde kein Schlüssel gefunden. Er sieht aus wie 8-4-4-4-12 Buchstaben und Ziffern, nach uuid= im Link.',
@@ -1948,7 +1948,6 @@ export const de: Catalog = {
   'effect {effect} +{value} (until {end})': 'Effekt {effect} +{value} (bis {end})',
   "empty = the game's name": 'leer = Name aus dem Spiel',
   ends: 'endet',
-  'ends in {time}': 'endet in {time}',
   estimated: 'geschätzt',
   'every base has a member': 'jede Basis hat ein Mitglied',
   'everything an upgrade costs, and how much you hold':
@@ -2096,7 +2095,6 @@ export const de: Catalog = {
   'unlit lantern': 'nicht entzündete Laterne',
   unnamed: 'unbenannt',
   'until {time} UTC': 'bis {time} UTC',
-  'up to {count} steals': 'bis zu {count} Diebstähle',
   'vs {enemy}': 'gegen {enemy}',
   'who played is known only from a report': 'wer gespielt hat, weiß man nur aus einem Bericht',
   wk: 'Wo.',

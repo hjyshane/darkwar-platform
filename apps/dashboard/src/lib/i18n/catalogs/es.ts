@@ -1019,8 +1019,8 @@ export const es: Catalog = {
     'No se ha leído ningún tablero de Duel en los últimos {days} días.',
   'No event recorded by officers yet.': 'Los oficiales aún no han registrado ningún evento.',
   'No formation has been drawn yet.': 'Aún no se ha dibujado ninguna formación.',
-  'No gold mission paying Orange Skill Books is open on server {server} as far as the map has seen. A mission shows up once a sweep passes its tile after it was started.':
-    'No hay ninguna misión de oro que pague Orange Skill Books abierta en el servidor {server}, hasta donde ha visto el mapa. Una misión aparece cuando un barrido pasa por su casilla después de que empezara.',
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
+    'No hay ninguna misión de oro que pague Orange Skill Books que se pueda saquear en el servidor {server}, hasta donde ha visto el mapa. Una misión se puede saquear cuando su temporizador termina, hasta que su dueño la recoja o se agoten sus robos.',
   'No hive plan for {server}': 'No hay plan de Hive para {server}',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     'No se encontró ninguna clave ahí. Tiene el formato 8-4-4-4-12 letras y dígitos, después de uuid= en el enlace.',
@@ -1952,7 +1952,6 @@ export const es: Catalog = {
   'effect {effect} +{value} (until {end})': 'efecto {effect} +{value} (hasta {end})',
   "empty = the game's name": 'vacío = el nombre del juego',
   ends: 'termina',
-  'ends in {time}': 'termina en {time}',
   estimated: 'estimado',
   'every base has a member': 'cada base tiene un miembro',
   'everything an upgrade costs, and how much you hold':
@@ -2100,7 +2099,6 @@ export const es: Catalog = {
   'unlit lantern': 'farol apagado',
   unnamed: 'sin nombre',
   'until {time} UTC': 'hasta las {time} UTC',
-  'up to {count} steals': 'hasta {count} robos',
   'vs {enemy}': 'vs {enemy}',
   'who played is known only from a report': 'quién jugó solo se sabe por un informe',
   wk: 'sem.',

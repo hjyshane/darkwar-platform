@@ -1025,8 +1025,8 @@ export const fr: Catalog = {
     'Aucun classement de duel lu ces {days} derniers jours.',
   'No event recorded by officers yet.': "Aucun événement noté par les officiers pour l'instant.",
   'No formation has been drawn yet.': "Aucune formation n'a encore été dessinée.",
-  'No gold mission paying Orange Skill Books is open on server {server} as far as the map has seen. A mission shows up once a sweep passes its tile after it was started.':
-    "Aucune mission d'or rapportant des Livres de compétence orange n'est ouverte sur le serveur {server}, d'après ce que la carte a vu. Une mission apparaît dès qu'un balayage passe sur sa case après son lancement.",
+  'No gold mission paying Orange Skill Books can be plundered on server {server} as far as the map has seen. A mission can be plundered once its timer has run out, until its owner collects it or its steals are used up.':
+    "Aucune mission d'or rapportant des Livres de compétence orange ne peut être pillée sur le serveur {server}, d'après ce que la carte a vu. Une mission peut être pillée dès que son minuteur est écoulé, jusqu'à ce que son propriétaire la récupère ou que ses vols soient épuisés.",
   'No hive plan for {server}': 'Aucun plan de Hive pour {server}',
   'No key found there. It looks like 8-4-4-4-12 letters and digits, after uuid= in the link.':
     'Aucune clé trouvée. Elle ressemble à 8-4-4-4-12 lettres et chiffres, après uuid= dans le lien.',
@@ -1963,7 +1963,6 @@ export const fr: Catalog = {
   'effect {effect} +{value} (until {end})': "effet {effect} +{value} (jusqu'à {end})",
   "empty = the game's name": 'vide = le nom du jeu',
   ends: 'fin',
-  'ends in {time}': 'se termine dans {time}',
   estimated: 'estimé',
   'every base has a member': 'chaque base a un membre',
   'everything an upgrade costs, and how much you hold':
@@ -2111,7 +2110,6 @@ export const fr: Catalog = {
   'unlit lantern': 'lanterne éteinte',
   unnamed: 'sans nom',
   'until {time} UTC': "jusqu'à {time} UTC",
-  'up to {count} steals': "jusqu'à {count} vols",
   'vs {enemy}': 'contre {enemy}',
   'who played is known only from a report': "qui a joué n'est connu que par un rapport",
   wk: 'sem.',
