@@ -37,6 +37,11 @@ describe('resolveTypedServer', () => {
   });
 });
 
+/** A keystroke: an InputEvent that inserts text, as every browser sends it. */
+function type(input: HTMLInputElement, value: string) {
+  fireEvent.input(input, { target: { value }, inputType: 'insertText' });
+}
+
 function setup(serverId = 580) {
   const onServer = vi.fn();
   render(<ServerPicker now={NOW} onServer={onServer} serverId={serverId} servers={SERVERS} />);
@@ -65,25 +70,41 @@ describe('ServerPicker', () => {
   it('opens a server as soon as its number is typed in full', () => {
     const { input, onServer } = setup();
     fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: '57' } });
+    type(input, '57');
     expect(onServer).not.toHaveBeenCalled();
-    fireEvent.change(input, { target: { value: '578' } });
+    type(input, '578');
     expect(onServer).toHaveBeenCalledWith(578);
   });
 
   it('opens one that a longer number starts with on Enter', () => {
     const { input, onServer } = setup();
     fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: '15' } });
+    type(input, '15');
     expect(onServer).not.toHaveBeenCalled();
     fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onServer).toHaveBeenCalledWith(15);
+  });
+
+  it('opens one that a longer number starts with when picked in Chrome or Edge', () => {
+    // Chromium sends a datalist pick as a plain Event, with no inputType.
+    const { input, onServer } = setup();
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: '15' } });
+    expect(onServer).toHaveBeenCalledWith(15);
+    expect(input.value).toBe('580');
+  });
+
+  it('opens one that a longer number starts with when picked in Firefox or Safari', () => {
+    const { input, onServer } = setup();
+    fireEvent.focus(input);
+    fireEvent.input(input, { target: { value: '15' }, inputType: 'insertReplacementText' });
     expect(onServer).toHaveBeenCalledWith(15);
   });
 
   it('does nothing on Enter while the number is unfinished', () => {
     const { input, onServer } = setup();
     fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: '57' } });
+    type(input, '57');
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onServer).not.toHaveBeenCalled();
   });
@@ -91,7 +112,7 @@ describe('ServerPicker', () => {
   it('says so when a number was never swept, and asks for nothing', () => {
     const { input, onServer } = setup();
     fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: '590' } });
+    type(input, '590');
     expect(screen.getByText('Server 590 has not been swept.')).toBeTruthy();
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onServer).not.toHaveBeenCalled();
@@ -100,11 +121,11 @@ describe('ServerPicker', () => {
   it('puts the server back when left without a choice', () => {
     const { input, onServer } = setup();
     fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: '57' } });
+    type(input, '57');
     fireEvent.blur(input);
     expect(input.value).toBe('580');
     fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: '5' } });
+    type(input, '5');
     fireEvent.keyDown(input, { key: 'Escape' });
     expect(input.value).toBe('580');
     expect(onServer).not.toHaveBeenCalled();
@@ -113,7 +134,7 @@ describe('ServerPicker', () => {
   it('does not reload the server already on screen', () => {
     const { input, onServer } = setup(580);
     fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: '580' } });
+    type(input, '580');
     expect(onServer).not.toHaveBeenCalled();
     expect(input.value).toBe('580');
   });

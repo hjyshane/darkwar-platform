@@ -3,6 +3,18 @@ import { formatAge } from '../../lib/freshness';
 import { useT } from '../../lib/i18n';
 import { type ScannedServer, resolveTypedServer } from './mapLocations';
 
+/** Whether a change to the field was a suggestion picked from the list rather
+ * than typing. Firefox and Safari send the pick as an InputEvent whose
+ * inputType is `insertReplacementText`; Chrome and Edge send a plain Event
+ * with no inputType at all. Typing, pasting and deleting are always
+ * InputEvents with their own inputType, so anything else is a pick. */
+function isPick(native: Event): boolean {
+  if (typeof InputEvent === 'undefined' || !(native instanceof InputEvent)) {
+    return true;
+  }
+  return native.inputType === 'insertReplacementText';
+}
+
 /** The map's server: a field to type a number into, with the swept servers as
  * its suggestions.
  *
@@ -42,9 +54,7 @@ export function ServerPicker({
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
     const text = event.target.value;
     const result = resolveTypedServer(text, servers);
-    // Picking a suggestion replaces the text in one go; typing inserts.
-    const picked = (event.nativeEvent as InputEvent).inputType === 'insertReplacementText';
-    if (result.kind === 'go' || (result.kind === 'exact' && picked)) {
+    if (result.kind === 'go' || (result.kind === 'exact' && isPick(event.nativeEvent))) {
       open(result.serverId, event.currentTarget);
       return;
     }
