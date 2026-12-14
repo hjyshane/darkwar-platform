@@ -71,7 +71,8 @@ function prose(s) {
       /(\[\[.+?\]\][가-힣]{0,3}[.,:;!?)）。，：、]?|\{\{\w+\}\}[가-힣]{0,3}[.,:;!?)）。，：、]?)/,
     )
     .map((part, i) => {
-      if (i % 2 === 0) return esc(part);
+      // French spaces its ; : ? ! — never let one open a line alone.
+      if (i % 2 === 0) return esc(part).replace(/ ([;:?!])/g, ' $1');
       const m = part.match(/^(\[\[.+?\]\]|\{\{\w+\}\})(.*)$/);
       return `<span class="nw">${chip(m[1])}${esc(m[2])}</span>`;
     })
@@ -168,7 +169,7 @@ function render() {
     : '<span></span>';
   document.getElementById('card').innerHTML = `
     <div class="top">
-      <div class="brand"><b>${esc(label('Dark War dashboard'))}</b></div>
+      <div class="brand"><b>${esc(label('Dark War dashboard'))}</b>${content.role ? `<span class="role">${esc(content.role)}</span>` : ''}</div>
       <div class="index"><b>${cardNo}</b> / ${cards.length}</div>
     </div>
     <div class="progress">${bars}</div>
