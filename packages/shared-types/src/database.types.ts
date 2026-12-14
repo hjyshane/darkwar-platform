@@ -10815,6 +10815,54 @@ export type Database = {
           },
         ]
       }
+      world_city_newest: {
+        Row: {
+          alliance_code: string | null
+          alliance_id: string | null
+          captured_at: string
+          game_uid: number
+          hq_level: number | null
+          in_alliance: boolean | null
+          map_named: boolean
+          map_server_id: number
+          name: string | null
+          player_id: string | null
+          shield_end_at: string | null
+          x: number
+          y: number
+        }
+        Insert: {
+          alliance_code?: string | null
+          alliance_id?: string | null
+          captured_at: string
+          game_uid: number
+          hq_level?: number | null
+          in_alliance?: boolean | null
+          map_named: boolean
+          map_server_id: number
+          name?: string | null
+          player_id?: string | null
+          shield_end_at?: string | null
+          x: number
+          y: number
+        }
+        Update: {
+          alliance_code?: string | null
+          alliance_id?: string | null
+          captured_at?: string
+          game_uid?: number
+          hq_level?: number | null
+          in_alliance?: boolean | null
+          map_named?: boolean
+          map_server_id?: number
+          name?: string | null
+          player_id?: string | null
+          shield_end_at?: string | null
+          x?: number
+          y?: number
+        }
+        Relationships: []
+      }
       world_city_snapshots: {
         Row: {
           alliance_code: string | null
