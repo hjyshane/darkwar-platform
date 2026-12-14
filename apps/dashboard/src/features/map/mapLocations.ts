@@ -60,3 +60,22 @@ export function useScannedServers() {
     staleTime: 10 * 60_000,
   });
 }
+
+/** The server the map opens on when the address names none.
+ *
+ * The viewed alliance's own server first — CBFW's 580, ACE's 579 — because
+ * that is the ground its members look at. It used to be the newest sweep, but
+ * `swept_servers` dates a server by its players' HOME server: one capture of
+ * 580's map gave six servers the same instant and the tie opened 578
+ * (2026-12-14). The newest sweep is still the answer for an account with no
+ * alliance, or one whose server has never been read.
+ */
+export function defaultMapServer(
+  servers: readonly ScannedServer[],
+  allianceServerId: number | null,
+): number | null {
+  if (allianceServerId !== null && servers.some((server) => server.serverId === allianceServerId)) {
+    return allianceServerId;
+  }
+  return servers[0]?.serverId ?? null;
+}
