@@ -124,7 +124,8 @@ specialLeft}`), 대통령 정보는 `servers[].kingInfo`. 지원자 목록(`migr
 ### 이 코드가 어디 있나 (다시 찾을 때)
 
 - 이민 화면 UI 스크립트 67개: 패치 번들(`C:\DW_data\gamedata\bundles`, `lua_scripts_ui_*`).
-- `MigrateDataManager`와 네트워크 메시지: **APK의** `install_time_pack.apk` →
+- `MigrateDataManager`와 네트워크 메시지: **APK의** `install_time_pack.apk`(1.250.675부터는
+  `split_install_time_scripts.apk`, 이름에 `_55` — game-data.md 표) →
   `assets/AssetBundles/lua_scripts_datacenter_m_*.bundle`, `lua_scripts_net_*`. 로컬 `base/`에는
   datatable만 풀려 있어서 처음엔 안 보였다. 명령 이름 표는 `lua_scripts_net`의 `MsgDefines`.
 - 풀기: `dw_collector.gamedata.bundles.read_dir()`로 해당 번들 폴더를 읽는다

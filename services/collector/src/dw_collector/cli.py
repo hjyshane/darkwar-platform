@@ -1151,15 +1151,31 @@ def game_catalog(
     typer.echo(f"written; heroes named={named} kept-admin-names={kept} graded={graded} pets={pets}")
 
 
+PACK_HELP = (
+    "an install-time asset pack split; repeat for each. From game build 1.250.675:"
+    " split_install_time_resources_1/2/3.apk and split_install_time_scripts.apk;"
+    " before it: split_install_time_pack.apk"
+)
+
+
+def _echo_pack_counts(packs: list[Path], keep: Callable[[str], bool], what: str) -> None:
+    """One line per pack with how many of the bundles a command needs it holds,
+    so a split that was left out shows instead of a quietly smaller result."""
+    from dw_collector.gamedata.bundles import count_bundles
+
+    for pack, count in count_bundles(packs, keep).items():
+        typer.echo(f"  {pack.name}: {count} {what}")
+
+
 @app.command("game-icons")
 def game_icons(
     bundles: Annotated[
         list[Path],
         typer.Option("--bundles", exists=True, file_okay=False, help="as for game-catalog"),
     ],
-    pack: Annotated[
-        Path,
-        typer.Option("--pack", exists=True, dir_okay=False, help="split_install_time_pack.apk"),
+    packs: Annotated[
+        list[Path],
+        typer.Option("--pack", exists=True, dir_okay=False, help=PACK_HELP),
     ],
     dry_run: Annotated[bool, typer.Option("--dry-run", help="count, write nothing")] = False,
     url: Annotated[str | None, typer.Option(envvar="SUPABASE_URL")] = None,
@@ -1169,13 +1185,14 @@ def game_icons(
     rows in members-only tables (0232). Needs the `gamedata` extra."""
     from dw_collector.gamedata import read_dir, upload
     from dw_collector.gamedata.catalog import Catalog
-    from dw_collector.gamedata.icons import extract
+    from dw_collector.gamedata.icons import extract, is_image_bundle
 
     assets: dict[str, bytes] = {}
     for folder in bundles:
         assets.update(read_dir(folder))
     refs = Catalog(assets).icon_refs()
-    icons = extract(pack, {r["icon_key"] for r in refs})
+    _echo_pack_counts(packs, is_image_bundle, "image bundles")
+    icons = extract(packs, {r["icon_key"] for r in refs})
     drawn = [r for r in refs if r["icon_key"] in icons]
     kinds = {
         kind: f"{sum(1 for r in drawn if r['kind'] == kind)}/"
@@ -1198,9 +1215,9 @@ def game_icons(
 
 @app.command("game-towers")
 def game_towers(
-    pack: Annotated[
-        Path,
-        typer.Option("--pack", exists=True, dir_okay=False, help="split_install_time_pack.apk"),
+    packs: Annotated[
+        list[Path],
+        typer.Option("--pack", exists=True, dir_okay=False, help=PACK_HELP),
     ],
     dry_run: Annotated[bool, typer.Option("--dry-run", help="render, write nothing")] = False,
     url: Annotated[str | None, typer.Option(envvar="SUPABASE_URL")] = None,
@@ -1210,8 +1227,21 @@ def game_towers(
     members-only icon rows (0268). Needs the `gamedata` extra."""
     from dw_collector.gamedata import towers, upload
 
-    by_level = towers.level_tiers(towers.read_level_models(pack))
-    pictures = towers.render_tiers(pack, set(by_level.values()))
+    _echo_pack_counts(packs, towers.is_datatable_bundle, "data-table bundles")
+    _echo_pack_counts(packs, towers.is_tower_bundle, "tower model bundles")
+    by_level = towers.level_tiers(towers.read_level_models(packs))
+    if not by_level:
+        typer.echo(
+            "no HQ levels: building.bytes is in the data-table split"
+            " (split_install_time_scripts.apk from 1.250.675); pass every split",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+    try:
+        pictures = towers.render_tiers(packs, set(by_level.values()))
+    except LookupError as exc:
+        typer.echo(f"{exc}; pass every split (docs/runbooks/game-data.md)", err=True)
+        raise typer.Exit(code=2) from exc
     refs = [
         {"kind": "tower", "ref_id": str(level), "icon_key": pictures[tier]["icon_key"]}
         for level, tier in sorted(by_level.items())
@@ -1233,9 +1263,9 @@ def game_towers(
 
 @app.command("game-trucks")
 def game_trucks(
-    pack: Annotated[
-        Path,
-        typer.Option("--pack", exists=True, dir_okay=False, help="split_install_time_pack.apk"),
+    packs: Annotated[
+        list[Path],
+        typer.Option("--pack", exists=True, dir_okay=False, help=PACK_HELP),
     ],
     dry_run: Annotated[bool, typer.Option("--dry-run", help="count, write nothing")] = False,
     url: Annotated[str | None, typer.Option(envvar="SUPABASE_URL")] = None,
@@ -1244,10 +1274,11 @@ def game_trucks(
     """The truck sprites of the world map (five qualities, eight directions)
     as members-only icon rows (0268). Needs the `gamedata` extra."""
     from dw_collector.gamedata import trucks, upload
-    from dw_collector.gamedata.icons import extract
+    from dw_collector.gamedata.icons import extract, is_image_bundle
 
     wanted = {name for _, _, name in trucks.truck_sprites()}
-    icons = extract(pack, wanted)
+    _echo_pack_counts(packs, is_image_bundle, "image bundles")
+    icons = extract(packs, wanted)
     refs = [
         {"kind": "truck", "ref_id": ref_id, "icon_key": name}
         for quality, direction, name in trucks.truck_sprites()
