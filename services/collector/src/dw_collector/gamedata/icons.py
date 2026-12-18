@@ -2,10 +2,13 @@
 
 The data tables name a sprite for each hero, weapon, gear piece and item
 (catalog.icon_refs); the sprites live in the install-time asset pack the
-Play Store delivers beside the APK, `split_install_time_pack.apk` (~2 GB),
-copied off BlueStacks into C:/DW_data/gamedata/apk and never committed
-(docs/runbooks/game-data.md). It is a zip of AssetBundles; the images are in
-the sprite, atlas and texture bundles, about 1,169 of its 4,288.
+Play Store delivers beside the APK, copied off BlueStacks into
+C:/DW_data/gamedata/apk and never committed (docs/runbooks/game-data.md).
+Each split is a zip of AssetBundles; the images are in the sprite, atlas and
+texture bundles. Up to game build 1.250.672 that was one split,
+`split_install_time_pack.apk` (~2 GB, about 1,169 image bundles of 4,288);
+from 1.250.675 the art is spread over `split_install_time_resources_1/2/3.apk`
+(153 / 783 / 315 image bundles), so every split has to be passed.
 
 The art is the game company's. It goes to a members-only table (0232) as a
 small WebP, never to a public URL (user, 2026-10-05).
@@ -18,12 +21,12 @@ from __future__ import annotations
 import base64
 import io
 import re
-import zipfile
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from dw_collector.gamedata.bundles import strip_prefix
+from dw_collector.gamedata.bundles import iter_bundles, strip_prefix
 
 # Long side in pixels. The dashboard draws icons at 24-64 px; 96 keeps them
 # sharp on a high-density screen and a hero portrait near 6 KB.
@@ -33,6 +36,11 @@ WEBP_QUALITY = 80
 # Only these bundles hold images; models, audio and prefabs are most of the
 # pack and are never opened.
 _IMAGE_BUNDLE = re.compile(r"sprite|atlas|texture|icon")
+
+
+def is_image_bundle(path: str) -> bool:
+    """Whether a pack entry is one of the bundles that can hold a sprite."""
+    return bool(_IMAGE_BUNDLE.search(path.rsplit("/", 1)[-1]))
 
 
 def to_webp(image: Any, size: int = ICON_SIZE) -> tuple[str, int, int]:
@@ -45,22 +53,19 @@ def to_webp(image: Any, size: int = ICON_SIZE) -> tuple[str, int, int]:
     return base64.b64encode(buf.getvalue()).decode("ascii"), img.width, img.height
 
 
-def extract(pack: Path, wanted: Iterable[str]) -> dict[str, dict[str, Any]]:
+def extract(packs: Sequence[Path], wanted: Iterable[str]) -> dict[str, dict[str, Any]]:
     """{sprite name: {icon_key, image, width, height}} for every wanted
-    sprite found in the asset pack. A name in more than one bundle takes the
-    first."""
+    sprite found in the asset packs. A name in more than one bundle takes the
+    first, packs in the order given; reading stops once everything is found."""
     import UnityPy
 
     remaining = set(wanted)
     found: dict[str, dict[str, Any]] = {}
-    with zipfile.ZipFile(pack) as z:
-        for path in z.namelist():
-            if not remaining:
-                break
-            name = path.rsplit("/", 1)[-1]
-            if not name.endswith(".bundle") or not _IMAGE_BUNDLE.search(name):
-                continue
-            env = UnityPy.load(strip_prefix(z.read(path)))
+    if not remaining:
+        return found
+    with closing(iter_bundles(packs, is_image_bundle)) as entries:
+        for _, data in entries:
+            env = UnityPy.load(strip_prefix(data))
             for obj in env.objects:
                 if obj.type.name != "Sprite":
                     continue
@@ -71,4 +76,6 @@ def extract(pack: Path, wanted: Iterable[str]) -> dict[str, dict[str, Any]]:
                 image, width, height = to_webp(sprite.image)
                 found[key] = {"icon_key": key, "image": image, "width": width, "height": height}
                 remaining.discard(key)
+            if not remaining:
+                break
     return found

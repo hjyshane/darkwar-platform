@@ -18,11 +18,12 @@ from __future__ import annotations
 
 import math
 import re
-import zipfile
+from collections.abc import Sequence
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from dw_collector.gamedata.bundles import strip_prefix, text_assets
+from dw_collector.gamedata.bundles import first_bundle, iter_bundles, strip_prefix, text_assets
 from dw_collector.gamedata.icons import to_webp
 from dw_collector.gamedata.luatable import decode
 
@@ -62,21 +63,32 @@ def level_tiers(model_world: dict[int, str]) -> dict[int, int]:
     return tiers
 
 
-def read_level_models(pack: Path) -> dict[int, str]:
-    """{HQ level: model_world} for building ids 400001-400099 of the pack."""
+def is_datatable_bundle(path: str) -> bool:
+    return _DATATABLE_BUNDLE in path
+
+
+def is_tower_bundle(path: str) -> bool:
+    return _BUILDING_BUNDLE in path
+
+
+def read_level_models(packs: Sequence[Path]) -> dict[int, str]:
+    """{HQ level: model_world} for building ids 400001-400099, from the first
+    `building.bytes` in the packs' data-table bundles (the scripts split from
+    game build 1.250.675, the one asset pack before it)."""
+    with closing(iter_bundles(packs, is_datatable_bundle)) as entries:
+        for _, bundle in entries:
+            for key, data in text_assets(bundle).items():
+                if key.endswith("/building.bytes"):
+                    return _level_models(decode(data, key).rows)
+    return {}
+
+
+def _level_models(rows: dict[str, dict[str, Any]]) -> dict[int, str]:
     models: dict[int, str] = {}
-    with zipfile.ZipFile(pack) as z:
-        for path in z.namelist():
-            if _DATATABLE_BUNDLE not in path or not path.endswith(".bundle"):
-                continue
-            for key, data in text_assets(z.read(path)).items():
-                if not key.endswith("/building.bytes"):
-                    continue
-                for row_id, row in decode(data, key).rows.items():
-                    level = int(row_id) - 400000
-                    if 1 <= level <= 99 and row.get("model_world"):
-                        models[level] = str(row["model_world"])
-                return models
+    for row_id, row in rows.items():
+        level = int(row_id) - 400000
+        if 1 <= level <= 99 and row.get("model_world"):
+            models[level] = str(row["model_world"])
     return models
 
 
@@ -172,14 +184,21 @@ def rasterise(parts: list[tuple[Any, Any, Any, Any]], size: int = 512, ss: int =
     return image.crop(box) if box else image
 
 
-def render_tiers(pack: Path, tiers: set[int]) -> dict[int, dict[str, Any]]:
-    """{tier: {icon_key, image, width, height}} for the tiers the pack can draw."""
+def render_tiers(packs: Sequence[Path], tiers: set[int]) -> dict[int, dict[str, Any]]:
+    """{tier: {icon_key, image, width, height}} for the tiers the packs can draw.
+
+    The models are one bundle, in the first resources split from game build
+    1.250.675. Raises LookupError naming the packs when none of them holds it.
+    """
+    bundle = first_bundle(packs, is_tower_bundle)
+    if bundle is None:
+        names = ", ".join(p.name for p in packs)
+        raise LookupError(f"no {_BUILDING_BUNDLE}* bundle in {names}")
+
     import numpy as np
     import UnityPy
 
-    with zipfile.ZipFile(pack) as z:
-        name = next(n for n in z.namelist() if _BUILDING_BUNDLE in n)
-        env = UnityPy.load(strip_prefix(z.read(name)))
+    env = UnityPy.load(strip_prefix(bundle))
     meshes: dict[str, Any] = {}
     textures: dict[str, Any] = {}
     for obj in env.objects:

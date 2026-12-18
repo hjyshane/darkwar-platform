@@ -230,9 +230,11 @@ def warn_if_patches_only(names: list[str]) -> None:
     print(
         f"  WARNING: {len(names)} of about {EVERY_TABLE} tables, names {first} to {last}.\n"
         "  This looks like the patch bundles alone. The rest are in the APK's\n"
-        "  split_install_time_pack.apk (docs/runbooks/game-data.md); pass that\n"
-        "  folder as a first --bundles or an id you do not find may simply be\n"
-        "  in a table that was never opened.",
+        "  install-time pack (split_install_time_scripts.apk from game build\n"
+        "  1.250.675, split_install_time_pack.apk before it;\n"
+        "  docs/runbooks/game-data.md step 4); extract it and pass that folder\n"
+        "  as a first --bundles or an id you do not find may simply be in a\n"
+        "  table that was never opened.",
         file=sys.stderr,
     )
 

@@ -25,9 +25,19 @@
     - `\xa8` + `U`(5.5): 빼는 것만으로는 안 된다. 아래 "Lua 5.5 datatable".
 - `files/config.db`(146MB)는 설정이 아니라 채팅·유저 캐시다. 쓸모없다.
 - `AssetBundles`에 있는 건 **패치로 내려받은** 번들뿐이다(테이블 이름 a~g 일부).
-  **전체 테이블(463개)은 APK의 `split_install_time_pack.apk`(약 2GB) 안**
-  `assets/AssetBundles/datatable_*.bundle` 34개(약 36MB)에 있다. 건물·연구·개조차·
-  펫 업그레이드 비용과 아이템 사전은 여기서 나온다. 순서는 **기본 → 패치**(패치가 덮어씀).
+  **전체 테이블(463개)은 APK 옆 설치 팩** 안 `assets/AssetBundles/datatable_*.bundle`
+  34개(약 36MB)에 있다. 건물·연구·개조차·펫 업그레이드 비용과 아이템 사전은 여기서 나온다.
+  순서는 **기본 → 패치**(패치가 덮어씀).
+- **설치 팩이 몇 개로 나뉘는지는 빌드마다 다르다.**
+
+  | 빌드 | 팩 | 든 것 |
+  |---|---|---|
+  | ~1.250.672 | `split_install_time_pack.apk`(약 2GB) 하나 | 전부 |
+  | 1.250.675~(2026-12-17) | `split_install_time_scripts.apk`(약 77MB) | datatable 34개 + Lua 스크립트 |
+  | | `split_install_time_resources_1/2/3.apk`(약 1GB·1GB·210MB) | 그림 번들 153·783·315개, 타워 모델(1번) |
+
+  업데이트 뒤에는 `pm path com.readygo.dark.gp`로 이름부터 본다. 옛 이름으로 `grep`하면 아무것도
+  안 나오고 명령은 빈 목록으로 "성공"한다.
 
 ## Lua 5.5 datatable (1.250.672~)
 
@@ -127,12 +137,17 @@ lupa 2.8의 `lua55`는 lua.org 5.5.0과 번호가 같다(MOVE 0 … VARARGPREP 8
    서버는 11-16~11-23 일주일짜리로 보내는데 `activity_panel` 1,501행에 없다). 달력은 이런
    번호를 그리지 않고 아래 "Unidentified"에 따로 모은다.
 
-4. 기본 팩에서 전체 테이블 꺼내기(2GB를 통째로 받지 않는다). 기기의 `unzip -p`는
+4. 기본 팩에서 전체 테이블 꺼내기(팩을 통째로 받지 않는다). 기기의 `unzip -p`는
    파일 끝에 `unzip: invalid zip magic 00000000\n`(34바이트)을 붙여 내보내므로 잘라낸다.
+   테이블이 든 팩은 1.250.675부터 `split_install_time_scripts.apk`, 그 전에는
+   `split_install_time_pack.apk`다(위 표) — `grep`이 둘 다 잡는다. `P`가 비어 있으면 멈춘다.
+   폴더는 버전별로 새로 만든다(2026-12-18: `C:/DW_data/gamedata/base_1.250.675`).
 
    ```bash
+   export MSYS_NO_PATHCONV=1   # Git Bash가 /data/app/... 를 Windows 경로로 바꾸지 않게
    A="C:/Program Files/BlueStacks_nxt/HD-Adb.exe"
-   P=$("$A" -s emulator-5554 shell pm path com.readygo.dark.gp | grep install_time_pack | cut -d: -f2 | tr -d '\r')
+   P=$("$A" -s emulator-5554 shell pm path com.readygo.dark.gp | grep -E 'install_time_(pack|scripts)' | cut -d: -f2 | tr -d '\r')
+   echo "pack: ${P:?no datatable pack in pm path}"
    mkdir -p C:/DW_data/gamedata/base && cd C:/DW_data/gamedata/base
    for e in $("$A" -s emulator-5554 shell "unzip -l '$P'" | awk '{print $4}' | grep -E '^assets/AssetBundles/datatable_.*\.bundle$' | tr -d '\r'); do
      "$A" -s emulator-5554 exec-out "unzip -p '$P' '$e'" > "$(basename $e)"
@@ -202,18 +217,30 @@ lupa 2.8의 `lua55`는 lua.org 5.5.0과 번호가 같다(MOVE 0 … VARARGPREP 8
 
 ## 아이콘 (영웅·무기·장비·아이템 그림)
 
-그림은 패치 번들이 아니라 Play 스토어가 APK 옆에 까는 에셋 팩
-`split_install_time_pack.apk`(약 2 GB, 번들 4,288개 중 그림 번들 약 1,169개)에 있다.
+그림은 패치 번들이 아니라 Play 스토어가 APK 옆에 까는 설치 팩에 있다. 1.250.672까지는
+`split_install_time_pack.apk` 하나(약 2 GB, 번들 4,288개 중 그림 번들 약 1,169개), **1.250.675부터는
+`split_install_time_resources_1/2/3.apk` 셋에 나뉘어**(그림 번들 153·783·315개) 있다(위 표).
 
 1. 경로 확인 — 설치마다 디렉터리 이름이 바뀐다:
    `HD-Adb.exe -s <endpoint> shell pm path com.readygo.dark.gp`
-2. 복사 — **PowerShell에서** 한다. Git Bash는 `/data/app/...`를 Windows 경로로 바꿔 버려서
-   "성공"하고도 파일이 없다(2026-10-05).
-   `HD-Adb.exe -s <endpoint> pull "<pm path가 준 경로>/split_install_time_pack.apk" C:/DW_data/gamedata/apk/install_time_pack.apk`
-3. 올리기:
-   `uv run --no-sync --with "UnityPy>=1.25" --with "lupa>=2.8" dw-collector game-icons --bundles <base> --bundles <patch> --pack C:/DW_data/gamedata/apk/install_time_pack.apk`
+2. 복사 — **PowerShell에서** 한다(Git Bash라면 `MSYS_NO_PATHCONV=1`). Git Bash는 `/data/app/...`를
+   Windows 경로로 바꿔 버려서 "성공"하고도 파일이 없다(2026-10-05). `install_time`이 든 split을
+   **전부** 버전별 폴더로 받는다:
+   `HD-Adb.exe -s <endpoint> pull "<pm path가 준 경로>/split_install_time_resources_1.apk" C:/DW_data/gamedata/apk/1.250.675/`
+   (`_2`·`_3`·`split_install_time_scripts.apk`도 같은 식으로)
+3. 올리기 — `--pack`은 **split마다 한 번씩** 준다. 하나만 주면 그 split에 든 만큼만 그리고 성공한다:
+   ```
+   uv run --no-sync --with "UnityPy>=1.25" --with "lupa>=2.8" dw-collector game-icons --bundles <base> --bundles <patch> `
+     --pack C:/DW_data/gamedata/apk/1.250.675/split_install_time_resources_1.apk `
+     --pack C:/DW_data/gamedata/apk/1.250.675/split_install_time_resources_2.apk `
+     --pack C:/DW_data/gamedata/apk/1.250.675/split_install_time_resources_3.apk
+   ```
+   명령은 팩마다 `<이름>: N image bundles`를 먼저 찍는다 — 0이 있거나 줄이 모자라면 split을 빠뜨린
+   것이다. `game-trucks`도 같은 `--pack`들을 받는다. `game-towers`는 `building.bytes`를 scripts
+   split에서, 모델을 resources_1에서 읽으므로 **넷 다** 준다(모델 번들이 어느 팩에도 없으면 팩 이름을
+   대며 종료 코드 2로 멈춘다).
    (`--extra gamedata`는 쓰지 않는다: 수집기 환경을 다시 설치하려다 실행 중인 `dw-collector.exe`에
-   막혀 os error 32로 실패한다. Pillow는 UnityPy에 딸려 온다.)
+   막혀 os error 32로 실패한다. Pillow는 UnityPy에 딸려 온다. `game-towers`는 numpy도 `--with`로.)
    먼저 `--dry-run`으로 개수를 본다(첫 배치: 102개, 259 KB — 무기 18/18, 장비 60/60, 영웅 40/47,
    업그레이드에 드는 아이템 28/32).
    2026-11-18(1.250.672): 팩은 `C:/DW_data/apk/1.250.672/split_install_time_pack.apk`(버전별 폴더;
