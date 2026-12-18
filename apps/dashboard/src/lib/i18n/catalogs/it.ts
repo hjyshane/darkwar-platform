@@ -2620,6 +2620,8 @@ export const it: Catalog = {
     'Permette a un personaggio di accedere a questo account scansionando un QR in Dark War, senza password. Attivalo solo per un personaggio che nessun altro usa: chi può aprirlo nel gioco potrà aprire anche questo account.',
   'Made with the game: it signs in with the game, always.':
     'Creato con il gioco: accede sempre con il gioco.',
+  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
+    'Il tuo personaggio principale è attivo finché non lo disattivi: una scansione con lui nel gioco accede qui.',
   'This account was made with the game: sign in with the game to open it.':
     'Questo account è stato creato con il gioco: accedi con il gioco per aprirlo.',
   'Stay signed in': 'Resta connesso',

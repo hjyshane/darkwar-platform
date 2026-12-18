@@ -2594,6 +2594,8 @@ export const tr: Catalog = {
     "Bir karakterin şifre olmadan, Dark War'da QR tarayarak bu hesaba girmesini sağlar. Yalnızca başka kimsenin oynamadığı bir karakter için açın: onu oyunda açabilen herkes bu hesabı da açabilir.",
   'Made with the game: it signs in with the game, always.':
     'Oyunla oluşturuldu: her zaman oyunla giriş yapar.',
+  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
+    'Ana karakterin sen kapatmadıkça açıktır: oyunda onunla tarama yapmak burada giriş yapar.',
   'This account was made with the game: sign in with the game to open it.':
     'Bu hesap oyunla oluşturuldu: açmak için oyunla giriş yapın.',
   'Stay signed in': 'Oturumu açık tut',

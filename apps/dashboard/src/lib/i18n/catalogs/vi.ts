@@ -2583,6 +2583,8 @@ export const vi: Catalog = {
     'Cho phép một nhân vật đăng nhập vào tài khoản này bằng cách quét QR trong Dark War, không cần mật khẩu. Chỉ bật cho nhân vật không ai khác chơi: ai mở được nhân vật đó trong trò chơi cũng sẽ mở được tài khoản này.',
   'Made with the game: it signs in with the game, always.':
     'Tạo bằng trò chơi: luôn đăng nhập bằng trò chơi.',
+  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
+    'Nhân vật chính của bạn được bật trừ khi bạn tắt: quét bằng nhân vật đó trong trò chơi sẽ đăng nhập vào đây.',
   'This account was made with the game: sign in with the game to open it.':
     'Tài khoản này được tạo bằng trò chơi: hãy đăng nhập bằng trò chơi để mở.',
   'Stay signed in': 'Duy trì đăng nhập',

@@ -2513,6 +2513,8 @@ export const zh: Catalog = {
   'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
     '允许某个角色在 Dark War 中扫描二维码登录此账号，无需密码。只为没有其他人在玩的角色开启：能在游戏中打开该角色的人，也就能打开这个账号。',
   'Made with the game: it signs in with the game, always.': '由游戏创建：始终用游戏登录。',
+  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
+    '主角色默认开启，除非你关闭：在游戏中用它扫码即可登录这里。',
   'This account was made with the game: sign in with the game to open it.':
     '此账号由游戏创建：请用游戏登录来打开它。',
   'Stay signed in': '保持登录',
