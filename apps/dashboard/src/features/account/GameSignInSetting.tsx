@@ -18,10 +18,11 @@ async function fetchGameSignIns(): Promise<GameSignInRow[]> {
 
 /** Which of your characters may sign in to this account with the game (0365).
  *
- * Off until you turn it on: a character linked here is not proof that whoever
- * plays it is you (a shared farm, an account sitter), and turning it on hands
- * them this whole account. An account the game made has no other way in, so its
- * own character cannot be turned off. */
+ * Off until you turn it on, except the main character (0403): a character
+ * linked here is not proof that whoever plays it is you (a shared farm, an
+ * account sitter), and turning it on hands them this whole account. The main
+ * character is on unless turned off, and off holds across scans. An account the
+ * game made has no other way in, so its own character cannot be turned off. */
 export function GameSignInSetting() {
   const t = useT();
   const client = useQueryClient();
@@ -54,6 +55,11 @@ export function GameSignInSetting() {
       <p>
         {t(
           'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.',
+        )}
+      </p>
+      <p className="muted">
+        {t(
+          'Your main character is on unless you turn it off: scanning with it in the game signs in here.',
         )}
       </p>
       {data.length === 0 ? (
