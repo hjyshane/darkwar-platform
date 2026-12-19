@@ -14,6 +14,7 @@
   - 주 캐릭터가 아닌 캐릭터가 다른 계정에 연결돼 있는데 그 계정이 게임 로그인을 **안 켰으면** → 거절, "평소 방법으로 로그인해서 계정 페이지에서 켜세요" 안내(주인 결정 2026-12-04: 공유 농장 캐릭터가 남의 계정 전체를 열면 안 된다).
 - **스캔한 토큰은 그 캐릭터의 Gift Center 키**이기도 해서, 키가 있던 연맹과 명단 연맹에 저장된다. 게임으로 다시 로그인하면 **만료된 키가 새로 바뀐다**(0358 트리거가 진행 중인 코드를 큐에 넣음).
 - **계정 페이지 › 내 계정 관리 › 게임으로 로그인**: 내 캐릭터마다 체크박스. 주 캐릭터는 끄지 않았으면 켜진 것으로 보인다(0403). 켜는 데 스캔은 필요 없다(계정 주인의 동의가 요점이고, 스캔은 로그인할 때 한다). 게임이 만든 계정은 그 캐릭터를 끌 수 없다(다른 로그인 수단이 없음).
+- **설정 › Access › Merge accounts (관리자만, 0404)**: 0403 전에 게임으로 로그인해 계정이 둘이 된 사람을 합친다. 게임이 만든 계정 → 남길 계정(이메일·Google·Discord, 아직 승인 대기 중인 계정도 됨)으로 게임 로그인·캐릭터·클레임·연맹 소속(**높은 역할**)·즐겨찾기·읽음·플랜·실드 알림·댓글이 옮겨 가고, 게임 계정은 닫힌다(되돌릴 수 없음). 닫힌 계정은 auth에 빈 껍데기로 남는다(`internal.merged_accounts`): 대기 명단에 안 뜨고 다시 접근권을 줄 수 없다. 가이드·공지·하이브/무역전 플랜·카탈로그 같은 **공유 콘텐츠의 작성자 도장**(`created_by`·`updated_by`)은 옮기지 않는다 — 그 표들의 트리거가 되돌리거나 관리자 이름으로 덮어써서. 그 계정에 로그인해 있던 브라우저는 접근권 없음으로 보이고, 로그아웃 뒤 게임으로 다시 스캔하면 남긴 계정으로 들어간다.
 - 게임이 만든 계정: 이메일은 `game-<uid>@game.cbfw.us` 자리표시자 — 메일은 절대 안 보낸다. `game.cbfw.us`에는 메일 서버(MX)가 없고 그래도 된다: Supabase Auth는 관리자 API로 사용자를 만들거나 로그인 링크를 낼 때 **주소 형식만** 본다(`supabase/auth` `internal/api/mail.go`의 `validateEmail` → `checkmail.ValidateFormat`, 12-04 소스 확인). MX 검사는 메일을 실제로 보낼 때만 돈다. 이 형식 검사는 함수 테스트가 같은 정규식으로 고정한다. 계정 페이지에서 이메일·비밀번호 칸을 숨기고, 헤더·로그인 화면에는 캐릭터 이름을 보여 준다(`app_metadata.made_by_game`, 서비스 키만 씀).
 
 ## 안전장치
@@ -40,11 +41,13 @@
 3. 로그아웃 → 같은 캐릭터로 다시 → 같은 계정으로 들어오는지.
 4. 이메일 계정에 연결된 **부캐**로 스캔 → 거절 문구 → 그 계정으로 로그인해 체크박스를 켜고 다시 → 들어오는지.
 4-1. (0403) 이메일·Google·Discord 계정의 **주 캐릭터**로 스캔 → 새 계정 없이 그 계정으로 바로 들어오는지. 계정 페이지에서 끄고 다시 스캔 → 거절되는지.
+4-2. (0404) 설정 › Access › Merge accounts에서 게임이 만든 계정 하나를 그 사람의 다른 계정으로 합치기 → 결과 줄("Moved 1 character, …") → Members에서 남긴 계정의 역할·캐릭터 확인, 게임 계정은 목록·대기 명단에서 사라졌는지 → 그 캐릭터로 다시 스캔 → 남긴 계정으로 들어오는지.
 5. 실패하면 Supabase 대시보드 › Edge Functions › game-login › Logs.
 
 ## 파일
 
 - `supabase/migrations/20260728000365_game_sign_in.sql`, `supabase/tests/365_game_sign_in_test.sql`
 - `supabase/migrations/20260728000403_game_sign_in_main_character.sql`, `supabase/tests/403_game_sign_in_main_character_test.sql` — 주 캐릭터 자동 로그인과 끈 기록
+- `supabase/migrations/20260728000404_merge_game_account.sql`, `supabase/tests/404_merge_game_account_test.sql`, 대시보드 `features/admin/MergeAccountsSetting.tsx` — 관리자의 계정 합치기
 - `supabase/functions/game-login/` — `store.ts`(스토어 응답 해석, 대시보드 `storeQr.ts`의 쌍둥이), `login.ts`(흐름, 의존성 주입), `index.ts`(Deno·Auth admin), 테스트는 CI web 잡에서 `node --experimental-strip-types --test`.
 - 대시보드: `features/auth/GameSignIn.tsx`·`gameLogin.ts`, `features/account/GameSignInSetting.tsx`, `GiftKeyQr.tsx`의 `StoreQr`(QR 화면을 Gift Center 키와 공유).

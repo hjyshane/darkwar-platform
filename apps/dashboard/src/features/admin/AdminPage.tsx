@@ -28,6 +28,7 @@ import { JoinCodesSetting } from './JoinCodesSetting';
 import { ManualRosterSetting } from './ManualRosterSetting';
 import { ManualScoresSetting } from './ManualScoresSetting';
 import { MembersSetting } from './MembersSetting';
+import { MergeAccountsSetting } from './MergeAccountsSetting';
 import { NotificationsSetting } from './NotificationsSetting';
 import { OverviewMetricsSetting } from './OverviewMetricsSetting';
 import { OwnAllianceSetting } from './OwnAllianceSetting';
@@ -240,6 +241,13 @@ function AccessGroup({ section }: { section: string }) {
         <section aria-labelledby="departed-heading">
           <h2 id="departed-heading">Left the alliance</h2>
           <DepartedSetting />
+        </section>
+      )}
+
+      {section === 'merge-accounts' && (
+        <section aria-labelledby="merge-accounts-heading">
+          <h2 id="merge-accounts-heading">Merge accounts</h2>
+          <MergeAccountsSetting />
         </section>
       )}
 
