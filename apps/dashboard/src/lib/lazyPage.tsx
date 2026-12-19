@@ -12,6 +12,14 @@
 // the new index.html. Once only — a chunk that is missing from the CURRENT
 // release too would otherwise reload forever — and then the boundary below
 // says so instead of leaving a white page.
+//
+// TWO FAILURES, TWO MESSAGES (2026-12-19). The boundary catches every error a
+// screen throws, not only a file that would not download. Until now both got
+// "the connection dropped, or the site was updated", so a screen that crashed
+// while drawing sent the reader off to reload, which does nothing, and hid the
+// error from anybody looking at a screenshot. A failed download is now marked
+// (PageFileError) where it happens; anything else is a crash, and says so with
+// the error's own text.
 
 import { Component, type ComponentType, type ReactNode, Suspense, lazy } from 'react';
 import { useT } from './i18n';
@@ -40,6 +48,24 @@ export function reloadOnceForStaleChunk(
   return true;
 }
 
+/** A screen's file that could not be fetched: a dropped connection, or a tab
+ * still naming the files of an older release. Also what a screen module that
+ * throws while it is first evaluated looks like — the import fails the same
+ * way — but that is a build fault, rare, and a reload is still the first try. */
+export class PageFileError extends Error {
+  constructor(cause: unknown) {
+    super(cause instanceof Error ? cause.message : String(cause));
+    this.name = 'PageFileError';
+  }
+}
+
+/** The one line a crashed screen shows, for whoever is sent the screenshot.
+ * Not translated: it is the code's own message. */
+export function crashLine(error: unknown): string {
+  if (error instanceof Error) return error.message ? `${error.name}: ${error.message}` : error.name;
+  return String(error);
+}
+
 function sessionStore(): Storage | null {
   try {
     return window.sessionStorage;
@@ -59,43 +85,67 @@ export function lazyPage<C extends ComponentType<any>>(load: () => Promise<C>) {
         // The page is going away; never resolve, so nothing flashes first.
         return new Promise<{ default: C }>(() => undefined);
       }
-      throw error;
+      throw new PageFileError(error);
     }
   });
 }
 
-interface BoundaryState {
-  failed: boolean;
-}
+type BoundaryState = { failed: false } | { failed: true; error: unknown };
 
-/** What a screen that could not be loaded shows instead of a white page. */
+/** What a screen that could not be loaded, or broke, shows instead of a white
+ * page. React 19 still reports the caught error to the console itself. */
 class PageLoadBoundary extends Component<{ children: ReactNode }, BoundaryState> {
   override state: BoundaryState = { failed: false };
 
-  static getDerivedStateFromError(): BoundaryState {
-    return { failed: true };
+  static getDerivedStateFromError(error: unknown): BoundaryState {
+    return { failed: true, error };
   }
 
   override render() {
     if (!this.state.failed) return this.props.children;
-    return <PageFailed />;
+    if (this.state.error instanceof PageFileError) return <PageNotLoaded />;
+    return <PageCrashed error={this.state.error} />;
   }
 }
 
-/** A function component so it can use the reader's language; the boundary
- * itself has to be a class. No <main> of its own: some screens are drawn
- * inside App's. */
-function PageFailed() {
+function ReloadButton() {
+  const t = useT();
+  return (
+    <button className="link-button" onClick={() => window.location.reload()} type="button">
+      {t('Reload')}
+    </button>
+  );
+}
+
+// Function components so they can use the reader's language; the boundary
+// itself has to be a class. No <main> of their own: some screens are drawn
+// inside App's.
+
+function PageNotLoaded() {
   const t = useT();
   return (
     <section aria-labelledby="page-failed-heading">
       <h2 id="page-failed-heading">{t('This page did not load')}</h2>
       <p className="empty" role="alert">
         {t('The connection dropped, or the site was updated while this tab was open.')}{' '}
-        <button className="link-button" onClick={() => window.location.reload()} type="button">
-          {t('Reload')}
-        </button>
+        <ReloadButton />
       </p>
+    </section>
+  );
+}
+
+function PageCrashed({ error }: { error: unknown }) {
+  const t = useT();
+  return (
+    <section aria-labelledby="page-failed-heading">
+      <h2 id="page-failed-heading">{t('This page hit an error')}</h2>
+      <p className="empty" role="alert">
+        {t(
+          'Something on this page broke. If reloading does not fix it, send the site owner a screenshot of this message.',
+        )}{' '}
+        <ReloadButton />
+      </p>
+      <p className="error">{crashLine(error)}</p>
     </section>
   );
 }

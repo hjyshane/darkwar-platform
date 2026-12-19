@@ -128,6 +128,7 @@ export const ko: Catalog = {
   'The connection dropped, or the site was updated while this tab was open.':
     '연결이 끊겼거나, 이 탭이 열려 있는 동안 사이트가 업데이트되었어요.',
   'This page did not load': '페이지를 불러오지 못했어요',
+  'This page hit an error': '페이지에서 오류가 났어요',
   'This ranking · weekly': '이 랭킹 · 주간',
   'This week': '이번 주',
   Thu: '목',
@@ -1507,6 +1508,8 @@ export const ko: Catalog = {
     '계획을 연 뒤 다른 사람이 바꿔서 앵커를 옮기지 않았어요. 계획을 다시 불러왔어요.',
   "Someone else moved this plan's anchor. It has been reloaded.":
     '다른 사람이 이 계획의 앵커를 옮겼어요. 계획을 다시 불러왔어요.',
+  'Something on this page broke. If reloading does not fix it, send the site owner a screenshot of this message.':
+    '이 페이지에서 문제가 생겼어요. 새로고침으로 해결되지 않으면 이 메시지를 캡처해서 사이트 관리자에게 보내 주세요.',
   'Something this needs first has no cost in the catalogue ({kind} {subject}, level {level}); it is left out past there.':
     '선행 조건 중 카탈로그에 비용이 없는 항목이 있어요 ({kind} {subject}, 레벨 {level}). 그 이후는 제외돼요.',
   'Soonest to end first.': '곧 끝나는 순.',

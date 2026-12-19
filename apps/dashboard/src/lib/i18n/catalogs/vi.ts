@@ -128,6 +128,7 @@ export const vi: Catalog = {
   'The connection dropped, or the site was updated while this tab was open.':
     'Mất kết nối, hoặc trang web đã được cập nhật khi thẻ này đang mở.',
   'This page did not load': 'Không tải được trang này',
+  'This page hit an error': 'Trang này gặp lỗi',
   'This ranking · weekly': 'Bảng xếp hạng này · hàng tuần',
   'This week': 'Tuần này',
   Thu: 'T5',
@@ -1517,6 +1518,8 @@ export const vi: Catalog = {
     'Người khác đã thay đổi kế hoạch này từ khi bạn mở, nên điểm neo không được di chuyển. Đã tải lại.',
   "Someone else moved this plan's anchor. It has been reloaded.":
     'Người khác đã di chuyển điểm neo của kế hoạch này. Đã tải lại.',
+  'Something on this page broke. If reloading does not fix it, send the site owner a screenshot of this message.':
+    'Đã có lỗi trên trang này. Nếu tải lại không khắc phục được, hãy gửi ảnh chụp màn hình thông báo này cho quản trị viên trang.',
   'Something this needs first has no cost in the catalogue ({kind} {subject}, level {level}); it is left out past there.':
     'Một thứ cần trước không có chi phí trong danh mục ({kind} {subject}, cấp {level}); phần sau đó bị bỏ qua.',
   'Soonest to end first.': 'Sắp kết thúc trước.',
