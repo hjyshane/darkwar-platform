@@ -129,6 +129,7 @@ export const fr: Catalog = {
   'The connection dropped, or the site was updated while this tab was open.':
     'La connexion a été perdue, ou le site a été mis à jour pendant que cet onglet était ouvert.',
   'This page did not load': "Cette page n'a pas pu se charger",
+  'This page hit an error': 'Cette page a rencontré une erreur',
   'This ranking · weekly': 'Ce classement · hebdo',
   'This week': 'Cette semaine',
   Thu: 'jeu.',
@@ -1545,6 +1546,8 @@ export const fr: Catalog = {
     "Quelqu'un d'autre a modifié ce plan depuis que vous l'avez ouvert, l'ancre n'a donc pas été déplacée. Il a été rechargé.",
   "Someone else moved this plan's anchor. It has been reloaded.":
     "Quelqu'un d'autre a déplacé l'ancre de ce plan. Il a été rechargé.",
+  'Something on this page broke. If reloading does not fix it, send the site owner a screenshot of this message.':
+    "Quelque chose a planté sur cette page. Si recharger ne suffit pas, envoyez une capture d'écran de ce message au responsable du site.",
   'Something this needs first has no cost in the catalogue ({kind} {subject}, level {level}); it is left out past there.':
     "Un prérequis n'a pas de coût dans le catalogue ({kind} {subject}, niveau {level}) ; il est ignoré au-delà.",
   'Soonest to end first.': "Fin la plus proche d'abord.",

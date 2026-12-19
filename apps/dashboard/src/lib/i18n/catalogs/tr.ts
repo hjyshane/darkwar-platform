@@ -127,6 +127,7 @@ export const tr: Catalog = {
   'The connection dropped, or the site was updated while this tab was open.':
     'Bağlantı koptu ya da bu sekme açıkken site güncellendi.',
   'This page did not load': 'Bu sayfa yüklenemedi',
+  'This page hit an error': 'Bu sayfada bir hata oluştu',
   'This ranking · weekly': 'Bu sıralama · haftalık',
   'This week': 'Bu hafta',
   Thu: 'Per',
@@ -1522,6 +1523,8 @@ export const tr: Catalog = {
     'Sen açtıktan sonra başka biri bu planı değiştirdi, bu yüzden çapa taşınmadı. Plan yeniden yüklendi.',
   "Someone else moved this plan's anchor. It has been reloaded.":
     'Başka biri bu planın çapasını taşıdı. Plan yeniden yüklendi.',
+  'Something on this page broke. If reloading does not fix it, send the site owner a screenshot of this message.':
+    'Bu sayfada bir şey bozuldu. Yeniden yüklemek düzeltmezse bu mesajın ekran görüntüsünü site yöneticisine gönderin.',
   'Something this needs first has no cost in the catalogue ({kind} {subject}, level {level}); it is left out past there.':
     'Bunun önce gerektirdiği bir şeyin katalogda maliyeti yok ({kind} {subject}, seviye {level}); oradan sonrası dışarıda bırakıldı.',
   'Soonest to end first.': 'En erken biten önce.',

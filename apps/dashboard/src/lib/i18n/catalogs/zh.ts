@@ -126,6 +126,7 @@ export const zh: Catalog = {
   'The connection dropped, or the site was updated while this tab was open.':
     '连接已断开，或在此标签页打开期间网站已更新。',
   'This page did not load': '此页面未能加载',
+  'This page hit an error': '此页面出错了',
   'This ranking · weekly': '本排行 · 每周',
   'This week': '本周',
   Thu: '周四',
@@ -1475,6 +1476,8 @@ export const zh: Catalog = {
     '在你打开此规划后，其他人修改了它，因此锚点未移动。已重新加载。',
   "Someone else moved this plan's anchor. It has been reloaded.":
     '其他人移动了此规划的锚点。已重新加载。',
+  'Something on this page broke. If reloading does not fix it, send the site owner a screenshot of this message.':
+    '此页面出现了问题。如果重新加载仍无法解决，请将此消息的截图发给网站管理员。',
   'Something this needs first has no cost in the catalogue ({kind} {subject}, level {level}); it is left out past there.':
     '某项前置条件在目录中没有消耗数据（{kind} {subject}，{level} 级）；从那里起不再计入。',
   'Soonest to end first.': '最早结束的在前。',

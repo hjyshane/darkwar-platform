@@ -128,6 +128,7 @@ export const de: Catalog = {
   'The connection dropped, or the site was updated while this tab was open.':
     'Die Verbindung ist abgebrochen oder die Seite wurde aktualisiert, während dieser Tab offen war.',
   'This page did not load': 'Diese Seite wurde nicht geladen',
+  'This page hit an error': 'Auf dieser Seite ist ein Fehler aufgetreten',
   'This ranking · weekly': 'Diese Rangliste · wöchentlich',
   'This week': 'Diese Woche',
   Thu: 'Do',
@@ -1532,6 +1533,8 @@ export const de: Catalog = {
     'Jemand anderes hat diesen Plan geändert, seit du ihn geöffnet hast, daher wurde der Anker nicht verschoben. Er wurde neu geladen.',
   "Someone else moved this plan's anchor. It has been reloaded.":
     'Jemand anderes hat den Anker dieses Plans verschoben. Er wurde neu geladen.',
+  'Something on this page broke. If reloading does not fix it, send the site owner a screenshot of this message.':
+    'Auf dieser Seite ist etwas kaputtgegangen. Wenn Neuladen nicht hilft, schick dem Betreiber der Seite einen Screenshot dieser Meldung.',
   'Something this needs first has no cost in the catalogue ({kind} {subject}, level {level}); it is left out past there.':
     'Etwas, das vorher nötig ist, hat keine Kosten im Katalog ({kind} {subject}, Stufe {level}); ab dort wird es ausgelassen.',
   'Soonest to end first.': 'Was zuerst endet, zuerst.',
