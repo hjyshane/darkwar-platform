@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(30);
+select plan(32);
 
 -- A admin, O officer (main Opal). G and G2 were made by game sign-in, each with
 -- its character. G3 was made by a scan of Opal, which O already held, so it got
@@ -14,17 +14,20 @@ insert into public.players (player_id, server_id, game_uid, current_name, power)
   ('00000000-0000-4000-8000-000000404b02', 580, 9404000000000002, 'Gee Two', 80),
   ('00000000-0000-4000-8000-000000404b03', 580, 9404000000000003, 'Opal', 70);
 
-insert into auth.users (id, instance_id, aud, role, email)
-select v.id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', v.email
+-- Game-made accounts carry the app_metadata the Edge Function writes (0365).
+insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data)
+select v.id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', v.email,
+       case when v.game then '{"provider": "email", "made_by_game": true}'::jsonb
+            else '{"provider": "email"}'::jsonb end
 from (values
-    ('00000000-0000-4000-8000-000000404a01'::uuid, 'merge-admin@test.invalid'),
-    ('00000000-0000-4000-8000-000000404a02', 'merge-officer@test.invalid'),
-    ('00000000-0000-4000-8000-000000404d01', 'game-9404000000000001@game.invalid'),
-    ('00000000-0000-4000-8000-000000404d02', 'game-9404000000000002@game.invalid'),
-    ('00000000-0000-4000-8000-000000404d03', 'merge-e@test.invalid'),
-    ('00000000-0000-4000-8000-000000404d04', 'merge-w@test.invalid'),
-    ('00000000-0000-4000-8000-000000404d05', 'game-9404000000000003@game.invalid')
-  ) as v(id, email);
+    ('00000000-0000-4000-8000-000000404a01'::uuid, 'merge-admin@test.invalid', false),
+    ('00000000-0000-4000-8000-000000404a02', 'merge-officer@test.invalid', false),
+    ('00000000-0000-4000-8000-000000404d01', 'game-9404000000000001@game.invalid', true),
+    ('00000000-0000-4000-8000-000000404d02', 'game-9404000000000002@game.invalid', true),
+    ('00000000-0000-4000-8000-000000404d03', 'merge-e@test.invalid', false),
+    ('00000000-0000-4000-8000-000000404d04', 'merge-w@test.invalid', false),
+    ('00000000-0000-4000-8000-000000404d05', 'game-9404000000000003@game.invalid', true)
+  ) as v(id, email, game);
 
 insert into public.alliances (alliance_id, server_id, external_id, current_name) values
   ('00000000-0000-4000-8000-000000404c01', 580, 'merge404x', 'Other X');
@@ -87,7 +90,8 @@ select ok(
   not has_function_privilege('anon', 'public.merge_game_account(uuid, uuid)', 'execute')
   and not has_function_privilege('anon', 'public.accounts_for_merge()', 'execute')
   and not has_function_privilege('authenticated', 'internal.app_role_rank(public.app_role)', 'execute')
-  and not has_function_privilege('authenticated', 'internal.app_users_refuse_merged()', 'execute'),
+  and not has_function_privilege('authenticated', 'internal.app_users_refuse_merged()', 'execute')
+  and not has_function_privilege('authenticated', 'internal.made_by_game(uuid)', 'execute'),
   'anon calls neither merge function; the helpers are the definers'' alone');
 
 set local role authenticated;
@@ -232,6 +236,20 @@ select is(
 select is(
   (select role::text from public.app_users where user_id = '00000000-0000-4000-8000-000000404d03'),
   'member', 'a lower role never lowers E');
+
+-- E now holds a made_account sign-in, but E is still an email account: being
+-- game-made is the account's own app_metadata, not a login row it was handed.
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-4000-8000-000000404a01');
+select is(
+  (select made_by_game from public.accounts_for_merge()
+    where user_id = '00000000-0000-4000-8000-000000404d03'),
+  false, 'holding a made_account sign-in does not make E game-made in the picker');
+select throws_ok(
+  $$ select public.merge_game_account('00000000-0000-4000-8000-000000404d03',
+                                      '00000000-0000-4000-8000-000000404d04') $$,
+  '22023', null, 'nor can E then be merged away and closed');
+reset role;
 
 -- ------------------------------------------- the comment author stays put
 select pg_temp.act_as('00000000-0000-4000-8000-000000404a01');

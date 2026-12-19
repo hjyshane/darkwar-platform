@@ -182,6 +182,23 @@ begin
 end;
 $$;
 
+-- Whether game-login made this account: the app_metadata flag the Edge Function
+-- writes at sign-up (0365), which only the service key can set. NOT a
+-- made_account login row: a merge can hand one of those to an email account
+-- (the character's holder is someone else), and that account must not then
+-- look game-made to the picker or to the guard below.
+create function internal.made_by_game(p_user uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((select a.raw_app_meta_data -> 'made_by_game' = 'true'::jsonb
+                     from auth.users a where a.id = p_user), false)
+$$;
+revoke all on function internal.made_by_game(uuid) from public, anon, authenticated;
+
 -- Every account an admin could merge from or into: game-made ones first.
 create function public.accounts_for_merge()
 returns table (user_id uuid, email text, display_name text, role public.app_role,
@@ -193,15 +210,16 @@ security definer
 set search_path = ''
 as $$
   select a.id, a.email::text, u.display_name, u.role,
-         g.game_uid is not null, g.game_uid,
+         p.made, g.game_uid,
          coalesce(pm.current_name, pg.current_name),
          coalesce(pm.server_id, pg.server_id),
          a.created_at, a.last_sign_in_at
   from auth.users a
+  cross join lateral (select internal.made_by_game(a.id) as made) p
   left join public.app_users u on u.user_id = a.id
   left join lateral (
     select x.game_uid from internal.game_logins x
-     where x.user_id = a.id and x.made_account
+     where p.made and x.user_id = a.id and x.made_account
      order by x.created_at
      limit 1
   ) g on true
@@ -211,7 +229,7 @@ as $$
     and public.current_app_role() = 'admin'
     and not exists (select 1 from internal.merged_accounts m where m.user_id = a.id)
     and (u.role is null or u.role not in ('collector_service', 'analyst_service'))
-  order by g.game_uid is null, lower(coalesce(u.display_name, a.email::text, ''))
+  order by not p.made, lower(coalesce(u.display_name, a.email::text, ''))
 $$;
 revoke all on function public.accounts_for_merge() from public, anon;
 grant execute on function public.accounts_for_merge() to authenticated;
@@ -261,10 +279,12 @@ begin
      from (select x.game_uid from internal.game_logins x
             where x.user_id = p_from order by x.game_uid) g;
 
-  if not exists (select 1 from internal.game_logins x
-                  where x.user_id = p_from and x.made_account) then
+  if not internal.made_by_game(p_from) then
     raise exception 'only an account made by signing in with the game is merged'
       using errcode = '22023';
+  end if;
+  if exists (select 1 from internal.merged_accounts m where m.user_id = p_from) then
+    raise exception 'that account was already merged' using errcode = '22023';
   end if;
   if not exists (select 1 from auth.users a where a.id = p_into)
      or exists (select 1 from internal.merged_accounts m where m.user_id = p_into) then
