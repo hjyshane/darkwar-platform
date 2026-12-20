@@ -175,6 +175,7 @@ QR 그리는 `qrcode`는 QR을 열 때만 불러온다(따로 10 kB gzip 조각)
 - `gift_apply_answer('key_expired')`: 그 건은 시도로 세지 않고 큐로 되돌리고, 키에 만료 표시, Sender는 계속 간다.
   **단, 하루 안에 저장한 키가 10006이면 Sender를 끈다** — 새 키가 거절되는 건 키 만료가 아니라 2026-10-10처럼
   Gift Center가 요청 모양을 바꾼 것이다. `halted_reason`에 "less than a day ago"가 남는다.
+  (0405부터: 30분 안에 다른 캐릭터의 키가 받아졌으면 끄지 않는다 — 아래 0405.)
 - `gift_send_next`: 만료된 키의 건은 보내지 않는다. 그 사람의 건은 `queued`로 기다리고, 새 키를 저장하면
   **Claim을 다시 누르지 않아도** 나간다.
 - 화면: 내 계정의 Gift Center key 목록에 "key expired {date}: link again", 간부 Gift codes 표의 Key 열에 `expired · Replace`.
@@ -609,3 +610,29 @@ select case
 
 파일: `supabase/migrations/20260728000396_site_daily_value_pass.sql`, `supabase/tests/396_site_daily_value_pass_test.sql`(375·376의 읽기 수도),
 `apps/dashboard/src/features/account/SiteDailySetting.tsx`와 `catalogs/*.ts`.
+
+## 0405: 새 키 하나가 거절돼도, 다른 키가 방금 받아졌으면 Sender를 끄지 않는다
+
+2026-12-18 16:57Z에 Sender가 "10006 … for a key saved less than a day ago"로 스스로 꺼졌다. 원인은 Gift Center가 아니라
+**키 하나**였다: 579 서버 멤버가 16:57:07에 키를 저장했고, 자동 Claim이 5초 뒤 FROST15를 보내 10006을 받았다. 7분 전
+(16:49–16:50)에는 다른 캐릭터의 키가 `ok`와 E006을 받았으니 요청 모양은 멀쩡했다. 그 키는 다른 저장 키의 복사본도 아니었고
+그 캐릭터의 첫 키였다 — 오타, 다른 계정의 키, 또는 모르는 지역 상점의 키로 보인다(붙여넣기 칸은 키가 그 캐릭터의 것인지
+확인할 수 없다; QR은 상점이 캐릭터를 알려 준다). Sender는 약 31시간 꺼져 있었다.
+
+- `gift_apply_answer('key_expired')`: 하루 안에 저장한 global 키가 10006이어도, **다른 캐릭터의 요청이 최근 30분 안에
+  `done`(ok) 또는 `already`(E006)로 끝났으면** 그 키만의 문제로 본다 — 키에 만료 표시, 건은 큐로, Sender는 계속.
+  건의 `last_error`는 "the Gift Center refused this new key while taking others: link it again". 만료 표시라서 0379 알림이
+  멤버에게 다시 연결하라고 알린다.
+- 30분 안에 받아진 다른 키가 없을 때만 예전처럼 끈다. `halted_reason`에 "and no other key was taken in the last 30 minutes"가 붙는다.
+- 같은 캐릭터의 답은 세지 않는다(방금 키를 바꿨을 수 있다). E004/E005(`invalid`/`expired`)도 세지 않는다 — Gift Center가
+  키를 코드보다 먼저 확인하는지 모른다.
+- **그대로인 약점**: 하루 넘은 키의 10006은 예전부터 Sender를 끄지 않으므로, Gift Center가 정말 바뀌면 오래된 키들이 하나씩 전부
+  만료 표시된다(알림도 그만큼). 다른 키들에 연속으로 10006이 나면 끄는 장치는 아직 없다.
+- 꺼졌을 때 먼저 볼 것: 꺼지기 직전 다른 키의 답.
+  `select coalesce(c.finished_at, c.started_at, c.created_at) at, c.game_uid, c.status, left(coalesce(c.last_error, c.result::text), 60) from public.gift_code_claims c where c.result is not null order by 1 desc limit 20;`
+  (`started_at`만으로 거르지 않는다 — 큐로 되돌릴 때 지워지는 경로가 있다.) 다른 키가 `ok`/E006이면 키 문제다:
+  그 키가 하루를 넘기면 Sender를 켜도 안전하다(다음 10006은 그 사람만 만료).
+- 주인 몫: `db push`(0405). 수집기 재시작·대시보드 변경 없음.
+
+파일: `supabase/migrations/20260728000405_gift_fresh_key_refusal_checks_other_keys.sql`,
+`supabase/tests/405_gift_fresh_key_refusal_test.sql`.
