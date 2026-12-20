@@ -12993,6 +12993,21 @@ export type Database = {
     Functions: {
       account_in_view: { Args: { p_user: string }; Returns: boolean }
       account_name_in_view: { Args: { p_user: string }; Returns: string }
+      accounts_for_merge: {
+        Args: never
+        Returns: {
+          created_at: string
+          display_name: string
+          email: string
+          game_uid: number
+          last_sign_in_at: string
+          made_by_game: boolean
+          main_player_name: string
+          main_server_id: number
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }[]
+      }
       active_alliance: { Args: never; Returns: string }
       activity_day_of: { Args: { ts: string }; Returns: string }
       activity_points: {
@@ -13478,6 +13493,10 @@ export type Database = {
           watchtower_gained: number
           watchtower_level: number
         }[]
+      }
+      merge_game_account: {
+        Args: { p_from: string; p_into: string }
+        Returns: Json
       }
       migration_alliance_stats: {
         Args: {

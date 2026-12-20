@@ -65,6 +65,9 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   // join_codes still keys on the role directly (0021), not a capability.
   { group: 'access', id: 'join-codes-heading', heading: 'Invitations', requires: adminOnly },
   { group: 'access', id: 'departed-heading', heading: 'Left the alliance', requires: null },
+  // merge_game_account() is admin-only (0404): it decides which account a
+  // character's game scan opens.
+  { group: 'access', id: 'merge-accounts-heading', heading: 'Merge accounts', requires: adminOnly },
   // activity_events, activity_scores -> members.manage. Read-only, but the
   // requirement is named rather than left null: `null` here means "showing
   // this to anyone who can reach the page is fine", and a table of who has
