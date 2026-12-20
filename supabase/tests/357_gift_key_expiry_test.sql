@@ -129,16 +129,19 @@ select is(
   null, 'and it is no longer expired');
 reset role;
 
--- --------------------------------- a key refused on the day it was saved: stop
+-- ------------- a second player refused right after the first, nothing between: stop
+-- (0357 stopped here because this key was saved today; since 0406 it stops
+-- because it is a different player's key refused right after 9355000000000001's.)
 select internal.gift_apply_answer('00000000-0000-4000-8000-000000357f02', 'key_expired',
   '{"code":10006,"message":"system fail"}', '10006: system fail');
 
 select ok(
-  (select not enabled and halted_reason like '%less than a day ago%' from internal.gift_runner),
-  'a fresh key refused stops the sender: the Gift Center has changed, not the key');
+  (select not enabled and halted_reason like '%two different players in a row%'
+     from internal.gift_runner),
+  'a second player refused right after the first stops the sender: the Gift Center has changed');
 select is(
   (select expired_at from public.gift_player_keys where game_uid = 9355000000000002),
-  null, 'and the fresh key is not blamed');
+  null, 'and the second key is not blamed');
 
 select * from finish();
 rollback;

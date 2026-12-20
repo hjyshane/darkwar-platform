@@ -80,17 +80,21 @@ select is((select enabled from internal.gift_runner), true,
 select isnt(
   (select expired_at from public.gift_player_keys where game_uid = 9361000000000002),
   null, 'that key is marked expired');
+-- (0361 said "may not take VN keys"; VN keys have been taken since 2026-12-15,
+-- and since 0406 a refused new key says the same thing whatever its store.)
 select ok(
-  (select last_error like '%VN-store key%' from public.gift_code_claims
+  (select last_error = 'the Gift Center refused this new key: link it again'
+     from public.gift_code_claims
     where claim_id = '00000000-0000-4000-8000-000000361f01'),
-  'and its claim says the Gift Center may not take VN keys');
+  'and its claim says to link it again');
 
--- ------------------------------------------- a fresh global key: still stops
+-- -------------------- a different player refused right after it: stops (0406)
 select internal.gift_apply_answer('00000000-0000-4000-8000-000000361f02', 'key_expired',
   '{"code":10006,"message":"system fail"}', '10006: system fail');
 select ok(
-  (select not enabled and halted_reason like '%less than a day ago%' from internal.gift_runner),
-  'a global key saved today and refused still stops the sender (0357)');
+  (select not enabled and halted_reason like '%two different players in a row%'
+     from internal.gift_runner),
+  'a global key refused right after the VN one, nothing taken between, stops the sender');
 
 -- ------------------------------------------------------------- the list
 insert into public.gift_extra_players (alliance_id, game_uid, label)

@@ -175,7 +175,7 @@ QR 그리는 `qrcode`는 QR을 열 때만 불러온다(따로 10 kB gzip 조각)
 - `gift_apply_answer('key_expired')`: 그 건은 시도로 세지 않고 큐로 되돌리고, 키에 만료 표시, Sender는 계속 간다.
   **단, 하루 안에 저장한 키가 10006이면 Sender를 끈다** — 새 키가 거절되는 건 키 만료가 아니라 2026-10-10처럼
   Gift Center가 요청 모양을 바꾼 것이다. `halted_reason`에 "less than a day ago"가 남는다.
-  (0405부터: 30분 안에 다른 캐릭터의 키가 받아졌으면 끄지 않는다 — 아래 0405.)
+  (0406부터: 한 사람의 키 거절로는 끄지 않는다. 다른 두 사람이 연달아 거절될 때만 끈다 — 아래 0406.)
 - `gift_send_next`: 만료된 키의 건은 보내지 않는다. 그 사람의 건은 `queued`로 기다리고, 새 키를 저장하면
   **Claim을 다시 누르지 않아도** 나간다.
 - 화면: 내 계정의 Gift Center key 목록에 "key expired {date}: link again", 간부 Gift codes 표의 Key 열에 `expired · Replace`.
@@ -613,6 +613,8 @@ select case
 
 ## 0405: 새 키 하나가 거절돼도, 다른 키가 방금 받아졌으면 Sender를 끄지 않는다
 
+(**0406이 이 규칙을 대체했다.** 아래는 기록으로 남긴다.)
+
 2026-12-18 16:57Z에 Sender가 "10006 … for a key saved less than a day ago"로 스스로 꺼졌다. 원인은 Gift Center가 아니라
 **키 하나**였다: 579 서버 멤버가 16:57:07에 키를 저장했고, 자동 Claim이 5초 뒤 FROST15를 보내 10006을 받았다. 7분 전
 (16:49–16:50)에는 다른 캐릭터의 키가 `ok`와 E006을 받았으니 요청 모양은 멀쩡했다. 그 키는 다른 저장 키의 복사본도 아니었고
@@ -634,5 +636,38 @@ select case
   그 키가 하루를 넘기면 Sender를 켜도 안전하다(다음 10006은 그 사람만 만료).
 - 주인 몫: `db push`(0405). 수집기 재시작·대시보드 변경 없음.
 
-파일: `supabase/migrations/20260728000405_gift_fresh_key_refusal_checks_other_keys.sql`,
-`supabase/tests/405_gift_fresh_key_refusal_test.sql`.
+파일: `supabase/migrations/20260728000405_gift_fresh_key_refusal_checks_other_keys.sql`
+(테스트 `405_gift_fresh_key_refusal_test.sql`은 0406에서 지웠다 — 그 규칙이 더는 없다).
+
+## 0406: 한 사람의 키 거절은 Sender를 끄지 않는다 — 다른 사람들에게 계속 보내서 판단한다
+
+0405는 2026-12-20에도 모두의 코드를 몇 시간 붙잡았다. 같은 579 멤버가 키를 다시 저장했고(12-20 01:46Z) 그 키도 10006.
+나머지 키는 전부 받아지고 있었다. 왜 반복됐나:
+
+- 끌 때 그 키는 만료 표시를 안 하고 건도 큐에 그대로 둔다. 큐는 오래된 건부터 보내므로 **Turn on을 누를 때마다 같은 건이
+  먼저 나가 다시 10006 → 다시 꺼짐**. 키가 하루가 될 때까지 반복.
+- 0405의 "30분 안에 다른 키가 받아짐"은 보낼 게 없을 때 늘 비어 있다 — 새 멤버가 키를 연결하는 바로 그때.
+
+이제:
+
+- **10006은 키가 새것이든 오래됐든, global이든 VN이든 그 사람 몫이다.** 키에 만료 표시(0379 알림이 다시 연결하라고 알림),
+  그 건은 큐로, 다른 사람들 건은 계속 나간다. 건의 `last_error`는 새 키면 "the Gift Center refused this new key: link it again",
+  아니면 "key expired: link it again".
+- 다른 사람들의 답이 판단한다. `internal.gift_runner.refused_game_uid`/`refused_at`에 마지막으로 거절된 사람을 기억한다.
+  - 다른 사람 키가 받아짐(`ok`/E006) → Gift Center는 멀쩡하다. 기억을 지운다.
+  - **다른 사람이 바로 이어서 거절**(사이에 받아진 키 없음, 1시간 안) → Gift Center가 바뀐 것으로 본다(2026-10-10처럼).
+    Sender를 끈다. `halted_reason`: "… for two different players in a row, with no key taken between …". 두 번째 사람의
+    키는 만료 표시하지 않고 건도 그대로 — Turn on 뒤 그 건이 먼저 나가는 게 곧 손으로 확인하는 한 번이다.
+- 1시간: 할 일 없을 때 며칠 간격으로 들어온 엉뚱한 키 두 개를 Gift Center 변화로 읽지 않으려고. 진짜 변화라면 새 코드가
+  모두에게 5초 간격으로 나가니 몇 초 안에 두 사람이 연달아 거절된다.
+- Sender를 켜거나 끄면 기억이 사라진다(`set_gift_runner`만 `updated_at`을 쓴다). 그래서 Turn on은 깨끗하게 시작하고 같은 건에서
+  다시 꺼지는 반복이 없다.
+- E004/E005는 받아짐으로도 거절로도 세지 않는다(Gift Center가 키를 코드보다 먼저 확인하는지 모른다).
+- 포기한 것: Gift Center가 정말 바뀌었으면, 끄기 전에 **첫 번째 사람**의 키는 이미 만료 표시되고 알림이 간다. 그 사람은 다시
+  연결하면 된다. 0405의 약점(오래된 키가 하나씩 전부 만료)은 이제 두 번째에서 멈춘다.
+- 꺼졌을 때 볼 것: `halted_reason`이 "two different players"면 두 사람 다 키 문제일 수도 있다. 위 0405의 쿼리로 직전 답을 보고,
+  한 사람의 요청을 손으로 확인(아무 코드나 넣어 E004가 나오는지)한 뒤 Turn on.
+- 주인 몫: `db push`(0405가 아직이면 0405와 0406이 함께 올라간다). 수집기 재시작·대시보드 변경 없음.
+
+파일: `supabase/migrations/20260728000406_gift_one_refused_key_never_stops_the_sender.sql`,
+`supabase/tests/406_gift_one_refused_key_test.sql`. 테스트 357·361의 마지막 단계는 0406 규칙에 맞게 고쳤다.
