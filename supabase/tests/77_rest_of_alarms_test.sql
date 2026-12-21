@@ -9,7 +9,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(9);
+select plan(11);
 
 insert into public.notification_channels (channel, webhook_url) values
   ('alarm', 'https://discord.test/webhooks/alarm'),
@@ -65,6 +65,19 @@ select is(
   'nothing is queued until the detector runs');
 
 select is(internal.detect_player_claims(), 1, 'a pending claim is announced once');
+
+-- The parts a saved template may use (0412).
+select is(
+  (select vars - 'filed' from public.notification_outbox where event = 'player_claim'),
+  '{"member": "member 00000000", "name": "Shane"}'::jsonb,
+  'a claim names the account and the character for a template (0412)');
+select is(
+  (select vars - 'signed_up' from public.notification_outbox where event = 'new_signup')
+    || jsonb_build_object('signed_up_is_a_time',
+         (select vars ->> 'signed_up' ~ '^\d{4}-\d\d-\d\d \d\d:\d\dZ$'
+            from public.notification_outbox where event = 'new_signup')),
+  '{"account": "00000000", "signed_up_is_a_time": true}'::jsonb,
+  'a sign-up gives the account and when it signed up (0412)');
 
 -- ----------------------------------------------------------------- reminders
 insert into public.schedule_categories (category, label, channel)

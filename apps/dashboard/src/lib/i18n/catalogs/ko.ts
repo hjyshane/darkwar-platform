@@ -3270,7 +3270,6 @@ export const ko: Catalog = {
   'Insert:': '넣기:',
   '{title} and {body} are the title and message as the sender writes them, so “🛡 {title}” keeps the wording and adds a shield.':
     '{title}과 {body}는 보내는 쪽이 쓰는 원래 제목과 메시지예요. 그래서 “🛡 {title}”라고 쓰면 원래 문구에 방패만 붙어요.',
-  'This message offers only those two for now.': '이 메시지는 아직 이 두 가지만 쓸 수 있어요.',
   Mentions: '태그',
   'Stop mentioning role {role}': '역할 {role} 태그 빼기',
   'Add a role': '역할 추가',

@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(45);
+select plan(47);
 
 -- ---------------------------------------------------------------- set-up
 
@@ -269,6 +269,21 @@ select ok(
      from public.notification_outbox
     where player_id = '00000000-0000-4000-8000-000000367b01' and event = 'shield_alert'),
   'the text has the end as a countdown, the base, and how old the reading is');
+select is(
+  (select vars from public.notification_outbox
+    where player_id = '00000000-0000-4000-8000-000000367b01' and event = 'shield_alert'),
+  jsonb_build_object(
+    'name', 'Shield\_y', 'status', 'ending',
+    'ends_in', '<t:' || extract(epoch from now() + interval '60 minutes')::bigint || ':R>',
+    'ends_at', '<t:' || extract(epoch from now() + interval '60 minutes')::bigint || ':F>',
+    'coords', '#580 X:321 Y:654',
+    'seen', '<t:' || extract(epoch from now() - interval '2 hours')::bigint || ':R>'),
+  'the same parts, apart, for a saved template (0412)');
+select is(
+  (select vars ->> 'status' from public.notification_outbox
+    where player_id = '00000000-0000-4000-8000-000000367b07' and event = 'shield_alert'),
+  'ended',
+  'the end itself says ended (0412)');
 
 select is(internal.detect_shield_alerts(), 0, 'the next minute sends nothing again');
 

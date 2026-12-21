@@ -3194,7 +3194,6 @@ export const zh: Catalog = {
   'Insert:': '插入：',
   '{title} and {body} are the title and message as the sender writes them, so “🛡 {title}” keeps the wording and adds a shield.':
     '{title} 和 {body} 是发送方原本写的标题和消息，所以“🛡 {title}”会保留原文并加上一个盾牌。',
-  'This message offers only those two for now.': '这条消息目前只提供这两个。',
   Mentions: '提及',
   'Stop mentioning role {role}': '不再提及角色 {role}',
   'Add a role': '添加角色',

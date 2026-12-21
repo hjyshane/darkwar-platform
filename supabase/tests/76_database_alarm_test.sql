@@ -11,7 +11,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(6);
+select plan(7);
 
 -- The stamp trigger (0135) replaces a supplied heartbeat with server time,
 -- which is exactly what this fixture must not have: a collector that went
@@ -55,6 +55,11 @@ select is(
   'sync_stalled:00000000-0000-4000-8000-0000000da001:2026-08-16T04:05:00+00:00',
   'keyed on the heartbeat that stopped, in the shape notify/worker.py writes - '
   'the two sides must agree or an outage is announced twice');
+
+select is(
+  (select vars from public.notification_outbox where event = 'sync_stalled'),
+  '{"collector": "silent-one", "since": "2026-08-16 04:05Z"}'::jsonb,
+  'and carries the collector and the heartbeat for a saved template (0412)');
 
 select is(
   internal.detect_sync_stalled(), 0,

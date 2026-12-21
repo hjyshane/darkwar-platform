@@ -3295,7 +3295,6 @@ export const tr: Catalog = {
   'Insert:': 'Ekle:',
   '{title} and {body} are the title and message as the sender writes them, so “🛡 {title}” keeps the wording and adds a shield.':
     '{title} ve {body}, gönderenin yazdığı başlık ve mesajdır; yani “🛡 {title}” ifadeyi korur ve bir kalkan ekler.',
-  'This message offers only those two for now.': 'Bu mesaj şimdilik yalnızca bu ikisini sunuyor.',
   Mentions: 'Anmalar',
   'Stop mentioning role {role}': '{role} rolünü anmayı bırak',
   'Add a role': 'Rol ekle',

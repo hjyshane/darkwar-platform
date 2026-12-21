@@ -287,7 +287,6 @@ function MessageEditor({
               '{title} and {body} are the title and message as the sender writes them, so “🛡 {title}” keeps the wording and adds a shield.',
               { title: '{title}', body: '{body}' },
             )}
-            {entry.sender === 'database' && ` ${t('This message offers only those two for now.')}`}
           </p>
 
           <fieldset>

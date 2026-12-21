@@ -447,7 +447,7 @@ const CAPABILITIES = [
   },
 ];
 
-/** `internal.discord_message_catalog` (0410), every entry, as the screen reads it. */
+/** `internal.discord_message_catalog` (0410; the database's placeholders 0412), every entry, as the screen reads it. */
 const DISCORD_CATALOG = [
   ['notices', 'collector', ['title', 'body', 'text', 'link'], 'Bear hunt tonight', 10],
   [
@@ -478,21 +478,63 @@ const DISCORD_CATALOG = [
     'Large Treasure Spots · #580 · 2',
     50,
   ],
-  ['member_attacked', 'database', ['title', 'body'], 'Under attack — Ann', 60],
-  ['shield_alert', 'database', ['title', 'body'], 'Shield ending — Ann', 70],
-  ['gift_key_expired', 'database', ['title', 'body'], 'Gift Center key expired — Ann', 80],
+  [
+    'member_attacked',
+    'database',
+    [
+      'title',
+      'body',
+      'name',
+      'coords',
+      'attacks',
+      'last_attack',
+      'rallies',
+      'rally_by',
+      'rally_at',
+      'scouts',
+      'attackers',
+    ],
+    'Under attack — Ann',
+    60,
+  ],
+  [
+    'shield_alert',
+    'database',
+    ['title', 'body', 'name', 'status', 'ends_in', 'ends_at', 'coords', 'seen'],
+    'Shield ending — Ann',
+    70,
+  ],
+  [
+    'gift_key_expired',
+    'database',
+    ['title', 'body', 'name', 'expired', 'link'],
+    'Gift Center key expired — Ann',
+    80,
+  ],
   [
     'gift_key_expired_officers',
     'database',
-    ['title', 'body'],
-    'Gift Center keys expired — 2 members',
+    ['title', 'body', 'count', 'names', 'link'],
+    'Gift Center keys expired — 2 members to remind',
     90,
   ],
-  ['player_claim', 'database', ['title', 'body'], 'Character claim waiting', 100],
-  ['new_signup', 'database', ['title', 'body'], 'New sign-up waiting', 110],
+  [
+    'player_claim',
+    'database',
+    ['title', 'body', 'member', 'name', 'filed'],
+    'Player link requested',
+    100,
+  ],
+  [
+    'new_signup',
+    'database',
+    ['title', 'body', 'account', 'signed_up'],
+    'Someone is waiting for access',
+    110,
+  ],
   ['data_stalled', 'collector', ['title', 'body', 'collector', 'since'], 'Collection stopped', 120],
-  ['sync_stalled', 'database', ['title', 'body'], 'Collector offline', 130],
-  ['disk_high', 'database', ['title', 'body'], 'Database disk filling up', 140],
+  ['sync_stalled', 'database', ['title', 'body', 'collector', 'since'], 'Collection stopped', 130],
+  ['disk_high', 'database', ['title', 'body', 'size', 'limit'], 'Database is nearly full', 140],
 ].map(([event, sender, placeholders, sampleTitle, order]) => ({
   event,
   sender,

@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(29);
+select plan(30);
 
 -- ---------------------------------------------------------------- set-up
 
@@ -210,6 +210,16 @@ select is(
     || 'Base: #580 X:426 Y:434' || chr(10)
     || 'If you dropped it yourself by attacking, ignore this.',
   'a broken shield: when it was first seen open, and when it was meant to end');
+select is(
+  (select o.vars from public.notification_outbox o
+    where o.player_id = '00000000-0000-4000-8000-000000398b01'),
+  jsonb_build_object(
+    'name', 'Fighter', 'status', 'down',
+    'ends_in', '<t:' || pg_temp.epoch(pg_temp.t0() + interval '2 days') || ':R>',
+    'ends_at', '<t:' || pg_temp.epoch(pg_temp.t0() + interval '2 days') || ':F>',
+    'coords', '#580 X:426 Y:434',
+    'seen', '<t:' || pg_temp.epoch(pg_temp.t0() - interval '5 minutes') || ':R>'),
+  'its parts for a template: down, the lost shield''s end, first seen open (0412)');
 select ok(
   (select o.body like '%Its shield ended <t:' || pg_temp.epoch(pg_temp.t0() - interval '1 hour') || ':F>.%'
      from public.notification_outbox o

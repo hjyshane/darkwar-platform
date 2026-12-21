@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(44);
+select plan(45);
 
 -- ---------------------------------------------------------------- set-up
 
@@ -175,6 +175,15 @@ select is((select body from public.notification_outbox
     || 'By: Raider [ENM] #585 ×2, Other [ENM] #585.' || chr(10)
     || 'Base: #580 X:426 Y:434',
   'the body counts the window only, at the base they have now, with who hit them');
+select is((select vars from public.notification_outbox
+            where event = 'member_attacked' and player_id = '00000000-0000-4000-8000-000000397b01'),
+  jsonb_build_object(
+    'name', 'Victim', 'coords', '#580 X:426 Y:434',
+    'attacks', '3',
+    'last_attack', '<t:' || extract(epoch from pg_temp.t0() - interval '30 seconds')::bigint || ':R>',
+    'rallies', '0', 'rally_by', null, 'rally_at', null, 'scouts', '1',
+    'attackers', 'Raider [ENM] #585 ×2, Other [ENM] #585'),
+  'the same parts, apart, for a saved template; no rally, so none named (0412)');
 select is((select channel from public.notification_outbox
             where event = 'member_attacked' and player_id = '00000000-0000-4000-8000-000000397b01'),
   't397', 'it goes to the alliance''s channel for it');
