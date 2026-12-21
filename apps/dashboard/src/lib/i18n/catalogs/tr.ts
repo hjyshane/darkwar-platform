@@ -3316,4 +3316,21 @@ export const tr: Catalog = {
   'How it will look in Discord': 'Discord’da nasıl görünecek',
   'Notifies nobody.': 'Kimseye bildirim gitmez.',
   'Notifies: {who}.': 'Bildirim gider: {who}.',
+  'No Discord bot is set up, so roles and channels cannot be listed.':
+    'Discord botu kurulu değil, bu yüzden roller ve kanallar listelenemiyor.',
+  'Add one Discord channel by pasting its webhook URL. After that the bot lists the server’s roles and channels.':
+    'Önce bir Discord kanalını webhook URL’sini yapıştırarak ekleyin. Sonrasında bot sunucunun rollerini ve kanallarını listeler.',
+  'The bot is not in this alliance’s Discord server, or cannot see it.':
+    'Bot bu ittifakın Discord sunucusunda değil ya da sunucuyu göremiyor.',
+  'This alliance’s webhooks post into more than one Discord server. Keep the channels of one.':
+    'Bu ittifakın webhook’ları birden fazla Discord sunucusuna gönderiyor. Yalnızca birinin kanallarını tutun.',
+  'Discord could not be read: {error}': 'Discord okunamadı: {error}',
+  'Reading the Discord server…': 'Discord sunucusu okunuyor…',
+  'Roles and channels of {server}, read': '{server} rolleri ve kanalları, okundu:',
+  'the Discord server': 'Discord sunucusu',
+  'Invite the bot': 'Botu davet et',
+  'Read again': 'Yeniden oku',
+  'Pick a role…': 'Bir rol seçin…',
+  'Paste a role ID instead': 'Bunun yerine rol kimliği yapıştır',
+  'Paste a role': 'Rol yapıştır',
 };

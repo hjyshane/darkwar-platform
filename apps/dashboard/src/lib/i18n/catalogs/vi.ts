@@ -3308,4 +3308,21 @@ export const vi: Catalog = {
   'How it will look in Discord': 'Hiển thị trên Discord',
   'Notifies nobody.': 'Không báo cho ai.',
   'Notifies: {who}.': 'Báo cho: {who}.',
+  'No Discord bot is set up, so roles and channels cannot be listed.':
+    'Chưa thiết lập bot Discord nên không thể liệt kê vai trò và kênh.',
+  'Add one Discord channel by pasting its webhook URL. After that the bot lists the server’s roles and channels.':
+    'Hãy thêm một kênh Discord bằng cách dán URL webhook của nó trước. Sau đó bot sẽ liệt kê vai trò và kênh của máy chủ.',
+  'The bot is not in this alliance’s Discord server, or cannot see it.':
+    'Bot không ở trong máy chủ Discord của liên minh này hoặc không thể thấy nó.',
+  'This alliance’s webhooks post into more than one Discord server. Keep the channels of one.':
+    'Webhook của liên minh này đăng vào nhiều máy chủ Discord. Hãy chỉ giữ kênh của một máy chủ.',
+  'Discord could not be read: {error}': 'Không đọc được Discord: {error}',
+  'Reading the Discord server…': 'Đang đọc máy chủ Discord…',
+  'Roles and channels of {server}, read': 'Vai trò và kênh của {server}, đọc lúc',
+  'the Discord server': 'máy chủ Discord',
+  'Invite the bot': 'Mời bot',
+  'Read again': 'Đọc lại',
+  'Pick a role…': 'Chọn vai trò…',
+  'Paste a role ID instead': 'Dán ID vai trò thay thế',
+  'Paste a role': 'Dán vai trò',
 };

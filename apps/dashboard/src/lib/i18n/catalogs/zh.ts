@@ -3215,4 +3215,21 @@ export const zh: Catalog = {
   'How it will look in Discord': '在 Discord 中的样子',
   'Notifies nobody.': '不通知任何人。',
   'Notifies: {who}.': '通知：{who}。',
+  'No Discord bot is set up, so roles and channels cannot be listed.':
+    '尚未设置 Discord 机器人，无法列出角色和频道。',
+  'Add one Discord channel by pasting its webhook URL. After that the bot lists the server’s roles and channels.':
+    '先粘贴一个 Discord 频道的 Webhook URL 来添加它。之后机器人会列出服务器的角色和频道。',
+  'The bot is not in this alliance’s Discord server, or cannot see it.':
+    '机器人不在该联盟的 Discord 服务器中，或无法看到它。',
+  'This alliance’s webhooks post into more than one Discord server. Keep the channels of one.':
+    '该联盟的 Webhook 发往多个 Discord 服务器。请只保留其中一个服务器的频道。',
+  'Discord could not be read: {error}': '无法读取 Discord：{error}',
+  'Reading the Discord server…': '正在读取 Discord 服务器…',
+  'Roles and channels of {server}, read': '{server} 的角色和频道，读取于',
+  'the Discord server': 'Discord 服务器',
+  'Invite the bot': '邀请机器人',
+  'Read again': '重新读取',
+  'Pick a role…': '选择角色…',
+  'Paste a role ID instead': '改为粘贴角色 ID',
+  'Paste a role': '粘贴角色',
 };

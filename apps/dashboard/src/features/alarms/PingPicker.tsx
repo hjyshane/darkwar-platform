@@ -1,5 +1,11 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
+import { DiscordDirectoryNotice, DiscordRoleSelect } from '../../components/DiscordDirectory';
 import { Select } from '../../components/ui/Select';
+import {
+  pickableRoles,
+  useDirectoryAutoRefresh,
+  useDiscordDirectory,
+} from '../../lib/discordDirectory';
 import { type EntryPingMode, type PingChoice, roleIsBad } from './ping';
 
 /** Whom an alarm pings (0380): nobody, @everyone, or a role by its ID — and,
@@ -19,6 +25,12 @@ export function PingPicker<M extends EntryPingMode>({
   boardText,
 }: PingPickerProps<M>) {
   const formId = useId();
+  // The server's roles by name (0411), read once a role is wanted.
+  const directory = useDiscordDirectory(value.mode === 'role');
+  useDirectoryAutoRefresh(value.mode === 'role' ? directory.data : undefined);
+  const roles = pickableRoles(directory.data);
+  const [typing, setTyping] = useState(false);
+  const byName = value.mode === 'role' && roles.length > 0 && !typing;
   return (
     <>
       <div className="row">
@@ -35,7 +47,17 @@ export function PingPicker<M extends EntryPingMode>({
             <option value="role">A role</option>
           </Select>
         </div>
-        {value.mode === 'role' && (
+        {byName && (
+          <DiscordRoleSelect
+            id={`${formId}-role`}
+            label="Role"
+            onChange={(role) => onChange({ ...value, role })}
+            placeholder="Pick a role…"
+            roles={roles}
+            value={value.role.trim()}
+          />
+        )}
+        {value.mode === 'role' && !byName && (
           <div className="field">
             <label htmlFor={`${formId}-role`}>Role ID</label>
             <input
@@ -48,11 +70,19 @@ export function PingPicker<M extends EntryPingMode>({
           </div>
         )}
       </div>
-      {value.mode === 'role' && (
+      {byName && (
+        <button className="link-button switch-link" onClick={() => setTyping(true)} type="button">
+          Type a role ID instead
+        </button>
+      )}
+      {value.mode === 'role' && !byName && (
         <p className="subtle">
           In Discord: Settings → Advanced → Developer Mode on, then right-click the role → Copy Role
           ID.
         </p>
+      )}
+      {value.mode === 'role' && directory.data !== undefined && (
+        <DiscordDirectoryNotice directory={directory.data} />
       )}
       {value.mode === 'everyone' && (
         <p className="subtle">Every member of the server who can see the channel is notified.</p>

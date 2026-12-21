@@ -3291,4 +3291,21 @@ export const ko: Catalog = {
   'How it will look in Discord': '디스코드에서 보일 모습',
   'Notifies nobody.': '아무도 알림을 받지 않아요.',
   'Notifies: {who}.': '알림 대상: {who}.',
+  'No Discord bot is set up, so roles and channels cannot be listed.':
+    '디스코드 봇이 설정되지 않아 역할과 채널 목록을 불러올 수 없어요.',
+  'Add one Discord channel by pasting its webhook URL. After that the bot lists the server’s roles and channels.':
+    '먼저 디스코드 채널 하나를 웹훅 URL로 붙여 넣어 추가하세요. 그다음부터는 봇이 서버의 역할과 채널을 보여 줘요.',
+  'The bot is not in this alliance’s Discord server, or cannot see it.':
+    '봇이 이 연맹의 디스코드 서버에 없거나 서버를 볼 수 없어요.',
+  'This alliance’s webhooks post into more than one Discord server. Keep the channels of one.':
+    '이 연맹의 웹훅이 디스코드 서버 여러 곳으로 가고 있어요. 한 서버의 채널만 남기세요.',
+  'Discord could not be read: {error}': '디스코드를 읽지 못했어요: {error}',
+  'Reading the Discord server…': '디스코드 서버를 읽는 중…',
+  'Roles and channels of {server}, read': '{server}의 역할·채널, 읽은 때:',
+  'the Discord server': '디스코드 서버',
+  'Invite the bot': '봇 초대하기',
+  'Read again': '다시 읽기',
+  'Pick a role…': '역할 고르기…',
+  'Paste a role ID instead': '대신 역할 ID 붙여 넣기',
+  'Paste a role': '역할 붙여 넣기',
 };

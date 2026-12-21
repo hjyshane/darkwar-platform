@@ -96,6 +96,42 @@ complete list, so a command deleted from the registry disappears from Discord.
   has. The router answers that case with an ephemeral "I do not have a command
   called X any more" rather than silence, because silence reads as an outage.
 
+## Reading the server: roles and channels (0411)
+
+Settings pick Discord roles and channels **by name**: Discord messages and the
+alarm boards' role ping list the server's roles, and Discord notifications lists
+its channels and has the bot make the webhook in the one picked. The Worker
+still reads nothing — this is the database, through pg_net, with the bot token
+the gift-code feed already stores (`internal.gift_discord_feed`, set by
+`internal.set_gift_discord_feed`; runbook `gift-codes.md`). No token, no lists:
+the screens fall back to pasting an ID or a webhook URL, as before.
+
+- **Which server** is learned from the alliance's own webhooks (a webhook URL
+  answers with its server and channel, no token needed), never typed, so one
+  alliance cannot point the bot at another's server. An alliance with no
+  webhook yet pastes one URL first; after that the lists appear.
+- **Permissions, per alliance server.** The bot user must be in the server
+  (`bot` scope) with View Channels and, to make webhooks, **Manage Webhooks**:
+  `permissions=536937472`. The screen shows an invite link with the server
+  already chosen when the bot is missing; re-authorising a bot that is already
+  in the server with that link updates its role's permissions. Giving the bot's
+  role Manage Webhooks by hand does the same. A channel whose overrides hide it
+  from the bot lists, but the webhook is refused there (403, the screen says
+  which permission).
+- **What is kept.** `internal.discord_directory`, one row per alliance: server
+  name, roles (no managed integration roles in the pickers), text, announcement
+  and category channels, and which Discord channel each named webhook posts
+  into. Asked on opening a picker when the last read is over an hour old, or on
+  "Read again"; answers settle when the screen polls and, as a backstop, every
+  minute (`discord-directory-settle` cron).
+- **Who.** Reading: officers and admins (`discord.messages` or
+  `schedule.manage`). Making a webhook writes `notification_channels`, so it is
+  admin-only like pasting a URL. Nothing returns the bot token or a webhook
+  token to the browser.
+- **Discord's limits.** A channel holds 15 webhooks (error 30007, said as
+  such); a server rate-limits webhook creation, which is why a second "Make the
+  webhook" for the same name waits for the first.
+
 ## `/gear` is a placeholder
 
 The numbers in `src/commands/gear.ts` are **invented** and are not the real

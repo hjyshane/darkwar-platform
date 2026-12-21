@@ -222,10 +222,12 @@ QR 그리는 `qrcode`는 QR을 열 때만 불러온다(따로 10 kB gzip 조각)
    10분에 50개를 넘는 대화가 오가면 읽기가 밀린다. 전용 채널이면 봇은 그 채널만 본다. 한 공지 채널은 여러 채널로 Follow할 수 있다.
 2. 우리 봇을 `bot` 범위로 우리 서버에 초대한다. 슬래시 명령(`applications.commands`)만으로 들어와 있으면 봇 사용자가 없다.
    - Developer Portal(discord.com/developers/applications) → 우리 앱 → **OAuth2 → URL Generator** → Scopes: `bot`,
-     `applications.commands` → Bot Permissions: **View Channels**, **Read Message History** → 아래 URL을 열고 연맹 서버 선택 → 승인.
+     `applications.commands` → Bot Permissions: **View Channels**, **Read Message History**, **Manage Webhooks** → 아래 URL을 열고 연맹 서버 선택 → 승인.
      (서버의 Manage Server 권한 필요.) 직접 만들면:
-     `https://discord.com/oauth2/authorize?client_id=<앱 ID>&scope=bot%20applications.commands&permissions=66560`
-     (66560 = View Channel 1024 + Read Message History 65536. 그 이상은 주지 않는다.)
+     `https://discord.com/oauth2/authorize?client_id=<앱 ID>&scope=bot%20applications.commands&permissions=536937472`
+     (536937472 = View Channel 1024 + Read Message History 65536 + Manage Webhooks 536870912. 그 이상은 주지 않는다.
+     Manage Webhooks는 0411부터: 설정에서 고른 채널에 봇이 웹훅을 만든다 — `discord-bot.md` «서버 읽기». 코드 읽기만
+     쓰는 서버라면 66560으로 충분하다.)
    - 그 채널이 일부 역할에만 보이면: 채널 설정 → 권한 → 봇(또는 봇 역할) 추가 → View Channel, Read Message History 허용.
      전용 채널이면 `@everyone`은 보기만, 봇도 보기만.
 3. Discord Developer Portal → 앱 → Bot → **Message Content Intent** 켜기 (100개 서버 미만 봇은 스위치만).

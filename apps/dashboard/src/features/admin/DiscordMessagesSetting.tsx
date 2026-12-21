@@ -1,4 +1,12 @@
 import { useRef, useState } from 'react';
+import { DiscordDirectoryNotice, DiscordRoleSelect } from '../../components/DiscordDirectory';
+import {
+  type DiscordDirectory,
+  pickableRoles,
+  roleNames,
+  useDirectoryAutoRefresh,
+  useDiscordDirectory,
+} from '../../lib/discordDirectory';
 import { useT } from '../../lib/i18n';
 import type { Translate } from '../../lib/i18n/core';
 import { DiscordPreview } from './DiscordPreview';
@@ -60,6 +68,8 @@ export function DiscordMessagesSetting() {
   const catalog = useDiscordCatalog();
   const settings = useDiscordMessageSettings();
   const alliance = useAllianceKey();
+  const directory = useDiscordDirectory();
+  useDirectoryAutoRefresh(directory.data);
   const [chosen, setChosen] = useState<string | null>(null);
 
   if (catalog.isPending || settings.isPending) {
@@ -120,6 +130,7 @@ export function DiscordMessagesSetting() {
           // switching to an alliance whose settings are cached would otherwise
           // keep showing — and save — the previous alliance's draft.
           <MessageEditor
+            directory={directory.data}
             entry={entry}
             key={`${alliance ?? 'primary'}:${entry.event}`}
             saved={saved.get(entry.event)}
@@ -150,8 +161,16 @@ function testMessage(t: Translate, result: TestResult): string {
 function MessageEditor({
   entry,
   saved,
-}: { entry: CatalogEntry; saved: SavedSettings | undefined }) {
+  directory,
+}: {
+  entry: CatalogEntry;
+  saved: SavedSettings | undefined;
+  directory: DiscordDirectory | undefined;
+}) {
   const t = useT();
+  const roles = pickableRoles(directory);
+  const names = roleNames(directory);
+  const [pasting, setPasting] = useState(false);
   const initial = draftFrom(saved);
   const [draft, setDraft] = useState<Draft>(initial);
   const [roleText, setRoleText] = useState('');
@@ -284,10 +303,10 @@ function MessageEditor({
             {draft.roles.length > 0 && (
               <ul className="discord-messages__roles">
                 {draft.roles.map((role) => (
-                  <li key={role}>
-                    <code>{role}</code>
+                  <li key={role} title={role}>
+                    {names[role] === undefined ? <code>{role}</code> : `@${names[role]}`}
                     <button
-                      aria-label={t('Stop mentioning role {role}', { role })}
+                      aria-label={t('Stop mentioning role {role}', { role: names[role] ?? role })}
                       className="link-button"
                       onClick={() => update({ roles: draft.roles.filter((r) => r !== role) })}
                       type="button"
@@ -298,36 +317,63 @@ function MessageEditor({
                 ))}
               </ul>
             )}
-            <div className="row">
-              <label>
-                {t('Add a role')}
-                <input
-                  onChange={(event) => setRoleText(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault();
-                      addRoles();
-                    }
-                  }}
-                  placeholder="<@&123456789012345678>"
-                  value={roleText}
-                />
-              </label>
-              <button disabled={roleText.trim() === ''} onClick={addRoles} type="button">
-                {t('Add')}
-              </button>
-            </div>
-            {roleRejected.length > 0 && (
-              <p className="error">
-                {t('Not a role: {pieces}', { pieces: roleRejected.join(', ') })}
-              </p>
+            {roles.length > 0 && (
+              <DiscordRoleSelect
+                exclude={draft.roles}
+                label={t('Add a role')}
+                onChange={(role) => {
+                  if (role !== '' && !draft.roles.includes(role)) {
+                    update({ roles: [...draft.roles, role] });
+                  }
+                }}
+                placeholder={t('Pick a role…')}
+                roles={roles}
+                value=""
+              />
             )}
-            <p className="subtle">
-              {t(
-                'To get a role, send {code} in any Discord channel and paste what it posts, or copy the role’s ID with Developer Mode on.',
-                { code: '\\@RoleName' },
-              )}
-            </p>
+            {roles.length > 0 && !pasting ? (
+              <button
+                className="link-button switch-link"
+                onClick={() => setPasting(true)}
+                type="button"
+              >
+                {t('Paste a role ID instead')}
+              </button>
+            ) : (
+              <>
+                <div className="row">
+                  <label>
+                    {roles.length > 0 ? t('Paste a role') : t('Add a role')}
+                    <input
+                      onChange={(event) => setRoleText(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          addRoles();
+                        }
+                      }}
+                      placeholder="<@&123456789012345678>"
+                      value={roleText}
+                    />
+                  </label>
+                  <button disabled={roleText.trim() === ''} onClick={addRoles} type="button">
+                    {t('Add')}
+                  </button>
+                </div>
+                {roleRejected.length > 0 && (
+                  <p className="error">
+                    {t('Not a role: {pieces}', { pieces: roleRejected.join(', ') })}
+                  </p>
+                )}
+                <p className="subtle">
+                  {t(
+                    'To get a role, send {code} in any Discord channel and paste what it posts, or copy the role’s ID with Developer Mode on.',
+                    { code: '\\@RoleName' },
+                  )}
+                </p>
+              </>
+            )}
+            {directory !== undefined && <DiscordDirectoryNotice directory={directory} />}
           </fieldset>
 
           <fieldset>
@@ -415,7 +461,9 @@ function MessageEditor({
 
         <div className="discord-messages__preview">
           <h4>{t('Preview')}</h4>
-          {preview.data !== undefined && <DiscordPreview payload={preview.data} />}
+          {preview.data !== undefined && (
+            <DiscordPreview payload={preview.data} roleNames={names} />
+          )}
           {preview.isPending && <p className="empty loading">{t('Loading…')}</p>}
           {preview.error && (
             <p className="error">

@@ -46,4 +46,18 @@ describe('DiscordPreview', () => {
     expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeTruthy();
     expect(screen.getByText('Notifies nobody.')).toBeTruthy();
   });
+
+  it('names a role the bot has read, in the text and in who is notified', () => {
+    render(
+      <DiscordPreview
+        payload={{
+          content: '<@&300000000000000001> Ann left',
+          allowed_mentions: { parse: [], roles: ['300000000000000001'] },
+        }}
+        roleNames={{ '300000000000000001': 'R4' }}
+      />,
+    );
+    expect(screen.getByText('@R4')).toBeTruthy();
+    expect(screen.getByText('Notifies: @R4.')).toBeTruthy();
+  });
 });

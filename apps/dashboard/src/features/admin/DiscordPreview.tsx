@@ -23,7 +23,18 @@ function time(epoch: number, style: string | undefined): string {
   return at.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-export function renderDiscordText(text: string, keyPrefix = 'm'): ReactNode[] {
+/** A role mention as Discord shows it: its name when the bot has read the
+ *  server (0411), else the last digits of its ID. */
+function roleLabel(id: string, roles: Readonly<Record<string, string>>): string {
+  const name = roles[id];
+  return name === undefined ? `@…${id.slice(-4)}` : `@${name}`;
+}
+
+export function renderDiscordText(
+  text: string,
+  keyPrefix = 'm',
+  roles: Readonly<Record<string, string>> = {},
+): ReactNode[] {
   const out: ReactNode[] = [];
   let rest = text;
   let index = 0;
@@ -39,12 +50,12 @@ export function renderDiscordText(text: string, keyPrefix = 'm'): ReactNode[] {
     if (match[1] !== undefined) {
       out.push(<code key={key}>{whole.slice(1, -1)}</code>);
     } else if (match[2] !== undefined) {
-      out.push(<strong key={key}>{renderDiscordText(whole.slice(2, -2), key)}</strong>);
+      out.push(<strong key={key}>{renderDiscordText(whole.slice(2, -2), key, roles)}</strong>);
     } else if (match[3] !== undefined) {
       const split = whole.indexOf('](');
       out.push(
         <a href={whole.slice(split + 2, -1)} key={key} rel="noreferrer" target="_blank">
-          {renderDiscordText(whole.slice(1, split), key)}
+          {renderDiscordText(whole.slice(1, split), key, roles)}
         </a>,
       );
     } else if (match[4] !== undefined) {
@@ -56,7 +67,7 @@ export function renderDiscordText(text: string, keyPrefix = 'm'): ReactNode[] {
     } else if (match[7] !== undefined) {
       out.push(
         <span className="discord-preview__mention" key={key}>
-          @…{whole.slice(3, -1).slice(-4)}
+          {roleLabel(whole.slice(3, -1), roles)}
         </span>,
       );
     } else if (match[8] !== undefined) {
@@ -72,29 +83,40 @@ export function renderDiscordText(text: string, keyPrefix = 'm'): ReactNode[] {
         </span>,
       );
     } else {
-      out.push(<em key={key}>{renderDiscordText(whole.slice(1, -1), key)}</em>);
+      out.push(<em key={key}>{renderDiscordText(whole.slice(1, -1), key, roles)}</em>);
     }
     rest = rest.slice(match.index + whole.length);
   }
   return out;
 }
 
-function lines(text: string, keyPrefix: string): ReactNode[] {
+function lines(
+  text: string,
+  keyPrefix: string,
+  roles: Readonly<Record<string, string>>,
+): ReactNode[] {
   return text.split('\n').map((line, index) => (
     // biome-ignore lint/suspicious/noArrayIndexKey: lines have no identity of their own.
     <span className="discord-preview__line" key={`${keyPrefix}-${index}`}>
-      {line === '' ? '\u00a0' : renderDiscordText(line, `${keyPrefix}-${index}`)}
+      {line === '' ? '\u00a0' : renderDiscordText(line, `${keyPrefix}-${index}`, roles)}
     </span>
   ));
 }
 
-export function DiscordPreview({ payload }: { payload: DiscordPayload }) {
+export function DiscordPreview({
+  payload,
+  roleNames = {},
+}: {
+  payload: DiscordPayload;
+  /** Role id → name from the bot's read of the server (0411), when there is one. */
+  roleNames?: Readonly<Record<string, string>>;
+}) {
   const t = useT();
   const embed = payload.embeds?.[0];
   const allowed = payload.allowed_mentions ?? {};
   const notifies = [
     ...(allowed.parse?.includes('everyone') ? ['@everyone'] : []),
-    ...(allowed.roles ?? []).map((role) => `@…${role.slice(-4)}`),
+    ...(allowed.roles ?? []).map((role) => roleLabel(role, roleNames)),
     ...(allowed.users?.length ? [t('{count} members', { count: allowed.users.length })] : []),
   ];
   const name = payload.username ?? t('The webhook’s own name');
@@ -116,7 +138,7 @@ export function DiscordPreview({ payload }: { payload: DiscordPayload }) {
         <span className="discord-preview__badge">APP</span>
       </div>
       {payload.content !== undefined && (
-        <p className="discord-preview__content">{lines(payload.content, 'c')}</p>
+        <p className="discord-preview__content">{lines(payload.content, 'c', roleNames)}</p>
       )}
       {embed !== undefined && (
         <div
@@ -128,10 +150,12 @@ export function DiscordPreview({ payload }: { payload: DiscordPayload }) {
           }
         >
           {embed.title !== undefined && (
-            <p className="discord-preview__title">{renderDiscordText(embed.title, 't')}</p>
+            <p className="discord-preview__title">
+              {renderDiscordText(embed.title, 't', roleNames)}
+            </p>
           )}
           {embed.description !== undefined && (
-            <p className="discord-preview__body">{lines(embed.description, 'd')}</p>
+            <p className="discord-preview__body">{lines(embed.description, 'd', roleNames)}</p>
           )}
         </div>
       )}
