@@ -61,7 +61,7 @@ export function DiscordDirectoryNotice({ directory }: { directory: DiscordDirect
           </a>
         </>
       )}
-      {directory.bot && directory.problem !== 'no-webhook' && (
+      {directory.bot && (
         <>
           {' '}
           <button

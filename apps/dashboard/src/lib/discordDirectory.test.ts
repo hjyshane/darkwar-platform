@@ -5,6 +5,7 @@ import {
   channelGroups,
   channelName,
   needsRefresh,
+  newestCreate,
   pickableRoles,
   roleNames,
   suggestedName,
@@ -53,10 +54,31 @@ describe('needsRefresh', () => {
     expect(needsRefresh(directory(), NOW)).toBe(false);
   });
 
-  it('does not ask with no bot, while answers are out, or before a webhook exists', () => {
+  it('does not ask with no bot or while answers are out', () => {
     expect(needsRefresh(directory({ asked_at: null, bot: false }), NOW)).toBe(false);
     expect(needsRefresh(directory({ asked_at: null, pending: true }), NOW)).toBe(false);
-    expect(needsRefresh(directory({ asked_at: null, problem: 'no-webhook' }), NOW)).toBe(false);
+  });
+
+  it('asks again with no webhook, however recent the last ask: one may have been saved since', () => {
+    expect(needsRefresh(directory({ problem: 'no-webhook' }), NOW)).toBe(true);
+  });
+});
+
+describe('newestCreate', () => {
+  const made = (sent_at: string, error: string | null) => ({
+    channel: 'kill-day',
+    discord_channel: '411000000000000201',
+    sent_at,
+    done: true,
+    error,
+  });
+
+  it('is the latest by when it was sent, whatever the order', () => {
+    const failed = made('2026-12-21T12:00:00Z', '403');
+    const worked = made('2026-12-21T12:05:00Z', null);
+    expect(newestCreate([worked, failed])).toBe(worked);
+    expect(newestCreate([failed, worked])).toBe(worked);
+    expect(newestCreate([])).toBeNull();
   });
 });
 

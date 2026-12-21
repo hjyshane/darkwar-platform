@@ -69,10 +69,15 @@ export interface DiscordDirectory {
  *  channels change rarely; an hour keeps the bot from asking on every visit. */
 export const DIRECTORY_FRESH_MS = 60 * 60 * 1000;
 
-/** Whether opening a picker should ask Discord again. */
+/** Whether opening a picker should ask Discord again. "No webhook" always
+ *  asks: one may have been saved since, and with none the database asks
+ *  Discord nothing. */
 export function needsRefresh(directory: DiscordDirectory, now: number): boolean {
-  if (!directory.bot || directory.pending || directory.problem === 'no-webhook') {
+  if (!directory.bot || directory.pending) {
     return false;
+  }
+  if (directory.problem === 'no-webhook') {
+    return true;
   }
   const asked = directory.asked_at === null ? null : Date.parse(directory.asked_at);
   return asked === null || now - asked > DIRECTORY_FRESH_MS;
@@ -82,6 +87,16 @@ export function needsRefresh(directory: DiscordDirectory, now: number): boolean 
  *  (a bot's own role), highest first as Discord lists them. */
 export function pickableRoles(directory: DiscordDirectory | undefined): DiscordRole[] {
   return (directory?.roles ?? []).filter((role) => !role.managed);
+}
+
+/** The latest of these webhook requests, by when it was sent; null for none.
+ *  The database lists them newest first, but nothing here relies on that. */
+export function newestCreate(creates: DiscordCreate[]): DiscordCreate | null {
+  let newest: DiscordCreate | null = null;
+  for (const made of creates) {
+    if (newest === null || Date.parse(made.sent_at) > Date.parse(newest.sent_at)) newest = made;
+  }
+  return newest;
 }
 
 /** Role id → name, for chips and previews. */
@@ -175,17 +190,20 @@ export function useRefreshDiscordDirectory() {
   });
 }
 
-/** Ask Discord again once, when the last read is old or there was none. */
+/** Ask Discord again once per alliance, when the last read is old or there
+ *  was none. Switching alliance does not remount the screen, so the guard
+ *  remembers which alliance it asked for. */
 export function useDirectoryAutoRefresh(directory: DiscordDirectory | undefined): void {
   const refresh = useRefreshDiscordDirectory();
-  const asked = useRef(false);
+  const alliance = useAllianceId();
+  const asked = useRef(new Set<string | null>());
   useEffect(() => {
-    if (directory === undefined || asked.current) return;
+    if (directory === undefined || asked.current.has(alliance)) return;
     if (needsRefresh(directory, Date.now())) {
-      asked.current = true;
+      asked.current.add(alliance);
       refresh.mutate();
     }
-  }, [directory, refresh]);
+  }, [alliance, directory, refresh]);
 }
 
 export function useCreateDiscordWebhook() {

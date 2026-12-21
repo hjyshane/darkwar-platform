@@ -8,8 +8,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mock = vi.hoisted(() => ({
   rpc: vi.fn(),
+  upsert: vi.fn(),
   directory: null as Record<string, unknown> | null,
   channels: [] as Record<string, unknown>[],
+  alliance: 'a1',
 }));
 
 vi.mock('../../lib/supabase', () => {
@@ -20,6 +22,10 @@ vi.mock('../../lib/supabase', () => {
     query.select = () => query;
     query.order = () => query;
     query.limit = () => query;
+    query.upsert = (row: unknown) => {
+      mock.upsert(table, row);
+      return Promise.resolve({ error: null });
+    };
     return query;
   };
   return {
@@ -41,7 +47,11 @@ vi.mock('../../lib/supabase', () => {
 });
 vi.mock('../../lib/trackedServers', () => ({ useTrackedServers: () => [] }));
 vi.mock('../../lib/useMyAlliances', () => ({
-  useActiveAlliance: () => ({ active: { alliance_id: 'a1' }, alliances: [], switchTo: () => {} }),
+  useActiveAlliance: () => ({
+    active: { alliance_id: mock.alliance },
+    alliances: [],
+    switchTo: () => {},
+  }),
 }));
 
 import { NotificationsSetting } from './NotificationsSetting';
@@ -73,15 +83,22 @@ const DIRECTORY = {
 
 function draw() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const tree = () => (
     <QueryClientProvider client={client}>
       <NotificationsSetting />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const view = render(tree());
+  return { ...view, redraw: () => view.rerender(tree()) };
 }
+
+const refreshes = () =>
+  mock.rpc.mock.calls.filter(([name]) => name === 'refresh_discord_directory');
 
 beforeEach(() => {
   mock.rpc.mockClear();
+  mock.upsert.mockClear();
+  mock.alliance = 'a1';
   mock.directory = { ...DIRECTORY, creates: [] };
   mock.channels = [
     {
@@ -158,5 +175,55 @@ describe('NotificationsSetting with the bot', () => {
     draw();
     expect(await screen.findByLabelText('Webhook URL')).toBeTruthy();
     expect(screen.queryByLabelText('Discord channel')).toBeNull();
+  });
+
+  it('reads the server again as soon as the first webhook is saved', async () => {
+    mock.directory = { ...DIRECTORY, guild: null, channels: [], problem: 'no-webhook' };
+    draw();
+    // Opening the screen asks once: a webhook may have been saved elsewhere.
+    await waitFor(() => expect(refreshes()).toHaveLength(1));
+    fireEvent.change(await screen.findByLabelText('Webhook URL'), {
+      target: { value: 'https://discord.com/api/webhooks/2/y' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mock.upsert).toHaveBeenCalled());
+    await waitFor(() => expect(refreshes()).toHaveLength(2));
+  });
+
+  it('reports the newest webhook result: a retry that worked beats the failure before it', async () => {
+    mock.directory = {
+      ...DIRECTORY,
+      creates: [
+        {
+          channel: 'kill-day',
+          discord_channel: '411000000000000201',
+          sent_at: '2026-12-21T12:05:00Z',
+          done: true,
+          error: null,
+        },
+        {
+          channel: 'kill-day',
+          discord_channel: '411000000000000201',
+          sent_at: '2026-12-21T12:00:00Z',
+          done: true,
+          error: 'The bot is missing a permission there (403).',
+        },
+      ],
+    };
+    draw();
+    expect(
+      await screen.findByText(/Saved kill-day: the bot made its webhook in #Kill Day/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/No webhook for kill-day/)).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Give the bot Manage Webhooks' })).toBeNull();
+  });
+
+  it('switching alliance on the open screen reads the new alliance’s server too', async () => {
+    mock.directory = { ...DIRECTORY, asked_at: null };
+    const view = draw();
+    await waitFor(() => expect(refreshes()).toHaveLength(1));
+    mock.alliance = 'a2';
+    view.redraw();
+    await waitFor(() => expect(refreshes()).toHaveLength(2));
   });
 });

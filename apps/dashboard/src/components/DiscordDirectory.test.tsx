@@ -75,10 +75,10 @@ describe('DiscordDirectoryNotice', () => {
     );
   });
 
-  it('before any webhook, asks for one pasted URL and offers no re-read', () => {
+  it('before any webhook, asks for one pasted URL and can still read again', () => {
     wrap(<DiscordDirectoryNotice directory={{ ...READ, guild: null, problem: 'no-webhook' }} />);
     expect(screen.getByText(/Add one Discord channel by pasting its webhook URL/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Read again' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Read again' })).toBeTruthy();
   });
 
   it('while answers are out, says it is reading', () => {

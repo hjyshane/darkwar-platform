@@ -6,10 +6,12 @@ import { Select } from '../../components/ui/Select';
 import {
   channelGroups,
   channelName,
+  newestCreate,
   suggestedName,
   useCreateDiscordWebhook,
   useDirectoryAutoRefresh,
   useDiscordDirectory,
+  useRefreshDiscordDirectory,
 } from '../../lib/discordDirectory';
 import { supabase } from '../../lib/supabase';
 import { useTrackedServers } from '../../lib/trackedServers';
@@ -238,6 +240,7 @@ export function NotificationsSetting() {
   const directory = useDiscordDirectory();
   useDirectoryAutoRefresh(directory.data);
   const createWebhook = useCreateDiscordWebhook();
+  const refreshDirectory = useRefreshDiscordDirectory();
   const [pick, setPick] = useState('');
   const [pasting, setPasting] = useState(false);
   const [createFailed, setCreateFailed] = useState(false);
@@ -249,24 +252,27 @@ export function NotificationsSetting() {
   }
 
   // A webhook the bot was asked for lands a moment later: say so once, and
-  // reload the channel list it was saved into.
+  // reload the channel list it was saved into. Several finished at once (a
+  // reopened screen sees the last ten minutes'): the newest one speaks, so a
+  // retry that worked is not reported as the failure before it.
   const reported = useRef(new Set<string>());
   const creates = directory.data?.creates;
   useEffect(() => {
-    for (const made of creates ?? []) {
-      const key = `${made.channel}@${made.sent_at}`;
-      if (!made.done || reported.current.has(key)) continue;
-      reported.current.add(key);
-      const where = channelName(directory.data, made.discord_channel);
-      setCreateFailed(made.error !== null);
-      setFailed(made.error !== null);
-      setMessage(
-        made.error === null
-          ? `Saved ${made.channel}: the bot made its webhook in #${where ?? 'that channel'}. Use Send test to see it post.`
-          : `No webhook for ${made.channel}: ${made.error}`,
-      );
-      void queryClient.invalidateQueries({ queryKey: ['discord-notifications'] });
-    }
+    const finished = (creates ?? []).filter(
+      (made) => made.done && !reported.current.has(`${made.channel}@${made.sent_at}`),
+    );
+    const made = newestCreate(finished);
+    if (made === null) return;
+    for (const each of finished) reported.current.add(`${each.channel}@${each.sent_at}`);
+    const where = channelName(directory.data, made.discord_channel);
+    setCreateFailed(made.error !== null);
+    setFailed(made.error !== null);
+    setMessage(
+      made.error === null
+        ? `Saved ${made.channel}: the bot made its webhook in #${where ?? 'that channel'}. Use Send test to see it post.`
+        : `No webhook for ${made.channel}: ${made.error}`,
+    );
+    void queryClient.invalidateQueries({ queryKey: ['discord-notifications'] });
   }, [creates, directory.data, queryClient]);
 
   const saveChannel = useMutation({
@@ -289,6 +295,9 @@ export function NotificationsSetting() {
     onSuccess: () => {
       setUrl('');
       report(`Saved ${name.trim()}. Nothing has been posted yet — use Send test.`);
+      // Which server and channel the new webhook posts into: the first one
+      // is what lets the bot list roles and channels at all.
+      refreshDirectory.mutate();
     },
     onError: (mutationError: Error) => report(mutationError.message, true),
   });

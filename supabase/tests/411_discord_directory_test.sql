@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(42);
+select plan(45);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures: two alliances of ours, webhooks for each; a member, an officer, an
@@ -260,6 +260,22 @@ select pg_temp.answer('00000000-0000-4000-8000-0000004110a1', 'webhook', 404,
   '{"message": "Unknown Webhook", "code": 10015}');
 select is((pg_temp.dir('00000000-0000-4000-8000-0000004110a1')).problem, 'no-webhook',
   'every webhook deleted in Discord: the alliance is asked for a working one');
+
+-- A webhook pasted right after: the screen asks again at once, not in 15 s.
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-4000-8000-0000004110c2');
+select is(public.refresh_discord_directory(), 'sent',
+  'told it has no webhook, the alliance may ask again at once');
+reset role;
+select ok(
+  (select problem is null and last_error is null
+     from pg_temp.dir('00000000-0000-4000-8000-0000004110a1')),
+  'and "no webhook" is cleared while the webhooks are asked about');
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-4000-8000-0000004110c2');
+select is(public.refresh_discord_directory(), 'wait',
+  'but a second ask straight after that one waits as before');
+reset role;
 
 -- Back to a readable server for what follows.
 select pg_temp.unthrottle();

@@ -483,6 +483,8 @@ $$;
 -- Ask Discord again: every webhook of the alliance (which server, which
 -- channel), the bot's application, and the server itself when it is known.
 -- 'sent', 'wait' (asked in the last 15 seconds), 'no-bot', 'no-webhook'.
+-- An alliance told it has no webhook is not made to wait: the screen asks
+-- again the moment one is saved, and the last ask found nothing to send.
 create function public.refresh_discord_directory()
 returns text
 language plpgsql
@@ -504,7 +506,7 @@ begin
   on conflict (alliance_id) do nothing;
   select * into d from internal.discord_directory where alliance_id = v_alliance for update;
 
-  if d.asked_at > now() - interval '15 seconds' then
+  if d.asked_at > now() - interval '15 seconds' and d.problem is distinct from 'no-webhook' then
     return 'wait';
   end if;
 
@@ -552,9 +554,12 @@ begin
     perform internal.discord_ask_guild(v_alliance, d.guild_id, v_token);
   end if;
 
+  -- Webhooks were asked about, so "no webhook" no longer holds; the answers
+  -- say it again if none of them works.
   update internal.discord_directory
      set asked_at = now(), updated_at = now(),
-         problem = case when problem = 'no-bot' then null else problem end
+         problem = case when problem in ('no-bot', 'no-webhook') then null else problem end,
+         last_error = case when problem = 'no-webhook' then null else last_error end
    where alliance_id = v_alliance;
   return 'sent';
 end;
