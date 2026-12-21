@@ -3251,18 +3251,12 @@ export const ko: Catalog = {
   'Officer alerts': '간부 알림',
   'Collector and database': '수집기와 데이터베이스',
   'Could not load the Discord messages: {error}': '디스코드 메시지를 불러오지 못했어요: {error}',
-  'How each message reads in Discord, whom it mentions, its colour and the name it posts under, for the alliance you are viewing. A blank field keeps the wording the message has always had. Which channel a message goes to is set under Discord notifications. Alarms are worded on their boards.':
-    '지금 보고 있는 연맹의 디스코드 메시지마다 문구, 태그할 대상, 색, 올리는 이름을 정해요. 비워 둔 칸은 원래 문구 그대로예요. 어느 채널로 갈지는 Discord notifications에서 정하고, 알람 문구는 각 알람 보드에서 정해요.',
   'Discord messages': '디스코드 메시지',
   Customised: '수정됨',
   'Test sent. It shows up in Discord within a few seconds, marked as a test.':
     '테스트를 보냈어요. 몇 초 안에 디스코드에 테스트 표시와 함께 올라와요.',
   'A test of this message went out less than a minute ago.':
     '이 메시지 테스트를 1분 안에 이미 보냈어요.',
-  'This message is switched off or has no channel. Turn it on under Discord notifications first.':
-    '이 메시지는 꺼져 있거나 채널이 없어요. 먼저 Discord notifications에서 켜 주세요.',
-  'Its channel has no working webhook. An admin can fix that under Discord notifications.':
-    '채널에 쓸 수 있는 웹훅이 없어요. 관리자가 Discord notifications에서 고칠 수 있어요.',
   'Put “{message}” back to the wording it has always had, with no mentions or colour?':
     '“{message}”을(를) 태그와 색 없이 원래 문구로 되돌릴까요?',
   Message: '메시지',
@@ -3307,6 +3301,140 @@ export const ko: Catalog = {
   'Pick a role…': '역할 고르기…',
   'Paste a role ID instead': '대신 역할 ID 붙여 넣기',
   'Paste a role': '역할 붙여 넣기',
+  'A test for this channel was queued in the last ten minutes. It is posted within five minutes; press again after that to send another.':
+    '최근 10분 안에 이 채널의 테스트가 이미 대기열에 들어갔어요. 5분 안에 게시되니, 그 뒤에 다시 누르면 하나 더 보낼 수 있어요.',
+  'A webhook for this name is already on its way.': '이 이름의 웹훅을 이미 만들고 있어요.',
+  Actions: '작업',
+  'Add or replace a channel': '채널 추가 또는 교체',
+  'Asking Discord for a webhook in #{discord}…':
+    '#{discord}에 웹훅을 만들어 달라고 디스코드에 요청하는 중…',
+  'Calendar reminders': '캘린더 알림',
+  'Calendar reminders are worded, and mention roles, on each alarm board.':
+    '캘린더 알림의 문구와 태그할 역할은 각 알람 보드에서 정해요.',
+  'Changing how a message reads needs the “Word Discord messages” permission.':
+    '메시지 문구를 바꾸려면 “Word Discord messages” 권한이 필요해요.',
+  Channel: '채널',
+  'Channel for {message}': '{message} 채널',
+  'Channel test': '채널 테스트',
+  'Channel updated.': '채널을 바꿨어요.',
+  Channels: '채널',
+  'Could not load the Discord channels: {error}': '디스코드 채널을 불러오지 못했어요: {error}',
+  'Could not load the Discord log: {error}': '디스코드 기록을 불러오지 못했어요: {error}',
+  Delivery: '보내기',
+  'Discord channel': '디스코드 채널',
+  'Discord settings': '디스코드 설정',
+  'Enable {channel}': '{channel} 켜기',
+  Error: '오류',
+  'Every channel': '모든 채널',
+  'Every message': '모든 메시지',
+  Failed: '실패',
+  'Give the bot Manage Webhooks': '봇에 웹훅 관리 권한 주기',
+  'In Discord: channel settings → Integrations → Webhooks → New Webhook → Copy Webhook URL.':
+    '디스코드에서: 채널 설정 → 연동 → 웹후크 → 새 웹후크 → 웹후크 URL 복사.',
+  'Its channel has no working webhook. An admin can fix that on the Channels tab.':
+    '이 메시지의 채널에 작동하는 웹훅이 없어요. 관리자가 채널 탭에서 고칠 수 있어요.',
+  'Last delivered': '마지막 전달',
+  'Last error': '마지막 오류',
+  'Last queued:': '마지막으로 대기열에 들어간 때:',
+  Log: '기록',
+  'Make the webhook': '웹훅 만들기',
+  'Making…': '만드는 중…',
+  'Message test': '메시지 테스트',
+  'Message type': '메시지 종류',
+  Messages: '메시지',
+  'No Discord bot is set up (runbook: gift-codes).':
+    '디스코드 봇이 설정되어 있지 않아요 (런북: gift-codes).',
+  'No channel': '채널 없음',
+  'No channel yet. Add one below.': '아직 채널이 없어요. 아래에서 추가하세요.',
+  'No webhook for {name}: {error}': '{name}의 웹훅을 만들지 못했어요: {error}',
+  'Nothing queued yet.': '아직 보낸 것이 없어요.',
+  'Off.': '꺼져 있어요.',
+  'Off: nothing is sent to {channel}.': '꺼짐: {channel}(으)로 아무것도 보내지 않아요.',
+  On: '켜짐',
+  'On, but no channel is picked, so nothing is sent.':
+    '켜져 있지만 채널을 고르지 않아서 아무것도 보내지 않아요.',
+  'On, posting to {channel} (#{discord}).': '켜짐, {channel}(#{discord})로 올려요.',
+  'On, posting to {channel}.': '켜짐, {channel}(으)로 올려요.',
+  'Only an admin changes where a message goes.': '메시지를 보낼 곳은 관리자만 바꿀 수 있어요.',
+  'Only the newest {count} messages are listed.': '가장 최근 메시지 {count}개만 보여요.',
+  'Open the alarm boards': '알람 보드 열기',
+  'Paste a webhook URL instead': '대신 웹훅 URL 붙여 넣기',
+  'Pick a channel…': '채널 고르기…',
+  'Posts into': '올리는 곳',
+  Queued: '대기열 등록',
+  'Queued. It is posted within five minutes.': '대기열에 넣었어요. 5분 안에 게시돼요.',
+  'Remove {channel}? Its webhook URL is deleted here and cannot be read back: using that Discord channel again needs a new webhook.':
+    '{channel}을(를) 지울까요? 웹훅 URL은 여기서 삭제되고 다시 볼 수 없어요. 그 디스코드 채널을 다시 쓰려면 새 웹훅이 필요해요.',
+  'Removed {channel}.': '{channel}을(를) 지웠어요.',
+  'Saved {name}. Nothing has been posted yet — use Send test.':
+    '{name}을(를) 저장했어요. 아직 아무것도 올리지 않았어요. 테스트 보내기를 눌러 보세요.',
+  'Saved {name}: the bot made its webhook in #{discord}. Use Send test to see it post.':
+    '{name}을(를) 저장했어요: 봇이 #{discord}에 웹훅을 만들었어요. 테스트 보내기로 올라가는지 확인해 보세요.',
+  'Saved. It applies from the next pass.': '저장했어요. 다음 확인 때부터 적용돼요.',
+  'Search channels': '채널 검색',
+  'Search the log': '기록 검색',
+  'Send it': '보내기',
+  'Send test': '테스트 보내기',
+  'Send {message}': '{message} 보내기',
+  Sent: '보냄',
+  Tries: '시도',
+  'Used by': '쓰는 메시지',
+  Waiting: '대기 중',
+  'Webhook URL': '웹훅 URL',
+  'When it is sent': '언제 보내나요',
+  channels: '채널',
+  messages: '메시지',
+  never: '없음',
+  'not in the recent log': '최근 기록에 없음',
+  'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.':
+    '디스코드로 로그인했지만 가입 코드를 쓰지 않은 계정이에요. 그래서 아무것도 볼 수 없고 어느 표에도 남지 않아요. 계정마다 딱 한 번만 보내요. 다시 로그인해도 반복하지 않고, 코드를 쓰면 끝나요. 이름이나 이메일은 담지 않아요. 아직 여기 사람인지 확인되지 않았으니까요.',
+  'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.':
+    '계정 페이지에서 자기 캐릭터에 이 알림을 켠 멤버를 그 기지의 쉴드가 끝나기 1시간 전과 10분 전에 여기서 태그해요(시간은 멤버가 골라요). 이 연맹의 명단에 그 캐릭터가 있고, 계정에 디스코드가 연결된 경우에만 보내요. 쉴드는 지도에서 마지막으로 본 상태라서, 그 뒤 쉴드를 다시 켠 기지도 필요 없는 알림을 받을 수 있어요. 메시지에 그 정보가 얼마나 오래됐는지 나와요. 킬데이에는 쉴드가 켜진 채로 보였던 기지가 쉴드 없이 두 번 보이면 태그해요. 쉴드마다 한 번, 많아야 10분마다예요. 캘린더 알림처럼 데이터베이스가 보내요.',
+  'A notice, once it is live — one with a start date next Saturday waits until then. Fixing a typo does not post again; moving the start date does. Switching this on reaches back one week only, so it cannot empty months of standing notices into the channel.':
+    '공지가 게시되는 시점에 보내요. 시작일이 다음 주 토요일인 공지는 그날까지 기다려요. 오타를 고쳐도 다시 올리지 않지만, 시작일을 옮기면 다시 올려요. 이걸 켜면 일주일 전 것까지만 거슬러 올라가서, 몇 달 치 공지가 한꺼번에 채널에 쏟아지지 않아요.',
+  'Each channel is a webhook: anybody holding its URL can post there, so it is stored where only an admin can read it. Channel names are unique across alliances, so name them apart (for example ace-reports). A newly added alliance starts with everything off. Collector alerts follow the primary alliance’s routing.':
+    '채널 하나가 웹훅 하나예요. URL을 가진 사람은 누구든 그곳에 글을 올릴 수 있어서, 관리자만 읽을 수 있는 곳에 보관해요. 채널 이름은 모든 연맹에서 겹칠 수 없으니 구분해서 지으세요(예: ace-reports). 새로 추가한 연맹은 모두 꺼진 상태로 시작해요. 수집기 알림은 기본 연맹의 설정을 따라요.',
+  'Every Large Treasure Spot the sweep can see — the lanterns still hiding one and the spots already open — as a list of the game’s own coordinates (#580[X:456 Y:261]), one message per server whenever the list changes. Tick servers to hear about only those; none ticked means every server the sweep covers. Only while Season 4 is the current season; off-season it sends nothing even when switched on.':
+    '지도 탐색으로 보이는 모든 큰 보물 지점(아직 보물을 숨긴 등불과 이미 열린 지점)을 게임 좌표 그대로(#580[X:456 Y:261]) 목록으로 보내요. 목록이 바뀔 때마다 서버마다 메시지 하나예요. 서버를 체크하면 그 서버들만 받고, 아무것도 체크하지 않으면 탐색하는 모든 서버를 받아요. 시즌 4가 현재 시즌일 때만 보내요. 시즌이 아니면 켜 두어도 보내지 않아요.',
+  'Every expired key nobody was mentioned for — no site account (an invite-link key), no Discord linked, or the Gift key expired alert switched off — as one list, with the reason beside each name, so an officer can send a new invite link. Waits for 15 quiet minutes after the newest expiry so one code going out makes one message; an expiry an hour old goes out regardless. Only expiries from the last day: switching this on does not post old ones.':
+    '만료됐는데 아무도 태그되지 않은 키(사이트 계정 없음(초대 링크 키), 디스코드 미연결, 또는 선물 키 만료 알림 꺼짐)를 이유와 함께 이름별로 한 목록에 보내요. 간부가 새 초대 링크를 보낼 수 있게요. 마지막 만료 후 15분 동안 조용해지면 보내서, 코드 하나가 나갈 때 메시지도 하나예요. 한 시간 지난 만료는 그래도 보내요. 최근 하루의 만료만 보내서, 켜도 예전 것은 올리지 않아요.',
+  'On the kill day only (Saturday 02:00 to Sunday 02:00 UTC): when enemies hit a member’s base, the member is named here and mentioned if their account has Discord linked. A rally on them is told at once, with when it sets off; attacks at most every ten minutes per member, with a count and who hit them. Attacks land seconds after they show on the map, so this says “being hit”, not “coming”. Only what the collector’s map view sees: keep the hive on its screen. Sent by the database, like calendar reminders.':
+    '킬데이(토요일 02:00 ~ 일요일 02:00 UTC)에만 보내요. 적이 멤버의 기지를 치면 그 멤버 이름을 올리고, 계정에 디스코드가 연결돼 있으면 태그해요. 그 멤버를 노린 집결은 출발 시각과 함께 바로 알려요. 공격은 멤버당 많아야 10분마다, 횟수와 공격한 사람을 함께 알려요. 공격은 지도에 보인 지 몇 초 만에 들어오니 “공격받는 중”이지 “오는 중”이 아니에요. 수집기 지도 화면에 보이는 것만 알 수 있으니 하이브를 화면에 두세요. 캘린더 알림처럼 데이터베이스가 보내요.',
+  'One message per departure. Only when a complete roster capture confirms it, and only after six hours — a capture still in progress looks exactly like half the alliance leaving.':
+    '떠난 멤버마다 메시지 하나예요. 명단 수집이 끝까지 된 것으로 확인됐을 때만, 그리고 6시간이 지난 뒤에만 보내요. 아직 진행 중인 수집은 연맹 절반이 떠난 것과 똑같아 보이거든요.',
+  'One message per member waiting to be linked to a player. No time window: an old claim is the most overdue one, not the least. Deciding it is what stops it being pending.':
+    '플레이어 연결을 기다리는 멤버마다 메시지 하나예요. 기간 제한은 없어요. 오래된 요청일수록 덜 급한 게 아니라 가장 밀린 거니까요. 결정해야 대기 상태가 끝나요.',
+  'Reminders on schedule entries, at the times each entry asks for. The channel picked here is only the fallback — an entry follows its category’s channel, so one board can announce in its own place. A reminder missed while the collector was off is discarded, not sent late: it would announce something that already happened.':
+    '일정 항목의 알림을, 항목마다 정한 시각에 보내요. 여기서 고른 채널은 기본값일 뿐이에요. 항목은 분류의 채널을 따르니, 보드마다 다른 곳에 알릴 수 있어요. 수집기가 꺼져 있는 동안 놓친 알림은 늦게 보내지 않고 버려요. 이미 지난 일을 알리게 되니까요.',
+  'Ten minutes of silence from a collector, as one message per outage, not one per check. Sent by the database, so it still goes out when the collector’s PC is down.':
+    '수집기가 10분 동안 조용하면 보내요. 확인할 때마다가 아니라 끊길 때마다 한 번이에요. 데이터베이스가 보내니 수집기 PC가 꺼져 있어도 나가요.',
+  'That does not look like a Discord webhook URL. In Discord: channel settings → Integrations → Webhooks → Copy Webhook URL.':
+    '디스코드 웹훅 URL이 아닌 것 같아요. 디스코드에서: 채널 설정 → 연동 → 웹후크 → 웹후크 URL 복사.',
+  'The bot makes a webhook in that channel and saves it under the name. A name already in the list gets the new webhook in place of its old one.':
+    '봇이 그 채널에 웹훅을 만들고 이 이름으로 저장해요. 목록에 이미 있는 이름이면 예전 웹훅 대신 새 웹훅으로 바뀌어요.',
+  'The database passed 7.5 GB of its 8 GB disk. Checked once a day, after the retention pass, and repeated each day while it stays over. Deleting rows does not lower the size until the tables are rewritten — see the retention runbook.':
+    '데이터베이스가 8 GB 디스크 중 7.5 GB를 넘었어요. 하루에 한 번, 보존 정리 뒤에 확인하고, 넘은 상태가 이어지면 매일 다시 보내요. 행을 지워도 표를 다시 쓰기 전에는 크기가 줄지 않아요. 보존 런북을 보세요.',
+  'The process is alive and reporting, but two hours have passed without a packet. This is the failure the board cannot show you: the figures simply stop moving while everything on screen still says healthy.':
+    '프로세스는 살아서 보고하고 있지만 두 시간 동안 패킷이 하나도 없었어요. 보드에서는 보이지 않는 고장이에요. 화면에서는 모두 정상이라고 나오는데 숫자만 멈춰 있거든요.',
+  'The title, kind and body of a guide, when somebody publishes it. Editing a published guide does not post again; unpublishing and publishing does.':
+    '누가 가이드를 게시하면 제목, 종류, 본문을 보내요. 게시된 가이드를 고쳐도 다시 올리지 않고, 게시를 내렸다가 다시 게시하면 올려요.',
+  'These messages post into it and send nothing until they get another channel: {messages}.':
+    '이 채널로 가는 메시지들은 다른 채널을 받기 전까지 아무것도 보내지 않아요: {messages}.',
+  'This message is switched off or has no channel. Turn it on under Delivery first.':
+    '이 메시지는 꺼져 있거나 채널이 없어요. 먼저 보내기 설정에서 켜세요.',
+  'Tier counts, why anybody is ungraded, and who changed rank. Once per period per scoring version.':
+    '등급별 인원, 등급이 없는 사람과 그 이유, 등급이 바뀐 사람을 보내요. 기간마다, 점수 버전마다 한 번이에요.',
+  'What the alliance you are viewing tells its Discord: which messages go to which channel, how each one reads and whom it mentions. A blank wording field keeps the message as it has always read. Switch alliance at the top to set up another.':
+    '지금 보고 있는 연맹이 디스코드에 보내는 것들이에요. 어떤 메시지를 어느 채널로 보낼지, 문구는 어떤지, 누구를 태그할지 정해요. 문구 칸을 비워 두면 원래 문구 그대로 나가요. 다른 연맹을 설정하려면 위에서 연맹을 바꾸세요.',
+  'When the Gift Center refuses a member’s key, that member is mentioned here with a link to scan the QR again — their codes wait until they do. Only a character linked to an account with Discord linked, only while this alliance still sends it codes (not Left out), and once per expiry. Keys are found expired only when a code is sent with them, so these come in a burst as a new code goes out. Sent by the database, like calendar reminders.':
+    '선물 센터가 멤버의 키를 거부하면, 그 멤버를 QR을 다시 스캔할 링크와 함께 여기서 태그해요. 다시 스캔할 때까지 그 멤버의 코드는 기다려요. 디스코드가 연결된 계정에 연결된 캐릭터만, 이 연맹이 아직 코드를 보내고 있을 때만(제외되지 않은 경우), 만료마다 한 번 보내요. 키는 코드를 보낼 때만 만료된 걸 알 수 있어서, 새 코드가 나갈 때 한꺼번에 몰려와요. 캘린더 알림처럼 데이터베이스가 보내요.',
+  nothing: '없음',
+  '{message} on server {server}': '{server} 서버의 {message}',
+  '— none ticked: every server': '— 체크 안 함: 모든 서버',
+  '— only {servers}': '— {servers}만',
+  '— opens Discord to update the bot’s permissions on this server.':
+    '— 디스코드를 열어 이 서버에서 봇의 권한을 바꿔요.',
+  '— pick a channel —': '— 채널 고르기 —',
   "Also scores in that day's Alliance Duel.": '그날의 Alliance Duel에서도 점수가 올라요.',
   "Also scores in today's Alliance Duel": '오늘의 Alliance Duel에서도 점수가 올라요',
   "The rows marked VS also score in today's Alliance Duel.":

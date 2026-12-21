@@ -2533,46 +2533,6 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ],
   ],
   [['my-discord-identity'], { linked: true, name: 'Alpha' }],
-  // Settings › Operations › Discord notifications: one event of each state the
-  // routing list names — posting, picked but off, on with no channel, off.
-  [
-    ['discord-notifications'],
-    {
-      channels: [
-        {
-          channel: 'alarm',
-          webhook_url: 'https://discord.invalid/alarm',
-          enabled: true,
-          last_delivered_at: ago(40),
-          last_error: null,
-        },
-        {
-          channel: 'kill-day',
-          webhook_url: 'https://discord.invalid/kill-day',
-          enabled: true,
-          last_delivered_at: null,
-          last_error: null,
-        },
-      ],
-      routing: {
-        rank_period: { channel: 'alarm', enabled: true },
-        shield_alert: { channel: 'kill-day', enabled: false },
-        new_signup: { channel: '', enabled: true },
-      },
-      outbox: [
-        {
-          notification_id: 1,
-          channel: 'alarm',
-          event: 'rank_period',
-          title: 'Rank period built',
-          created_at: ago(40),
-          delivered_at: ago(39),
-          attempts: 1,
-          last_error: null,
-        },
-      ],
-    },
-  ],
   [
     ['game-icons', 'hero'],
     new Map([
@@ -4974,7 +4934,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   ],
   [['siege', 'time', null, '2026-12-10'], { startsAt: '2026-12-10T15:30:00Z', endsAt: null }],
 
-  // Settings › Operations › Discord messages (0410): every message the
+  // Settings › Operations › Discord, Messages tab (0410): every message the
   // catalogue offers, one already worded, and the preview of each as it
   // first opens. No `my-alliances` here either: asked under null.
   [['discord-message-catalog', null], DISCORD_CATALOG],
@@ -5611,12 +5571,15 @@ FIXTURES.push([
   },
 ]);
 
-// Settings › Discord: two rooms, treasure spots picked down to two servers
-// (2026-12-12), so the server ticks under that event have something to show.
-FIXTURES.push([
-  ['discord-notifications'],
-  {
-    channels: [
+// Settings › Operations › Discord (one screen since 2026-12-21), keyed by the
+// alliance like the screen's own queries. Two webhooks; one message of each
+// state the list names — posting, picked but off, on with no channel, off —
+// and treasure spots picked down to two servers (2026-12-12), so the server
+// ticks have something to show. The log has one of each status.
+FIXTURES.push(
+  [
+    ['discord-channels', null],
+    [
       {
         channel: 'reports',
         webhook_url: 'https://discord.com/api/webhooks/0/fixture',
@@ -5631,14 +5594,62 @@ FIXTURES.push([
         last_delivered_at: ago(5),
         last_error: null,
       },
+      {
+        channel: 'old-alerts',
+        webhook_url: 'https://discord.com/api/webhooks/2/fixture',
+        enabled: false,
+        last_delivered_at: null,
+        last_error: 'HTTP 404: Unknown Webhook',
+      },
     ],
-    routing: {
+  ],
+  [
+    ['discord-routing', null],
+    {
+      notices: { channel: 'reports', enabled: true },
+      departures: { channel: 'reports', enabled: true },
       rank_period: { channel: 'reports', enabled: true },
+      shield_alert: { channel: 'season4', enabled: false },
+      new_signup: { channel: '', enabled: true },
       treasure_spots: { channel: 'season4', enabled: true, servers: [579, 580] },
     },
-    outbox: [],
-  },
-]);
+  ],
+  [
+    ['discord-outbox', null],
+    [
+      {
+        notification_id: 3,
+        channel: 'season4',
+        event: 'treasure_spots',
+        title: 'Large Treasure Spots on #580',
+        created_at: ago(2),
+        delivered_at: null,
+        attempts: 0,
+        last_error: null,
+      },
+      {
+        notification_id: 2,
+        channel: 'old-alerts',
+        event: 'departures',
+        title: 'Member left the alliance',
+        created_at: ago(90),
+        delivered_at: null,
+        attempts: 5,
+        last_error: 'HTTP 404: Unknown Webhook',
+      },
+      {
+        notification_id: 1,
+        channel: 'reports',
+        event: 'rank_period',
+        title: 'Rank period built',
+        created_at: ago(40),
+        delivered_at: ago(39),
+        attempts: 1,
+        last_error: null,
+      },
+    ],
+  ],
+);
 
 // Settings › Discord (0411): the alliance's server as the bot read it — roles
 // to pick by name, channels under their categories, and the Discord channel

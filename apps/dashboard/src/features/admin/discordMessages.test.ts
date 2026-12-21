@@ -4,9 +4,9 @@ import {
   EMPTY_DRAFT,
   colourToHex,
   draftFrom,
-  groupCatalog,
   hexToColour,
   isDefault,
+  messageList,
   parseRoles,
   rpcArgs,
 } from './discordMessages';
@@ -69,7 +69,7 @@ describe('drafts', () => {
   });
 });
 
-describe('groupCatalog', () => {
+describe('messageList', () => {
   const entry = (event: string): CatalogEntry => ({
     event,
     sender: 'database',
@@ -78,13 +78,30 @@ describe('groupCatalog', () => {
     sample_body: '',
     sort_order: 0,
   });
+  const shape = (groups: ReturnType<typeof messageList>) =>
+    groups.map((group) => [
+      group.id,
+      group.items.map(
+        (item) => `${item.event}${item.entry ? '+words' : ''}${item.routable ? '+route' : ''}`,
+      ),
+    ]);
 
   it('puts every message in a group, and an unknown one under Other', () => {
-    const groups = groupCatalog([entry('shield_alert'), entry('notices'), entry('brand_new')]);
-    expect(groups.map((group) => [group.id, group.entries.map((e) => e.event)])).toEqual([
-      ['posts', ['notices']],
-      ['members', ['shield_alert']],
-      ['other', ['brand_new']],
+    const groups = messageList(
+      [entry('shield_alert'), entry('notices'), entry('brand_new')],
+      ['notices', 'shield_alert', 'schedule_reminder'],
+    );
+    expect(shape(groups)).toEqual([
+      ['posts', ['notices+words+route', 'schedule_reminder+route']],
+      ['members', ['shield_alert+words+route']],
+      ['other', ['brand_new+words']],
+    ]);
+  });
+
+  it('without the catalogue, still lists every routable message', () => {
+    expect(shape(messageList(undefined, ['departures', 'disk_high']))).toEqual([
+      ['reports', ['departures+route']],
+      ['system', ['disk_high+route']],
     ]);
   });
 });

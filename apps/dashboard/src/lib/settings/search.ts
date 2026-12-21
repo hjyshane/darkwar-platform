@@ -41,7 +41,9 @@ export function searchSettings(
   );
 
   const fromSections = sections
-    .filter((section) => matches(`${section.heading} ${groupLabel(section.group)}`))
+    .filter((section) =>
+      matches(`${section.heading} ${section.keywords ?? ''} ${groupLabel(section.group)}`),
+    )
     .map((section) => ({
       key: section.id,
       label: section.heading,

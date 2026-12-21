@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 
-/** Settings › Operations › Discord messages (0410): how each Discord message
+/** Settings › Operations › Discord, Messages tab (0410): how each Discord message
  *  of the alliance on screen reads, which roles it mentions, its colour and
  *  the name it posts under.
  *
@@ -132,10 +132,13 @@ export function useAllianceKey(): string | null {
   return useActiveAlliance().active?.alliance_id ?? null;
 }
 
-export function useDiscordCatalog() {
+/** `enabled` false for a reader without `discord.messages`, whom the
+ *  function would refuse. */
+export function useDiscordCatalog(enabled = true) {
   const alliance = useAllianceKey();
   return useQuery({
     queryKey: ['discord-message-catalog', alliance],
+    enabled,
     queryFn: async (): Promise<CatalogEntry[]> => {
       const { data, error } = await supabase.rpc('discord_message_catalog');
       if (error) throw error;
@@ -144,10 +147,11 @@ export function useDiscordCatalog() {
   });
 }
 
-export function useDiscordMessageSettings() {
+export function useDiscordMessageSettings(enabled = true) {
   const alliance = useAllianceKey();
   return useQuery({
     queryKey: ['discord-message-settings', alliance],
+    enabled,
     queryFn: async (): Promise<SavedSettings[]> => {
       const { data, error } = await supabase
         .from('discord_message_settings')
@@ -226,10 +230,10 @@ export function useDiscordPreview(event: string, draft: Draft) {
   });
 }
 
-/** How the list groups the messages. Every catalogue entry lands in one; a
- *  type the screen does not know yet goes under Other rather than vanishing. */
+/** How the list groups the messages. Every message lands in one; a type the
+ *  screen does not know yet goes under Other rather than vanishing. */
 export const MESSAGE_GROUPS: readonly { id: string; events: readonly string[] }[] = [
-  { id: 'posts', events: ['notices', 'guides'] },
+  { id: 'posts', events: ['notices', 'guides', 'schedule_reminder'] },
   { id: 'reports', events: ['rank_period', 'departures', 'treasure_spots'] },
   {
     id: 'members',
@@ -239,17 +243,36 @@ export const MESSAGE_GROUPS: readonly { id: string; events: readonly string[] }[
   { id: 'system', events: ['data_stalled', 'sync_stalled', 'disk_high'] },
 ];
 
-export function groupCatalog(
-  catalog: readonly CatalogEntry[],
-): { id: string; entries: CatalogEntry[] }[] {
+/** One line of the Messages list: its wording (null when it is worded
+ *  elsewhere, or the reader may not word it) and whether it has a route. */
+export interface MessageItem {
+  event: string;
+  entry: CatalogEntry | null;
+  routable: boolean;
+}
+
+/** The Messages list: the catalogue's messages (wording) and the routable
+ *  ones (delivery) together, grouped. A reader who may not word messages has
+ *  no catalogue, and still gets every routable message. */
+export function messageList(
+  catalog: readonly CatalogEntry[] | undefined,
+  routable: readonly string[],
+): { id: string; items: MessageItem[] }[] {
+  const entries = new Map((catalog ?? []).map((entry) => [entry.event, entry]));
+  const routes = new Set(routable);
+  const item = (event: string): MessageItem | null =>
+    entries.has(event) || routes.has(event)
+      ? { event, entry: entries.get(event) ?? null, routable: routes.has(event) }
+      : null;
   const known = new Set(MESSAGE_GROUPS.flatMap((group) => group.events));
   const groups = MESSAGE_GROUPS.map((group) => ({
     id: group.id,
-    entries: group.events
-      .map((event) => catalog.find((entry) => entry.event === event))
-      .filter((entry): entry is CatalogEntry => entry !== undefined),
+    items: group.events.map(item).filter((found): found is MessageItem => found !== null),
   }));
-  const other = catalog.filter((entry) => !known.has(entry.event));
-  if (other.length > 0) groups.push({ id: 'other', entries: other });
-  return groups.filter((group) => group.entries.length > 0);
+  const other = [...new Set([...entries.keys(), ...routable])]
+    .filter((event) => !known.has(event))
+    .map(item)
+    .filter((found): found is MessageItem => found !== null);
+  if (other.length > 0) groups.push({ id: 'other', items: other });
+  return groups.filter((group) => group.items.length > 0);
 }

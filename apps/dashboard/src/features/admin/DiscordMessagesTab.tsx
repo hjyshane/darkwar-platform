@@ -1,7 +1,10 @@
 import { useRef, useState } from 'react';
 import { DiscordDirectoryNotice, DiscordRoleSelect } from '../../components/DiscordDirectory';
+import { FreshnessBadge } from '../../components/FreshnessBadge';
+import { Select } from '../../components/ui/Select';
 import {
   type DiscordDirectory,
+  channelName,
   pickableRoles,
   roleNames,
   useDirectoryAutoRefresh,
@@ -9,15 +12,38 @@ import {
 } from '../../lib/discordDirectory';
 import { useT } from '../../lib/i18n';
 import type { Translate } from '../../lib/i18n/core';
+import { useTrackedServers } from '../../lib/trackedServers';
+import { replaceHash } from '../../lib/useHash';
 import { DiscordPreview } from './DiscordPreview';
+import {
+  type Channel,
+  DELIVERY_EVENTS,
+  type Route,
+  type Routing,
+  SERVER_PICK_EVENTS,
+  WORDED_ON_BOARDS,
+  discordHash,
+  lastQueued,
+  routeOf,
+  routeProblem,
+  toggleServer,
+  useDiscordRouting,
+  useNotificationChannels,
+  useOutbox,
+  useSaveRouting,
+  withChannel,
+  withEnabled,
+  withServers,
+} from './discordDelivery';
 import {
   type CatalogEntry,
   type Draft,
+  type MessageItem,
   type SavedSettings,
   type TestResult,
   draftFrom,
-  groupCatalog,
   isDefault,
+  messageList,
   parseRoles,
   sameDraft,
   useAllianceKey,
@@ -27,117 +53,314 @@ import {
   useSaveDiscordMessage,
   useSendDiscordTest,
 } from './discordMessages';
+import { deliveryNote, eventLabel, groupLabel } from './discordText';
 
-/** Settings › Operations › Discord messages (0410). Officers and admins, by
- *  `discord.messages`. Which channel a message goes to, and the webhooks,
- *  stay under Discord notifications, an admin's. */
-
-function eventLabel(t: Translate, event: string): string {
-  const labels: Record<string, string> = {
-    notices: t('Notices'),
-    guides: t('Guides'),
-    rank_period: t('Rank period'),
-    departures: t('Departures'),
-    treasure_spots: t('Treasure spots'),
-    member_attacked: t('Under attack'),
-    shield_alert: t('Shield alerts'),
-    gift_key_expired: t('Gift key expired'),
-    gift_key_expired_officers: t('Gift keys expired (officers)'),
-    player_claim: t('Character claims'),
-    new_signup: t('New sign-ups'),
-    data_stalled: t('Collection stopped'),
-    sync_stalled: t('Collector offline'),
-    disk_high: t('Database disk'),
-  };
-  return labels[event] ?? event;
-}
-
-function groupLabel(t: Translate, id: string): string {
-  const labels: Record<string, string> = {
-    posts: t('Posts'),
-    reports: t('Reports'),
-    members: t('Member alerts'),
-    officers: t('Officer alerts'),
-    system: t('Collector and database'),
-  };
-  return labels[id] ?? t('Other');
-}
-
-export function DiscordMessagesSetting() {
+/** Settings › Operations › Discord, Messages tab: every message the alliance's
+ *  Discord can be sent, each with where it goes and how it reads.
+ *
+ *  WHO CHANGES WHAT. Where a message goes is the routing setting, and
+ *  `notification_channels` (whose names it picks from) is an admin's, so an
+ *  admin changes delivery and an officer reads it. The wording is
+ *  `discord.messages` (0410), officers and admins by default. A reader with
+ *  only one of the two gets that half. */
+export function DiscordMessagesTab({
+  canWord,
+  isAdmin,
+  message,
+}: {
+  canWord: boolean;
+  isAdmin: boolean;
+  message: string | null;
+}) {
   const t = useT();
-  const catalog = useDiscordCatalog();
-  const settings = useDiscordMessageSettings();
+  const catalog = useDiscordCatalog(canWord);
+  const settings = useDiscordMessageSettings(canWord);
+  const routing = useDiscordRouting();
+  const channels = useNotificationChannels(isAdmin);
+  const outbox = useOutbox(isAdmin);
   const alliance = useAllianceKey();
-  const directory = useDiscordDirectory();
+  const directory = useDiscordDirectory(canWord || isAdmin);
   useDirectoryAutoRefresh(directory.data);
-  const [chosen, setChosen] = useState<string | null>(null);
 
-  if (catalog.isPending || settings.isPending) {
+  const loading = (canWord && (catalog.isPending || settings.isPending)) || routing.isPending;
+  if (loading) {
     return <p className="empty loading">{t('Loading…')}</p>;
   }
-  if (catalog.error || settings.error) {
+  const failure = (canWord ? (catalog.error ?? settings.error) : null) ?? routing.error;
+  if (failure) {
     return (
       <p className="error">
-        {t('Could not load the Discord messages: {error}', {
-          error: (catalog.error ?? settings.error)?.message ?? '',
-        })}
+        {t('Could not load the Discord messages: {error}', { error: failure.message })}
       </p>
     );
   }
 
-  const groups = groupCatalog(catalog.data);
-  const event = chosen ?? groups[0]?.entries[0]?.event ?? null;
-  const entry = catalog.data.find((candidate) => candidate.event === event);
-  const saved = new Map(settings.data.map((row) => [row.event, row]));
+  const groups = messageList(canWord ? catalog.data : undefined, DELIVERY_EVENTS);
+  const items = groups.flatMap((group) => group.items);
+  const item = items.find((candidate) => candidate.event === message) ?? items[0];
+  const saved = new Map((settings.data ?? []).map((row) => [row.event, row]));
+  const queued = lastQueued(outbox.data ?? []);
 
   return (
-    <>
-      <p className="subtle">
-        {t(
-          'How each message reads in Discord, whom it mentions, its colour and the name it posts under, for the alliance you are viewing. A blank field keeps the wording the message has always had. Which channel a message goes to is set under Discord notifications. Alarms are worded on their boards.',
-        )}
-      </p>
-      <div className="discord-messages">
-        <nav aria-label={t('Discord messages')} className="discord-messages__list">
-          {groups.map((group) => (
-            <div key={group.id}>
-              <h4>{groupLabel(t, group.id)}</h4>
-              <ul>
-                {group.entries.map((item) => {
-                  const custom = saved.get(item.event);
-                  return (
-                    <li key={item.event}>
-                      <button
-                        aria-current={item.event === event ? 'true' : undefined}
-                        className="discord-messages__pick"
-                        onClick={() => setChosen(item.event)}
-                        type="button"
-                      >
-                        <span>{eventLabel(t, item.event)}</span>
-                        {custom !== undefined && (
-                          <span className="discord-messages__tag">{t('Customised')}</span>
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </nav>
-        {entry !== undefined && (
-          // Keyed by the alliance too: the draft is the editor's own state, so
-          // switching to an alliance whose settings are cached would otherwise
-          // keep showing — and save — the previous alliance's draft.
-          <MessageEditor
+    <div className="discord-messages">
+      <nav aria-label={t('Discord messages')} className="discord-messages__list">
+        {groups.map((group) => (
+          <div key={group.id}>
+            <h4>{groupLabel(t, group.id)}</h4>
+            <ul>
+              {group.items.map((each) => (
+                <li key={each.event}>
+                  <button
+                    aria-current={each.event === item?.event ? 'true' : undefined}
+                    className="discord-messages__pick"
+                    onClick={() => replaceHash(discordHash('messages', each.event))}
+                    type="button"
+                  >
+                    <span className="discord-messages__name">
+                      {eventLabel(t, each.event)}
+                      {saved.has(each.event) && (
+                        <span className="discord-messages__tag">{t('Customised')}</span>
+                      )}
+                    </span>
+                    {each.routable && (
+                      <RouteBadge route={routeOf(routing.data, each.event)} t={t} />
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+      {item !== undefined && (
+        <div className="discord-messages__detail">
+          <h3>{eventLabel(t, item.event)}</h3>
+          {item.routable && (
+            <Delivery
+              channels={channels.data ?? []}
+              directory={directory.data}
+              event={item.event}
+              isAdmin={isAdmin}
+              lastQueuedAt={queued.get(item.event) ?? null}
+              routing={routing.data ?? {}}
+            />
+          )}
+          <Wording
+            alliance={alliance}
+            canWord={canWord}
             directory={directory.data}
-            entry={entry}
-            key={`${alliance ?? 'primary'}:${entry.event}`}
-            saved={saved.get(entry.event)}
+            item={item}
+            saved={saved.get(item.event)}
           />
-        )}
-      </div>
-    </>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Where a message goes, in a word beside its name: its channel, Off, or
+ *  "no channel" when it is on and has none. */
+function RouteBadge({ route, t }: { route: Route; t: Translate }) {
+  const problem = routeProblem(route);
+  if (problem === 'no-channel') {
+    return <span className="discord-route discord-route--warn">{t('No channel')}</span>;
+  }
+  if (!route.enabled) {
+    return <span className="discord-route discord-route--off">{t('Off')}</span>;
+  }
+  return <span className="discord-route discord-route--on">{route.channel}</span>;
+}
+
+/** Whether, where and (for treasure spots) about which servers a message is
+ *  sent. An admin changes it; anyone else reads it. */
+function Delivery({
+  event,
+  routing,
+  channels,
+  directory,
+  isAdmin,
+  lastQueuedAt,
+}: {
+  event: string;
+  routing: Routing;
+  channels: readonly Channel[];
+  directory: DiscordDirectory | undefined;
+  isAdmin: boolean;
+  lastQueuedAt: string | null;
+}) {
+  const t = useT();
+  const tracked = useTrackedServers();
+  const save = useSaveRouting();
+  const [status, setStatus] = useState<{ text: string; failed: boolean } | null>(null);
+  const route = routeOf(routing, event);
+  const problem = routeProblem(route);
+  const label = eventLabel(t, event);
+  const note = deliveryNote(t, event);
+  const into =
+    route.channel === '' ? null : channelName(directory, directory?.webhooks[route.channel]);
+
+  const commit = (next: Routing) =>
+    save.mutate(next, {
+      onSuccess: () =>
+        setStatus({ text: t('Saved. It applies from the next pass.'), failed: false }),
+      onError: (error) => setStatus({ text: error.message, failed: true }),
+    });
+
+  // The channel list, plus the one saved if the webhook has since gone, so
+  // the select can show it and be moved off it.
+  const names = channels.map((row) => row.channel);
+  if (route.channel !== '' && !names.includes(route.channel)) names.push(route.channel);
+
+  return (
+    <fieldset className="discord-delivery">
+      <legend>{t('Delivery')}</legend>
+      {isAdmin ? (
+        <div className="discord-delivery__row">
+          <label className="check">
+            <input
+              aria-label={t('Send {message}', { message: label })}
+              checked={route.enabled}
+              disabled={save.isPending}
+              onChange={() => commit(withEnabled(routing, event, !route.enabled))}
+              type="checkbox"
+            />
+            {t('Send it')}
+          </label>
+          <Select
+            aria-label={t('Channel for {message}', { message: label })}
+            disabled={save.isPending}
+            onChange={(chosen) => commit(withChannel(routing, event, chosen))}
+            value={route.channel}
+          >
+            <option value="">{t('— pick a channel —')}</option>
+            {names.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </Select>
+          {into !== null && <span className="subtle">#{into}</span>}
+        </div>
+      ) : (
+        <p>
+          {problem === 'no-channel'
+            ? t('On, but no channel is picked, so nothing is sent.')
+            : !route.enabled
+              ? t('Off.')
+              : into === null
+                ? t('On, posting to {channel}.', { channel: route.channel })
+                : t('On, posting to {channel} (#{discord}).', {
+                    channel: route.channel,
+                    discord: into,
+                  })}{' '}
+          <span className="subtle">{t('Only an admin changes where a message goes.')}</span>
+        </p>
+      )}
+      {isAdmin && problem === 'no-channel' && (
+        <p className="announce-list__state">
+          {t('On, but no channel is picked, so nothing is sent.')}
+        </p>
+      )}
+      {isAdmin && problem === 'off' && (
+        <p className="announce-list__state">
+          {t('Off: nothing is sent to {channel}.', { channel: route.channel })}
+        </p>
+      )}
+      {SERVER_PICK_EVENTS.has(event) && (
+        <fieldset className="announce-list__servers" disabled={!isAdmin || save.isPending}>
+          <legend>
+            {t('Servers')}{' '}
+            <span className="subtle">
+              {(route.servers ?? []).length === 0
+                ? t('— none ticked: every server')
+                : t('— only {servers}', {
+                    servers: (route.servers ?? []).map((id) => `#${id}`).join(', '),
+                  })}
+            </span>
+          </legend>
+          {/* The tracked group, plus anything picked that has since left it,
+              so a pick can always be unticked. */}
+          {[...new Set([...tracked, ...(route.servers ?? [])])]
+            .sort((a, b) => a - b)
+            .map((id) => (
+              <label className="check" key={id}>
+                <input
+                  aria-label={t('{message} on server {server}', { message: label, server: id })}
+                  checked={(route.servers ?? []).includes(id)}
+                  onChange={() =>
+                    commit(withServers(routing, event, toggleServer(route.servers, id)))
+                  }
+                  type="checkbox"
+                />
+                #{id}
+              </label>
+            ))}
+        </fieldset>
+      )}
+      {isAdmin && (
+        <p className="subtle">
+          {t('Last queued:')}{' '}
+          {lastQueuedAt === null ? (
+            t('not in the recent log')
+          ) : (
+            <FreshnessBadge capturedAt={lastQueuedAt} />
+          )}
+        </p>
+      )}
+      {note !== null && (
+        <details className="discord-delivery__note">
+          <summary>{t('When it is sent')}</summary>
+          <p className="stat-note">{note}</p>
+        </details>
+      )}
+      {status !== null && (
+        <output className={status.failed ? 'error' : 'empty'}>{status.text}</output>
+      )}
+    </fieldset>
+  );
+}
+
+/** How a message reads, for a reader who may word it; otherwise where it is
+ *  worded, or that it needs the permission. */
+function Wording({
+  item,
+  saved,
+  directory,
+  canWord,
+  alliance,
+}: {
+  item: MessageItem;
+  saved: SavedSettings | undefined;
+  directory: DiscordDirectory | undefined;
+  canWord: boolean;
+  alliance: string | null;
+}) {
+  const t = useT();
+  if (WORDED_ON_BOARDS.has(item.event)) {
+    return (
+      <p className="subtle">
+        {t('Calendar reminders are worded, and mention roles, on each alarm board.')}{' '}
+        <a href="#/alarms">{t('Open the alarm boards')}</a>
+      </p>
+    );
+  }
+  if (!canWord || item.entry === null) {
+    return (
+      <p className="subtle">
+        {t('Changing how a message reads needs the “Word Discord messages” permission.')}
+      </p>
+    );
+  }
+  return (
+    // Keyed by the alliance too: the draft is the editor's own state, so
+    // switching to an alliance whose settings are cached would otherwise
+    // keep showing — and save — the previous alliance's draft.
+    <MessageEditor
+      directory={directory}
+      entry={item.entry}
+      key={`${alliance ?? 'primary'}:${item.event}`}
+      saved={saved}
+    />
   );
 }
 
@@ -148,13 +371,9 @@ function testMessage(t: Translate, result: TestResult): string {
     case 'wait':
       return t('A test of this message went out less than a minute ago.');
     case 'off':
-      return t(
-        'This message is switched off or has no channel. Turn it on under Discord notifications first.',
-      );
+      return t('This message is switched off or has no channel. Turn it on under Delivery first.');
     default:
-      return t(
-        'Its channel has no working webhook. An admin can fix that under Discord notifications.',
-      );
+      return t('Its channel has no working webhook. An admin can fix that on the Channels tab.');
   }
 }
 
@@ -239,7 +458,6 @@ function MessageEditor({
 
   return (
     <div className="discord-messages__editor">
-      <h3>{label}</h3>
       <div className="discord-messages__columns">
         <div className="discord-messages__fields">
           <label>
