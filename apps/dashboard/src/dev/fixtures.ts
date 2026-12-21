@@ -754,6 +754,7 @@ const ALARM_ONE_OFF: AlarmStep = {
   enabled: true,
 };
 const ALARM_BOARD_DEFAULTS = {
+  pingRoster: true,
   startReminders: [720, 60, 5],
   closeReminders: [720, 60, 5],
   alarmOnOpen: true,
@@ -808,6 +809,17 @@ const ALARM_BOARDS: AlarmBoard[] = [
     activityId: '80002',
     activityStage: 'signup',
     sortOrder: 40,
+  },
+  // The team battles: its last-hour alarms mention the team (0407).
+  {
+    ...ALARM_BOARD_DEFAULTS,
+    category: 'game_black_gold',
+    label: 'Black Gold',
+    kind: 'point',
+    channel: 'alarm',
+    pingRoleId: null,
+    pingEveryone: false,
+    sortOrder: 50,
   },
 ];
 const ALARM_ENTRIES: AlarmEntry[] = [

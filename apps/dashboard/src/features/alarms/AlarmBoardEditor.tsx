@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Select } from '../../components/ui/Select';
 import { PingPicker } from './PingPicker';
-import { type AlarmBoard, MESSAGE_MAX } from './alarmLogic';
+import { type AlarmBoard, MESSAGE_MAX, TEAM_BOARD } from './alarmLogic';
 import { useDeleteBoard, useSaveBoard, useSavePing } from './alarms';
 import { removeBoardText } from './boardLogic';
 import { boardChoice, boardColumns, roleIsBad } from './ping';
@@ -75,6 +75,7 @@ export function AlarmBoardEditor({ board, boards, channels, onDone }: AlarmBoard
   const [channel, setChannel] = useState(board.channel ?? '');
   const [ping, setPing] = useState(() => boardChoice(board));
   const [everyBoard, setEveryBoard] = useState(false);
+  const [roster, setRoster] = useState(board.pingRoster);
   const [start, setStart] = useState(minutesText(board.startReminders));
   const [close, setClose] = useState(minutesText(board.closeReminders));
   const [onOpen, setOnOpen] = useState(board.alarmOnOpen);
@@ -93,6 +94,7 @@ export function AlarmBoardEditor({ board, boards, channels, onDone }: AlarmBoard
         kind,
         channel: channel === '' ? null : channel,
         ...pinged,
+        pingRoster: roster,
         startReminders: minutesOf(start),
         closeReminders: minutesOf(close),
         alarmOnOpen: onOpen,
@@ -154,6 +156,19 @@ export function AlarmBoardEditor({ board, boards, channels, onDone }: AlarmBoard
         Every alarm from this board pings it, unless an entry picks its own. "@everyone" typed in a
         message stays plain text: only this setting notifies.
       </p>
+      {board.category === TEAM_BOARD && (
+        <>
+          <label>
+            <input checked={roster} onChange={(e) => setRoster(e.target.checked)} type="checkbox" />{' '}
+            Mention the team's members
+          </label>
+          <p className="subtle">
+            Alarms in the last hour before a team's battle (60 minutes or fewer) mention its
+            starters and substitutes from the newest sign-up reading. Members with no Discord linked
+            are named under the alarm. An entry set to ping nobody mentions nobody.
+          </p>
+        </>
+      )}
 
       <div className="row">
         <div className="field">

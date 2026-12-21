@@ -157,7 +157,7 @@ export function useAlarmBoards() {
       const { data, error } = await supabase
         .from('schedule_categories')
         .select(
-          'category, label, kind, channel, ping_role_id, ping_everyone, start_reminders, close_reminders, alarm_on_open, message_template, activity_id, activity_stage, sort_order',
+          'category, label, kind, channel, ping_role_id, ping_everyone, ping_roster, start_reminders, close_reminders, alarm_on_open, message_template, activity_id, activity_stage, sort_order',
         )
         .order('sort_order')
         .order('label');
@@ -169,6 +169,7 @@ export function useAlarmBoards() {
         channel: row.channel,
         pingRoleId: row.ping_role_id,
         pingEveryone: row.ping_everyone,
+        pingRoster: row.ping_roster,
         startReminders: row.start_reminders,
         closeReminders: row.close_reminders,
         alarmOnOpen: row.alarm_on_open,
@@ -409,6 +410,7 @@ export function useSaveBoard() {
         channel: draft.channel === '' ? null : draft.channel,
         ping_role_id: pingRole(draft.pingRoleId),
         ping_everyone: draft.pingEveryone,
+        ping_roster: draft.pingRoster,
         start_reminders: stepMinutes(draft.startReminders),
         close_reminders: stepMinutes(draft.closeReminders),
         alarm_on_open: draft.alarmOnOpen,
