@@ -96,6 +96,7 @@ function board(patch: Partial<AlarmBoard>): AlarmBoard {
     channel: null,
     pingRoleId: null,
     pingEveryone: false,
+    pingRoster: true,
     startReminders: [720, 60, 5],
     closeReminders: [720, 60, 5],
     alarmOnOpen: true,
@@ -341,6 +342,31 @@ describe('AlarmsPage', () => {
       pingRoleId: null,
       pingEveryone: true,
     });
+  });
+
+  test('the Black Gold battle board can stop mentioning the team (0407)', async () => {
+    mock.role = 'officer';
+    mock.boards = [board({ category: 'game_black_gold', label: 'Black Gold' })];
+    renderPage();
+    expect(screen.getByText(/mentions the team/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit: Black Gold' }));
+    const roster = screen.getByLabelText("Mention the team's members") as HTMLInputElement;
+    expect(roster.checked).toBe(true);
+    fireEvent.click(roster);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mock.calls).toEqual(['save-board']));
+    expect(mock.inputs['save-board']?.[0]).toMatchObject({
+      category: 'game_black_gold',
+      pingRoster: false,
+    });
+  });
+
+  test('only the Black Gold battle board offers the team mention', () => {
+    mock.role = 'officer';
+    renderPage();
+    expect(screen.queryByText(/mentions the team/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit: Zombie Siege' }));
+    expect(screen.queryByLabelText("Mention the team's members")).toBeNull();
   });
 
   test('whom an entry pings is on its row', () => {

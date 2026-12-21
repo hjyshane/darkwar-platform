@@ -6809,6 +6809,7 @@ export type Database = {
           ping_everyone: boolean
           ping_role_id: string | null
           ping_user_id: string | null
+          ping_user_ids: string[]
           player_id: string | null
           schedule_event_id: string | null
           title: string
@@ -6832,6 +6833,7 @@ export type Database = {
           ping_everyone?: boolean
           ping_role_id?: string | null
           ping_user_id?: string | null
+          ping_user_ids?: string[]
           player_id?: string | null
           schedule_event_id?: string | null
           title: string
@@ -6855,6 +6857,7 @@ export type Database = {
           ping_everyone?: boolean
           ping_role_id?: string | null
           ping_user_id?: string | null
+          ping_user_ids?: string[]
           player_id?: string | null
           schedule_event_id?: string | null
           title?: string
@@ -8920,6 +8923,7 @@ export type Database = {
           message_template: string | null
           ping_everyone: boolean
           ping_role_id: string | null
+          ping_roster: boolean
           sort_order: number
           start_reminders: number[]
           updated_at: string
@@ -8939,6 +8943,7 @@ export type Database = {
           message_template?: string | null
           ping_everyone?: boolean
           ping_role_id?: string | null
+          ping_roster?: boolean
           sort_order?: number
           start_reminders?: number[]
           updated_at?: string
@@ -8958,6 +8963,7 @@ export type Database = {
           message_template?: string | null
           ping_everyone?: boolean
           ping_role_id?: string | null
+          ping_roster?: boolean
           sort_order?: number
           start_reminders?: number[]
           updated_at?: string

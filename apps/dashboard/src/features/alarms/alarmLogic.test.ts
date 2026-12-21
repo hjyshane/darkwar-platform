@@ -71,6 +71,7 @@ const board = (patch: Partial<AlarmBoard>): AlarmBoard => ({
   channel: null,
   pingRoleId: null,
   pingEveryone: false,
+  pingRoster: true,
   startReminders: [720, 60, 5],
   closeReminders: [720, 60, 5],
   alarmOnOpen: true,

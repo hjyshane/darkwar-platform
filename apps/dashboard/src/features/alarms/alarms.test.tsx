@@ -50,6 +50,7 @@ import {
   useDeleteBoard,
   useEditEntry,
   useRestoreGameBoard,
+  useSaveBoard,
   useSaveEntryAlarms,
   useSavePing,
   useUnplacedPicks,
@@ -153,6 +154,27 @@ describe("an entry's ping (0380)", () => {
       'update',
       [{ alarm_message: 'Go', ping: null }],
     ]);
+  });
+
+  test("a board's save carries whether it mentions the team (0407)", async () => {
+    const { result } = renderHook(() => useSaveBoard(), { wrapper });
+    await act(() =>
+      result.current.mutateAsync({
+        category: 'game_black_gold',
+        kind: 'point',
+        channel: null,
+        pingRoleId: null,
+        pingEveryone: false,
+        pingRoster: false,
+        startReminders: [720, 60, 5],
+        closeReminders: [],
+        alarmOnOpen: true,
+        messageTemplate: null,
+      }),
+    );
+    const [update] = ops('schedule_categories')[0] ?? [];
+    expect(update?.[0]).toBe('update');
+    expect(update?.[1][0]).toMatchObject({ ping_roster: false });
   });
 
   test('"use for every board" writes the role and @everyone together', async () => {

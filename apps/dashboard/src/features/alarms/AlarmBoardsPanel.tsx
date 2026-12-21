@@ -4,6 +4,7 @@ import { NewBoardForm, WatchGameEvent } from './AlarmBoardAdd';
 import { AlarmBoardEditor } from './AlarmBoardEditor';
 import {
   type AlarmBoard,
+  TEAM_BOARD,
   boardDefaultSteps,
   nothingWillBeSent,
   silenceReason,
@@ -83,6 +84,7 @@ export function AlarmBoardsPanel({
               <span className="subtle">
                 {steps(board)} ·{' '}
                 {pingText({ everyone: board.pingEveryone, role: board.pingRoleId })}
+                {board.category === TEAM_BOARD && board.pingRoster && ' · mentions the team'}
               </span>
               <button
                 aria-expanded={editing === board.category}
