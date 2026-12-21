@@ -503,6 +503,21 @@ export function ringOrderAround(
   return (a, b) => ringOf(a, structures) - ringOf(b, structures) || readingOrder(a, b);
 }
 
+/** The order a layout is numbered and saved in: member bases first, innermost
+ * ring outward, then everything else.
+ *
+ * ONE ORDERING FOR EVERY WRITER — the editor's save, a saved shape and a new
+ * plan made from a preset — because the number is what the fill follows. Two
+ * rules would quietly hand the inner ring to different people depending on
+ * how the plan was started. Ground comes last because it is never handed to
+ * anybody, which keeps the bases numbered 1..n with nothing in between. */
+export function fillOrder<T extends SizedOffset & { kind: TileKind }>(tiles: readonly T[]): T[] {
+  const byRing = ringOrderAround(tiles.filter((tile) => tile.kind === 'structure'));
+  return [...tiles].sort((a, b) =>
+    isMemberBase(a) === isMemberBase(b) ? byRing(a, b) : isMemberBase(a) ? -1 : 1,
+  );
+}
+
 export interface AssignableSlot {
   slotId: string;
   ordinal: number;
@@ -520,12 +535,13 @@ export interface AssignableMember {
 }
 
 /** How the strongest member is decided when filling a formation. */
-export type AssignOrder = 'power' | 'hq' | 'rank' | 'name';
+export type AssignOrder = 'power' | 'hq' | 'rank' | 'rank-power' | 'name';
 
 export const ORDER_LABELS: Record<AssignOrder, string> = {
   power: 'Power, strongest first',
   hq: 'HQ level, highest first',
   rank: 'Alliance rank, R5 first',
+  'rank-power': 'Alliance rank, then power',
   name: 'Name, A to Z',
 };
 
@@ -568,6 +584,12 @@ export function sortMembers(
         return descending(a.hqLevel, b.hqLevel) || byName(a, b);
       case 'rank':
         return descending(a.memberRank, b.memberRank) || byName(a, b);
+      // R5 and the R4s against Frankie, and inside each rank the strongest
+      // nearest: what "officers in the middle" means once the ranks are full.
+      case 'rank-power':
+        return (
+          descending(a.memberRank, b.memberRank) || descending(a.power, b.power) || byName(a, b)
+        );
       default:
         return byName(a, b);
     }

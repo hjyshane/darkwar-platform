@@ -18,6 +18,7 @@ import {
   boxArea,
   canMoveGroup,
   canPlace,
+  fillOrder,
   footprintOf,
   formatTeleport,
   freeTilesIn,
@@ -26,7 +27,6 @@ import {
   offsetKey,
   outlineTilesIn,
   ringOf,
-  ringOrderAround,
   shiftedBy,
   sortMembers,
   sortSlots,
@@ -314,7 +314,7 @@ function memberLabel(member: AssignableMember, t: Translate = english): string {
 /** What a drag does. Clicking a tile places or removes one in every mode. */
 export type Tool = 'draw' | 'mark' | 'outline' | 'erase' | 'select';
 
-const ORDERS: readonly AssignOrder[] = ['power', 'hq', 'rank', 'name'];
+const ORDERS: readonly AssignOrder[] = ['power', 'hq', 'rank', 'rank-power', 'name'];
 
 function draftFromBoard(slots: readonly BoardSlot[]): Map<string, DraftSlot> {
   return new Map(
@@ -657,7 +657,6 @@ export function FormationEditor({
   const view = windowAround(centre, windowRadius(zoom));
   const drawn = [...draft.values()];
   const structures = drawn.filter((slot) => slot.kind === 'structure');
-  const byRing = ringOrderAround(structures);
   const dirty = !sameLayout(draft, saved);
   // Whether anybody has been moved since the board was read. The shape and
   // the people are saved by two different calls, and one button now covers
@@ -675,26 +674,23 @@ export function FormationEditor({
    * shape back would quietly reorder the fill, and the innermost ring would
    * stop being the one that gets the strongest members.
    *
-   * Member bases come first, everything else after: ground is never handed
-   * to anybody, and numbering the people's tiles 1..n with nothing in
-   * between is what keeps the table's # matching the caption on the map.
+   * Member bases come first, everything else after (`fillOrder`, shared with
+   * a plan started from a preset): ground is never handed to anybody, and
+   * numbering the people's tiles 1..n with nothing in between is what keeps
+   * the table's # matching the caption on the map.
    */
   function orderedDraft(): (LayoutTile & { slotId: string | null })[] {
-    return [...draft.values()]
-      .sort((a, b) =>
-        isMemberBase(a) === isMemberBase(b) ? byRing(a, b) : isMemberBase(a) ? -1 : 1,
-      )
-      .map((slot, index) => ({
-        dx: slot.dx,
-        dy: slot.dy,
-        ordinal: index + 1,
-        label: slot.label,
-        span_x: slot.spanX,
-        span_y: slot.spanY,
-        kind: slot.kind,
-        colour: slot.colour,
-        slotId: slot.slotId,
-      }));
+    return fillOrder([...draft.values()]).map((slot, index) => ({
+      dx: slot.dx,
+      dy: slot.dy,
+      ordinal: index + 1,
+      label: slot.label,
+      span_x: slot.spanX,
+      span_y: slot.spanY,
+      kind: slot.kind,
+      colour: slot.colour,
+      slotId: slot.slotId,
+    }));
   }
 
   /** The same list with the members stripped off — what actually goes on the
@@ -1527,6 +1523,27 @@ export function FormationEditor({
     setPinned(pins);
   }
 
+  /** Hand out tiles. `keepPlaced` leaves everybody who already stands
+   * somewhere where they are and fills only the empty tiles; without it every
+   * member who is not pinned is dealt again from the top. Pins hold either
+   * way. */
+  function fill(keepPlaced: boolean) {
+    const held = keepPlaced ? new Map([...assignments, ...pinned]) : pinned;
+    const result = autoAssign(ordered, members, { order, pinned: held });
+    setAssignments(result.assignments);
+    setRefusal(
+      result.unplaced.length === 0
+        ? null
+        : result.unplaced.length === 1
+          ? t('{count} member has no tile: the formation is smaller than the roster.', {
+              count: result.unplaced.length,
+            })
+          : t('{count} members have no tile: the formation is smaller than the roster.', {
+              count: result.unplaced.length,
+            }),
+    );
+  }
+
   /** How many of the filled tiles are pinned, for the controls to report. */
   const pinnableCount = [...assignments.keys()].filter((slotId) =>
     ordered.some((slot) => slot.slotId === slotId),
@@ -2324,27 +2341,16 @@ export function FormationEditor({
                   ))}
                 </Select>
               </label>
-              <button
-                onClick={() => {
-                  const result = autoAssign(ordered, members, { order, pinned });
-                  setAssignments(result.assignments);
-                  setRefusal(
-                    result.unplaced.length === 0
-                      ? null
-                      : result.unplaced.length === 1
-                        ? t(
-                            '{count} member has no tile: the formation is smaller than the roster.',
-                            { count: result.unplaced.length },
-                          )
-                        : t(
-                            '{count} members have no tile: the formation is smaller than the roster.',
-                            { count: result.unplaced.length },
-                          ),
-                  );
-                }}
-                type="button"
-              >
+              {/* TWO FILLS, because they are two decisions. "Fill the empty
+                  tiles" used to re-deal every unpinned member as well, so a
+                  latecomer added to a finished plan moved half the hive. It
+                  now leaves everybody placed where they are; re-dealing is
+                  its own button and says so. */}
+              <button onClick={() => fill(true)} type="button">
                 {t('Fill the empty tiles')}
+              </button>
+              <button onClick={() => fill(false)} type="button">
+                {t('Re-deal everyone not pinned')}
               </button>
               <button onClick={() => setAssignments(new Map())} type="button">
                 {t('Empty every tile')}

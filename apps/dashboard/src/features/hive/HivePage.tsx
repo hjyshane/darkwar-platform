@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { StatTile } from '../../components/StatTile';
 import { Select } from '../../components/ui/Select';
 import { Tabs } from '../../components/ui/Tabs';
+import { downloadText } from '../../lib/csv';
 import {
   footprintOf,
   isMemberBase,
@@ -22,6 +23,7 @@ import { useSession } from '../../lib/useSession';
 import { FormationEditor } from './FormationEditor';
 import { Stamp } from './HiveStamp';
 import { MapKey, MapNav, rankTally } from './MapControls';
+import { NewPlanForm } from './NewPlanForm';
 import { DeletedUnderYou, RecentlyDeleted } from './RecentlyDeleted';
 import {
   type GridBase,
@@ -36,7 +38,6 @@ import {
 import {
   type BoardSlot,
   type Formation,
-  createFormation,
   deleteFormation,
   handoutList,
   makeActive,
@@ -46,6 +47,7 @@ import {
 } from './hiveFormations';
 import { pickFormation, stillRestorable } from './hiveSafety';
 import { clampMapSize, mapSizeProps, setMapPrefs, useMapPrefs } from './mapPrefs';
+import { copyDraft, layoutFile } from './newPlan';
 import { hiveStrip } from './strip';
 
 /** Where each member is told to put their base.
@@ -202,15 +204,17 @@ export function HivePage() {
           screen: the editor further down stays mounted (and hidden) under it,
           because it holds the unsaved draft of the plan that was open. */}
       {creating ? (
-        <NewFormation
+        <NewPlanForm
           initialServer={serverId}
-          // Straight to drawing it, in place of this page in the history:
-          // back from the editor goes to wherever "New formation" was pressed.
+          // Straight to the tab that needs looking at next — the people when
+          // they were handed out on the way in, else drawing the shape — in
+          // place of this page in the history: back from the editor goes to
+          // wherever "New formation" was pressed.
           onCreated={(created) => {
             setChosenServer(created.serverId);
             setChosenFormation(created.formationId);
             setShownId(null);
-            replaceHash(HIVE.hash('shape'));
+            replaceHash(HIVE.hash(created.next));
           }}
           plans={livePlans}
           servers={servers ?? []}
@@ -619,6 +623,16 @@ function Overview({
               setCopied(true);
             }}
             onDelete={() => (confirming ? remove.mutate() : setConfirming(true))}
+            onDownload={
+              board.length === 0
+                ? null
+                : () =>
+                    downloadText(
+                      `${formation.name.replace(/[^\p{L}\p{N}_-]+/gu, '-')}.hive.json`,
+                      layoutFile(formation.name, copyDraft(board, false).tiles),
+                      'application/json',
+                    )
+            }
             onStand={() => stand.mutate()}
             removing={remove.isPending}
             standing={stand.isPending}
@@ -649,6 +663,7 @@ function OverviewActions({
   onCancel,
   onCopy,
   onDelete,
+  onDownload,
   onStand,
   removing,
   standing,
@@ -660,6 +675,8 @@ function OverviewActions({
   onCancel: () => void;
   onCopy: () => void;
   onDelete: () => void;
+  /** Absent when there is nothing drawn to download. */
+  onDownload: (() => void) | null;
   onStand: () => void;
   removing: boolean;
   standing: boolean;
@@ -671,6 +688,14 @@ function OverviewActions({
         <button onClick={onCopy} type="button">
           {copied ? t('Copied') : t('Copy the list')}
         </button>
+        {/* The shape alone, as offsets: it goes down round any Frankie on any
+            server from "A layout file" on the new-formation page. Never the
+            people — see `layoutFile`. */}
+        {mayPlan && onDownload !== null && (
+          <button onClick={onDownload} type="button">
+            {t('Download the layout')}
+          </button>
+        )}
         {/* Neither applies to a plan that is already deleted: the notice at
             the top offers to restore it instead. */}
         {mayPlan && !formation.isActive && formation.deletedAt === null && (
@@ -698,108 +723,5 @@ function OverviewActions({
         )}
       </div>
     </>
-  );
-}
-
-/** The new-formation page: which server, what it is called, and where its
- * anchor goes. Created empty; the next stop is drawing its shape. */
-function NewFormation({
-  servers,
-  initialServer,
-  plans,
-  onCreated,
-}: {
-  servers: readonly number[];
-  /** The server the hive screen was on, so the new plan lands beside it. */
-  initialServer: number | null;
-  /** The live plans, for the name suggested on each server. */
-  plans: readonly Formation[];
-  onCreated: (created: { formationId: string; serverId: number }) => void;
-}) {
-  const t = useT();
-  const queryClient = useQueryClient();
-  const [serverId, setServerId] = useState<number | null>(initialServer ?? servers[0] ?? null);
-  const [name, setName] = useState('');
-  const [x, setX] = useState('500');
-  const [y, setY] = useState('500');
-  const suggested = t('Formation {number}', {
-    number: plans.filter((plan) => plan.serverId === serverId).length + 1,
-  });
-  const create = useMutation({
-    mutationFn: (on: number) =>
-      createFormation({
-        name: name.trim() === '' ? suggested : name.trim(),
-        serverId: on,
-        anchorX: Number.parseInt(x, 10),
-        anchorY: Number.parseInt(y, 10),
-      }).then((formationId) => ({ formationId, serverId: on })),
-    onSuccess: (created) => {
-      setName('');
-      onCreated(created);
-      void queryClient.invalidateQueries({ queryKey: ['hive'] });
-    },
-  });
-
-  return (
-    <div className="hive-new">
-      <h3>{t('Start a new formation')}</h3>
-      <p className="subtle">
-        {t(
-          'It starts with nothing drawn. Next you draw its shape on the map, then say who goes where. The anchor is the square every tile is measured from; it can be moved later.',
-        )}
-      </p>
-      {serverId === null ? (
-        <p className="empty">{t('There is no server to put a formation on.')}</p>
-      ) : (
-        <form
-          className="hive-coordinate"
-          onSubmit={(event) => {
-            event.preventDefault();
-            create.mutate(serverId);
-          }}
-        >
-          <label>
-            <span>{t('Server')}</span>
-            <Select
-              onChange={(chosen) => setServerId(Number.parseInt(chosen, 10))}
-              value={serverId}
-            >
-              {servers.map((id) => (
-                <option key={id} value={id}>
-                  {id}
-                </option>
-              ))}
-            </Select>
-          </label>
-          <label>
-            <span>{t('Name')}</span>
-            <input
-              onChange={(event) => setName(event.target.value)}
-              placeholder={suggested}
-              value={name}
-            />
-          </label>
-          <label>
-            <span>{t('Anchor x')}</span>
-            <input inputMode="numeric" onChange={(event) => setX(event.target.value)} value={x} />
-          </label>
-          <label>
-            <span>y</span>
-            <input inputMode="numeric" onChange={(event) => setY(event.target.value)} value={y} />
-          </label>
-          <button disabled={create.isPending} type="submit">
-            {create.isPending
-              ? t('Creating…')
-              : t('Create on server {server}', { server: serverId })}
-          </button>
-          {/* In place of this page, not a new step: back from the hive is
-              then wherever the officer was before they pressed New. */}
-          <button onClick={() => replaceHash(HIVE.hash('plan'))} type="button">
-            {t('Cancel')}
-          </button>
-        </form>
-      )}
-      {create.error && <p className="error">{(create.error as Error).message}</p>}
-    </div>
   );
 }

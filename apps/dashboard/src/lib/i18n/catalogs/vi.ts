@@ -276,7 +276,6 @@ export const vi: Catalog = {
   'An officer marked this as the version this server sells':
     'Sĩ quan đã đánh dấu đây là phiên bản máy chủ này bán',
   Anchor: 'Điểm neo',
-  'Anchor x': 'Điểm neo x',
   'Anchor — {coordinate}': 'Điểm neo — {coordinate}',
   'Anchor — {coordinate}. Drag it to move the whole formation.':
     'Điểm neo — {coordinate}. Kéo để di chuyển cả bố cục.',
@@ -759,8 +758,6 @@ export const vi: Catalog = {
   'Invitation code': 'Mã mời',
   'Invitation code, first half': 'Mã mời, nửa đầu',
   'Invitation code, second half': 'Mã mời, nửa sau',
-  'It starts with nothing drawn. Next you draw its shape on the map, then say who goes where. The anchor is the square every tile is measured from; it can be moved later.':
-    'Ban đầu chưa vẽ gì. Tiếp theo bạn vẽ hình dạng trên bản đồ, rồi chỉ định ai ở đâu. Điểm neo là ô mà mọi ô khác được đo từ đó; có thể di chuyển sau.',
   Italic: 'Nghiêng',
   Item: 'Vật phẩm',
   'Item (optional)': 'Vật phẩm (tùy chọn)',
@@ -3190,4 +3187,69 @@ export const vi: Catalog = {
   '{count} cells were not values of their column and were left out.':
     '{count} ô không phải giá trị hợp lệ của cột nên đã bị bỏ qua.',
   'One row per member, with a tick and a note': 'Mỗi thành viên một dòng, có dấu tích và ghi chú',
+  '1 tile wide': 'rộng 1 ô',
+  'A layout file': 'Tệp bố cục',
+  'A ready-made shape': 'Hình có sẵn',
+  'A saved shape': 'Một hình đã lưu',
+  'A tile in that file is not one the map can hold.':
+    'Một ô trong tệp đó không thể đặt trên bản đồ.',
+  'Alliance rank, then power': 'Cấp bậc liên minh, rồi sức mạnh',
+  'Another plan': 'Kế hoạch khác',
+  'Bring the people too, with their pins': 'Mang theo cả người, kèm trạng thái ghim',
+  Diamond: 'Hình thoi',
+  'Download the layout': 'Tải bố cục',
+  'Found {found} of {total} members within {reach} tiles of Frankie.':
+    'Tìm thấy {found}/{total} thành viên trong phạm vi {reach} ô quanh Frankie.',
+  'Frankie has to be between 1 and 998 on both axes.':
+    'Frankie phải nằm trong khoảng 1 đến 998 trên cả hai trục.',
+  'Frankie x': 'Frankie x',
+  'Hand out the empty bases now': 'Phân các căn cứ trống ngay',
+  'It starts with nothing drawn: draw its shape on the map next, then say who goes where.':
+    'Bắt đầu chưa vẽ gì: tiếp theo vẽ hình trên bản đồ, rồi chọn ai ở đâu.',
+  'Layout file': 'Tệp bố cục',
+  'No saved shapes yet. Save one under Saved shapes while drawing a plan.':
+    'Chưa có hình nào được lưu. Lưu một hình ở mục Hình đã lưu khi đang vẽ kế hoạch.',
+  Nothing: 'Trống',
+  'Nothing to show yet.': 'Chưa có gì để hiển thị.',
+  'Or paste it here': 'Hoặc dán vào đây',
+  'Pick what it starts from and check the picture; the members can be handed their bases on the way in. Everything can still be changed in the editor afterwards.':
+    'Chọn điểm bắt đầu và xem hình; có thể giao căn cứ cho thành viên ngay khi tạo. Mọi thứ vẫn có thể sửa trong trình chỉnh sửa sau đó.',
+  'Preview: {bases} bases': 'Xem trước: {bases} căn cứ',
+  'Re-deal everyone not pinned': 'Chia lại mọi người chưa ghim',
+  'Reading the map…': 'Đang đọc bản đồ…',
+  'Saved shape': 'Hình đã lưu',
+  'Search round Frankie': 'Tìm quanh Frankie',
+  Shape: 'Hình',
+  'Sightings from {oldest} to {newest}: anybody who has moved since is where they were.':
+    'Lần thấy từ {oldest} đến {newest}: ai đã di chuyển sau đó vẫn hiện ở chỗ cũ.',
+  Square: 'Hình vuông',
+  'That file has more tiles than a plan can take.':
+    'Tệp đó có nhiều ô hơn mức một kế hoạch chứa được.',
+  'That file is not a hive layout.': 'Tệp đó không phải bố cục tổ.',
+  'That is not a layout file: it could not be read.': 'Đây không phải tệp bố cục: không đọc được.',
+  'The map sent its most at once, so some bases may be missing. Search a smaller area.':
+    'Bản đồ đã gửi tối đa trong một lần nên có thể thiếu căn cứ. Hãy tìm trong vùng nhỏ hơn.',
+  'Two tiles in that file overlap.': 'Hai ô trong tệp đó chồng lên nhau.',
+  'Where members stand now': 'Vị trí hiện tại của thành viên',
+  '{bases} bases, {filled} with somebody on them.': '{bases} căn cứ, {filled} căn đã có người.',
+  '{count} older sightings overlapped newer ones and were left out.':
+    '{count} lần thấy cũ chồng lên lần mới hơn nên đã bị bỏ qua.',
+  '{count} tiles did not fit round this Frankie and were left out.':
+    '{count} ô không vừa quanh Frankie này nên đã bị bỏ qua.',
+  '{count} tiles each way': '{count} ô mỗi phía',
+  '{count} tiles wide': 'rộng {count} ô',
+  '{name} · server {server}': '{name} · máy chủ {server}',
+  '{name} · server {server} · live': '{name} · máy chủ {server} · đang áp dụng',
+  '{name} · {bases} bases': '{name} · {bases} căn cứ',
+  'Close every gap': 'Đóng mọi khoảng trống',
+  "Gap through Frankie's middle, between columns: {width}. Click to change it.":
+    'Khoảng trống giữa Frankie, giữa các cột: {width}. Nhấp để đổi.',
+  'Gap {number} out from Frankie, between columns: {width}. Click to change it.':
+    'Khoảng trống thứ {number} tính từ Frankie, giữa các cột: {width}. Nhấp để đổi.',
+  'Gap {number} out from Frankie, between rows: {width}. Click to change it.':
+    'Khoảng trống thứ {number} tính từ Frankie, giữa các hàng: {width}. Nhấp để đổi.',
+  'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
+    'Các số quanh hình là khoảng trống giữa các khối căn cứ, tính bằng ô. Nhấp vào một số để đặt 0, 1 hoặc 2; khoảng trống tương ứng ở phía bên kia Frankie cũng đổi theo.',
+  'no gap': 'không có khoảng trống',
+  'Loading the members…': 'Đang tải thành viên…',
 };

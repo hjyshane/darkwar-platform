@@ -276,7 +276,6 @@ export const tr: Catalog = {
   'An officer marked this as the version this server sells':
     'Bir yetkili bunu bu sunucuda satılan sürüm olarak işaretledi',
   Anchor: 'Çapa',
-  'Anchor x': 'Çapa x',
   'Anchor — {coordinate}': 'Çapa — {coordinate}',
   'Anchor — {coordinate}. Drag it to move the whole formation.':
     'Çapa — {coordinate}. Tüm dizilimi taşımak için sürükle.',
@@ -762,8 +761,6 @@ export const tr: Catalog = {
   'Invitation code': 'Davet kodu',
   'Invitation code, first half': 'Davet kodu, ilk yarı',
   'Invitation code, second half': 'Davet kodu, ikinci yarı',
-  'It starts with nothing drawn. Next you draw its shape on the map, then say who goes where. The anchor is the square every tile is measured from; it can be moved later.':
-    'Hiçbir şey çizilmeden başlar. Sonra şeklini haritaya çizer, ardından kimin nereye gideceğini belirtirsin. Çapa, her yerin ölçüldüğü karedir; daha sonra taşınabilir.',
   Italic: 'İtalik',
   Item: 'Öğe',
   'Item (optional)': 'Öğe (isteğe bağlı)',
@@ -3199,4 +3196,68 @@ export const tr: Catalog = {
   '{count} cells were not values of their column and were left out.':
     '{count} hücre sütununun değeri değildi ve dışarıda bırakıldı.',
   'One row per member, with a tick and a note': 'Her üyeye bir satır, bir işaret ve bir notla',
+  '1 tile wide': '1 kare genişliğinde',
+  'A layout file': 'Bir yerleşim dosyası',
+  'A ready-made shape': 'Hazır bir şekil',
+  'A saved shape': 'Kayıtlı bir şekil',
+  'A tile in that file is not one the map can hold.': 'Bu dosyadaki bir yer haritaya sığmıyor.',
+  'Alliance rank, then power': 'İttifak rütbesi, sonra güç',
+  'Another plan': 'Başka bir plan',
+  'Bring the people too, with their pins': 'Kişileri de sabitlemeleriyle getir',
+  Diamond: 'Elmas',
+  'Download the layout': 'Yerleşimi indir',
+  'Found {found} of {total} members within {reach} tiles of Frankie.':
+    "Frankie'nin {reach} kare çevresinde {total} üyeden {found} tanesi bulundu.",
+  'Frankie has to be between 1 and 998 on both axes.':
+    'Frankie her iki eksende 1 ile 998 arasında olmalı.',
+  'Frankie x': 'Frankie x',
+  'Hand out the empty bases now': 'Boş üsleri şimdi dağıt',
+  'It starts with nothing drawn: draw its shape on the map next, then say who goes where.':
+    'Hiçbir şey çizilmeden başlar: sonra haritada şeklini çiz, ardından kimin nereye gideceğini belirle.',
+  'Layout file': 'Yerleşim dosyası',
+  'No saved shapes yet. Save one under Saved shapes while drawing a plan.':
+    'Henüz kayıtlı şekil yok. Bir plan çizerken Kayıtlı şekiller altından kaydet.',
+  Nothing: 'Boş',
+  'Nothing to show yet.': 'Henüz gösterilecek bir şey yok.',
+  'Or paste it here': 'Ya da buraya yapıştır',
+  'Pick what it starts from and check the picture; the members can be handed their bases on the way in. Everything can still be changed in the editor afterwards.':
+    'Neyle başlayacağını seç ve resmi kontrol et; üyelere üsleri oluştururken dağıtılabilir. Her şey sonra düzenleyicide değiştirilebilir.',
+  'Preview: {bases} bases': 'Önizleme: {bases} üs',
+  'Re-deal everyone not pinned': 'Sabitlenmemiş herkesi yeniden dağıt',
+  'Reading the map…': 'Harita okunuyor…',
+  'Saved shape': 'Kayıtlı şekil',
+  'Search round Frankie': "Frankie'nin çevresinde ara",
+  Shape: 'Şekil',
+  'Sightings from {oldest} to {newest}: anybody who has moved since is where they were.':
+    '{oldest} ile {newest} arası görülmeler: o zamandan beri taşınan biri eski yerinde görünür.',
+  Square: 'Kare',
+  'That file has more tiles than a plan can take.':
+    'Bu dosyada bir planın alabileceğinden fazla yer var.',
+  'That file is not a hive layout.': 'Bu dosya bir kovan yerleşimi değil.',
+  'That is not a layout file: it could not be read.': 'Bu bir yerleşim dosyası değil: okunamadı.',
+  'The map sent its most at once, so some bases may be missing. Search a smaller area.':
+    'Harita tek seferde en fazlasını gönderdi, bu yüzden bazı üsler eksik olabilir. Daha küçük bir alanda ara.',
+  'Two tiles in that file overlap.': 'Bu dosyadaki iki yer üst üste biniyor.',
+  'Where members stand now': 'Üyelerin şu anki yerleri',
+  '{bases} bases, {filled} with somebody on them.': '{bases} üs, {filled} tanesinde biri var.',
+  '{count} older sightings overlapped newer ones and were left out.':
+    '{count} eski görülme yenileriyle çakıştığı için çıkarıldı.',
+  '{count} tiles did not fit round this Frankie and were left out.':
+    '{count} yer bu Frankie çevresine sığmadı ve çıkarıldı.',
+  '{count} tiles each way': 'her yöne {count} kare',
+  '{count} tiles wide': '{count} kare genişliğinde',
+  '{name} · server {server}': '{name} · sunucu {server}',
+  '{name} · server {server} · live': '{name} · sunucu {server} · canlı',
+  '{name} · {bases} bases': '{name} · {bases} üs',
+  'Close every gap': 'Tüm boşlukları kapat',
+  "Gap through Frankie's middle, between columns: {width}. Click to change it.":
+    "Frankie'nin ortasından geçen, sütunlar arası boşluk: {width}. Değiştirmek için tıkla.",
+  'Gap {number} out from Frankie, between columns: {width}. Click to change it.':
+    "Frankie'den {number}. sütunlar arası boşluk: {width}. Değiştirmek için tıkla.",
+  'Gap {number} out from Frankie, between rows: {width}. Click to change it.':
+    "Frankie'den {number}. satırlar arası boşluk: {width}. Değiştirmek için tıkla.",
+  'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
+    "Resmin kenarındaki sayılar, üs blokları arasındaki boşluklardır (kare olarak). Birine tıklayıp 0, 1 ya da 2 yap; Frankie'nin öbür yanındaki aynı boşluk da değişir.",
+  'no gap': 'boşluk yok',
+  'Loading the members…': 'Üyeler yükleniyor…',
 };

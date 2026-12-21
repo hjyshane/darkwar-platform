@@ -17,6 +17,8 @@ import { CATEGORY_LABELS } from '../../features/calendar/data';
 import { CAPITAL_CLASH, SERVER_CLASH } from '../../features/eventBoard/EventBoardPage';
 import { WEEKDAYS } from '../../features/eventGuide/guide';
 import { SIZES, TOOLS } from '../../features/hive/EditorToolbar';
+import { FILE_ERRORS, SOURCE_LABELS } from '../../features/hive/NewPlanForm';
+import { PRESET_SHAPE_LABELS } from '../../features/hive/presets';
 import { MAP_MODES } from '../../features/map/MapModes';
 import { QUALITY_NAMES } from '../../features/map/hunt';
 import { MAP_LAYERS } from '../../features/map/layers';
@@ -122,6 +124,9 @@ export function dynamicKeys(): Set<string> {
       ...MARKUP_GROUPS.flat().map((button) => button.title),
       ...Object.values(COLOUR_TITLES),
       ...Object.values(ORDER_LABELS),
+      ...Object.values(SOURCE_LABELS),
+      ...Object.values(PRESET_SHAPE_LABELS),
+      ...Object.values(FILE_ERRORS),
       ...METRIC_CATALOGUE.flatMap((metric) => [
         metric.label,
         ...(metric.note ? [metric.note] : []),

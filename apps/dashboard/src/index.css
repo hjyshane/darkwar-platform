@@ -5949,6 +5949,128 @@ button.tile-grid:hover:not(:disabled) {
   margin: var(--space-4) 0;
 }
 
+/* The site-wide `form { max-width: 22rem }` is sized for a stack of fields;
+ * this one is a row of four, and at 22rem its last field wrapped alone. */
+.hive-new form.hive-coordinate {
+  max-width: none;
+}
+
+/* What a new plan starts from: one row of chips, the same filter-chip the
+ * rest of the dashboard uses for a one-of-several choice. */
+.hive-new__source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: 0;
+  border: 0;
+}
+
+.hive-new__source legend {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+/* A checkbox beside its words, not stacked over them like the other labels
+ * in the row. */
+.hive-coordinate label.hive-new__check,
+.hive-assign label.hive-new__check {
+  flex-direction: row;
+  align-items: center;
+  color: var(--fg);
+}
+
+.hive-new__file {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 36rem;
+  margin: var(--space-3) 0;
+}
+
+.hive-new__file label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+/* The picture of a layout before Create. North up (the SVG flips y). The
+ * bases somebody will stand on are filled, the empty ones washed, and ground
+ * — Frankie, markers — dashed like the editor draws it. */
+.hive-preview {
+  position: relative;
+  max-width: 100%;
+  margin: var(--space-3) 0 var(--space-2);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.hive-preview__map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A gap marker: where a gap can open, and how wide it is now. Centred on its
+ * line by the percentages LayoutPreview sets. The picker inside is the
+ * site's Select, shrunk to a numbered dot; the selectors carry the extra
+ * weight to beat `.select-trigger`, which comes later in this file. */
+.hive-preview__gap {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  line-height: 0;
+}
+
+.hive-preview .hive-preview__gap .hive-preview__pick {
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.hive-preview .hive-preview__gap .hive-preview__pick:hover:not(:disabled) {
+  background: var(--bg);
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.hive-preview .hive-preview__gap .hive-preview__pick--open,
+.hive-preview .hive-preview__gap .hive-preview__pick--open:hover:not(:disabled) {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-fill-fg);
+  font-weight: 600;
+}
+
+.hive-preview__tile {
+  stroke-width: 0.25;
+}
+
+.hive-preview__tile--empty {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+}
+
+.hive-preview__tile--filled {
+  fill: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke: var(--accent);
+}
+
+.hive-preview__tile--structure {
+  fill: color-mix(in srgb, var(--warn-bg) 55%, transparent);
+  stroke: var(--warn-fg);
+  stroke-dasharray: 0.6 0.4;
+}
+
 .hive-table code {
   font-size: var(--text-base);
 }

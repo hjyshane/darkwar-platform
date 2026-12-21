@@ -278,7 +278,6 @@ export const es: Catalog = {
   'An officer marked this as the version this server sells':
     'Un oficial marcó esta como la versión que vende este servidor',
   Anchor: 'Ancla',
-  'Anchor x': 'Ancla x',
   'Anchor — {coordinate}': 'Ancla — {coordinate}',
   'Anchor — {coordinate}. Drag it to move the whole formation.':
     'Ancla — {coordinate}. Arrástrala para mover toda la formación.',
@@ -770,8 +769,6 @@ export const es: Catalog = {
   'Invitation code': 'Código de invitación',
   'Invitation code, first half': 'Código de invitación, primera mitad',
   'Invitation code, second half': 'Código de invitación, segunda mitad',
-  'It starts with nothing drawn. Next you draw its shape on the map, then say who goes where. The anchor is the square every tile is measured from; it can be moved later.':
-    'Empieza sin nada dibujado. Después dibujas su forma en el mapa y luego indicas quién va dónde. El ancla es la casilla desde la que se mide todo; se puede mover más tarde.',
   Italic: 'Cursiva',
   Item: 'Objeto',
   'Item (optional)': 'Objeto (opcional)',
@@ -3218,4 +3215,70 @@ export const es: Catalog = {
   '{count} cells were not values of their column and were left out.':
     '{count} celdas no eran valores de su columna y se dejaron fuera.',
   'One row per member, with a tick and a note': 'Una fila por miembro, con una marca y una nota',
+  '1 tile wide': '1 casilla de ancho',
+  'A layout file': 'Un archivo de diseño',
+  'A ready-made shape': 'Una forma predefinida',
+  'A saved shape': 'Una forma guardada',
+  'A tile in that file is not one the map can hold.':
+    'Una casilla de ese archivo no cabe en el mapa.',
+  'Alliance rank, then power': 'Rango en la alianza, luego poder',
+  'Another plan': 'Otro plan',
+  'Bring the people too, with their pins': 'Traer también a las personas, con sus fijaciones',
+  Diamond: 'Rombo',
+  'Download the layout': 'Descargar el diseño',
+  'Found {found} of {total} members within {reach} tiles of Frankie.':
+    'Encontrados {found} de {total} miembros a menos de {reach} casillas de Frankie.',
+  'Frankie has to be between 1 and 998 on both axes.':
+    'Frankie debe estar entre 1 y 998 en ambos ejes.',
+  'Frankie x': 'Frankie x',
+  'Hand out the empty bases now': 'Asignar ya las bases vacías',
+  'It starts with nothing drawn: draw its shape on the map next, then say who goes where.':
+    'Empieza sin nada dibujado: luego dibuja su forma en el mapa y di quién va dónde.',
+  'Layout file': 'Archivo de diseño',
+  'No saved shapes yet. Save one under Saved shapes while drawing a plan.':
+    'Aún no hay formas guardadas. Guarda una en Formas guardadas al dibujar un plan.',
+  Nothing: 'Nada',
+  'Nothing to show yet.': 'Aún no hay nada que mostrar.',
+  'Or paste it here': 'O pégalo aquí',
+  'Pick what it starts from and check the picture; the members can be handed their bases on the way in. Everything can still be changed in the editor afterwards.':
+    'Elige desde qué empieza y revisa la imagen; a los miembros se les pueden asignar sus bases al crearla. Todo se puede cambiar después en el editor.',
+  'Preview: {bases} bases': 'Vista previa: {bases} bases',
+  'Re-deal everyone not pinned': 'Repartir de nuevo a todos los no fijados',
+  'Reading the map…': 'Leyendo el mapa…',
+  'Saved shape': 'Forma guardada',
+  'Search round Frankie': 'Buscar alrededor de Frankie',
+  Shape: 'Forma',
+  'Sightings from {oldest} to {newest}: anybody who has moved since is where they were.':
+    'Avistamientos de {oldest} a {newest}: quien se haya movido desde entonces aparece donde estaba.',
+  Square: 'Cuadrado',
+  'That file has more tiles than a plan can take.':
+    'Ese archivo tiene más casillas de las que admite un plan.',
+  'That file is not a hive layout.': 'Ese archivo no es un diseño de colmena.',
+  'That is not a layout file: it could not be read.':
+    'No es un archivo de diseño: no se pudo leer.',
+  'The map sent its most at once, so some bases may be missing. Search a smaller area.':
+    'El mapa envió su máximo de una vez, así que pueden faltar bases. Busca en una zona más pequeña.',
+  'Two tiles in that file overlap.': 'Dos casillas de ese archivo se solapan.',
+  'Where members stand now': 'Dónde están ahora los miembros',
+  '{bases} bases, {filled} with somebody on them.': '{bases} bases, {filled} con alguien.',
+  '{count} older sightings overlapped newer ones and were left out.':
+    '{count} avistamientos más antiguos se solapaban con otros más recientes y se dejaron fuera.',
+  '{count} tiles did not fit round this Frankie and were left out.':
+    '{count} casillas no cabían alrededor de este Frankie y se dejaron fuera.',
+  '{count} tiles each way': '{count} casillas en cada dirección',
+  '{count} tiles wide': '{count} casillas de ancho',
+  '{name} · server {server}': '{name} · servidor {server}',
+  '{name} · server {server} · live': '{name} · servidor {server} · activo',
+  '{name} · {bases} bases': '{name} · {bases} bases',
+  'Close every gap': 'Cerrar todos los huecos',
+  "Gap through Frankie's middle, between columns: {width}. Click to change it.":
+    'Hueco por el centro de Frankie, entre columnas: {width}. Haz clic para cambiarlo.',
+  'Gap {number} out from Frankie, between columns: {width}. Click to change it.':
+    'Hueco n.º {number} desde Frankie, entre columnas: {width}. Haz clic para cambiarlo.',
+  'Gap {number} out from Frankie, between rows: {width}. Click to change it.':
+    'Hueco n.º {number} desde Frankie, entre filas: {width}. Haz clic para cambiarlo.',
+  'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
+    'Los números alrededor de la imagen son los huecos entre bloques de bases, en casillas. Haz clic en uno para ponerlo en 0, 1 o 2; el mismo hueco al otro lado de Frankie cambia también.',
+  'no gap': 'sin hueco',
+  'Loading the members…': 'Cargando los miembros…',
 };

@@ -269,7 +269,6 @@ export const zh: Catalog = {
     '官员会在 Hive 迁移前绘制规划；绘制后你的地块会显示在这里。',
   'An officer marked this as the version this server sells': '官员已将其标记为本服售卖的版本',
   Anchor: '锚点',
-  'Anchor x': '锚点 x',
   'Anchor — {coordinate}': '锚点——{coordinate}',
   'Anchor — {coordinate}. Drag it to move the whole formation.':
     '锚点——{coordinate}。拖动可移动整个布局。',
@@ -743,8 +742,6 @@ export const zh: Catalog = {
   'Invitation code': '邀请码',
   'Invitation code, first half': '邀请码，前半段',
   'Invitation code, second half': '邀请码，后半段',
-  'It starts with nothing drawn. Next you draw its shape on the map, then say who goes where. The anchor is the square every tile is measured from; it can be moved later.':
-    '开始时什么都没有绘制。接下来在地图上绘制其形状，然后分配人员位置。锚点是所有地块的测量基准格，之后可以移动。',
   Italic: '斜体',
   Item: '物品',
   'Item (optional)': '物品（可选）',
@@ -3101,4 +3098,66 @@ export const zh: Catalog = {
   '{count} cells were not values of their column and were left out.':
     '{count} 个单元格不是其列的有效值，已略过。',
   'One row per member, with a tick and a note': '每位成员一行，带勾选和备注',
+  '1 tile wide': '1 格宽',
+  'A layout file': '布局文件',
+  'A ready-made shape': '预设形状',
+  'A saved shape': '已保存的形状',
+  'A tile in that file is not one the map can hold.': '该文件中有地块无法放在地图上。',
+  'Alliance rank, then power': '联盟阶级，再按战力',
+  'Another plan': '另一个规划',
+  'Bring the people too, with their pins': '同时带上人员及其固定状态',
+  Diamond: '菱形',
+  'Download the layout': '下载布局',
+  'Found {found} of {total} members within {reach} tiles of Frankie.':
+    '在 Frankie 周围 {reach} 格内找到 {found}/{total} 名成员。',
+  'Frankie has to be between 1 and 998 on both axes.': 'Frankie 的两个坐标都必须在 1 到 998 之间。',
+  'Frankie x': 'Frankie x',
+  'Hand out the empty bases now': '现在分配空基地',
+  'It starts with nothing drawn: draw its shape on the map next, then say who goes where.':
+    '开始时什么都没画：接下来在地图上绘制形状，再安排人员位置。',
+  'Layout file': '布局文件',
+  'No saved shapes yet. Save one under Saved shapes while drawing a plan.':
+    '还没有已保存的形状。绘制规划时可在“已保存的形状”中保存。',
+  Nothing: '空白',
+  'Nothing to show yet.': '暂无可显示的内容。',
+  'Or paste it here': '或粘贴到这里',
+  'Pick what it starts from and check the picture; the members can be handed their bases on the way in. Everything can still be changed in the editor afterwards.':
+    '选择起点并查看预览；创建时即可为成员分配基地。之后仍可在编辑器中修改一切。',
+  'Preview: {bases} bases': '预览：{bases} 个基地',
+  'Re-deal everyone not pinned': '重新分配所有未固定的人',
+  'Reading the map…': '正在读取地图…',
+  'Saved shape': '已保存的形状',
+  'Search round Frankie': '在 Frankie 周围搜索',
+  Shape: '形状',
+  'Sightings from {oldest} to {newest}: anybody who has moved since is where they were.':
+    '目击时间为 {oldest} 至 {newest}：此后移动过的人仍显示在原位置。',
+  Square: '方形',
+  'That file has more tiles than a plan can take.': '该文件的地块数量超过了规划上限。',
+  'That file is not a hive layout.': '该文件不是蜂巢布局。',
+  'That is not a layout file: it could not be read.': '这不是布局文件：无法读取。',
+  'The map sent its most at once, so some bases may be missing. Search a smaller area.':
+    '地图一次返回了上限数量，可能缺少部分基地。请缩小搜索范围。',
+  'Two tiles in that file overlap.': '该文件中有两个地块重叠。',
+  'Where members stand now': '成员当前位置',
+  '{bases} bases, {filled} with somebody on them.': '{bases} 个基地，其中 {filled} 个有人。',
+  '{count} older sightings overlapped newer ones and were left out.':
+    '{count} 条较早的目击与较新的重叠，已略去。',
+  '{count} tiles did not fit round this Frankie and were left out.':
+    '有 {count} 个地块放不进此 Frankie 周围，已略去。',
+  '{count} tiles each way': '各方向 {count} 格',
+  '{count} tiles wide': '{count} 格宽',
+  '{name} · server {server}': '{name} · 服务器 {server}',
+  '{name} · server {server} · live': '{name} · 服务器 {server} · 已发布',
+  '{name} · {bases} bases': '{name} · {bases} 个基地',
+  'Close every gap': '关闭所有间隙',
+  "Gap through Frankie's middle, between columns: {width}. Click to change it.":
+    '穿过 Frankie 中线的列间隙：{width}。点击更改。',
+  'Gap {number} out from Frankie, between columns: {width}. Click to change it.':
+    '从 Frankie 向外第 {number} 个列间隙：{width}。点击更改。',
+  'Gap {number} out from Frankie, between rows: {width}. Click to change it.':
+    '从 Frankie 向外第 {number} 个行间隙：{width}。点击更改。',
+  'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
+    '图片边缘的数字是基地区块之间的间隙（格数）。点击可设为 0、1 或 2；Frankie 另一侧的同一间隙会随之改变。',
+  'no gap': '无间隙',
+  'Loading the members…': '正在加载成员…',
 };
