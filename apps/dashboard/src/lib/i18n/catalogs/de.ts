@@ -3317,7 +3317,6 @@ export const de: Catalog = {
   'Insert:': 'Einfügen:',
   '{title} and {body} are the title and message as the sender writes them, so “🛡 {title}” keeps the wording and adds a shield.':
     '{title} und {body} sind Titel und Nachricht, wie der Absender sie schreibt – „🛡 {title}“ behält also den Wortlaut und fügt einen Schild hinzu.',
-  'This message offers only those two for now.': 'Diese Nachricht bietet vorerst nur diese beiden.',
   Mentions: 'Erwähnungen',
   'Stop mentioning role {role}': 'Rolle {role} nicht mehr erwähnen',
   'Add a role': 'Rolle hinzufügen',

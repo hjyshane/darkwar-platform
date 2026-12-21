@@ -3328,7 +3328,6 @@ export const it: Catalog = {
   'Insert:': 'Inserisci:',
   '{title} and {body} are the title and message as the sender writes them, so “🛡 {title}” keeps the wording and adds a shield.':
     '{title} e {body} sono il titolo e il messaggio come li scrive il mittente, quindi “🛡 {title}” mantiene il testo e aggiunge uno scudo.',
-  'This message offers only those two for now.': 'Per ora questo messaggio offre solo questi due.',
   Mentions: 'Menzioni',
   'Stop mentioning role {role}': 'Non menzionare più il ruolo {role}',
   'Add a role': 'Aggiungi un ruolo',

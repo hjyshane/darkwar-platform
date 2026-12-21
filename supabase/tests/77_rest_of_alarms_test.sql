@@ -9,7 +9,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(9);
+select plan(11);
 
 insert into public.notification_channels (channel, webhook_url) values
   ('alarm', 'https://discord.test/webhooks/alarm'),
@@ -65,6 +65,23 @@ select is(
   'nothing is queued until the detector runs');
 
 select is(internal.detect_player_claims(), 1, 'a pending claim is announced once');
+
+-- The parts a saved template may use (0412).
+select is(
+  (select vars - 'filed' from public.notification_outbox where event = 'player_claim'),
+  '{"member": "member 00000000", "name": "Shane"}'::jsonb,
+  'a claim names the account and the character for a template (0412)');
+-- auth.users.created_at has no default in Supabase's own schema (the local
+-- stub gives it one), so the expected time is read from the row: a date, or
+-- 'unknown' as the body says "Sign-up date unknown."
+select is(
+  (select vars from public.notification_outbox where event = 'new_signup'),
+  (select jsonb_build_object(
+            'account', '00000000',
+            'signed_up', coalesce(
+              to_char(a.created_at at time zone 'UTC', 'YYYY-MM-DD HH24:MI') || 'Z', 'unknown'))
+     from auth.users a where a.id = '00000000-0000-4000-8000-0000000ea001'),
+  'a sign-up gives the account and when it signed up, or that it is unknown (0412)');
 
 -- ----------------------------------------------------------------- reminders
 insert into public.schedule_categories (category, label, channel)

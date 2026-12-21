@@ -3287,7 +3287,6 @@ export const vi: Catalog = {
   'Insert:': 'Chèn:',
   '{title} and {body} are the title and message as the sender writes them, so “🛡 {title}” keeps the wording and adds a shield.':
     '{title} và {body} là tiêu đề và tin nhắn do bên gửi viết, nên “🛡 {title}” giữ nguyên câu chữ và thêm một chiếc khiên.',
-  'This message offers only those two for now.': 'Hiện tin này chỉ có hai mục đó.',
   Mentions: 'Nhắc đến',
   'Stop mentioning role {role}': 'Bỏ nhắc vai trò {role}',
   'Add a role': 'Thêm vai trò',

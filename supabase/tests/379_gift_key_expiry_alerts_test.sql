@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(34);
+select plan(36);
 
 -- ---------------------------------------------------------------- set-up
 
@@ -180,6 +180,13 @@ select ok(
      from public.notification_outbox where event = 'gift_key_expired'),
   'the text says when, and links to the page that links it again');
 select is(
+  (select vars from public.notification_outbox where event = 'gift_key_expired'),
+  jsonb_build_object(
+    'name', 'Linked',
+    'expired', '<t:' || extract(epoch from now() - interval '5 minutes')::bigint || ':R>',
+    'link', 'https://cbfw.us/#/account/gift-key'),
+  'its parts for a saved template (0412)');
+select is(
   (select how from internal.gift_key_expiry_notices where game_uid = 9379000000000001),
   'mentioned',
   'the expiry is remembered as mentioned');
@@ -205,6 +212,14 @@ select ok(
           and body like '%• VnOld — no site account%'
      from public.notification_outbox where event = 'gift_key_expired_officers'),
   'each name with the reason nobody was mentioned');
+select is(
+  (select vars from public.notification_outbox where event = 'gift_key_expired_officers'),
+  jsonb_build_object(
+    'count', '4',
+    'names', '• Invited — no site account' || chr(10) || '• NoDiscord — Discord not linked'
+             || chr(10) || '• Recent — no site account' || chr(10) || '• VnOld — no site account',
+    'link', 'https://cbfw.us/#/account/gift-key'),
+  'the count and the list, apart, for a saved template (0412)');
 select ok(
   (select position('• Invited' in body) < position('• NoDiscord' in body)
           and position('• NoDiscord' in body) < position('• Recent' in body)
