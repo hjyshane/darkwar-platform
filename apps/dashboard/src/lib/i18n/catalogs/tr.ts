@@ -3260,4 +3260,60 @@ export const tr: Catalog = {
     "Resmin kenarındaki sayılar, üs blokları arasındaki boşluklardır (kare olarak). Birine tıklayıp 0, 1 ya da 2 yap; Frankie'nin öbür yanındaki aynı boşluk da değişir.",
   'no gap': 'boşluk yok',
   'Loading the members…': 'Üyeler yükleniyor…',
+  'Rank period': 'Sıralama dönemi',
+  Departures: 'Ayrılanlar',
+  'Treasure spots': 'Hazine noktaları',
+  'Under attack': 'Saldırı altında',
+  'Gift key expired': 'Hediye anahtarının süresi doldu',
+  'Gift keys expired (officers)': 'Süresi dolan hediye anahtarları (yetkililer)',
+  'Character claims': 'Karakter talepleri',
+  'New sign-ups': 'Yeni kayıtlar',
+  'Collection stopped': 'Toplama durdu',
+  'Collector offline': 'Toplayıcı çevrimdışı',
+  'Database disk': 'Veritabanı diski',
+  Reports: 'Raporlar',
+  'Member alerts': 'Üye uyarıları',
+  'Officer alerts': 'Yetkili uyarıları',
+  'Collector and database': 'Toplayıcı ve veritabanı',
+  'Could not load the Discord messages: {error}': 'Discord mesajları yüklenemedi: {error}',
+  'How each message reads in Discord, whom it mentions, its colour and the name it posts under, for the alliance you are viewing. A blank field keeps the wording the message has always had. Which channel a message goes to is set under Discord notifications. Alarms are worded on their boards.':
+    'Görüntülenen ittifak için her mesajın Discord’da nasıl okunduğu, kimi andığı, rengi ve hangi adla gönderildiği. Boş bırakılan alan mesajın her zamanki ifadesini korur. Mesajın hangi kanala gideceği Discord notifications altında ayarlanır. Alarmlar kendi panolarında yazılır.',
+  'Discord messages': 'Discord mesajları',
+  Customised: 'Özelleştirildi',
+  'Test sent. It shows up in Discord within a few seconds, marked as a test.':
+    'Test gönderildi. Birkaç saniye içinde test olarak işaretli şekilde Discord’da görünür.',
+  'A test of this message went out less than a minute ago.':
+    'Bu mesajın testi bir dakikadan kısa süre önce gönderildi.',
+  'This message is switched off or has no channel. Turn it on under Discord notifications first.':
+    'Bu mesaj kapalı ya da kanalı yok. Önce Discord notifications altında açın.',
+  'Its channel has no working webhook. An admin can fix that under Discord notifications.':
+    'Kanalının çalışan bir webhook’u yok. Bir yönetici bunu Discord notifications altında düzeltebilir.',
+  'Put “{message}” back to the wording it has always had, with no mentions or colour?':
+    '“{message}” anma ve renk olmadan her zamanki ifadesine geri dönsün mü?',
+  Message: 'Mesaj',
+  'Blank: the message as it has always read.': 'Boş: mesaj her zamanki haliyle.',
+  'Insert:': 'Ekle:',
+  '{title} and {body} are the title and message as the sender writes them, so “🛡 {title}” keeps the wording and adds a shield.':
+    '{title} ve {body}, gönderenin yazdığı başlık ve mesajdır; yani “🛡 {title}” ifadeyi korur ve bir kalkan ekler.',
+  'This message offers only those two for now.': 'Bu mesaj şimdilik yalnızca bu ikisini sunuyor.',
+  Mentions: 'Anmalar',
+  'Stop mentioning role {role}': '{role} rolünü anmayı bırak',
+  'Add a role': 'Rol ekle',
+  'Not a role: {pieces}': 'Rol değil: {pieces}',
+  'To get a role, send {code} in any Discord channel and paste what it posts, or copy the role’s ID with Developer Mode on.':
+    'Bir rol için herhangi bir Discord kanalına {code} gönderin ve çıkan metni yapıştırın ya da Geliştirici Modu açıkken rol kimliğini kopyalayın.',
+  Look: 'Görünüm',
+  'Colour bar': 'Renk çubuğu',
+  'Post as': 'Gönderen adı',
+  'The webhook’s own name': 'Webhook’un kendi adı',
+  'Picture (https link)': 'Resim (https bağlantısı)',
+  'Back to the original wording': 'Orijinal ifadeye dön',
+  'A test uses the saved settings. Save first to test these.':
+    'Test kaydedilmiş ayarları kullanır. Bunları denemek için önce kaydedin.',
+  'Not saved like this: {error}': 'Bu haliyle kaydedilmez: {error}',
+  'A made-up example, drawn by the same code that posts the real one.':
+    'Gerçek mesajı gönderen kodla çizilmiş uydurma bir örnek.',
+  'How it will look in Discord': 'Discord’da nasıl görünecek',
+  'Notifies nobody.': 'Kimseye bildirim gitmez.',
+  'Notifies: {who}.': 'Bildirim gider: {who}.',
 };

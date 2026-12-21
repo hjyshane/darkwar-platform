@@ -30,6 +30,9 @@ const SEEDED: RolePermission[] = [
   { role: 'officer', capability: 'guide.write', allowed: true },
   { role: 'officer', capability: 'guide.edit', allowed: true },
   { role: 'officer', capability: 'guide.delete', allowed: false },
+  // 0410: officers and admins word the Discord messages.
+  { role: 'admin', capability: 'discord.messages', allowed: true },
+  { role: 'officer', capability: 'discord.messages', allowed: true },
 ];
 
 /** The grant that motivated all of this: officers approve player claims, so
@@ -72,6 +75,8 @@ group('the section map', () => {
       'guide.edit',
       'guide.delete',
       'data.enter',
+      // 0410: discord_message_settings' read policy and its four RPCs.
+      'discord.messages',
     ]);
     for (const section of ADMIN_SECTIONS) {
       if (section.requires?.kind === 'capability') {

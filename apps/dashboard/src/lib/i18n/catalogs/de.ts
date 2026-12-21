@@ -3281,4 +3281,61 @@ export const de: Catalog = {
     'Die Zahlen am Bildrand sind die Lücken zwischen den Basisblöcken, in Feldern. Klick eine an, um sie auf 0, 1 oder 2 zu setzen; dieselbe Lücke auf der anderen Seite von Frankie folgt.',
   'no gap': 'keine Lücke',
   'Loading the members…': 'Mitglieder werden geladen…',
+  'Rank period': 'Rangperiode',
+  Departures: 'Austritte',
+  'Treasure spots': 'Schatzorte',
+  'Under attack': 'Unter Angriff',
+  'Gift key expired': 'Geschenkschlüssel abgelaufen',
+  'Gift keys expired (officers)': 'Abgelaufene Geschenkschlüssel (Offiziere)',
+  'Character claims': 'Charakteranfragen',
+  'New sign-ups': 'Neue Anmeldungen',
+  'Collection stopped': 'Erfassung gestoppt',
+  'Collector offline': 'Sammler offline',
+  'Database disk': 'Datenbank-Speicher',
+  Reports: 'Berichte',
+  'Member alerts': 'Mitgliederwarnungen',
+  'Officer alerts': 'Offizierswarnungen',
+  'Collector and database': 'Sammler und Datenbank',
+  'Could not load the Discord messages: {error}':
+    'Discord-Nachrichten konnten nicht geladen werden: {error}',
+  'How each message reads in Discord, whom it mentions, its colour and the name it posts under, for the alliance you are viewing. A blank field keeps the wording the message has always had. Which channel a message goes to is set under Discord notifications. Alarms are worded on their boards.':
+    'Wie jede Nachricht in Discord lautet, wen sie erwähnt, ihre Farbe und unter welchem Namen sie gepostet wird – für die angezeigte Allianz. Ein leeres Feld behält den bisherigen Wortlaut. Welcher Kanal eine Nachricht bekommt, steht unter Discord notifications. Alarme werden auf ihren Tafeln formuliert.',
+  'Discord messages': 'Discord-Nachrichten',
+  Customised: 'Angepasst',
+  'Test sent. It shows up in Discord within a few seconds, marked as a test.':
+    'Test gesendet. Er erscheint in wenigen Sekunden in Discord, als Test markiert.',
+  'A test of this message went out less than a minute ago.':
+    'Ein Test dieser Nachricht ging vor weniger als einer Minute raus.',
+  'This message is switched off or has no channel. Turn it on under Discord notifications first.':
+    'Diese Nachricht ist aus oder hat keinen Kanal. Schalte sie zuerst unter Discord notifications ein.',
+  'Its channel has no working webhook. An admin can fix that under Discord notifications.':
+    'Sein Kanal hat keinen funktionierenden Webhook. Ein Admin kann das unter Discord notifications beheben.',
+  'Put “{message}” back to the wording it has always had, with no mentions or colour?':
+    '„{message}“ auf den ursprünglichen Wortlaut zurücksetzen, ohne Erwähnungen und Farbe?',
+  Message: 'Nachricht',
+  'Blank: the message as it has always read.': 'Leer: die Nachricht wie bisher.',
+  'Insert:': 'Einfügen:',
+  '{title} and {body} are the title and message as the sender writes them, so “🛡 {title}” keeps the wording and adds a shield.':
+    '{title} und {body} sind Titel und Nachricht, wie der Absender sie schreibt – „🛡 {title}“ behält also den Wortlaut und fügt einen Schild hinzu.',
+  'This message offers only those two for now.': 'Diese Nachricht bietet vorerst nur diese beiden.',
+  Mentions: 'Erwähnungen',
+  'Stop mentioning role {role}': 'Rolle {role} nicht mehr erwähnen',
+  'Add a role': 'Rolle hinzufügen',
+  'Not a role: {pieces}': 'Keine Rolle: {pieces}',
+  'To get a role, send {code} in any Discord channel and paste what it posts, or copy the role’s ID with Developer Mode on.':
+    'Für eine Rolle sende {code} in einem beliebigen Discord-Kanal und füge ein, was gepostet wird, oder kopiere die Rollen-ID im Entwicklermodus.',
+  Look: 'Aussehen',
+  'Colour bar': 'Farbbalken',
+  'Post as': 'Posten als',
+  'The webhook’s own name': 'Der Name des Webhooks',
+  'Picture (https link)': 'Bild (https-Link)',
+  'Back to the original wording': 'Zurück zum ursprünglichen Wortlaut',
+  'A test uses the saved settings. Save first to test these.':
+    'Ein Test nutzt die gespeicherten Einstellungen. Erst speichern, um diese zu testen.',
+  'Not saved like this: {error}': 'So nicht speicherbar: {error}',
+  'A made-up example, drawn by the same code that posts the real one.':
+    'Ein erfundenes Beispiel, gezeichnet vom selben Code, der die echte Nachricht postet.',
+  'How it will look in Discord': 'So sieht es in Discord aus',
+  'Notifies nobody.': 'Benachrichtigt niemanden.',
+  'Notifies: {who}.': 'Benachrichtigt: {who}.',
 };

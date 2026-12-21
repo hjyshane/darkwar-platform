@@ -235,6 +235,14 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     heading: 'Discord notifications',
     requires: adminOnly,
   },
+  // discord_message_settings and its RPCs: discord.messages (0410), officers
+  // and admins by default. Words and mentions only; no webhook in sight.
+  {
+    group: 'operations',
+    id: 'discord-messages-heading',
+    heading: 'Discord messages',
+    requires: capability('discord.messages'),
+  },
   // collector_heartbeats and refresh_jobs are officer-readable (0006); the panel is an
   // admin's, in Settings, since it is about the machines rather than the alliance.
   // server_clash_compare (0345): admins only, the function raises for anyone else.
