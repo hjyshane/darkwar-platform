@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(41);
+select plan(47);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures: our alliance and a stranger, a channel each; a member, an officer.
@@ -250,6 +250,66 @@ select is(
   (select count(*)::int from public.discord_message_settings
     where alliance_id = '00000000-0000-4000-8000-0000004100a1' and event = 'departures'),
   0, 'leaves no row behind');
+
+-- Length: the database cuts only what it posts itself. A guide's board
+-- markup is stripped by dw-notify, which then cuts; cutting the raw text here
+-- first would drop the closing link (Codex, #791).
+select is(
+  char_length(public.discord_payload(pg_temp.row_('words-ours', 'guides', 'T',
+    repeat('[Hold]{red} ', 450) || '[Read it on the dashboard](https://cbfw.us/#/guides/1)'))
+    -> 'embeds' -> 0 ->> 'description'),
+  450 * 12 + 54,
+  'a guide the collector posts reaches it whole, markup and link included');
+select is(
+  char_length(public.discord_payload(pg_temp.row_('words-ours', 'shield_alert', 'T',
+    repeat('x', 5000))) -> 'embeds' -> 0 ->> 'description'),
+  4096,
+  'an alert the database posts is still cut to Discord''s cap');
+
+-- Send to Discord on a rank period carries the placeholders the automatic
+-- report carries, so a saved template does not post its tokens (Codex, #791).
+update public.app_settings
+set value = value || '{"rank_period": {"enabled": true, "channel": "words-ours"}}'
+where key = 'discord_notifications';
+insert into public.players (player_id, server_id, game_uid, current_name) values
+  ('00000000-0000-4000-8000-0000004100b1', 580, 9941000000000001, 'Ann'),
+  ('00000000-0000-4000-8000-0000004100b2', 580, 9941000000000002, 'Ben');
+insert into public.rank_period_snapshots
+  (player_id, game_uid, name, period_start, period_end, scoring_version, tier,
+   tier_reason, activity_score, alliance_id)
+values
+  ('00000000-0000-4000-8000-0000004100b1', 9941000000000001, 'Ann',
+   '2026-06-01 02:00+00', '2026-06-08 02:00+00', 7, 'R2', 'score', 40,
+   '00000000-0000-4000-8000-0000004100a1'),
+  ('00000000-0000-4000-8000-0000004100b2', 9941000000000002, 'Ben',
+   '2026-06-01 02:00+00', '2026-06-08 02:00+00', 7, 'R2', 'score', 40,
+   '00000000-0000-4000-8000-0000004100a1'),
+  ('00000000-0000-4000-8000-0000004100b1', 9941000000000001, 'Ann',
+   '2026-06-08 02:00+00', '2026-06-15 02:00+00', 7, 'R3', 'score', 60,
+   '00000000-0000-4000-8000-0000004100a1'),
+  ('00000000-0000-4000-8000-0000004100b2', 9941000000000002, 'Ben',
+   '2026-06-08 02:00+00', '2026-06-15 02:00+00', 7, 'R2', 'score', 41,
+   '00000000-0000-4000-8000-0000004100a1');
+
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-4000-8000-0000004100c2');
+select alike(public.announce_rank_period('2026-06-08 02:00+00'), 'Queued for #words-ours%',
+  'an officer sends a finished period by hand');
+select lives_ok($$ select public.save_discord_message('rank_period', '{period} · v{version}',
+    E'{tiers}\n{changes}', array[]::text[], false, null, null, null) $$,
+  'and words its announcement with the report''s placeholders');
+reset role;
+
+select is(
+  (select vars from public.notification_outbox where idempotency_key = 'rank_period:2026-06-08:7'),
+  jsonb_build_object('period', '2026-06-08 → 2026-06-15', 'version', '7',
+                     'tiers', 'R2 1  R3 1', 'changes', '· Ann: R2 → R3'),
+  'the hand-sent row carries the values, formatted as the collector formats them');
+select is(
+  (select public.discord_payload(o) -> 'embeds' -> 0 ->> 'title'
+     from public.notification_outbox o where idempotency_key = 'rank_period:2026-06-08:7'),
+  '2026-06-08 → 2026-06-15 · v7',
+  'so the saved template posts the period, not {period}');
 
 -- An officer with discord.messages turned off for the alliance is refused.
 insert into public.role_permissions (role, capability, allowed, alliance_id)

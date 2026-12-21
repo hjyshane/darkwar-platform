@@ -9,6 +9,7 @@ const mock = vi.hoisted(() => ({
   rpc: vi.fn(),
   saved: [] as Record<string, unknown>[],
   testResult: 'sent',
+  alliance: 'a1',
 }));
 
 vi.mock('../../lib/supabase', () => {
@@ -62,7 +63,13 @@ vi.mock('../../lib/supabase', () => {
 });
 vi.mock('../../lib/useMyAlliances', () => ({
   useActiveAlliance: () => ({
-    active: { alliance_id: 'a1', name: 'Alpha', code: 'A', server_id: 580, role: 'officer' },
+    active: {
+      alliance_id: mock.alliance,
+      name: 'Alpha',
+      code: 'A',
+      server_id: 580,
+      role: 'officer',
+    },
     alliances: [],
     switchTo: () => undefined,
   }),
@@ -70,8 +77,7 @@ vi.mock('../../lib/useMyAlliances', () => ({
 
 import { DiscordMessagesSetting } from './DiscordMessagesSetting';
 
-function draw() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function draw(client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   return render(
     <QueryClientProvider client={client}>
       <DiscordMessagesSetting />
@@ -87,6 +93,7 @@ beforeEach(() => {
   mock.rpc.mockClear();
   mock.saved = [];
   mock.testResult = 'sent';
+  mock.alliance = 'a1';
 });
 
 describe('DiscordMessagesSetting', () => {
@@ -186,5 +193,42 @@ describe('DiscordMessagesSetting', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Send a test' }));
     expect(await screen.findByText(/switched off or has no channel/)).toBeTruthy();
     expect(calls('send_discord_message_test')[0]).toEqual({ p_event: 'notices' });
+  });
+
+  it('switching to an alliance already loaded shows that alliance’s wording, not the draft', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { rerender } = draw(client);
+    fireEvent.click(await screen.findByRole('button', { name: /Departures/ }));
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Alpha draft' } });
+    // Bravo's settings and catalog are cached, so nothing reloads on the switch.
+    client.setQueryData(
+      ['discord-message-catalog', 'a2'],
+      client.getQueryData(['discord-message-catalog', 'a1']),
+    );
+    client.setQueryData(
+      ['discord-message-settings', 'a2'],
+      [
+        {
+          event: 'departures',
+          title_template: 'Bravo wording',
+          body_template: null,
+          mention_roles: [],
+          mention_everyone: false,
+          color: null,
+          username: null,
+          avatar_url: null,
+          updated_at: '2026-12-21T00:00:00Z',
+        },
+      ],
+    );
+    mock.alliance = 'a2';
+    rerender(
+      <QueryClientProvider client={client}>
+        <DiscordMessagesSetting />
+      </QueryClientProvider>,
+    );
+    await waitFor(() =>
+      expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe('Bravo wording'),
+    );
   });
 });

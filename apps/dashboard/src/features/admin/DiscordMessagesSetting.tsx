@@ -12,6 +12,7 @@ import {
   isDefault,
   parseRoles,
   sameDraft,
+  useAllianceKey,
   useDiscordCatalog,
   useDiscordMessageSettings,
   useDiscordPreview,
@@ -58,6 +59,7 @@ export function DiscordMessagesSetting() {
   const t = useT();
   const catalog = useDiscordCatalog();
   const settings = useDiscordMessageSettings();
+  const alliance = useAllianceKey();
   const [chosen, setChosen] = useState<string | null>(null);
 
   if (catalog.isPending || settings.isPending) {
@@ -114,7 +116,14 @@ export function DiscordMessagesSetting() {
           ))}
         </nav>
         {entry !== undefined && (
-          <MessageEditor entry={entry} key={entry.event} saved={saved.get(entry.event)} />
+          // Keyed by the alliance too: the draft is the editor's own state, so
+          // switching to an alliance whose settings are cached would otherwise
+          // keep showing — and save — the previous alliance's draft.
+          <MessageEditor
+            entry={entry}
+            key={`${alliance ?? 'primary'}:${entry.event}`}
+            saved={saved.get(entry.event)}
+          />
         )}
       </div>
     </>

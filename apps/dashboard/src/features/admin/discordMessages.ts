@@ -128,7 +128,7 @@ export function rpcArgs(event: string, draft: Draft) {
   };
 }
 
-function useAllianceKey(): string | null {
+export function useAllianceKey(): string | null {
   return useActiveAlliance().active?.alliance_id ?? null;
 }
 

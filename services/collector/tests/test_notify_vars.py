@@ -165,3 +165,16 @@ def test_a_dressed_payload_keeps_its_dressing_and_gains_the_picture() -> None:
     assert finished["allowed_mentions"] == dressed["allowed_mentions"]
     assert finished["username"] == "Roster"
     assert dressed["embeds"][0]["description"] == "[x]{red}"  # type: ignore[index]
+
+
+def test_a_dressed_guide_is_cut_after_its_markup_comes_off() -> None:
+    # The database leaves a row dw-notify posts uncut (0410, Codex on #791):
+    # cutting the raw text would spend Discord's 4096 on colour markers the
+    # channel never sees and drop the guide's closing link.
+    link = "[Read it on the dashboard](https://cbfw.us/#/guides/1)"
+    raw = "[Hold]{red} " * 450 + link
+    assert len(raw) > 4096
+    finished = finish_dressed_payload({"embeds": [{"title": "T", "description": raw}]}, None)
+    description = finished["embeds"][0]["description"]  # type: ignore[index]
+    assert description == "Hold " * 450 + link
+    assert len(description) <= 4096
