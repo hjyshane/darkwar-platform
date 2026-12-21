@@ -340,3 +340,79 @@ def test_a_rank_period_sent_by_hand_before_0409_is_not_posted_again() -> None:
     worker, _ = _rank_worker([])
     [message] = worker.rank_period_candidates(routing)
     assert message.idempotency_key == "rank_period:2026-12-01:7"
+
+
+def _old_database_worker(asked: list[httpx.Request]) -> NotifyWorker:
+    """A Supabase without 0410: no `vars` column, no `discord_payload`."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request)
+        if "discord_payload" in str(request.url):
+            return httpx.Response(400, json={"message": "column discord_payload does not exist"})
+        if request.method == "POST" and b'"vars"' in request.content:
+            return httpx.Response(
+                400, json={"message": "Could not find the 'vars' column of 'notification_outbox'"}
+            )
+        if request.method == "POST":
+            return httpx.Response(201, json=[{"notification_id": 1}])
+        return httpx.Response(200, json=[{"notification_id": 1, "channel": "general"}])
+
+    worker = NotifyWorker(NotifyConfig(supabase_url="http://supabase.test", secret_key="k"))
+    worker.client.close()
+    worker.client = httpx.Client(transport=httpx.MockTransport(handler))
+    return worker
+
+
+def test_a_database_without_0410_still_gets_its_messages() -> None:
+    """dw-notify can be updated before the migration is pushed: the rows go
+    without their values, and are read without the dressed payload."""
+    asked: list[httpx.Request] = []
+    worker = _old_database_worker(asked)
+    message = Message(
+        channel="general",
+        event="departures",
+        idempotency_key="k",
+        title="t",
+        body="b",
+        vars={"name": "Ann"},
+    )
+    assert worker.enqueue([message]) == 1
+    assert [b'"vars"' in r.content for r in asked if r.method == "POST"] == [True, False]
+
+    asked.clear()
+    assert worker.pending() == [{"notification_id": 1, "channel": "general"}]
+    assert ["discord_payload" in str(r.url) for r in asked] == [True, False]
+
+
+def test_a_dressed_row_posts_what_the_database_dressed(monkeypatch: object) -> None:
+    posted: list[object] = []
+
+    def post(url: str, **kwargs: object) -> httpx.Response:
+        posted.append(kwargs.get("json"))
+        return httpx.Response(204, request=httpx.Request("POST", url))
+
+    import dw_collector.notify.worker as module
+
+    worker = _worker([])
+    worker._mark = lambda row, error: None  # type: ignore[method-assign]
+    worker._touch_channel = lambda channel, error: None  # type: ignore[method-assign]
+    original = module.httpx.post
+    module.httpx.post = post  # type: ignore[assignment]
+    try:
+        dressed = {
+            "content": "<@&300000000000000001> Ann left",
+            "embeds": [{"title": "Ann left", "description": "b", "color": 255}],
+            "allowed_mentions": {"parse": [], "roles": ["300000000000000001"]},
+        }
+        row: Row = {
+            "channel": "general",
+            "event": "departures",
+            "idempotency_key": "k",
+            "title": "Member left the alliance",
+            "body": "b",
+            "discord_payload": dressed,
+        }
+        assert worker.deliver(row, {"general": "https://discord.test/hook"})
+    finally:
+        module.httpx.post = original  # type: ignore[assignment]
+    assert posted == [dressed]
