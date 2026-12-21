@@ -36,6 +36,7 @@ from dw_collector.notify.compose import (
     departure_message,
     discord_payload,
     guide_message,
+    hand_sent_rank_period_key,
     notice_message,
     rank_period_message,
     reminder_message,
@@ -242,6 +243,15 @@ class NotifyWorker:
 
     # ------------------------------------------------------------------ reading
 
+    def _queued(self, key: str) -> bool:
+        """Whether the outbox already holds a row under this key, delivered or not."""
+        return bool(
+            self._get(
+                "notification_outbox?select=idempotency_key"
+                f"&idempotency_key=eq.{filter_value(key)}&limit=1"
+            )
+        )
+
     def _get(self, path: str) -> list[Row]:
         response = self.client.get(f"{self.rest}/{path}")
         response.raise_for_status()
@@ -393,6 +403,12 @@ class NotifyWorker:
                 continue
             period_start = newest[0]["period_start"]
             version = newest[0]["scoring_version"]
+            alliance_key = None if alliance_id == self._primary else alliance_id
+            # A period posts once (0409). Send to Discord now writes this same
+            # key, but before 0409 it wrote its own `v` form, so a period sent
+            # by hand then would otherwise post again here.
+            if self._queued(hand_sent_rank_period_key(period_start, version, alliance_key)):
+                continue
             # The period's own end (0316): a hand-set period can be one to four
             # weeks, and the snapshot records which. Rows older than the column
             # are fortnights, which is what the old arithmetic assumed.
@@ -424,7 +440,7 @@ class NotifyWorker:
                     scoring_version=version,
                     rows=rows,
                     previous=previous_rows,
-                    alliance_key=None if alliance_id == self._primary else alliance_id,
+                    alliance_key=alliance_key,
                 )
             )
         return messages

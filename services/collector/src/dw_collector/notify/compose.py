@@ -280,12 +280,33 @@ def rank_period_message(
     return Message(
         channel=channel,
         event="rank_period",
-        idempotency_key=(
-            f"rank_period:{period_start[:10]}:{scoring_version}"
-            + (f":{alliance_key}" if alliance_key else "")
-        ),
+        idempotency_key=rank_period_key(period_start, scoring_version, alliance_key),
         title="Rank period built",
         body="\n".join(lines),
+    )
+
+
+def rank_period_key(
+    period_start: str, scoring_version: int, alliance_key: str | None = None
+) -> str:
+    """The one key a rank period posts under, from either path (0409).
+
+    The settings screen's Send to Discord (`announce_rank_period`) writes this
+    same form since 0409. Before it, the button keyed `…:v<version>` and the
+    two paths could each post the same period once; `hand_sent_rank_period_key`
+    is that old form, which the worker still checks for.
+    """
+    return f"rank_period:{period_start[:10]}:{scoring_version}" + (
+        f":{alliance_key}" if alliance_key else ""
+    )
+
+
+def hand_sent_rank_period_key(
+    period_start: str, scoring_version: int, alliance_key: str | None = None
+) -> str:
+    """The key Send to Discord used before 0409 (0355/0356): `v` before the version."""
+    return f"rank_period:{period_start[:10]}:v{scoring_version}" + (
+        f":{alliance_key}" if alliance_key else ""
     )
 
 
