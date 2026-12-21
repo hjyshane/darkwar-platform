@@ -67,7 +67,7 @@ export interface AlarmBoard {
   /** Its alarms ping @everyone (0380). */
   pingEveryone: boolean;
   /** A Black Gold team battle's alarms in the last hour mention the team's
-   *  starters and substitutes (0407). Only `TEAM_BOARD` has teams. */
+   *  starters and substitutes (0408). Only `TEAM_BOARD` has teams. */
   pingRoster: boolean;
   startReminders: number[];
   closeReminders: number[];
@@ -79,7 +79,7 @@ export interface AlarmBoard {
 }
 
 /** The board the alliance's Black Gold team picks are filed on (0344). Its
- *  entries know their team, so only its alarms can mention one (0407). */
+ *  entries know their team, so only its alarms can mention one (0408). */
 export const TEAM_BOARD = 'game_black_gold';
 
 /** What 0322's constraint accepts as a ping role: a Discord role ID. */

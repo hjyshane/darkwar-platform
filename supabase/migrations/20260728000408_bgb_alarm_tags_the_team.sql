@@ -1,4 +1,4 @@
--- 0407: bgb_alarm_tags_the_team - a Black Gold team battle's last alarms
+-- 0408: bgb_alarm_tags_the_team - a Black Gold team battle's last alarms
 -- mention the members picked for that team.
 --
 -- WHY. Owner, 2026-12-21: "tag the selected members when the BGB battle alarm
@@ -26,7 +26,7 @@
 --   * this battle's (0181): taken at or before the battle starts and no more
 --     than 7 days before it. The event is fortnightly, so an older reading is
 --     the previous event's list. With no such reading nobody is mentioned and
---     the alarm goes out as it did before 0407.
+--     the alarm goes out as it did before 0408.
 -- The newest such reading wins: officers edit the list up to the start.
 --
 -- WHOM A MEMBER IS ON DISCORD. user_players (one account per player, 0193),
@@ -59,7 +59,7 @@ alter table public.schedule_categories
 comment on column public.schedule_categories.ping_roster is
   'Alarms in the last hour (start steps of 60 minutes or fewer) of a Black Gold team '
   'battle on this board mention the team''s starters and substitutes from the signup '
-  'reading (0407). Only entries keyed black_gold:<team>:… have a team; others ignore it.';
+  'reading (0408). Only entries keyed black_gold:<team>:… have a team; others ignore it.';
 
 alter table public.notification_outbox
   add column ping_user_ids text[] not null default '{}',
@@ -70,7 +70,7 @@ alter table public.notification_outbox
 
 comment on column public.notification_outbox.ping_user_ids is
   'Discord users this message mentions besides ping_user_id: a Black Gold team''s '
-  'picked members (0407). At most 60, each a user ID.';
+  'picked members (0408). At most 60, each a user ID.';
 
 -- ------------------------------------------------------------ the team list
 
@@ -142,7 +142,7 @@ revoke execute on function internal.bgb_battle_roster(uuid, int, timestamptz)
 
 comment on function internal.bgb_battle_roster(uuid, int, timestamptz) is
   'A Black Gold team''s starters and substitutes for a battle starting at p_starts_at '
-  '(0407): the newest reading that is the alliance''s (0332''s majority rule) taken in '
+  '(0408): the newest reading that is the alliance''s (0332''s majority rule) taken in '
   'the 7 days up to the start (0181''s bound). discord_ids are the ones with a Discord '
   'identity (at most 60), unlinked the game names of those without, overflow the names '
   'past 60. All empty when no such reading exists.';
@@ -196,7 +196,7 @@ as $$
 $$;
 
 comment on function internal.alert_payload(text, text, text, text, boolean, text[]) is
-  'The JSON posted to a Discord webhook (0407). content carries the mentions - '
+  'The JSON posted to a Discord webhook (0408). content carries the mentions - '
   '@everyone, the role, the user, then the title, and on a line of its own any further '
   'users - and allowed_mentions opens exactly those, by ID. Nothing typed in a title or '
   'message can notify anybody else.';

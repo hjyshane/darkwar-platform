@@ -1,4 +1,4 @@
--- 0407: a Black Gold team battle's alarms in the last hour mention the
+-- 0408: a Black Gold team battle's alarms in the last hour mention the
 -- members picked for that team - starters, then substitutes - and name the
 -- ones with no Discord identity under the alarm.
 --

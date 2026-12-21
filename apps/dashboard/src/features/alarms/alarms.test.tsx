@@ -156,7 +156,7 @@ describe("an entry's ping (0380)", () => {
     ]);
   });
 
-  test("a board's save carries whether it mentions the team (0407)", async () => {
+  test("a board's save carries whether it mentions the team (0408)", async () => {
     const { result } = renderHook(() => useSaveBoard(), { wrapper });
     await act(() =>
       result.current.mutateAsync({
