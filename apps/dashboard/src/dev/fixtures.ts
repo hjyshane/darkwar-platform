@@ -3110,6 +3110,18 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
           min_day_score: 10000,
           min_week_score: 100000,
         },
+        // Tuesday's Duel and the second Survival Preparedness theme carry the
+        // same name key in the game (370029, journal 2026-12), and both pay for
+        // recruits: the slots the guide marks VS.
+        {
+          activity_id: '70005',
+          event_id: '110031',
+          day: 2,
+          name: 'Hero Initiative',
+          name_ko: null,
+          min_day_score: 10000,
+          min_week_score: 100000,
+        },
         {
           activity_id: '70005',
           event_id: '110033',
@@ -3155,6 +3167,15 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
           action: 'Buy Packs to Get {0} Rubies',
           per_value: 1,
           points: 10,
+          sort_order: 0,
+        },
+        {
+          activity_id: '70005',
+          event_id: '110031',
+          score_id: 'f',
+          action: 'Perform {0} Prime Recruits',
+          per_value: 1,
+          points: 1500,
           sort_order: 0,
         },
         {

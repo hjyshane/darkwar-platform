@@ -3365,4 +3365,12 @@ export const it: Catalog = {
   'Pick a role…': 'Scegli un ruolo…',
   'Paste a role ID instead': 'Incolla invece un ID di ruolo',
   'Paste a role': 'Incolla un ruolo',
+  "Also scores in that day's Alliance Duel.": "Fa punti anche nell'Alliance Duel di quel giorno.",
+  "Also scores in today's Alliance Duel": "Fa punti anche nell'Alliance Duel di oggi",
+  "The rows marked VS also score in today's Alliance Duel.":
+    "Le righe segnate VS fanno punti anche nell'Alliance Duel di oggi.",
+  'Next slot that also scores in the Duel: {day} {time} server time{local}, {name}.':
+    'Prossimo slot che fa punti anche nel Duel: {day} {time} ora del server{local}, {name}.',
+  'Survival Preparedness slots that also score here: {slots}.':
+    'Slot di Survival Preparedness che fanno punti anche qui: {slots}.',
 };
