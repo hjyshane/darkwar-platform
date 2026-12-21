@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { DiscordDirectoryNotice } from '../../components/DiscordDirectory';
 import { FreshnessBadge } from '../../components/FreshnessBadge';
@@ -47,6 +48,7 @@ interface ChannelRow {
 
 export function DiscordChannelsTab() {
   const t = useT();
+  const queryClient = useQueryClient();
   const channels = useNotificationChannels(true);
   const routing = useDiscordRouting();
   // The alliance's Discord server as the bot read it (0411): channels to pick
@@ -71,8 +73,9 @@ export function DiscordChannelsTab() {
 
   const say = (text: string, failed = false) => setStatus({ text, failed });
 
-  // A webhook the bot was asked for lands a moment later: say so once.
-  // Several finished at once (a reopened screen sees the last ten minutes'):
+  // A webhook the bot was asked for lands a moment later: say so once, and
+  // read the channel list again, which is where it was saved (the directory's
+  // own refresh does not reach it). Several finished at once (a reopened screen sees the last ten minutes'):
   // the newest one speaks, so a retry that worked is not reported as the
   // failure before it.
   const reported = useRef(new Set<string>());
@@ -103,7 +106,8 @@ export function DiscordChannelsTab() {
             failed: true,
           },
     );
-  }, [creates, directory.data, t]);
+    void queryClient.invalidateQueries({ queryKey: ['discord-channels'] });
+  }, [creates, directory.data, queryClient, t]);
 
   if (channels.isPending || routing.isPending) {
     return <p className="empty loading">{t('Loading…')}</p>;

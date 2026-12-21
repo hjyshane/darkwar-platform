@@ -12,13 +12,21 @@ const mock = vi.hoisted(() => ({
   remove: vi.fn(),
   directory: null as Record<string, unknown> | null,
   channels: [] as Record<string, unknown>[],
+  // What notification_channels holds from the second read on: a row saved
+  // after the screen first read the list.
+  channelsLater: null as Record<string, unknown>[] | null,
+  channelReads: 0,
   routing: {} as Record<string, unknown>,
   alliance: 'a1',
 }));
 
 vi.mock('../../lib/supabase', () => {
   const from = (table: string) => {
-    const rows = table === 'notification_channels' ? mock.channels : [];
+    let rows: Record<string, unknown>[] = [];
+    if (table === 'notification_channels') {
+      mock.channelReads += 1;
+      rows = mock.channelReads > 1 && mock.channelsLater ? mock.channelsLater : mock.channels;
+    }
     const query = Promise.resolve({ data: rows, error: null }) as Promise<unknown> &
       Record<string, unknown>;
     query.select = () => query;
@@ -132,6 +140,8 @@ beforeEach(() => {
   mock.alliance = 'a1';
   mock.directory = { ...DIRECTORY, creates: [] };
   mock.channels = [channel('reports')];
+  mock.channelsLater = null;
+  mock.channelReads = 0;
   mock.routing = {};
 });
 
@@ -223,6 +233,28 @@ describe('the Channels tab', () => {
     expect(
       await screen.findByText(/Saved kill-day: the bot made its webhook in #Kill Day/),
     ).toBeTruthy();
+  });
+
+  it('reads the channel list again once the webhook is made, so its row can be used at once', async () => {
+    mock.directory = {
+      ...DIRECTORY,
+      webhooks: { ...DIRECTORY.webhooks, 'kill-day': '411000000000000201' },
+      creates: [
+        {
+          channel: 'kill-day',
+          discord_channel: '411000000000000201',
+          sent_at: '2026-12-21T12:00:00Z',
+          done: true,
+          error: null,
+        },
+      ],
+    };
+    mock.channelsLater = [channel('reports'), channel('kill-day')];
+    draw();
+    await screen.findByText(/Saved kill-day/);
+    const table = await screen.findByRole('table');
+    expect(await within(table).findByText('kill-day')).toBeTruthy();
+    expect(mock.channelReads).toBeGreaterThan(1);
   });
 
   it('when the bot lacks the permission, says so and links to fix it', async () => {
