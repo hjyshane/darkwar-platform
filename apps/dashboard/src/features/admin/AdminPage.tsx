@@ -18,6 +18,7 @@ import { ActivitySetting } from './ActivitySetting';
 import { AllianceTrendsSetting } from './AllianceTrendsSetting';
 import { CollectorHealth } from './CollectorHealth';
 import { DepartedSetting } from './DepartedSetting';
+import { DiscordMessagesSetting } from './DiscordMessagesSetting';
 import { DiscoveryInbox } from './DiscoveryInbox';
 import { EventGuidesSetting } from './EventGuidesSetting';
 import { EventsSetting } from './EventsSetting';
@@ -412,6 +413,13 @@ function OperationsGroup({ section }: { section: string }) {
         <section aria-labelledby="notifications-heading">
           <h2 id="notifications-heading">Discord notifications</h2>
           <NotificationsSetting />
+        </section>
+      )}
+
+      {section === 'discord-messages' && (
+        <section aria-labelledby="discord-messages-heading">
+          <h2 id="discord-messages-heading">Discord messages</h2>
+          <DiscordMessagesSetting />
         </section>
       )}
 

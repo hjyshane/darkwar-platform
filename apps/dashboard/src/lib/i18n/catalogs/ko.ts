@@ -3235,4 +3235,60 @@ export const ko: Catalog = {
     '그림 가장자리의 숫자는 기지 구획 사이 틈(타일 수)이에요. 클릭하면 0, 1, 2로 바뀌고, Frankie 반대편의 같은 틈도 함께 바뀌어요.',
   'no gap': '틈 없음',
   'Loading the members…': '멤버를 불러오는 중…',
+  'Rank period': '랭크 기간',
+  Departures: '탈퇴',
+  'Treasure spots': '보물 지점',
+  'Under attack': '공격받는 중',
+  'Gift key expired': '선물 키 만료',
+  'Gift keys expired (officers)': '선물 키 만료 (간부용)',
+  'Character claims': '캐릭터 연결 요청',
+  'New sign-ups': '새 가입',
+  'Collection stopped': '수집 중단',
+  'Collector offline': '수집기 오프라인',
+  'Database disk': '데이터베이스 디스크',
+  Reports: '보고',
+  'Member alerts': '멤버 알림',
+  'Officer alerts': '간부 알림',
+  'Collector and database': '수집기와 데이터베이스',
+  'Could not load the Discord messages: {error}': '디스코드 메시지를 불러오지 못했어요: {error}',
+  'How each message reads in Discord, whom it mentions, its colour and the name it posts under, for the alliance you are viewing. A blank field keeps the wording the message has always had. Which channel a message goes to is set under Discord notifications. Alarms are worded on their boards.':
+    '지금 보고 있는 연맹의 디스코드 메시지마다 문구, 태그할 대상, 색, 올리는 이름을 정해요. 비워 둔 칸은 원래 문구 그대로예요. 어느 채널로 갈지는 Discord notifications에서 정하고, 알람 문구는 각 알람 보드에서 정해요.',
+  'Discord messages': '디스코드 메시지',
+  Customised: '수정됨',
+  'Test sent. It shows up in Discord within a few seconds, marked as a test.':
+    '테스트를 보냈어요. 몇 초 안에 디스코드에 테스트 표시와 함께 올라와요.',
+  'A test of this message went out less than a minute ago.':
+    '이 메시지 테스트를 1분 안에 이미 보냈어요.',
+  'This message is switched off or has no channel. Turn it on under Discord notifications first.':
+    '이 메시지는 꺼져 있거나 채널이 없어요. 먼저 Discord notifications에서 켜 주세요.',
+  'Its channel has no working webhook. An admin can fix that under Discord notifications.':
+    '채널에 쓸 수 있는 웹훅이 없어요. 관리자가 Discord notifications에서 고칠 수 있어요.',
+  'Put “{message}” back to the wording it has always had, with no mentions or colour?':
+    '“{message}”을(를) 태그와 색 없이 원래 문구로 되돌릴까요?',
+  Message: '메시지',
+  'Blank: the message as it has always read.': '비워 두면 원래 메시지 그대로예요.',
+  'Insert:': '넣기:',
+  '{title} and {body} are the title and message as the sender writes them, so “🛡 {title}” keeps the wording and adds a shield.':
+    '{title}과 {body}는 보내는 쪽이 쓰는 원래 제목과 메시지예요. 그래서 “🛡 {title}”라고 쓰면 원래 문구에 방패만 붙어요.',
+  'This message offers only those two for now.': '이 메시지는 아직 이 두 가지만 쓸 수 있어요.',
+  Mentions: '태그',
+  'Stop mentioning role {role}': '역할 {role} 태그 빼기',
+  'Add a role': '역할 추가',
+  'Not a role: {pieces}': '역할이 아니에요: {pieces}',
+  'To get a role, send {code} in any Discord channel and paste what it posts, or copy the role’s ID with Developer Mode on.':
+    '역할을 넣으려면 디스코드 아무 채널에 {code}를 보내고 올라온 것을 붙여 넣거나, 개발자 모드를 켜고 역할 ID를 복사하세요.',
+  Look: '모양',
+  'Colour bar': '색 막대',
+  'Post as': '올리는 이름',
+  'The webhook’s own name': '웹훅 원래 이름',
+  'Picture (https link)': '사진 (https 링크)',
+  'Back to the original wording': '원래 문구로',
+  'A test uses the saved settings. Save first to test these.':
+    '테스트는 저장된 설정으로 보내요. 지금 바꾼 걸 시험하려면 먼저 저장하세요.',
+  'Not saved like this: {error}': '이대로는 저장되지 않아요: {error}',
+  'A made-up example, drawn by the same code that posts the real one.':
+    '실제 메시지를 보내는 코드로 그린 가짜 예시예요.',
+  'How it will look in Discord': '디스코드에서 보일 모습',
+  'Notifies nobody.': '아무도 알림을 받지 않아요.',
+  'Notifies: {who}.': '알림 대상: {who}.',
 };

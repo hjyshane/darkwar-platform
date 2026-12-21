@@ -3684,6 +3684,70 @@ export type Database = {
           },
         ]
       }
+      discord_message_settings: {
+        Row: {
+          alliance_id: string
+          avatar_url: string | null
+          body_template: string | null
+          color: number | null
+          event: string
+          mention_everyone: boolean
+          mention_roles: string[]
+          title_template: string | null
+          updated_at: string
+          updated_by: string | null
+          username: string | null
+        }
+        Insert: {
+          alliance_id: string
+          avatar_url?: string | null
+          body_template?: string | null
+          color?: number | null
+          event: string
+          mention_everyone?: boolean
+          mention_roles?: string[]
+          title_template?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          username?: string | null
+        }
+        Update: {
+          alliance_id?: string
+          avatar_url?: string | null
+          body_template?: string | null
+          color?: number | null
+          event?: string
+          mention_everyone?: boolean
+          mention_roles?: string[]
+          title_template?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discord_message_settings_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "discord_message_settings_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "discord_message_settings_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+        ]
+      }
       dispatch_mission_snapshots: {
         Row: {
           alliance_external_id: string | null
@@ -6799,6 +6863,7 @@ export type Database = {
           channel: string
           created_at: string
           delivered_at: string | null
+          dress_as: string | null
           event: string
           expired_at: string | null
           expires_at: string | null
@@ -6814,6 +6879,7 @@ export type Database = {
           schedule_event_id: string | null
           title: string
           transport_request_id: number | null
+          vars: Json | null
         }
         Insert: {
           alarm_step?: string | null
@@ -6823,6 +6889,7 @@ export type Database = {
           channel: string
           created_at?: string
           delivered_at?: string | null
+          dress_as?: string | null
           event: string
           expired_at?: string | null
           expires_at?: string | null
@@ -6838,6 +6905,7 @@ export type Database = {
           schedule_event_id?: string | null
           title: string
           transport_request_id?: number | null
+          vars?: Json | null
         }
         Update: {
           alarm_step?: string | null
@@ -6847,6 +6915,7 @@ export type Database = {
           channel?: string
           created_at?: string
           delivered_at?: string | null
+          dress_as?: string | null
           event?: string
           expired_at?: string | null
           expires_at?: string | null
@@ -6862,6 +6931,7 @@ export type Database = {
           schedule_event_id?: string | null
           title?: string
           transport_request_id?: number | null
+          vars?: Json | null
         }
         Relationships: []
       }
@@ -13197,6 +13267,21 @@ export type Database = {
         Returns: undefined
       }
       delete_trade_war_plan: { Args: { p_plan_id: string }; Returns: undefined }
+      discord_message_catalog: {
+        Args: never
+        Returns: {
+          event: string
+          placeholders: string[]
+          sample_body: string
+          sample_title: string
+          sender: string
+          sort_order: number
+        }[]
+      }
+      discord_payload: {
+        Args: { o: Database["public"]["Tables"]["notification_outbox"]["Row"] }
+        Returns: Json
+      }
       dispatch_mission_plunderers: { Args: { p_raw: Json }; Returns: number }
       enqueue_gift_claims: {
         Args: { p_code_ids: string[]; p_game_uids?: number[] }
@@ -13930,6 +14015,19 @@ export type Database = {
           total: number
         }[]
       }
+      preview_discord_message: {
+        Args: {
+          p_avatar_url: string
+          p_body_template: string
+          p_color: number
+          p_event: string
+          p_mention_everyone: boolean
+          p_mention_roles: string[]
+          p_title_template: string
+          p_username: string
+        }
+        Returns: Json
+      }
       primary_own_alliance: { Args: never; Returns: string }
       prune_collector_heartbeats: {
         Args: { p_confirm?: boolean; p_keep?: string }
@@ -14115,6 +14213,19 @@ export type Database = {
         }
         Returns: Json
       }
+      save_discord_message: {
+        Args: {
+          p_avatar_url: string
+          p_body_template: string
+          p_color: number
+          p_event: string
+          p_mention_everyone: boolean
+          p_mention_roles: string[]
+          p_title_template: string
+          p_username: string
+        }
+        Returns: undefined
+      }
       save_event_kind: {
         Args: {
           p_archived?: boolean
@@ -14190,6 +14301,7 @@ export type Database = {
           players: number
         }[]
       }
+      send_discord_message_test: { Args: { p_event: string }; Returns: string }
       send_shield_alert_test: { Args: { p_player_id: string }; Returns: string }
       server_clash_compare: {
         Args: { p_days?: number; p_server_a: number; p_server_b: number }

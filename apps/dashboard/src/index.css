@@ -773,6 +773,275 @@ tbody tr:hover {
  * pinned, unwrapped name cell that grew wider than the screen and covered the
  * On column. Here the switch sits on the name, the channel beside it, and
  * the notes wrap underneath; on a phone the channel drops below the name. */
+/* Settings › Operations › Discord messages (0410): the list of messages
+   beside the one being worded, and its preview beside its fields. */
+.discord-messages {
+  align-items: start;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr);
+}
+
+.discord-messages__list h4 {
+  color: var(--fg-muted);
+  font-size: var(--text-label);
+  letter-spacing: 0.06em;
+  margin: var(--space-3) 0 var(--space-1);
+  text-transform: uppercase;
+}
+
+.discord-messages__list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.discord-messages__pick {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  width: 100%;
+}
+
+.discord-messages__pick:hover {
+  background: var(--bg-hover);
+}
+
+.discord-messages__pick[aria-current] {
+  background: var(--accent-wash);
+  font-weight: 600;
+}
+
+.discord-messages__tag {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+}
+
+.discord-messages__editor h3 {
+  margin-top: 0;
+}
+
+.discord-messages__columns {
+  align-items: start;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.discord-messages__fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.discord-messages__fields > label,
+.discord-messages__fields fieldset > label:not(.check) {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.discord-messages__fields textarea {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  resize: vertical;
+}
+
+.discord-messages__fields fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.discord-messages__placeholders {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.discord-messages__placeholder {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  padding: 0 var(--space-2);
+}
+
+.discord-messages__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.discord-messages__roles li {
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: 0 var(--space-1) 0 var(--space-2);
+}
+
+.discord-messages__preview {
+  position: sticky;
+  top: var(--space-3);
+}
+
+.discord-messages__preview h4 {
+  margin-top: 0;
+}
+
+@media (max-width: 56rem) {
+  .discord-messages,
+  .discord-messages__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .discord-messages__preview {
+    position: static;
+  }
+}
+
+/* A Discord channel's own colours, light theme or dark: this is a picture of
+   Discord, not a part of the dashboard. */
+.discord-preview {
+  --discord-bg: #313338;
+  --discord-fg: #dbdee1;
+  --discord-muted: #949ba4;
+  --discord-blurple: #5865f2;
+  --discord-white: #ffffff;
+  --discord-strong: #f2f3f5;
+  --discord-embed: #2b2d31;
+  --discord-deep: #1e1f22;
+  --discord-link: #00a8fc;
+  --discord-mention: #c9cdfb;
+  background: var(--discord-bg);
+  border-radius: var(--radius-lg);
+  color: var(--discord-fg);
+  font-size: 0.9375rem;
+  line-height: 1.375;
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: var(--space-3) var(--space-4);
+}
+
+.discord-preview figcaption {
+  color: var(--discord-muted);
+  font-size: var(--text-sm);
+  margin-top: var(--space-2);
+}
+
+.discord-preview__head {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.discord-preview__avatar {
+  align-items: center;
+  background: var(--discord-blurple);
+  border-radius: 50%;
+  color: var(--discord-white);
+  display: inline-flex;
+  flex: none;
+  font-weight: 600;
+  height: 2rem;
+  justify-content: center;
+  object-fit: cover;
+  width: 2rem;
+}
+
+.discord-preview__name {
+  color: var(--discord-strong);
+  font-weight: 600;
+}
+
+.discord-preview__name.subtle {
+  color: var(--discord-muted);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.discord-preview__badge {
+  background: var(--discord-blurple);
+  border-radius: 3px;
+  color: var(--discord-white);
+  font-size: 0.625rem;
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+.discord-preview__content,
+.discord-preview__title,
+.discord-preview__body {
+  margin: 0;
+}
+
+.discord-preview__line {
+  display: block;
+}
+
+.discord-preview__embed {
+  background: var(--discord-embed);
+  border-left: 4px solid var(--discord-deep);
+  border-radius: 4px;
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  max-width: 32rem;
+  padding: var(--space-2) var(--space-3);
+}
+
+.discord-preview__title {
+  color: var(--discord-strong);
+  font-weight: 600;
+}
+
+.discord-preview__body {
+  font-size: 0.875rem;
+}
+
+.discord-preview code {
+  background: var(--discord-deep);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0 0.2em;
+}
+
+.discord-preview a {
+  color: var(--discord-link);
+}
+
+.discord-preview__mention {
+  background: rgba(88, 101, 242, 0.3);
+  border-radius: 3px;
+  color: var(--discord-mention);
+  font-weight: 500;
+  padding: 0 0.125rem;
+}
+
+.discord-preview__time {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  padding: 0 0.125rem;
+}
+
 .announce-list {
   border-top: 1px solid var(--border);
   list-style: none;
@@ -10284,4 +10553,18 @@ button.danger:hover:not(:disabled) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.discord-messages__fields output {
+  display: block;
+}
+
+.discord-messages__fields .row {
+  align-items: end;
+}
+
+.discord-messages__fields .row > label:not(.check) {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: var(--space-1);
 }

@@ -438,7 +438,91 @@ const CAPABILITIES = [
   { capability: 'migration.manage', label: 'Manage migrations', description: '', sort_order: 150 },
   // 0402. Officers make the alliance's sheets and read the ones kept for them.
   { capability: 'sheets.manage', label: 'Manage sheets', description: '', sort_order: 150 },
+  // 0410. Officers and admins word the Discord messages.
+  {
+    capability: 'discord.messages',
+    label: 'Word Discord messages',
+    description: '',
+    sort_order: 151,
+  },
 ];
+
+/** `internal.discord_message_catalog` (0410), every entry, as the screen reads it. */
+const DISCORD_CATALOG = [
+  ['notices', 'collector', ['title', 'body', 'text', 'link'], 'Bear hunt tonight', 10],
+  [
+    'guides',
+    'collector',
+    ['title', 'body', 'text', 'category', 'link'],
+    'Black Gold: where to stand',
+    20,
+  ],
+  [
+    'rank_period',
+    'collector',
+    ['title', 'body', 'period', 'version', 'tiers', 'changes'],
+    'Rank period built',
+    30,
+  ],
+  [
+    'departures',
+    'collector',
+    ['title', 'body', 'name', 'alliance', 'last_seen', 'power'],
+    'Member left the alliance',
+    40,
+  ],
+  [
+    'treasure_spots',
+    'collector',
+    ['title', 'body', 'server', 'count', 'spots'],
+    'Large Treasure Spots · #580 · 2',
+    50,
+  ],
+  ['member_attacked', 'database', ['title', 'body'], 'Under attack — Ann', 60],
+  ['shield_alert', 'database', ['title', 'body'], 'Shield ending — Ann', 70],
+  ['gift_key_expired', 'database', ['title', 'body'], 'Gift Center key expired — Ann', 80],
+  [
+    'gift_key_expired_officers',
+    'database',
+    ['title', 'body'],
+    'Gift Center keys expired — 2 members',
+    90,
+  ],
+  ['player_claim', 'database', ['title', 'body'], 'Character claim waiting', 100],
+  ['new_signup', 'database', ['title', 'body'], 'New sign-up waiting', 110],
+  ['data_stalled', 'collector', ['title', 'body', 'collector', 'since'], 'Collection stopped', 120],
+  ['sync_stalled', 'database', ['title', 'body'], 'Collector offline', 130],
+  ['disk_high', 'database', ['title', 'body'], 'Database disk filling up', 140],
+].map(([event, sender, placeholders, sampleTitle, order]) => ({
+  event,
+  sender,
+  placeholders,
+  sample_title: sampleTitle,
+  sample_body: '',
+  sort_order: order,
+}));
+
+const DISCORD_EMPTY_DRAFT = {
+  title: '',
+  body: '',
+  roles: [],
+  everyone: false,
+  color: null,
+  username: '',
+  avatar: '',
+};
+
+const DISCORD_DEPARTURES = {
+  event: 'departures',
+  title_template: '👋 {name} left',
+  body_template: '{name} ({alliance}) · {power} power\n\n{body}',
+  mention_roles: ['300000000000000001'],
+  mention_everyone: false,
+  color: 15158332,
+  username: 'Roster',
+  avatar_url: null,
+  updated_at: '2026-12-21T09:00:00Z',
+};
 
 const ROLES = ['viewer', 'member', 'officer', 'admin'] as const;
 
@@ -4826,6 +4910,54 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ],
   ],
   [['siege', 'time', null, '2026-12-10'], { startsAt: '2026-12-10T15:30:00Z', endsAt: null }],
+
+  // Settings › Operations › Discord messages (0410): every message the
+  // catalogue offers, one already worded, and the preview of each as it
+  // first opens. No `my-alliances` here either: asked under null.
+  [['discord-message-catalog', null], DISCORD_CATALOG],
+  [['discord-message-settings', null], [DISCORD_DEPARTURES]],
+  [
+    ['discord-message-preview', null, 'notices', DISCORD_EMPTY_DRAFT],
+    {
+      embeds: [
+        {
+          title: 'Bear hunt tonight',
+          description:
+            'Gather at 20:00 UTC by the north gate. Bring your best marchers.\n\n[Read it on the dashboard](https://cbfw.us/#/notices/1)',
+        },
+      ],
+      allowed_mentions: { parse: [] },
+    },
+  ],
+  [
+    [
+      'discord-message-preview',
+      null,
+      'departures',
+      {
+        title: '👋 {name} left',
+        body: '{name} ({alliance}) · {power} power\n\n{body}',
+        roles: ['300000000000000001'],
+        everyone: false,
+        color: '#e74c3c',
+        username: 'Roster',
+        avatar: '',
+      },
+    ],
+    {
+      content: '<@&300000000000000001> 👋 Ann left',
+      embeds: [
+        {
+          title: '👋 Ann left',
+          description:
+            'Ann (Alpha) · 41,200,000 power\n\n**Ann** is no longer in the alliance roster.\nLast seen in Alpha: 2026-12-20 18:04Z\nPower at the time: 41,200,000',
+          color: 15158332,
+        },
+      ],
+      allowed_mentions: { parse: [], roles: ['300000000000000001'] },
+      username: 'Roster',
+    },
+  ],
 
   // Sheets (0402). No `my-alliances` here either: listed under null.
   [['sheets', 'list', null], SHEETS],

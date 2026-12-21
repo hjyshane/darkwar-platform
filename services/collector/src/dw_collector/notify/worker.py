@@ -35,6 +35,7 @@ from dw_collector.notify.compose import (
     claim_message,
     departure_message,
     discord_payload,
+    finish_dressed_payload,
     guide_message,
     hand_sent_rank_period_key,
     notice_message,
@@ -89,6 +90,9 @@ DATABASE_OWNED = (
     "gift_key_expired",
     "gift_key_expired_officers",
     "member_attacked",
+    # A message test (0410) is posted by the database in the call that queues it;
+    # dw-notify must leave it alone, or a test could post twice.
+    "message_test",
 )
 # How long a collector may go without checking in before it is announced.
 #
@@ -341,7 +345,7 @@ class NotifyWorker:
         """
         if not messages:
             return 0
-        payload = [
+        payload: list[dict[str, object]] = [
             {
                 "channel": message.channel,
                 "event": message.event,
@@ -352,17 +356,28 @@ class NotifyWorker:
                 # the image lines OUT of the body — the URL is known here and would
                 # otherwise be gone by the time anything posted it.
                 "image_url": message.image_url,
+                # 0410: what this message's template may use.
+                "vars": message.vars,
             }
             for message in messages
         ]
-        response = self.client.post(
-            f"{self.rest}/notification_outbox?on_conflict=idempotency_key",
-            json=payload,
-            headers={"Prefer": "resolution=ignore-duplicates,return=representation"},
-        )
+        response = self._insert_outbox(payload)
+        if response.status_code == 400 and "vars" in response.text:
+            # A database without 0410 yet: the wording is the sender's own
+            # until it has, so the rows go without their values.
+            response = self._insert_outbox(
+                [{key: value for key, value in row.items() if key != "vars"} for row in payload]
+            )
         response.raise_for_status()
         written = response.json()
         return len(written) if isinstance(written, list) else 0
+
+    def _insert_outbox(self, rows: list[dict[str, object]]) -> httpx.Response:
+        return self.client.post(
+            f"{self.rest}/notification_outbox?on_conflict=idempotency_key",
+            json=rows,
+            headers={"Prefer": "resolution=ignore-duplicates,return=representation"},
+        )
 
     def rank_period_candidates(self, routing: dict[str, Row]) -> list[Message]:
         """Each own alliance's newest FINISHED period, if not yet announced.
@@ -956,12 +971,26 @@ class NotifyWorker:
     # --------------------------------------------------------------- delivering
 
     def pending(self) -> list[Row]:
+        """The next rows to post, each with the payload the database dressed.
+
+        `discord_payload` is a computed column (0410): the row's wording,
+        mentions, colour and name under its alliance's message settings, by
+        the same function the database's own cron posts with. A database
+        without 0410 answers 400 to it, and the rows come back without; they
+        are then posted as `discord_payload` here always posted them.
+        """
         owned = ",".join(DATABASE_OWNED)
-        return self._get(
+        query = (
             "notification_outbox?delivered_at=is.null"
             f"&attempts=lt.{MAX_ATTEMPTS}&event=not.in.({owned})"
-            "&select=*&order=created_at&limit=20"
+            "&order=created_at&limit=20"
         )
+        try:
+            return self._get(f"{query}&select=*,discord_payload")
+        except httpx.HTTPStatusError as error:
+            if error.response.status_code != 400:
+                raise
+            return self._get(f"{query}&select=*")
 
     def deliver(self, row: Row, channels: dict[str, str]) -> bool:
         """Post one row. Returns whether it left."""
@@ -991,7 +1020,12 @@ class NotifyWorker:
             # attachment nobody sent — that renders as a picture-shaped blank. The
             # words are worth more than the picture, so the post still goes.
             message = replace(message, image_url=None)
-        payload = discord_payload(message)
+        dressed = row.get("discord_payload")
+        payload = (
+            finish_dressed_payload(dressed, message.image_url)
+            if isinstance(dressed, dict)
+            else discord_payload(message)
+        )
         try:
             if picture is None:
                 response = httpx.post(url, json=payload, timeout=30.0)

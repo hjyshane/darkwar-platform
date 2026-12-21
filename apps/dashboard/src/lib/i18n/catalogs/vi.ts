@@ -3252,4 +3252,60 @@ export const vi: Catalog = {
     'Các số quanh hình là khoảng trống giữa các khối căn cứ, tính bằng ô. Nhấp vào một số để đặt 0, 1 hoặc 2; khoảng trống tương ứng ở phía bên kia Frankie cũng đổi theo.',
   'no gap': 'không có khoảng trống',
   'Loading the members…': 'Đang tải thành viên…',
+  'Rank period': 'Kỳ xếp hạng',
+  Departures: 'Rời liên minh',
+  'Treasure spots': 'Điểm kho báu',
+  'Under attack': 'Bị tấn công',
+  'Gift key expired': 'Khóa quà đã hết hạn',
+  'Gift keys expired (officers)': 'Khóa quà hết hạn (sĩ quan)',
+  'Character claims': 'Yêu cầu nhận nhân vật',
+  'New sign-ups': 'Đăng ký mới',
+  'Collection stopped': 'Đã ngừng thu thập',
+  'Collector offline': 'Bộ thu thập ngoại tuyến',
+  'Database disk': 'Ổ đĩa cơ sở dữ liệu',
+  Reports: 'Báo cáo',
+  'Member alerts': 'Cảnh báo thành viên',
+  'Officer alerts': 'Cảnh báo sĩ quan',
+  'Collector and database': 'Bộ thu thập và cơ sở dữ liệu',
+  'Could not load the Discord messages: {error}': 'Không tải được tin nhắn Discord: {error}',
+  'How each message reads in Discord, whom it mentions, its colour and the name it posts under, for the alliance you are viewing. A blank field keeps the wording the message has always had. Which channel a message goes to is set under Discord notifications. Alarms are worded on their boards.':
+    'Mỗi tin nhắn hiển thị thế nào trên Discord, nhắc đến ai, màu sắc và tên đăng, cho liên minh đang xem. Ô để trống giữ nguyên câu chữ vốn có. Kênh nhận tin được đặt trong Discord notifications. Báo thức được soạn trên bảng của chúng.',
+  'Discord messages': 'Tin nhắn Discord',
+  Customised: 'Đã tùy chỉnh',
+  'Test sent. It shows up in Discord within a few seconds, marked as a test.':
+    'Đã gửi thử. Tin sẽ hiện trên Discord trong vài giây, có đánh dấu là thử.',
+  'A test of this message went out less than a minute ago.':
+    'Đã gửi thử tin này chưa đầy một phút trước.',
+  'This message is switched off or has no channel. Turn it on under Discord notifications first.':
+    'Tin này đang tắt hoặc chưa có kênh. Hãy bật nó trong Discord notifications trước.',
+  'Its channel has no working webhook. An admin can fix that under Discord notifications.':
+    'Kênh của nó chưa có webhook hoạt động. Quản trị viên có thể sửa trong Discord notifications.',
+  'Put “{message}” back to the wording it has always had, with no mentions or colour?':
+    'Đưa “{message}” về câu chữ vốn có, không nhắc ai và không màu?',
+  Message: 'Tin nhắn',
+  'Blank: the message as it has always read.': 'Để trống: tin nhắn như vốn có.',
+  'Insert:': 'Chèn:',
+  '{title} and {body} are the title and message as the sender writes them, so “🛡 {title}” keeps the wording and adds a shield.':
+    '{title} và {body} là tiêu đề và tin nhắn do bên gửi viết, nên “🛡 {title}” giữ nguyên câu chữ và thêm một chiếc khiên.',
+  'This message offers only those two for now.': 'Hiện tin này chỉ có hai mục đó.',
+  Mentions: 'Nhắc đến',
+  'Stop mentioning role {role}': 'Bỏ nhắc vai trò {role}',
+  'Add a role': 'Thêm vai trò',
+  'Not a role: {pieces}': 'Không phải vai trò: {pieces}',
+  'To get a role, send {code} in any Discord channel and paste what it posts, or copy the role’s ID with Developer Mode on.':
+    'Để lấy vai trò, gửi {code} trong kênh Discord bất kỳ rồi dán nội dung hiện ra, hoặc bật Chế độ nhà phát triển để sao chép ID vai trò.',
+  Look: 'Giao diện',
+  'Colour bar': 'Thanh màu',
+  'Post as': 'Đăng dưới tên',
+  'The webhook’s own name': 'Tên của webhook',
+  'Picture (https link)': 'Ảnh (liên kết https)',
+  'Back to the original wording': 'Về câu chữ gốc',
+  'A test uses the saved settings. Save first to test these.':
+    'Bản thử dùng cài đặt đã lưu. Hãy lưu trước để thử các thay đổi này.',
+  'Not saved like this: {error}': 'Không lưu được như thế này: {error}',
+  'A made-up example, drawn by the same code that posts the real one.':
+    'Ví dụ dựng sẵn, được vẽ bằng chính mã gửi tin thật.',
+  'How it will look in Discord': 'Hiển thị trên Discord',
+  'Notifies nobody.': 'Không báo cho ai.',
+  'Notifies: {who}.': 'Báo cho: {who}.',
 };

@@ -45,6 +45,11 @@ class Message:
     # prints the markup verbatim — so an image has to be lifted out of the text and
     # attached here, or it arrives as clutter instead of a picture.
     image_url: str | None = None
+    # What a template may use beyond {title} and {body} (0410): the values this
+    # message was made from, as text. The keys are the ones the database's
+    # catalogue (`internal.discord_message_catalog`) offers for the event, which
+    # tests/test_notify_vars.py holds the composers to.
+    vars: dict[str, str] | None = None
 
 
 def clamp(text: str, limit: int) -> str:
@@ -187,6 +192,29 @@ def split_images(body: str) -> tuple[str, list[str]]:
     return text, images
 
 
+def finish_dressed_payload(payload: dict[str, object], image_url: str | None) -> dict[str, object]:
+    """A payload the database dressed (0410), made ready to post from here.
+
+    The database renders the wording, mentions, colour and name
+    (`public.discord_payload`, the same function its own cron posts). What it
+    cannot do is what only this side knows about: the board-only markup a
+    dashboard post carries, and the picture this worker uploads beside the
+    payload. Both are applied to the first embed, as `discord_payload` does.
+    """
+    finished = dict(payload)
+    embeds = finished.get("embeds")
+    if isinstance(embeds, list) and embeds and isinstance(embeds[0], dict):
+        embed = dict(embeds[0])
+        for key, limit in (("title", TITLE_LIMIT), ("description", BODY_LIMIT)):
+            value = embed.get(key)
+            if isinstance(value, str):
+                embed[key] = clamp(strip_board_only_markup(value), limit)
+        if image_url is not None:
+            embed["image"] = {"url": f"attachment://{attachment_name(image_url)}"}
+        finished["embeds"] = [embed, *embeds[1:]]
+    return finished
+
+
 def discord_payload(message: Message) -> dict[str, object]:
     """The request body for a webhook.
 
@@ -266,13 +294,13 @@ def rank_period_message(
             lines.append(f"· {count} — {reason}")
 
     moved = tier_changes(rows, previous or [])
+    changes = [f"· {name}: {was} → {now}" for name, was, now in moved[:25]]
+    if len(moved) > 25:
+        changes.append(f"… and {len(moved) - 25} more")
     if moved:
         lines.append("")
         lines.append(f"**Rank changes ({len(moved)})**")
-        for name, was, now in moved[:25]:
-            lines.append(f"· {name}: {was} → {now}")
-        if len(moved) > 25:
-            lines.append(f"… and {len(moved) - 25} more")
+        lines.extend(changes)
     elif previous:
         lines.append("")
         lines.append("Nobody changed rank.")
@@ -283,6 +311,12 @@ def rank_period_message(
         idempotency_key=rank_period_key(period_start, scoring_version, alliance_key),
         title="Rank period built",
         body="\n".join(lines),
+        vars={
+            "period": f"{period_start[:10]} → {period_end[:10]}",
+            "version": str(scoring_version),
+            "tiers": lines[2],
+            "changes": "\n".join(changes) if moved else "Nobody changed rank.",
+        },
     )
 
 
@@ -384,6 +418,12 @@ def departure_message(
         idempotency_key=f"departure:{alliance_id}:{game_uid}:{last_seen}",
         title="Member left the alliance",
         body="\n".join(lines),
+        vars={
+            "name": name,
+            "alliance": alliance_name or "the alliance",
+            "last_seen": f"{last_seen[:16].replace('T', ' ')}Z",
+            "power": f"{int(last_power):,}" if last_power is not None else "",
+        },
     )
 
 
@@ -434,6 +474,7 @@ def guide_message(
     kind = {"info": "Information", "strategy": "Strategy", "tip": "Tip"}.get(category, category)
     text, images = split_images(body)
     lines = [f"_{kind}_", "", text.strip()] if kind.strip() else [text.strip()]
+    link = ""
     if len(images) > 1:
         lines += ["", f"_{len(images)} pictures — the rest are on the dashboard._"]
     if dashboard_url is not None:
@@ -450,6 +491,7 @@ def guide_message(
         idempotency_key=f"guide:{guide_id}:{published_at}:{channel}",
         title=title,
         body="\n".join(lines),
+        vars={"text": text.strip(), "category": kind, "link": link},
         image_url=images[0] if images else None,
     )
 
@@ -484,6 +526,7 @@ def notice_message(
     """
     text, images = split_images(body)
     tail: list[str] = []
+    link = ""
     if len(images) > 1:
         tail += ["", f"_{len(images)} pictures — the rest are on the dashboard._"]
     if dashboard_url is not None:
@@ -503,6 +546,7 @@ def notice_message(
         idempotency_key=f"notice:{announcement_id}:{live_at}:{channel}",
         title=title,
         body="\n".join(lines),
+        vars={"text": lines[len(head)], "link": link},
         image_url=images[0] if images else None,
     )
 
@@ -659,6 +703,7 @@ def silence_message(
         idempotency_key=f"{event}:{collector_id}:{since}",
         title="Collection stopped",
         body="\n".join(lines),
+        vars={"collector": collector_name, "since": f"{since[:16].replace('T', ' ')}Z"},
     )
 
 
@@ -685,6 +730,7 @@ def resumed_message(
         event=event,
         idempotency_key=f"{event}:resumed:{collector_id}:{since}",
         title="Collection resumed",
+        vars={"collector": collector_name, "since": f"{since[:16].replace('T', ' ')}Z"},
         body=(
             f"**{collector_name}** is reporting again. "
             f"The gap started {since[:16].replace('T', ' ')}Z."
@@ -776,6 +822,7 @@ def treasure_message(
         lines.append(f"`#{server_id}[X:{row['game_x']} Y:{row['game_y']}]` · {state}{tail}")
     count = len(lines)
     return Message(
+        vars={"server": str(server_id), "count": str(count), "spots": "\n".join(lines)},
         channel=channel,
         event="treasure_spots",
         idempotency_key=f"treasure:{server_id}:{digest}:{channel}",
