@@ -97,24 +97,24 @@ reset role;
 
 select is(
   (select title from public.notification_outbox
-    where idempotency_key = 'rank_period:2026-06-15:v9'),
+    where idempotency_key = 'rank_period:2026-06-15:9'),
   'Rank period 2026-06-15 — 2026-06-28',
   'the default is the newest FINISHED period, titled to its last game day');
 
 select ok(
   (select body like '%**Up** Climber → R3%' from public.notification_outbox
-    where idempotency_key = 'rank_period:2026-06-15:v9'),
+    where idempotency_key = 'rank_period:2026-06-15:9'),
   'it compares against the period before it: Climber went up');
 
 select ok(
   (select body like '%**Down** Slipper → R2%' and body like '%Ungraded: officers 1%'
      from public.notification_outbox
-    where idempotency_key = 'rank_period:2026-06-15:v9'),
+    where idempotency_key = 'rank_period:2026-06-15:9'),
   'Slipper went down, and the unranked officer is counted, not dropped');
 
 select ok(
   (select body like '%First period scored under version 9%' from public.notification_outbox
-    where idempotency_key = 'rank_period:2026-06-01:v9'),
+    where idempotency_key = 'rank_period:2026-06-01:9'),
   'the chosen first period says there is nothing to compare against');
 
 select is(

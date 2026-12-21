@@ -288,3 +288,55 @@ def test_the_rank_announcement_waits_for_a_finished_period() -> None:
     bound = newest.params.get("period_end") or ""
     assert bound.startswith("lte.")
     assert datetime.fromisoformat(bound.removeprefix("lte.")) <= datetime.now(UTC)
+
+
+def _rank_worker(outbox: list[Row]) -> tuple[NotifyWorker, list[httpx.URL]]:
+    """One own alliance with one finished period, and an outbox that holds `outbox`."""
+    asked: list[httpx.URL] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url)
+        path = request.url.path
+        if path.endswith("/app_settings"):
+            return httpx.Response(200, json=[{"value": {"alliance_ids": ["a1"]}}])
+        if path.endswith("/alliances"):
+            return httpx.Response(200, json=[{"alliance_id": "a1"}])
+        if path.endswith("/notification_outbox"):
+            return httpx.Response(200, json=outbox)
+        if path.endswith("/rank_period_snapshots"):
+            return httpx.Response(
+                200,
+                json=[
+                    {
+                        "period_start": "2026-12-01T02:00:00+00:00",
+                        "period_end": "2026-12-15T02:00:00+00:00",
+                        "scoring_version": 7,
+                        "player_id": "p1",
+                        "name": "Ann",
+                        "tier": "R3",
+                        "tier_reason": "score",
+                    }
+                ],
+            )
+        return httpx.Response(200, json=[])
+
+    worker = NotifyWorker(NotifyConfig(supabase_url="http://supabase.test", secret_key="k"))
+    worker.client.close()
+    worker.client = httpx.Client(transport=httpx.MockTransport(handler))
+    worker.load_alliance_routing()
+    return worker, asked
+
+
+def test_a_rank_period_sent_by_hand_before_0409_is_not_posted_again() -> None:
+    """Send to Discord keyed a period `…:v<version>` until 0409, the automatic
+    report `…:<version>`: blind to each other, one period could post twice."""
+    routing: dict[str, Row] = {"rank_period": {"enabled": True, "channel": "ranks"}}
+
+    worker, asked = _rank_worker([{"idempotency_key": "rank_period:2026-12-01:v7"}])
+    assert worker.rank_period_candidates(routing) == []
+    looked = next(url for url in asked if url.path.endswith("/notification_outbox"))
+    assert "rank_period:2026-12-01:v7" in (looked.params.get("idempotency_key") or "")
+
+    worker, _ = _rank_worker([])
+    [message] = worker.rank_period_candidates(routing)
+    assert message.idempotency_key == "rank_period:2026-12-01:7"
