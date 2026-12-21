@@ -810,7 +810,7 @@ const ALARM_BOARDS: AlarmBoard[] = [
     activityStage: 'signup',
     sortOrder: 40,
   },
-  // The team battles: its last-hour alarms mention the team (0407).
+  // The team battles: its last-hour alarms mention the team (0408).
   {
     ...ALARM_BOARD_DEFAULTS,
     category: 'game_black_gold',

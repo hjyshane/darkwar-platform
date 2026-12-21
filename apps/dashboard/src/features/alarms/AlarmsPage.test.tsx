@@ -344,7 +344,7 @@ describe('AlarmsPage', () => {
     });
   });
 
-  test('the Black Gold battle board can stop mentioning the team (0407)', async () => {
+  test('the Black Gold battle board can stop mentioning the team (0408)', async () => {
     mock.role = 'officer';
     mock.boards = [board({ category: 'game_black_gold', label: 'Black Gold' })];
     renderPage();
