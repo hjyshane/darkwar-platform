@@ -1,7 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { DiscordDirectoryNotice } from '../../components/DiscordDirectory';
 import { FreshnessBadge } from '../../components/FreshnessBadge';
 import { Select } from '../../components/ui/Select';
+import {
+  channelGroups,
+  channelName,
+  suggestedName,
+  useCreateDiscordWebhook,
+  useDirectoryAutoRefresh,
+  useDiscordDirectory,
+} from '../../lib/discordDirectory';
 import { supabase } from '../../lib/supabase';
 import { useTrackedServers } from '../../lib/trackedServers';
 
@@ -224,12 +233,41 @@ export function NotificationsSetting() {
     queryFn: fetchAll,
   });
   const tracked = useTrackedServers();
+  // The alliance's Discord server as the bot read it (0411): channels to pick
+  // by name, and which one each webhook posts into.
+  const directory = useDiscordDirectory();
+  useDirectoryAutoRefresh(directory.data);
+  const createWebhook = useCreateDiscordWebhook();
+  const [pick, setPick] = useState('');
+  const [pasting, setPasting] = useState(false);
+  const [createFailed, setCreateFailed] = useState(false);
 
   function report(text: string, bad = false): void {
     setFailed(bad);
     setMessage(text);
     void queryClient.invalidateQueries({ queryKey: ['discord-notifications'] });
   }
+
+  // A webhook the bot was asked for lands a moment later: say so once, and
+  // reload the channel list it was saved into.
+  const reported = useRef(new Set<string>());
+  const creates = directory.data?.creates;
+  useEffect(() => {
+    for (const made of creates ?? []) {
+      const key = `${made.channel}@${made.sent_at}`;
+      if (!made.done || reported.current.has(key)) continue;
+      reported.current.add(key);
+      const where = channelName(directory.data, made.discord_channel);
+      setCreateFailed(made.error !== null);
+      setFailed(made.error !== null);
+      setMessage(
+        made.error === null
+          ? `Saved ${made.channel}: the bot made its webhook in #${where ?? 'that channel'}. Use Send test to see it post.`
+          : `No webhook for ${made.channel}: ${made.error}`,
+      );
+      void queryClient.invalidateQueries({ queryKey: ['discord-notifications'] });
+    }
+  }, [creates, directory.data, queryClient]);
 
   const saveChannel = useMutation({
     mutationFn: async () => {
@@ -338,6 +376,9 @@ export function NotificationsSetting() {
 
   const channels = data?.channels ?? [];
   const routing = data?.routing ?? {};
+  const groups = channelGroups(directory.data);
+  const creating = (directory.data?.creates ?? []).some((made) => !made.done);
+  const byName = groups.length > 0 && !pasting;
 
   return (
     <>
@@ -370,6 +411,9 @@ export function NotificationsSetting() {
                 <th className="label" scope="col">
                   Channel
                 </th>
+                <th className="label" scope="col">
+                  Posts into
+                </th>
                 <th scope="col">On</th>
                 <th scope="col">Last delivered</th>
                 <th className="label" scope="col">
@@ -382,6 +426,15 @@ export function NotificationsSetting() {
               {channels.map((row) => (
                 <tr key={row.channel}>
                   <td className="label">{row.channel}</td>
+                  <td className="label">
+                    {(() => {
+                      const into = channelName(
+                        directory.data,
+                        directory.data?.webhooks[row.channel],
+                      );
+                      return into === null ? <span className="subtle">—</span> : `#${into}`;
+                    })()}
+                  </td>
                   <td>
                     <input
                       aria-label={`Enable ${row.channel}`}
@@ -420,30 +473,116 @@ export function NotificationsSetting() {
       )}
 
       <h4>Add or replace a channel</h4>
-      <div className="row">
-        <label>
-          Name
-          <input onChange={(event) => setName(event.target.value)} value={name} />
-        </label>
-        <label>
-          Webhook URL
-          {/* type=password: this is a credential and the screen may be shared. */}
-          <input
-            autoComplete="off"
-            onChange={(event) => setUrl(event.target.value)}
-            placeholder="https://discord.com/api/webhooks/…"
-            type="password"
-            value={url}
-          />
-        </label>
-        <button
-          disabled={saveChannel.isPending || url.trim() === '' || name.trim() === ''}
-          onClick={() => saveChannel.mutate()}
-          type="button"
-        >
-          Save
-        </button>
-      </div>
+      {byName ? (
+        <>
+          <div className="row">
+            <div className="field">
+              <label htmlFor="discord-channel-pick">Discord channel</label>
+              <Select
+                id="discord-channel-pick"
+                onChange={(id) => {
+                  setPick(id);
+                  const picked = channelName(directory.data, id);
+                  if (picked !== null) setName(suggestedName(picked));
+                }}
+                value={pick}
+              >
+                <option value="">Pick a channel…</option>
+                {groups.flatMap((group) =>
+                  group.channels.map((channel) => (
+                    <option key={channel.id} value={channel.id}>
+                      {group.category === null ? '' : `${group.category} › `}#{channel.name}
+                    </option>
+                  )),
+                )}
+              </Select>
+            </div>
+            <div className="field">
+              <label htmlFor="discord-channel-name">Name</label>
+              <input
+                id="discord-channel-name"
+                onChange={(event) => setName(event.target.value)}
+                value={name}
+              />
+            </div>
+            <button
+              disabled={pick === '' || name.trim() === '' || createWebhook.isPending || creating}
+              onClick={() =>
+                createWebhook.mutate(
+                  { name: name.trim(), discordChannel: pick },
+                  {
+                    onSuccess: (result) => {
+                      setCreateFailed(false);
+                      if (result === 'sent') {
+                        report(
+                          `Asking Discord for a webhook in #${channelName(directory.data, pick) ?? 'that channel'}…`,
+                        );
+                      } else if (result === 'wait') {
+                        report('A webhook for this name is already on its way.');
+                      } else {
+                        report('No Discord bot is set up (runbook: gift-codes).', true);
+                      }
+                    },
+                    onError: (mutationError: Error) => report(mutationError.message, true),
+                  },
+                )
+              }
+              type="button"
+            >
+              {creating ? 'Making…' : 'Make the webhook'}
+            </button>
+          </div>
+          <p className="subtle">
+            The bot makes a webhook in that channel and saves it under the name. A name already in
+            the list gets the new webhook in place of its old one.
+          </p>
+          {createFailed && directory.data?.invite_url && (
+            <p>
+              <a href={directory.data.invite_url} rel="noreferrer" target="_blank">
+                Give the bot Manage Webhooks
+              </a>{' '}
+              <span className="subtle">
+                — opens Discord to update the bot's permissions on this server.
+              </span>
+            </p>
+          )}
+          <button
+            className="link-button switch-link"
+            onClick={() => setPasting(true)}
+            type="button"
+          >
+            Paste a webhook URL instead
+          </button>
+        </>
+      ) : (
+        <>
+          <div className="row">
+            <label>
+              Name
+              <input onChange={(event) => setName(event.target.value)} value={name} />
+            </label>
+            <label>
+              Webhook URL
+              {/* type=password: this is a credential and the screen may be shared. */}
+              <input
+                autoComplete="off"
+                onChange={(event) => setUrl(event.target.value)}
+                placeholder="https://discord.com/api/webhooks/…"
+                type="password"
+                value={url}
+              />
+            </label>
+            <button
+              disabled={saveChannel.isPending || url.trim() === '' || name.trim() === ''}
+              onClick={() => saveChannel.mutate()}
+              type="button"
+            >
+              Save
+            </button>
+          </div>
+        </>
+      )}
+      {directory.data !== undefined && <DiscordDirectoryNotice directory={directory.data} />}
 
       <h4>What gets announced</h4>
       {/* A list, not a table. As a table the event column was a pinned,

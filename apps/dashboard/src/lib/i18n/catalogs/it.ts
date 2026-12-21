@@ -3349,4 +3349,21 @@ export const it: Catalog = {
   'How it will look in Discord': 'Come apparirà su Discord',
   'Notifies nobody.': 'Non notifica nessuno.',
   'Notifies: {who}.': 'Notifica: {who}.',
+  'No Discord bot is set up, so roles and channels cannot be listed.':
+    'Nessun bot Discord configurato, quindi ruoli e canali non possono essere elencati.',
+  'Add one Discord channel by pasting its webhook URL. After that the bot lists the server’s roles and channels.':
+    'Aggiungi prima un canale Discord incollando l’URL del suo webhook. Dopo, il bot elenca ruoli e canali del server.',
+  'The bot is not in this alliance’s Discord server, or cannot see it.':
+    'Il bot non è nel server Discord di questa alleanza, o non può vederlo.',
+  'This alliance’s webhooks post into more than one Discord server. Keep the channels of one.':
+    'I webhook di questa alleanza pubblicano su più server Discord. Tieni i canali di uno solo.',
+  'Discord could not be read: {error}': 'Impossibile leggere Discord: {error}',
+  'Reading the Discord server…': 'Lettura del server Discord…',
+  'Roles and channels of {server}, read': 'Ruoli e canali di {server}, letti',
+  'the Discord server': 'il server Discord',
+  'Invite the bot': 'Invita il bot',
+  'Read again': 'Rileggi',
+  'Pick a role…': 'Scegli un ruolo…',
+  'Paste a role ID instead': 'Incolla invece un ID di ruolo',
+  'Paste a role': 'Incolla un ruolo',
 };

@@ -13235,6 +13235,10 @@ export type Database = {
         Returns: number
       }
       costs_are_valid: { Args: { p_costs: Json }; Returns: boolean }
+      create_discord_webhook: {
+        Args: { p_channel: string; p_discord_channel: string }
+        Returns: string
+      }
       create_gift_invite: {
         Args: { p_days?: number; p_label?: string; p_max_uses?: number }
         Returns: string
@@ -13267,6 +13271,7 @@ export type Database = {
         Returns: undefined
       }
       delete_trade_war_plan: { Args: { p_plan_id: string }; Returns: undefined }
+      discord_directory: { Args: never; Returns: Json }
       discord_message_catalog: {
         Args: never
         Returns: {
@@ -14123,6 +14128,7 @@ export type Database = {
         Args: { p_external_ids?: string[] }
         Returns: undefined
       }
+      refresh_discord_directory: { Args: never; Returns: string }
       refresh_member_roster: { Args: never; Returns: undefined }
       refresh_member_roster_players: {
         Args: { p_players: string[] }

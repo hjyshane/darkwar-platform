@@ -5576,3 +5576,99 @@ FIXTURES.push([
     outbox: [],
   },
 ]);
+
+// Settings › Discord (0411): the alliance's server as the bot read it — roles
+// to pick by name, channels under their categories, and the Discord channel
+// each of the two webhooks above posts into. Asked a minute ago, so opening a
+// picker does not ask again.
+FIXTURES.push([
+  ['discord-directory', null],
+  {
+    bot: true,
+    guild: { id: '411000000000000100', name: 'CBFW Discord' },
+    roles: [
+      {
+        id: '411000000000000305',
+        name: 'R5',
+        color: 15844367,
+        position: 6,
+        managed: false,
+        mentionable: true,
+      },
+      {
+        id: '411000000000000304',
+        name: 'R4',
+        color: 15158332,
+        position: 5,
+        managed: false,
+        mentionable: true,
+      },
+      {
+        id: '411000000000000303',
+        name: 'darkwar',
+        color: 0,
+        position: 4,
+        managed: true,
+        mentionable: false,
+      },
+      {
+        id: '411000000000000302',
+        name: 'Kill-day squad',
+        color: 3447003,
+        position: 3,
+        managed: false,
+        mentionable: true,
+      },
+      {
+        id: '411000000000000301',
+        name: 'Member',
+        color: 0,
+        position: 1,
+        managed: false,
+        mentionable: false,
+      },
+    ],
+    channels: [
+      { id: '411000000000000210', name: 'announcements', type: 5, parent_id: null, position: 0 },
+      { id: '411000000000000200', name: 'ALERTS', type: 4, parent_id: null, position: 1 },
+      {
+        id: '411000000000000201',
+        name: 'reports',
+        type: 0,
+        parent_id: '411000000000000200',
+        position: 2,
+      },
+      {
+        id: '411000000000000202',
+        name: 'kill-day',
+        type: 0,
+        parent_id: '411000000000000200',
+        position: 3,
+      },
+      { id: '411000000000000220', name: 'SEASON 4', type: 4, parent_id: null, position: 4 },
+      {
+        id: '411000000000000221',
+        name: 'season-4-chat',
+        type: 0,
+        parent_id: '411000000000000220',
+        position: 5,
+      },
+      {
+        id: '411000000000000222',
+        name: 'treasure',
+        type: 0,
+        parent_id: '411000000000000220',
+        position: 6,
+      },
+    ],
+    webhooks: { reports: '411000000000000201', season4: '411000000000000222' },
+    problem: null,
+    error: null,
+    asked_at: ago(1),
+    read_at: ago(1),
+    pending: false,
+    invite_url:
+      'https://discord.com/oauth2/authorize?client_id=411000000000000001&scope=bot%20applications.commands&permissions=536937472&guild_id=411000000000000100&disable_guild_select=true',
+    creates: [],
+  },
+]);

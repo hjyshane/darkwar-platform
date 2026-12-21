@@ -10,6 +10,7 @@ const mock = vi.hoisted(() => ({
   saved: [] as Record<string, unknown>[],
   testResult: 'sent',
   alliance: 'a1',
+  directory: null as Record<string, unknown> | null,
 }));
 
 vi.mock('../../lib/supabase', () => {
@@ -44,6 +45,9 @@ vi.mock('../../lib/supabase', () => {
         mock.rpc(name, args);
         if (name === 'discord_message_catalog')
           return Promise.resolve({ data: catalog, error: null });
+        if (name === 'discord_directory') {
+          return Promise.resolve({ data: mock.directory, error: null });
+        }
         if (name === 'send_discord_message_test') {
           return Promise.resolve({ data: mock.testResult, error: null });
         }
@@ -94,6 +98,7 @@ beforeEach(() => {
   mock.saved = [];
   mock.testResult = 'sent';
   mock.alliance = 'a1';
+  mock.directory = null;
 });
 
 describe('DiscordMessagesSetting', () => {
@@ -141,6 +146,42 @@ describe('DiscordMessagesSetting', () => {
       p_avatar_url: '',
     });
     expect(await screen.findByText('Saved.')).toBeTruthy();
+  });
+
+  it('picks roles by name once the bot has read the server, and names them in chips', async () => {
+    mock.directory = {
+      bot: true,
+      guild: { id: '411000000000000100', name: 'CBFW Discord' },
+      roles: [
+        { id: '411000000000000301', name: 'R4', color: 0, position: 3, managed: false },
+        { id: '411000000000000303', name: 'darkwar', color: 0, position: 2, managed: true },
+        { id: '411000000000000302', name: 'Member', color: 0, position: 1, managed: false },
+      ],
+      channels: [],
+      webhooks: {},
+      problem: null,
+      error: null,
+      asked_at: new Date().toISOString(),
+      read_at: new Date().toISOString(),
+      pending: false,
+      invite_url: null,
+      creates: [],
+    };
+    draw();
+    fireEvent.click(await screen.findByRole('button', { name: /Departures/ }));
+    fireEvent.click(await screen.findByLabelText('Add a role'));
+    expect(screen.queryByRole('option', { name: '@darkwar' })).toBeNull();
+    fireEvent.click(screen.getByRole('option', { name: '@R4' }));
+    expect(screen.getByRole('button', { name: 'Stop mentioning role R4' })).toBeTruthy();
+    expect(screen.getByText(/Roles and channels of CBFW Discord/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(calls('save_discord_message')).toHaveLength(1));
+    expect(calls('save_discord_message')[0]).toMatchObject({
+      p_mention_roles: ['411000000000000301'],
+    });
+    // The ID still has a way in, for a role the bot cannot see.
+    fireEvent.click(screen.getByRole('button', { name: 'Paste a role ID instead' }));
+    expect(screen.getByLabelText('Paste a role')).toBeTruthy();
   });
 
   it('puts a placeholder where the cursor is', async () => {

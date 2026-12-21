@@ -7219,6 +7219,12 @@ button.calendar-bar:focus-visible,
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+/* "Paste an ID instead": a way out of a picker, so it reads as a link. */
+.link-button.switch-link {
+  color: var(--accent);
+  font-size: var(--text-sm);
+  align-self: flex-start;
+}
 .pack-contents > td {
   background: var(--bg-raised);
   padding: 0.25rem 0.5rem 0.5rem 1.5rem;
