@@ -3231,4 +3231,12 @@ export const zh: Catalog = {
   'Pick a role…': '选择角色…',
   'Paste a role ID instead': '改为粘贴角色 ID',
   'Paste a role': '粘贴角色',
+  "Also scores in that day's Alliance Duel.": '也计入当天的 Alliance Duel。',
+  "Also scores in today's Alliance Duel": '也计入今天的 Alliance Duel',
+  "The rows marked VS also score in today's Alliance Duel.":
+    '标有 VS 的项目也计入今天的 Alliance Duel。',
+  'Next slot that also scores in the Duel: {day} {time} server time{local}, {name}.':
+    '下一个也计入 Duel 的时段：{day} 服务器时间 {time}{local}，{name}。',
+  'Survival Preparedness slots that also score here: {slots}.':
+    '在这里也计分的 Survival Preparedness 时段：{slots}。',
 };
