@@ -13267,7 +13267,6 @@ export type Database = {
         Returns: undefined
       }
       delete_trade_war_plan: { Args: { p_plan_id: string }; Returns: undefined }
-      dispatch_mission_plunderers: { Args: { p_raw: Json }; Returns: number }
       discord_message_catalog: {
         Args: never
         Returns: {
@@ -13283,6 +13282,7 @@ export type Database = {
         Args: { o: Database["public"]["Tables"]["notification_outbox"]["Row"] }
         Returns: Json
       }
+      dispatch_mission_plunderers: { Args: { p_raw: Json }; Returns: number }
       enqueue_gift_claims: {
         Args: { p_code_ids: string[]; p_game_uids?: number[] }
         Returns: number
