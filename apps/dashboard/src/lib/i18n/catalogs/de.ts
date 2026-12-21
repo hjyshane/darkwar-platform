@@ -277,7 +277,6 @@ export const de: Catalog = {
   'An officer marked this as the version this server sells':
     'Ein Offizier hat das als die Version markiert, die dieser Server verkauft',
   Anchor: 'Anker',
-  'Anchor x': 'Anker x',
   'Anchor — {coordinate}': 'Anker — {coordinate}',
   'Anchor — {coordinate}. Drag it to move the whole formation.':
     'Anker — {coordinate}. Zieh ihn, um die ganze Formation zu verschieben.',
@@ -768,8 +767,6 @@ export const de: Catalog = {
   'Invitation code': 'Einladungscode',
   'Invitation code, first half': 'Einladungscode, erste Hälfte',
   'Invitation code, second half': 'Einladungscode, zweite Hälfte',
-  'It starts with nothing drawn. Next you draw its shape on the map, then say who goes where. The anchor is the square every tile is measured from; it can be moved later.':
-    'Sie beginnt leer. Als Nächstes zeichnest du ihre Form auf die Karte und legst dann fest, wer wohin geht. Der Anker ist das Feld, von dem aus jedes Feld gemessen wird; er kann später verschoben werden.',
   Italic: 'Kursiv',
   Item: 'Item',
   'Item (optional)': 'Item (optional)',
@@ -3218,4 +3215,69 @@ export const de: Catalog = {
   '{count} cells were not values of their column and were left out.':
     '{count} Zellen waren keine Werte ihrer Spalte und wurden ausgelassen.',
   'One row per member, with a tick and a note': 'Eine Zeile pro Mitglied, mit Haken und Notiz',
+  '1 tile wide': '1 Feld breit',
+  'A layout file': 'Eine Layout-Datei',
+  'A ready-made shape': 'Eine fertige Form',
+  'A saved shape': 'Eine gespeicherte Form',
+  'A tile in that file is not one the map can hold.':
+    'Ein Feld in dieser Datei passt nicht auf die Karte.',
+  'Alliance rank, then power': 'Allianzrang, dann Macht',
+  'Another plan': 'Ein anderer Plan',
+  'Bring the people too, with their pins': 'Auch die Leute mitnehmen, mit ihren Fixierungen',
+  Diamond: 'Raute',
+  'Download the layout': 'Layout herunterladen',
+  'Found {found} of {total} members within {reach} tiles of Frankie.':
+    '{found} von {total} Mitgliedern im Umkreis von {reach} Feldern um Frankie gefunden.',
+  'Frankie has to be between 1 and 998 on both axes.':
+    'Frankie muss auf beiden Achsen zwischen 1 und 998 liegen.',
+  'Frankie x': 'Frankie x',
+  'Hand out the empty bases now': 'Leere Basen jetzt verteilen',
+  'It starts with nothing drawn: draw its shape on the map next, then say who goes where.':
+    'Sie beginnt leer: Zeichne als Nächstes ihre Form auf der Karte und leg dann fest, wer wohin geht.',
+  'Layout file': 'Layout-Datei',
+  'No saved shapes yet. Save one under Saved shapes while drawing a plan.':
+    'Noch keine gespeicherten Formen. Speichere eine unter Gespeicherte Formen, während du einen Plan zeichnest.',
+  Nothing: 'Nichts',
+  'Nothing to show yet.': 'Noch nichts zu zeigen.',
+  'Or paste it here': 'Oder hier einfügen',
+  'Pick what it starts from and check the picture; the members can be handed their bases on the way in. Everything can still be changed in the editor afterwards.':
+    'Wähle, womit sie beginnt, und prüf das Bild; die Mitglieder können ihre Basen gleich beim Anlegen bekommen. Alles lässt sich danach im Editor noch ändern.',
+  'Preview: {bases} bases': 'Vorschau: {bases} Basen',
+  'Re-deal everyone not pinned': 'Alle nicht Fixierten neu verteilen',
+  'Reading the map…': 'Karte wird gelesen…',
+  'Saved shape': 'Gespeicherte Form',
+  'Search round Frankie': 'Um Frankie suchen',
+  Shape: 'Form',
+  'Sightings from {oldest} to {newest}: anybody who has moved since is where they were.':
+    'Sichtungen von {oldest} bis {newest}: Wer seitdem umgezogen ist, steht noch an der alten Stelle.',
+  Square: 'Quadrat',
+  'That file has more tiles than a plan can take.':
+    'Diese Datei hat mehr Felder, als ein Plan aufnehmen kann.',
+  'That file is not a hive layout.': 'Diese Datei ist kein Hive-Layout.',
+  'That is not a layout file: it could not be read.':
+    'Das ist keine Layout-Datei: Sie ließ sich nicht lesen.',
+  'The map sent its most at once, so some bases may be missing. Search a smaller area.':
+    'Die Karte hat auf einmal ihr Maximum geschickt, daher können Basen fehlen. Such in einem kleineren Bereich.',
+  'Two tiles in that file overlap.': 'Zwei Felder in dieser Datei überlappen sich.',
+  'Where members stand now': 'Wo die Mitglieder jetzt stehen',
+  '{bases} bases, {filled} with somebody on them.': '{bases} Basen, {filled} davon belegt.',
+  '{count} older sightings overlapped newer ones and were left out.':
+    '{count} ältere Sichtungen überlappten neuere und wurden weggelassen.',
+  '{count} tiles did not fit round this Frankie and were left out.':
+    '{count} Felder passten nicht um diesen Frankie und wurden weggelassen.',
+  '{count} tiles each way': '{count} Felder in jede Richtung',
+  '{count} tiles wide': '{count} Felder breit',
+  '{name} · server {server}': '{name} · Server {server}',
+  '{name} · server {server} · live': '{name} · Server {server} · aktiv',
+  '{name} · {bases} bases': '{name} · {bases} Basen',
+  'Close every gap': 'Alle Lücken schließen',
+  "Gap through Frankie's middle, between columns: {width}. Click to change it.":
+    'Lücke durch Frankies Mitte, zwischen Spalten: {width}. Zum Ändern klicken.',
+  'Gap {number} out from Frankie, between columns: {width}. Click to change it.':
+    'Lücke {number} von Frankie aus, zwischen Spalten: {width}. Zum Ändern klicken.',
+  'Gap {number} out from Frankie, between rows: {width}. Click to change it.':
+    'Lücke {number} von Frankie aus, zwischen Reihen: {width}. Zum Ändern klicken.',
+  'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
+    'Die Zahlen am Bildrand sind die Lücken zwischen den Basisblöcken, in Feldern. Klick eine an, um sie auf 0, 1 oder 2 zu setzen; dieselbe Lücke auf der anderen Seite von Frankie folgt.',
+  'no gap': 'keine Lücke',
 };

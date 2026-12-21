@@ -279,7 +279,6 @@ export const fr: Catalog = {
   'An officer marked this as the version this server sells':
     "Un officier a indiqué que c'est la version vendue sur ce serveur",
   Anchor: 'Ancre',
-  'Anchor x': 'Ancre x',
   'Anchor — {coordinate}': 'Ancre — {coordinate}',
   'Anchor — {coordinate}. Drag it to move the whole formation.':
     'Ancre — {coordinate}. Faites-la glisser pour déplacer toute la formation.',
@@ -776,8 +775,6 @@ export const fr: Catalog = {
   'Invitation code': "Code d'invitation",
   'Invitation code, first half': "Code d'invitation, première moitié",
   'Invitation code, second half': "Code d'invitation, seconde moitié",
-  'It starts with nothing drawn. Next you draw its shape on the map, then say who goes where. The anchor is the square every tile is measured from; it can be moved later.':
-    "Elle commence vide. Ensuite, dessinez sa forme sur la carte, puis indiquez qui va où. L'ancre est la case à partir de laquelle chaque emplacement est mesuré ; elle peut être déplacée plus tard.",
   Italic: 'Italique',
   Item: 'Objet',
   'Item (optional)': 'Objet (facultatif)',
@@ -3234,4 +3231,69 @@ export const fr: Catalog = {
   '{count} cells were not values of their column and were left out.':
     '{count} cellules n’étaient pas des valeurs de leur colonne et ont été laissées de côté.',
   'One row per member, with a tick and a note': 'Une ligne par membre, avec une coche et une note',
+  '1 tile wide': '1 case de large',
+  'A layout file': 'Un fichier de disposition',
+  'A ready-made shape': 'Une forme toute prête',
+  'A saved shape': 'Une forme enregistrée',
+  'A tile in that file is not one the map can hold.':
+    'Un emplacement de ce fichier ne tient pas sur la carte.',
+  'Alliance rank, then power': "Rang dans l'alliance, puis puissance",
+  'Another plan': 'Un autre plan',
+  'Bring the people too, with their pins': 'Reprendre aussi les membres, avec leurs épingles',
+  Diamond: 'Losange',
+  'Download the layout': 'Télécharger la disposition',
+  'Found {found} of {total} members within {reach} tiles of Frankie.':
+    '{found} membres sur {total} trouvés à moins de {reach} cases de Frankie.',
+  'Frankie has to be between 1 and 998 on both axes.':
+    'Frankie doit être entre 1 et 998 sur les deux axes.',
+  'Frankie x': 'Frankie x',
+  'Hand out the empty bases now': 'Attribuer les bases vides maintenant',
+  'It starts with nothing drawn: draw its shape on the map next, then say who goes where.':
+    'Elle commence vide : dessinez ensuite sa forme sur la carte, puis indiquez qui va où.',
+  'Layout file': 'Fichier de disposition',
+  'No saved shapes yet. Save one under Saved shapes while drawing a plan.':
+    "Aucune forme enregistrée pour l'instant. Enregistrez-en une sous Formes enregistrées en dessinant un plan.",
+  Nothing: 'Rien',
+  'Nothing to show yet.': 'Rien à afficher pour le moment.',
+  'Or paste it here': 'Ou collez-le ici',
+  'Pick what it starts from and check the picture; the members can be handed their bases on the way in. Everything can still be changed in the editor afterwards.':
+    "Choisissez son point de départ et vérifiez l'aperçu ; les membres peuvent recevoir leur base dès la création. Tout reste modifiable ensuite dans l'éditeur.",
+  'Preview: {bases} bases': 'Aperçu : {bases} bases',
+  'Re-deal everyone not pinned': 'Redistribuer tous les non épinglés',
+  'Reading the map…': 'Lecture de la carte…',
+  'Saved shape': 'Forme enregistrée',
+  'Search round Frankie': 'Chercher autour de Frankie',
+  Shape: 'Forme',
+  'Sightings from {oldest} to {newest}: anybody who has moved since is where they were.':
+    'Observations de {oldest} à {newest} : quiconque a bougé depuis apparaît là où il était.',
+  Square: 'Carré',
+  'That file has more tiles than a plan can take.':
+    "Ce fichier a plus d'emplacements qu'un plan ne peut en contenir.",
+  'That file is not a hive layout.': "Ce fichier n'est pas une disposition de ruche.",
+  'That is not a layout file: it could not be read.':
+    "Ce n'est pas un fichier de disposition : il est illisible.",
+  'The map sent its most at once, so some bases may be missing. Search a smaller area.':
+    "La carte a envoyé son maximum d'un coup, des bases peuvent donc manquer. Cherchez dans une zone plus petite.",
+  'Two tiles in that file overlap.': 'Deux emplacements de ce fichier se chevauchent.',
+  'Where members stand now': 'Où sont les membres maintenant',
+  '{bases} bases, {filled} with somebody on them.': '{bases} bases, dont {filled} occupées.',
+  '{count} older sightings overlapped newer ones and were left out.':
+    '{count} observations plus anciennes chevauchaient des plus récentes et ont été écartées.',
+  '{count} tiles did not fit round this Frankie and were left out.':
+    '{count} emplacements ne tenaient pas autour de ce Frankie et ont été écartés.',
+  '{count} tiles each way': '{count} cases dans chaque direction',
+  '{count} tiles wide': '{count} cases de large',
+  '{name} · server {server}': '{name} · serveur {server}',
+  '{name} · server {server} · live': '{name} · serveur {server} · actif',
+  '{name} · {bases} bases': '{name} · {bases} bases',
+  'Close every gap': 'Fermer tous les espaces',
+  "Gap through Frankie's middle, between columns: {width}. Click to change it.":
+    'Espace au milieu de Frankie, entre les colonnes : {width}. Cliquez pour le changer.',
+  'Gap {number} out from Frankie, between columns: {width}. Click to change it.':
+    'Espace n° {number} depuis Frankie, entre les colonnes : {width}. Cliquez pour le changer.',
+  'Gap {number} out from Frankie, between rows: {width}. Click to change it.':
+    'Espace n° {number} depuis Frankie, entre les rangées : {width}. Cliquez pour le changer.',
+  'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
+    "Les nombres autour de l'image sont les espaces entre les blocs de bases, en cases. Cliquez sur l'un d'eux pour le mettre à 0, 1 ou 2 ; le même espace de l'autre côté de Frankie suit.",
+  'no gap': "pas d'espace",
 };

@@ -153,6 +153,31 @@ test('alliance rank orders R5 first, which is not the power order', () => {
   expect(result.assignments.get('a')).toBe('p-mid');
 });
 
+test('rank then power puts the officers first and the strongest first inside each rank', () => {
+  const members: AssignableMember[] = [
+    { playerId: 'r1-strong', name: 'A', power: 900, hqLevel: 30, memberRank: 1 },
+    { playerId: 'r4-weak', name: 'B', power: 100, hqLevel: 30, memberRank: 4 },
+    { playerId: 'r4-strong', name: 'C', power: 500, hqLevel: 30, memberRank: 4 },
+    { playerId: 'r5', name: 'D', power: 50, hqLevel: 30, memberRank: 5 },
+  ];
+
+  expect(sortMembers(members, 'rank-power').map((m) => m.playerId)).toEqual([
+    'r5',
+    'r4-strong',
+    'r4-weak',
+    'r1-strong',
+  ]);
+});
+
+test('a fill that holds everybody already placed only fills the empty tiles', () => {
+  // The editor's "Fill the empty tiles": every current placement is passed as
+  // held, so a latecomer goes to the empty tile and nobody else moves.
+  const placed = new Map([['a', 'p-weak']]);
+  const result = autoAssign(SLOTS, MEMBERS, { order: 'power', pinned: placed });
+
+  expect(result.assignments.get('a')).toBe('p-weak');
+});
+
 test('a missing figure sorts last rather than first', () => {
   // A member the collector has not read yet has no power. Sorting null high
   // would hand the front line to whoever we know least about.

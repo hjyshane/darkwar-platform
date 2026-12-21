@@ -273,7 +273,6 @@ export const ko: Catalog = {
   'An officer marked this as the version this server sells':
     '간부가 이 서버에서 판매하는 버전으로 표시했어요',
   Anchor: '앵커',
-  'Anchor x': '앵커 x',
   'Anchor — {coordinate}': '앵커 — {coordinate}',
   'Anchor — {coordinate}. Drag it to move the whole formation.':
     '앵커 — {coordinate}. 드래그하면 포메이션 전체가 이동해요.',
@@ -753,8 +752,6 @@ export const ko: Catalog = {
   'Invitation code': '초대 코드',
   'Invitation code, first half': '초대 코드, 앞부분',
   'Invitation code, second half': '초대 코드, 뒷부분',
-  'It starts with nothing drawn. Next you draw its shape on the map, then say who goes where. The anchor is the square every tile is measured from; it can be moved later.':
-    '처음에는 아무것도 그려져 있지 않아요. 먼저 지도에 모양을 그린 뒤 누가 어디로 갈지 정하세요. 앵커는 모든 타일의 기준이 되는 칸이며, 나중에 옮길 수 있어요.',
   Italic: '기울임',
   Item: '아이템',
   'Item (optional)': '아이템 (선택)',
@@ -3172,4 +3169,69 @@ export const ko: Catalog = {
   '{count} cells were not values of their column and were left out.':
     '{count}칸은 그 열에 맞는 값이 아니라 빠졌어요.',
   'One row per member, with a tick and a note': '멤버 한 명당 한 줄, 체크와 메모',
+  '1 tile wide': '1타일 너비',
+  'A layout file': '레이아웃 파일',
+  'A ready-made shape': '기본 모양',
+  'A saved shape': '저장된 모양',
+  'A tile in that file is not one the map can hold.':
+    '파일 안의 타일 하나를 지도에 놓을 수 없어요.',
+  'Alliance rank, then power': '연맹 등급, 그다음 전투력',
+  'Another plan': '다른 계획',
+  'Bring the people too, with their pins': '사람도 고정 상태 그대로 가져오기',
+  Diamond: '마름모',
+  'Download the layout': '레이아웃 내려받기',
+  'Found {found} of {total} members within {reach} tiles of Frankie.':
+    'Frankie 주변 {reach}타일 안에서 멤버 {total}명 중 {found}명을 찾았어요.',
+  'Frankie has to be between 1 and 998 on both axes.':
+    'Frankie 좌표는 두 축 모두 1~998 사이여야 해요.',
+  'Frankie x': 'Frankie x',
+  'Hand out the empty bases now': '빈 기지를 지금 배정',
+  'It starts with nothing drawn: draw its shape on the map next, then say who goes where.':
+    '아무것도 그려지지 않은 채로 시작해요: 다음에 지도에 모양을 그리고, 누가 어디로 갈지 정하세요.',
+  'Layout file': '레이아웃 파일',
+  'No saved shapes yet. Save one under Saved shapes while drawing a plan.':
+    "아직 저장된 모양이 없어요. 계획을 그리는 중에 '저장된 모양'에서 저장하세요.",
+  Nothing: '빈 상태',
+  'Nothing to show yet.': '아직 보여줄 게 없어요.',
+  'Or paste it here': '또는 여기에 붙여넣기',
+  'Pick what it starts from and check the picture; the members can be handed their bases on the way in. Everything can still be changed in the editor afterwards.':
+    '무엇으로 시작할지 고르고 그림을 확인하세요. 만들면서 멤버에게 기지를 바로 배정할 수 있어요. 모든 건 나중에 편집기에서 바꿀 수 있어요.',
+  'Preview: {bases} bases': '미리보기: 기지 {bases}개',
+  'Re-deal everyone not pinned': '고정되지 않은 모두 다시 배정',
+  'Reading the map…': '지도를 읽는 중…',
+  'Saved shape': '저장된 모양',
+  'Search round Frankie': 'Frankie 주변 검색 범위',
+  Shape: '모양',
+  'Sightings from {oldest} to {newest}: anybody who has moved since is where they were.':
+    '{oldest}부터 {newest}까지의 목격 정보예요: 그 뒤로 옮긴 사람은 예전 자리에 있어요.',
+  Square: '사각형',
+  'That file has more tiles than a plan can take.':
+    '그 파일은 계획 하나에 넣을 수 있는 것보다 타일이 많아요.',
+  'That file is not a hive layout.': '그 파일은 하이브 레이아웃이 아니에요.',
+  'That is not a layout file: it could not be read.': '레이아웃 파일이 아니에요: 읽을 수 없어요.',
+  'The map sent its most at once, so some bases may be missing. Search a smaller area.':
+    '지도에서 한 번에 받을 수 있는 최대치를 받아서 일부 기지가 빠졌을 수 있어요. 더 좁은 범위를 검색하세요.',
+  'Two tiles in that file overlap.': '그 파일의 타일 두 개가 겹쳐요.',
+  'Where members stand now': '지금 멤버들이 있는 자리',
+  '{bases} bases, {filled} with somebody on them.':
+    '기지 {bases}개, 그중 {filled}개에 사람이 있어요.',
+  '{count} older sightings overlapped newer ones and were left out.':
+    '오래된 목격 정보 {count}건이 새 정보와 겹쳐 빠졌어요.',
+  '{count} tiles did not fit round this Frankie and were left out.':
+    '타일 {count}개가 이 Frankie 주변에 들어가지 않아 빠졌어요.',
+  '{count} tiles each way': '사방 {count}타일',
+  '{count} tiles wide': '{count}타일 너비',
+  '{name} · server {server}': '{name} · 서버 {server}',
+  '{name} · server {server} · live': '{name} · 서버 {server} · 공개 중',
+  '{name} · {bases} bases': '{name} · 기지 {bases}개',
+  'Close every gap': '모든 틈 닫기',
+  "Gap through Frankie's middle, between columns: {width}. Click to change it.":
+    'Frankie 가운데를 지나는 열 사이 틈: {width}. 클릭해서 바꾸세요.',
+  'Gap {number} out from Frankie, between columns: {width}. Click to change it.':
+    'Frankie에서 {number}번째 열 사이 틈: {width}. 클릭해서 바꾸세요.',
+  'Gap {number} out from Frankie, between rows: {width}. Click to change it.':
+    'Frankie에서 {number}번째 행 사이 틈: {width}. 클릭해서 바꾸세요.',
+  'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
+    '그림 가장자리의 숫자는 기지 구획 사이 틈(타일 수)이에요. 클릭하면 0, 1, 2로 바뀌고, Frankie 반대편의 같은 틈도 함께 바뀌어요.',
+  'no gap': '틈 없음',
 };

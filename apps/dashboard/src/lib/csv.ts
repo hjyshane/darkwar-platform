@@ -48,7 +48,13 @@ export function toCsv<Row>(rows: readonly Row[], columns: readonly CsvColumn<Row
 
 /** Hand `csv` to the browser as a download. Browser only. */
 export function downloadCsv(filename: string, csv: string): void {
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  downloadText(filename, csv, 'text/csv;charset=utf-8');
+}
+
+/** Hand any text to the browser as a download, of the given MIME type.
+ * Browser only. */
+export function downloadText(filename: string, text: string, type: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type }));
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;
