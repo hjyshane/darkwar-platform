@@ -98,9 +98,10 @@ complete list, so a command deleted from the registry disappears from Discord.
 
 ## Reading the server: roles and channels (0411)
 
-Settings pick Discord roles and channels **by name**: Discord messages and the
-alarm boards' role ping list the server's roles, and Discord notifications lists
-its channels and has the bot make the webhook in the one picked. The Worker
+Settings pick Discord roles and channels **by name**: the Messages tab of
+Settings › Operations › Discord and the alarm boards' role ping list the
+server's roles, and its Channels tab lists the server's channels and has the bot
+make the webhook in the one picked. The Worker
 still reads nothing — this is the database, through pg_net, with the bot token
 the gift-code feed already stores (`internal.gift_discord_feed`, set by
 `internal.set_gift_discord_feed`; runbook `gift-codes.md`). No token, no lists:

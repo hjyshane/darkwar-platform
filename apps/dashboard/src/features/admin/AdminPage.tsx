@@ -1,15 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { ViewAsPicker } from '../../components/ViewAs';
 import {
   canWriteAnything,
   describe,
   missingIn,
+  movedSectionHash,
   sectionSlug,
   usableSectionsIn,
 } from '../../lib/adminAccess';
 import { fieldsOf } from '../../lib/memberFormulas';
 import { usePermissions } from '../../lib/permissions';
 import { ADMIN_GROUPS, type AdminGroup, adminHash } from '../../lib/route';
+import { replaceHash } from '../../lib/useHash';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import { fetchRoster } from '../roster/RosterPanel';
@@ -18,7 +21,7 @@ import { ActivitySetting } from './ActivitySetting';
 import { AllianceTrendsSetting } from './AllianceTrendsSetting';
 import { CollectorHealth } from './CollectorHealth';
 import { DepartedSetting } from './DepartedSetting';
-import { DiscordMessagesSetting } from './DiscordMessagesSetting';
+import { DiscordSettings } from './DiscordSettings';
 import { DiscoveryInbox } from './DiscoveryInbox';
 import { EventGuidesSetting } from './EventGuidesSetting';
 import { EventsSetting } from './EventsSetting';
@@ -30,7 +33,6 @@ import { ManualRosterSetting } from './ManualRosterSetting';
 import { ManualScoresSetting } from './ManualScoresSetting';
 import { MembersSetting } from './MembersSetting';
 import { MergeAccountsSetting } from './MergeAccountsSetting';
-import { NotificationsSetting } from './NotificationsSetting';
 import { OverviewMetricsSetting } from './OverviewMetricsSetting';
 import { OwnAllianceSetting } from './OwnAllianceSetting';
 import { ParticipationBarsSetting } from './ParticipationBarsSetting';
@@ -86,6 +88,12 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
   // could change nothing in it — the courtesy sentence above says why they are
   // absent, and the database would refuse the write regardless.
   const sections = usableSectionsIn(group, role, grants);
+  // A section that merged into another (Discord, 2026-12-21) still answers
+  // its old address, by moving to the new one without a history entry.
+  const moved = movedSectionHash(group, section);
+  useEffect(() => {
+    if (moved !== null) replaceHash(moved);
+  }, [moved]);
   const open = sections.find((entry) => sectionSlug(entry) === section) ?? sections[0];
   const openSlug = open === undefined ? '' : sectionSlug(open);
 
@@ -408,18 +416,13 @@ function OperationsGroup({ section }: { section: string }) {
   return (
     <>
       {/* In Operations rather than Access, even though it holds a credential:
-          what it configures is the collector's behaviour. */}
-      {section === 'notifications' && (
-        <section aria-labelledby="notifications-heading">
-          <h2 id="notifications-heading">Discord notifications</h2>
-          <NotificationsSetting />
-        </section>
-      )}
-
-      {section === 'discord-messages' && (
-        <section aria-labelledby="discord-messages-heading">
-          <h2 id="discord-messages-heading">Discord messages</h2>
-          <DiscordMessagesSetting />
+          what it configures is what the alliance's Discord is told. One screen
+          since 2026-12-21: which messages go where, how they read, the
+          webhooks and what was sent, in three tabs. */}
+      {section === 'discord' && (
+        <section aria-labelledby="discord-heading">
+          <h2 id="discord-heading">Discord</h2>
+          <DiscordSettings />
         </section>
       )}
 

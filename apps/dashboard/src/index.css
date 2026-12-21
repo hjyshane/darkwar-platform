@@ -779,7 +779,7 @@ tbody tr:hover {
   align-items: start;
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr);
+  grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr);
 }
 
 .discord-messages__list h4 {
@@ -828,8 +828,96 @@ tbody tr:hover {
   white-space: nowrap;
 }
 
-.discord-messages__editor h3 {
-  margin-top: 0;
+/* The message's name with its Customised tag, and where it goes beside it. */
+.discord-messages__name {
+  align-items: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.discord-route {
+  border-radius: var(--radius-pill);
+  /* The name wraps; where the message goes stays whole beside it. */
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  max-width: 9rem;
+  overflow: hidden;
+  padding: 0 var(--space-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.discord-route--on {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.discord-route--off {
+  color: var(--fg-muted);
+}
+
+.discord-route--warn {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.discord-messages__detail {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.discord-messages__detail h3 {
+  margin: 0;
+}
+
+.discord-delivery {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.discord-delivery p,
+.discord-delivery .announce-list__servers {
+  margin: 0;
+}
+
+.discord-delivery__row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.discord-delivery__note summary {
+  color: var(--fg-muted);
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
+
+.discord-delivery__note .stat-note {
+  margin: var(--space-1) 0 0;
+  max-width: 72ch;
+}
+
+.discord-tabs {
+  margin-bottom: var(--space-3);
+}
+
+/* Send test and Remove side by side: stacked, they made every channel row
+ * three lines tall once the Used by column took its share of the width. */
+/* `.row` is declared further down and wraps; two classes outrank it. */
+.row.discord-channel-actions {
+  flex-wrap: nowrap;
+}
+
+.discord-channel-actions button {
+  white-space: nowrap;
 }
 
 .discord-messages__columns {

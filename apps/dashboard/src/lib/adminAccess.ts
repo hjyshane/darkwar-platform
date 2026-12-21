@@ -29,13 +29,19 @@ import type { AdminGroup } from './route';
  */
 export type AdminRequirement =
   | { kind: 'capability'; capability: string }
-  | { kind: 'role'; role: AppRole };
+  | { kind: 'role'; role: AppRole }
+  /** Either will do: a screen whose tabs answer to different policies
+   *  (Discord: wording by capability, webhooks by role). */
+  | { kind: 'anyOf'; of: readonly AdminRequirement[] };
 
 export interface AdminSection {
   group: AdminGroup;
   /** Matches the `aria-labelledby` id already on the section. */
   id: string;
   heading: string;
+  /** Other words the settings search should find it by: what a section was
+   *  called before it merged, or what it holds that its heading does not say. */
+  keywords?: string;
   /** Null for a section that only reads — refusing to show it would be
    *  hiding information the viewer is allowed to have. */
   requires: AdminRequirement | null;
@@ -227,21 +233,18 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     requires: null,
   },
 
-  // notification_channels: admin_all, on the role; scoped to the alliance on
-  // screen (0199), and so is its delivery log (0200).
+  // One screen since 2026-12-21, in three tabs that answer to different
+  // policies. Messages: discord_message_settings and its RPCs, by
+  // discord.messages (0410, officers and admins by default); where a message
+  // goes is shown to them and changed by an admin. Channels and Log:
+  // notification_channels and the outbox, admin_all on the role (0076),
+  // scoped to the alliance on screen (0199, 0200).
   {
     group: 'operations',
-    id: 'notifications-heading',
-    heading: 'Discord notifications',
-    requires: adminOnly,
-  },
-  // discord_message_settings and its RPCs: discord.messages (0410), officers
-  // and admins by default. Words and mentions only; no webhook in sight.
-  {
-    group: 'operations',
-    id: 'discord-messages-heading',
-    heading: 'Discord messages',
-    requires: capability('discord.messages'),
+    id: 'discord-heading',
+    heading: 'Discord',
+    keywords: 'notifications messages webhooks channels log mentions roles',
+    requires: { kind: 'anyOf', of: [capability('discord.messages'), adminOnly] },
   },
   // collector_heartbeats and refresh_jobs are officer-readable (0006); the panel is an
   // admin's, in Settings, since it is about the machines rather than the alliance.
@@ -267,6 +270,19 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   },
 ];
 
+/** Sections that merged into another: the old address, and where it opens
+ *  now. A bookmark or a link in a runbook still lands on the right tab. */
+const MOVED_SECTIONS: Readonly<Record<string, string>> = {
+  'operations/notifications': 'operations/discord?tab=channels',
+  'operations/discord-messages': 'operations/discord?tab=messages',
+};
+
+/** The address a moved section opens at now, or null when it did not move. */
+export function movedSectionHash(group: AdminGroup, section: string | null): string | null {
+  const to = section === null ? undefined : MOVED_SECTIONS[`${group}/${section}`];
+  return to === undefined ? null : `#/admin/${to}`;
+}
+
 export function sectionsIn(group: AdminGroup): readonly AdminSection[] {
   return ADMIN_SECTIONS.filter((section) => section.group === group);
 }
@@ -287,6 +303,9 @@ export function holds(
   if (requirement.kind === 'role') {
     return role === requirement.role;
   }
+  if (requirement.kind === 'anyOf') {
+    return requirement.of.some((each) => holds(each, role, grants));
+  }
   return isAllowed(grants, role, requirement.capability);
 }
 
@@ -303,6 +322,9 @@ export function describe(
 ): string {
   if (requirement.kind === 'role') {
     return `the ${requirement.role} role`;
+  }
+  if (requirement.kind === 'anyOf') {
+    return requirement.of.map((each) => describe(each, capabilities)).join(' or ');
   }
   const found = capabilities?.find((entry) => entry.capability === requirement.capability);
   return `"${found?.label ?? requirement.capability}"`;
@@ -324,13 +346,7 @@ export function missingIn(
     if (requirement === null || holds(requirement, role, grants)) {
       continue;
     }
-    const already = missing.some(
-      (entry) =>
-        entry.kind === requirement.kind &&
-        (entry.kind === 'role'
-          ? entry.role === (requirement as { role: AppRole }).role
-          : entry.capability === (requirement as { capability: string }).capability),
-    );
+    const already = missing.some((entry) => JSON.stringify(entry) === JSON.stringify(requirement));
     if (!already) {
       missing.push(requirement);
     }

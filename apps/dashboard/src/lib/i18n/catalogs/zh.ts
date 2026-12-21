@@ -3176,17 +3176,11 @@ export const zh: Catalog = {
   'Officer alerts': '官员提醒',
   'Collector and database': '采集器与数据库',
   'Could not load the Discord messages: {error}': '无法加载 Discord 消息：{error}',
-  'How each message reads in Discord, whom it mentions, its colour and the name it posts under, for the alliance you are viewing. A blank field keeps the wording the message has always had. Which channel a message goes to is set under Discord notifications. Alarms are worded on their boards.':
-    '为当前查看的联盟设置每条 Discord 消息的文字、提及对象、颜色和发布名称。留空的字段保持消息原来的文字。消息发到哪个频道在 Discord notifications 中设置。闹钟的文字在各自的面板上设置。',
   'Discord messages': 'Discord 消息',
   Customised: '已自定义',
   'Test sent. It shows up in Discord within a few seconds, marked as a test.':
     '测试已发送。几秒内会出现在 Discord，并标注为测试。',
   'A test of this message went out less than a minute ago.': '不到一分钟前已发送过这条消息的测试。',
-  'This message is switched off or has no channel. Turn it on under Discord notifications first.':
-    '这条消息已关闭或没有频道。请先在 Discord notifications 中开启。',
-  'Its channel has no working webhook. An admin can fix that under Discord notifications.':
-    '它的频道没有可用的 Webhook。管理员可以在 Discord notifications 中修复。',
   'Put “{message}” back to the wording it has always had, with no mentions or colour?':
     '将“{message}”恢复为原来的文字，不带提及和颜色？',
   Message: '消息',
@@ -3231,4 +3225,137 @@ export const zh: Catalog = {
   'Pick a role…': '选择角色…',
   'Paste a role ID instead': '改为粘贴角色 ID',
   'Paste a role': '粘贴角色',
+  'A test for this channel was queued in the last ten minutes. It is posted within five minutes; press again after that to send another.':
+    '过去十分钟内已为此频道排队了一条测试。它会在五分钟内发出；之后再按一次即可再发一条。',
+  'A webhook for this name is already on its way.': '此名称的 Webhook 已在创建中。',
+  Actions: '操作',
+  'Add or replace a channel': '添加或替换频道',
+  'Asking Discord for a webhook in #{discord}…': '正在请求 Discord 在 #{discord} 中创建 Webhook…',
+  'Calendar reminders': '日历提醒',
+  'Calendar reminders are worded, and mention roles, on each alarm board.':
+    '日历提醒的文字和要提及的角色在各个提醒面板上设置。',
+  'Changing how a message reads needs the “Word Discord messages” permission.':
+    '修改消息的文字需要 “Word Discord messages” 权限。',
+  Channel: '频道',
+  'Channel for {message}': '{message} 的频道',
+  'Channel test': '频道测试',
+  'Channel updated.': '频道已更新。',
+  Channels: '频道',
+  'Could not load the Discord channels: {error}': '无法加载 Discord 频道：{error}',
+  'Could not load the Discord log: {error}': '无法加载 Discord 记录：{error}',
+  Delivery: '发送',
+  'Discord channel': 'Discord 频道',
+  'Discord settings': 'Discord 设置',
+  'Enable {channel}': '启用 {channel}',
+  Error: '错误',
+  'Every channel': '所有频道',
+  'Every message': '所有消息',
+  Failed: '失败',
+  'Give the bot Manage Webhooks': '给机器人“管理 Webhook”权限',
+  'In Discord: channel settings → Integrations → Webhooks → New Webhook → Copy Webhook URL.':
+    '在 Discord 中：频道设置 → 整合 → Webhook → 新 Webhook → 复制 Webhook URL。',
+  'Its channel has no working webhook. An admin can fix that on the Channels tab.':
+    '它的频道没有可用的 Webhook。管理员可以在“频道”标签页中修复。',
+  'Last delivered': '上次送达',
+  'Last error': '上次错误',
+  'Last queued:': '上次排队：',
+  Log: '记录',
+  'Make the webhook': '创建 Webhook',
+  'Making…': '创建中…',
+  'Message test': '消息测试',
+  'Message type': '消息类型',
+  Messages: '消息',
+  'No Discord bot is set up (runbook: gift-codes).':
+    '尚未设置 Discord 机器人（运行手册：gift-codes）。',
+  'No channel': '无频道',
+  'No channel yet. Add one below.': '还没有频道。请在下方添加。',
+  'No webhook for {name}: {error}': '{name} 没有 Webhook：{error}',
+  'Nothing queued yet.': '还没有排队的消息。',
+  'Off.': '已关闭。',
+  'Off: nothing is sent to {channel}.': '已关闭：不会向 {channel} 发送任何内容。',
+  On: '开启',
+  'On, but no channel is picked, so nothing is sent.':
+    '已开启，但未选择频道，因此不会发送任何内容。',
+  'On, posting to {channel} (#{discord}).': '已开启，发往 {channel}（#{discord}）。',
+  'On, posting to {channel}.': '已开启，发往 {channel}。',
+  'Only an admin changes where a message goes.': '只有管理员能更改消息的发送位置。',
+  'Only the newest {count} messages are listed.': '只列出最新的 {count} 条消息。',
+  'Open the alarm boards': '打开提醒面板',
+  'Paste a webhook URL instead': '改为粘贴 Webhook URL',
+  'Pick a channel…': '选择频道…',
+  'Posts into': '发往',
+  Queued: '已排队',
+  'Queued. It is posted within five minutes.': '已排队。将在五分钟内发出。',
+  'Remove {channel}? Its webhook URL is deleted here and cannot be read back: using that Discord channel again needs a new webhook.':
+    '要移除 {channel} 吗？它的 Webhook URL 会在这里删除，且无法再读回：再次使用该 Discord 频道需要新的 Webhook。',
+  'Removed {channel}.': '已移除 {channel}。',
+  'Saved {name}. Nothing has been posted yet — use Send test.':
+    '已保存 {name}。尚未发布任何内容——请使用“发送测试”。',
+  'Saved {name}: the bot made its webhook in #{discord}. Use Send test to see it post.':
+    '已保存 {name}：机器人已在 #{discord} 中创建了它的 Webhook。使用“发送测试”查看发布效果。',
+  'Saved. It applies from the next pass.': '已保存。从下一轮起生效。',
+  'Search channels': '搜索频道',
+  'Search the log': '搜索记录',
+  'Send it': '发送',
+  'Send test': '发送测试',
+  'Send {message}': '发送 {message}',
+  Sent: '已发送',
+  Tries: '尝试次数',
+  'Used by': '使用者',
+  Waiting: '等待中',
+  'Webhook URL': 'Webhook URL',
+  'When it is sent': '何时发送',
+  channels: '个频道',
+  messages: '条消息',
+  never: '从未',
+  'not in the recent log': '不在最近记录中',
+  'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.':
+    '通过 Discord 登录但未使用加入码的账号，因此什么都看不到，也没有任何表记录它。每个账号只发一次——再次登录不会重复，使用加入码后即结束。不包含名字或邮箱：对方尚未证明自己属于这里。',
+  'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.':
+    '在账号页面为自己的角色开启此项的成员，会在该基地护盾结束前一小时和十分钟在这里被提及（时间由成员选择）。仅当本联盟的名单中有该角色，且账号已关联 Discord 时发送。护盾以地图最后一次看到的状态为准，因此之后重新开盾的基地也会收到不再需要的提醒；消息会说明读数有多旧。在击杀日，如果曾被看到开着护盾的基地连续两次被看到没有护盾，也会提及成员——每个护盾一次，最多每十分钟一次。与日历提醒一样由数据库发送。',
+  'A notice, once it is live — one with a start date next Saturday waits until then. Fixing a typo does not post again; moving the start date does. Switching this on reaches back one week only, so it cannot empty months of standing notices into the channel.':
+    '公告一上线就发送——开始日期为下周六的公告会等到那天。修正错字不会重新发布；改动开始日期会。开启时只回溯一周，因此不会把几个月的常驻公告一次倒进频道。',
+  'Each channel is a webhook: anybody holding its URL can post there, so it is stored where only an admin can read it. Channel names are unique across alliances, so name them apart (for example ace-reports). A newly added alliance starts with everything off. Collector alerts follow the primary alliance’s routing.':
+    '每个频道就是一个 Webhook：任何拿到其 URL 的人都能在那里发帖，因此它保存在只有管理员能读取的地方。频道名称在各联盟之间唯一，请区分命名（例如 ace-reports）。新添加的联盟一开始全部关闭。采集器警报遵循主联盟的设置。',
+  'Every Large Treasure Spot the sweep can see — the lanterns still hiding one and the spots already open — as a list of the game’s own coordinates (#580[X:456 Y:261]), one message per server whenever the list changes. Tick servers to hear about only those; none ticked means every server the sweep covers. Only while Season 4 is the current season; off-season it sends nothing even when switched on.':
+    '扫描能看到的每个大型宝藏点——仍藏着宝藏的灯笼和已经开启的点——以游戏自身坐标的列表发送（#580[X:456 Y:261]），列表每次变化时每个服务器一条消息。勾选服务器则只接收这些服务器；不勾选表示扫描覆盖的所有服务器。仅在第 4 赛季为当前赛季时发送；非赛季期间即使开启也不会发送。',
+  'Every expired key nobody was mentioned for — no site account (an invite-link key), no Discord linked, or the Gift key expired alert switched off — as one list, with the reason beside each name, so an officer can send a new invite link. Waits for 15 quiet minutes after the newest expiry so one code going out makes one message; an expiry an hour old goes out regardless. Only expiries from the last day: switching this on does not post old ones.':
+    '所有没有提及任何人的过期密钥——没有网站账号（邀请链接密钥）、未关联 Discord，或关闭了“礼物密钥过期”提醒——汇成一个列表，每个名字旁附上原因，以便干部发送新的邀请链接。在最新一次过期后等待 15 分钟无新动静再发送，这样发出一个兑换码只产生一条消息；已过期一小时的仍会发送。仅包含最近一天的过期：开启时不会发布旧的。',
+  'On the kill day only (Saturday 02:00 to Sunday 02:00 UTC): when enemies hit a member’s base, the member is named here and mentioned if their account has Discord linked. A rally on them is told at once, with when it sets off; attacks at most every ten minutes per member, with a count and who hit them. Attacks land seconds after they show on the map, so this says “being hit”, not “coming”. Only what the collector’s map view sees: keep the hive on its screen. Sent by the database, like calendar reminders.':
+    '仅在击杀日（周六 02:00 至周日 02:00 UTC）：敌人攻击成员的基地时，会在这里写出该成员，若其账号已关联 Discord 则提及他。针对他的集结会立即通知，并附出发时间；攻击每位成员最多每十分钟通知一次，附次数和攻击者。攻击在地图上出现后几秒就会命中，所以这里说“正在被攻击”，而不是“即将到来”。只能看到采集器地图视野内的情况：请让蜂巢保持在它的屏幕上。与日历提醒一样由数据库发送。',
+  'One message per departure. Only when a complete roster capture confirms it, and only after six hours — a capture still in progress looks exactly like half the alliance leaving.':
+    '每位离开的成员一条消息。只有完整的名单采集确认后才发送，且要过六小时——仍在进行中的采集看起来就像半个联盟离开了。',
+  'One message per member waiting to be linked to a player. No time window: an old claim is the most overdue one, not the least. Deciding it is what stops it being pending.':
+    '每位等待关联到玩家的成员一条消息。没有时间窗口：旧的申请是最逾期的，而不是最不重要的。做出决定才会结束待处理状态。',
+  'Reminders on schedule entries, at the times each entry asks for. The channel picked here is only the fallback — an entry follows its category’s channel, so one board can announce in its own place. A reminder missed while the collector was off is discarded, not sent late: it would announce something that already happened.':
+    '日程条目的提醒，在每个条目要求的时间发送。这里选的频道只是备用——条目会跟随其分类的频道，因此每个面板可以在各自的地方通知。采集器关闭期间错过的提醒会被丢弃，而不是延后发送：否则会通知一件已经发生的事。',
+  'Ten minutes of silence from a collector, as one message per outage, not one per check. Sent by the database, so it still goes out when the collector’s PC is down.':
+    '采集器沉默十分钟时发送，每次中断一条消息，而不是每次检查一条。由数据库发送，因此采集器的电脑宕机时也会发出。',
+  'That does not look like a Discord webhook URL. In Discord: channel settings → Integrations → Webhooks → Copy Webhook URL.':
+    '这看起来不像 Discord Webhook URL。在 Discord 中：频道设置 → 整合 → Webhook → 复制 Webhook URL。',
+  'The bot makes a webhook in that channel and saves it under the name. A name already in the list gets the new webhook in place of its old one.':
+    '机器人会在该频道创建 Webhook 并以此名称保存。如果名称已在列表中，新 Webhook 会替换旧的。',
+  'The database passed 7.5 GB of its 8 GB disk. Checked once a day, after the retention pass, and repeated each day while it stays over. Deleting rows does not lower the size until the tables are rewritten — see the retention runbook.':
+    '数据库已超过其 8 GB 磁盘中的 7.5 GB。每天检查一次（在保留清理之后），超出期间每天重复发送。删除行不会降低大小，直到表被重写——参见保留运行手册。',
+  'The process is alive and reporting, but two hours have passed without a packet. This is the failure the board cannot show you: the figures simply stop moving while everything on screen still says healthy.':
+    '进程还活着并在汇报，但已经两小时没有收到数据包。这是面板无法显示的故障：屏幕上一切仍显示正常，数字却停止变化。',
+  'The title, kind and body of a guide, when somebody publishes it. Editing a published guide does not post again; unpublishing and publishing does.':
+    '有人发布攻略时，发送它的标题、类型和正文。编辑已发布的攻略不会重新发布；取消发布再发布则会。',
+  'These messages post into it and send nothing until they get another channel: {messages}.':
+    '以下消息发往该频道，在获得另一个频道之前将不会发送任何内容：{messages}。',
+  'This message is switched off or has no channel. Turn it on under Delivery first.':
+    '此消息已关闭或没有频道。请先在“发送”中开启。',
+  'Tier counts, why anybody is ungraded, and who changed rank. Once per period per scoring version.':
+    '各等级人数、有人未评级的原因，以及谁的等级变了。每个周期每个评分版本一次。',
+  'What the alliance you are viewing tells its Discord: which messages go to which channel, how each one reads and whom it mentions. A blank wording field keeps the message as it has always read. Switch alliance at the top to set up another.':
+    '你正在查看的联盟向其 Discord 发送的内容：哪些消息发往哪个频道、每条消息怎么写、提及谁。文字栏留空则保持消息原本的写法。在顶部切换联盟即可设置另一个。',
+  'When the Gift Center refuses a member’s key, that member is mentioned here with a link to scan the QR again — their codes wait until they do. Only a character linked to an account with Discord linked, only while this alliance still sends it codes (not Left out), and once per expiry. Keys are found expired only when a code is sent with them, so these come in a burst as a new code goes out. Sent by the database, like calendar reminders.':
+    '礼物中心拒绝某成员的密钥时，会在这里提及该成员，并附上重新扫描二维码的链接——在他重新扫描之前，他的兑换码会一直等待。仅限关联到已关联 Discord 账号的角色，仅在本联盟仍向其发送兑换码时（未被排除），每次过期一次。只有在用密钥发送兑换码时才会发现它已过期，所以新兑换码发出时这些消息会集中出现。与日历提醒一样由数据库发送。',
+  nothing: '无',
+  '{message} on server {server}': '服务器 {server} 的 {message}',
+  '— none ticked: every server': '— 未勾选：所有服务器',
+  '— only {servers}': '— 仅 {servers}',
+  '— opens Discord to update the bot’s permissions on this server.':
+    '— 打开 Discord 以更新机器人在此服务器上的权限。',
+  '— pick a channel —': '— 选择频道 —',
 };

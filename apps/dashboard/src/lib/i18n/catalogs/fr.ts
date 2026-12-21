@@ -3314,18 +3314,12 @@ export const fr: Catalog = {
   'Collector and database': 'Collecteur et base de données',
   'Could not load the Discord messages: {error}':
     'Impossible de charger les messages Discord : {error}',
-  'How each message reads in Discord, whom it mentions, its colour and the name it posts under, for the alliance you are viewing. A blank field keeps the wording the message has always had. Which channel a message goes to is set under Discord notifications. Alarms are worded on their boards.':
-    'Comment chaque message se lit dans Discord, qui il mentionne, sa couleur et le nom sous lequel il est publié, pour l’alliance affichée. Un champ vide garde la formulation habituelle du message. Le salon de chaque message se règle dans Discord notifications. Les alarmes se rédigent sur leurs tableaux.',
   'Discord messages': 'Messages Discord',
   Customised: 'Personnalisé',
   'Test sent. It shows up in Discord within a few seconds, marked as a test.':
     'Test envoyé. Il apparaît dans Discord en quelques secondes, marqué comme test.',
   'A test of this message went out less than a minute ago.':
     'Un test de ce message est parti il y a moins d’une minute.',
-  'This message is switched off or has no channel. Turn it on under Discord notifications first.':
-    'Ce message est désactivé ou n’a pas de salon. Activez-le d’abord dans Discord notifications.',
-  'Its channel has no working webhook. An admin can fix that under Discord notifications.':
-    'Son salon n’a pas de webhook actif. Un admin peut corriger cela dans Discord notifications.',
   'Put “{message}” back to the wording it has always had, with no mentions or colour?':
     'Remettre « {message} » à sa formulation d’origine, sans mention ni couleur ?',
   Message: 'Message',
@@ -3370,4 +3364,141 @@ export const fr: Catalog = {
   'Pick a role…': 'Choisir un rôle…',
   'Paste a role ID instead': 'Coller plutôt un ID de rôle',
   'Paste a role': 'Coller un rôle',
+  'A test for this channel was queued in the last ten minutes. It is posted within five minutes; press again after that to send another.':
+    'Un test pour ce salon a été mis en file au cours des dix dernières minutes. Il est publié dans les cinq minutes ; appuyez à nouveau ensuite pour en envoyer un autre.',
+  'A webhook for this name is already on its way.':
+    'Un webhook pour ce nom est déjà en cours de création.',
+  Actions: 'Actions',
+  'Add or replace a channel': 'Ajouter ou remplacer un salon',
+  'Asking Discord for a webhook in #{discord}…': 'Demande d’un webhook à Discord dans #{discord}…',
+  'Calendar reminders': 'Rappels du calendrier',
+  'Calendar reminders are worded, and mention roles, on each alarm board.':
+    'Les rappels du calendrier sont rédigés, et mentionnent leurs rôles, sur chaque tableau d’alarmes.',
+  'Changing how a message reads needs the “Word Discord messages” permission.':
+    'Modifier le texte d’un message demande la permission « Word Discord messages ».',
+  Channel: 'Salon',
+  'Channel for {message}': 'Salon pour {message}',
+  'Channel test': 'Test de salon',
+  'Channel updated.': 'Salon mis à jour.',
+  Channels: 'Salons',
+  'Could not load the Discord channels: {error}':
+    'Impossible de charger les salons Discord : {error}',
+  'Could not load the Discord log: {error}': 'Impossible de charger le journal Discord : {error}',
+  Delivery: 'Envoi',
+  'Discord channel': 'Salon Discord',
+  'Discord settings': 'Réglages Discord',
+  'Enable {channel}': 'Activer {channel}',
+  Error: 'Erreur',
+  'Every channel': 'Tous les salons',
+  'Every message': 'Tous les messages',
+  Failed: 'Échec',
+  'Give the bot Manage Webhooks': 'Donner au bot la permission Gérer les webhooks',
+  'In Discord: channel settings → Integrations → Webhooks → New Webhook → Copy Webhook URL.':
+    'Dans Discord : paramètres du salon → Intégrations → Webhooks → Nouveau webhook → Copier l’URL du webhook.',
+  'Its channel has no working webhook. An admin can fix that on the Channels tab.':
+    'Son salon n’a pas de webhook qui fonctionne. Un admin peut corriger cela dans l’onglet Salons.',
+  'Last delivered': 'Dernier envoi',
+  'Last error': 'Dernière erreur',
+  'Last queued:': 'Dernière mise en file :',
+  Log: 'Journal',
+  'Make the webhook': 'Créer le webhook',
+  'Making…': 'Création…',
+  'Message test': 'Test de message',
+  'Message type': 'Type de message',
+  Messages: 'Messages',
+  'No Discord bot is set up (runbook: gift-codes).':
+    'Aucun bot Discord n’est configuré (runbook : gift-codes).',
+  'No channel': 'Aucun salon',
+  'No channel yet. Add one below.': 'Aucun salon pour l’instant. Ajoutez-en un ci-dessous.',
+  'No webhook for {name}: {error}': 'Pas de webhook pour {name} : {error}',
+  'Nothing queued yet.': 'Rien n’a encore été mis en file.',
+  'Off.': 'Désactivé.',
+  'Off: nothing is sent to {channel}.': 'Désactivé : rien n’est envoyé à {channel}.',
+  On: 'Activé',
+  'On, but no channel is picked, so nothing is sent.':
+    'Activé, mais aucun salon n’est choisi, donc rien n’est envoyé.',
+  'On, posting to {channel} (#{discord}).': 'Activé, publié dans {channel} (#{discord}).',
+  'On, posting to {channel}.': 'Activé, publié dans {channel}.',
+  'Only an admin changes where a message goes.':
+    'Seul un admin change la destination d’un message.',
+  'Only the newest {count} messages are listed.':
+    'Seuls les {count} messages les plus récents sont listés.',
+  'Open the alarm boards': 'Ouvrir les tableaux d’alarmes',
+  'Paste a webhook URL instead': 'Coller plutôt une URL de webhook',
+  'Pick a channel…': 'Choisir un salon…',
+  'Posts into': 'Publie dans',
+  Queued: 'Mis en file',
+  'Queued. It is posted within five minutes.': 'Mis en file. Il est publié dans les cinq minutes.',
+  'Remove {channel}? Its webhook URL is deleted here and cannot be read back: using that Discord channel again needs a new webhook.':
+    'Supprimer {channel} ? Son URL de webhook est effacée ici et ne peut pas être relue : réutiliser ce salon Discord demande un nouveau webhook.',
+  'Removed {channel}.': '{channel} supprimé.',
+  'Saved {name}. Nothing has been posted yet — use Send test.':
+    '{name} enregistré. Rien n’a encore été publié — utilisez Envoyer un test.',
+  'Saved {name}: the bot made its webhook in #{discord}. Use Send test to see it post.':
+    '{name} enregistré : le bot a créé son webhook dans #{discord}. Utilisez Envoyer un test pour le voir publier.',
+  'Saved. It applies from the next pass.': 'Enregistré. Cela s’applique dès le prochain passage.',
+  'Search channels': 'Rechercher des salons',
+  'Search the log': 'Rechercher dans le journal',
+  'Send it': 'L’envoyer',
+  'Send test': 'Envoyer un test',
+  'Send {message}': 'Envoyer {message}',
+  Sent: 'Envoyé',
+  Tries: 'Essais',
+  'Used by': 'Utilisé par',
+  Waiting: 'En attente',
+  'Webhook URL': 'URL du webhook',
+  'When it is sent': 'Quand il est envoyé',
+  channels: 'salons',
+  messages: 'messages',
+  never: 'jamais',
+  'not in the recent log': 'absent du journal récent',
+  'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.':
+    'Une connexion Discord qui n’a utilisé aucun code d’adhésion : elle ne voit donc rien et aucune table ne l’enregistre. Un seul message par compte, une fois pour toutes — se reconnecter ne le répète pas, et utiliser un code y met fin. Ne contient ni nom ni e-mail : la personne n’a pas encore prouvé qu’elle fait partie d’ici.',
+  'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.':
+    'Un membre qui l’a activé pour son propre personnage, sur sa page de compte, est mentionné ici une heure et dix minutes avant la fin du bouclier de cette base (horaires à son choix). Seulement tant qu’une liste de membres de cette alliance contient le personnage, et seulement pour un compte lié à Discord. Le bouclier est celui que la carte a vu en dernier : une base rebouclée depuis reçoit une alerte inutile ; le message dit l’âge de la lecture. Le jour de la tuerie, il le mentionne aussi quand sa base, vue avec un bouclier, est vue deux fois sans — une fois par bouclier, au plus toutes les dix minutes. Envoyé par la base de données, comme les rappels du calendrier.',
+  'A notice, once it is live — one with a start date next Saturday waits until then. Fixing a typo does not post again; moving the start date does. Switching this on reaches back one week only, so it cannot empty months of standing notices into the channel.':
+    'Un avis, dès qu’il est en ligne — un avis qui commence samedi prochain attend jusque-là. Corriger une faute ne republie pas ; déplacer la date de début, si. L’activer ne remonte qu’à une semaine, pour ne pas déverser des mois d’avis permanents dans le salon.',
+  'Each channel is a webhook: anybody holding its URL can post there, so it is stored where only an admin can read it. Channel names are unique across alliances, so name them apart (for example ace-reports). A newly added alliance starts with everything off. Collector alerts follow the primary alliance’s routing.':
+    'Chaque salon est un webhook : quiconque détient son URL peut y publier, il est donc stocké là où seul un admin peut le lire. Les noms de salon sont uniques entre alliances, nommez-les donc distinctement (par exemple ace-reports). Une alliance nouvellement ajoutée commence avec tout désactivé. Les alertes du collecteur suivent le routage de l’alliance principale.',
+  'Every Large Treasure Spot the sweep can see — the lanterns still hiding one and the spots already open — as a list of the game’s own coordinates (#580[X:456 Y:261]), one message per server whenever the list changes. Tick servers to hear about only those; none ticked means every server the sweep covers. Only while Season 4 is the current season; off-season it sends nothing even when switched on.':
+    'Chaque Grand Point au trésor que le balayage voit — les lanternes qui en cachent encore un et les points déjà ouverts — sous forme de liste des coordonnées du jeu (#580[X:456 Y:261]), un message par serveur à chaque changement de la liste. Cochez des serveurs pour n’entendre parler que de ceux-là ; aucun coché signifie tous les serveurs couverts. Seulement tant que la Saison 4 est la saison en cours ; hors saison, rien n’est envoyé même activé.',
+  'Every expired key nobody was mentioned for — no site account (an invite-link key), no Discord linked, or the Gift key expired alert switched off — as one list, with the reason beside each name, so an officer can send a new invite link. Waits for 15 quiet minutes after the newest expiry so one code going out makes one message; an expiry an hour old goes out regardless. Only expiries from the last day: switching this on does not post old ones.':
+    'Chaque clé expirée pour laquelle personne n’a été mentionné — pas de compte sur le site (une clé de lien d’invitation), pas de Discord lié, ou l’alerte Clé cadeau expirée désactivée — en une seule liste, avec la raison à côté de chaque nom, pour qu’un officier envoie un nouveau lien d’invitation. Attend 15 minutes de calme après la dernière expiration pour qu’un code envoyé donne un seul message ; une expiration vieille d’une heure part quand même. Seulement les expirations du dernier jour : l’activer ne publie pas les anciennes.',
+  'On the kill day only (Saturday 02:00 to Sunday 02:00 UTC): when enemies hit a member’s base, the member is named here and mentioned if their account has Discord linked. A rally on them is told at once, with when it sets off; attacks at most every ten minutes per member, with a count and who hit them. Attacks land seconds after they show on the map, so this says “being hit”, not “coming”. Only what the collector’s map view sees: keep the hive on its screen. Sent by the database, like calendar reminders.':
+    'Seulement le jour de la tuerie (samedi 02:00 à dimanche 02:00 UTC) : quand des ennemis frappent la base d’un membre, le membre est nommé ici et mentionné si son compte est lié à Discord. Un rassemblement contre lui est annoncé aussitôt, avec son heure de départ ; les attaques au plus toutes les dix minutes par membre, avec un compte et qui l’a frappé. Les attaques arrivent quelques secondes après leur apparition sur la carte, d’où « en train d’être frappé » et non « arrive ». Seulement ce que voit la vue carte du collecteur : gardez la ruche à l’écran. Envoyé par la base de données, comme les rappels du calendrier.',
+  'One message per departure. Only when a complete roster capture confirms it, and only after six hours — a capture still in progress looks exactly like half the alliance leaving.':
+    'Un message par départ. Seulement quand une capture complète de la liste des membres le confirme, et seulement après six heures — une capture encore en cours ressemble exactement à la moitié de l’alliance qui part.',
+  'One message per member waiting to be linked to a player. No time window: an old claim is the most overdue one, not the least. Deciding it is what stops it being pending.':
+    'Un message par membre en attente d’être lié à un joueur. Pas de fenêtre de temps : une ancienne demande est la plus en retard, pas la moins. C’est la décider qui la fait sortir de l’attente.',
+  'Reminders on schedule entries, at the times each entry asks for. The channel picked here is only the fallback — an entry follows its category’s channel, so one board can announce in its own place. A reminder missed while the collector was off is discarded, not sent late: it would announce something that already happened.':
+    'Les rappels des entrées du calendrier, aux heures que chaque entrée demande. Le salon choisi ici n’est que la solution de repli — une entrée suit le salon de sa catégorie, pour qu’un tableau annonce à sa propre place. Un rappel manqué pendant que le collecteur était éteint est abandonné, pas envoyé en retard : il annoncerait quelque chose de déjà passé.',
+  'Ten minutes of silence from a collector, as one message per outage, not one per check. Sent by the database, so it still goes out when the collector’s PC is down.':
+    'Dix minutes de silence d’un collecteur, en un message par panne, pas un par vérification. Envoyé par la base de données, donc il part même quand le PC du collecteur est hors service.',
+  'That does not look like a Discord webhook URL. In Discord: channel settings → Integrations → Webhooks → Copy Webhook URL.':
+    'Cela ne ressemble pas à une URL de webhook Discord. Dans Discord : paramètres du salon → Intégrations → Webhooks → Copier l’URL du webhook.',
+  'The bot makes a webhook in that channel and saves it under the name. A name already in the list gets the new webhook in place of its old one.':
+    'Le bot crée un webhook dans ce salon et l’enregistre sous ce nom. Un nom déjà dans la liste reçoit le nouveau webhook à la place de l’ancien.',
+  'The database passed 7.5 GB of its 8 GB disk. Checked once a day, after the retention pass, and repeated each day while it stays over. Deleting rows does not lower the size until the tables are rewritten — see the retention runbook.':
+    'La base de données a dépassé 7,5 Go de son disque de 8 Go. Vérifié une fois par jour, après la passe de rétention, et répété chaque jour tant qu’elle reste au-dessus. Supprimer des lignes ne réduit pas la taille tant que les tables ne sont pas réécrites — voir le runbook de rétention.',
+  'The process is alive and reporting, but two hours have passed without a packet. This is the failure the board cannot show you: the figures simply stop moving while everything on screen still says healthy.':
+    'Le processus est vivant et rend compte, mais deux heures ont passé sans paquet. C’est la panne que le tableau ne peut pas vous montrer : les chiffres cessent simplement de bouger alors que tout à l’écran dit encore que tout va bien.',
+  'The title, kind and body of a guide, when somebody publishes it. Editing a published guide does not post again; unpublishing and publishing does.':
+    'Le titre, le type et le corps d’un guide, quand quelqu’un le publie. Modifier un guide publié ne republie pas ; le dépublier puis le republier, si.',
+  'These messages post into it and send nothing until they get another channel: {messages}.':
+    'Ces messages y sont publiés et n’enverront rien tant qu’ils n’auront pas un autre salon : {messages}.',
+  'This message is switched off or has no channel. Turn it on under Delivery first.':
+    'Ce message est désactivé ou n’a pas de salon. Activez-le d’abord dans Envoi.',
+  'Tier counts, why anybody is ungraded, and who changed rank. Once per period per scoring version.':
+    'Le nombre par palier, pourquoi certains ne sont pas notés et qui a changé de rang. Une fois par période et par version de notation.',
+  'What the alliance you are viewing tells its Discord: which messages go to which channel, how each one reads and whom it mentions. A blank wording field keeps the message as it has always read. Switch alliance at the top to set up another.':
+    'Ce que l’alliance affichée dit à son Discord : quels messages vont dans quel salon, comment chacun se lit et qui il mentionne. Un champ de texte vide garde le message tel qu’il a toujours été. Changez d’alliance en haut pour en configurer une autre.',
+  'When the Gift Center refuses a member’s key, that member is mentioned here with a link to scan the QR again — their codes wait until they do. Only a character linked to an account with Discord linked, only while this alliance still sends it codes (not Left out), and once per expiry. Keys are found expired only when a code is sent with them, so these come in a burst as a new code goes out. Sent by the database, like calendar reminders.':
+    'Quand le Centre de cadeaux refuse la clé d’un membre, ce membre est mentionné ici avec un lien pour scanner à nouveau le QR — ses codes attendent qu’il le fasse. Seulement un personnage lié à un compte relié à Discord, seulement tant que cette alliance lui envoie encore des codes (pas Laissé de côté), et une fois par expiration. Les clés ne sont trouvées expirées que quand un code est envoyé avec elles, donc ces messages arrivent en rafale quand un nouveau code part. Envoyé par la base de données, comme les rappels du calendrier.',
+  nothing: 'rien',
+  '{message} on server {server}': '{message} sur le serveur {server}',
+  '— none ticked: every server': '— aucun coché : tous les serveurs',
+  '— only {servers}': '— seulement {servers}',
+  '— opens Discord to update the bot’s permissions on this server.':
+    '— ouvre Discord pour mettre à jour les permissions du bot sur ce serveur.',
+  '— pick a channel —': '— choisir un salon —',
 };

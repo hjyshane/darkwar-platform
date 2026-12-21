@@ -3276,18 +3276,12 @@ export const tr: Catalog = {
   'Officer alerts': 'Yetkili uyarıları',
   'Collector and database': 'Toplayıcı ve veritabanı',
   'Could not load the Discord messages: {error}': 'Discord mesajları yüklenemedi: {error}',
-  'How each message reads in Discord, whom it mentions, its colour and the name it posts under, for the alliance you are viewing. A blank field keeps the wording the message has always had. Which channel a message goes to is set under Discord notifications. Alarms are worded on their boards.':
-    'Görüntülenen ittifak için her mesajın Discord’da nasıl okunduğu, kimi andığı, rengi ve hangi adla gönderildiği. Boş bırakılan alan mesajın her zamanki ifadesini korur. Mesajın hangi kanala gideceği Discord notifications altında ayarlanır. Alarmlar kendi panolarında yazılır.',
   'Discord messages': 'Discord mesajları',
   Customised: 'Özelleştirildi',
   'Test sent. It shows up in Discord within a few seconds, marked as a test.':
     'Test gönderildi. Birkaç saniye içinde test olarak işaretli şekilde Discord’da görünür.',
   'A test of this message went out less than a minute ago.':
     'Bu mesajın testi bir dakikadan kısa süre önce gönderildi.',
-  'This message is switched off or has no channel. Turn it on under Discord notifications first.':
-    'Bu mesaj kapalı ya da kanalı yok. Önce Discord notifications altında açın.',
-  'Its channel has no working webhook. An admin can fix that under Discord notifications.':
-    'Kanalının çalışan bir webhook’u yok. Bir yönetici bunu Discord notifications altında düzeltebilir.',
   'Put “{message}” back to the wording it has always had, with no mentions or colour?':
     '“{message}” anma ve renk olmadan her zamanki ifadesine geri dönsün mü?',
   Message: 'Mesaj',
@@ -3332,4 +3326,138 @@ export const tr: Catalog = {
   'Pick a role…': 'Bir rol seçin…',
   'Paste a role ID instead': 'Bunun yerine rol kimliği yapıştır',
   'Paste a role': 'Rol yapıştır',
+  'A test for this channel was queued in the last ten minutes. It is posted within five minutes; press again after that to send another.':
+    'Bu kanal için son on dakika içinde bir test kuyruğa alındı. Beş dakika içinde gönderilir; başka bir test için sonra tekrar basın.',
+  'A webhook for this name is already on its way.': 'Bu ad için bir webhook zaten oluşturuluyor.',
+  Actions: 'İşlemler',
+  'Add or replace a channel': 'Kanal ekle veya değiştir',
+  'Asking Discord for a webhook in #{discord}…': '#{discord} için Discord’dan webhook isteniyor…',
+  'Calendar reminders': 'Takvim hatırlatmaları',
+  'Calendar reminders are worded, and mention roles, on each alarm board.':
+    'Takvim hatırlatmalarının metni ve etiketlediği roller her alarm panosunda ayarlanır.',
+  'Changing how a message reads needs the “Word Discord messages” permission.':
+    'Bir mesajın metnini değiştirmek için “Word Discord messages” izni gerekir.',
+  Channel: 'Kanal',
+  'Channel for {message}': '{message} için kanal',
+  'Channel test': 'Kanal testi',
+  'Channel updated.': 'Kanal güncellendi.',
+  Channels: 'Kanallar',
+  'Could not load the Discord channels: {error}': 'Discord kanalları yüklenemedi: {error}',
+  'Could not load the Discord log: {error}': 'Discord kaydı yüklenemedi: {error}',
+  Delivery: 'Gönderim',
+  'Discord channel': 'Discord kanalı',
+  'Discord settings': 'Discord ayarları',
+  'Enable {channel}': '{channel} etkinleştir',
+  Error: 'Hata',
+  'Every channel': 'Tüm kanallar',
+  'Every message': 'Tüm mesajlar',
+  Failed: 'Başarısız',
+  'Give the bot Manage Webhooks': 'Bota Webhook’ları Yönet iznini ver',
+  'In Discord: channel settings → Integrations → Webhooks → New Webhook → Copy Webhook URL.':
+    'Discord’da: kanal ayarları → Entegrasyonlar → Webhook’lar → Yeni Webhook → Webhook URL’sini Kopyala.',
+  'Its channel has no working webhook. An admin can fix that on the Channels tab.':
+    'Kanalının çalışan bir webhook’u yok. Bir yönetici bunu Kanallar sekmesinden düzeltebilir.',
+  'Last delivered': 'Son teslim',
+  'Last error': 'Son hata',
+  'Last queued:': 'Son kuyruğa alınma:',
+  Log: 'Kayıt',
+  'Make the webhook': 'Webhook’u oluştur',
+  'Making…': 'Oluşturuluyor…',
+  'Message test': 'Mesaj testi',
+  'Message type': 'Mesaj türü',
+  Messages: 'Mesajlar',
+  'No Discord bot is set up (runbook: gift-codes).':
+    'Discord botu kurulu değil (runbook: gift-codes).',
+  'No channel': 'Kanal yok',
+  'No channel yet. Add one below.': 'Henüz kanal yok. Aşağıdan bir tane ekleyin.',
+  'No webhook for {name}: {error}': '{name} için webhook yok: {error}',
+  'Nothing queued yet.': 'Henüz kuyruğa alınan bir şey yok.',
+  'Off.': 'Kapalı.',
+  'Off: nothing is sent to {channel}.': 'Kapalı: {channel} kanalına hiçbir şey gönderilmez.',
+  On: 'Açık',
+  'On, but no channel is picked, so nothing is sent.':
+    'Açık, ancak kanal seçilmediği için hiçbir şey gönderilmiyor.',
+  'On, posting to {channel} (#{discord}).': 'Açık, {channel} (#{discord}) kanalına gönderiliyor.',
+  'On, posting to {channel}.': 'Açık, {channel} kanalına gönderiliyor.',
+  'Only an admin changes where a message goes.':
+    'Bir mesajın nereye gideceğini yalnızca yönetici değiştirebilir.',
+  'Only the newest {count} messages are listed.': 'Yalnızca en yeni {count} mesaj listelenir.',
+  'Open the alarm boards': 'Alarm panolarını aç',
+  'Paste a webhook URL instead': 'Bunun yerine bir webhook URL’si yapıştır',
+  'Pick a channel…': 'Bir kanal seçin…',
+  'Posts into': 'Gönderdiği yer',
+  Queued: 'Kuyruğa alındı',
+  'Queued. It is posted within five minutes.': 'Kuyruğa alındı. Beş dakika içinde gönderilir.',
+  'Remove {channel}? Its webhook URL is deleted here and cannot be read back: using that Discord channel again needs a new webhook.':
+    '{channel} kaldırılsın mı? Webhook URL’si burada silinir ve geri okunamaz: o Discord kanalını yeniden kullanmak için yeni bir webhook gerekir.',
+  'Removed {channel}.': '{channel} kaldırıldı.',
+  'Saved {name}. Nothing has been posted yet — use Send test.':
+    '{name} kaydedildi. Henüz hiçbir şey gönderilmedi — Test gönder’i kullanın.',
+  'Saved {name}: the bot made its webhook in #{discord}. Use Send test to see it post.':
+    '{name} kaydedildi: bot webhook’unu #{discord} içinde oluşturdu. Gönderdiğini görmek için Test gönder’i kullanın.',
+  'Saved. It applies from the next pass.': 'Kaydedildi. Bir sonraki turdan itibaren geçerli.',
+  'Search channels': 'Kanallarda ara',
+  'Search the log': 'Kayıtta ara',
+  'Send it': 'Gönder',
+  'Send test': 'Test gönder',
+  'Send {message}': '{message} gönder',
+  Sent: 'Gönderildi',
+  Tries: 'Deneme',
+  'Used by': 'Kullanan',
+  Waiting: 'Bekliyor',
+  'Webhook URL': 'Webhook URL’si',
+  'When it is sent': 'Ne zaman gönderilir',
+  channels: 'kanal',
+  messages: 'mesaj',
+  never: 'hiç',
+  'not in the recent log': 'son kayıtlarda yok',
+  'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.':
+    'Katılım kodu kullanmamış bir Discord girişi; bu yüzden hiçbir şey göremez ve hiçbir tablo onu kaydetmez. Her hesap için yalnızca bir kez mesaj — yeniden giriş yapmak tekrarlamaz, kod kullanmak bitirir. Ad veya e-posta taşımaz: kişi henüz buraya ait olduğunu kanıtlamadı.',
+  'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.':
+    'Hesap sayfasında kendi karakteri için bunu açan üye, o üssün kalkanı bitmeden bir saat ve on dakika önce burada etiketlenir (saatleri kendisi seçer). Yalnızca bu ittifakın bir listesi karakteri içerdiği sürece ve yalnızca Discord bağlı bir hesap için. Kalkan, haritanın en son gördüğü haldir; o yüzden sonradan yeniden kalkan açan bir üs artık gerekmeyen bir uyarı alır; mesaj okumanın ne kadar eski olduğunu söyler. Ölüm gününde, kalkanlı görülen üssü iki kez kalkansız görülürse de etiketlenir — kalkan başına bir kez, en fazla on dakikada bir. Takvim hatırlatmaları gibi veritabanı tarafından gönderilir.',
+  'A notice, once it is live — one with a start date next Saturday waits until then. Fixing a typo does not post again; moving the start date does. Switching this on reaches back one week only, so it cannot empty months of standing notices into the channel.':
+    'Bir duyuru, yayına girdiği anda — başlangıç tarihi gelecek cumartesi olan bir duyuru o güne kadar bekler. Yazım hatasını düzeltmek yeniden göndermez; başlangıç tarihini değiştirmek gönderir. Bunu açmak yalnızca bir hafta geriye gider, böylece aylarca süren duyurular kanala dökülmez.',
+  'Each channel is a webhook: anybody holding its URL can post there, so it is stored where only an admin can read it. Channel names are unique across alliances, so name them apart (for example ace-reports). A newly added alliance starts with everything off. Collector alerts follow the primary alliance’s routing.':
+    'Her kanal bir webhook’tur: URL’sine sahip herkes oraya gönderi yapabilir, bu yüzden yalnızca yöneticinin okuyabileceği yerde saklanır. Kanal adları ittifaklar arasında benzersizdir, bu yüzden ayırt edici adlar verin (örneğin ace-reports). Yeni eklenen bir ittifak her şey kapalı başlar. Toplayıcı uyarıları ana ittifakın yönlendirmesini izler.',
+  'Every Large Treasure Spot the sweep can see — the lanterns still hiding one and the spots already open — as a list of the game’s own coordinates (#580[X:456 Y:261]), one message per server whenever the list changes. Tick servers to hear about only those; none ticked means every server the sweep covers. Only while Season 4 is the current season; off-season it sends nothing even when switched on.':
+    'Taramanın görebildiği her Büyük Hazine Noktası — hâlâ birini saklayan fenerler ve zaten açılmış noktalar — oyunun kendi koordinatlarıyla bir liste olarak (#580[X:456 Y:261]), liste her değiştiğinde sunucu başına bir mesaj. Yalnızca onları duymak için sunucu işaretleyin; hiçbiri işaretli değilse taramanın kapsadığı tüm sunucular. Yalnızca 4. Sezon geçerli sezonken; sezon dışında açık olsa bile hiçbir şey göndermez.',
+  'Every expired key nobody was mentioned for — no site account (an invite-link key), no Discord linked, or the Gift key expired alert switched off — as one list, with the reason beside each name, so an officer can send a new invite link. Waits for 15 quiet minutes after the newest expiry so one code going out makes one message; an expiry an hour old goes out regardless. Only expiries from the last day: switching this on does not post old ones.':
+    'Kimsenin etiketlenmediği her süresi dolmuş anahtar — site hesabı yok (davet bağlantısı anahtarı), Discord bağlı değil ya da Hediye anahtarı süresi doldu uyarısı kapalı — her adın yanında nedeniyle tek bir liste halinde, böylece bir subay yeni bir davet bağlantısı gönderebilir. Tek bir kod gönderimi tek mesaj olsun diye en son süre dolumundan sonra 15 sessiz dakika bekler; bir saatlik süre dolumu yine de gider. Yalnızca son günün süre dolumları: bunu açmak eskileri göndermez.',
+  'On the kill day only (Saturday 02:00 to Sunday 02:00 UTC): when enemies hit a member’s base, the member is named here and mentioned if their account has Discord linked. A rally on them is told at once, with when it sets off; attacks at most every ten minutes per member, with a count and who hit them. Attacks land seconds after they show on the map, so this says “being hit”, not “coming”. Only what the collector’s map view sees: keep the hive on its screen. Sent by the database, like calendar reminders.':
+    'Yalnızca ölüm gününde (cumartesi 02:00 – pazar 02:00 UTC): düşmanlar bir üyenin üssüne vurduğunda üyenin adı burada geçer ve hesabı Discord’a bağlıysa etiketlenir. Ona yönelik bir toplanma, yola çıkış zamanıyla birlikte hemen bildirilir; saldırılar üye başına en fazla on dakikada bir, sayı ve vuranlarla birlikte. Saldırılar haritada göründükten saniyeler sonra gerçekleşir, bu yüzden “geliyor” değil “vuruluyor” der. Yalnızca toplayıcının harita görünümünün gördükleri: kovanı ekranında tutun. Takvim hatırlatmaları gibi veritabanı tarafından gönderilir.',
+  'One message per departure. Only when a complete roster capture confirms it, and only after six hours — a capture still in progress looks exactly like half the alliance leaving.':
+    'Her ayrılış için bir mesaj. Yalnızca tam bir üye listesi yakalaması bunu doğruladığında ve yalnızca altı saat sonra — hâlâ süren bir yakalama, ittifakın yarısının ayrılması gibi görünür.',
+  'One message per member waiting to be linked to a player. No time window: an old claim is the most overdue one, not the least. Deciding it is what stops it being pending.':
+    'Bir oyuncuya bağlanmayı bekleyen her üye için bir mesaj. Zaman sınırı yok: eski bir talep en az değil, en çok gecikmiş olandır. Beklemeyi bitiren, ona karar vermektir.',
+  'Reminders on schedule entries, at the times each entry asks for. The channel picked here is only the fallback — an entry follows its category’s channel, so one board can announce in its own place. A reminder missed while the collector was off is discarded, not sent late: it would announce something that already happened.':
+    'Takvim girişlerinin hatırlatmaları, her girişin istediği saatlerde. Burada seçilen kanal yalnızca yedektir — bir giriş kategorisinin kanalını izler, böylece bir pano kendi yerinde duyuru yapabilir. Toplayıcı kapalıyken kaçırılan bir hatırlatma geç gönderilmez, atılır: zaten olmuş bir şeyi duyururdu.',
+  'Ten minutes of silence from a collector, as one message per outage, not one per check. Sent by the database, so it still goes out when the collector’s PC is down.':
+    'Bir toplayıcıdan on dakikalık sessizlik; her kontrol için değil, her kesinti için bir mesaj. Veritabanı gönderir, bu yüzden toplayıcının bilgisayarı kapalıyken de gider.',
+  'That does not look like a Discord webhook URL. In Discord: channel settings → Integrations → Webhooks → Copy Webhook URL.':
+    'Bu bir Discord webhook URL’sine benzemiyor. Discord’da: kanal ayarları → Entegrasyonlar → Webhook’lar → Webhook URL’sini Kopyala.',
+  'The bot makes a webhook in that channel and saves it under the name. A name already in the list gets the new webhook in place of its old one.':
+    'Bot o kanalda bir webhook oluşturur ve bu adla kaydeder. Listede zaten olan bir ad, eskisinin yerine yeni webhook’u alır.',
+  'The database passed 7.5 GB of its 8 GB disk. Checked once a day, after the retention pass, and repeated each day while it stays over. Deleting rows does not lower the size until the tables are rewritten — see the retention runbook.':
+    'Veritabanı 8 GB diskinin 7,5 GB’ını aştı. Günde bir kez, saklama geçişinden sonra kontrol edilir ve üstünde kaldığı sürece her gün tekrarlanır. Satır silmek, tablolar yeniden yazılana kadar boyutu düşürmez — saklama runbook’una bakın.',
+  'The process is alive and reporting, but two hours have passed without a packet. This is the failure the board cannot show you: the figures simply stop moving while everything on screen still says healthy.':
+    'Süreç çalışıyor ve rapor veriyor, ancak iki saattir hiç paket gelmedi. Panonun size gösteremeyeceği arıza budur: ekrandaki her şey hâlâ sağlıklı derken rakamlar yalnızca hareket etmeyi bırakır.',
+  'The title, kind and body of a guide, when somebody publishes it. Editing a published guide does not post again; unpublishing and publishing does.':
+    'Biri bir rehberi yayımladığında başlığı, türü ve gövdesi. Yayımlanmış bir rehberi düzenlemek yeniden göndermez; yayından kaldırıp yeniden yayımlamak gönderir.',
+  'These messages post into it and send nothing until they get another channel: {messages}.':
+    'Şu mesajlar buraya gönderiliyor ve başka bir kanal alana kadar hiçbir şey göndermez: {messages}.',
+  'This message is switched off or has no channel. Turn it on under Delivery first.':
+    'Bu mesaj kapalı ya da kanalı yok. Önce Gönderim bölümünden açın.',
+  'Tier counts, why anybody is ungraded, and who changed rank. Once per period per scoring version.':
+    'Kademe sayıları, birinin neden derecelendirilmediği ve kimin rütbe değiştirdiği. Her dönem ve puanlama sürümü için bir kez.',
+  'What the alliance you are viewing tells its Discord: which messages go to which channel, how each one reads and whom it mentions. A blank wording field keeps the message as it has always read. Switch alliance at the top to set up another.':
+    'Görüntülediğiniz ittifakın Discord’una söyledikleri: hangi mesaj hangi kanala gider, her biri nasıl okunur ve kimi etiketler. Boş bırakılan metin alanı mesajı her zamanki haliyle tutar. Başka birini ayarlamak için üstten ittifak değiştirin.',
+  'When the Gift Center refuses a member’s key, that member is mentioned here with a link to scan the QR again — their codes wait until they do. Only a character linked to an account with Discord linked, only while this alliance still sends it codes (not Left out), and once per expiry. Keys are found expired only when a code is sent with them, so these come in a burst as a new code goes out. Sent by the database, like calendar reminders.':
+    'Hediye Merkezi bir üyenin anahtarını reddettiğinde, üye QR’ı yeniden taraması için bir bağlantıyla burada etiketlenir — kodları o yapana kadar bekler. Yalnızca Discord bağlı bir hesaba bağlı karakter, yalnızca bu ittifak ona hâlâ kod gönderirken (Dışarıda bırakılmamışsa) ve her süre dolumu için bir kez. Anahtarların süresinin dolduğu yalnızca onlarla kod gönderildiğinde anlaşılır, bu yüzden yeni bir kod gittiğinde toplu gelirler. Takvim hatırlatmaları gibi veritabanı tarafından gönderilir.',
+  nothing: 'hiçbiri',
+  '{message} on server {server}': '{server} sunucusunda {message}',
+  '— none ticked: every server': '— hiçbiri işaretli değil: tüm sunucular',
+  '— only {servers}': '— yalnızca {servers}',
+  '— opens Discord to update the bot’s permissions on this server.':
+    '— botun bu sunucudaki izinlerini güncellemek için Discord’u açar.',
+  '— pick a channel —': '— bir kanal seçin —',
 };

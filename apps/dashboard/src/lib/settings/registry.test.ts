@@ -115,6 +115,14 @@ describe('searchSettings', () => {
     ).toContain('#/admin/operations/settings-history');
   });
 
+  it('finds the merged Discord section by the names of the two it replaced', () => {
+    for (const query of ['discord notifications', 'discord messages', 'webhook']) {
+      expect(searchSettings(query, ADMIN_SECTIONS, SITE_SETTINGS).map((hit) => hit.href)).toContain(
+        '#/admin/operations/discord',
+      );
+    }
+  });
+
   it('offers no registry value to somebody who cannot open Site values', () => {
     const withoutSiteValues = ADMIN_SECTIONS.filter(
       (section) => section.id !== 'site-values-heading',

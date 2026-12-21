@@ -1,16 +1,18 @@
-// Settings › Operations › Discord notifications, the part 0411 added: a
-// channel picked from the alliance's Discord server, the bot making its
-// webhook, and each saved channel saying which Discord channel it posts into.
-// What the database does with it is 411's pgTAP test.
+// Settings › Operations › Discord, Channels tab: the webhooks, each with the
+// Discord channel it posts into (0411) and the messages that use it; a new one
+// picked from the server and made by the bot, or pasted; removing one asks
+// first. What the database does with it is 411's pgTAP test.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mock = vi.hoisted(() => ({
   rpc: vi.fn(),
   upsert: vi.fn(),
+  remove: vi.fn(),
   directory: null as Record<string, unknown> | null,
   channels: [] as Record<string, unknown>[],
+  routing: {} as Record<string, unknown>,
   alliance: 'a1',
 }));
 
@@ -26,6 +28,12 @@ vi.mock('../../lib/supabase', () => {
       mock.upsert(table, row);
       return Promise.resolve({ error: null });
     };
+    query.delete = () => ({
+      eq: (_column: string, value: unknown) => {
+        mock.remove(table, value);
+        return Promise.resolve({ error: null });
+      },
+    });
     return query;
   };
   return {
@@ -39,7 +47,8 @@ vi.mock('../../lib/supabase', () => {
         if (name === 'create_discord_webhook') {
           return Promise.resolve({ data: 'sent', error: null });
         }
-        if (name === 'alliance_setting') return Promise.resolve({ data: {}, error: null });
+        if (name === 'alliance_setting')
+          return Promise.resolve({ data: mock.routing, error: null });
         return Promise.resolve({ data: null, error: null });
       },
     },
@@ -53,8 +62,20 @@ vi.mock('../../lib/useMyAlliances', () => ({
     switchTo: () => {},
   }),
 }));
+vi.mock('../../lib/useSession', () => ({
+  useSession: () => ({ data: { role: 'admin', email: 'admin@test.invalid' } }),
+}));
+vi.mock('../../lib/permissions', async (original) => ({
+  ...(await original<typeof import('../../lib/permissions')>()),
+  usePermissions: () => ({
+    data: {
+      grants: [{ role: 'admin', capability: 'discord.messages', allowed: true }],
+      capabilities: [],
+    },
+  }),
+}));
 
-import { NotificationsSetting } from './NotificationsSetting';
+import { DiscordSettings } from './DiscordSettings';
 
 const DIRECTORY = {
   bot: true,
@@ -81,11 +102,19 @@ const DIRECTORY = {
   creates: [] as Record<string, unknown>[],
 };
 
+const channel = (name: string) => ({
+  channel: name,
+  webhook_url: `https://discord.com/api/webhooks/1/${name}`,
+  enabled: true,
+  last_delivered_at: null,
+  last_error: null,
+});
+
 function draw() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const tree = () => (
     <QueryClientProvider client={client}>
-      <NotificationsSetting />
+      <DiscordSettings />
     </QueryClientProvider>
   );
   const view = render(tree());
@@ -96,25 +125,70 @@ const refreshes = () =>
   mock.rpc.mock.calls.filter(([name]) => name === 'refresh_discord_directory');
 
 beforeEach(() => {
+  window.location.hash = '#/admin/operations/discord?tab=channels';
   mock.rpc.mockClear();
   mock.upsert.mockClear();
+  mock.remove.mockClear();
   mock.alliance = 'a1';
   mock.directory = { ...DIRECTORY, creates: [] };
-  mock.channels = [
-    {
-      channel: 'reports',
-      webhook_url: 'https://discord.com/api/webhooks/1/x',
-      enabled: true,
-      last_delivered_at: null,
-      last_error: null,
-    },
-  ];
+  mock.channels = [channel('reports')];
+  mock.routing = {};
 });
 
-describe('NotificationsSetting with the bot', () => {
+describe('the Channels tab', () => {
   it('says which Discord channel each saved channel posts into', async () => {
     draw();
     expect(await screen.findByText('#news')).toBeTruthy();
+  });
+
+  it('says which messages use each channel, switched on or not', async () => {
+    mock.channels = [channel('reports'), channel('spare')];
+    mock.routing = {
+      departures: { channel: 'reports', enabled: true },
+      notices: { channel: 'reports', enabled: false },
+    };
+    draw();
+    const reports = (await screen.findByText('reports')).closest('tr') as HTMLElement;
+    expect(within(reports).getByText('Departures, Notices')).toBeTruthy();
+    const spare = screen.getByText('spare').closest('tr') as HTMLElement;
+    expect(within(spare).getByText('nothing')).toBeTruthy();
+  });
+
+  it('sorts and searches the channels', async () => {
+    mock.channels = [channel('alpha'), channel('bravo'), channel('charlie')];
+    draw();
+    await screen.findByText('alpha');
+    const names = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.querySelector('td')?.textContent);
+    expect(names()).toEqual(['alpha', 'bravo', 'charlie']);
+    fireEvent.click(screen.getByRole('button', { name: /^Channel/ }));
+    expect(names()).toEqual(['charlie', 'bravo', 'alpha']);
+    fireEvent.change(screen.getByPlaceholderText('Search channels'), {
+      target: { value: 'bra' },
+    });
+    expect(names()).toEqual(['bravo']);
+  });
+
+  it('asks before removing a channel, naming the messages that would stop', async () => {
+    mock.routing = { departures: { channel: 'reports', enabled: true } };
+    const confirm = vi
+      .spyOn(window, 'confirm')
+      .mockReturnValueOnce(false)
+      .mockReturnValueOnce(true);
+    draw();
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    expect(confirm.mock.calls[0]?.[0]).toMatch(/Remove reports\?/);
+    expect(confirm.mock.calls[0]?.[0]).toMatch(
+      /send nothing until they get another channel: Departures/,
+    );
+    expect(mock.remove).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    await waitFor(() =>
+      expect(mock.remove).toHaveBeenCalledWith('notification_channels', 'reports'),
+    );
   });
 
   it('makes a webhook in a picked channel under a name suggested from it', async () => {
@@ -188,6 +262,17 @@ describe('NotificationsSetting with the bot', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mock.upsert).toHaveBeenCalled());
     await waitFor(() => expect(refreshes()).toHaveLength(2));
+  });
+
+  it('refuses a URL that is not a Discord webhook before saving anything', async () => {
+    mock.directory = { ...DIRECTORY, guild: null, channels: [], problem: 'no-webhook' };
+    draw();
+    fireEvent.change(await screen.findByLabelText('Webhook URL'), {
+      target: { value: 'https://example.com/hook' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/does not look like a Discord webhook URL/)).toBeTruthy();
+    expect(mock.upsert).not.toHaveBeenCalled();
   });
 
   it('reports the newest webhook result: a retry that worked beats the failure before it', async () => {

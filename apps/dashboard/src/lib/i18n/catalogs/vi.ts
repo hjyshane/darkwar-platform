@@ -3268,18 +3268,12 @@ export const vi: Catalog = {
   'Officer alerts': 'Cảnh báo sĩ quan',
   'Collector and database': 'Bộ thu thập và cơ sở dữ liệu',
   'Could not load the Discord messages: {error}': 'Không tải được tin nhắn Discord: {error}',
-  'How each message reads in Discord, whom it mentions, its colour and the name it posts under, for the alliance you are viewing. A blank field keeps the wording the message has always had. Which channel a message goes to is set under Discord notifications. Alarms are worded on their boards.':
-    'Mỗi tin nhắn hiển thị thế nào trên Discord, nhắc đến ai, màu sắc và tên đăng, cho liên minh đang xem. Ô để trống giữ nguyên câu chữ vốn có. Kênh nhận tin được đặt trong Discord notifications. Báo thức được soạn trên bảng của chúng.',
   'Discord messages': 'Tin nhắn Discord',
   Customised: 'Đã tùy chỉnh',
   'Test sent. It shows up in Discord within a few seconds, marked as a test.':
     'Đã gửi thử. Tin sẽ hiện trên Discord trong vài giây, có đánh dấu là thử.',
   'A test of this message went out less than a minute ago.':
     'Đã gửi thử tin này chưa đầy một phút trước.',
-  'This message is switched off or has no channel. Turn it on under Discord notifications first.':
-    'Tin này đang tắt hoặc chưa có kênh. Hãy bật nó trong Discord notifications trước.',
-  'Its channel has no working webhook. An admin can fix that under Discord notifications.':
-    'Kênh của nó chưa có webhook hoạt động. Quản trị viên có thể sửa trong Discord notifications.',
   'Put “{message}” back to the wording it has always had, with no mentions or colour?':
     'Đưa “{message}” về câu chữ vốn có, không nhắc ai và không màu?',
   Message: 'Tin nhắn',
@@ -3324,4 +3318,138 @@ export const vi: Catalog = {
   'Pick a role…': 'Chọn vai trò…',
   'Paste a role ID instead': 'Dán ID vai trò thay thế',
   'Paste a role': 'Dán vai trò',
+  'A test for this channel was queued in the last ten minutes. It is posted within five minutes; press again after that to send another.':
+    'Một tin thử cho kênh này đã được xếp hàng trong mười phút qua. Nó sẽ được đăng trong vòng năm phút; sau đó hãy bấm lại để gửi thêm.',
+  'A webhook for this name is already on its way.': 'Webhook cho tên này đang được tạo.',
+  Actions: 'Thao tác',
+  'Add or replace a channel': 'Thêm hoặc thay thế kênh',
+  'Asking Discord for a webhook in #{discord}…':
+    'Đang yêu cầu Discord tạo webhook trong #{discord}…',
+  'Calendar reminders': 'Nhắc lịch',
+  'Calendar reminders are worded, and mention roles, on each alarm board.':
+    'Nội dung nhắc lịch và vai trò được nhắc đến được đặt trên từng bảng báo thức.',
+  'Changing how a message reads needs the “Word Discord messages” permission.':
+    'Muốn đổi nội dung tin nhắn cần quyền “Word Discord messages”.',
+  Channel: 'Kênh',
+  'Channel for {message}': 'Kênh cho {message}',
+  'Channel test': 'Thử kênh',
+  'Channel updated.': 'Đã cập nhật kênh.',
+  Channels: 'Kênh',
+  'Could not load the Discord channels: {error}': 'Không tải được các kênh Discord: {error}',
+  'Could not load the Discord log: {error}': 'Không tải được nhật ký Discord: {error}',
+  Delivery: 'Gửi',
+  'Discord channel': 'Kênh Discord',
+  'Discord settings': 'Cài đặt Discord',
+  'Enable {channel}': 'Bật {channel}',
+  Error: 'Lỗi',
+  'Every channel': 'Mọi kênh',
+  'Every message': 'Mọi tin nhắn',
+  Failed: 'Thất bại',
+  'Give the bot Manage Webhooks': 'Cấp cho bot quyền Quản lý webhook',
+  'In Discord: channel settings → Integrations → Webhooks → New Webhook → Copy Webhook URL.':
+    'Trong Discord: cài đặt kênh → Tích hợp → Webhook → Webhook mới → Sao chép URL webhook.',
+  'Its channel has no working webhook. An admin can fix that on the Channels tab.':
+    'Kênh của nó không có webhook hoạt động. Quản trị viên có thể sửa ở thẻ Kênh.',
+  'Last delivered': 'Gửi lần cuối',
+  'Last error': 'Lỗi gần nhất',
+  'Last queued:': 'Xếp hàng lần cuối:',
+  Log: 'Nhật ký',
+  'Make the webhook': 'Tạo webhook',
+  'Making…': 'Đang tạo…',
+  'Message test': 'Thử tin nhắn',
+  'Message type': 'Loại tin nhắn',
+  Messages: 'Tin nhắn',
+  'No Discord bot is set up (runbook: gift-codes).':
+    'Chưa thiết lập bot Discord (runbook: gift-codes).',
+  'No channel': 'Chưa có kênh',
+  'No channel yet. Add one below.': 'Chưa có kênh nào. Hãy thêm một kênh bên dưới.',
+  'No webhook for {name}: {error}': 'Không có webhook cho {name}: {error}',
+  'Nothing queued yet.': 'Chưa có gì được xếp hàng.',
+  'Off.': 'Đang tắt.',
+  'Off: nothing is sent to {channel}.': 'Đang tắt: không gửi gì đến {channel}.',
+  On: 'Bật',
+  'On, but no channel is picked, so nothing is sent.':
+    'Đang bật nhưng chưa chọn kênh nên không gửi gì.',
+  'On, posting to {channel} (#{discord}).': 'Đang bật, đăng vào {channel} (#{discord}).',
+  'On, posting to {channel}.': 'Đang bật, đăng vào {channel}.',
+  'Only an admin changes where a message goes.': 'Chỉ quản trị viên mới đổi được nơi gửi tin nhắn.',
+  'Only the newest {count} messages are listed.': 'Chỉ liệt kê {count} tin nhắn mới nhất.',
+  'Open the alarm boards': 'Mở các bảng báo thức',
+  'Paste a webhook URL instead': 'Dán URL webhook thay thế',
+  'Pick a channel…': 'Chọn kênh…',
+  'Posts into': 'Đăng vào',
+  Queued: 'Đã xếp hàng',
+  'Queued. It is posted within five minutes.': 'Đã xếp hàng. Sẽ được đăng trong vòng năm phút.',
+  'Remove {channel}? Its webhook URL is deleted here and cannot be read back: using that Discord channel again needs a new webhook.':
+    'Xóa {channel}? URL webhook của nó sẽ bị xóa ở đây và không đọc lại được: muốn dùng lại kênh Discord đó cần một webhook mới.',
+  'Removed {channel}.': 'Đã xóa {channel}.',
+  'Saved {name}. Nothing has been posted yet — use Send test.':
+    'Đã lưu {name}. Chưa đăng gì — hãy dùng Gửi thử.',
+  'Saved {name}: the bot made its webhook in #{discord}. Use Send test to see it post.':
+    'Đã lưu {name}: bot đã tạo webhook trong #{discord}. Dùng Gửi thử để xem nó đăng.',
+  'Saved. It applies from the next pass.': 'Đã lưu. Áp dụng từ lượt kiểm tra tiếp theo.',
+  'Search channels': 'Tìm kênh',
+  'Search the log': 'Tìm trong nhật ký',
+  'Send it': 'Gửi',
+  'Send test': 'Gửi thử',
+  'Send {message}': 'Gửi {message}',
+  Sent: 'Đã gửi',
+  Tries: 'Số lần thử',
+  'Used by': 'Được dùng bởi',
+  Waiting: 'Đang chờ',
+  'Webhook URL': 'URL webhook',
+  'When it is sent': 'Khi nào được gửi',
+  channels: 'kênh',
+  messages: 'tin nhắn',
+  never: 'chưa bao giờ',
+  'not in the recent log': 'không có trong nhật ký gần đây',
+  'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.':
+    'Một lần đăng nhập Discord chưa dùng mã tham gia nào, nên không xem được gì và không bảng nào ghi lại. Mỗi tài khoản chỉ một tin nhắn, mãi mãi — đăng nhập lại không lặp lại, và dùng mã sẽ kết thúc nó. Không kèm tên hay email: họ chưa chứng minh mình thuộc về đây.',
+  'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.':
+    'Thành viên đã bật mục này cho nhân vật của mình trên trang tài khoản sẽ được nhắc ở đây một giờ và mười phút trước khi khiên của căn cứ đó hết (thời điểm do họ chọn). Chỉ khi danh sách thành viên của liên minh này còn có nhân vật đó, và chỉ cho tài khoản đã liên kết Discord. Khiên là trạng thái bản đồ thấy lần cuối, nên căn cứ đã bật khiên lại sau đó vẫn có thể nhận cảnh báo không còn cần; tin nhắn ghi rõ dữ liệu cũ bao lâu. Vào ngày tàn sát, nó cũng nhắc họ khi căn cứ từng thấy có khiên bị thấy hai lần không có khiên — mỗi khiên một lần, tối đa mười phút một lần. Do cơ sở dữ liệu gửi, giống nhắc lịch.',
+  'A notice, once it is live — one with a start date next Saturday waits until then. Fixing a typo does not post again; moving the start date does. Switching this on reaches back one week only, so it cannot empty months of standing notices into the channel.':
+    'Một thông báo, ngay khi nó có hiệu lực — thông báo bắt đầu vào thứ Bảy tới sẽ chờ đến lúc đó. Sửa lỗi chính tả không đăng lại; dời ngày bắt đầu thì có. Bật mục này chỉ lùi lại một tuần, để không đổ hàng tháng thông báo vào kênh.',
+  'Each channel is a webhook: anybody holding its URL can post there, so it is stored where only an admin can read it. Channel names are unique across alliances, so name them apart (for example ace-reports). A newly added alliance starts with everything off. Collector alerts follow the primary alliance’s routing.':
+    'Mỗi kênh là một webhook: ai có URL của nó đều có thể đăng vào đó, nên nó được lưu ở nơi chỉ quản trị viên đọc được. Tên kênh là duy nhất giữa các liên minh, nên hãy đặt tên phân biệt (ví dụ ace-reports). Liên minh mới thêm bắt đầu với mọi thứ tắt. Cảnh báo của bộ thu thập theo cài đặt của liên minh chính.',
+  'Every Large Treasure Spot the sweep can see — the lanterns still hiding one and the spots already open — as a list of the game’s own coordinates (#580[X:456 Y:261]), one message per server whenever the list changes. Tick servers to hear about only those; none ticked means every server the sweep covers. Only while Season 4 is the current season; off-season it sends nothing even when switched on.':
+    'Mọi Điểm kho báu lớn mà đợt quét thấy — những chiếc đèn lồng còn giấu kho báu và những điểm đã mở — dưới dạng danh sách tọa độ của chính trò chơi (#580[X:456 Y:261]), mỗi máy chủ một tin nhắn mỗi khi danh sách thay đổi. Đánh dấu máy chủ để chỉ nghe về những máy chủ đó; không đánh dấu nghĩa là mọi máy chủ đợt quét bao phủ. Chỉ khi Mùa 4 là mùa hiện tại; ngoài mùa, dù bật cũng không gửi gì.',
+  'Every expired key nobody was mentioned for — no site account (an invite-link key), no Discord linked, or the Gift key expired alert switched off — as one list, with the reason beside each name, so an officer can send a new invite link. Waits for 15 quiet minutes after the newest expiry so one code going out makes one message; an expiry an hour old goes out regardless. Only expiries from the last day: switching this on does not post old ones.':
+    'Mọi khóa hết hạn mà không ai được nhắc đến — không có tài khoản trên trang (khóa từ liên kết mời), chưa liên kết Discord, hoặc đã tắt cảnh báo Khóa quà hết hạn — gộp thành một danh sách, kèm lý do bên cạnh mỗi tên, để sĩ quan gửi liên kết mời mới. Chờ 15 phút yên lặng sau lần hết hạn mới nhất để mỗi mã gửi đi chỉ tạo một tin nhắn; lần hết hạn đã một giờ vẫn được gửi. Chỉ các lần hết hạn trong ngày qua: bật mục này không đăng những cái cũ.',
+  'On the kill day only (Saturday 02:00 to Sunday 02:00 UTC): when enemies hit a member’s base, the member is named here and mentioned if their account has Discord linked. A rally on them is told at once, with when it sets off; attacks at most every ten minutes per member, with a count and who hit them. Attacks land seconds after they show on the map, so this says “being hit”, not “coming”. Only what the collector’s map view sees: keep the hive on its screen. Sent by the database, like calendar reminders.':
+    'Chỉ vào ngày tàn sát (thứ Bảy 02:00 đến Chủ nhật 02:00 UTC): khi kẻ địch đánh căn cứ của một thành viên, thành viên đó được nêu tên ở đây và được nhắc nếu tài khoản đã liên kết Discord. Một đợt tập hợp nhắm vào họ được báo ngay, kèm giờ xuất phát; các đợt tấn công báo tối đa mười phút một lần mỗi thành viên, kèm số lần và ai đã đánh. Đòn đánh trúng chỉ vài giây sau khi hiện trên bản đồ, nên tin ghi “đang bị đánh” chứ không phải “sắp tới”. Chỉ những gì góc nhìn bản đồ của bộ thu thập thấy: hãy giữ tổ ong trên màn hình của nó. Do cơ sở dữ liệu gửi, giống nhắc lịch.',
+  'One message per departure. Only when a complete roster capture confirms it, and only after six hours — a capture still in progress looks exactly like half the alliance leaving.':
+    'Mỗi lần rời đi một tin nhắn. Chỉ khi một lần thu thập danh sách đầy đủ xác nhận, và chỉ sau sáu giờ — một lần thu thập còn dang dở trông y như nửa liên minh rời đi.',
+  'One message per member waiting to be linked to a player. No time window: an old claim is the most overdue one, not the least. Deciding it is what stops it being pending.':
+    'Mỗi thành viên đang chờ được liên kết với người chơi một tin nhắn. Không giới hạn thời gian: yêu cầu cũ là yêu cầu trễ nhất, không phải ít quan trọng nhất. Chỉ khi quyết định thì nó mới hết chờ.',
+  'Reminders on schedule entries, at the times each entry asks for. The channel picked here is only the fallback — an entry follows its category’s channel, so one board can announce in its own place. A reminder missed while the collector was off is discarded, not sent late: it would announce something that already happened.':
+    'Nhắc nhở cho các mục lịch, vào thời điểm mỗi mục yêu cầu. Kênh chọn ở đây chỉ là dự phòng — mỗi mục theo kênh của danh mục của nó, nên mỗi bảng có thể thông báo ở chỗ riêng. Nhắc nhở bị lỡ khi bộ thu thập tắt sẽ bị bỏ, không gửi muộn: nó sẽ báo một việc đã xảy ra rồi.',
+  'Ten minutes of silence from a collector, as one message per outage, not one per check. Sent by the database, so it still goes out when the collector’s PC is down.':
+    'Mười phút im lặng từ một bộ thu thập, mỗi lần gián đoạn một tin nhắn, không phải mỗi lần kiểm tra. Do cơ sở dữ liệu gửi, nên vẫn gửi đi khi máy của bộ thu thập bị tắt.',
+  'That does not look like a Discord webhook URL. In Discord: channel settings → Integrations → Webhooks → Copy Webhook URL.':
+    'Đây có vẻ không phải URL webhook Discord. Trong Discord: cài đặt kênh → Tích hợp → Webhook → Sao chép URL webhook.',
+  'The bot makes a webhook in that channel and saves it under the name. A name already in the list gets the new webhook in place of its old one.':
+    'Bot tạo một webhook trong kênh đó và lưu dưới tên này. Tên đã có trong danh sách sẽ nhận webhook mới thay cho cái cũ.',
+  'The database passed 7.5 GB of its 8 GB disk. Checked once a day, after the retention pass, and repeated each day while it stays over. Deleting rows does not lower the size until the tables are rewritten — see the retention runbook.':
+    'Cơ sở dữ liệu đã vượt 7,5 GB trên ổ đĩa 8 GB. Kiểm tra mỗi ngày một lần, sau lượt dọn dữ liệu cũ, và lặp lại mỗi ngày khi vẫn còn vượt. Xóa hàng không làm giảm dung lượng cho đến khi các bảng được ghi lại — xem runbook lưu giữ dữ liệu.',
+  'The process is alive and reporting, but two hours have passed without a packet. This is the failure the board cannot show you: the figures simply stop moving while everything on screen still says healthy.':
+    'Tiến trình vẫn chạy và báo cáo, nhưng đã hai giờ không có gói tin nào. Đây là lỗi mà bảng không thể cho bạn thấy: các con số chỉ đơn giản ngừng thay đổi trong khi mọi thứ trên màn hình vẫn báo bình thường.',
+  'The title, kind and body of a guide, when somebody publishes it. Editing a published guide does not post again; unpublishing and publishing does.':
+    'Tiêu đề, loại và nội dung của một hướng dẫn, khi ai đó đăng nó. Sửa hướng dẫn đã đăng không đăng lại; gỡ rồi đăng lại thì có.',
+  'These messages post into it and send nothing until they get another channel: {messages}.':
+    'Các tin nhắn này đăng vào đó và sẽ không gửi gì cho đến khi có kênh khác: {messages}.',
+  'This message is switched off or has no channel. Turn it on under Delivery first.':
+    'Tin nhắn này đang tắt hoặc chưa có kênh. Hãy bật nó ở mục Gửi trước.',
+  'Tier counts, why anybody is ungraded, and who changed rank. Once per period per scoring version.':
+    'Số lượng theo bậc, lý do ai đó chưa được xếp hạng, và ai đã đổi hạng. Mỗi kỳ, mỗi phiên bản chấm điểm một lần.',
+  'What the alliance you are viewing tells its Discord: which messages go to which channel, how each one reads and whom it mentions. A blank wording field keeps the message as it has always read. Switch alliance at the top to set up another.':
+    'Những gì liên minh bạn đang xem gửi tới Discord của mình: tin nhắn nào vào kênh nào, mỗi tin viết ra sao và nhắc đến ai. Để trống ô nội dung thì tin nhắn giữ nguyên như trước nay. Đổi liên minh ở trên cùng để thiết lập liên minh khác.',
+  'When the Gift Center refuses a member’s key, that member is mentioned here with a link to scan the QR again — their codes wait until they do. Only a character linked to an account with Discord linked, only while this alliance still sends it codes (not Left out), and once per expiry. Keys are found expired only when a code is sent with them, so these come in a burst as a new code goes out. Sent by the database, like calendar reminders.':
+    'Khi Trung tâm quà tặng từ chối khóa của một thành viên, thành viên đó được nhắc ở đây kèm liên kết để quét lại mã QR — mã của họ sẽ chờ đến khi họ quét. Chỉ nhân vật liên kết với tài khoản đã liên kết Discord, chỉ khi liên minh này vẫn gửi mã cho họ (không bị Loại ra), và mỗi lần hết hạn một lần. Khóa chỉ được phát hiện hết hạn khi có mã gửi bằng nó, nên các tin này đến dồn dập khi một mã mới được gửi. Do cơ sở dữ liệu gửi, giống nhắc lịch.',
+  nothing: 'không có',
+  '{message} on server {server}': '{message} trên máy chủ {server}',
+  '— none ticked: every server': '— không đánh dấu: mọi máy chủ',
+  '— only {servers}': '— chỉ {servers}',
+  '— opens Discord to update the bot’s permissions on this server.':
+    '— mở Discord để cập nhật quyền của bot trên máy chủ này.',
+  '— pick a channel —': '— chọn kênh —',
 };
