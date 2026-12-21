@@ -1428,6 +1428,30 @@ button.shell-link {
   font-weight: 400;
 }
 
+/* VS: a slot or a row that also scores in that day's Alliance Duel
+ * (vsBoost.ts). Green, so it reads apart from the gold of "now" and from the
+ * five theme tints. */
+.guide-vs {
+  background: var(--ok-bg);
+  border-radius: var(--radius-pill);
+  color: var(--ok-fg);
+  display: inline-block;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  padding: 0 0.35rem;
+  vertical-align: 0.05em;
+}
+
+.guide-vs-note {
+  margin: 0 0 var(--space-2);
+}
+
+.guide-vs-next {
+  margin: var(--space-3) 0 0;
+}
+
 /* A small star tipped off the corner of a row: the best payments in a theme. */
 .guide-scores li {
   position: relative;

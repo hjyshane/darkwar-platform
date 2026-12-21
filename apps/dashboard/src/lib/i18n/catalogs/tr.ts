@@ -3460,4 +3460,13 @@ export const tr: Catalog = {
   '— opens Discord to update the bot’s permissions on this server.':
     '— botun bu sunucudaki izinlerini güncellemek için Discord’u açar.',
   '— pick a channel —': '— bir kanal seçin —',
+  "Also scores in that day's Alliance Duel.":
+    'O günün Alliance Duel etkinliğinde de puan kazandırır.',
+  "Also scores in today's Alliance Duel": 'Bugünün Alliance Duel etkinliğinde de puan kazandırır',
+  "The rows marked VS also score in today's Alliance Duel.":
+    'VS ile işaretli satırlar bugünün Alliance Duel etkinliğinde de puan kazandırır.',
+  'Next slot that also scores in the Duel: {day} {time} server time{local}, {name}.':
+    'Duel için de puan kazandıran sonraki dilim: {day} {time} sunucu saati{local}, {name}.',
+  'Survival Preparedness slots that also score here: {slots}.':
+    'Burada da puan kazandıran Survival Preparedness dilimleri: {slots}.',
 };

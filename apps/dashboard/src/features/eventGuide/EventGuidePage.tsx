@@ -31,10 +31,23 @@ import {
   weekGrid,
   worth,
 } from './guide';
+import { boostGrid, boostedSlotsOn, nextBoost } from './vsBoost';
 
 /** ` (22:30)` after a server time, or nothing where the reader's clock is the
  * server's. */
 const bracket = (hint: string) => (hint === '' ? '' : ` (${hint})`);
+
+/** The small mark on a slot or a row that also scores in that day's Alliance
+ * Duel (vsBoost.ts). "VS" is what the game and its players call the Duel; the
+ * words for a screen reader and the tooltip come from the caller. */
+function VsMark({ label }: { label: string }) {
+  return (
+    <span className="guide-vs" title={label}>
+      <span aria-hidden="true">VS</span>
+      <span className="visually-hidden">{label}</span>
+    </span>
+  );
+}
 
 /** What the alliance's events are and what scores in them.
  *
@@ -210,10 +223,13 @@ function ScoreList({
   guide,
   activity,
   eventId,
+  alsoDuel,
 }: {
   guide: EventGuide;
   activity: string;
   eventId: string;
+  /** Score ids that also score in today's Duel, marked VS. */
+  alsoDuel?: ReadonlySet<string>;
 }) {
   const t = useT();
   const rows = scoresOf(guide.scores, activity, eventId);
@@ -237,7 +253,15 @@ function ScoreList({
               <span className="visually-hidden">{t('Best')}</span>
             </span>
           )}
-          <span>{actionText(row.action, row.per_value, t)}</span>
+          <span>
+            {actionText(row.action, row.per_value, t)}
+            {alsoDuel?.has(row.score_id) && (
+              <>
+                {' '}
+                <VsMark label={t("Also scores in today's Alliance Duel")} />
+              </>
+            )}
+          </span>
           <strong className="num">{pointsText(row.points)}</strong>
           <span aria-hidden="true" className="guide-bar">
             <span style={{ width: `${Math.round(worth(row, best) * 100)}%` }} />
@@ -262,6 +286,10 @@ function Now({ guide, rows }: { guide: EventGuide; rows: readonly CapturedTime[]
   const eventId = grid[here.slot - 1]?.[here.weekday - 1] ?? null;
   const running = runningNow(grid, survivalThemes, here);
   const duelToday = themesOf(guide.themes, DUEL).find((theme) => theme.day === here.weekday);
+  const boosts = boostGrid(guide);
+  const boostedNow = boosts[here.slot - 1]?.[here.weekday - 1] ?? [];
+  const next = nextBoost(guide, boosts, here);
+  const nameOf = (id: string) => survivalThemes.find((theme) => theme.event_id === id)?.name ?? id;
   const todayKey = zonedDayKey(now.toISOString(), SERVER_ZONE);
   const todays = rows.filter(
     (row) => zonedDayKey(row.startsAt, SERVER_ZONE) === todayKey && timeState(row, now) !== 'over',
@@ -280,8 +308,29 @@ function Now({ guide, rows }: { guide: EventGuide; rows: readonly CapturedTime[]
                 local: bracket(slotLocalHint(here.slot + 1, now, zone)),
               })}
             </p>
-            <ScoreList activity={SURVIVAL} eventId={eventId} guide={guide} />
+            {boostedNow.length > 0 && (
+              <p className="guide-vs-note">
+                <VsMark label={t("Also scores in today's Alliance Duel")} />{' '}
+                {t("The rows marked VS also score in today's Alliance Duel.")}
+              </p>
+            )}
+            <ScoreList
+              activity={SURVIVAL}
+              alsoDuel={new Set(boostedNow.map((row) => row.score_id))}
+              eventId={eventId}
+              guide={guide}
+            />
           </>
+        )}
+        {next !== null && (
+          <p className="subtle guide-vs-next">
+            {t('Next slot that also scores in the Duel: {day} {time} server time{local}, {name}.', {
+              day: next.inDays === 0 ? t('Today') : t(WEEKDAYS[next.weekday - 1] ?? ''),
+              time: slotStart(next.slot),
+              local: bracket(slotLocalHint(next.slot, now, zone, next.inDays)),
+              name: nameOf(next.eventId),
+            })}
+          </p>
         )}
       </section>
       <section aria-labelledby="guide-now-duel-heading" className="panel">
@@ -338,6 +387,8 @@ function Preparedness({ guide }: { guide: EventGuide }) {
   const grid = weekGrid(guide.calendar, SURVIVAL);
   const here = serverNow(new Date());
   const running = runningNow(grid, themes, here);
+  const boosts = boostGrid(guide);
+  const anyBoost = boosts.some((row) => row.some((shared) => shared.length > 0));
   const index = (id: string | null) => themes.findIndex((theme) => theme.event_id === id);
   const nameOf = (id: string | null) =>
     id === null ? '—' : (themes.find((theme) => theme.event_id === id)?.name ?? id);
@@ -381,23 +432,47 @@ function Preparedness({ guide }: { guide: EventGuide }) {
                     {bracket(slotLocalHint(slotIndex + 1, new Date(), browserZone()))}
                   </span>
                 </th>
-                {row.map((eventId, day) => (
-                  <td
-                    aria-current={
-                      day + 1 === here.weekday && slotIndex + 1 === here.slot ? 'true' : undefined
-                    }
-                    className="guide-cell"
-                    data-theme-index={index(eventId)}
-                    key={WEEKDAYS[day]}
-                  >
-                    {nameOf(eventId)}
-                  </td>
-                ))}
+                {row.map((eventId, day) => {
+                  const shared = boosts[slotIndex]?.[day] ?? [];
+                  return (
+                    <td
+                      aria-current={
+                        day + 1 === here.weekday && slotIndex + 1 === here.slot ? 'true' : undefined
+                      }
+                      className="guide-cell"
+                      data-theme-index={index(eventId)}
+                      key={WEEKDAYS[day]}
+                      title={
+                        shared.length > 0
+                          ? shared
+                              .map((score) => actionText(score.action, score.per_value, t))
+                              .join('\n')
+                          : undefined
+                      }
+                    >
+                      {nameOf(eventId)}
+                      {shared.length > 0 && (
+                        <>
+                          {' '}
+                          <VsMark label={t("Also scores in that day's Alliance Duel.")} />
+                        </>
+                      )}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {anyBoost && (
+        <p className="subtle guide-vs-note">
+          <span aria-hidden="true" className="guide-vs">
+            VS
+          </span>{' '}
+          {t("Also scores in that day's Alliance Duel.")}
+        </p>
+      )}
       <div className="guide-themes">
         {themes.map((theme, themeIndex) => (
           <article className="guide-theme" key={theme.event_id}>
@@ -416,6 +491,9 @@ function Duel({ guide }: { guide: EventGuide }) {
   const missing = missingDuelDays(guide.themes);
   const first = themes[0];
   const today = serverNow(new Date()).weekday;
+  const boosts = boostGrid(guide);
+  const prepName = (id: string) =>
+    themesOf(guide.themes, SURVIVAL).find((theme) => theme.event_id === id)?.name ?? id;
   return (
     <section aria-labelledby="guide-duel-heading" className="panel">
       <h2 id="guide-duel-heading">Alliance Duel</h2>
@@ -442,6 +520,16 @@ function Duel({ guide }: { guide: EventGuide }) {
               {t(WEEKDAYS[(theme.day ?? 1) - 1] ?? '')} · {theme.name ?? theme.event_id}
               {theme.day === today && <span className="guide-today">{t('Today')}</span>}
             </h3>
+            {theme.day !== null && boostedSlotsOn(guide, boosts, theme.day).length > 0 && (
+              <p className="subtle guide-vs-note">
+                <VsMark label={t("Also scores in that day's Alliance Duel.")} />{' '}
+                {t('Survival Preparedness slots that also score here: {slots}.', {
+                  slots: boostedSlotsOn(guide, boosts, theme.day)
+                    .map((slot) => `${slotStart(slot.slot)} ${prepName(slot.eventId)}`)
+                    .join(', '),
+                })}
+              </p>
+            )}
             <ScoreList activity={DUEL} eventId={theme.event_id} guide={guide} />
           </article>
         ))}

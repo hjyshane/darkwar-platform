@@ -3493,4 +3493,12 @@ export const it: Catalog = {
   '— opens Discord to update the bot’s permissions on this server.':
     '— apre Discord per aggiornare i permessi del bot su questo server.',
   '— pick a channel —': '— scegli un canale —',
+  "Also scores in that day's Alliance Duel.": "Fa punti anche nell'Alliance Duel di quel giorno.",
+  "Also scores in today's Alliance Duel": "Fa punti anche nell'Alliance Duel di oggi",
+  "The rows marked VS also score in today's Alliance Duel.":
+    "Le righe segnate VS fanno punti anche nell'Alliance Duel di oggi.",
+  'Next slot that also scores in the Duel: {day} {time} server time{local}, {name}.':
+    'Prossimo slot che fa punti anche nel Duel: {day} {time} ora del server{local}, {name}.',
+  'Survival Preparedness slots that also score here: {slots}.':
+    'Slot di Survival Preparedness che fanno punti anche qui: {slots}.',
 };

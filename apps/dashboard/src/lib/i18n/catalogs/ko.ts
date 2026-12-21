@@ -3435,4 +3435,12 @@ export const ko: Catalog = {
   '— opens Discord to update the bot’s permissions on this server.':
     '— 디스코드를 열어 이 서버에서 봇의 권한을 바꿔요.',
   '— pick a channel —': '— 채널 고르기 —',
+  "Also scores in that day's Alliance Duel.": '그날의 Alliance Duel에서도 점수가 올라요.',
+  "Also scores in today's Alliance Duel": '오늘의 Alliance Duel에서도 점수가 올라요',
+  "The rows marked VS also score in today's Alliance Duel.":
+    'VS 표시가 붙은 항목은 오늘의 Alliance Duel에서도 점수가 올라요.',
+  'Next slot that also scores in the Duel: {day} {time} server time{local}, {name}.':
+    '결투에서도 점수가 오르는 다음 슬롯: {day} 서버 시간 {time}{local}, {name}.',
+  'Survival Preparedness slots that also score here: {slots}.':
+    '여기서도 점수가 오르는 Survival Preparedness 슬롯: {slots}.',
 };

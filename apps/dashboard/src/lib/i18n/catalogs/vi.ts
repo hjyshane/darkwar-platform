@@ -3452,4 +3452,13 @@ export const vi: Catalog = {
   '— opens Discord to update the bot’s permissions on this server.':
     '— mở Discord để cập nhật quyền của bot trên máy chủ này.',
   '— pick a channel —': '— chọn kênh —',
+  "Also scores in that day's Alliance Duel.":
+    'Cũng được tính điểm trong Alliance Duel của ngày đó.',
+  "Also scores in today's Alliance Duel": 'Cũng được tính điểm trong Alliance Duel hôm nay',
+  "The rows marked VS also score in today's Alliance Duel.":
+    'Các dòng có dấu VS cũng được tính điểm trong Alliance Duel hôm nay.',
+  'Next slot that also scores in the Duel: {day} {time} server time{local}, {name}.':
+    'Khung giờ tiếp theo cũng được tính điểm Duel: {day} {time} giờ máy chủ{local}, {name}.',
+  'Survival Preparedness slots that also score here: {slots}.':
+    'Các khung giờ Survival Preparedness cũng được tính điểm ở đây: {slots}.',
 };

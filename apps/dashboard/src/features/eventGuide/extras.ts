@@ -71,12 +71,15 @@ export function localHint(iso: string, localZone: string): string {
   return `${localTime} ${shift > 0 ? '+' : '−'}${Math.abs(shift)}d`;
 }
 
-/** The local time a Survival Preparedness slot starts at today, from its
- * server-clock label. Slot 1 opens at 00:00 server time. */
-export function slotLocalHint(slot: number, now: Date, localZone: string): string {
+/** The local time a Survival Preparedness slot starts at, today or `inDays`
+ * server days on, from its server-clock label. Slot 1 opens at 00:00 server
+ * time. */
+export function slotLocalHint(slot: number, now: Date, localZone: string, inDays = 0): string {
   const [year, month, day] = zonedDayKey(now.toISOString(), SERVER_ZONE).split('-').map(Number);
   const serverHour = (slot - 1) * SLOT_HOURS;
   // Server time is UTC-2, so the same instant is two hours later in UTC.
-  const at = new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1, serverHour + 2));
+  const at = new Date(
+    Date.UTC(year ?? 1970, (month ?? 1) - 1, (day ?? 1) + inDays, serverHour + 2),
+  );
   return localHint(at.toISOString(), localZone);
 }
