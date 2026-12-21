@@ -3251,4 +3251,5 @@ export const vi: Catalog = {
   'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
     'Các số quanh hình là khoảng trống giữa các khối căn cứ, tính bằng ô. Nhấp vào một số để đặt 0, 1 hoặc 2; khoảng trống tương ứng ở phía bên kia Frankie cũng đổi theo.',
   'no gap': 'không có khoảng trống',
+  'Loading the members…': 'Đang tải thành viên…',
 };

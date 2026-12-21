@@ -42,6 +42,32 @@ export interface PlanDraft {
 
 export const EMPTY_DRAFT: PlanDraft = { tiles: [], people: [] };
 
+/** What a new plan starts from. */
+export type PlanSource = 'preset' | 'template' | 'map' | 'copy' | 'file' | 'empty';
+
+/** Whether creating from these choices reads the roster, and so must wait
+ * for it. An unread roster looks exactly like an alliance of nobody: a preset
+ * with no count typed would draw 80 bases, nobody would be handed one, the
+ * map would find no members, and a copy with its people would drop them all,
+ * every one of them quietly. */
+export function needsRoster(choice: {
+  source: PlanSource;
+  /** A base count was typed, so the preset is not sized by the roster. */
+  basesTyped: boolean;
+  copyPeople: boolean;
+  deal: boolean;
+}): boolean {
+  if (choice.source === 'empty') {
+    return false;
+  }
+  return (
+    choice.deal ||
+    choice.source === 'map' ||
+    (choice.source === 'preset' && !choice.basesTyped) ||
+    (choice.source === 'copy' && choice.copyPeople)
+  );
+}
+
 /** Frankie on the anchor, when the layout has nothing there and he fits.
  *
  * A saved shape or a file may or may not have been drawn round him; a plan

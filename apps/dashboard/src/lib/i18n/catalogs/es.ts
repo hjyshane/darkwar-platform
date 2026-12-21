@@ -3280,4 +3280,5 @@ export const es: Catalog = {
   'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
     'Los números alrededor de la imagen son los huecos entre bloques de bases, en casillas. Haz clic en uno para ponerlo en 0, 1 o 2; el mismo hueco al otro lado de Frankie cambia también.',
   'no gap': 'sin hueco',
+  'Loading the members…': 'Cargando los miembros…',
 };

@@ -3159,4 +3159,5 @@ export const zh: Catalog = {
   'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
     '图片边缘的数字是基地区块之间的间隙（格数）。点击可设为 0、1 或 2；Frankie 另一侧的同一间隙会随之改变。',
   'no gap': '无间隙',
+  'Loading the members…': '正在加载成员…',
 };

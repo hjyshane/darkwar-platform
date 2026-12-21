@@ -3234,4 +3234,5 @@ export const ko: Catalog = {
   'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
     '그림 가장자리의 숫자는 기지 구획 사이 틈(타일 수)이에요. 클릭하면 0, 1, 2로 바뀌고, Frankie 반대편의 같은 틈도 함께 바뀌어요.',
   'no gap': '틈 없음',
+  'Loading the members…': '멤버를 불러오는 중…',
 };

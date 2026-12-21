@@ -37,9 +37,11 @@ import {
   EMPTY_DRAFT,
   type LayoutFileError,
   type PlanDraft,
+  type PlanSource,
   copyDraft,
   dealDraft,
   mapDraft,
+  needsRoster,
   parseLayoutFile,
   placeDraft,
   savePayload,
@@ -56,7 +58,7 @@ import {
   presetTiles,
 } from './presets';
 
-type Source = 'preset' | 'template' | 'map' | 'copy' | 'file' | 'empty';
+type Source = PlanSource;
 
 /** The sources, in the order they are offered. English; translated where
  * drawn. */
@@ -122,7 +124,8 @@ export function NewPlanForm({
   const [deal, setDeal] = useState(true);
   const [order, setOrder] = useState<AssignOrder>('rank-power');
 
-  const members = useAssignableMembers().data ?? [];
+  const roster = useAssignableMembers();
+  const members = roster.data ?? [];
   const templates = useTemplates().data ?? [];
   const suggested = t('Formation {number}', {
     number: plans.filter((plan) => plan.serverId === serverId).length + 1,
@@ -150,12 +153,9 @@ export function NewPlanForm({
   );
   const parsedFile = source === 'file' && fileText.trim() !== '' ? parseLayoutFile(fileText) : null;
 
-  const basesWanted = (() => {
-    const typed = Number.parseInt(basesText, 10);
-    return Number.isInteger(typed) && typed > 0
-      ? Math.min(typed, MAX_PRESET_BASES)
-      : members.length || 80;
-  })();
+  const typedBases = Number.parseInt(basesText, 10);
+  const basesTyped = Number.isInteger(typedBases) && typedBases > 0;
+  const basesWanted = basesTyped ? Math.min(typedBases, MAX_PRESET_BASES) : members.length || 80;
 
   const preset: PresetOptions = { shape, bases: basesWanted, gapsX, gapsY };
   let draft: PlanDraft = EMPTY_DRAFT;
@@ -176,7 +176,8 @@ export function NewPlanForm({
       draft = parsedFile?.ok ? { tiles: parsedFile.tiles, people: [] } : EMPTY_DRAFT;
       break;
     case 'map': {
-      if (sightings.data !== undefined) {
+      // Not before the roster: every sighting would be "not a member".
+      if (sightings.data !== undefined && roster.isSuccess) {
         const found = mapDraft(sightings.data, members, anchor);
         draft = found;
         const zone = browserZone();
@@ -239,6 +240,11 @@ export function NewPlanForm({
   const placed = placeDraft(draft, anchor);
   const dealt = dealDraft(placed, members, deal ? order : null);
   const filled = new Set(dealt.placements.keys());
+  const waitingForRoster =
+    needsRoster({ source, basesTyped, copyPeople, deal }) && !roster.isSuccess;
+  // One gate for the button and for Enter in the fields above it.
+  const canCreate =
+    anchorOk && !waitingForRoster && !(source !== 'empty' && placed.tiles.length === 0);
   const baseCount = placed.tiles.filter(isMemberBase).length;
 
   const create = useMutation({
@@ -304,7 +310,7 @@ export function NewPlanForm({
         className="hive-coordinate"
         onSubmit={(event) => {
           event.preventDefault();
-          if (anchorOk) {
+          if (canCreate && !create.isPending) {
             create.mutate(serverId);
           }
         }}
@@ -561,11 +567,17 @@ export function NewPlanForm({
         </p>
       )}
 
+      {waitingForRoster &&
+        (roster.isError ? (
+          <p className="error">
+            {t('Could not load the members: {error}', { error: roster.error.message })}
+          </p>
+        ) : (
+          <p className="subtle">{t('Loading the members…')}</p>
+        ))}
       <div className="hive-actions">
         <button
-          disabled={
-            create.isPending || !anchorOk || (source !== 'empty' && placed.tiles.length === 0)
-          }
+          disabled={!canCreate || create.isPending}
           onClick={() => create.mutate(serverId)}
           type="button"
         >

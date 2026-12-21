@@ -3259,4 +3259,5 @@ export const tr: Catalog = {
   'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
     "Resmin kenarındaki sayılar, üs blokları arasındaki boşluklardır (kare olarak). Birine tıklayıp 0, 1 ya da 2 yap; Frankie'nin öbür yanındaki aynı boşluk da değişir.",
   'no gap': 'boşluk yok',
+  'Loading the members…': 'Üyeler yükleniyor…',
 };

@@ -13,6 +13,7 @@ import {
   dealDraft,
   layoutFile,
   mapDraft,
+  needsRoster,
   parseLayoutFile,
   placeDraft,
   savePayload,
@@ -267,5 +268,35 @@ describe('layout files', () => {
       ok: false,
       error: 'overlap',
     });
+  });
+});
+
+describe('whether creating has to wait for the roster', () => {
+  // An unread roster is an alliance of nobody, so every choice that reads it
+  // must wait; the ones that do not must not be held up by it.
+  const choice = (over: Partial<Parameters<typeof needsRoster>[0]>) =>
+    needsRoster({ source: 'file', basesTyped: false, copyPeople: false, deal: false, ...over });
+
+  test('handing out bases reads it, from any source that draws some', () => {
+    for (const source of ['preset', 'template', 'map', 'copy', 'file'] as const) {
+      expect(choice({ source, deal: true, basesTyped: true })).toBe(true);
+    }
+  });
+
+  test('so do a preset sized by it, the map, and a copy bringing its people', () => {
+    expect(choice({ source: 'preset' })).toBe(true);
+    expect(choice({ source: 'map' })).toBe(true);
+    expect(choice({ source: 'copy', copyPeople: true })).toBe(true);
+  });
+
+  test('a typed count, a bare copy, a shape or a file without dealing do not', () => {
+    expect(choice({ source: 'preset', basesTyped: true })).toBe(false);
+    expect(choice({ source: 'copy' })).toBe(false);
+    expect(choice({ source: 'template' })).toBe(false);
+    expect(choice({ source: 'file' })).toBe(false);
+  });
+
+  test('nor does an empty plan, dealing ticked or not', () => {
+    expect(choice({ source: 'empty', deal: true })).toBe(false);
   });
 });

@@ -3280,4 +3280,5 @@ export const de: Catalog = {
   'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
     'Die Zahlen am Bildrand sind die Lücken zwischen den Basisblöcken, in Feldern. Klick eine an, um sie auf 0, 1 oder 2 zu setzen; dieselbe Lücke auf der anderen Seite von Frankie folgt.',
   'no gap': 'keine Lücke',
+  'Loading the members…': 'Mitglieder werden geladen…',
 };

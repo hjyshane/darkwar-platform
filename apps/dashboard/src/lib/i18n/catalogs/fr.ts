@@ -3296,4 +3296,5 @@ export const fr: Catalog = {
   'The numbers round the picture are the gaps between blocks of bases, in tiles. Click one to make it 0, 1 or 2; the same gap on the other side of Frankie follows.':
     "Les nombres autour de l'image sont les espaces entre les blocs de bases, en cases. Cliquez sur l'un d'eux pour le mettre à 0, 1 ou 2 ; le même espace de l'autre côté de Frankie suit.",
   'no gap': "pas d'espace",
+  'Loading the members…': 'Chargement des membres…',
 };
