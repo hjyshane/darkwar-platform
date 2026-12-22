@@ -70,6 +70,8 @@ import {
   reanchorFormation,
   saveFormation,
   saveTemplate,
+  setLeftOut,
+  useLeaveOut,
   useMapFeatures,
   useOccupiedTiles,
   useTemplates,
@@ -101,6 +103,7 @@ import {
   placedTiles,
   shortPower,
 } from './memberPalette';
+import { dealPool } from './newPlan';
 import {
   BUILT_IN_SHAPES,
   type StampShape,
@@ -316,6 +319,8 @@ export type Tool = 'draw' | 'mark' | 'outline' | 'erase' | 'select';
 
 const ORDERS: readonly AssignOrder[] = ['power', 'hq', 'rank', 'rank-power', 'name'];
 
+const NOBODY: ReadonlySet<string> = new Set();
+
 function draftFromBoard(slots: readonly BoardSlot[]): Map<string, DraftSlot> {
   return new Map(
     slots.map((slot) => [
@@ -459,6 +464,14 @@ export function FormationEditor({
 }) {
   const t = useT();
   const queryClient = useQueryClient();
+  // The players the fills skip (0413), shared by the alliance's planners.
+  const leaveOutQuery = useLeaveOut();
+  const leaveOut = leaveOutQuery.data ?? NOBODY;
+  const leaveOutChange = useMutation({
+    mutationFn: ({ playerId, out }: { playerId: string; out: boolean }) =>
+      setLeftOut(playerId, out),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['hive', 'leaveOut'] }),
+  });
   const saved = useMemo(() => draftFromBoard(slots), [slots]);
   // Keyed by the version of the saved layout it was seeded from, so a
   // refetch after a save replaces the draft rather than leaving the old one
@@ -1452,6 +1465,9 @@ export function FormationEditor({
   const placedAt = placedTiles(assignments, drawn);
   const placedIds = new Set(placedAt.keys());
   const unplaced = members.filter((member) => !placedIds.has(member.playerId));
+  // Waiting for a tile: the unplaced, less the people the fills skip.
+  const waiting = unplaced.filter((member) => !leaveOut.has(member.playerId));
+  const leftOut = members.filter((member) => leaveOut.has(member.playerId));
   const paletteMembers = paletteRows(members, placedAt, {
     query: memberQuery,
     sort: paletteSort,
@@ -1529,7 +1545,11 @@ export function FormationEditor({
    * way. */
   function fill(keepPlaced: boolean) {
     const held = keepPlaced ? new Map([...assignments, ...pinned]) : pinned;
-    const result = autoAssign(ordered, members, { order, pinned: held });
+    // The leave-out list (0413) takes people out of the deal, not off the
+    // plan: whoever a fill keeps where they are stays in the pool, or
+    // autoAssign would drop their pin as somebody no longer listed.
+    const pool = dealPool(members, leaveOut, new Set(held.values()));
+    const result = autoAssign(ordered, pool, { order, pinned: held });
     setAssignments(result.assignments);
     setRefusal(
       result.unplaced.length === 0
@@ -1651,13 +1671,16 @@ export function FormationEditor({
   function memberRow({ member, tile }: PaletteRow) {
     const name = member.name ?? t('unnamed');
     const number = tile === null ? undefined : numbering.get(offsetKey(tile));
+    const out = leaveOut.has(member.playerId);
     return (
       <li
-        className={
-          tile === null
-            ? 'hive-palette__member'
-            : 'hive-palette__member hive-palette__member--placed'
-        }
+        className={[
+          'hive-palette__member',
+          tile === null ? '' : 'hive-palette__member--placed',
+          out ? 'hive-palette__member--out' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         draggable
         key={member.playerId}
         onDragStart={(event) => {
@@ -1682,6 +1705,7 @@ export function FormationEditor({
           </span>
         )}
         <span className="hive-palette__name">{name}</span>
+        {out && <span className="hive-palette__out">{t('left out')}</span>}
         {tile === null ? (
           <span className="hive-palette__power">{shortPower(member.power)}</span>
         ) : (
@@ -1709,6 +1733,28 @@ export function FormationEditor({
             </button>
           </>
         )}
+        {/* THE LEAVE-OUT LIST (0413), one press per person, kept for the
+            whole alliance. It only takes them out of the fills: dragging
+            them onto a tile, or picking them for one, still works. */}
+        <button
+          aria-label={
+            out
+              ? t('Put {name} back in the fills', { name })
+              : t('Leave {name} out of the fills', { name })
+          }
+          aria-pressed={out}
+          className="hive-palette__skip"
+          disabled={leaveOutChange.isPending}
+          onClick={() => leaveOutChange.mutate({ playerId: member.playerId, out: !out })}
+          title={
+            out
+              ? t('Left out of the fills, for every plan. Press to put them back.')
+              : t('Leave them out of the fills, for every plan. Picking them by hand still works.')
+          }
+          type="button"
+        >
+          ⊘
+        </button>
       </li>
     );
   }
@@ -1985,9 +2031,14 @@ export function FormationEditor({
                   <span className="hive-count">
                     {memberQuery.trim() === ''
                       ? t('{count} of {total} not placed', {
-                          count: unplaced.length,
-                          total: members.length,
-                        })
+                          count: waiting.length,
+                          // Not counting the left-out who stand nowhere:
+                          // nobody is waiting for them to get a tile.
+                          total: members.length - (unplaced.length - waiting.length),
+                        }) +
+                        (leftOut.length > 0
+                          ? ` · ${t('{count} left out', { count: leftOut.length })}`
+                          : '')
                       : t('{count} shown', { count: paletteMembers.length })}
                   </span>
                 </div>
@@ -2026,6 +2077,13 @@ export function FormationEditor({
                     {t('Hide placed')}
                   </label>
                 </div>
+                {leaveOutChange.isError && (
+                  <p className="error">
+                    {t('Could not change the leave-out list: {error}', {
+                      error: leaveOutChange.error.message,
+                    })}
+                  </p>
+                )}
                 <div className="hive-roster__list">
                   {paletteGroups.length === 0 && (
                     <p className="subtle hive-roster__empty">
@@ -2356,6 +2414,16 @@ export function FormationEditor({
                 {t('Empty every tile')}
               </button>
             </div>
+            {leftOut.length > 0 && (
+              <p className="subtle hive-leave-out-note">
+                {t(
+                  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).',
+                  {
+                    names: leftOut.map((member) => member.name ?? t('unnamed')).join(', '),
+                  },
+                )}
+              </p>
+            )}
             {/* PINS IN GROUPS, because the reason to pin is almost never one
               person. "The leaders stay where I put them" is one decision about
               a dozen tiles, and it was a dozen checkbox clicks down a table
@@ -2405,21 +2473,22 @@ export function FormationEditor({
             {/* NAMED, NOT COUNTED. "6 members not placed" is the one number an
               officer cannot act on: the next thing they do is work out WHO,
               and the roster is eighty names long. */}
-            {unplaced.length > 0 && (
+            {/* Less the leave-out list: the note above the pins names them. */}
+            {waiting.length > 0 && (
               <details className="hive-unplaced">
                 <summary>
                   {rich(t('{members} — nobody has told them where to go'), {
                     members: (
                       <strong>
-                        {unplaced.length === 1
-                          ? t('{count} member not placed', { count: unplaced.length })
-                          : t('{count} members not placed', { count: unplaced.length })}
+                        {waiting.length === 1
+                          ? t('{count} member not placed', { count: waiting.length })
+                          : t('{count} members not placed', { count: waiting.length })}
                       </strong>
                     ),
                   })}
                 </summary>
                 <ul>
-                  {sortMembers(unplaced, order).map((member) => (
+                  {sortMembers(waiting, order).map((member) => (
                     <li key={member.playerId}>{memberLabel(member, t)}</li>
                   ))}
                 </ul>
@@ -2552,6 +2621,11 @@ export function FormationEditor({
                             setAssignments(next);
                             setPinned(pins);
                           }}
+                          search={{
+                            label: t('Find a member'),
+                            empty: (query) =>
+                              t('Nobody on the roster matches “{query}”.', { query }),
+                          }}
                           value={chosen}
                         >
                           <option value="">{t('— empty —')}</option>
@@ -2561,7 +2635,9 @@ export function FormationEditor({
                             A name alone made that a separate lookup. */}
                           {members.map((member) => (
                             <option key={member.playerId} value={member.playerId}>
-                              {memberLabel(member, t)}
+                              {leaveOut.has(member.playerId)
+                                ? `${memberLabel(member, t)} — ${t('left out')}`
+                                : memberLabel(member, t)}
                             </option>
                           ))}
                         </Select>

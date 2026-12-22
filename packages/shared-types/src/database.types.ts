@@ -6169,6 +6169,63 @@ export type Database = {
           },
         ]
       }
+      hive_leave_out: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          alliance_id: string
+          player_id: string
+        }
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          alliance_id?: string
+          player_id: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          alliance_id?: string
+          player_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hive_leave_out_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "hive_leave_out_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "hive_leave_out_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "hive_leave_out_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "hive_leave_out_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_id"]
+          },
+        ]
+      }
       hive_map_features: {
         Row: {
           colour: string | null

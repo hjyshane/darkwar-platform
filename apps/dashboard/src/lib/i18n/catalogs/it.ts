@@ -3501,4 +3501,16 @@ export const it: Catalog = {
     'Prossimo slot che fa punti anche nel Duel: {day} {time} ora del server{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Slot di Survival Preparedness che fanno punti anche qui: {slots}.',
+  '{count} left out': '{count} esclusi',
+  'left out': 'escluso',
+  'Put {name} back in the fills': 'Rimetti {name} nei riempimenti',
+  'Leave {name} out of the fills': 'Escludi {name} dai riempimenti',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Escluso dai riempimenti, per ogni piano. Premi per rimetterlo.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    'Escludilo dai riempimenti, per ogni piano. Sceglierlo a mano funziona ancora.',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    "I riempimenti saltano {names}: sono nell'elenco degli esclusi (⊘ nell'elenco dei membri).",
+  'Could not change the leave-out list: {error}':
+    "Impossibile modificare l'elenco degli esclusi: {error}",
 };

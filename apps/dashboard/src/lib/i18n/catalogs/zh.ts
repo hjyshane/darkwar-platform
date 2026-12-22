@@ -3366,4 +3366,15 @@ export const zh: Catalog = {
     '下一个也计入 Duel 的时段：{day} 服务器时间 {time}{local}，{name}。',
   'Survival Preparedness slots that also score here: {slots}.':
     '在这里也计分的 Survival Preparedness 时段：{slots}。',
+  '{count} left out': '{count} 人被排除',
+  'left out': '已排除',
+  'Put {name} back in the fills': '将 {name} 重新加入自动分配',
+  'Leave {name} out of the fills': '将 {name} 排除在自动分配之外',
+  'Left out of the fills, for every plan. Press to put them back.':
+    '所有方案的自动分配都会跳过此人。点击重新加入。',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    '在所有方案的自动分配中跳过此人。手动选择仍然可以。',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    '自动分配会跳过 {names}：他们在排除名单上（成员列表中的 ⊘）。',
+  'Could not change the leave-out list: {error}': '无法修改排除名单：{error}',
 };

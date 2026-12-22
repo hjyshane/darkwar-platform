@@ -3469,4 +3469,16 @@ export const tr: Catalog = {
     'Duel için de puan kazandıran sonraki dilim: {day} {time} sunucu saati{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Burada da puan kazandıran Survival Preparedness dilimleri: {slots}.',
+  '{count} left out': '{count} hariç',
+  'left out': 'hariç',
+  'Put {name} back in the fills': '{name} adlı oyuncuyu doldurmalara geri al',
+  'Leave {name} out of the fills': '{name} adlı oyuncuyu doldurmalardan çıkar',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Tüm planlarda doldurmalardan çıkarıldı. Geri almak için basın.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    'Tüm planlarda doldurmalardan çıkar. Elle seçmek yine de mümkün.',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    'Doldurmalar {names} oyuncularını atlar: hariç tutulanlar listesindeler (üye listesinde ⊘).',
+  'Could not change the leave-out list: {error}':
+    'Hariç tutulanlar listesi değiştirilemedi: {error}',
 };

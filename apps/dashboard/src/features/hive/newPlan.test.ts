@@ -11,6 +11,7 @@ import type { BoardSlot, LayoutTile, OccupiedTile } from './hiveFormations';
 import {
   copyDraft,
   dealDraft,
+  dealPool,
   layoutFile,
   mapDraft,
   needsRoster,
@@ -214,6 +215,48 @@ describe('handing out the bases', () => {
     const people = [{ dx: 5, dy: 0, playerId: 'gone', pinned: true }];
     const { placements } = dealDraft({ tiles, people }, [member('a')], 'power');
     expect([...placements.values()].map((p) => p.playerId)).toEqual(['a']);
+  });
+});
+
+describe('the leave-out list', () => {
+  const tiles = presetTiles({ shape: 'square', bases: 10 });
+  const members = [
+    member('alt', { power: 99 }),
+    member('strong', { power: 9 }),
+    member('weak', { power: 1 }),
+  ];
+
+  test('a deal skips them, and does not count them as having no tile', () => {
+    const { placements, unplaced } = dealDraft(
+      { tiles, people: [] },
+      members,
+      'power',
+      new Set(['alt']),
+    );
+    expect([...placements.values()].map((p) => p.playerId)).toEqual(['strong', 'weak']);
+    expect(unplaced).toEqual([]);
+  });
+
+  test('somebody the plan brings keeps their tile even when left out', () => {
+    const people = [{ dx: 5, dy: 0, playerId: 'alt', pinned: true }];
+    const { placements } = dealDraft({ tiles, people }, members, 'power', new Set(['alt']));
+    expect(placements.get('5,0')).toEqual({ playerId: 'alt', pinned: true });
+  });
+
+  test('without a deal, they are not listed as waiting for a tile', () => {
+    const { unplaced } = dealDraft({ tiles, people: [] }, members, null, new Set(['alt']));
+    expect(unplaced.map((m) => m.playerId)).toEqual(['strong', 'weak']);
+  });
+
+  test('the pool drops them unless the deal keeps them where they are', () => {
+    expect(dealPool(members, new Set(['alt']), new Set()).map((m) => m.playerId)).toEqual([
+      'strong',
+      'weak',
+    ]);
+    expect(
+      dealPool(members, new Set(['alt', 'weak']), new Set(['weak'])).map((m) => m.playerId),
+    ).toEqual(['strong', 'weak']);
+    expect(dealPool(members, new Set(), new Set())).toHaveLength(3);
   });
 });
 

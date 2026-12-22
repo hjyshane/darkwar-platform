@@ -29,6 +29,7 @@ import {
   saveFormation,
   useAssignableMembers,
   useBoard,
+  useLeaveOut,
   useOccupiedTiles,
   useTemplates,
 } from './hiveFormations';
@@ -126,6 +127,7 @@ export function NewPlanForm({
 
   const roster = useAssignableMembers();
   const members = roster.data ?? [];
+  const leaveOut = useLeaveOut().data;
   const templates = useTemplates().data ?? [];
   const suggested = t('Formation {number}', {
     number: plans.filter((plan) => plan.serverId === serverId).length + 1,
@@ -238,7 +240,7 @@ export function NewPlanForm({
   const anyGap = [...gapsX, ...gapsY].some((width) => width > 0);
 
   const placed = placeDraft(draft, anchor);
-  const dealt = dealDraft(placed, members, deal ? order : null);
+  const dealt = dealDraft(placed, members, deal ? order : null, leaveOut);
   const filled = new Set(dealt.placements.keys());
   const waitingForRoster =
     needsRoster({ source, basesTyped, copyPeople, deal }) && !roster.isSuccess;

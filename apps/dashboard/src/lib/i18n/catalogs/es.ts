@@ -3492,4 +3492,16 @@ export const es: Catalog = {
     'Próxima franja que también puntúa en el Duel: {day} {time} hora del servidor{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Franjas de Survival Preparedness que también puntúan aquí: {slots}.',
+  '{count} left out': '{count} excluidos',
+  'left out': 'excluido',
+  'Put {name} back in the fills': 'Volver a incluir a {name} en los rellenos',
+  'Leave {name} out of the fills': 'Excluir a {name} de los rellenos',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Excluido de los rellenos, en todos los planes. Pulsa para volver a incluirlo.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    'Excluirlo de los rellenos, en todos los planes. Elegirlo a mano sigue funcionando.',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    'Los rellenos omiten a {names}: están en la lista de excluidos (⊘ en la lista de miembros).',
+  'Could not change the leave-out list: {error}':
+    'No se pudo cambiar la lista de excluidos: {error}',
 };
