@@ -244,6 +244,32 @@ button.shell-link {
   padding: var(--space-1);
 }
 
+.shell-home,
+.shell-back {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--fg-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  padding: var(--space-1);
+}
+
+.shell-home:hover,
+.shell-back:hover,
+.shell-home[aria-current="page"] {
+  color: var(--fg);
+}
+
+/* A phone's alone (the narrow block below). */
+.shell-back,
+.shell-controls .shell-guide-row {
+  display: none;
+}
+
 .shell-crumbs {
   align-items: center;
   display: flex;
@@ -439,6 +465,8 @@ button.shell-link {
 .shell-clock {
   color: var(--fg);
   font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 600;
 }
 
 .shell-next {
@@ -715,6 +743,25 @@ button.shell-link {
     display: inline-flex;
   }
 
+  /* Narrower than the rest, side by side, so the screen's name keeps room. */
+  .shell-top .shell-home,
+  .shell-top .shell-back {
+    display: inline-flex;
+    height: 2.75rem;
+    min-width: 2.25rem;
+    padding: 0;
+    width: 2.25rem;
+  }
+
+  /* In the ⋯ panel instead: six buttons left the name 40px of a 375px bar. */
+  .shell-top .shell-guide {
+    display: none;
+  }
+
+  .shell-top .shell-controls-open .shell-guide-row {
+    display: flex;
+  }
+
   .shell-end {
     flex: none;
     flex-wrap: nowrap;
@@ -776,6 +823,21 @@ button.shell-link {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
+}
+
+/* A wider folded bar still has its ?, so the row is a phone's alone. */
+@media (min-width: 56.01rem) {
+  .shell-top[data-folded] .shell-controls .shell-guide-row {
+    display: none;
+  }
+}
+
+/* On a phone the name takes all the room there is, so what follows it sits at
+ * the right end whatever the name's length. */
+@media (max-width: 56rem) {
+  .shell-top[data-folded] .shell-crumbs {
+    flex: 1 1 0;
+  }
 }
 
 /* Behind ⋯: a panel under the bar's right end, one control per row. */
@@ -1634,6 +1696,14 @@ button.shell-link {
 .gift-screen .migration-form,
 .gift-screen .migration-bar {
   margin: 0;
+}
+
+/* On a phone a bar's button drops to a line of its own, where it touched
+ * whatever came next. */
+@media (max-width: 56rem) {
+  .gift-screen .migration-bar {
+    margin-bottom: var(--space-4);
+  }
 }
 
 /* ------------------------------------------------------------- ranking boards */

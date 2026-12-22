@@ -3264,6 +3264,11 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
       ),
     },
   ],
+  [['home', 'player', PLAYER.shane], { name: 'Shane', serverId: 580 }],
+  [
+    ['home', 'black-gold', PLAYER.shane],
+    { readAt: ago(600), row: { team_index: 2, state: 1 }, objective: null },
+  ],
   [
     ['event-guide', 'captured-times'],
     [

@@ -4,7 +4,16 @@ import type { IconName } from '../../lib/shellNav';
  * CSP and the 150 kB budget both say no). One stroke each, on a 24px grid, in
  * the colour of the text beside them. */
 const PATHS: Record<
-  IconName | 'search' | 'menu' | 'more' | 'clock' | 'collapse' | 'close' | 'chevron',
+  | IconName
+  | 'search'
+  | 'menu'
+  | 'more'
+  | 'clock'
+  | 'collapse'
+  | 'close'
+  | 'chevron'
+  | 'home'
+  | 'back',
   string
 > = {
   overview: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -35,6 +44,8 @@ const PATHS: Record<
   collapse: 'M15 6l-6 6 6 6',
   close: 'M6 6l12 12M18 6L6 18',
   chevron: 'M9 6l6 6-6 6',
+  home: 'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6',
+  back: 'M19 12H5M11 6l-6 6 6 6',
 };
 
 export function Icon({ name, size = 16 }: { name: keyof typeof PATHS; size?: number }) {

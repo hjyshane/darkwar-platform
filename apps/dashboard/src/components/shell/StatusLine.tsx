@@ -2,8 +2,7 @@ import { useCapturedTimes } from '../../features/eventGuide/data';
 import { useT } from '../../lib/i18n';
 import { FALLBACK_SEASONS, useSeasons } from '../../lib/seasons';
 import { humanUntil, nextUp, seasonLine } from '../../lib/shellNav';
-import { zonedTime } from '../../lib/timezone';
-import { SERVER_ZONE } from '../../lib/timezone';
+import { SERVER_ZONE, browserZone, hasOwnClock, zonedTime } from '../../lib/timezone';
 import { Icon } from './icons';
 import { useNow } from './useShellNav';
 
@@ -17,14 +16,21 @@ export function StatusLine() {
   const times = useCapturedTimes();
   const season = seasonLine(seasons.data ?? FALLBACK_SEASONS, now, t);
   const next = nextUp(times.data ?? [], now);
+  const iso = now.toISOString();
+  const zone = browserZone();
 
   return (
     <div className="shell-status" data-tour="status">
       <span className="shell-status-item">
         <Icon name="clock" size={14} />
-        <span className="shell-clock">{zonedTime(now.toISOString(), SERVER_ZONE)}</span>
+        <span className="shell-clock">{zonedTime(iso, SERVER_ZONE)}</span>
         <span className="shell-status-muted">{t('server time, UTC−2')}</span>
       </span>
+      {hasOwnClock(zone, iso) && (
+        <span className="shell-status-item shell-status-muted">
+          {t('{time} your time', { time: zonedTime(iso, zone) })}
+        </span>
+      )}
       {season !== null && <span className="shell-status-item">{season}</span>}
       {next !== null && (
         <span className="shell-status-item">

@@ -49,6 +49,18 @@ vi.mock('../eventGuide/data', () => ({
       : { data: { themes: [], scores: [], calendar: [] } },
   useCapturedTimes: () => ({ data: mock.times }),
 }));
+vi.mock('../calendar/data', async (original) => ({
+  ...(await original<typeof import('../calendar/data')>()),
+  fetchCalendar: async () => [],
+}));
+vi.mock('../calendar/categories', async () => {
+  const { DEFAULT_CATEGORIES, calendarConfig } = await import('../calendar/categoryModel');
+  return { useCalendarConfig: () => calendarConfig(DEFAULT_CATEGORIES, [], 180) };
+});
+vi.mock('../../lib/seasons', async (original) => ({
+  ...(await original<typeof import('../../lib/seasons')>()),
+  useSeasons: () => ({ data: [] }),
+}));
 vi.mock('../overview/AnnouncementsBlock', () => ({ AnnouncementsBlock: () => <p>notices</p> }));
 vi.mock('../overview/GuidesBlock', () => ({ GuidesBlock: () => <p>guides</p> }));
 
@@ -123,7 +135,7 @@ describe('HomePage', () => {
   });
 
   it('gives the next Black Gold time on my own clock beside server time', () => {
-    mock.times = [{ title: 'Black Gold · Team A', startsAt: '2099-01-03T22:30:00Z' }];
+    mock.times = [{ id: 'b1', title: 'Black Gold · Team A', startsAt: '2099-01-03T22:30:00Z' }];
     show();
     // 22:30 UTC is 20:30 server time on the 3rd and 07:30 in Seoul on the 4th.
     expect(screen.getByText(/^Sat 20:30/)).toBeTruthy();
@@ -132,12 +144,27 @@ describe('HomePage', () => {
 
   it('does not repeat the time for a reader whose clock is server time', () => {
     mock.zone = 'Etc/GMT+2';
-    mock.times = [{ title: 'Black Gold · Team A', startsAt: '2099-01-03T22:30:00Z' }];
+    mock.times = [{ id: 'b1', title: 'Black Gold · Team A', startsAt: '2099-01-03T22:30:00Z' }];
     show();
     expect(screen.queryByText(/your time/)).toBeNull();
   });
 
+  it('says nothing of Black Gold once the battle is over and no next one is known', () => {
+    mock.times = [
+      {
+        id: 'b0',
+        title: 'Black Gold · Team A',
+        startsAt: '2020-01-05T19:00:00Z',
+        endsAt: '2020-01-05T19:45:00Z',
+      },
+    ];
+    show();
+    expect(screen.queryByText(/You are on Team A/)).toBeNull();
+    expect(screen.queryByText('Black Gold · Team A')).toBeNull();
+  });
+
   it('shows my Black Gold team and objective, and no upgrade card', () => {
+    mock.times = [{ id: 'b1', title: 'Black Gold · Team A', startsAt: '2099-01-03T22:30:00Z' }];
     show();
     expect(
       screen.getByText(/You are on Team A, starter\. Your objective: Military Base A — hold\./),
@@ -162,8 +189,6 @@ describe('HomePage', () => {
     show();
     expect(screen.getByText(/Could not load the hive plan\./)).toBeTruthy();
     expect(screen.getByText(/Could not load this week's events\./)).toBeTruthy();
-    // Not the empty sentence, which would claim there is no theme today.
-    expect(screen.queryByText('No Alliance Duel theme today.')).toBeNull();
     for (const button of screen.getAllByRole('button', { name: 'Try again' })) button.click();
     expect(mock.refetches).toBeGreaterThanOrEqual(2);
     mock.failed = false;

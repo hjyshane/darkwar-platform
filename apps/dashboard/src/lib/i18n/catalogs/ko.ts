@@ -67,7 +67,6 @@ export const ko: Catalog = {
   'My account': '내 계정',
   Next: '다음',
   'Next: {event} in': '다음: {event}까지',
-  'No Alliance Duel theme today.': '오늘은 Alliance Duel 테마가 없어요.',
   'No Black Gold signup list has been read yet.': '아직 읽어 온 Black Gold 신청 명단이 없어요.',
   'No account yet?': '아직 계정이 없나요?',
   'No character linked': '연결된 캐릭터 없음',
@@ -130,6 +129,13 @@ export const ko: Catalog = {
   'This page did not load': '페이지를 불러오지 못했어요',
   'This page hit an error': '페이지에서 오류가 났어요',
   'This ranking · weekly': '이 랭킹 · 주간',
+  'Today and tomorrow': '오늘과 내일',
+  Tomorrow: '내일',
+  'until {time}': '{time}까지',
+  'Nothing on the calendar.': '일정이 없습니다.',
+  'The character linked to your account, and its server.': '내 계정에 연결된 캐릭터와 서버입니다.',
+  'What is on today and tomorrow, in server time and yours. Black Gold names your team and your objective.':
+    '오늘과 내일의 일정을 서버 시간과 내 시간으로 보여 줍니다. Black Gold에는 내 팀과 목표가 함께 나옵니다.',
   'This week': '이번 주',
   Thu: '목',
   Today: '오늘',
@@ -150,7 +156,6 @@ export const ko: Catalog = {
   'Your objective: {objective}.': '내 목표: {objective}.',
   'a team': '한 팀',
   'moments ago': '방금',
-  'server time': '서버 시간',
   'server time, UTC−2': '서버 시간, UTC−2',
   someone: '누군가',
   'under a minute': '1분 미만',
@@ -165,7 +170,6 @@ export const ko: Catalog = {
   '{season} is over': '{season} 종료',
   '{season} is over. {next} starts in {time}': '{season} 종료. {next} 시작까지 {time}',
   '{step} of {steps}': '{step}/{steps}',
-  '{time} server time': '서버 시간 {time}',
   '{time} your time': '내 시간 {time}',
   'You have unread replies': '읽지 않은 답글이 있어요',
   '$ each': '개당 $',
@@ -2362,21 +2366,17 @@ export const ko: Catalog = {
   "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.":
     '이 사이트는 9개 언어를 지원해요. Black Gold, Hive처럼 게임 이벤트와 기능 이름은 영어 그대로 둬요.',
   'A guide on every screen': '화면마다 가이드',
-  'The first time you open a screen, a short guide like this one points out what matters on it. Press this button to see the guide for the screen you are on again.':
-    '화면을 처음 열면 이런 짧은 가이드가 그 화면에서 중요한 곳을 짚어 줘요. 지금 화면의 가이드를 다시 보려면 이 버튼을 누르세요.',
+  'The first time you open a screen, a short guide like this one points out what matters on it. Press ? to see the guide for the screen you are on again; on a phone it is in the ⋯ menu.':
+    '화면을 처음 열면 이런 짧은 안내가 중요한 곳을 짚어 줍니다. ?를 누르면 지금 화면의 안내를 다시 볼 수 있습니다. 휴대폰에서는 ⋯ 메뉴에 있습니다.',
   "The alliance's events": '연맹 이벤트',
   'Black Gold, Frankie, the clashes and the season each have a screen of their own. Switch between them here.':
     'Black Gold, Frankie, 클래시, 시즌은 각자 화면이 있어요. 여기서 오가며 보세요.',
   'Ranking boards': '랭킹 보드',
   'Alliances, players across the servers and, for members, the arena: each is a board of its own. Switch between them here.':
     '연맹, 서버 전체의 플레이어, 그리고 멤버라면 아레나까지 각각 별도의 보드예요. 여기서 바꿔 보세요.',
-  'The character linked to your account, its server, and the server clock beside your own.':
-    '계정에 연결된 캐릭터와 그 서버, 그리고 내 시간 옆에 서버 시간이에요.',
   'Your hive tile': '내 Hive 타일',
   "Where your base goes in the live hive plan. Copy coordinates puts it on your clipboard in the game's own form; See the plan shows the whole formation.":
     '공개된 Hive 계획에서 내 기지가 갈 자리예요. 좌표 복사를 누르면 게임 형식 그대로 클립보드에 담기고, 계획 보기로 전체 포메이션을 볼 수 있어요.',
-  "Today's Alliance Duel theme, and the next Black Gold with your team and your objective in it.":
-    '오늘의 Alliance Duel 테마, 그리고 다음 Black Gold에서 내 팀과 목표예요.',
   'Guides your officers pinned for everyone. Notices they pin sit at the top of this page.':
     '간부가 모두에게 고정한 가이드예요. 간부가 고정한 공지는 이 페이지 맨 위에 있어요.',
   'Two rankings': '두 가지 랭킹',

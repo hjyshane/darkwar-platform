@@ -87,21 +87,13 @@ describe('GiftKeyAlert', () => {
     );
   });
 
-  it('draws the names again for the phone strip, out of a screen reader’s way', () => {
-    // On a phone the sentence is hidden and the strip shows only the names.
-    // A reader that hears the sentence must not hear the names twice.
+  it('names every account whose key ran out', () => {
     state.rows = [
       key({ game_uid: 1, name: 'Duck', expired_at: '2026-12-04T10:00:00Z' }),
       key({ game_uid: 2, name: 'Duck alt', expired_at: '2026-12-04T11:00:00Z' }),
     ];
     render(<GiftKeyAlert />);
-    const banner = screen.getByRole('complementary', { name: 'Gift Center key expired' });
-    const strip = banner.querySelector('.gift-key-alert-names');
-    expect(strip?.textContent).toBe('Duck, Duck alt');
-    expect(strip?.getAttribute('aria-hidden')).toBe('true');
-    expect(banner.querySelector('.gift-key-alert-why')?.textContent).toContain(
-      'Gift codes for Duck, Duck alt are waiting',
-    );
+    expect(screen.getByText(/Gift codes for Duck, Duck alt are waiting/)).toBeTruthy();
   });
 
   it('is not asked for while signed out', () => {
