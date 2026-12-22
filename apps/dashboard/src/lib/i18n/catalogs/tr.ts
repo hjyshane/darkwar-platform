@@ -2646,6 +2646,49 @@ export const tr: Catalog = {
   'How to read this': 'Nasıl okunur',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     'Oyun bu ittifakın katılım ayarını {value} olarak bildiriyor. Bunun herkesin katılabileceği mi yoksa başvurunun onay gerektirdiği mi anlamına geldiği henüz doğrulanmadı.',
+  // Push alerts (0418)
+  'Rally incoming: {name}': 'Toplanma geliyor: {name}',
+  '{by} sets off in {minutes} min': '{by}, {minutes} dk sonra yola çıkıyor',
+  'Under attack: {name}': 'Saldırı altında: {name}',
+  'Hits: {count}. Latest: {by}': 'Saldırı: {count}. Son: {by}',
+  'Shield ending: {name}': 'Kalkan bitiyor: {name}',
+  'It ends in {minutes} min.': '{minutes} dk sonra bitiyor.',
+  'Shield down: {name}': 'Kalkan düştü: {name}',
+  'It has just run out.': 'Az önce bitti.',
+  'Your base was seen without its shield.': 'Üssün kalkansız görüldü.',
+  'Alerts work': 'Uyarılar çalışıyor',
+  'This is how an alert looks on this device.': 'Bu cihazda bir uyarı böyle görünür.',
+  'Alerts are not set up on the server yet. Try again later.':
+    'Uyarılar sunucuda henüz kurulmadı. Daha sonra tekrar dene.',
+  'Notifications are blocked for this site. Allow them in the browser or phone settings, then try again.':
+    'Bu site için bildirimler engellenmiş. Tarayıcı veya telefon ayarlarından izin ver, sonra tekrar dene.',
+  'Attack and shield alerts on this device': 'Bu cihazda saldırı ve kalkan uyarıları',
+  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.':
+    'Her gün, üssüne saldırıldığında veya üssüne bir toplanma geldiğinde bu cihaza haber verilir. Kill Day’de (Cumartesi 02:00 - Pazar 02:00 UTC) kalkanın bitmek üzereyken ya da düştüğünde de haber verilir. Discord gerekmez.',
+  'Alerts need iOS 16.4 or later. Update the iPhone, then open this page again.':
+    'Uyarılar için iOS 16.4 veya üstü gerekir. iPhone’u güncelle, sonra bu sayfayı yeniden aç.',
+  'This browser cannot show alerts. Try Chrome, Edge, Firefox or Safari.':
+    'Bu tarayıcı uyarı gösteremiyor. Chrome, Edge, Firefox veya Safari’yi dene.',
+  'On for this device.': 'Bu cihazda açık.',
+  'Turn off': 'Kapat',
+  'A phone on silent or Do Not Disturb makes no sound for these. To hear them anyway, allow this site through in the phone’s settings.':
+    'Sessizdeki veya Rahatsız Etme modundaki telefon bunlar için ses çıkarmaz. Yine de duymak için telefon ayarlarından bu siteye izin ver.',
+  'Get alerts on this device': 'Bu cihazda uyarıları al',
+  'Test sent. It should appear within a few seconds.':
+    'Test gönderildi. Birkaç saniye içinde görünmeli.',
+  'A test just went out. Wait a minute before the next.':
+    'Az önce bir test gönderildi. Bir sonraki için bir dakika bekle.',
+  'Alerts are off on this device. Turn them on first.': 'Bu cihazda uyarılar kapalı. Önce aç.',
+  'Watching: {names}': 'İzlenen: {names}',
+  'Not on our alliance roster, so not watched: {names}':
+    'İttifak listemizde olmadığı için izlenmiyor: {names}',
+  'On an iPhone, add this site to your Home Screen first:':
+    'iPhone’da önce bu siteyi Ana Ekrana ekle:',
+  'Open this page in Safari and tap Share.': 'Bu sayfayı Safari’de aç ve Paylaş’a dokun.',
+  'Tap Add to Home Screen, then Add. If it offers Open as Web App, leave it on.':
+    'Ana Ekrana Ekle’ye, sonra Ekle’ye dokun. Web Uygulaması Olarak Aç seçeneği çıkarsa açık bırak.',
+  'Open the new icon, sign in, and come back to this page to turn alerts on.':
+    'Yeni simgeyi aç, giriş yap ve uyarıları açmak için bu sayfaya dön.',
   // Store daily rewards (0373)
   'Store daily rewards': 'Mağaza günlük ödülleri',
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':

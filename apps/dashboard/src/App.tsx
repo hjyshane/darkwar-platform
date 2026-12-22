@@ -11,6 +11,7 @@ import { ThemeToggle } from './components/ThemeToggle';
 import { PreviewBanner } from './components/ViewAs';
 import { AppShell } from './components/shell/AppShell';
 import { GiftKeyAlert } from './features/account/GiftKeyAlert';
+import { PushKeeper } from './features/account/PushKeeper';
 import { CharacterGate } from './features/auth/CharacterGate';
 import { LoginPage } from './features/auth/LoginPage';
 import { isAlliancePinnedByHost } from './lib/activeAlliance';
@@ -325,6 +326,7 @@ function Shell({
   return (
     <>
       <DataChangeSubscriber />
+      <PushKeeper />
       <PreviewBanner />
       {inShell ? (
         <AppShell

@@ -13489,6 +13489,10 @@ export type Database = {
         Args: { p_formation_id: string }
         Returns: undefined
       }
+      delete_push_subscription: {
+        Args: { p_endpoint: string }
+        Returns: undefined
+      }
       delete_rank_period_override: {
         Args: { p_override_id: string }
         Returns: undefined
@@ -14145,6 +14149,7 @@ export type Database = {
           updated_at: string
         }[]
       }
+      my_push_status: { Args: { p_endpoint?: string }; Returns: Json }
       my_shield_alerts: {
         Args: never
         Returns: {
@@ -14267,6 +14272,26 @@ export type Database = {
           cutoff: string
           deleted: number
           prunable: number
+        }[]
+      }
+      push_claim: {
+        Args: { p_limit?: number; p_secret: string }
+        Returns: {
+          auth: string
+          endpoint: string
+          message_id: number
+          p256dh: string
+          payload: Json
+          subscription_id: string
+          ttl: number
+        }[]
+      }
+      push_settle: { Args: { p_results: Json }; Returns: undefined }
+      push_setup: {
+        Args: { p_private?: Json; p_public?: string; p_url?: string }
+        Returns: {
+          vapid_private: Json
+          vapid_public: string
         }[]
       }
       rank_period_bounds: {
@@ -14490,6 +14515,10 @@ export type Database = {
         Args: { p_game_uid: number; p_store?: string; p_uuid: string }
         Returns: undefined
       }
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
+        Returns: undefined
+      }
       save_rank_period_override: {
         Args: { p_note?: string; p_period_end: string; p_period_start: string }
         Returns: string
@@ -14535,6 +14564,7 @@ export type Database = {
         }[]
       }
       send_discord_message_test: { Args: { p_event: string }; Returns: string }
+      send_push_test: { Args: { p_endpoint: string }; Returns: string }
       send_shield_alert_test: { Args: { p_player_id: string }; Returns: string }
       server_clash_compare: {
         Args: { p_days?: number; p_server_a: number; p_server_b: number }

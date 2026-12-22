@@ -2564,6 +2564,47 @@ export const zh: Catalog = {
   'How to read this': '如何解读',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     '游戏报告该联盟的加入设置为 {value}。这表示任何人都可以加入，还是申请需要批准，目前尚未确认。',
+  // Push alerts (0418)
+  'Rally incoming: {name}': '集结来袭：{name}',
+  '{by} sets off in {minutes} min': '{by} 将在 {minutes} 分钟后出发',
+  'Under attack: {name}': '正在被攻击：{name}',
+  'Hits: {count}. Latest: {by}': '被攻击 {count} 次。最近：{by}',
+  'Shield ending: {name}': '护盾即将结束：{name}',
+  'It ends in {minutes} min.': '将在 {minutes} 分钟后结束。',
+  'Shield down: {name}': '护盾已消失：{name}',
+  'It has just run out.': '刚刚结束。',
+  'Your base was seen without its shield.': '你的基地被看到没有护盾。',
+  'Alerts work': '提醒可以使用',
+  'This is how an alert looks on this device.': '提醒在这台设备上就是这个样子。',
+  'Alerts are not set up on the server yet. Try again later.':
+    '服务器上还没有设置好提醒。请稍后再试。',
+  'Notifications are blocked for this site. Allow them in the browser or phone settings, then try again.':
+    '此网站的通知已被阻止。请在浏览器或手机设置中允许，然后重试。',
+  'Attack and shield alerts on this device': '这台设备上的攻击与护盾提醒',
+  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.':
+    '无论哪天，当你的基地被攻击或有集结正在前来时，都会通知这台设备。在击杀日（UTC 周六 02:00 至周日 02:00），护盾即将结束或消失时也会通知。不需要 Discord。',
+  'Alerts need iOS 16.4 or later. Update the iPhone, then open this page again.':
+    '提醒需要 iOS 16.4 或更高版本。请更新 iPhone，然后重新打开此页面。',
+  'This browser cannot show alerts. Try Chrome, Edge, Firefox or Safari.':
+    '此浏览器无法显示提醒。请试试 Chrome、Edge、Firefox 或 Safari。',
+  'On for this device.': '这台设备已开启。',
+  'Turn off': '关闭',
+  'A phone on silent or Do Not Disturb makes no sound for these. To hear them anyway, allow this site through in the phone’s settings.':
+    '手机静音或开启勿扰模式时不会发出声音。如果仍想听到，请在手机设置中允许此网站。',
+  'Get alerts on this device': '在这台设备上接收提醒',
+  'Test sent. It should appear within a few seconds.': '测试已发送，几秒内就会出现。',
+  'A test just went out. Wait a minute before the next.': '刚刚发送过测试。请等一分钟再试。',
+  'Alerts are off on this device. Turn them on first.': '这台设备的提醒已关闭。请先开启。',
+  'Watching: {names}': '正在关注：{names}',
+  'Not on our alliance roster, so not watched: {names}':
+    '不在我们联盟的名单上，因此不关注：{names}',
+  'On an iPhone, add this site to your Home Screen first:':
+    '在 iPhone 上，请先把此网站添加到主屏幕：',
+  'Open this page in Safari and tap Share.': '用 Safari 打开此页面，然后点“共享”。',
+  'Tap Add to Home Screen, then Add. If it offers Open as Web App, leave it on.':
+    '点“添加到主屏幕”，再点“添加”。如果出现“作为网页 App 打开”，请保持开启。',
+  'Open the new icon, sign in, and come back to this page to turn alerts on.':
+    '打开新图标并登录，然后回到此页面开启提醒。',
   // Store daily rewards (0373)
   'Store daily rewards': '商店每日奖励',
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':

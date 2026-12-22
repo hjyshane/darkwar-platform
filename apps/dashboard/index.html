@@ -12,7 +12,9 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- "display": "browser" on purpose: sign-in goes out to Discord or Google
-         and back, which a home-screen app on iOS does not reliably survive. -->
+         and back, which a home-screen app on iOS does not reliably survive.
+         An iPhone gets manifest-ios.webmanifest ("standalone") instead
+         (lib/iosManifest.ts): Apple gives push only to such an app. -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <!-- The phone browser's bar in the top bar's colour (--bg-top). A theme
          picked in the app repaints both (lib/theme.ts). -->

@@ -16,7 +16,7 @@ import { LegalPage } from './LegalPage';
  */
 export function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="16 August 2026">
+    <LegalPage title="Privacy Policy" updated="22 December 2026">
       <p>
         This dashboard is run by one person for the HELLBOUND [CBFW] alliance. It is not a business,
         it sells nothing, and it has no advertising. Nothing collected here is sold, rented, or
@@ -51,6 +51,11 @@ export function PrivacyPage() {
           <strong>A daily activity record</strong>: the days on which you signed in, posted, or
           commented. Days, not times or page visits. It exists so the alliance can see who is taking
           part, and other members can see it.
+        </li>
+        <li>
+          <strong>Attack and shield alerts</strong>, if you turn them on: the address your browser
+          gives this site to reach that device, and the alerts of the last two weeks. No phone
+          number. Turning them off deletes the address.
         </li>
         <li>
           <strong>Administrative actions</strong>: if you are an administrator, the changes you make
@@ -104,6 +109,11 @@ export function PrivacyPage() {
         </li>
         <li>
           <strong>Google</strong>, only if you choose to sign in with Google.
+        </li>
+        <li>
+          <strong>Your browser’s maker</strong> (Google, Apple, Mozilla or Microsoft), only if you
+          turn on attack and shield alerts: its push service carries them to your device, encrypted
+          so that it cannot read them.
         </li>
       </ul>
       <p>

@@ -402,6 +402,11 @@ deno_version = 2
 [functions.game-login]
 verify_jwt = false
 
+# Web push (0418): the database's cron calls it with its own secret, not
+# a JWT; its other action hands out a public key.
+[functions.push]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

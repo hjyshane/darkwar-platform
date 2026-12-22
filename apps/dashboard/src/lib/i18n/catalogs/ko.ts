@@ -2621,6 +2621,50 @@ export const ko: Catalog = {
   'How to read this': '보는 법',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     '게임이 보내 주는 이 연맹의 가입 설정 값은 {value}예요. 누구나 가입할 수 있다는 뜻인지, 신청하면 승인이 필요하다는 뜻인지는 아직 확인되지 않았어요.',
+  // Push alerts (0418)
+  'Rally incoming: {name}': '집결 접근: {name}',
+  '{by} sets off in {minutes} min': '{by}, {minutes}분 뒤 출발',
+  'Under attack: {name}': '공격받는 중: {name}',
+  'Hits: {count}. Latest: {by}': '공격 {count}번. 최근: {by}',
+  'Shield ending: {name}': '쉴드 곧 끝남: {name}',
+  'It ends in {minutes} min.': '{minutes}분 뒤에 끝나요.',
+  'Shield down: {name}': '쉴드 꺼짐: {name}',
+  'It has just run out.': '방금 끝났어요.',
+  'Your base was seen without its shield.': '기지가 쉴드 없이 보였어요.',
+  'Alerts work': '알림이 작동해요',
+  'This is how an alert looks on this device.': '이 기기에서 알림이 이렇게 보여요.',
+  'Alerts are not set up on the server yet. Try again later.':
+    '서버에 알림이 아직 준비되지 않았어요. 나중에 다시 해 보세요.',
+  'Notifications are blocked for this site. Allow them in the browser or phone settings, then try again.':
+    '이 사이트의 알림이 차단돼 있어요. 브라우저나 폰 설정에서 허용한 뒤 다시 해 보세요.',
+  'Attack and shield alerts on this device': '이 기기로 공격·쉴드 알림 받기',
+  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.':
+    '요일과 상관없이 내 기지가 공격받거나 집결이 오고 있으면 이 기기로 알려 드려요. 킬데이(토요일 02:00 ~ 일요일 02:00 UTC)에는 쉴드가 곧 끝나거나 꺼질 때도 알려 드려요. Discord는 필요 없어요.',
+  'Alerts need iOS 16.4 or later. Update the iPhone, then open this page again.':
+    '알림은 iOS 16.4 이상에서만 돼요. iPhone을 업데이트한 뒤 이 페이지를 다시 열어 주세요.',
+  'This browser cannot show alerts. Try Chrome, Edge, Firefox or Safari.':
+    '이 브라우저는 알림을 띄울 수 없어요. Chrome, Edge, Firefox, Safari를 써 보세요.',
+  'On for this device.': '이 기기에서 켜져 있어요.',
+  'Turn off': '끄기',
+  'A phone on silent or Do Not Disturb makes no sound for these. To hear them anyway, allow this site through in the phone’s settings.':
+    '무음이나 방해금지 모드에서는 소리가 나지 않아요. 그래도 들으려면 폰 설정에서 이 사이트를 예외로 허용해 두세요.',
+  'Get alerts on this device': '이 기기로 알림 받기',
+  'Test sent. It should appear within a few seconds.':
+    '테스트를 보냈어요. 몇 초 안에 나타날 거예요.',
+  'A test just went out. Wait a minute before the next.':
+    '방금 테스트를 보냈어요. 1분 뒤에 다시 해 보세요.',
+  'Alerts are off on this device. Turn them on first.':
+    '이 기기는 알림이 꺼져 있어요. 먼저 켜 주세요.',
+  'Watching: {names}': '지켜보는 캐릭터: {names}',
+  'Not on our alliance roster, so not watched: {names}':
+    '우리 연맹 명단에 없어서 지켜보지 않음: {names}',
+  'On an iPhone, add this site to your Home Screen first:':
+    'iPhone에서는 먼저 이 사이트를 홈 화면에 추가하세요:',
+  'Open this page in Safari and tap Share.': 'Safari에서 이 페이지를 열고 공유를 누르세요.',
+  'Tap Add to Home Screen, then Add. If it offers Open as Web App, leave it on.':
+    '홈 화면에 추가를 누른 뒤 추가를 누르세요. ‘웹 앱으로 열기’가 보이면 켜 둔 채로 두세요.',
+  'Open the new icon, sign in, and come back to this page to turn alerts on.':
+    '새 아이콘으로 열어 로그인한 뒤, 이 페이지로 돌아와 알림을 켜세요.',
   // Store daily rewards (0373)
   'Store daily rewards': '스토어 일일 보상',
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':
