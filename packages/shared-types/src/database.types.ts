@@ -14149,6 +14149,24 @@ export type Database = {
           updated_at: string
         }[]
       }
+      my_messages: {
+        Args: { p_box?: string }
+        Returns: {
+          audience: string
+          body: string
+          link: string
+          may_reply: boolean
+          message_id: string
+          people: number
+          people_read: number
+          ranks: number[]
+          read_at: string
+          sender_name: string
+          sent_at: string
+          title: string
+          to_names: string[]
+        }[]
+      }
       my_push_status: { Args: { p_endpoint?: string }; Returns: Json }
       my_shield_alerts: {
         Args: never
@@ -14178,6 +14196,7 @@ export type Database = {
           usable: boolean
         }[]
       }
+      my_unread_messages: { Args: never; Returns: number }
       name_unnamed_season_buildings: {
         Args: { p_season_id: number }
         Returns: number
@@ -14286,6 +14305,18 @@ export type Database = {
           ttl: number
         }[]
       }
+      push_post: { Args: { p_board: string; p_id: string }; Returns: number }
+      push_reach: { Args: never; Returns: Json }
+      push_roster: {
+        Args: never
+        Returns: {
+          alerts: boolean
+          has_account: boolean
+          member_rank: number
+          name: string
+          player_id: string
+        }[]
+      }
       push_settle: { Args: { p_results: Json }; Returns: undefined }
       push_setup: {
         Args: { p_private?: Json; p_public?: string; p_url?: string }
@@ -14311,6 +14342,7 @@ export type Database = {
         Args: { period_start: string }
         Returns: string[]
       }
+      read_messages: { Args: { p_message_ids: string[] }; Returns: undefined }
       read_sheet: {
         Args: { p_sheet_id: string }
         Returns: {
@@ -14420,6 +14452,10 @@ export type Database = {
       }
       remove_member: { Args: { p_user: string }; Returns: undefined }
       remove_my_gift_key: { Args: { p_game_uid: number }; Returns: undefined }
+      reply_message: {
+        Args: { p_body: string; p_message_id: string }
+        Returns: Json
+      }
       research_prerequisite_steps: {
         Args: { p_subjects: string[] }
         Returns: Json
@@ -14564,6 +14600,17 @@ export type Database = {
         }[]
       }
       send_discord_message_test: { Args: { p_event: string }; Returns: string }
+      send_message: {
+        Args: {
+          p_body: string
+          p_link?: string
+          p_players?: string[]
+          p_ranks?: number[]
+          p_title: string
+          p_to: string
+        }
+        Returns: Json
+      }
       send_push_test: { Args: { p_endpoint: string }; Returns: string }
       send_shield_alert_test: { Args: { p_player_id: string }; Returns: string }
       server_clash_compare: {
@@ -14656,6 +14703,10 @@ export type Database = {
       }
       set_participation_threshold: {
         Args: { p_board: string; p_daily_min: number }
+        Returns: undefined
+      }
+      set_push_topic: {
+        Args: { p_on: boolean; p_topic: string }
         Returns: undefined
       }
       set_roster_membership: {

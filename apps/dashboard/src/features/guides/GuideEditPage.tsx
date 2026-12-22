@@ -10,6 +10,8 @@ import { replaceHash } from '../../lib/useHash';
 import { useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useSession } from '../../lib/useSession';
 import { CategoryPicker, EditorSide, PostEditorFrame } from '../board/PostEditorFrame';
+import { PushPostField } from '../messages/PushPostField';
+import { pushPost } from '../messages/data';
 
 /** Writing a guide, on its own page (`#/guides/new`, `#/guides/<id>/edit`).
  *
@@ -134,6 +136,9 @@ export function GuideEditPage({ guideId }: { guideId: string | null }) {
   const [draft, setDraft] = useState<Draft | null>(guideId === null ? EMPTY_GUIDE : null);
   const [base, setBase] = useState<Draft | null>(guideId === null ? EMPTY_GUIDE : null);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
+  // Asked for afresh each time: a tick is about this save, not about the post.
+  const [push, setPush] = useState(false);
+  const [pushError, setPushError] = useState<string | null>(null);
 
   // The draft follows the stored guide while nothing has been typed: opening the
   // editor shows the cached copy at once, and the fresh read that always
@@ -190,16 +195,29 @@ export function GuideEditPage({ guideId }: { guideId: string | null }) {
 
   /** Save, then either stay (a draft being worked on) or go and read it. */
   const commit = (publish: boolean, then: 'stay' | 'read') => {
+    setPushError(null);
     save.mutate(
       { draft, publish },
       {
-        onSuccess: (saved) => {
+        onSuccess: async (saved) => {
           setDraft(saved);
           setBase(saved);
           setSavedAt(new Date());
           if (saved.guide_id === undefined) return;
+          let next = then;
+          if (push && publish && then === 'read') {
+            // The post is up either way; staying here is how the writer sees
+            // that the push is what failed, and can try it again.
+            try {
+              await pushPost('guides', saved.guide_id);
+              setPush(false);
+            } catch (e) {
+              setPushError(t('Saved, but not pushed: {error}', { error: (e as Error).message }));
+              next = 'stay';
+            }
+          }
           // Saved, so these moves need no question.
-          if (then === 'read') {
+          if (next === 'read') {
             settle(guideHash(saved.guide_id));
             window.location.hash = guideHash(saved.guide_id);
           } else if (draft.guide_id === undefined) {
@@ -270,7 +288,7 @@ export function GuideEditPage({ guideId }: { guideId: string | null }) {
       backHref={leave}
       backLabel={draft.guide_id === undefined ? t('All guides') : t('Back to the guide')}
       dirty={dirty}
-      error={save.error?.message ?? null}
+      error={save.error?.message ?? pushError}
       heading={draft.guide_id === undefined ? t('New guide') : t('Editing')}
       main={
         <>
@@ -328,6 +346,7 @@ export function GuideEditPage({ guideId }: { guideId: string | null }) {
               value={draft.channels}
             />
           </EditorSide>
+          <PushPostField onChange={setPush} value={push} />
           {!live && (
             <p className="subtle">
               {t(

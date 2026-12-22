@@ -282,6 +282,16 @@ export const ROUTE_DEFS = {
     tabKey: null,
   },
 
+  // An account's messages (0419). In no menu: the header links to it, with how
+  // many wait. A community account gets the site's news there.
+  messages: {
+    hash: '#/messages',
+    title: 'Messages',
+    section: null,
+    community: true,
+    tabKey: null,
+  },
+
   // ------------------------------------------------------------ outside the wall
   // Unlinked rather than hidden: RLS withholds the rows (see route.ts's head).
   monthCards: {

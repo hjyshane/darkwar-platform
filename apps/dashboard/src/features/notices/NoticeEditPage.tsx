@@ -10,6 +10,8 @@ import { replaceHash } from '../../lib/useHash';
 import { useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useSession } from '../../lib/useSession';
 import { CategoryPicker, EditorSide, PostEditorFrame } from '../board/PostEditorFrame';
+import { PushPostField } from '../messages/PushPostField';
+import { pushPost } from '../messages/data';
 
 /** Writing a notice, on its own page (`#/notices/new`, `#/notices/<id>/edit`).
  *
@@ -159,6 +161,9 @@ export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
   const [draft, setDraft] = useState<NoticeDraft | null>(noticeId === null ? EMPTY_NOTICE : null);
   const [base, setBase] = useState<NoticeDraft | null>(noticeId === null ? EMPTY_NOTICE : null);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
+  // Asked for afresh each time: a tick is about this save, not about the post.
+  const [push, setPush] = useState(false);
+  const [pushError, setPushError] = useState<string | null>(null);
 
   // The draft follows the stored notice while nothing has been typed: opening the
   // editor shows the cached copy at once, and the fresh read that always
@@ -212,16 +217,29 @@ export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
   const canSave = !save.isPending && draft.title.trim() !== '';
 
   const commit = (publish: boolean, then: 'stay' | 'read') => {
+    setPushError(null);
     save.mutate(
       { draft, publish },
       {
-        onSuccess: (saved) => {
+        onSuccess: async (saved) => {
           setDraft(saved);
           setBase(saved);
           setSavedAt(new Date());
           if (saved.announcement_id === undefined) return;
+          let next = then;
+          if (push && publish && then === 'read') {
+            // The post is up either way; staying here is how the writer sees
+            // that the push is what failed, and can try it again.
+            try {
+              await pushPost('notices', saved.announcement_id);
+              setPush(false);
+            } catch (e) {
+              setPushError(t('Saved, but not pushed: {error}', { error: (e as Error).message }));
+              next = 'stay';
+            }
+          }
           // Saved, so these moves need no question.
-          if (then === 'read') {
+          if (next === 'read') {
             settle(noticeHash(saved.announcement_id));
             window.location.hash = noticeHash(saved.announcement_id);
           } else if (draft.announcement_id === undefined) {
@@ -287,7 +305,7 @@ export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
       backHref={leave}
       backLabel={draft.announcement_id === undefined ? t('All notices') : t('Back to the notice')}
       dirty={dirty}
-      error={save.error?.message ?? null}
+      error={save.error?.message ?? pushError}
       heading={draft.announcement_id === undefined ? t('New notice') : t('Editing')}
       main={
         <>
@@ -387,6 +405,7 @@ export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
               value={draft.channels}
             />
           </EditorSide>
+          <PushPostField onChange={setPush} value={push} />
           {!live && (
             <p className="subtle">
               {t(

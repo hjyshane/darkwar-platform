@@ -2665,6 +2665,70 @@ export const ko: Catalog = {
     '홈 화면에 추가를 누른 뒤 추가를 누르세요. ‘웹 앱으로 열기’가 보이면 켜 둔 채로 두세요.',
   'Open the new icon, sign in, and come back to this page to turn alerts on.':
     '새 아이콘으로 열어 로그인한 뒤, 이 페이지로 돌아와 알림을 켜세요.',
+  // Push alerts: the card that introduces them
+  'Get base alerts on your phone': '기지 알림을 폰으로 받으세요',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
+    '내 기지가 공격받거나 집결이 오면 폰으로 알려 드려요. 킬데이에는 쉴드가 곧 끝나거나 꺼질 때도 알려 드려요. Discord는 필요 없어요.',
+  'Open this site on your phone and sign in. This card shows there too.':
+    '폰에서 이 사이트를 열고 로그인하세요. 거기에도 이 안내가 나와요.',
+  'In Safari, tap Share. If you do not see it, tap ⋯ first.':
+    'Safari에서 공유를 누르세요. 안 보이면 ⋯를 먼저 누르세요.',
+  'Open the new icon, sign in, tap “{button}”, then Allow.':
+    '새 아이콘으로 열어 로그인하고 ‘{button}’를 누른 뒤 허용을 누르세요.',
+  'Tap “{button}”.': '‘{button}’를 누르세요.',
+  'When the phone asks, tap Allow.': '폰이 물어보면 허용을 누르세요.',
+  'Done. Alerts arrive like this, even with the site closed.':
+    '끝! 사이트를 닫아 놔도 알림이 이렇게 와요.',
+  'You can also turn it on later: {account} › {manage}.': '나중에 켜도 돼요: {account} › {manage}.',
+  'Don’t show this again': '다시 보지 않기',
+  // Messages and what is pushed (0419)
+  Recipients: '받는 사람',
+  'Whole alliance': '연맹 전체',
+  'Chosen members': '고른 멤버',
+  'Everyone on the site (news)': '사이트 전체 (소식)',
+  'Send this to {count} people now?': '지금 {count}명에게 보낼까요?',
+  Ranks: '등급',
+  '{people} people get it in their messages; {alerts} of them also as a phone alert.':
+    '{people}명의 메시지함에 들어가고, 그중 {alerts}명은 폰 알림도 받아요.',
+  'Page to open on a tap (optional)': '누르면 열 페이지 (선택)',
+  'Paste the address of a page on this site.': '이 사이트 페이지의 주소를 붙여 넣으세요.',
+  Send: '보내기',
+  'Sent to {people} people, {alerts} of them as a phone alert.':
+    '{people}명에게 보냈고, 그중 {alerts}명은 폰 알림도 받아요.',
+  'Push alert': '푸시 알림',
+  'Also push it to members’ phones': '멤버 폰으로도 알리기',
+  '{count} people have this on. Nobody gets the same post twice.':
+    '{count}명이 이 알림을 켜 두었어요. 같은 글은 한 사람에게 한 번만 가요.',
+  Received: '받은 메시지',
+  'Kept for 30 days. Only you and the people a message was sent to can read it.':
+    '30일 동안 보관돼요. 보낸 사람과 받은 사람만 볼 수 있어요.',
+  'No messages in the last 30 days.': '최근 30일 동안 메시지가 없어요.',
+  New: '새 메시지',
+  'Open the page': '페이지 열기',
+  'From {name}': '보낸 사람: {name}',
+  'To {name}': '받는 사람: {name}',
+  'read by {read} of {people}': '{people}명 중 {read}명 읽음',
+  'Reply sent.': '답장을 보냈어요.',
+  'Reply to {name}': '{name}에게 답장',
+  'Remove {name}': '{name} 빼기',
+  'Type a name': '이름을 입력하세요',
+  'no account here': '사이트 계정 없음',
+  'alerts on': '알림 켜짐',
+  'alerts off': '알림 꺼짐',
+  'No member by that name.': '그런 이름의 멤버가 없어요.',
+  'Messages ({count})': '메시지 ({count})',
+  'New messages': '새 메시지',
+  'New messages: {count}': '새 메시지 {count}개',
+  Read: '읽기',
+  'Gift Center key expired: {name}': 'Gift Center 키 만료: {name}',
+  'Your gift codes are waiting. Tap to link it again.':
+    '기프트 코드가 기다리고 있어요. 눌러서 다시 연결하세요.',
+  'Attacks, rallies and shields': '공격·집결·쉴드',
+  'My Gift Center key expired': '내 Gift Center 키 만료',
+  'New notices and guides': '새 공지와 가이드',
+  'News about this site': '사이트 새 소식',
+  'What to be told about, on all your devices': '받을 알림 (내 모든 기기에 적용)',
+  'Saved, but not pushed: {error}': '저장했지만 푸시는 보내지 못했어요: {error}',
   // Store daily rewards (0373)
   'Store daily rewards': '스토어 일일 보상',
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':

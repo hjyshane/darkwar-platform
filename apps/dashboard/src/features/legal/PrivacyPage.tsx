@@ -58,6 +58,11 @@ export function PrivacyPage() {
           number. Turning them off deletes the address.
         </li>
         <li>
+          <strong>Messages</strong> you send and receive on this site: the words, who sent them, who
+          they went to and whether each person has opened them. Only the sender and the people a
+          message was sent to see it on the site. Deleted after 30 days.
+        </li>
+        <li>
           <strong>Administrative actions</strong>: if you are an administrator, the changes you make
           are recorded with your account against them. Failed invitation-code attempts are also
           counted, to stop codes being guessed.
@@ -112,8 +117,8 @@ export function PrivacyPage() {
         </li>
         <li>
           <strong>Your browser’s maker</strong> (Google, Apple, Mozilla or Microsoft), only if you
-          turn on attack and shield alerts: its push service carries them to your device, encrypted
-          so that it cannot read them.
+          turn on push alerts: its push service carries them to your device, encrypted so that it
+          cannot read them.
         </li>
       </ul>
       <p>

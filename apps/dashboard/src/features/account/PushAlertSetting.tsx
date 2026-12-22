@@ -6,10 +6,12 @@ import { useSession } from '../../lib/useSession';
 import {
   PUSH_QUERY,
   type PushStatus,
+  type PushTopic,
   disablePush,
   enablePush,
   fetchPushStatus,
   pushSupport,
+  setPushTopic,
   testPush,
 } from './push';
 
@@ -95,6 +97,7 @@ export function PushAlertSetting() {
                   'A phone on silent or Do Not Disturb makes no sound for these. To hear them anyway, allow this site through in the phone’s settings.',
                 )}
               </p>
+              {status.data.muted !== undefined && <Topics muted={status.data.muted} />}
               {status.data.last_error && (
                 <p className="error">
                   {t('Last alert failed: {error}', { error: status.data.last_error })}
@@ -129,6 +132,42 @@ function testNote(answer: string, t: Translate): string {
     default:
       return t('Alerts are off on this device. Turn them on first.');
   }
+}
+
+/** Which alerts to take. For the account, so for all its devices. */
+function Topics({ muted }: { muted: readonly PushTopic[] }) {
+  const t = useT();
+  const client = useQueryClient();
+  const change = useMutation({
+    mutationFn: ({ topic, on }: { topic: PushTopic; on: boolean }) => setPushTopic(topic, on),
+    onSettled: () => client.invalidateQueries({ queryKey: PUSH_QUERY }),
+  });
+  const topics: [PushTopic, string][] = [
+    ['base', t('Attacks, rallies and shields')],
+    ['gift_key', t('My Gift Center key expired')],
+    ['posts', t('New notices and guides')],
+    ['messages', t('Messages')],
+    ['news', t('News about this site')],
+  ];
+  return (
+    <fieldset className="field">
+      <legend>{t('What to be told about, on all your devices')}</legend>
+      <div className="field-checks">
+        {topics.map(([topic, label]) => (
+          <label key={topic}>
+            <input
+              checked={!muted.includes(topic)}
+              disabled={change.isPending}
+              onChange={(event) => change.mutate({ topic, on: event.target.checked })}
+              type="checkbox"
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+      {change.error && <p className="error">{change.error.message}</p>}
+    </fieldset>
+  );
 }
 
 /** Whose bases it covers. With nobody covered, "on" would be a promise the

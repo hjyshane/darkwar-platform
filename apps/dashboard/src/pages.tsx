@@ -46,6 +46,9 @@ import { useSession } from './lib/useSession';
 
 // Every screen but the sign-in page and Home is fetched when it is first
 // opened (2026-11-24); `lib/lazyPage.tsx` says why and what a stale tab does.
+const MessagesPage = lazyPage(() =>
+  import('./features/messages/MessagesPage').then((m) => m.MessagesPage),
+);
 const AccountPage = lazyPage(() =>
   import('./features/account/AccountPage').then((m) => m.AccountPage),
 );
@@ -437,6 +440,7 @@ export const PAGES = {
   admin: page(AdminScreen),
   monthCards: page(() => <MonthCardsPage />),
   account: page(() => <AccountPage />),
+  messages: screen(() => <MessagesPage />),
   guides: page(() => <GuidesPanel />),
   guide: page(GuideScreen),
   notices: page(() => <NoticesPanel />),
