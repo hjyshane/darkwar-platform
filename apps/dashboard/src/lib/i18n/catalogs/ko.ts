@@ -3449,4 +3449,20 @@ export const ko: Catalog = {
   "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
     '막은 웨이브는 멤버의 도시가 처음 함락되기 전에 마지막으로 막은 웨이브입니다. 14+는 14까지 막았고 끝은 보지 못했다는 뜻입니다. 증원은 멤버의 행군이 싸우는 모습이 보인 다른 멤버의 도시와 웨이브입니다. 3 · 11은 도시 3곳, 웨이브 11개입니다. 둘 다 수집기 클라이언트가 본 전투 기록에서 나오므로, —는 아무것도 못 막은 도시가 아니라 보지 못한 도시입니다.',
   'Members helped: {members} · waves: {waves}': '도와준 멤버: {members} · 웨이브: {waves}',
+  '{count} left out': '{count}명 제외',
+  'left out': '제외',
+  'Put {name} back in the fills': '{name}을(를) 자동 배치에 다시 넣기',
+  'Leave {name} out of the fills': '{name}을(를) 자동 배치에서 빼기',
+  'Left out of the fills, for every plan. Press to put them back.':
+    '모든 계획의 자동 배치에서 빠져 있어요. 누르면 다시 넣습니다.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    '모든 계획의 자동 배치에서 뺍니다. 칸에 직접 고르는 건 그대로 됩니다.',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    '자동 배치는 {names}을(를) 건너뜁니다. 제외 목록에 있어요(멤버 목록의 ⊘).',
+  'Could not change the leave-out list: {error}': '제외 목록을 바꾸지 못했어요: {error}',
+  'Loading the leave-out list…': '뺄 멤버 목록을 불러오는 중…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    '뺄 멤버 목록을 불러오지 못해 빈 기지를 배정할 수 없습니다: {error}. 「빈 기지를 지금 배정」을 끄면 배정하지 않고 계획을 만들 수 있습니다.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    '뺄 멤버 목록을 불러오지 못해 자동 채우기를 껐습니다: {error}. 멤버를 직접 배치하는 것은 됩니다.',
 };

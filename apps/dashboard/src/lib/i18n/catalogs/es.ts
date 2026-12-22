@@ -3499,4 +3499,21 @@ export const es: Catalog = {
   "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
     'Oleadas resistidas es la última oleada que la ciudad del miembro despejó antes de caer por primera vez; 14+ significa que resistió hasta la 14 y no se vio el final. Refuerzos son las ciudades de otros miembros, y las oleadas, donde se vieron luchar las marchas del miembro: 3 · 11 son tres ciudades en once oleadas. Ambos salen del flujo de batalla que vio el cliente del recolector: un guion es una ciudad que no vio, no una ciudad que no resistió nada.',
   'Members helped: {members} · waves: {waves}': 'Miembros ayudados: {members} · oleadas: {waves}',
+  '{count} left out': '{count} excluidos',
+  'left out': 'excluido',
+  'Put {name} back in the fills': 'Volver a incluir a {name} en los rellenos',
+  'Leave {name} out of the fills': 'Excluir a {name} de los rellenos',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Excluido de los rellenos, en todos los planes. Pulsa para volver a incluirlo.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    'Excluirlo de los rellenos, en todos los planes. Elegirlo a mano sigue funcionando.',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    'Los rellenos omiten a {names}: están en la lista de excluidos (⊘ en la lista de miembros).',
+  'Could not change the leave-out list: {error}':
+    'No se pudo cambiar la lista de excluidos: {error}',
+  'Loading the leave-out list…': 'Cargando la lista de excluidos…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'No se pudo cargar la lista de excluidos, así que no se pueden repartir las bases vacías: {error}. Desmarca «Asignar ya las bases vacías» para crear el plan sin eso.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'No se pudo cargar la lista de excluidos, así que el relleno está desactivado: {error}. Colocar miembros a mano sigue funcionando.',
 };

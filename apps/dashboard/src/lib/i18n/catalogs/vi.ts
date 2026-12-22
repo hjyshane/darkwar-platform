@@ -3467,4 +3467,20 @@ export const vi: Catalog = {
   "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
     'Đợt giữ được là đợt cuối cùng thành của thành viên đẩy lùi trước khi thất thủ lần đầu; 14+ nghĩa là giữ đến đợt 14 và không thấy kết thúc. Tiếp viện là các thành của thành viên khác, và các đợt, mà đạo quân của thành viên được thấy chiến đấu: 3 · 11 là ba thành qua mười một đợt. Cả hai đến từ luồng chiến đấu mà client của bộ thu thập thấy, nên dấu — là thành không thấy, không phải thành không giữ được gì.',
   'Members helped: {members} · waves: {waves}': 'Thành viên được giúp: {members} · đợt: {waves}',
+  '{count} left out': '{count} người bị loại',
+  'left out': 'bị loại',
+  'Put {name} back in the fills': 'Đưa {name} trở lại các lần xếp tự động',
+  'Leave {name} out of the fills': 'Loại {name} khỏi các lần xếp tự động',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Đã bị loại khỏi các lần xếp tự động của mọi kế hoạch. Nhấn để đưa trở lại.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    'Loại khỏi các lần xếp tự động của mọi kế hoạch. Vẫn có thể chọn thủ công.',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    'Các lần xếp tự động bỏ qua {names}: họ nằm trong danh sách loại trừ (⊘ trong danh sách thành viên).',
+  'Could not change the leave-out list: {error}': 'Không thể thay đổi danh sách loại trừ: {error}',
+  'Loading the leave-out list…': 'Đang tải danh sách loại trừ…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'Không tải được danh sách loại trừ nên chưa thể chia căn cứ trống: {error}. Bỏ chọn “Phân các căn cứ trống ngay” để tạo kế hoạch mà không chia.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'Không tải được danh sách loại trừ nên tính năng tự điền đã tắt: {error}. Vẫn có thể xếp thành viên bằng tay.',
 };

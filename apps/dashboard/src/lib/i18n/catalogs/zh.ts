@@ -3372,4 +3372,20 @@ export const zh: Catalog = {
   "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
     '守住波数是成员的城市第一次失守前最后守住的一波；14+ 表示守到第 14 波且未看到结局。增援是成员的行军被看到作战的其他成员城市和波数：3 · 11 表示 3 座城市、11 波。两者都来自采集器客户端看到的战斗流，所以 — 是没看到的城市，不是什么都没守住的城市。',
   'Members helped: {members} · waves: {waves}': '帮助的成员：{members} · 波数：{waves}',
+  '{count} left out': '{count} 人被排除',
+  'left out': '已排除',
+  'Put {name} back in the fills': '将 {name} 重新加入自动分配',
+  'Leave {name} out of the fills': '将 {name} 排除在自动分配之外',
+  'Left out of the fills, for every plan. Press to put them back.':
+    '所有方案的自动分配都会跳过此人。点击重新加入。',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    '在所有方案的自动分配中跳过此人。手动选择仍然可以。',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    '自动分配会跳过 {names}：他们在排除名单上（成员列表中的 ⊘）。',
+  'Could not change the leave-out list: {error}': '无法修改排除名单：{error}',
+  'Loading the leave-out list…': '正在加载排除名单…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    '无法加载排除名单，因此不能分配空基地：{error}。取消勾选“现在分配空基地”即可不分配直接创建计划。',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    '无法加载排除名单，因此自动填充已关闭：{error}。手动放置成员仍然可以。',
 };

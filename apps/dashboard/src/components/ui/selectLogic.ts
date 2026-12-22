@@ -106,3 +106,40 @@ export function typeaheadIndex(
   }
   return -1;
 }
+
+/** The options a search box keeps, as indices into `options`: every option
+ * whose text contains the query, case and accents aside. An empty query keeps
+ * them all. */
+export function matchingIndices(options: readonly SelectOption[], query: string): number[] {
+  const fold = (text: string) =>
+    text
+      .normalize('NFKD')
+      .replace(/\p{M}+/gu, '')
+      .toLocaleLowerCase();
+  const needle = fold(query.trim());
+  return options.flatMap((option, i) =>
+    needle === '' || fold(option.text).includes(needle) ? [i] : [],
+  );
+}
+
+/** Like `moveActive`, but only through `visible` (indices into `options`, in
+ * order), the options a search left on screen. From an index that is not
+ * visible, the first or last visible enabled option. */
+export function moveWithin(
+  options: readonly SelectOption[],
+  visible: readonly number[],
+  from: number,
+  delta: 1 | -1,
+): number {
+  const at = visible.indexOf(from);
+  const enabled = (i: number | undefined) => i !== undefined && !options[i]?.disabled;
+  if (at < 0) {
+    const order = delta === 1 ? visible : [...visible].reverse();
+    return order.find(enabled) ?? from;
+  }
+  for (let k = at + delta; k >= 0 && k < visible.length; k += delta) {
+    const i = visible[k];
+    if (enabled(i)) return i as number;
+  }
+  return from;
+}

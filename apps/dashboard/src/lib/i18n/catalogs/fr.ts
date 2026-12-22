@@ -3516,4 +3516,21 @@ export const fr: Catalog = {
   "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
     "Vagues tenues : la dernière vague que la ville du membre a repoussée avant de tomber pour la première fois ; 14+ signifie qu'elle a tenu jusqu'à 14 et que la fin n'a pas été vue. Renforts : les villes des autres membres, et les vagues, où les marches du membre ont été vues combattre ; 3 · 11 signifie trois villes sur onze vagues. Les deux viennent du flux de combat vu par le client du collecteur : un tiret est une ville qu'il n'a pas vue, pas une ville qui n'a rien tenu.",
   'Members helped: {members} · waves: {waves}': 'Membres aidés : {members} · vagues : {waves}',
+  '{count} left out': '{count} exclu(s)',
+  'left out': 'exclu',
+  'Put {name} back in the fills': 'Remettre {name} dans les remplissages',
+  'Leave {name} out of the fills': 'Exclure {name} des remplissages',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Exclu des remplissages, pour chaque plan. Appuyez pour le remettre.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    "L'exclure des remplissages, pour chaque plan. Le choisir à la main reste possible.",
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    "Les remplissages ignorent {names} : ils sont sur la liste d'exclusion (⊘ dans la liste des membres).",
+  'Could not change the leave-out list: {error}':
+    "Impossible de modifier la liste d'exclusion : {error}",
+  'Loading the leave-out list…': 'Chargement de la liste des exclus…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'Impossible de charger la liste des exclus, les bases vides ne peuvent donc pas être distribuées : {error}. Décochez « Attribuer les bases vides maintenant » pour créer le plan sans cela.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'Impossible de charger la liste des exclus, le remplissage automatique est donc désactivé : {error}. Placer les membres à la main fonctionne toujours.',
 };

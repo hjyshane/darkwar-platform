@@ -3362,6 +3362,8 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   [['hive', 'formations', 580], HIVE_FORMATIONS],
   [['hive', 'board', HIVE_FORMATION_ID], HIVE_SLOTS],
   [['hive', 'members'], HIVE_MEMBERS],
+  // The leave-out list (0413): Dex, the farm account, skipped by every fill.
+  [['hive', 'leaveOut'], new Set([PLAYER.dex])],
   // What an officer's hive screen asks for: live and recently deleted plans
   // in one response (0330).
   [

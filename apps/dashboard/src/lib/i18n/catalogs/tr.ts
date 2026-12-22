@@ -3475,4 +3475,21 @@ export const tr: Catalog = {
   "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
     "Dayanılan dalga, üyenin şehrinin ilk düşmeden önce temizlediği son dalgadır; 14+ ise 14'e kadar dayandığı ve sonunun görülmediği anlamına gelir. Takviye, üyenin yürüyüşlerinin savaşırken görüldüğü diğer üyelerin şehirleri ve dalgalarıdır: 3 · 11, on bir dalgada üç şehir demektir. İkisi de toplayıcının istemcisinin gördüğü savaş akışından gelir; tire, hiçbir şeye dayanamamış değil, görülmemiş bir şehirdir.",
   'Members helped: {members} · waves: {waves}': 'Yardım edilen üye: {members} · dalga: {waves}',
+  '{count} left out': '{count} hariç',
+  'left out': 'hariç',
+  'Put {name} back in the fills': '{name} adlı oyuncuyu doldurmalara geri al',
+  'Leave {name} out of the fills': '{name} adlı oyuncuyu doldurmalardan çıkar',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Tüm planlarda doldurmalardan çıkarıldı. Geri almak için basın.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    'Tüm planlarda doldurmalardan çıkar. Elle seçmek yine de mümkün.',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    'Doldurmalar {names} oyuncularını atlar: hariç tutulanlar listesindeler (üye listesinde ⊘).',
+  'Could not change the leave-out list: {error}':
+    'Hariç tutulanlar listesi değiştirilemedi: {error}',
+  'Loading the leave-out list…': 'Dışarıda bırakılanlar listesi yükleniyor…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'Dışarıda bırakılanlar listesi yüklenemedi, bu yüzden boş üsler dağıtılamıyor: {error}. Planı bunsuz oluşturmak için “Boş üsleri şimdi dağıt” seçimini kaldırın.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'Dışarıda bırakılanlar listesi yüklenemedi, bu yüzden doldurma kapalı: {error}. Üyeleri elle yerleştirmek yine çalışır.',
 };

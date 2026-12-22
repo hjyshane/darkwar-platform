@@ -6215,6 +6215,32 @@ button.tile-grid:hover:not(:disabled) {
   font-family: var(--font-mono);
 }
 
+/* The leave-out toggle (0413): quiet until pressed, then the warning colour,
+ * so a list of who the fills skip reads at a glance. */
+.hive-palette__skip {
+  flex: none;
+  padding: 0 var(--space-1);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+.hive-palette__skip[aria-pressed="true"] {
+  background: var(--warn-bg);
+  border-color: var(--warn-fg);
+  color: var(--warn-fg);
+}
+
+.hive-palette__member--out .hive-palette__name {
+  color: var(--fg-muted);
+}
+
+.hive-palette__out {
+  flex: none;
+  color: var(--warn-fg);
+  font-size: var(--text-xs);
+}
+
 .hive-count {
   font-size: var(--text-sm);
   color: var(--fg-muted);
@@ -8071,6 +8097,36 @@ button.calendar-bar:focus-visible,
   position: fixed;
   white-space: nowrap;
   z-index: 100;
+}
+
+/* With a search box (Select's `search`): the box stays put at the top and
+ * only the options scroll. */
+.select-pop--search {
+  display: flex;
+  flex-direction: column;
+  max-height: 20rem;
+  overflow: hidden;
+}
+
+.select-search {
+  flex: none;
+  margin-bottom: var(--space-1);
+  min-width: 12rem;
+  width: 100%;
+}
+
+.select-list {
+  list-style: none;
+  margin: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.select-empty {
+  color: var(--fg-muted);
+  padding: var(--space-1) var(--space-3);
+  white-space: normal;
 }
 
 .select-option {

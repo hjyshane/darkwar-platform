@@ -3508,4 +3508,21 @@ export const it: Catalog = {
   "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
     "Ondate rette è l'ultima ondata che la città del membro ha respinto prima di cadere la prima volta; 14+ significa che ha retto fino alla 14 e la fine non è stata vista. Rinforzi sono le città degli altri membri, e le ondate, in cui le marce del membro sono state viste combattere: 3 · 11 sono tre città in undici ondate. Entrambi vengono dal flusso di battaglia visto dal client del collettore: un trattino è una città non vista, non una città che non ha retto nulla.",
   'Members helped: {members} · waves: {waves}': 'Membri aiutati: {members} · ondate: {waves}',
+  '{count} left out': '{count} esclusi',
+  'left out': 'escluso',
+  'Put {name} back in the fills': 'Rimetti {name} nei riempimenti',
+  'Leave {name} out of the fills': 'Escludi {name} dai riempimenti',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Escluso dai riempimenti, per ogni piano. Premi per rimetterlo.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    'Escludilo dai riempimenti, per ogni piano. Sceglierlo a mano funziona ancora.',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    "I riempimenti saltano {names}: sono nell'elenco degli esclusi (⊘ nell'elenco dei membri).",
+  'Could not change the leave-out list: {error}':
+    "Impossibile modificare l'elenco degli esclusi: {error}",
+  'Loading the leave-out list…': "Caricamento dell'elenco degli esclusi…",
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    "Impossibile caricare l'elenco degli esclusi, quindi le basi vuote non possono essere assegnate: {error}. Deseleziona “Assegna subito le basi vuote” per creare il piano senza.",
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    "Impossibile caricare l'elenco degli esclusi, quindi i riempimenti sono disattivati: {error}. Posizionare i membri a mano funziona ancora.",
 };
