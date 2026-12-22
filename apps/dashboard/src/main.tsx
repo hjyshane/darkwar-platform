@@ -1,9 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
+import { App, queryClient } from './App';
 import { TooltipLayer } from './components/ui/TooltipLayer';
 import './index.css';
 import './shell.css';
+import { followAllianceLinks } from './lib/allianceLink';
 import { pointAtIosManifest } from './lib/iosManifest';
 import { applyTheme, readTheme } from './lib/theme';
 
@@ -12,6 +13,7 @@ import { applyTheme, readTheme } from './lib/theme';
 // one first — the flash every themed site gets wrong once.
 applyTheme(readTheme());
 pointAtIosManifest();
+followAllianceLinks(() => void queryClient.invalidateQueries());
 
 const root = document.getElementById('root');
 if (root === null) {

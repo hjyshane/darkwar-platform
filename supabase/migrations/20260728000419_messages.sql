@@ -87,10 +87,23 @@ create table internal.message_recipients (
 );
 create index message_recipients_user_idx on internal.message_recipients (user_id, read_at);
 
+-- Which posts an account was pushed, for good: push_messages is a queue, emptied
+-- after 14 days, and "once" has no such end.
+create table internal.post_pushes (
+  board text not null,
+  post_id uuid not null,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  pushed_at timestamptz not null default now(),
+  primary key (board, post_id, user_id)
+);
+create index post_pushes_user_idx on internal.post_pushes (user_id);
+
+alter table internal.post_pushes enable row level security;
 alter table internal.push_mutes enable row level security;
 alter table internal.messages enable row level security;
 alter table internal.message_recipients enable row level security;
-revoke all on internal.push_mutes, internal.messages, internal.message_recipients
+revoke all on internal.push_mutes, internal.messages, internal.message_recipients,
+  internal.post_pushes
   from public, anon, authenticated;
 
 -- ------------------------------------------------------------------- topics
@@ -199,7 +212,7 @@ begin
   select k.user_id, k.player_id, 'gift_key',
          'gift_key:' || k.alliance_id || ':' || k.game_uid || ':'
            || extract(epoch from k.expired_at)::bigint,
-         jsonb_build_object('name', k.name, 'url', '#/account/gift-key'),
+         jsonb_build_object('name', k.name, 'url', internal.page_of('#/account/gift-key', k.alliance_id)),
          k.expired_at, now() + interval '1 day'
     from internal.gift_expired_keys() k
    where exists (select 1 from internal.push_subscriptions s where s.user_id = k.user_id)
@@ -260,6 +273,20 @@ as $$
    where r.alliance_id = p_alliance
 $$;
 
+-- A page's address, with the alliance it is a page OF. Somebody in two alliances
+-- may have the other one open, and its rows are hidden from there (0194); the
+-- site switches to this one first (allianceLink.ts).
+create function internal.page_of(p_url text, p_alliance uuid)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select p_url || case when p_alliance is null then ''
+                       when p_url like '%?%' then '&alliance=' || p_alliance
+                       else '?alliance=' || p_alliance end
+$$;
+
 -- Everybody somebody has let in: a role, or a membership.
 create function internal.site_accounts()
 returns table (user_id uuid)
@@ -284,8 +311,12 @@ as $$
 declare
   v_alliance uuid := public.active_alliance();
 begin
-  if not (public.has_permission('push.send') or public.has_permission('announcement.write')
-          or public.has_permission('guide.write')) then
+  -- Everybody push_post or send_message would let in.
+  if not (public.has_permission('push.send')
+          or public.has_permission('announcement.write')
+          or public.has_permission('announcement.edit')
+          or public.has_permission('guide.write')
+          or public.has_permission('guide.edit')) then
     raise exception 'sending a push needs an officer' using errcode = '42501';
   end if;
   return (
@@ -363,14 +394,20 @@ begin
     raise exception 'that post is not up' using errcode = 'P0002';
   end if;
 
+  with told as (
+    insert into internal.post_pushes (board, post_id, user_id)
+    select p_board, p_id, p.user_id
+      from internal.alliance_accounts(v_alliance) p
+     where internal.push_listens(p.user_id, 'posts')
+    on conflict do nothing
+    returning user_id)
   insert into internal.push_messages (user_id, kind, idempotency_key, data, expires_at)
   select p.user_id,
          case p_board when 'notices' then 'notice' else 'guide' end,
          p_board || ':' || p_id || ':' || p.user_id,
-         jsonb_build_object('name', left(v_title, 200), 'url', '#/' || p_board || '/' || p_id),
+         jsonb_build_object('name', left(v_title, 200), 'url', internal.page_of('#/' || p_board || '/' || p_id, v_alliance)),
          now() + interval '1 day'
-    from internal.alliance_accounts(v_alliance) p
-   where internal.push_listens(p.user_id, 'posts')
+    from told p
   on conflict (idempotency_key) do nothing;
   get diagnostics v_written = row_count;
   perform internal.push_kick();
@@ -405,6 +442,7 @@ begin
   if v_link is not null and v_link !~ '^#/[A-Za-z0-9/_?=&.-]{0,200}$' then
     raise exception 'the link must be a page of this site' using errcode = '22023';
   end if;
+  v_link := internal.page_of(v_link, p_alliance);
   if coalesce(cardinality(p_users), 0) = 0 then
     raise exception 'nobody there has an account' using errcode = '22023';
   end if;
@@ -523,7 +561,8 @@ $$;
 
 -- ------------------------------------------------------------------ the box
 
--- p_box: 'in' or 'out'. The newest 200; one row per message.
+-- p_box: 'in' or 'out'. 200 at most, one row per message. Unread ones come before
+-- the cut, so opening the box always clears some of what the badge counts.
 create function public.my_messages(p_box text default 'in')
 returns table (
   message_id uuid, title text, body text, link text, sender_name text, audience text,
@@ -534,7 +573,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select * from (
+  select * from (select * from (
     select m.message_id, m.title, m.body, m.link, m.sender_name, m.audience,
            null::int[], null::text[], m.sent_at, r.read_at,
            m.sent_by is not null and m.sent_by <> auth.uid(), null::int, null::int
@@ -544,7 +583,7 @@ as $$
        and m.sent_at > now() - interval '30 days'
     union all
     select m.message_id, m.title, m.body, m.link, m.sender_name, m.audience,
-           m.ranks, m.to_names, m.sent_at, null, false, c.people, c.people_read
+           m.ranks, m.to_names, m.sent_at, null::timestamptz, false, c.people, c.people_read
       from internal.messages m
       cross join lateral (
         select count(*)::int as people, count(r.read_at)::int as people_read
@@ -552,8 +591,9 @@ as $$
      where p_box = 'out' and m.sent_by = auth.uid()
        and m.sent_at > now() - interval '30 days'
   ) box
-  order by box.sent_at desc
-  limit 200
+  order by (box.read_at is null) desc, box.sent_at desc
+  limit 200) shown
+  order by shown.sent_at desc
 $$;
 
 create function public.my_unread_messages()
@@ -653,6 +693,7 @@ revoke execute on function internal.detect_push_gift_keys() from public, anon, a
 revoke execute on function internal.push_listens(uuid, text) from public, anon, authenticated;
 revoke execute on function internal.alliance_accounts(uuid) from public, anon, authenticated;
 revoke execute on function internal.site_accounts() from public, anon, authenticated;
+revoke execute on function internal.page_of(text, uuid) from public, anon, authenticated;
 revoke execute on function internal.post_message(
   text, uuid, text, text, text, int[], text[], uuid[]) from public, anon, authenticated;
 

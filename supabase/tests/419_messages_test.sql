@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(55);
+select plan(62);
 
 update public.alliances set is_own = false where is_own;
 delete from public.app_settings where key in ('own_alliance', 'discord_notifications');
@@ -121,7 +121,7 @@ select is(pg_temp.got('All'), '12', 'the push: only with a device');
 select is(pg_temp.box('R4s'), '13', 'the rank');
 select is(pg_temp.box('One'), '2', 'the chosen: a member of the other alliance is not reached');
 select is((select m.data - 'name' - 'id' from internal.push_messages m where m.data ->> 'name' = 'One'),
-  '{"by": "Hello", "url": "#/hive", "from": "U1"}'::jsonb, 'with the words, the link and who wrote it');
+  '{"by": "Hello", "url": "#/hive?alliance=00000000-0000-4000-8000-000000419a01", "from": "U1"}'::jsonb, 'with the words, the link and who wrote it');
 
 -- --------------------------------------------------------------------- the box
 
@@ -204,6 +204,45 @@ select throws_ok($$ select public.push_post('guides', '00000000-0000-4000-8000-0
 select pg_temp.act_as(2);
 select throws_ok($$ select public.push_post('guides', '00000000-0000-4000-8000-000000419e01') $$,
   '42501', null, 'nor by a member');
+reset role;
+select is((select count(distinct m.data ->> 'url') || min(m.data ->> 'url')
+             from internal.push_messages m where m.kind = 'guide'),
+  '1#/guides/00000000-0000-4000-8000-000000419e01?alliance=00000000-0000-4000-8000-000000419a01',
+  'it opens in the alliance it is from');
+delete from internal.push_messages where kind = 'guide';
+set local role authenticated;
+select pg_temp.act_as(1);
+select is(public.push_post('guides', '00000000-0000-4000-8000-000000419e01'), 0,
+  'still once after the queue has been emptied');
+select throws_ok('select * from internal.post_pushes', '42501', null, 'who was pushed is closed');
+reset role;
+
+-- An officer who may only edit guides may push one, so must see the numbers.
+update public.role_permissions set allowed = (capability = 'guide.edit')
+ where role = 'officer'
+   and capability in ('push.send', 'announcement.write', 'announcement.edit', 'guide.write', 'guide.edit');
+set local role authenticated;
+select pg_temp.act_as(1);
+select is(public.has_permission('guide.edit') and not public.has_permission('guide.write'), true,
+  'a guide editor, and no more');
+select lives_ok('select public.push_reach()', 'reads how many a push would reach');
+reset role;
+
+-- ------------------------------------------------------------- a very full box
+
+insert into internal.messages (message_id, audience, title, body, sender_name, sent_at)
+select ('00000000-0000-4000-9000-' || lpad(n::text, 12, '0'))::uuid, 'site', 'Bulk', 'x', 'x',
+       now() - n * interval '1 minute'
+  from generate_series(1, 201) n;
+insert into internal.message_recipients (message_id, user_id, read_at)
+select m.message_id, '00000000-0000-4000-8000-000000419d04',
+       case when m.sent_at > now() - interval '201 minutes' then now() end
+  from internal.messages m where m.title = 'Bulk';
+set local role authenticated;
+select pg_temp.act_as(4);
+select is((select count(*) from public.my_messages('in')), 200::bigint, 'the box shows 200');
+select is((select count(*) from public.my_messages('in') m where m.title = 'Bulk' and m.read_at is null),
+  1::bigint, 'the unread one among them, though it is the oldest');
 reset role;
 
 -- ------------------------------------------------------------------ gift keys

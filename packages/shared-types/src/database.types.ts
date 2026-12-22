@@ -14305,10 +14305,7 @@ export type Database = {
           ttl: number
         }[]
       }
-      push_post: {
-        Args: { p_board: string; p_id: string }
-        Returns: number
-      }
+      push_post: { Args: { p_board: string; p_id: string }; Returns: number }
       push_reach: { Args: never; Returns: Json }
       push_roster: {
         Args: never
