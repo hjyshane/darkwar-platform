@@ -3521,4 +3521,9 @@ export const fr: Catalog = {
     "Les remplissages ignorent {names} : ils sont sur la liste d'exclusion (⊘ dans la liste des membres).",
   'Could not change the leave-out list: {error}':
     "Impossible de modifier la liste d'exclusion : {error}",
+  'Loading the leave-out list…': 'Chargement de la liste des exclus…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'Impossible de charger la liste des exclus, les bases vides ne peuvent donc pas être distribuées : {error}. Décochez « Attribuer les bases vides maintenant » pour créer le plan sans cela.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'Impossible de charger la liste des exclus, le remplissage automatique est donc désactivé : {error}. Placer les membres à la main fonctionne toujours.',
 };

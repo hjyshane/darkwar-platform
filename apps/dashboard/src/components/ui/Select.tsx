@@ -255,6 +255,11 @@ export function Select({
   /** Keys in the search box: the arrows, Enter and Esc drive the list; every
    * other key types. */
   function onSearchKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    // An IME (Korean, Chinese, Japanese) uses Enter and the arrows to pick a
+    // candidate while it composes: those keys are the IME's, not the list's,
+    // or Enter would choose a member before the name is typed (SheetGrid and
+    // CommandPalette guard the same way; 229 is Safari's composing keyCode).
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     const { key } = event;
     if (key === 'ArrowDown' || key === 'ArrowUp') {
       event.preventDefault();

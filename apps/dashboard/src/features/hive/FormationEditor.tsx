@@ -467,6 +467,9 @@ export function FormationEditor({
   // The players the fills skip (0413), shared by the alliance's planners.
   const leaveOutQuery = useLeaveOut();
   const leaveOut = leaveOutQuery.data ?? NOBODY;
+  // The fills wait for the list: before it loads, NOBODY would deal the very
+  // players the planners took out. Once loaded, a failed refresh keeps it.
+  const leaveOutReady = leaveOutQuery.data !== undefined;
   const leaveOutChange = useMutation({
     mutationFn: ({ playerId, out }: { playerId: string; out: boolean }) =>
       setLeftOut(playerId, out),
@@ -1544,6 +1547,7 @@ export function FormationEditor({
    * member who is not pinned is dealt again from the top. Pins hold either
    * way. */
   function fill(keepPlaced: boolean) {
+    if (!leaveOutReady) return;
     const held = keepPlaced ? new Map([...assignments, ...pinned]) : pinned;
     // The leave-out list (0413) takes people out of the deal, not off the
     // plan: whoever a fill keeps where they are stays in the pool, or
@@ -2404,16 +2408,27 @@ export function FormationEditor({
                   latecomer added to a finished plan moved half the hive. It
                   now leaves everybody placed where they are; re-dealing is
                   its own button and says so. */}
-              <button onClick={() => fill(true)} type="button">
+              <button disabled={!leaveOutReady} onClick={() => fill(true)} type="button">
                 {t('Fill the empty tiles')}
               </button>
-              <button onClick={() => fill(false)} type="button">
+              <button disabled={!leaveOutReady} onClick={() => fill(false)} type="button">
                 {t('Re-deal everyone not pinned')}
               </button>
               <button onClick={() => setAssignments(new Map())} type="button">
                 {t('Empty every tile')}
               </button>
             </div>
+            {!leaveOutReady &&
+              (leaveOutQuery.isError ? (
+                <p className="error">
+                  {t(
+                    'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.',
+                    { error: leaveOutQuery.error.message },
+                  )}
+                </p>
+              ) : (
+                <p className="subtle">{t('Loading the leave-out list…')}</p>
+              ))}
             {leftOut.length > 0 && (
               <p className="subtle hive-leave-out-note">
                 {t(

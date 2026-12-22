@@ -3377,4 +3377,9 @@ export const zh: Catalog = {
   'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
     '自动分配会跳过 {names}：他们在排除名单上（成员列表中的 ⊘）。',
   'Could not change the leave-out list: {error}': '无法修改排除名单：{error}',
+  'Loading the leave-out list…': '正在加载排除名单…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    '无法加载排除名单，因此不能分配空基地：{error}。取消勾选“现在分配空基地”即可不分配直接创建计划。',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    '无法加载排除名单，因此自动填充已关闭：{error}。手动放置成员仍然可以。',
 };

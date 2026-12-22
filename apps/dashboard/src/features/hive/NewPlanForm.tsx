@@ -42,6 +42,7 @@ import {
   copyDraft,
   dealDraft,
   mapDraft,
+  needsLeaveOut,
   needsRoster,
   parseLayoutFile,
   placeDraft,
@@ -127,7 +128,8 @@ export function NewPlanForm({
 
   const roster = useAssignableMembers();
   const members = roster.data ?? [];
-  const leaveOut = useLeaveOut().data;
+  const leaveOutQuery = useLeaveOut();
+  const leaveOut = leaveOutQuery.data;
   const templates = useTemplates().data ?? [];
   const suggested = t('Formation {number}', {
     number: plans.filter((plan) => plan.serverId === serverId).length + 1,
@@ -244,9 +246,14 @@ export function NewPlanForm({
   const filled = new Set(dealt.placements.keys());
   const waitingForRoster =
     needsRoster({ source, basesTyped, copyPeople, deal }) && !roster.isSuccess;
+  // A list that loaded once and failed to refresh is still the list.
+  const waitingForLeaveOut = needsLeaveOut({ source, deal }) && leaveOut === undefined;
   // One gate for the button and for Enter in the fields above it.
   const canCreate =
-    anchorOk && !waitingForRoster && !(source !== 'empty' && placed.tiles.length === 0);
+    anchorOk &&
+    !waitingForRoster &&
+    !waitingForLeaveOut &&
+    !(source !== 'empty' && placed.tiles.length === 0);
   const baseCount = placed.tiles.filter(isMemberBase).length;
 
   const create = useMutation({
@@ -576,6 +583,17 @@ export function NewPlanForm({
           </p>
         ) : (
           <p className="subtle">{t('Loading the members…')}</p>
+        ))}
+      {waitingForLeaveOut &&
+        (leaveOutQuery.isError ? (
+          <p className="error">
+            {t(
+              'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.',
+              { error: leaveOutQuery.error.message },
+            )}
+          </p>
+        ) : (
+          <p className="subtle">{t('Loading the leave-out list…')}</p>
         ))}
       <div className="hive-actions">
         <button

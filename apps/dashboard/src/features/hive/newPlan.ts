@@ -50,6 +50,14 @@ export type PlanSource = 'preset' | 'template' | 'map' | 'copy' | 'file' | 'empt
  * with no count typed would draw 80 bases, nobody would be handed one, the
  * map would find no members, and a copy with its people would drop them all,
  * every one of them quietly. */
+/** Whether creating waits for the leave-out list (0413): only when members
+ * are dealt onto the draft. Dealing without it would hand tiles to the very
+ * players the planners took out of every deal, and nothing on screen would
+ * say so -- the list is not "empty" until it has loaded. */
+export function needsLeaveOut(choice: { source: PlanSource; deal: boolean }): boolean {
+  return choice.source !== 'empty' && choice.deal;
+}
+
 export function needsRoster(choice: {
   source: PlanSource;
   /** A base count was typed, so the preset is not sized by the roster. */

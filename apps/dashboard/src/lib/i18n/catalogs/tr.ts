@@ -3481,4 +3481,9 @@ export const tr: Catalog = {
     'Doldurmalar {names} oyuncularını atlar: hariç tutulanlar listesindeler (üye listesinde ⊘).',
   'Could not change the leave-out list: {error}':
     'Hariç tutulanlar listesi değiştirilemedi: {error}',
+  'Loading the leave-out list…': 'Dışarıda bırakılanlar listesi yükleniyor…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'Dışarıda bırakılanlar listesi yüklenemedi, bu yüzden boş üsler dağıtılamıyor: {error}. Planı bunsuz oluşturmak için “Boş üsleri şimdi dağıt” seçimini kaldırın.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'Dışarıda bırakılanlar listesi yüklenemedi, bu yüzden doldurma kapalı: {error}. Üyeleri elle yerleştirmek yine çalışır.',
 };

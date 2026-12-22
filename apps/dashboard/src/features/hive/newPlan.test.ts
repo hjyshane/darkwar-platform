@@ -14,6 +14,7 @@ import {
   dealPool,
   layoutFile,
   mapDraft,
+  needsLeaveOut,
   needsRoster,
   parseLayoutFile,
   placeDraft,
@@ -341,5 +342,20 @@ describe('whether creating has to wait for the roster', () => {
 
   test('nor does an empty plan, dealing ticked or not', () => {
     expect(choice({ source: 'empty', deal: true })).toBe(false);
+  });
+});
+
+describe('whether creating has to wait for the leave-out list', () => {
+  // Before it loads the deal would treat it as empty and hand tiles to the
+  // players the planners took out (Codex review on #796).
+  test('dealing waits for it, from any source that draws bases', () => {
+    for (const source of ['preset', 'template', 'map', 'copy', 'file'] as const) {
+      expect(needsLeaveOut({ source, deal: true })).toBe(true);
+    }
+  });
+
+  test('not dealing, or an empty plan, does not', () => {
+    expect(needsLeaveOut({ source: 'copy', deal: false })).toBe(false);
+    expect(needsLeaveOut({ source: 'empty', deal: true })).toBe(false);
   });
 });

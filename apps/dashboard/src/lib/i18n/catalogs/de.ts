@@ -3507,4 +3507,9 @@ export const de: Catalog = {
     'Die Füllungen überspringen {names}: Sie stehen auf der Ausnahmeliste (⊘ in der Mitgliederliste).',
   'Could not change the leave-out list: {error}':
     'Die Ausnahmeliste konnte nicht geändert werden: {error}',
+  'Loading the leave-out list…': 'Ausnahmeliste wird geladen…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'Die Ausnahmeliste konnte nicht geladen werden, daher können die leeren Basen nicht verteilt werden: {error}. Deaktiviere „Leere Basen jetzt verteilen“, um den Plan ohne das zu erstellen.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'Die Ausnahmeliste konnte nicht geladen werden, daher ist das Auffüllen aus: {error}. Mitglieder von Hand platzieren geht weiterhin.',
 };

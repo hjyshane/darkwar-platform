@@ -3504,4 +3504,9 @@ export const es: Catalog = {
     'Los rellenos omiten a {names}: están en la lista de excluidos (⊘ en la lista de miembros).',
   'Could not change the leave-out list: {error}':
     'No se pudo cambiar la lista de excluidos: {error}',
+  'Loading the leave-out list…': 'Cargando la lista de excluidos…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'No se pudo cargar la lista de excluidos, así que no se pueden repartir las bases vacías: {error}. Desmarca «Asignar ya las bases vacías» para crear el plan sin eso.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'No se pudo cargar la lista de excluidos, así que el relleno está desactivado: {error}. Colocar miembros a mano sigue funcionando.',
 };

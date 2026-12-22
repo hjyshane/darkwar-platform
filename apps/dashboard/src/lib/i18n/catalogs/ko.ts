@@ -3454,4 +3454,9 @@ export const ko: Catalog = {
   'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
     '자동 배치는 {names}을(를) 건너뜁니다. 제외 목록에 있어요(멤버 목록의 ⊘).',
   'Could not change the leave-out list: {error}': '제외 목록을 바꾸지 못했어요: {error}',
+  'Loading the leave-out list…': '뺄 멤버 목록을 불러오는 중…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    '뺄 멤버 목록을 불러오지 못해 빈 기지를 배정할 수 없습니다: {error}. 「빈 기지를 지금 배정」을 끄면 배정하지 않고 계획을 만들 수 있습니다.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    '뺄 멤버 목록을 불러오지 못해 자동 채우기를 껐습니다: {error}. 멤버를 직접 배치하는 것은 됩니다.',
 };

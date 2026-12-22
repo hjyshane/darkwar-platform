@@ -3513,4 +3513,9 @@ export const it: Catalog = {
     "I riempimenti saltano {names}: sono nell'elenco degli esclusi (⊘ nell'elenco dei membri).",
   'Could not change the leave-out list: {error}':
     "Impossibile modificare l'elenco degli esclusi: {error}",
+  'Loading the leave-out list…': "Caricamento dell'elenco degli esclusi…",
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    "Impossibile caricare l'elenco degli esclusi, quindi le basi vuote non possono essere assegnate: {error}. Deseleziona “Assegna subito le basi vuote” per creare il piano senza.",
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    "Impossibile caricare l'elenco degli esclusi, quindi i riempimenti sono disattivati: {error}. Posizionare i membri a mano funziona ancora.",
 };

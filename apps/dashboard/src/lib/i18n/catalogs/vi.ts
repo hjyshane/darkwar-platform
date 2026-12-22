@@ -3472,4 +3472,9 @@ export const vi: Catalog = {
   'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
     'Các lần xếp tự động bỏ qua {names}: họ nằm trong danh sách loại trừ (⊘ trong danh sách thành viên).',
   'Could not change the leave-out list: {error}': 'Không thể thay đổi danh sách loại trừ: {error}',
+  'Loading the leave-out list…': 'Đang tải danh sách loại trừ…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'Không tải được danh sách loại trừ nên chưa thể chia căn cứ trống: {error}. Bỏ chọn “Phân các căn cứ trống ngay” để tạo kế hoạch mà không chia.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'Không tải được danh sách loại trừ nên tính năng tự điền đã tắt: {error}. Vẫn có thể xếp thành viên bằng tay.',
 };

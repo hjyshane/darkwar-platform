@@ -184,6 +184,21 @@ describe('Select with a search box', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
     expect(document.activeElement).toBe(trigger);
   });
+  it('leaves Enter and the arrows to an IME that is composing a name', () => {
+    const { trigger, onChange } = setupSearch();
+    fireEvent.click(trigger);
+    const box = screen.getByRole('searchbox', { name: 'Find a member' });
+    fireEvent.change(box, { target: { value: 'an' } });
+    // The IME confirms a candidate with Enter: not a choice from the list.
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(box, { key: 'ArrowDown', isComposing: true });
+    fireEvent.keyDown(box, { key: 'Enter', keyCode: 229 });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('listbox')).toBeTruthy();
+    // Composition over, Enter chooses the first match, not the second.
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(onChange).toHaveBeenCalledWith('p1');
+  });
   it('a letter on the closed control opens it with that letter searched', () => {
     const { trigger, onChange } = setupSearch();
     fireEvent.keyDown(trigger, { key: 'b' });
