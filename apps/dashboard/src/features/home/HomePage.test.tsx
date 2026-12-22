@@ -11,6 +11,8 @@ const mock = vi.hoisted(() => ({
   zone: 'Asia/Seoul',
   times: [] as unknown[],
   failed: false,
+  seasonsFailed: false,
+  seasons: [] as unknown[],
   refetches: 0,
 }));
 
@@ -59,7 +61,10 @@ vi.mock('../calendar/categories', async () => {
 });
 vi.mock('../../lib/seasons', async (original) => ({
   ...(await original<typeof import('../../lib/seasons')>()),
-  useSeasons: () => ({ data: [] }),
+  useSeasons: () =>
+    mock.seasonsFailed
+      ? { isError: true, refetch: () => mock.refetches++ }
+      : { data: mock.seasons },
 }));
 vi.mock('../overview/AnnouncementsBlock', () => ({ AnnouncementsBlock: () => <p>notices</p> }));
 vi.mock('../overview/GuidesBlock', () => ({ GuidesBlock: () => <p>guides</p> }));
@@ -89,6 +94,8 @@ beforeEach(() => {
   mock.plans = [livePlan];
   mock.zone = 'Asia/Seoul';
   mock.times = [];
+  mock.seasons = [];
+  mock.seasonsFailed = false;
   const base = { label: '', spanX: 3, spanY: 3, kind: 'base', colour: null };
   mock.board = [
     { ...base, slotId: 's1', playerId: 'p1', x: 512, y: 300 },
@@ -161,6 +168,30 @@ describe('HomePage', () => {
     show();
     expect(screen.queryByText(/You are on Team A/)).toBeNull();
     expect(screen.queryByText('Black Gold · Team A')).toBeNull();
+  });
+
+  it("names the reader's own day where it is not the server's", () => {
+    vi.useFakeTimers({ now: new Date('2026-12-22T12:00:00Z'), toFake: ['Date'] });
+    try {
+      mock.seasons = [
+        { id: 4, name: 'Season 4', startsAt: '2026-11-09T02:00:00Z', endsAt: null, buildings: [] },
+      ];
+      show();
+      // Tomorrow's bursts, Wednesday in server time: 00:15 and 09:15 are still
+      // Wednesday in Seoul, 17:15 is Thursday there.
+      expect(screen.getByText('11:15 · 20:15 · Thu 04:15 your time')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('says so when the seasons did not load, and asks again', () => {
+    mock.seasonsFailed = true;
+    mock.refetches = 0;
+    show();
+    expect(screen.getByText(/Could not load this week's events\./)).toBeTruthy();
+    screen.getByRole('button', { name: 'Try again' }).click();
+    expect(mock.refetches).toBe(1);
   });
 
   it('shows my Black Gold team and objective, and no upgrade card', () => {

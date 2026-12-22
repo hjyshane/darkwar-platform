@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { QueryProblem } from '../../components/QueryProblem';
 import { useNow } from '../../components/shell/useShellNav';
 import { rich, useT } from '../../lib/i18n';
+import type { Translate } from '../../lib/i18n/core';
 import { FALLBACK_SEASONS, useSeasons } from '../../lib/seasons';
 import { shareCoordinate } from '../../lib/shareCoordinate';
 import { SERVER_ZONE, browserZone, hasOwnClock, zonedDayKey, zonedTime } from '../../lib/timezone';
@@ -183,13 +184,7 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
   // Further off than tomorrow, it still gets its line: a team is signed up for
   // days ahead. With no next one there is no line at all.
   const later = next !== null && serverDay(next.startsAt) > tomorrow ? next : null;
-  // The weekday of the zone's own date: 23:00 server time on Saturday is
-  // already Sunday morning in Seoul, and each clock has to name its own day.
-  const when = (iso: string, zone: string) => {
-    const day = new Date(`${zonedDayKey(iso, zone)}T00:00:00Z`);
-    const weekday = t(WEEKDAYS[(day.getUTCDay() + 6) % 7] ?? '');
-    return `${weekday} ${zonedTime(iso, zone)}`;
-  };
+  const when = (iso: string, zone: string) => `${weekdayIn(iso, zone, t)} ${zonedTime(iso, zone)}`;
   const myTeam = (
     <span className="subtle home-day__note">
       {playerId === null
@@ -203,7 +198,8 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
         })}`}
     </span>
   );
-  const reads = [guide, times, bg, calendar];
+  // The seasons too: without them the season's own events are simply missing.
+  const reads = [guide, times, bg, calendar, seasons];
   return (
     <div className="panel home-card" data-tour="home-week">
       <h3 className="home-label">{t('Today and tomorrow')}</h3>
@@ -279,6 +275,13 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
   );
 }
 
+/** The weekday of the zone's own date: 23:00 server time on Saturday is already
+ * Sunday morning in Seoul, and each clock has to name its own day. */
+function weekdayIn(iso: string, zone: string, t: Translate): string {
+  const day = new Date(`${zonedDayKey(iso, zone)}T00:00:00Z`);
+  return t(WEEKDAYS[(day.getUTCDay() + 6) % 7] ?? '');
+}
+
 /** Midnight at the end of a day is that day's 24:00, not the next one's 00:00. */
 function endClock(iso: string): string {
   const clock = zonedTime(iso, SERVER_ZONE);
@@ -291,7 +294,17 @@ function EventTimes({ event, localZone }: { event: DayEvent; localZone: string }
   if (event.times.length === 0) {
     return <span className="home-day__time subtle">{t('All day')}</span>;
   }
-  const clocks = (zone: string) => event.times.map((iso) => zonedTime(iso, zone)).join(' · ');
+  const clocks = (zone: string) =>
+    event.times
+      .map((iso) => {
+        // Under a server day's heading, a time on another day of the reader's
+        // own has to say which.
+        const sameDay = zonedDayKey(iso, zone) === zonedDayKey(iso, SERVER_ZONE);
+        return sameDay
+          ? zonedTime(iso, zone)
+          : `${weekdayIn(iso, zone, t)} ${zonedTime(iso, zone)}`;
+      })
+      .join(' · ');
   return (
     <span className="home-day__time">
       {clocks(SERVER_ZONE)}
