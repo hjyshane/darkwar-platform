@@ -3557,4 +3557,8 @@ export const de: Catalog = {
   'Use {hero}': '{hero} nutzen',
   'Add hero': 'Held hinzufügen',
   'Defends the city': 'Verteidigt die Stadt',
+  'No squads of {name} are known yet. Build them from heroes below.':
+    'Von {name} sind noch keine Trupps bekannt. Stell sie unten aus Helden zusammen.',
+  'The best found scores {best}. No squads of today to compare it with.':
+    'Das beste Ergebnis hat {best} Punkte. Es gibt keine heutigen Trupps zum Vergleichen.',
 };

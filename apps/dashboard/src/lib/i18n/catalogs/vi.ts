@@ -3520,4 +3520,8 @@ export const vi: Catalog = {
   'Use {hero}': 'Dùng {hero}',
   'Add hero': 'Thêm anh hùng',
   'Defends the city': 'Giữ thành',
+  'No squads of {name} are known yet. Build them from heroes below.':
+    'Chưa biết đội nào của {name}. Hãy lập đội từ anh hùng bên dưới.',
+  'The best found scores {best}. No squads of today to compare it with.':
+    'Kết quả tốt nhất tìm được là {best} điểm. Không có đội hiện nay để so sánh.',
 };

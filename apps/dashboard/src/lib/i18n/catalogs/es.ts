@@ -3553,4 +3553,8 @@ export const es: Catalog = {
   'Use {hero}': 'Usar {hero}',
   'Add hero': 'Añadir héroe',
   'Defends the city': 'Defiende la ciudad',
+  'No squads of {name} are known yet. Build them from heroes below.':
+    'Aún no se conoce ningún escuadrón de {name}. Fórmalos con los héroes de abajo.',
+  'The best found scores {best}. No squads of today to compare it with.':
+    'Lo mejor encontrado puntúa {best}. No hay escuadrones de hoy con los que compararlo.',
 };

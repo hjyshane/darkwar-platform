@@ -3529,4 +3529,8 @@ export const tr: Catalog = {
   'Use {hero}': '{hero} kullan',
   'Add hero': 'Kahraman ekle',
   'Defends the city': 'Şehri savunur',
+  'No squads of {name} are known yet. Build them from heroes below.':
+    '{name} için henüz bilinen bir takım yok. Aşağıda kahramanlardan takım kur.',
+  'The best found scores {best}. No squads of today to compare it with.':
+    'Bulunan en iyi sonuç {best} puan. Karşılaştırılacak bugünkü takım yok.',
 };

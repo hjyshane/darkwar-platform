@@ -12,7 +12,7 @@ import {
   starts,
   todayOf,
 } from './heroSquads';
-import { DEFAULT_PARAMS, type Member, PHASES, capOf, guardOk, sentSet } from './model';
+import { DEFAULT_PARAMS, type Member, PHASES, capOf, evaluate, guardOk, sentSet } from './model';
 
 // Heroes 1-20, three classes in turn, named H1..H20.
 const CATALOGUE = new Map<number, Hero>(
@@ -122,6 +122,35 @@ describe('the hero pool', () => {
       troopClass: 3,
     });
     expect(pool.heroes[0]).toMatchObject({ source: 'arena', seen: '2026-12-10' });
+  });
+
+  it('takes the later of two powers seen on one day, whichever read it was', () => {
+    const at = (arena: string, rally: string) => {
+      const base = row();
+      const garrison = base.garrison as NonNullable<GameMember['garrison']>;
+      const pool = heroPool(
+        {
+          ...base,
+          garrison: { ...garrison, seenAt: arena },
+          lineups: [
+            { ...lineup([1, 6, 7, 8, 9], 420, '2026-12-10', () => 5_000_000), seen_at: rally },
+          ],
+        },
+        CATALOGUE,
+      );
+      return pool.heroes.find((h) => h.id === 1);
+    };
+    // As the read writes them: fractions of a second or none, with an offset.
+    expect(at('2026-12-10T18:30:00.25+00:00', '2026-12-10T09:00:00+00:00')).toMatchObject({
+      power: powerOf(1),
+      seen: '2026-12-10',
+      source: 'arena',
+    });
+    expect(at('2026-12-10T09:00:00.25+00:00', '2026-12-10T18:30:00+00:00')).toMatchObject({
+      power: 5_000_000,
+      seen: '2026-12-10',
+      source: 'rally',
+    });
   });
 
   it('names the deck heroes it has no power for, as before 0417', () => {
@@ -329,6 +358,17 @@ describe('the search', () => {
     const plan = { h1: { A: 'weak', B: 'me' }, s1: { A: 'weak', B: null } };
     const { best } = await bestFromHeroes([...members, helper], plan, DEFAULT_PARAMS, 'me', pool);
     expect(best?.plan.h1).toEqual(plan.h1);
+  });
+
+  it('builds squads for somebody with none on record', async () => {
+    const members = alliance({ squads: [] });
+    const pool = heroPool(row(), CATALOGUE);
+    const { best, today } = await bestFromHeroes(members, {}, DEFAULT_PARAMS, 'me', pool);
+    expect(today).toBeNull();
+    expect(best?.member.squads.length).toBeGreaterThan(1);
+    expect(best?.total).toBeGreaterThan(
+      evaluate(members, {}, DEFAULT_PARAMS).members.me?.total ?? Number.POSITIVE_INFINITY,
+    );
   });
 
   it('has nothing to say with too few heroes or an unknown garrison', async () => {

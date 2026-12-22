@@ -92,6 +92,9 @@ export type HeroEdits = Readonly<Record<string, number | null>>;
 
 const day = (instant: string) => (/^\d{4}-\d{2}-\d{2}/.test(instant) ? instant.slice(0, 10) : '');
 
+/** A reading's moment, to tell two on the same day apart; 0 with no date. */
+const moment = (instant: string) => Date.parse(instant) || 0;
+
 /** ln f without the player's own level; null with no power to go on. */
 function shape(heroes: readonly { power: number; troopClass: number | null }[]): number | null {
   const sum = heroes.reduce((total, h) => total + h.power, 0);
@@ -138,18 +141,21 @@ export function heroPool(
 ): HeroPool {
   const classOf = (id: number) => catalogue?.get(id)?.troop_class ?? null;
   const pool = new Map<number, PoolHero>();
+  const newest = new Map<number, number>();
   const see = (id: number, power: number | undefined, at: string, source: 'rally' | 'arena') => {
-    const known = pool.get(id);
-    const seen = day(at);
-    if (power === undefined || (known !== undefined && (known.seen ?? '') >= seen)) {
+    // The whole instant: a hero upgraded between a march and an arena reading
+    // of the same day has two powers for that date.
+    const when = moment(at);
+    if (power === undefined || (newest.get(id) ?? Number.NEGATIVE_INFINITY) >= when) {
       return;
     }
+    newest.set(id, when);
     pool.set(id, {
       id,
       name: heroName(catalogue, id),
       troopClass: classOf(id),
       power,
-      seen,
+      seen: day(at),
       source,
     });
   };
@@ -373,7 +379,7 @@ export interface HeroSearch {
    * could be built or the city cannot keep its guard with anything tried. */
   best: HeroPlan | null;
   /** Today's lineups, costed the same way and placed as well as they can be;
-   * null when one of their heroes has no known power. */
+   * null when they have none on record, or a hero in them has no known power. */
   today: HeroPlan | null;
 }
 

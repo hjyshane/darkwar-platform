@@ -182,10 +182,14 @@ export function HeroSquadsView({
                   best: points(best.total),
                 })
               : today === null
-                ? t(
-                    "The best found scores {best}. Today's squads cannot be compared: a hero in them has no known power.",
-                    { best: points(best.total) },
-                  )
+                ? member.squads.length === 0
+                  ? t('The best found scores {best}. No squads of today to compare it with.', {
+                      best: points(best.total),
+                    })
+                  : t(
+                      "The best found scores {best}. Today's squads cannot be compared: a hero in them has no known power.",
+                      { best: points(best.total) },
+                    )
                 : t(
                     "Today's squads, placed as well as they can be, score {today}. The best found scores {best}, {gain} more.",
                     {

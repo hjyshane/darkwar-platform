@@ -3502,4 +3502,8 @@ export const ko: Catalog = {
   'Use {hero}': '{hero} 사용',
   'Add hero': '영웅 추가',
   'Defends the city': '도시 수비',
+  'No squads of {name} are known yet. Build them from heroes below.':
+    '{name} 님의 부대를 아직 몰라요. 아래에서 영웅으로 부대를 짜 보세요.',
+  'The best found scores {best}. No squads of today to compare it with.':
+    '찾은 최고 점수는 {best}이에요. 비교할 지금 부대가 없어요.',
 };

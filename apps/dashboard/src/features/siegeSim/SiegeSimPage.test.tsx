@@ -892,6 +892,52 @@ describe('squads from heroes', () => {
     expect(screen.queryByText('Use as my siege squads')).toBeNull();
   });
 
+  it('builds them for a member whose lineups all borrow from the arena deck', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    // Two deck heroes in every lineup: none counts as a squad beside the deck.
+    mock.game = [
+      {
+        ...gameRow(1001, 'Strong', 900_000_000),
+        lineups: [
+          seenLineup([1, 2, 6, 7, 8], 420, '2026-12-14'),
+          seenLineup([3, 4, 9, 11, 12], 380, '2026-12-13'),
+        ],
+      },
+      gameRow(1002, 'Friend', 300_000_000),
+    ];
+    await open();
+    expect(screen.getByRole('combobox', { name: 'Member' })).toHaveProperty('value', 'u1001');
+    expect(screen.getByText(/No squads of Strong are known yet/)).toBeTruthy();
+    expect(screen.getByText('Find my best')).toHaveProperty('disabled', true);
+    fireEvent.click(screen.getByText('Find the best squads'));
+    expect(await screen.findByText(/No squads of today to compare it with/)).toBeTruthy();
+    expect(screen.getByText('Use as my siege squads')).toBeTruthy();
+  });
+
+  it('lets somebody seen only in the arena type the rest of their heroes', async () => {
+    mock.game = [
+      { ...gameRow(1001, 'Strong', 900_000_000), lineups: [] },
+      gameRow(1002, 'Friend', 300_000_000),
+    ];
+    await open();
+    // Not the one the tab opens on while others have squads to place.
+    const members = screen.getByRole('combobox', { name: 'Member' });
+    expect(members).toHaveProperty('value', 'u1002');
+    fireEvent.change(members, { target: { value: 'u1001' } });
+    expect(screen.getByText(/5 heroes known: not enough/)).toBeTruthy();
+    const add = screen.getByRole('combobox', { name: 'Add hero' }) as HTMLSelectElement;
+    for (const id of [...add.options]
+      .map((o) => o.value)
+      .filter((v) => v !== '')
+      .slice(0, 5)) {
+      fireEvent.change(add, { target: { value: id } });
+      fireEvent.change(screen.getByPlaceholderText('6.1M'), { target: { value: '4.1M' } });
+      fireEvent.click(screen.getByText('Add'));
+    }
+    expect(screen.queryByText(/heroes known: not enough/)).toBeNull();
+    expect(screen.getByText('Find the best squads')).toHaveProperty('disabled', false);
+  });
+
   it('drops an answer once the heroes change, and keeps the change', async () => {
     await open();
     fireEvent.click(screen.getByText('Find the best squads'));

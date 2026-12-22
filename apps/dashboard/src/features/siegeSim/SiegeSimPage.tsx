@@ -421,12 +421,18 @@ function SiegeSim({
 
   // My best works on one member: the account's own character to begin with.
   const [chosen, setChosen] = useState<string | null>(null);
-  const candidates = members.filter((m) => m.gFull !== null && m.squads.length > 0);
+  // One with no squads on record can still have them built from heroes, as
+  // long as the game has shown something of them.
+  const rowOf = (m: Member | undefined) => gameRows.find((r) => r.gameUid === m?.gameUid);
+  const candidates = members.filter(
+    (m) => m.gFull !== null && (m.squads.length > 0 || rowOf(m) !== undefined),
+  );
   const who =
     candidates.find((m) => m.id === chosen) ??
     candidates.find((m) => m.id === ownable[0]?.member.id) ??
+    candidates.find((m) => m.squads.length > 0) ??
     candidates[0];
-  const whoRow = gameRows.find((r) => r.gameUid === who?.gameUid);
+  const whoRow = rowOf(who);
   const whoPlayer = ownable.find((x) => x.member.id === who?.id)?.playerId;
 
   const lastIndex = 24;
@@ -1113,6 +1119,7 @@ function MyBestView({
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const member = members.find((m) => m.id === who);
+  const nothingToPlace = member === undefined || member.squads.length === 0;
   // A result answers the plan, guard, members and teams it was searched
   // with. Once any of them changes (a preset, the guard, a hand edit, the
   // team switch) it is dropped from the screen, so "Use this" never brings
@@ -1210,18 +1217,21 @@ function MyBestView({
             </option>
           ))}
         </select>
-        <button disabled={busy || member === undefined} onClick={() => void find()} type="button">
+        <button disabled={busy || nothingToPlace} onClick={() => void find()} type="button">
           {t('Find my best')}
         </button>
-        <button
-          disabled={busy || member === undefined}
-          onClick={() => void compare()}
-          type="button"
-        >
+        <button disabled={busy || nothingToPlace} onClick={() => void compare()} type="button">
           {t('Which squad to keep home')}
         </button>
         {busy && <span className="note">{t('Working…')}</span>}
       </div>
+      {member && nothingToPlace && (
+        <p className="note">
+          {t('No squads of {name} are known yet. Build them from heroes below.', {
+            name: member.name,
+          })}
+        </p>
+      )}
       {member && best && (
         <>
           <p>

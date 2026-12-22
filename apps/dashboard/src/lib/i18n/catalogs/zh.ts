@@ -3425,4 +3425,8 @@ export const zh: Catalog = {
   'Use {hero}': '使用 {hero}',
   'Add hero': '添加英雄',
   'Defends the city': '守城',
+  'No squads of {name} are known yet. Build them from heroes below.':
+    '还不知道 {name} 的小队。请在下方用英雄组建。',
+  'The best found scores {best}. No squads of today to compare it with.':
+    '找到的最高得分为 {best}。没有现在的小队可供比较。',
 };
