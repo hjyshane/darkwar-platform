@@ -3388,4 +3388,41 @@ export const zh: Catalog = {
     '无法加载排除名单，因此不能分配空基地：{error}。取消勾选“现在分配空基地”即可不分配直接创建计划。',
   'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
     '无法加载排除名单，因此自动填充已关闭：{error}。手动放置成员仍然可以。',
+  // The siege simulator's squads from heroes (0417).
+  'Squads from heroes': '用英雄组建小队',
+  'Builds the squads from the heroes the game has shown in rally lineups and the arena deck, and picks who defends the city. Everybody else stays as the plan has them, and the burn guard still asks for what the city holds today.':
+    '用游戏在集结阵容和竞技场防守阵容中显示过的英雄来组建小队，并选出由谁守城。其他人保持计划不变，不着火的标准仍以城市今天能守住的波次为准。',
+  'The power of {heroes} is not known, so the arena deck stays as the garrison. Type their power below to let them move too.':
+    '不知道{heroes}的战力，因此竞技场防守阵容保持为驻防。在下方填写他们的战力，就能让他们也参与调整。',
+  '{count} heroes known: not enough for a garrison and a squad. Add more below.':
+    '已知英雄 {count} 名：不足以组成驻防和一支小队。请在下方添加。',
+  'Find the best squads': '寻找最佳小队',
+  'Nothing found that keeps the burn guard. Lower it, or add heroes.':
+    '没有找到能保证不着火的组合。请降低标准或添加英雄。',
+  "Today's squads are already about the best these heroes can do: {best}.":
+    '现在的小队已经接近这些英雄能达到的最好成绩：{best}。',
+  "The best found scores {best}. Today's squads cannot be compared: a hero in them has no known power.":
+    '找到的最高得分为 {best}。无法与现在的小队比较：其中有英雄的战力未知。',
+  "Today's squads, placed as well as they can be, score {today}. The best found scores {best}, {gain} more.":
+    '现在的小队在最佳部署下得 {today} 分。找到的最佳组合得 {best} 分，高出 {gain}。',
+  'Use as my siege squads': '用作我的围城部队',
+  "Only {name}'s own account can save these as their squads.":
+    '只有 {name} 本人的账号才能将其保存为自己的小队。',
+  'Squad CP is worked out from hero power and {count} of their own lineups: usually within about 15% of the real one.':
+    '小队 CP 由英雄战力和本人的 {count} 个阵容推算：通常与实际相差约 15% 以内。',
+  "Squad CP is worked out from hero power at an average player's level: none of their own lineups has been seen.":
+    '小队 CP 按普通玩家的水平由英雄战力推算：还没有见过本人的阵容。',
+  '"{text}" is not a hero power: write 6,103,600 or 6.1M.':
+    '“{text}”不是英雄战力：请写成 6,103,600 或 6.1M。',
+  'Heroes to build from: {count}': '可用英雄：{count}',
+  'Each at the power last seen. Correct one, leave one out, or add a hero the game has not shown yet. Kept in this browser.':
+    '均为最近一次看到的战力。可以修改数值、排除某个英雄，或添加游戏尚未显示过的英雄。保存在此浏览器中。',
+  'Search heroes': '搜索英雄',
+  heroes: '名英雄',
+  Class: '兵种',
+  Use: '使用',
+  'Power of {hero}': '{hero} 的战力',
+  'Use {hero}': '使用 {hero}',
+  'Add hero': '添加英雄',
+  'Defends the city': '守城',
 };

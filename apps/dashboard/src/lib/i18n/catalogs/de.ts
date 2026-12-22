@@ -3520,4 +3520,41 @@ export const de: Catalog = {
     'Die Ausnahmeliste konnte nicht geladen werden, daher können die leeren Basen nicht verteilt werden: {error}. Deaktiviere „Leere Basen jetzt verteilen“, um den Plan ohne das zu erstellen.',
   'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
     'Die Ausnahmeliste konnte nicht geladen werden, daher ist das Auffüllen aus: {error}. Mitglieder von Hand platzieren geht weiterhin.',
+  // The siege simulator's squads from heroes (0417).
+  'Squads from heroes': 'Trupps aus Helden',
+  'Builds the squads from the heroes the game has shown in rally lineups and the arena deck, and picks who defends the city. Everybody else stays as the plan has them, and the burn guard still asks for what the city holds today.':
+    'Stellt die Trupps aus den Helden zusammen, die das Spiel in Rallys und in der Arena-Verteidigung gezeigt hat, und wählt, wer die Stadt verteidigt. Alle anderen bleiben wie im Plan, und der Brandschutz verlangt weiter, was die Stadt heute hält.',
+  'The power of {heroes} is not known, so the arena deck stays as the garrison. Type their power below to let them move too.':
+    'Die Macht von {heroes} ist nicht bekannt, daher bleibt die Arena-Verteidigung als Garnison. Trag ihre Macht unten ein, damit auch sie versetzt werden können.',
+  '{count} heroes known: not enough for a garrison and a squad. Add more below.':
+    '{count} Helden bekannt: zu wenig für eine Garnison und einen Trupp. Füge unten weitere hinzu.',
+  'Find the best squads': 'Beste Trupps finden',
+  'Nothing found that keeps the burn guard. Lower it, or add heroes.':
+    'Nichts gefunden, das den Brandschutz einhält. Senke ihn oder füge Helden hinzu.',
+  "Today's squads are already about the best these heroes can do: {best}.":
+    'Die heutigen Trupps sind schon ungefähr das Beste, was diese Helden schaffen: {best}.',
+  "The best found scores {best}. Today's squads cannot be compared: a hero in them has no known power.":
+    'Das beste Ergebnis hat {best} Punkte. Die heutigen Trupps lassen sich nicht vergleichen: Die Macht eines ihrer Helden ist unbekannt.',
+  "Today's squads, placed as well as they can be, score {today}. The best found scores {best}, {gain} more.":
+    'Die heutigen Trupps schaffen bestmöglich platziert {today} Punkte. Das beste Ergebnis hat {best}, {gain} mehr.',
+  'Use as my siege squads': 'Als meine Belagerungstrupps nutzen',
+  "Only {name}'s own account can save these as their squads.":
+    'Nur das eigene Konto von {name} kann sie als eigene Trupps speichern.',
+  'Squad CP is worked out from hero power and {count} of their own lineups: usually within about 15% of the real one.':
+    'Das CP der Trupps wird aus der Heldenmacht und {count} eigenen Aufstellungen berechnet: meist auf etwa 15 % genau.',
+  "Squad CP is worked out from hero power at an average player's level: none of their own lineups has been seen.":
+    'Das CP der Trupps wird aus der Heldenmacht auf dem Niveau eines durchschnittlichen Spielers berechnet: Es wurde keine eigene Aufstellung gesehen.',
+  '"{text}" is not a hero power: write 6,103,600 or 6.1M.':
+    '„{text}“ ist keine Heldenmacht: schreib 6,103,600 oder 6.1M.',
+  'Heroes to build from: {count}': 'Verfügbare Helden: {count}',
+  'Each at the power last seen. Correct one, leave one out, or add a hero the game has not shown yet. Kept in this browser.':
+    'Jeder mit der zuletzt gesehenen Macht. Korrigiere einen, lass einen weg oder füge einen Helden hinzu, den das Spiel noch nicht gezeigt hat. Wird in diesem Browser gespeichert.',
+  'Search heroes': 'Helden suchen',
+  heroes: 'Helden',
+  Class: 'Klasse',
+  Use: 'Nutzen',
+  'Power of {hero}': 'Macht von {hero}',
+  'Use {hero}': '{hero} nutzen',
+  'Add hero': 'Held hinzufügen',
+  'Defends the city': 'Verteidigt die Stadt',
 };

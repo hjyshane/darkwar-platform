@@ -20,12 +20,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ChangeEvent, useMemo, useState } from 'react';
 import { StatTile } from '../../components/StatTile';
 import { Tabs } from '../../components/ui/Tabs';
-import { heroName, useHeroCatalogue } from '../../lib/heroes';
+import { type HeroCatalogue, heroName, useHeroCatalogue } from '../../lib/heroes';
 import { useT } from '../../lib/i18n';
 import { isAllowed, usePermissions } from '../../lib/permissions';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import {
+  type GameMember,
   type MyPlayer,
   type OwnEntry,
   type SimData,
@@ -73,6 +74,7 @@ import {
   squadsOut,
 } from './model';
 import './siegeSim.css';
+import { HeroSquadsView } from './HeroSquadsView';
 import { TeamsView } from './TeamsView';
 import { teamMap, withTeams } from './teams';
 
@@ -233,7 +235,9 @@ export function SiegeSimPage() {
     <SiegeSim
       allianceId={rowAlliance === null || rowAlliance === allianceId ? allianceId : null}
       data={simQuery.data}
+      catalogue={catalogue.data}
       game={game}
+      gameRows={gameQuery.data ?? []}
       gameError={gameQuery.error ? gameQuery.error.message : null}
       key={`${allianceId}:${simQuery.data.updatedAt ?? 'empty'}:${fromGame ? 'game' : 'saved'}`}
       mayEdit={mayEdit}
@@ -249,8 +253,10 @@ export function SiegeSimPage() {
 }
 
 function SiegeSim({
+  catalogue,
   data,
   game,
+  gameRows,
   gameError,
   allianceId,
   mayEdit,
@@ -262,9 +268,12 @@ function SiegeSim({
   scoresDay,
   scoresReadAt,
 }: {
+  catalogue: HeroCatalogue | undefined;
   data: SimData;
   /** Members built from the game data, or null before it loaded. */
   game: Member[] | null;
+  /** The same data as read: every lineup, with each hero's power. */
+  gameRows: GameMember[];
   gameError: string | null;
   allianceId: string | null;
   mayEdit: boolean;
@@ -409,6 +418,16 @@ function SiegeSim({
       }),
     [mine, members],
   );
+
+  // My best works on one member: the account's own character to begin with.
+  const [chosen, setChosen] = useState<string | null>(null);
+  const candidates = members.filter((m) => m.gFull !== null && m.squads.length > 0);
+  const who =
+    candidates.find((m) => m.id === chosen) ??
+    candidates.find((m) => m.id === ownable[0]?.member.id) ??
+    candidates[0];
+  const whoRow = gameRows.find((r) => r.gameUid === who?.gameUid);
+  const whoPlayer = ownable.find((x) => x.member.id === who?.id)?.playerId;
 
   const lastIndex = 24;
   const holdLast = (e: Evaluation) =>
@@ -613,9 +632,11 @@ function SiegeSim({
           )}
           {view === 'me' && (
             <MyBestView
+              candidates={candidates}
               evaluation={evaluation}
-              initial={ownable[0]?.member.id}
               members={members}
+              onWho={setChosen}
+              who={who?.id ?? ''}
               onApply={(next) => {
                 setPlan(next);
                 setPreset('edited');
@@ -623,6 +644,28 @@ function SiegeSim({
               }}
               params={params}
               plan={plan}
+              teams={teams}
+            />
+          )}
+          {view === 'me' && who !== undefined && whoRow !== undefined && (
+            <HeroSquadsView
+              catalogue={catalogue}
+              key={who.id}
+              member={who}
+              members={members}
+              onUse={
+                allianceId === null || whoPlayer === undefined
+                  ? null
+                  : async (next, nextPlan) => {
+                      await saveOwnSquads(allianceId, whoPlayer, next);
+                      setPlan(nextPlan);
+                      setPreset('edited');
+                      onOwnSaved();
+                    }
+              }
+              params={params}
+              plan={plan}
+              row={whoRow}
               teams={teams}
             />
           )}
@@ -1045,12 +1088,16 @@ function MyBestView({
   plan,
   params,
   evaluation,
-  initial,
+  candidates,
+  who,
+  onWho,
   onApply,
   teams,
 }: {
-  /** Who to start on: the viewer's own character, when planned for. */
-  initial?: string;
+  /** The members with something to plan. */
+  candidates: Member[];
+  who: string;
+  onWho: (id: string) => void;
   members: Member[];
   plan: Plan;
   params: Params;
@@ -1059,12 +1106,6 @@ function MyBestView({
   teams: ReadonlyMap<string, number> | undefined;
 }) {
   const t = useT();
-  const candidates = members.filter((m) => m.gFull !== null && m.squads.length > 0);
-  const [who, setWho] = useState(
-    initial !== undefined && candidates.some((m) => m.id === initial)
-      ? initial
-      : (candidates[0]?.id ?? ''),
-  );
   const [found, setFound] = useState<{ plan: Plan; total: number; inputs: Inputs } | null>(null);
   const [compared, setCompared] = useState<{
     rows: { squad: string | null; total: number }[];
@@ -1159,7 +1200,7 @@ function MyBestView({
         <select
           aria-label={t('Member')}
           onChange={(e) => {
-            setWho(e.target.value);
+            onWho(e.target.value);
           }}
           value={who}
         >

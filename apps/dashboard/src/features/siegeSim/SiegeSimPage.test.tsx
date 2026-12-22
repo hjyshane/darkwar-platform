@@ -816,3 +816,137 @@ describe('the siege simulator', () => {
     expect(patch.members).toBeUndefined();
   });
 });
+
+/** Built from the game: a deck of five and three rally lineups, the strongest
+ * heroes left out of the squads that march (16-20 have no lineup of their own
+ * until they are typed). */
+const heroPower = (id: number) => 6_200_000 - id * 200_000;
+const seenLineup = (ids: number[], factor: number, day: string) => ({
+  heroes: ids.map((id) => ({ hero_id: id, star: 5, power: heroPower(id) })),
+  units: null,
+  troop_factor: factor,
+  seen_at: `${day}T12:00:00Z`,
+});
+const gameRow = (gameUid: number, name: string, power: number): GameMember => ({
+  gameUid,
+  name,
+  cityPos: null,
+  joinPace: null,
+  joinLegs: 0,
+  maxAtOnce: null,
+  fourAtOnceAt: null,
+  passUntil: null,
+  garrison: {
+    power,
+    seenAt: '2026-12-10T10:00:00Z',
+    heroes: [1, 2, 3, 4, 5].map((id) => ({ hero_id: id, star: 5, power: heroPower(id) })),
+  },
+  // One weak squad marches, and an older lineup shows five stronger heroes.
+  lineups: [
+    seenLineup([11, 12, 13, 14, 15], 330, '2026-12-14'),
+    seenLineup([6, 7, 8, 9, 11], 420, '2026-11-20'),
+  ],
+});
+
+describe('squads from heroes', () => {
+  const open = async () => {
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    expect(await screen.findByText('Squads from heroes')).toBeTruthy();
+  };
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    mock.data = data({ members: [], updatedAt: null, source: null });
+    mock.game = [gameRow(1001, 'Strong', 900_000_000), gameRow(1002, 'Friend', 300_000_000)];
+  });
+
+  it('builds them for your own character and saves them as your siege squads', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    await open();
+    fireEvent.click(screen.getByText('Find the best squads'));
+    expect(await screen.findByText(/The best found scores [\d,]+, [\d.]+% more/)).toBeTruthy();
+    // Somebody is at home in each half of the siege, and it says who.
+    const cards = [...document.querySelectorAll('.siege-lineups li')].map((x) => x.textContent);
+    for (const half of ['Waves 1–20', 'Waves 21–25']) {
+      expect(cards.filter((c) => c?.includes(`${half}: Defends the city`))).toHaveLength(1);
+    }
+    fireEvent.click(screen.getByText('Use as my siege squads'));
+    await waitFor(() => expect(mock.saveOwn).toHaveBeenCalledTimes(1));
+    const [alliance, player, saved] = mock.saveOwn.mock.calls[0] ?? [];
+    expect([alliance, player]).toEqual(['a1', 'p-strong']);
+    expect(saved.squads.filter((q: { home?: boolean }) => q.home)).toHaveLength(1);
+    const heroes = saved.squads.flatMap((q: { heroes: string[] }) => q.heroes);
+    expect(new Set(heroes).size).toBe(heroes.length);
+    // More than today's one squad and the deck.
+    expect(saved.squads.length).toBeGreaterThan(1);
+    expect(await screen.findByText(/Your squads are saved/)).toBeTruthy();
+    expect(mock.save).not.toHaveBeenCalled();
+  });
+
+  it('shows them for somebody else without offering to save', async () => {
+    await open();
+    fireEvent.click(screen.getByText('Find the best squads'));
+    expect(await screen.findByText(/own account can save these/)).toBeTruthy();
+    expect(screen.queryByText('Use as my siege squads')).toBeNull();
+  });
+
+  it('drops an answer once the heroes change, and keeps the change', async () => {
+    await open();
+    fireEvent.click(screen.getByText('Find the best squads'));
+    expect(await screen.findByText(/The best found scores/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Use 1' }));
+    expect(screen.queryByText(/The best found scores/)).toBeNull();
+    expect(JSON.parse(window.localStorage.getItem('dw.siege.heroes.1001') ?? '{}')).toEqual({
+      1: null,
+    });
+    // Out of the pool, still in the list to be put back.
+    expect(screen.getByRole('checkbox', { name: 'Use 1' })).toHaveProperty('checked', false);
+  });
+
+  it('asks for a deck power the read did not carry, and takes it typed', async () => {
+    const [strong] = mock.game as GameMember[];
+    const row = strong as GameMember;
+    mock.game = [
+      {
+        ...row,
+        garrison: {
+          ...(row.garrison as NonNullable<GameMember['garrison']>),
+          heroes: [1, 2, 3, 4, 5].map((id) => ({
+            hero_id: id,
+            star: 5,
+            ...(id === 5 ? {} : { power: heroPower(id) }),
+          })),
+        },
+      },
+    ];
+    await open();
+    expect(screen.getByText(/The power of 5 is not known/)).toBeTruthy();
+    const input = screen.getByRole('textbox', { name: 'Power of 5' });
+    fireEvent.change(input, { target: { value: 'strong' } });
+    fireEvent.blur(input);
+    expect(screen.getByText(/is not a hero power/)).toBeTruthy();
+    fireEvent.change(input, { target: { value: '5.2M' } });
+    fireEvent.blur(input);
+    expect(screen.queryByText(/The power of 5 is not known/)).toBeNull();
+    expect((screen.getByRole('textbox', { name: 'Power of 5' }) as HTMLInputElement).value).toBe(
+      '5,200,000',
+    );
+  });
+
+  it('filters and sorts the hero list', async () => {
+    await open();
+    const table = screen.getByRole('checkbox', { name: 'Use 1' }).closest('table') as HTMLElement;
+    const first = () => within(table).getAllByRole('rowheader')[0]?.textContent;
+    expect(first()).toBe('1');
+    fireEvent.click(within(table).getByRole('button', { name: /Power/ }));
+    expect(first()).toBe('15');
+    fireEvent.change(screen.getByPlaceholderText('Search heroes'), { target: { value: 'Cyr' } });
+    expect(
+      within(table)
+        .getAllByRole('rowheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Cyrus']);
+  });
+});

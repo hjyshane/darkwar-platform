@@ -398,6 +398,9 @@ export async function fetchSiegeScores(): Promise<SiegeScores> {
 export interface GameHero {
   hero_id: number;
   star: number | null;
+  /** The hero's own power. In rally lineups since 0386, in the arena deck
+   * since 0417; absent where the read does not carry it. */
+  power?: number;
 }
 
 export interface GameLineup {
@@ -495,7 +498,11 @@ function gameHeroes(value: unknown): GameHero[] {
   }
   return value.flatMap((h) => {
     const id = isObject(h) ? num(h.hero_id) : null;
-    return id === null || !isObject(h) ? [] : [{ hero_id: id, star: num(h.star) }];
+    if (id === null || !isObject(h)) {
+      return [];
+    }
+    const power = num(h.power);
+    return [{ hero_id: id, star: num(h.star), ...(power !== null && power > 0 ? { power } : {}) }];
   });
 }
 

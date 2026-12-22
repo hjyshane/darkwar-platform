@@ -3492,4 +3492,41 @@ export const tr: Catalog = {
     'Dışarıda bırakılanlar listesi yüklenemedi, bu yüzden boş üsler dağıtılamıyor: {error}. Planı bunsuz oluşturmak için “Boş üsleri şimdi dağıt” seçimini kaldırın.',
   'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
     'Dışarıda bırakılanlar listesi yüklenemedi, bu yüzden doldurma kapalı: {error}. Üyeleri elle yerleştirmek yine çalışır.',
+  // The siege simulator's squads from heroes (0417).
+  'Squads from heroes': 'Kahramanlardan takımlar',
+  'Builds the squads from the heroes the game has shown in rally lineups and the arena deck, and picks who defends the city. Everybody else stays as the plan has them, and the burn guard still asks for what the city holds today.':
+    'Takımları, oyunun toplanma dizilişlerinde ve arena savunmasında gösterdiği kahramanlardan kurar ve şehri kimin savunacağını seçer. Diğer herkes plandaki gibi kalır; yanmama sınırı yine şehrin bugün tuttuğunu ister.',
+  'The power of {heroes} is not known, so the arena deck stays as the garrison. Type their power below to let them move too.':
+    '{heroes} için güç bilinmiyor, bu yüzden arena savunması garnizon olarak kalıyor. Onların da yer değiştirebilmesi için güçlerini aşağıya yaz.',
+  '{count} heroes known: not enough for a garrison and a squad. Add more below.':
+    '{count} kahraman biliniyor: bir garnizon ve bir takım için yetmez. Aşağıdan daha fazla ekle.',
+  'Find the best squads': 'En iyi takımları bul',
+  'Nothing found that keeps the burn guard. Lower it, or add heroes.':
+    'Şehri yanmaktan koruyan bir şey bulunamadı. Sınırı düşür ya da kahraman ekle.',
+  "Today's squads are already about the best these heroes can do: {best}.":
+    'Bugünkü takımlar bu kahramanlarla yapılabileceklerin en iyisine zaten yakın: {best}.',
+  "The best found scores {best}. Today's squads cannot be compared: a hero in them has no known power.":
+    'Bulunan en iyi sonuç {best} puan. Bugünkü takımlarla karşılaştırılamıyor: içlerindeki bir kahramanın gücü bilinmiyor.',
+  "Today's squads, placed as well as they can be, score {today}. The best found scores {best}, {gain} more.":
+    'Bugünkü takımlar en iyi yerleştirildiğinde {today} puan alıyor. Bulunan en iyisi {best} puan, {gain} daha fazla.',
+  'Use as my siege squads': 'Kuşatma birliklerim olarak kullan',
+  "Only {name}'s own account can save these as their squads.":
+    'Bunları kendi takımları olarak yalnızca {name} kendi hesabıyla kaydedebilir.',
+  'Squad CP is worked out from hero power and {count} of their own lineups: usually within about 15% of the real one.':
+    "Takım CP'si kahraman gücünden ve kendi {count} dizilişinden hesaplanır: genellikle gerçeğinden en fazla yaklaşık %15 sapar.",
+  "Squad CP is worked out from hero power at an average player's level: none of their own lineups has been seen.":
+    "Takım CP'si, ortalama bir oyuncu düzeyinde kahraman gücünden hesaplanır: kendi dizilişlerinden hiçbiri görülmedi.",
+  '"{text}" is not a hero power: write 6,103,600 or 6.1M.':
+    '"{text}" bir kahraman gücü değil: 6,103,600 ya da 6.1M yaz.',
+  'Heroes to build from: {count}': 'Kullanılabilecek kahramanlar: {count}',
+  'Each at the power last seen. Correct one, leave one out, or add a hero the game has not shown yet. Kept in this browser.':
+    'Her biri son görülen gücüyle. Birini düzelt, birini çıkar ya da oyunun henüz göstermediği bir kahramanı ekle. Bu tarayıcıda saklanır.',
+  'Search heroes': 'Kahraman ara',
+  heroes: 'kahraman',
+  Class: 'Sınıf',
+  Use: 'Kullan',
+  'Power of {hero}': '{hero} gücü',
+  'Use {hero}': '{hero} kullan',
+  'Add hero': 'Kahraman ekle',
+  'Defends the city': 'Şehri savunur',
 };
