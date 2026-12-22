@@ -2956,7 +2956,6 @@ export const tr: Catalog = {
     'Birliklerin kaldırıldı: planlar yeniden kayıtlı olanları kullanıyor.',
   'Save my squads': 'Birliklerimi kaydet',
   'Use the saved squads again': 'Kayıtlı birlikleri yeniden kullan',
-  'Not captured yet': 'Henüz yakalanmadı',
   Seen: 'Görüldü',
   'Not seen': 'Görülmedi',
   'Score per member per siege': 'Kuşatma başına üye puanı',
@@ -2969,12 +2968,9 @@ export const tr: Catalog = {
     'Henüz hiç Zombie Siege tablosu okunmadı. Biri kuşatma sırasında ya da sonrasında kuşatmanın bireysel sıralamasını açtığında kaydedilir.',
   'Siege day': 'Kuşatma günü',
   'Could not load who was online: {error}': 'Kimin çevrimiçi olduğu yüklenemedi: {error}',
-  'Waves survived': 'Dayanılan dalga',
   Reinforced: 'Takviye gönderdi',
   "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
     'Puan, kuşatmanın bireysel sıralamasıdır; biri her açtığında okunur ve günün en son okuması geçerlidir. Tire, son okunduğunda tabloda olmayan bir üyedir.',
-  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
-    'Dayanılan dalgalar ve takviyeler henüz yakalanmıyor: kuşatmanın savaş akışında yer alıyorlar ve hâlâ çözümleniyor.',
   'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
     'Çevrimiçi, üye listesi taramasının üyeyi {from} ile {to} arasında (sunucu saati) oyunda görüp görmediğidir. Görülmedi, çevrimdışı demek değildir: tarama zamanın yalnızca bir kısmını yakalar.',
   'No siege start is captured for this day, so the window is the span of the board reads.':
@@ -3469,4 +3465,14 @@ export const tr: Catalog = {
     'Duel için de puan kazandıran sonraki dilim: {day} {time} sunucu saati{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Burada da puan kazandıran Survival Preparedness dilimleri: {slots}.',
+  'Fell at wave {wave}': '{wave}. dalgada düştü',
+  'Held to wave {wave}; the end was not seen': '{wave}. dalgaya kadar dayandı; sonu görülmedi',
+  'Held to wave {wave}, fell at {fell}': '{wave}. dalgaya kadar dayandı, {fell}. dalgada düştü',
+  'Not captured': 'Yakalanmadı',
+  'Waves held': 'Dayanılan dalga',
+  'No battle stream was captured for this siege, so waves held and reinforcements are empty.':
+    'Bu kuşatma için savaş akışı yakalanmadı; dayanılan dalga ve takviye boş.',
+  "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
+    "Dayanılan dalga, üyenin şehrinin ilk düşmeden önce temizlediği son dalgadır; 14+ ise 14'e kadar dayandığı ve sonunun görülmediği anlamına gelir. Takviye, üyenin yürüyüşlerinin savaşırken görüldüğü diğer üyelerin şehirleri ve dalgalarıdır: 3 · 11, on bir dalgada üç şehir demektir. İkisi de toplayıcının istemcisinin gördüğü savaş akışından gelir; tire, hiçbir şeye dayanamamış değil, görülmemiş bir şehirdir.",
+  'Members helped: {members} · waves: {waves}': 'Yardım edilen üye: {members} · dalga: {waves}',
 };

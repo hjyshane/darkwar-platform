@@ -5,8 +5,11 @@ import {
   onlineDuring,
   onlineRange,
   siegeDays,
+  siegeRows,
   siegeWindow,
+  streamSeen,
   summariseSiege,
+  waves,
   windowHours,
 } from './data';
 
@@ -16,8 +19,10 @@ const member = (playerId: string, score: number | null): SiegeMember => ({
   memberRank: 1,
   score,
   rank: null,
-  wavesSurvived: null,
-  reinforced: null,
+  wavesHeld: null,
+  fellAt: null,
+  reinforcedMembers: null,
+  reinforcedWaves: null,
 });
 
 describe('siegeDays', () => {
@@ -145,5 +150,62 @@ describe('summariseSiege', () => {
     const day: SiegeDay = { heldOn: '2026-12-10', lastReadAt: null, members: [member('c', null)] };
     expect(summariseSiege(day)).toMatchObject({ scored: 0, total: null, top: null });
     expect(summariseSiege({ heldOn: null, lastReadAt: null, members: [] })).toBeNull();
+  });
+});
+
+describe('waves', () => {
+  it('reads a fall at the first wave as nothing held', () => {
+    expect(waves(null, 1)).toEqual({ wavesHeld: 0, fellAt: 1 });
+  });
+
+  it('keeps a later fall with nothing seen held before it unknown', () => {
+    expect(waves(null, 5)).toEqual({ wavesHeld: null, fellAt: 5 });
+  });
+
+  it('passes a held wave and its fall through', () => {
+    expect(waves(23, 24)).toEqual({ wavesHeld: 23, fellAt: 24 });
+    expect(waves(14, null)).toEqual({ wavesHeld: 14, fellAt: null });
+  });
+});
+
+describe('streamSeen', () => {
+  it('is whether any member has a reinforcement count, 0 included', () => {
+    const day = (counts: Array<number | null>): SiegeDay => ({
+      heldOn: '2026-12-10',
+      lastReadAt: null,
+      members: counts.map((count, index) => ({
+        ...member(`m${index}`, 1),
+        reinforcedWaves: count,
+      })),
+    });
+    expect(streamSeen(day([null, null]))).toBe(false);
+    expect(streamSeen(day([0, 0]))).toBe(true);
+  });
+});
+
+describe('siegeRows', () => {
+  const held = (playerId: string, wavesHeld: number | null): SiegeMember => ({
+    ...member(playerId, 10),
+    wavesHeld,
+  });
+  const members = [held('Kova', 21), held('Lio', null), held('Mira', 24), held('Dex', 14)];
+
+  it('sorts by waves held, the unseen city last either way', () => {
+    const desc = siegeRows(members, null, '', [{ key: 'wavesHeld', direction: 'desc' }]);
+    expect(desc.map((row) => row.playerId)).toEqual(['Mira', 'Kova', 'Dex', 'Lio']);
+    const asc = siegeRows(members, null, '', [{ key: 'wavesHeld', direction: 'asc' }]);
+    expect(asc.map((row) => row.playerId)).toEqual(['Dex', 'Kova', 'Mira', 'Lio']);
+  });
+
+  it('filters by name', () => {
+    expect(siegeRows(members, null, 'mi', null).map((row) => row.playerId)).toEqual(['Mira']);
+  });
+
+  it('carries whether the member was seen online, null when the column is hidden', () => {
+    const online = new Map([['Kova', true]]);
+    const rows = siegeRows(members, online, '', null);
+    expect(rows.find((row) => row.playerId === 'Kova')?.online).toBe(true);
+    expect(rows.find((row) => row.playerId === 'Lio')?.online).toBeNull();
+    expect(siegeRows(members, null, '', null).every((row) => row.online === null)).toBe(true);
   });
 });

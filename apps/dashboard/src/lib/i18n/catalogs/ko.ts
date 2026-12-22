@@ -2930,7 +2930,6 @@ export const ko: Catalog = {
     '내 입력을 지웠어요. 계획이 다시 저장된 부대를 써요.',
   'Save my squads': '내 부대 저장',
   'Use the saved squads again': '저장된 부대로 되돌리기',
-  'Not captured yet': '아직 수집 안 됨',
   Seen: '보임',
   'Not seen': '안 보임',
   'Score per member per siege': '시즈마다 멤버별 점수',
@@ -2943,12 +2942,9 @@ export const ko: Catalog = {
     '아직 읽은 Zombie Siege 보드가 없어요. 시즈 중이나 끝난 뒤 누군가 시즈 개인 랭킹을 열면 저장돼요.',
   'Siege day': '시즈 날짜',
   'Could not load who was online: {error}': '누가 온라인이었는지 불러오지 못했어요: {error}',
-  'Waves survived': '버틴 웨이브',
   Reinforced: '증원',
   "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
     '점수는 시즈 개인 랭킹이에요. 누군가 열 때마다 읽고, 그날 가장 최근 읽기를 써요. 대시는 마지막으로 읽었을 때 보드에 없던 멤버예요.',
-  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
-    '버틴 웨이브와 증원은 아직 수집하지 않아요: 시즈 전투 스트림에 있고, 아직 해석 중이에요.',
   'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
     '온라인은 {from}부터 {to}(서버 시각) 사이에 명단 확인이 그 멤버를 게임 안에서 봤는지예요. 안 보임이 오프라인은 아니에요: 명단 확인은 일부 시간만 잡아요.',
   'No siege start is captured for this day, so the window is the span of the board reads.':
@@ -3443,4 +3439,14 @@ export const ko: Catalog = {
     '결투에서도 점수가 오르는 다음 슬롯: {day} 서버 시간 {time}{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     '여기서도 점수가 오르는 Survival Preparedness 슬롯: {slots}.',
+  'Fell at wave {wave}': '{wave}웨이브에서 함락',
+  'Held to wave {wave}; the end was not seen': '{wave}웨이브까지 막음, 끝은 못 봄',
+  'Held to wave {wave}, fell at {fell}': '{wave}웨이브까지 막고 {fell}웨이브에서 함락',
+  'Not captured': '수집 안 됨',
+  'Waves held': '막은 웨이브',
+  'No battle stream was captured for this siege, so waves held and reinforcements are empty.':
+    '이 공성의 전투 기록은 수집되지 않아 막은 웨이브와 증원이 비어 있습니다.',
+  "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
+    '막은 웨이브는 멤버의 도시가 처음 함락되기 전에 마지막으로 막은 웨이브입니다. 14+는 14까지 막았고 끝은 보지 못했다는 뜻입니다. 증원은 멤버의 행군이 싸우는 모습이 보인 다른 멤버의 도시와 웨이브입니다. 3 · 11은 도시 3곳, 웨이브 11개입니다. 둘 다 수집기 클라이언트가 본 전투 기록에서 나오므로, —는 아무것도 못 막은 도시가 아니라 보지 못한 도시입니다.',
+  'Members helped: {members} · waves: {waves}': '도와준 멤버: {members} · 웨이브: {waves}',
 };

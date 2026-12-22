@@ -10483,6 +10483,121 @@ export type Database = {
           },
         ]
       }
+      siege_wave_sightings: {
+        Row: {
+          captured_at: string
+          city_game_uid: number | null
+          collected_from_server_id: number
+          collector_id: string
+          created_at: string
+          garrison_left: number | null
+          garrison_start: number | null
+          held_on: string
+          idempotency_key: string
+          observation_id: string
+          parser_version: string
+          player_id: string | null
+          raw: Json
+          reinforcements: Json
+          server_id: number
+          snapshot_id: string
+          source_command: string
+          wave_left: number
+          wave_seq: number
+          wave_start: number
+          wave_uuid: number
+        }
+        Insert: {
+          captured_at: string
+          city_game_uid?: number | null
+          collected_from_server_id: number
+          collector_id: string
+          created_at?: string
+          garrison_left?: number | null
+          garrison_start?: number | null
+          held_on: string
+          idempotency_key: string
+          observation_id: string
+          parser_version: string
+          player_id?: string | null
+          raw?: Json
+          reinforcements?: Json
+          server_id: number
+          snapshot_id: string
+          source_command: string
+          wave_left: number
+          wave_seq: number
+          wave_start: number
+          wave_uuid: number
+        }
+        Update: {
+          captured_at?: string
+          city_game_uid?: number | null
+          collected_from_server_id?: number
+          collector_id?: string
+          created_at?: string
+          garrison_left?: number | null
+          garrison_start?: number | null
+          held_on?: string
+          idempotency_key?: string
+          observation_id?: string
+          parser_version?: string
+          player_id?: string | null
+          raw?: Json
+          reinforcements?: Json
+          server_id?: number
+          snapshot_id?: string
+          source_command?: string
+          wave_left?: number
+          wave_seq?: number
+          wave_start?: number
+          wave_uuid?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "siege_wave_sightings_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "siege_wave_sightings_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "siege_wave_sightings_collector_id_fkey"
+            columns: ["collector_id"]
+            isOneToOne: false
+            referencedRelation: "collectors"
+            referencedColumns: ["collector_id"]
+          },
+          {
+            foreignKeyName: "siege_wave_sightings_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "siege_wave_sightings_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "siege_wave_sightings_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+        ]
+      }
       tab_visibility: {
         Row: {
           role: Database["public"]["Enums"]["app_role"]
@@ -14454,13 +14569,17 @@ export type Database = {
         Returns: {
           captured_at: string
           current_name: string
+          fell_at_wave: number
           game_uid: number
           held_on: string
           last_read_at: string
           member_rank: number
           player_id: string
           rank: number
+          reinforced_members: number
+          reinforced_waves: number
           score: number
+          waves_held: number
         }[]
       }
       siege_member_walks: {

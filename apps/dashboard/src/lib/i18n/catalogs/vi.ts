@@ -2948,7 +2948,6 @@ export const vi: Catalog = {
     'Đã gỡ đội của bạn: kế hoạch lại dùng các đội đã lưu.',
   'Save my squads': 'Lưu đội của tôi',
   'Use the saved squads again': 'Dùng lại các đội đã lưu',
-  'Not captured yet': 'Chưa thu thập',
   Seen: 'Đã thấy',
   'Not seen': 'Không thấy',
   'Score per member per siege': 'Điểm mỗi thành viên mỗi trận công thành',
@@ -2961,12 +2960,9 @@ export const vi: Catalog = {
     'Chưa đọc bảng Zombie Siege nào. Bảng được lưu khi có người mở bảng xếp hạng cá nhân của trận công thành trong hoặc sau trận.',
   'Siege day': 'Ngày công thành',
   'Could not load who was online: {error}': 'Không tải được ai đã trực tuyến: {error}',
-  'Waves survived': 'Số đợt trụ được',
   Reinforced: 'Đã gửi tiếp viện',
   "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
     'Điểm là bảng xếp hạng cá nhân của trận công thành, được đọc mỗi khi có người mở; lần đọc mới nhất trong ngày được tính. Dấu gạch là thành viên không có trên bảng ở lần đọc gần nhất.',
-  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
-    'Số đợt trụ được và tiếp viện chưa được thu thập: chúng nằm trong luồng trận đấu của trận công thành, vẫn đang được phân tích.',
   'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
     'Trực tuyến là việc quét danh sách có thấy thành viên trong trò chơi từ {from} đến {to} (giờ máy chủ) hay không. Không thấy không có nghĩa là ngoại tuyến: việc quét chỉ bắt được một phần thời gian.',
   'No siege start is captured for this day, so the window is the span of the board reads.':
@@ -3461,4 +3457,14 @@ export const vi: Catalog = {
     'Khung giờ tiếp theo cũng được tính điểm Duel: {day} {time} giờ máy chủ{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Các khung giờ Survival Preparedness cũng được tính điểm ở đây: {slots}.',
+  'Fell at wave {wave}': 'Thất thủ ở đợt {wave}',
+  'Held to wave {wave}; the end was not seen': 'Giữ đến đợt {wave}; không thấy kết thúc',
+  'Held to wave {wave}, fell at {fell}': 'Giữ đến đợt {wave}, thất thủ ở đợt {fell}',
+  'Not captured': 'Chưa thu thập',
+  'Waves held': 'Đợt giữ được',
+  'No battle stream was captured for this siege, so waves held and reinforcements are empty.':
+    'Không thu được luồng chiến đấu cho cuộc vây thành này, nên đợt giữ được và tiếp viện để trống.',
+  "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
+    'Đợt giữ được là đợt cuối cùng thành của thành viên đẩy lùi trước khi thất thủ lần đầu; 14+ nghĩa là giữ đến đợt 14 và không thấy kết thúc. Tiếp viện là các thành của thành viên khác, và các đợt, mà đạo quân của thành viên được thấy chiến đấu: 3 · 11 là ba thành qua mười một đợt. Cả hai đến từ luồng chiến đấu mà client của bộ thu thập thấy, nên dấu — là thành không thấy, không phải thành không giữ được gì.',
+  'Members helped: {members} · waves: {waves}': 'Thành viên được giúp: {members} · đợt: {waves}',
 };
