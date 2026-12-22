@@ -244,6 +244,32 @@ button.shell-link {
   padding: var(--space-1);
 }
 
+.shell-home,
+.shell-back {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--fg-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  padding: var(--space-1);
+}
+
+.shell-home:hover,
+.shell-back:hover,
+.shell-home[aria-current="page"] {
+  color: var(--fg);
+}
+
+/* A phone's alone (the narrow block below). */
+.shell-back,
+.shell-controls .shell-guide-row {
+  display: none;
+}
+
 .shell-crumbs {
   align-items: center;
   display: flex;
@@ -439,6 +465,8 @@ button.shell-link {
 .shell-clock {
   color: var(--fg);
   font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 600;
 }
 
 .shell-next {
@@ -715,6 +743,25 @@ button.shell-link {
     display: inline-flex;
   }
 
+  /* Narrower than the rest, side by side, so the screen's name keeps room. */
+  .shell-top .shell-home,
+  .shell-top .shell-back {
+    display: inline-flex;
+    height: 2.75rem;
+    min-width: 2.25rem;
+    padding: 0;
+    width: 2.25rem;
+  }
+
+  /* In the ⋯ panel instead: six buttons left the name 40px of a 375px bar. */
+  .shell-top .shell-guide {
+    display: none;
+  }
+
+  .shell-top .shell-controls-open .shell-guide-row {
+    display: flex;
+  }
+
   .shell-end {
     flex: none;
     flex-wrap: nowrap;
@@ -776,6 +823,21 @@ button.shell-link {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
+}
+
+/* A wider folded bar still has its ?, so the row is a phone's alone. */
+@media (min-width: 56.01rem) {
+  .shell-top[data-folded] .shell-controls .shell-guide-row {
+    display: none;
+  }
+}
+
+/* On a phone the name takes all the room there is, so what follows it sits at
+ * the right end whatever the name's length. */
+@media (max-width: 56rem) {
+  .shell-top[data-folded] .shell-crumbs {
+    flex: 1 1 0;
+  }
 }
 
 /* Behind ⋯: a panel under the bar's right end, one control per row. */
@@ -915,6 +977,73 @@ button.shell-link {
   font-size: var(--text-sm);
   margin: 0;
   padding: var(--space-2) var(--space-4);
+}
+
+/* On a phone a screen's header took a third to half of the first screenful, so
+ * what the reader came for began below it (owner, 2026-12-22, page by page).
+ * `--line` screens keep their figures as one row that scrolls sideways;
+ * `--bare` ones keep the name and the button. What says WHICH thing is on
+ * screen (a plan, an account, an alliance) is marked `entity-keep`, and errors
+ * always show. Wider than a phone nothing changes. */
+@media (max-width: 56rem) {
+  :is(.entity--line, .entity--bare)
+    :is(.entity-mark, .entity-meta, .entity-foot):not(.entity-keep) {
+    display: none;
+  }
+
+  :is(.entity--line, .entity--bare) .entity-head {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  :is(.entity--line, .entity--bare) .entity-head h2 {
+    font-size: var(--text-lg);
+  }
+
+  .entity--line .strip {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .entity--line .strip .stat {
+    flex: 1 0 auto;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .entity--line .strip .stat-note {
+    display: none;
+  }
+
+  .entity--line .strip :is(.stat-label, .stat-value) {
+    white-space: nowrap;
+  }
+
+  .entity--line .strip .stat-value,
+  .entity--line .strip .stat-hero .stat-value {
+    font-size: var(--text-base);
+  }
+
+  .entity--bare {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .entity--bare > :is(.strip, .empty) {
+    display: none;
+  }
+
+  /* The write button, or an error, sits beside the name. */
+  .entity--bare .entity-foot:not(.entity-keep):has(a, button, .error) {
+    border: none;
+    display: block;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .entity--bare .entity-foot p:not(.error) {
+    display: none;
+  }
 }
 
 /* A strip of figures divided by hairlines: the container shows its own colour
@@ -1337,15 +1466,134 @@ button.shell-link {
   gap: var(--space-4);
 }
 
-/* Every setting is a panel of its own; the first section is the header. */
-.admin-screen > section:not(:first-child) {
+.settings-layout {
+  align-items: start;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 13rem minmax(0, 1fr);
+}
+
+.settings-body {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.settings-nav {
+  position: sticky;
+  top: 4rem;
+}
+
+.settings-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.settings-nav__groups {
+  border: 1px solid var(--border);
+}
+
+.settings-nav__groups > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.settings-nav__here {
+  display: none;
+}
+
+.settings-nav__here,
+.settings-nav__group {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: var(--fg);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  text-decoration: none;
+  width: 100%;
+}
+
+.settings-nav__group {
+  box-sizing: border-box;
+  display: flex;
+}
+
+.settings-nav button svg {
+  color: var(--fg-muted);
+  flex: none;
+}
+
+.settings-nav button[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.settings-nav li li a {
+  align-items: center;
+  border-left: 2px solid transparent;
+  color: var(--fg-muted);
+  display: flex;
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-4);
+  text-decoration: none;
+}
+
+.settings-nav a:hover {
+  background: var(--bg-hover);
+  color: var(--fg);
+}
+
+.settings-nav li li a[aria-current="page"] {
+  background: var(--bg-hover);
+  border-left-color: var(--accent);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+@media (pointer: coarse) {
+  .settings-nav a {
+    min-height: 2.75rem;
+  }
+}
+
+/* On a phone the list is behind the button naming where you are. */
+@media (max-width: 56rem) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-nav {
+    position: static;
+  }
+
+  .settings-nav__here {
+    border: 1px solid var(--border-strong);
+    display: flex;
+  }
+
+  .settings-nav:not(.settings-nav--shown) .settings-nav__groups {
+    display: none;
+  }
+
+  .settings-nav__groups {
+    border-top: none;
+  }
+}
+
+/* Every setting is a panel of its own. */
+.settings-body > section {
   background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
 }
 
-.admin-screen > section:not(:first-child) > h2 {
+.settings-body > section > h2 {
   font-size: var(--text-base);
   font-weight: 600;
   margin: 0 0 var(--space-3);
@@ -1634,6 +1882,14 @@ button.shell-link {
 .gift-screen .migration-form,
 .gift-screen .migration-bar {
   margin: 0;
+}
+
+/* On a phone a bar's button drops to a line of its own, where it touched
+ * whatever came next. */
+@media (max-width: 56rem) {
+  .gift-screen .migration-bar {
+    margin-bottom: var(--space-4);
+  }
 }
 
 /* ------------------------------------------------------------- ranking boards */

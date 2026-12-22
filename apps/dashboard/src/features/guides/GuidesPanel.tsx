@@ -37,7 +37,7 @@ export function GuidesPanel() {
 
   return (
     <main className="board-screen">
-      <section aria-labelledby="guides-heading" className="entity">
+      <section aria-labelledby="guides-heading" className="entity entity--bare">
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">
             GU

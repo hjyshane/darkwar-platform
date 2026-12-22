@@ -153,7 +153,7 @@ export function FrankiePage() {
 
   return (
     <section aria-labelledby="frankie-heading" className="participation-screen">
-      <div className="entity">
+      <div className="entity entity--line">
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">
             FK

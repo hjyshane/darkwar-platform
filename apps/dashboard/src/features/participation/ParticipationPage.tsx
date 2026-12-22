@@ -442,7 +442,7 @@ export function ParticipationPage() {
 
   return (
     <section aria-labelledby="participation-heading" className="participation-screen">
-      <div className="entity">
+      <div className="entity entity--line">
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">
             PA

@@ -1,0 +1,173 @@
+// Home's Today and Tomorrow (owner, 2026-12-22): the big things on, day by day
+// on the game's clock, decided from plain rows.
+//
+// Three sources. What the game told the collector about OUR alliance (siege,
+// Frankie, Black Gold); the server's own calendar; and three season events the
+// calendar carries no hours for, written down here as the owner gave them.
+
+import type { Season } from '../../lib/seasons';
+import { seasonPhase } from '../../lib/seasons';
+import { SERVER_ZONE, zonedDayKey } from '../../lib/timezone';
+import type { CalendarConfig } from '../calendar/categoryModel';
+import {
+  type CalendarEvent,
+  addDays,
+  endWithSeason,
+  isStanding,
+  isUnidentified,
+  lastServerDay,
+  runsOn,
+  serverDay,
+} from '../calendar/data';
+import { categoryOf } from '../calendar/data';
+import { levelOf, weekdayOf } from '../tradeShop/tradeShop';
+
+export interface DayEvent {
+  key: string;
+  title: string;
+  /** When it starts, one or several times; empty for something on all day. */
+  times: string[];
+  /** For something on all day that finishes this day: when. */
+  endsAt: string | null;
+  blackGold: boolean;
+}
+
+/** The season these hours belong to. */
+const TIMED_SEASON = 4;
+/** When it ends, for as long as the season table has no end of its own: the
+ * owner read "26d 7h left" off the game on 2026-12-22, which is this reset. */
+export const TIMED_SEASON_END = '2027-01-18T02:00:00Z';
+const MIASMA_BURSTS = ['00:15', '09:15', '17:15'];
+const TRADE_WAR = '12:00';
+const TUESDAY = 2;
+
+/** An instant given as a server day and a server clock time. */
+const at = (day: string, clock: string) => new Date(`${day}T${clock}:00-02:00`).toISOString();
+
+/** A captured time with no end is taken to be over an hour after it starts. */
+const ASSUMED_MS = 60 * 60 * 1000;
+/** Up to this long, an event is worth naming on every day it runs. A longer one
+ * is named on the day it starts and the day it ends. */
+const SHORT_MS = 3 * 24 * 60 * 60 * 1000;
+
+function seasonEvents(day: string, seasons: readonly Season[], now: Date): DayEvent[] {
+  const phase = seasonPhase(seasons, now);
+  if (phase.phase !== 'active' || phase.season.id !== TIMED_SEASON) return [];
+  const end = Date.parse(phase.season.endsAt ?? TIMED_SEASON_END);
+  const event = (key: string, title: string, clocks: string[]): DayEvent => ({
+    key,
+    title,
+    times: clocks.map((clock) => at(day, clock)).filter((iso) => Date.parse(iso) < end),
+    endsAt: null,
+    blackGold: false,
+  });
+  const out = [event('miasma', 'Miasma Burst', MIASMA_BURSTS)];
+  const level = levelOf(day);
+  if (level !== null) out.push(event('trade', `Trade Shop · Lv ${level}`, [TRADE_WAR]));
+  const timed = out.filter((entry) => entry.times.length > 0);
+  if (weekdayOf(day) === TUESDAY && Date.parse(at(day, '00:00')) < end) {
+    timed.push(event('soulstone', 'Soulstone Scramble', []));
+  }
+  return timed;
+}
+
+/** What a calendar event shares with one already listed from a better source:
+ * the calendar knows the week, the others know the hour. */
+const TOLD_ELSEWHERE =
+  /black gold|alliance duel|frankie|zombie siege|miasma|soulstone|trade shop|merchant guild/i;
+
+function calendarEvents(
+  day: string,
+  calendar: readonly CalendarEvent[],
+  serverId: number | null,
+  config: Pick<CalendarConfig, 'hiddenEvents' | 'visibleKeys' | 'knownKeys' | 'standingMs'>,
+): DayEvent[] {
+  const ours = calendar.filter((event) => event.server_id === serverId);
+  return endWithSeason(ours).flatMap((event): DayEvent[] => {
+    const { name, starts_at: start, ends_at: end } = event;
+    const category = categoryOf(event, config.knownKeys);
+    if (
+      name === null ||
+      start === null ||
+      end === null ||
+      isUnidentified(event) ||
+      isStanding(event, config.standingMs) ||
+      config.hiddenEvents.has(event.activity_id) ||
+      !config.visibleKeys.has(category) ||
+      category === 'pass' ||
+      category === 'premium' ||
+      TOLD_ELSEWHERE.test(name) ||
+      !runsOn(event, day)
+    ) {
+      return [];
+    }
+    const first = serverDay(start) === day;
+    const last = lastServerDay(end) === day;
+    if (Date.parse(end) - Date.parse(start) > SHORT_MS && !first && !last) return [];
+    return [
+      {
+        key: `cal:${event.activity_id}`,
+        title: name,
+        // Midnight is the day turning over, not an hour to turn up at.
+        times: first && start !== at(day, '00:00') ? [new Date(start).toISOString()] : [],
+        endsAt: last ? end : null,
+        blackGold: false,
+      },
+    ];
+  });
+}
+
+export interface DaySources {
+  captured: readonly { id: string; title: string; startsAt: string; endsAt: string | null }[];
+  calendar: readonly CalendarEvent[];
+  serverId: number | null;
+  config: Pick<CalendarConfig, 'hiddenEvents' | 'visibleKeys' | 'knownKeys' | 'standingMs'>;
+  seasons: readonly Season[];
+  /** 1 = A, 2 = B: the other team's Black Gold is left out. Null shows both. */
+  team: number | null;
+}
+
+/** What is on for server day `day`, soonest first, what is on all day last.
+ * Anything already over by `now` is gone, an earlier burst today included. */
+export function dayEvents(day: string, sources: DaySources, now: Date): DayEvent[] {
+  const other = sources.team === 1 ? 'team b' : sources.team === 2 ? 'team a' : null;
+  const captured = sources.captured
+    .filter((entry) => serverDay(entry.startsAt) === day)
+    .map((entry) => ({ ...entry, blackGold: /black gold/i.test(entry.title) }))
+    .filter((e) => !(e.blackGold && other !== null && e.title.toLowerCase().includes(other)))
+    .filter(
+      (e) =>
+        (e.endsAt === null ? Date.parse(e.startsAt) + ASSUMED_MS : Date.parse(e.endsAt)) >
+        now.getTime(),
+    )
+    .map(
+      (e): DayEvent => ({
+        key: e.id,
+        title: e.title,
+        times: [e.startsAt],
+        endsAt: null,
+        blackGold: e.blackGold,
+      }),
+    );
+  const season = seasonEvents(day, sources.seasons, now)
+    .map((event) => ({
+      ...event,
+      had: event.times.length,
+      times: event.times.filter((iso) => Date.parse(iso) + ASSUMED_MS > now.getTime()),
+    }))
+    .filter((event) => event.had === 0 || event.times.length > 0)
+    .map(({ had: _, ...event }) => event);
+  const calendar = calendarEvents(day, sources.calendar, sources.serverId, sources.config).filter(
+    (event) => event.endsAt === null || Date.parse(event.endsAt) > now.getTime(),
+  );
+  return [...captured, ...season, ...calendar].sort(
+    (a, b) =>
+      (a.times[0] ?? '9').localeCompare(b.times[0] ?? '9') || a.title.localeCompare(b.title),
+  );
+}
+
+/** Today and tomorrow on the game's clock. */
+export function twoDays(now: Date): [string, string] {
+  const today = zonedDayKey(now.toISOString(), SERVER_ZONE);
+  return [today, addDays(today, 1)];
+}

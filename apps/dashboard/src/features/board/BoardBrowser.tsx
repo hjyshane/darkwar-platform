@@ -217,30 +217,42 @@ function BoardFilters({
     ...(mayWrite ? [{ id: 'drafts' as const, label: t('Drafts') }] : []),
     { id: 'archived', label: t('Archived') },
   ];
-  const chip = (value: string | null, label: string) => (
-    <li key={value ?? 'all'}>
-      <button
-        aria-pressed={filter.category === value}
-        className="filter-chip"
-        onClick={() => onChange({ ...filter, category: value })}
-        type="button"
-      >
-        {label}
-      </button>
-    </li>
-  );
+  const ALL = 'all';
 
   return (
     <div className="board-filters">
-      <div className="board-filters-row">
+      {/* The categories are the board's tabs, everything first (owner,
+          2026-12-22). Only once there is a list to choose from: "All · No
+          category" on a board with no categories is two tabs that do nothing. */}
+      {categories !== undefined && categories.length > 0 && (
         <Tabs
           activation="auto"
-          className="board-status"
-          items={statuses}
-          label={t('Which posts')}
-          onChange={(status) => onChange({ ...filter, status })}
-          value={filter.status}
+          className="board-categories"
+          items={[
+            { id: ALL, label: t('All') },
+            ...categories.map((entry) => ({ id: entry.id, label: categoryName(entry.label, t) })),
+            { id: NO_CATEGORY, label: t('No category') },
+          ]}
+          label={t('Category')}
+          onChange={(id) => onChange({ ...filter, category: id === ALL ? null : id })}
+          value={filter.category ?? ALL}
         />
+      )}
+      <div className="board-filters-row">
+        {/* A list and not a second row of tabs: nearly everybody stays on the
+            board proper, and two rows of tabs read as one muddle. */}
+        <Select
+          aria-label={t('Which posts')}
+          className="board-status"
+          onChange={(status) => onChange({ ...filter, status: status as BoardStatus })}
+          value={filter.status}
+        >
+          {statuses.map((status) => (
+            <option key={status.id} value={status.id}>
+              {status.label}
+            </option>
+          ))}
+        </Select>
         <label className="search board-search" htmlFor={searchId}>
           <span className="visually-hidden">{t('Search titles and text')}</span>
           <input
@@ -253,15 +265,6 @@ function BoardFilters({
           />
         </label>
       </div>
-      {/* Only once there is a list to choose from: "All · No category" on a
-          board with no categories is two buttons that do nothing. */}
-      {categories !== undefined && categories.length > 0 && (
-        <ul aria-label={t('Category')} className="chips board-categories">
-          {chip(null, t('All'))}
-          {categories.map((entry) => chip(entry.id, categoryName(entry.label, t)))}
-          {chip(NO_CATEGORY, t('No category'))}
-        </ul>
-      )}
     </div>
   );
 }

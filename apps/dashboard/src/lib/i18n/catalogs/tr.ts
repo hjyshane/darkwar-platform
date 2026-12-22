@@ -66,7 +66,6 @@ export const tr: Catalog = {
   'My account': 'Hesabım',
   Next: 'Sonraki',
   'Next: {event} in': 'Sıradaki: {event}, kalan:',
-  'No Alliance Duel theme today.': 'Bugün Alliance Duel teması yok.',
   'No Black Gold signup list has been read yet.': 'Henüz Black Gold kayıt listesi okunmadı.',
   'No account yet?': 'Hesabın yok mu?',
   'No character linked': 'Bağlı karakter yok',
@@ -129,6 +128,13 @@ export const tr: Catalog = {
   'This page did not load': 'Bu sayfa yüklenemedi',
   'This page hit an error': 'Bu sayfada bir hata oluştu',
   'This ranking · weekly': 'Bu sıralama · haftalık',
+  'Today and tomorrow': 'Bugün ve yarın',
+  Tomorrow: 'Yarın',
+  'until {time}': '{time} saatine kadar',
+  'Nothing on the calendar.': 'Takvimde bir şey yok.',
+  'The character linked to your account, and its server.': 'Hesabınıza bağlı karakter ve sunucusu.',
+  'What is on today and tomorrow, in server time and yours. Black Gold names your team and your objective.':
+    'Bugün ve yarın olanlar, sunucu saatiyle ve sizin saatinizle. Black Gold, takımınızı ve hedefinizi gösterir.',
   'This week': 'Bu hafta',
   Thu: 'Per',
   Today: 'Bugün',
@@ -149,7 +155,6 @@ export const tr: Catalog = {
   'Your objective: {objective}.': 'Hedefin: {objective}.',
   'a team': 'bir takım',
   'moments ago': 'az önce',
-  'server time': 'sunucu saati',
   'server time, UTC−2': 'sunucu saati, UTC−2',
   someone: 'biri',
   'under a minute': 'bir dakikadan az',
@@ -165,7 +170,6 @@ export const tr: Catalog = {
   '{season} is over. {next} starts in {time}':
     '{season} sona erdi. {next}: başlangıca {time} kaldı',
   '{step} of {steps}': '{step} / {steps}',
-  '{time} server time': '{time} sunucu saati',
   '{time} your time': '{time} senin saatin',
   'You have unread replies': 'Okunmamış yanıtların var',
   '$ each': '$ / adet',
@@ -2387,21 +2391,17 @@ export const tr: Catalog = {
   "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.":
     'Site dokuz dil konuşur. Black Gold veya Hive gibi oyun etkinliklerinin ve özelliklerinin adları İngilizce kalır.',
   'A guide on every screen': 'Her ekranda bir rehber',
-  'The first time you open a screen, a short guide like this one points out what matters on it. Press this button to see the guide for the screen you are on again.':
-    'Bir ekranı ilk açtığında, bunun gibi kısa bir rehber önemli yerleri gösterir. Bulunduğun ekranın rehberini yeniden görmek için bu düğmeye bas.',
+  'The first time you open a screen, a short guide like this one points out what matters on it. Press ? to see the guide for the screen you are on again; on a phone it is in the ⋯ menu.':
+    'Bir ekranı ilk açtığınızda bunun gibi kısa bir rehber önemli yerleri gösterir. Bulunduğunuz ekranın rehberini yeniden görmek için ? düğmesine basın; telefonda ⋯ menüsündedir.',
   "The alliance's events": 'İttifakın etkinlikleri',
   'Black Gold, Frankie, the clashes and the season each have a screen of their own. Switch between them here.':
     'Black Gold, Frankie, çatışmalar ve sezonun her birinin ayrı bir ekranı var. Aralarında buradan geçiş yap.',
   'Ranking boards': 'Sıralama tabloları',
   'Alliances, players across the servers and, for members, the arena: each is a board of its own. Switch between them here.':
     'İttifaklar, sunucular arası oyuncular ve üyeler için arena: her biri ayrı bir tablo. Aralarında buradan geçiş yap.',
-  'The character linked to your account, its server, and the server clock beside your own.':
-    'Hesabına bağlı karakter, sunucusu ve kendi saatinin yanında sunucu saati.',
   'Your hive tile': 'Hive konumun',
   "Where your base goes in the live hive plan. Copy coordinates puts it on your clipboard in the game's own form; See the plan shows the whole formation.":
     'Üssün canlı Hive planında nereye gidiyor. Koordinatları kopyala, oyunun kendi biçiminde panoya alır; Planı gör tüm dizilimi gösterir.',
-  "Today's Alliance Duel theme, and the next Black Gold with your team and your objective in it.":
-    'Bugünün Alliance Duel teması ve takımın ile hedefinin yer aldığı sıradaki Black Gold.',
   'Guides your officers pinned for everyone. Notices they pin sit at the top of this page.':
     'Yetkililerinin herkes için sabitlediği rehberler. Sabitledikleri duyurular bu sayfanın en üstünde durur.',
   'Two rankings': 'İki sıralama',

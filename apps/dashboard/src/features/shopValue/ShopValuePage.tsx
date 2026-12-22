@@ -1091,7 +1091,7 @@ export function ShopValuePage() {
   const packs = useQuery({ queryKey: ['shop-packs'], queryFn: fetchPacks, staleTime: STALE_TIME });
   return (
     <main className="shop-screen">
-      <div className="entity">
+      <div className="entity entity--bare">
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">
             SV

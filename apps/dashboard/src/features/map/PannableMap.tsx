@@ -59,6 +59,34 @@ export function zoomAt(view: View, factor: number, px: number, py: number, w: nu
   return clampView({ zoom, x: px - (px - view.x) * k, y: py - (py - view.y) * k }, w, h);
 }
 
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** Two fingers that landed at `was` and are now at `now`, in the window's own
+ * pixels: spreading them zooms, and moving them together carries the picture
+ * along, so the spot between them stays between them. */
+export function pinchView(
+  from: View,
+  was: readonly [Point, Point],
+  now: readonly [Point, Point],
+  w: number,
+  h: number,
+): View {
+  const apart = ([a, b]: readonly [Point, Point]) => Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+  const middle = ([a, b]: readonly [Point, Point]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, (from.zoom * apart(now)) / apart(was)));
+  const k = zoom / from.zoom;
+  const start = middle(was);
+  const end = middle(now);
+  return clampView(
+    { zoom, x: end.x - (start.x - from.x) * k, y: end.y - (start.y - from.y) * k },
+    w,
+    h,
+  );
+}
+
 /** Where a tile sits in the whole picture, as fractions of it. The plot is the
  * picture minus its frame, which is what MAP_INSET measures. */
 export function pictureFraction(at: Coordinate): { fx: number; fy: number } {
@@ -75,8 +103,8 @@ export function centreOn(at: Coordinate, zoom: number, w: number, h: number): Vi
   return clampView({ zoom, x: w / 2 - fx * w * zoom, y: h / 2 - fy * h * zoom }, w, h);
 }
 
-/** A window onto the map that can be dragged, zoomed with the wheel or the
- * buttons, and sent to a tile with `focus`.
+/** A window onto the map that can be dragged, zoomed with the wheel, two fingers
+ * or the buttons, and sent to a tile with `focus`.
  *
  * Pins keep their size while the picture scales: the stylesheet divides them by
  * `--map-zoom`. A drag that moves further than a few pixels is not a click, so
@@ -96,6 +124,11 @@ export function PannableMap({
   const [fullscreen, setFullscreen] = useState(false);
   const [view, setView] = useState<View>(HOME);
   const drag = useRef<{ x: number; y: number; from: View; moved: boolean } | null>(null);
+  /** Every finger (or the mouse) that is down, where it is now. */
+  const down = useRef(new Map<number, Point>());
+  const pinch = useRef<{ ids: [number, number]; was: [Point, Point]; from: View } | null>(null);
+  const latest = useRef(view);
+  latest.current = view;
   const justDragged = useRef(false);
 
   const size = useCallback(() => {
@@ -153,6 +186,17 @@ export function PannableMap({
     }
   };
 
+  // One finger of a pinch lifted: the other goes on dragging from here.
+  const lift = (pointerId: number) => {
+    if (!down.current.delete(pointerId)) return;
+    drag.current = null;
+    if (pinch.current === null) return;
+    if (!pinch.current.ids.includes(pointerId)) return;
+    pinch.current = null;
+    const [left] = down.current.values();
+    if (left !== undefined) drag.current = { ...left, from: latest.current, moved: true };
+  };
+
   return (
     <ZoomContext.Provider value={Math.round(view.zoom * 2) / 2}>
       <div
@@ -170,28 +214,52 @@ export function PannableMap({
           // empty ground), so it cannot swallow this press's click.
           justDragged.current = false;
           if ((event.target as Element).closest('.pan-map__tools')) return;
-          drag.current = { x: event.clientX, y: event.clientY, from: view, moved: false };
+          const point = { x: event.clientX, y: event.clientY };
+          down.current.set(event.pointerId, point);
+          const [first, second] = [...down.current];
+          if (first !== undefined && second !== undefined) {
+            // A second finger turns the drag into a pinch. A third is ignored.
+            pinch.current ??= {
+              ids: [first[0], second[0]],
+              was: [first[1], second[1]],
+              from: latest.current,
+            };
+            drag.current = null;
+            return;
+          }
+          drag.current = { ...point, from: latest.current, moved: false };
         }}
         onPointerMove={(event) => {
+          if (down.current.has(event.pointerId)) {
+            down.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+          }
+          const { w, h } = size();
+          const p = pinch.current;
+          if (p) {
+            const a = down.current.get(p.ids[0]);
+            const b = down.current.get(p.ids[1]);
+            const box = frame.current?.getBoundingClientRect();
+            if (!a || !b || !box) return;
+            const inside = (at: Point) => ({ x: at.x - box.left, y: at.y - box.top });
+            setView(
+              pinchView(p.from, [inside(p.was[0]), inside(p.was[1])], [inside(a), inside(b)], w, h),
+            );
+            return;
+          }
           const d = drag.current;
           if (!d) return;
           const dx = event.clientX - d.x;
           const dy = event.clientY - d.y;
           if (!d.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
           d.moved = true;
-          const { w, h } = size();
           setView(clampView({ ...d.from, x: d.from.x + dx, y: d.from.y + dy }, w, h));
         }}
-        onPointerUp={() => {
-          justDragged.current = drag.current?.moved ?? false;
-          drag.current = null;
+        onPointerUp={(event) => {
+          justDragged.current = pinch.current !== null || (drag.current?.moved ?? false);
+          lift(event.pointerId);
         }}
-        onPointerCancel={() => {
-          drag.current = null;
-        }}
-        onPointerLeave={() => {
-          drag.current = null;
-        }}
+        onPointerCancel={(event) => lift(event.pointerId)}
+        onPointerLeave={(event) => lift(event.pointerId)}
         ref={root}
       >
         <div className="pan-map__tools">

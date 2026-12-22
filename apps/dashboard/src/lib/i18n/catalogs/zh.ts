@@ -66,7 +66,6 @@ export const zh: Catalog = {
   'My account': '我的账号',
   Next: '下一个',
   'Next: {event} in': '距下次 {event} 还有',
-  'No Alliance Duel theme today.': '今天没有 Alliance Duel 主题。',
   'No Black Gold signup list has been read yet.': '尚未读取到 Black Gold 报名名单。',
   'No account yet?': '还没有账号？',
   'No character linked': '未关联角色',
@@ -128,6 +127,13 @@ export const zh: Catalog = {
   'This page did not load': '此页面未能加载',
   'This page hit an error': '此页面出错了',
   'This ranking · weekly': '本排行 · 每周',
+  'Today and tomorrow': '今天和明天',
+  Tomorrow: '明天',
+  'until {time}': '到 {time}',
+  'Nothing on the calendar.': '日历上没有活动。',
+  'The character linked to your account, and its server.': '与你的账号关联的角色及其服务器。',
+  'What is on today and tomorrow, in server time and yours. Black Gold names your team and your objective.':
+    '今天和明天的活动，以服务器时间和你的时间显示。Black Gold 会标出你的队伍和目标。',
   'This week': '本周',
   Thu: '周四',
   Today: '今天',
@@ -147,7 +153,6 @@ export const zh: Catalog = {
   'Your objective: {objective}.': '你的目标：{objective}。',
   'a team': '某队',
   'moments ago': '刚刚',
-  'server time': '服务器时间',
   'server time, UTC−2': '服务器时间，UTC−2',
   someone: '某人',
   'under a minute': '不到 1 分钟',
@@ -162,7 +167,6 @@ export const zh: Catalog = {
   '{season} is over': '{season}已结束',
   '{season} is over. {next} starts in {time}': '{season}已结束。{next}将在{time}后开始',
   '{step} of {steps}': '{step}/{steps}',
-  '{time} server time': '服务器时间 {time}',
   '{time} your time': '本地时间 {time}',
   'You have unread replies': '你有未读回复',
   '$ each': '每个 $',
@@ -2308,21 +2312,17 @@ export const zh: Catalog = {
   "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.":
     '本站支持九种语言。Black Gold、Hive 等游戏活动和功能的名称保持英文。',
   'A guide on every screen': '每个页面都有指南',
-  'The first time you open a screen, a short guide like this one points out what matters on it. Press this button to see the guide for the screen you are on again.':
-    '第一次打开某个页面时，会有一段像这样的简短指南，指出页面上的重点。点击此按钮可再次查看当前页面的指南。',
+  'The first time you open a screen, a short guide like this one points out what matters on it. Press ? to see the guide for the screen you are on again; on a phone it is in the ⋯ menu.':
+    '第一次打开某个页面时，会有这样的简短引导指出重点。按 ? 可以再看一次当前页面的引导；在手机上，它在 ⋯ 菜单里。',
   "The alliance's events": '联盟活动',
   'Black Gold, Frankie, the clashes and the season each have a screen of their own. Switch between them here.':
     'Black Gold、Frankie、各类争夺战和赛季各有独立页面，在此切换。',
   'Ranking boards': '排行榜',
   'Alliances, players across the servers and, for members, the arena: each is a board of its own. Switch between them here.':
     '联盟、跨服玩家，以及（仅限成员的）Arena，各自是一个榜单，在此切换。',
-  'The character linked to your account, its server, and the server clock beside your own.':
-    '与你账号关联的角色、其所在服务器，以及你本地时间旁边的服务器时间。',
   'Your hive tile': '你的 Hive 地块',
   "Where your base goes in the live hive plan. Copy coordinates puts it on your clipboard in the game's own form; See the plan shows the whole formation.":
     '你的基地在实时 Hive 规划中的位置。“复制坐标”会按游戏自身的格式复制到剪贴板；“查看规划”显示完整阵型。',
-  "Today's Alliance Duel theme, and the next Black Gold with your team and your objective in it.":
-    '今天的 Alliance Duel 主题，以及下一场 Black Gold 中你所在的队伍和你的目标。',
   'Guides your officers pinned for everyone. Notices they pin sit at the top of this page.':
     '官员为所有人置顶的攻略。他们置顶的公告显示在本页顶部。',
   'Two rankings': '两种排名',

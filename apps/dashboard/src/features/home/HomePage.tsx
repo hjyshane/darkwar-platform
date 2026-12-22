@@ -1,15 +1,22 @@
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { QueryProblem } from '../../components/QueryProblem';
+import { useNow } from '../../components/shell/useShellNav';
 import { rich, useT } from '../../lib/i18n';
+import type { Translate } from '../../lib/i18n/core';
+import { FALLBACK_SEASONS, useSeasons } from '../../lib/seasons';
 import { shareCoordinate } from '../../lib/shareCoordinate';
-import { SERVER_ZONE, browserZone, zonedDayKey, zonedTime } from '../../lib/timezone';
+import { SERVER_ZONE, browserZone, hasOwnClock, zonedDayKey, zonedTime } from '../../lib/timezone';
 import { useSession } from '../../lib/useSession';
+import { useCalendarConfig } from '../calendar/categories';
+import { fetchCalendar, serverDay } from '../calendar/data';
 import { useCapturedTimes, useEventGuide } from '../eventGuide/data';
 import { WEEKDAYS } from '../eventGuide/guide';
 import { HiveSnapshot } from '../hive/HiveSnapshot';
 import { useBoard, useFormations } from '../hive/hiveFormations';
 import { AnnouncementsBlock } from '../overview/AnnouncementsBlock';
 import { GuidesBlock } from '../overview/GuidesBlock';
+import { type DayEvent, dayEvents, twoDays } from './dayEvents';
 import { useMyBlackGold, useMyPlayer } from './homeData';
 import { blackGoldLine, nextBlackGold, todaysDuel } from './homeModel';
 
@@ -17,7 +24,7 @@ import { blackGoldLine, nextBlackGold, todaysDuel } from './homeModel';
  * screen. Design: docs/superpowers/specs/2026-11-18-member-home-design.md.
  *
  * Three cards, the one a member needs right now first: where my base goes, what
- * runs this week, what the officers pinned. No gift-code card (owner). The
+ * is on today and tomorrow, what the officers pinned. No gift-code card (owner). The
  * Upgrades card (calculator links) came out on 2026-11-24 (owner): the
  * calculator is one sidebar entry away and the card held nothing else. */
 export function HomePage() {
@@ -25,20 +32,17 @@ export function HomePage() {
   const { data: session } = useSession();
   const playerId = session?.playerId ?? null;
   const me = useMyPlayer(playerId);
-  const nowIso = new Date().toISOString();
-  const localZone = browserZone();
-  const showLocal = hasOwnClock(localZone, nowIso);
 
   return (
     <section aria-labelledby="home-heading" className="home">
       <header className="home-head" data-tour="home-head">
-        <h2 id="home-heading">{t('Home')}</h2>
-        <p className="subtle">
-          {me.data?.name ?? (playerId === null ? t('No character linked') : '…')}
-          {me.data ? ` · ${t('Server {server}', { server: me.data.serverId })}` : ''} ·{' '}
-          {t('{time} server time', { time: zonedTime(nowIso, SERVER_ZONE) })}
-          {showLocal && ` · ${t('{time} your time', { time: zonedTime(nowIso, localZone) })}`}
-        </p>
+        {/* Who and where only: the clock is in the row above every screen. */}
+        <h2 id="home-heading">{me.data?.name ?? t('Home')}</h2>
+        {me.data ? (
+          <span className="home-server">{t('Server {server}', { server: me.data.serverId })}</span>
+        ) : playerId === null ? (
+          <span className="subtle">{t('No character linked')}</span>
+        ) : null}
       </header>
       {playerId === null && (
         <p className="empty">
@@ -57,22 +61,12 @@ export function HomePage() {
         <AnnouncementsBlock />
       </div>
       <HiveCard playerId={playerId} />
-      <WeekCard playerId={playerId} />
+      <DaysCard playerId={playerId} serverId={me.data?.serverId ?? null} />
       <div className="panel home-card" data-tour="home-officers">
         <h3 className="home-label">{t('From your officers')}</h3>
         <GuidesBlock />
       </div>
     </section>
-  );
-}
-
-/** Whether the reader's machine is on a different clock from the game's at
- * that instant. Somebody whose clock already reads server time is not told
- * the same time twice. */
-function hasOwnClock(zone: string, iso: string): boolean {
-  return (
-    zonedTime(iso, zone) !== zonedTime(iso, SERVER_ZONE) ||
-    zonedDayKey(iso, zone) !== zonedDayKey(iso, SERVER_ZONE)
   );
 }
 
@@ -149,84 +143,176 @@ function HiveCard({ playerId }: { playerId: string | null }) {
   );
 }
 
-function WeekCard({ playerId }: { playerId: string | null }) {
+/** What is on today and tomorrow, on the game's clock (owner, 2026-12-22). It
+ * was "This week" with one line for Black Gold, which went on naming the battle
+ * after it had been fought, because nothing said there was no next one. */
+function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: number | null }) {
   const t = useT();
   const guide = useEventGuide();
   const times = useCapturedTimes();
   const bg = useMyBlackGold(playerId);
-  const now = new Date();
-  const duel = todaysDuel(guide.data?.themes ?? [], now);
-  const team =
-    bg.data?.row?.state === 1 || bg.data?.row?.state === 2
-      ? (bg.data.row.team_index ?? null)
-      : null;
-  const next = nextBlackGold(times.data ?? [], team, now);
-  // The weekday of the zone's own date: 23:00 server time on Saturday is
-  // already Sunday morning in Seoul, and each clock has to name its own day.
-  const when = (iso: string, zone: string) => {
-    const day = new Date(`${zonedDayKey(iso, zone)}T00:00:00Z`);
-    const weekday = t(WEEKDAYS[(day.getUTCDay() + 6) % 7] ?? '');
-    return `${weekday} ${zonedTime(iso, zone)}`;
-  };
+  const seasons = useSeasons();
+  const config = useCalendarConfig();
+  const calendar = useQuery({
+    queryKey: ['event-calendar'],
+    queryFn: fetchCalendar,
+    staleTime: 60 * 60 * 1000,
+  });
+  const now = useNow(60_000);
   const localZone = browserZone();
-  const failed = guide.isError || times.isError || bg.isError;
+  const row = bg.data?.row ?? null;
+  const team = row?.state === 1 || row?.state === 2 ? (row.team_index ?? null) : null;
+  const sources = {
+    captured: times.data ?? [],
+    calendar: calendar.data ?? [],
+    serverId,
+    config,
+    seasons: seasons.data ?? FALLBACK_SEASONS,
+    team,
+  };
+  const [today, tomorrow] = twoDays(now);
+  const days = [
+    { day: today, label: t('Today') },
+    { day: tomorrow, label: t('Tomorrow') },
+  ].map((entry) => ({
+    ...entry,
+    // Noon of that server day: any instant inside it names its theme.
+    duel: todaysDuel(guide.data?.themes ?? [], new Date(`${entry.day}T12:00:00-02:00`)),
+    events: dayEvents(entry.day, sources, now),
+  }));
+  const next = nextBlackGold(times.data ?? [], team, now);
+  // Further off than tomorrow, it still gets its line: a team is signed up for
+  // days ahead. With no next one there is no line at all.
+  const later = next !== null && serverDay(next.startsAt) > tomorrow ? next : null;
+  const when = (iso: string, zone: string) => `${weekdayIn(iso, zone, t)} ${zonedTime(iso, zone)}`;
+  const myTeam = (
+    <span className="subtle home-day__note">
+      {playerId === null
+        ? t('Link your character to see your team.')
+        : bg.isPending
+          ? '…'
+          : blackGoldLine(row, bg.data?.readAt ?? null, t)}
+      {bg.data?.objective &&
+        ` ${t('Your objective: {objective}.', {
+          objective: `${bg.data.objective.label}${bg.data.objective.role ? ` — ${bg.data.objective.role}` : ''}`,
+        })}`}
+    </span>
+  );
+  // The seasons too: without them the season's own events are simply missing.
+  const reads = [guide, times, bg, calendar, seasons];
   return (
     <div className="panel home-card" data-tour="home-week">
-      <h3 className="home-label">{t('This week')}</h3>
-      {/* Without this, a guide that did not load read as "No Alliance Duel
-          theme today" and missing times as no Black Gold at all. */}
-      {failed && (
+      <h3 className="home-label">{t('Today and tomorrow')}</h3>
+      {/* Without this, a read that failed would look like a quiet day. */}
+      {reads.some((read) => read.isError) && (
         <QueryProblem
           onRetry={() => {
-            if (guide.isError) void guide.refetch();
-            if (times.isError) void times.refetch();
-            if (bg.isError) void bg.refetch();
+            for (const read of reads) if (read.isError) void read.refetch();
           }}
-          retrying={guide.isFetching || times.isFetching || bg.isFetching}
+          retrying={reads.some((read) => read.isError && read.isFetching)}
           what={t("this week's events")}
         />
       )}
-      <dl className="home-week">
-        <dt>{t('Today')}</dt>
-        <dd>
-          {duel ? (
-            <strong>Alliance Duel · {duel.name}</strong>
-          ) : guide.isError ? (
-            '—'
-          ) : (
-            t('No Alliance Duel theme today.')
-          )}
-        </dd>
-        <dt>
-          {next ? when(next.startsAt, SERVER_ZONE) : 'Black Gold'}
-          {next && <span className="home-week__local">{t('server time')}</span>}
-          {/* The reader's own clock beside the game's (owner, 2026-11-19):
-              the game shows server time, the alarm they set does not. */}
-          {next && hasOwnClock(localZone, next.startsAt) && (
-            <span className="home-week__local">
-              {t('{time} your time', { time: when(next.startsAt, localZone) })}
+      {days.map(({ day, label, duel, events }) => (
+        <section className="home-day" key={day}>
+          <h4>
+            {label}{' '}
+            <span className="subtle">
+              {when(`${day}T12:00:00-02:00`, SERVER_ZONE).split(' ')[0]}
             </span>
-          )}
-        </dt>
-        <dd>
-          <strong>{next ? next.title : 'Black Gold Battlefield'}</strong>
-          <br />
-          <span className="subtle">
-            {playerId === null
-              ? t('Link your character to see your team.')
-              : bg.isPending
-                ? '…'
-                : blackGoldLine(bg.data?.row ?? null, bg.data?.readAt ?? null, t)}
-            {bg.data?.objective &&
-              ` ${t('Your objective: {objective}.', {
-                objective: `${bg.data.objective.label}${bg.data.objective.role ? ` — ${bg.data.objective.role}` : ''}`,
-              })}`}
-          </span>
-        </dd>
-      </dl>
+          </h4>
+          <ul>
+            {duel && (
+              <li>
+                <span className="home-day__time subtle">{t('All day')}</span>
+                <span>
+                  <strong>Alliance Duel</strong> · {duel.name}
+                </span>
+              </li>
+            )}
+            {events.map((event) => (
+              <li key={event.key}>
+                <EventTimes event={event} localZone={localZone} />
+                <span>
+                  <strong>{event.title}</strong>
+                  {event.endsAt !== null && (
+                    <span className="subtle">
+                      {' '}
+                      {t('until {time}', {
+                        time: endClock(event.endsAt),
+                      })}
+                    </span>
+                  )}
+                  {event.blackGold && myTeam}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {!duel && events.length === 0 && <p className="empty">{t('Nothing on the calendar.')}</p>}
+        </section>
+      ))}
+      {later && (
+        <section className="home-day">
+          <h4>
+            {when(later.startsAt, SERVER_ZONE)}{' '}
+            {hasOwnClock(localZone, later.startsAt) && (
+              <span className="subtle">
+                {t('{time} your time', { time: when(later.startsAt, localZone) })}
+              </span>
+            )}
+          </h4>
+          <p>
+            <strong>{later.title}</strong>
+            {myTeam}
+          </p>
+        </section>
+      )}
       <p>
+        <a href="#/calendar">{t('Game calendar')}</a> ·{' '}
         <a href="#/event-guide">{t('Game guide')}</a> · <a href="#/black-gold">Black Gold</a>
       </p>
     </div>
+  );
+}
+
+/** The weekday of the zone's own date: 23:00 server time on Saturday is already
+ * Sunday morning in Seoul, and each clock has to name its own day. */
+function weekdayIn(iso: string, zone: string, t: Translate): string {
+  const day = new Date(`${zonedDayKey(iso, zone)}T00:00:00Z`);
+  return t(WEEKDAYS[(day.getUTCDay() + 6) % 7] ?? '');
+}
+
+/** Midnight at the end of a day is that day's 24:00, not the next one's 00:00. */
+function endClock(iso: string): string {
+  const clock = zonedTime(iso, SERVER_ZONE);
+  return clock === '00:00' ? '24:00' : clock;
+}
+
+/** Server times, and the reader's own under them where the two differ. */
+function EventTimes({ event, localZone }: { event: DayEvent; localZone: string }) {
+  const t = useT();
+  if (event.times.length === 0) {
+    return <span className="home-day__time subtle">{t('All day')}</span>;
+  }
+  const clocks = (zone: string) =>
+    event.times
+      .map((iso) => {
+        // Under a server day's heading, a time on another day of the reader's
+        // own has to say which.
+        const sameDay = zonedDayKey(iso, zone) === zonedDayKey(iso, SERVER_ZONE);
+        return sameDay
+          ? zonedTime(iso, zone)
+          : `${weekdayIn(iso, zone, t)} ${zonedTime(iso, zone)}`;
+      })
+      .join(' · ');
+  return (
+    <span className="home-day__time">
+      {clocks(SERVER_ZONE)}
+      {event.times.some((iso) => hasOwnClock(localZone, iso)) && (
+        <span className="home-week__local">
+          {t('{time} your time', { time: clocks(localZone) })}
+        </span>
+      )}
+    </span>
   );
 }

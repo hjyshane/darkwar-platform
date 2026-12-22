@@ -46,6 +46,7 @@ import { SeasonBuildingAlertSetting } from './SeasonBuildingAlertSetting';
 import { SeasonsSetting } from './SeasonsSetting';
 import { ServerClashSetting } from './ServerClashSetting';
 import { SettingsHistory } from './SettingsHistory';
+import { SettingsNav } from './SettingsNav';
 import { SettingsSearch } from './SettingsSearch';
 import { SiteValuesSetting } from './SiteValuesSetting';
 import { TabVisibilitySetting } from './TabVisibilitySetting';
@@ -123,7 +124,7 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
           </header>
           {/* No figures under the name (owner, 2026-12-04). There were four:
               the group (a fourth "Display" on a screen already naming it in
-              the header and both tab bars), "8 of 8" sections, the alliance
+              the header and the list), "8 of 8" sections, the alliance
               ("—" until one is chosen) and the role. The two that could say
               something, a missing permission and the alliance, are said in a
               sentence just below. */}
@@ -170,57 +171,33 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
         <SettingsSearch
           sections={ADMIN_GROUPS.flatMap((entry) => usableSectionsIn(entry.group, role, grants))}
         />
-        {/* Same markup and the same aria-current as the main nav, so the
-            selected state cannot drift between the two bars. */}
-        <nav aria-label="Settings groups" className="tabs subtabs" data-tour="settings-groups">
-          {ADMIN_GROUPS.map((entry) => (
-            <a
-              key={entry.group}
-              aria-current={entry.group === group ? 'page' : undefined}
-              className="tab"
-              href={adminHash(entry.group)}
-            >
-              {entry.label}
-            </a>
-          ))}
-        </nav>
-        {/* The sections of this group, one of which is on screen. Same markup
-            as the group bar above it, so the two selected states cannot drift
-            apart. */}
-        <nav
-          aria-label={`${group} settings`}
-          className="tabs subtabs"
-          data-tour="settings-sections"
-        >
-          {sections.map((entry) => (
-            <a
-              key={entry.id}
-              aria-current={sectionSlug(entry) === openSlug ? 'page' : undefined}
-              className="tab"
-              href={adminHash(group, sectionSlug(entry))}
-            >
-              {entry.heading}
-            </a>
-          ))}
-        </nav>
       </section>
 
-      {sections.length === 0 && (
-        <section aria-labelledby="admin-none-heading">
-          <h2 id="admin-none-heading">Nothing here is yours</h2>
-          <p className="empty">
-            Every part of this group needs a permission you do not hold, so there is nothing to
-            draw. The other groups are still listed above — some of them may have a screen you can
-            read.
-          </p>
-        </section>
-      )}
+      <div className="settings-layout">
+        <SettingsNav
+          group={group}
+          openSlug={openSlug}
+          sectionsOf={(of) => usableSectionsIn(of, role, grants)}
+        />
+        <div className="settings-body">
+          {sections.length === 0 && (
+            <section aria-labelledby="admin-none-heading">
+              <h2 id="admin-none-heading">Nothing here is yours</h2>
+              <p className="empty">
+                Every part of this group needs a permission you do not hold, so there is nothing to
+                draw. The other groups are still in the list — some of them may have a screen you
+                can read.
+              </p>
+            </section>
+          )}
 
-      {sections.length > 0 && group === 'access' && <AccessGroup section={openSlug} />}
-      {sections.length > 0 && group === 'alliance' && <AllianceGroup section={openSlug} />}
-      {sections.length > 0 && group === 'display' && <DisplayGroup section={openSlug} />}
-      {sections.length > 0 && group === 'catalogue' && <CatalogueGroup section={openSlug} />}
-      {sections.length > 0 && group === 'operations' && <OperationsGroup section={openSlug} />}
+          {sections.length > 0 && group === 'access' && <AccessGroup section={openSlug} />}
+          {sections.length > 0 && group === 'alliance' && <AllianceGroup section={openSlug} />}
+          {sections.length > 0 && group === 'display' && <DisplayGroup section={openSlug} />}
+          {sections.length > 0 && group === 'catalogue' && <CatalogueGroup section={openSlug} />}
+          {sections.length > 0 && group === 'operations' && <OperationsGroup section={openSlug} />}
+        </div>
+      </div>
     </main>
   );
 }

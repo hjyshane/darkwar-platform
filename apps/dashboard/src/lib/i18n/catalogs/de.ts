@@ -66,7 +66,6 @@ export const de: Catalog = {
   'My account': 'Mein Konto',
   Next: 'Weiter',
   'Next: {event} in': 'Nächstes: {event} in',
-  'No Alliance Duel theme today.': 'Heute kein Alliance-Duel-Thema.',
   'No Black Gold signup list has been read yet.':
     'Es wurde noch keine Black-Gold-Anmeldeliste gelesen.',
   'No account yet?': 'Noch kein Konto?',
@@ -130,6 +129,14 @@ export const de: Catalog = {
   'This page did not load': 'Diese Seite wurde nicht geladen',
   'This page hit an error': 'Auf dieser Seite ist ein Fehler aufgetreten',
   'This ranking · weekly': 'Diese Rangliste · wöchentlich',
+  'Today and tomorrow': 'Heute und morgen',
+  Tomorrow: 'Morgen',
+  'until {time}': 'bis {time}',
+  'Nothing on the calendar.': 'Nichts im Kalender.',
+  'The character linked to your account, and its server.':
+    'Der mit deinem Konto verknüpfte Charakter und sein Server.',
+  'What is on today and tomorrow, in server time and yours. Black Gold names your team and your objective.':
+    'Was heute und morgen läuft, in Serverzeit und in deiner. Bei Black Gold stehen dein Team und dein Ziel.',
   'This week': 'Diese Woche',
   Thu: 'Do',
   Today: 'Heute',
@@ -150,7 +157,6 @@ export const de: Catalog = {
   'Your objective: {objective}.': 'Dein Ziel: {objective}.',
   'a team': 'einem Team',
   'moments ago': 'gerade eben',
-  'server time': 'Serverzeit',
   'server time, UTC−2': 'Serverzeit, UTC−2',
   someone: 'jemandem',
   'under a minute': 'unter einer Minute',
@@ -165,7 +171,6 @@ export const de: Catalog = {
   '{season} is over': '{season} ist vorbei',
   '{season} is over. {next} starts in {time}': '{season} ist vorbei. {next} beginnt in {time}',
   '{step} of {steps}': '{step} von {steps}',
-  '{time} server time': '{time} Serverzeit',
   '{time} your time': '{time} deine Zeit',
   'You have unread replies': 'Du hast ungelesene Antworten',
   '$ each': '$ pro Stück',
@@ -2398,21 +2403,17 @@ export const de: Catalog = {
   "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.":
     'Die Seite spricht neun Sprachen. Namen von Spiel-Events und -Funktionen wie Black Gold oder Hive bleiben auf Englisch.',
   'A guide on every screen': 'Ein Guide für jede Ansicht',
-  'The first time you open a screen, a short guide like this one points out what matters on it. Press this button to see the guide for the screen you are on again.':
-    'Beim ersten Öffnen einer Ansicht zeigt dir ein kurzer Guide wie dieser, was wichtig ist. Mit diesem Button siehst du den Guide der aktuellen Ansicht erneut.',
+  'The first time you open a screen, a short guide like this one points out what matters on it. Press ? to see the guide for the screen you are on again; on a phone it is in the ⋯ menu.':
+    'Beim ersten Öffnen eines Bildschirms zeigt eine kurze Anleitung wie diese, worauf es ankommt. Mit ? siehst du die Anleitung des aktuellen Bildschirms erneut; auf dem Handy steht sie im Menü ⋯.',
   "The alliance's events": 'Die Events der Allianz',
   'Black Gold, Frankie, the clashes and the season each have a screen of their own. Switch between them here.':
     'Black Gold, Frankie, die Clashes und die Saison haben jeweils eine eigene Ansicht. Hier wechselst du zwischen ihnen.',
   'Ranking boards': 'Ranglisten',
   'Alliances, players across the servers and, for members, the arena: each is a board of its own. Switch between them here.':
     'Allianzen, Spieler über alle Server und für Mitglieder die Arena: Jede ist eine eigene Tafel. Hier wechselst du zwischen ihnen.',
-  'The character linked to your account, its server, and the server clock beside your own.':
-    'Der mit deinem Konto verknüpfte Charakter, sein Server und die Serveruhr neben deiner eigenen.',
   'Your hive tile': 'Dein Hive-Feld',
   "Where your base goes in the live hive plan. Copy coordinates puts it on your clipboard in the game's own form; See the plan shows the whole formation.":
     'Hier liegt deine Basis im aktuellen Hive-Plan. Koordinaten kopieren legt sie in der Spielschreibweise in die Zwischenablage; Plan ansehen zeigt die ganze Formation.',
-  "Today's Alliance Duel theme, and the next Black Gold with your team and your objective in it.":
-    'Das heutige Alliance-Duel-Thema und das nächste Black Gold mit deinem Team und deinem Ziel.',
   'Guides your officers pinned for everyone. Notices they pin sit at the top of this page.':
     'Guides, die deine Offiziere für alle angeheftet haben. Angeheftete Hinweise stehen oben auf dieser Seite.',
   'Two rankings': 'Zwei Ranglisten',
