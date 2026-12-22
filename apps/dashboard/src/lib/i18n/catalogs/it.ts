@@ -2673,6 +2673,50 @@ export const it: Catalog = {
   'How to read this': 'Come leggerlo',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     "Il gioco riporta {value} come impostazione di adesione di quest'alleanza. Non è ancora confermato se significhi che chiunque può entrare o che una richiesta va approvata.",
+  // Push alerts (0418)
+  'Rally incoming: {name}': 'Raduno in arrivo: {name}',
+  '{by} sets off in {minutes} min': '{by} parte tra {minutes} min',
+  'Under attack: {name}': 'Sotto attacco: {name}',
+  'Hits: {count}. Latest: {by}': 'Attacchi: {count}. Ultimo: {by}',
+  'Shield ending: {name}': 'Scudo in scadenza: {name}',
+  'It ends in {minutes} min.': 'Finisce tra {minutes} min.',
+  'Shield down: {name}': 'Scudo caduto: {name}',
+  'It has just run out.': 'È appena scaduto.',
+  'Your base was seen without its shield.': 'La tua base è stata vista senza lo scudo.',
+  'Alerts work': 'Gli avvisi funzionano',
+  'This is how an alert looks on this device.': 'Ecco come appare un avviso su questo dispositivo.',
+  'Alerts are not set up on the server yet. Try again later.':
+    'Gli avvisi non sono ancora configurati sul server. Riprova più tardi.',
+  'Notifications are blocked for this site. Allow them in the browser or phone settings, then try again.':
+    'Le notifiche sono bloccate per questo sito. Consentile nelle impostazioni del browser o del telefono, poi riprova.',
+  'Attack and shield alerts on this device': 'Avvisi di attacco e scudo su questo dispositivo',
+  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.':
+    'Ogni giorno questo dispositivo viene avvisato quando la tua base è attaccata o un raduno è diretto verso di essa. Nel Kill Day (da sabato 02:00 a domenica 02:00 UTC) anche quando il tuo scudo sta per finire o cade. Discord non serve.',
+  'Alerts need iOS 16.4 or later. Update the iPhone, then open this page again.':
+    'Gli avvisi richiedono iOS 16.4 o successivo. Aggiorna l’iPhone, poi riapri questa pagina.',
+  'This browser cannot show alerts. Try Chrome, Edge, Firefox or Safari.':
+    'Questo browser non può mostrare avvisi. Prova Chrome, Edge, Firefox o Safari.',
+  'On for this device.': 'Attivi su questo dispositivo.',
+  'Turn off': 'Disattiva',
+  'A phone on silent or Do Not Disturb makes no sound for these. To hear them anyway, allow this site through in the phone’s settings.':
+    'Un telefono in silenzioso o in Non disturbare non suona per questi avvisi. Per sentirli comunque, consenti questo sito nelle impostazioni del telefono.',
+  'Get alerts on this device': 'Ricevi gli avvisi su questo dispositivo',
+  'Test sent. It should appear within a few seconds.':
+    'Test inviato. Dovrebbe apparire entro pochi secondi.',
+  'A test just went out. Wait a minute before the next.':
+    'Un test è appena partito. Aspetta un minuto prima del prossimo.',
+  'Alerts are off on this device. Turn them on first.':
+    'Gli avvisi sono disattivati su questo dispositivo. Attivali prima.',
+  'Watching: {names}': 'Sorvegliati: {names}',
+  'Not on our alliance roster, so not watched: {names}':
+    'Non nella lista della nostra alleanza, quindi non sorvegliati: {names}',
+  'On an iPhone, add this site to your Home Screen first:':
+    'Su iPhone, aggiungi prima questo sito alla schermata Home:',
+  'Open this page in Safari and tap Share.': 'Apri questa pagina in Safari e tocca Condividi.',
+  'Tap Add to Home Screen, then Add. If it offers Open as Web App, leave it on.':
+    'Tocca Aggiungi alla schermata Home, poi Aggiungi. Se compare Apri come app web, lasciala attiva.',
+  'Open the new icon, sign in, and come back to this page to turn alerts on.':
+    'Apri la nuova icona, accedi e torna su questa pagina per attivare gli avvisi.',
   // Store daily rewards (0373)
   'Store daily rewards': 'Ricompense giornaliere dello store',
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':

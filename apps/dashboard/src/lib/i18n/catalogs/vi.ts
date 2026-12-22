@@ -2636,6 +2636,50 @@ export const vi: Catalog = {
   'How to read this': 'Cách đọc',
   "The game reports this alliance's join setting as {value}. Whether that means anyone can join or that a request needs approval is not confirmed yet.":
     'Trò chơi báo cài đặt gia nhập của liên minh này là {value}. Chưa xác nhận được điều đó nghĩa là ai cũng có thể vào hay đơn xin cần được duyệt.',
+  // Push alerts (0418)
+  'Rally incoming: {name}': 'Có tập kết đang đến: {name}',
+  '{by} sets off in {minutes} min': '{by} xuất phát sau {minutes} phút',
+  'Under attack: {name}': 'Đang bị tấn công: {name}',
+  'Hits: {count}. Latest: {by}': 'Số lần bị đánh: {count}. Gần nhất: {by}',
+  'Shield ending: {name}': 'Khiên sắp hết: {name}',
+  'It ends in {minutes} min.': 'Khiên hết sau {minutes} phút.',
+  'Shield down: {name}': 'Khiên đã mất: {name}',
+  'It has just run out.': 'Khiên vừa hết.',
+  'Your base was seen without its shield.': 'Căn cứ của bạn được thấy không có khiên.',
+  'Alerts work': 'Cảnh báo hoạt động',
+  'This is how an alert looks on this device.': 'Đây là cách một cảnh báo hiện trên thiết bị này.',
+  'Alerts are not set up on the server yet. Try again later.':
+    'Cảnh báo chưa được cài đặt trên máy chủ. Hãy thử lại sau.',
+  'Notifications are blocked for this site. Allow them in the browser or phone settings, then try again.':
+    'Thông báo của trang này đang bị chặn. Hãy cho phép trong cài đặt trình duyệt hoặc điện thoại rồi thử lại.',
+  'Attack and shield alerts on this device': 'Cảnh báo tấn công và khiên trên thiết bị này',
+  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.':
+    'Bất kỳ ngày nào, thiết bị này được báo khi căn cứ của bạn bị tấn công hoặc có tập kết đang kéo đến. Vào Kill Day (02:00 thứ Bảy đến 02:00 Chủ nhật UTC), cả khi khiên sắp hết hoặc đã mất. Không cần Discord.',
+  'Alerts need iOS 16.4 or later. Update the iPhone, then open this page again.':
+    'Cảnh báo cần iOS 16.4 trở lên. Hãy cập nhật iPhone rồi mở lại trang này.',
+  'This browser cannot show alerts. Try Chrome, Edge, Firefox or Safari.':
+    'Trình duyệt này không hiện được cảnh báo. Hãy thử Chrome, Edge, Firefox hoặc Safari.',
+  'On for this device.': 'Đang bật trên thiết bị này.',
+  'Turn off': 'Tắt',
+  'A phone on silent or Do Not Disturb makes no sound for these. To hear them anyway, allow this site through in the phone’s settings.':
+    'Điện thoại để im lặng hoặc Không làm phiền sẽ không kêu với các cảnh báo này. Để vẫn nghe được, hãy cho phép trang này trong cài đặt điện thoại.',
+  'Get alerts on this device': 'Nhận cảnh báo trên thiết bị này',
+  'Test sent. It should appear within a few seconds.':
+    'Đã gửi thử. Cảnh báo sẽ hiện trong vài giây.',
+  'A test just went out. Wait a minute before the next.':
+    'Vừa gửi thử xong. Hãy đợi một phút trước lần tiếp theo.',
+  'Alerts are off on this device. Turn them on first.':
+    'Cảnh báo đang tắt trên thiết bị này. Hãy bật trước.',
+  'Watching: {names}': 'Đang theo dõi: {names}',
+  'Not on our alliance roster, so not watched: {names}':
+    'Không có trong danh sách liên minh của chúng ta nên không theo dõi: {names}',
+  'On an iPhone, add this site to your Home Screen first:':
+    'Trên iPhone, trước tiên hãy thêm trang này vào Màn hình chính:',
+  'Open this page in Safari and tap Share.': 'Mở trang này trong Safari và chạm Chia sẻ.',
+  'Tap Add to Home Screen, then Add. If it offers Open as Web App, leave it on.':
+    'Chạm Thêm vào MH chính, rồi Thêm. Nếu có mục Mở dưới dạng ứng dụng web, hãy để bật.',
+  'Open the new icon, sign in, and come back to this page to turn alerts on.':
+    'Mở biểu tượng mới, đăng nhập, rồi quay lại trang này để bật cảnh báo.',
   // Store daily rewards (0373)
   'Store daily rewards': 'Phần thưởng hằng ngày của cửa hàng',
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':

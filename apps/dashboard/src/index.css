@@ -6637,6 +6637,32 @@ button.tile-grid:hover:not(:disabled) {
 .shield-alerts p {
   margin: var(--space-1) 0 0;
 }
+/* Adding the site to an iPhone's Home Screen, one picture per step. */
+.ios-steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ios-steps li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ios-steps svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ios-steps img {
+  border-radius: 6px;
+}
 
 .gift-key-qr__show {
   display: flex;

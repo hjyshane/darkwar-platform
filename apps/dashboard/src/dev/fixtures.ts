@@ -2542,6 +2542,18 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ],
   ],
   [['my-discord-identity'], { linked: true, name: 'Alpha' }],
+  // Push alerts (0418), off: a real browser starts so. `?push=on` for the other.
+  [
+    ['my-push-status'],
+    {
+      on: new URLSearchParams(window.location.search).get('push') === 'on',
+      last_error: null,
+      characters: [
+        { name: 'Alpha', on_roster: true },
+        { name: 'Echo', on_roster: false },
+      ],
+    },
+  ],
   [
     ['game-icons', 'hero'],
     new Map([

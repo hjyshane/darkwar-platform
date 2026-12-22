@@ -19,6 +19,7 @@ import { EmailForm } from './EmailForm';
 import { GameSignInSetting } from './GameSignInSetting';
 import { GiftKeyForm } from './GiftKeyForm';
 import { PasswordForm } from './PasswordForm';
+import { PushAlertSetting } from './PushAlertSetting';
 import { ShieldAlertSetting } from './ShieldAlertSetting';
 import { SiteDailySetting } from './SiteDailySetting';
 
@@ -421,6 +422,9 @@ export function AccountPage() {
               <h2 id="game-sign-in-heading">{t('Sign in with the game')}</h2>
               <GameSignInSetting />
             </section>
+
+            {/* This device's own alerts, for members Discord does not reach (0418). */}
+            <PushAlertSetting />
 
             {/* Yours alone, and off until you turn it on: a mention in the
                 alliance channel before your own base's shield ends (0367). */}
