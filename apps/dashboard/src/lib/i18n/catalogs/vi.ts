@@ -3457,6 +3457,53 @@ export const vi: Catalog = {
     'Khung giờ tiếp theo cũng được tính điểm Duel: {day} {time} giờ máy chủ{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Các khung giờ Survival Preparedness cũng được tính điểm ở đây: {slots}.',
+  'Game orange': 'Cam của game',
+  Red: 'Đỏ',
+  Gold: 'Vàng kim',
+  'Sky blue': 'Xanh da trời',
+  Violet: 'Tím',
+  Pink: 'Hồng',
+  White: 'Trắng',
+  '{tag} is never closed: it runs to the end of the text.':
+    '{tag} không được đóng: áp dụng đến hết văn bản.',
+  '{tag} closes nothing that is open. The game hides it.':
+    '{tag} không đóng thẻ nào đang mở. Game sẽ ẩn nó.',
+  '{tag}: the game does not read that colour, and shows the tag as text.':
+    '{tag}: game không đọc được màu này và hiển thị thẻ như chữ.',
+  '{tag}: the game does not read that size, and shows the tag as text.':
+    '{tag}: game không đọc được cỡ chữ này và hiển thị thẻ như chữ.',
+  '{tag}: use left, center, right or justified.':
+    '{tag}: hãy dùng left, center, right hoặc justified.',
+  'Text studio': 'Xưởng chữ',
+  'Write an alliance description or notice with the game’s colour and size codes. Select some text, press a button, and the code goes around it; paste a code from the game to see it and to find what is wrong with it. Copy the result into the game.':
+    'Viết mô tả hoặc thông báo liên minh bằng mã màu và cỡ chữ của game. Chọn chữ, bấm nút và mã sẽ bao quanh nó; dán mã từ game để xem trước và tìm lỗi. Sao chép kết quả vào game.',
+  Formatting: 'Định dạng',
+  Underline: 'Gạch dưới',
+  'Strike through': 'Gạch ngang',
+  'Align left': 'Căn trái',
+  Centre: 'Căn giữa',
+  'Align right': 'Căn phải',
+  Size: 'Cỡ chữ',
+  'Set size': 'Áp dụng cỡ chữ',
+  'Clear codes': 'Xóa mã',
+  'Colour: {name}': 'Màu: {name}',
+  'Pick a colour': 'Chọn màu',
+  'Set colour {hex}': 'Áp dụng màu {hex}',
+  '{count} characters with the codes · {visible} shown':
+    '{count} ký tự kể cả mã · {visible} hiển thị',
+  'Copy the code': 'Sao chép mã',
+  'Close the open tags and drop the stray ones': 'Đóng thẻ còn mở và bỏ thẻ thừa',
+  'Close to the game, not exact: the game’s own font and the width of its box are not reproduced. Size {base} is drawn as this box’s normal size.':
+    'Gần giống game nhưng không chính xác: không tái hiện phông chữ và độ rộng khung của game. Cỡ {base} được vẽ bằng cỡ bình thường của khung này.',
+  'Replace the text in the box with “{name}”?': 'Thay chữ trong khung bằng “{name}”?',
+  'Saved texts': 'Văn bản đã lưu',
+  'Kept for the alliance’s officers. Pressing one puts it in the box.':
+    'Lưu cho các sĩ quan liên minh. Bấm vào một mục để đưa vào khung.',
+  'Find a saved text': 'Tìm văn bản đã lưu',
+  'Find a saved text…': 'Tìm văn bản đã lưu…',
+  'Save as new': 'Lưu thành mới',
+  'Save changes to “{name}”': 'Lưu thay đổi cho “{name}”',
+  'Delete the saved text “{name}”?': 'Xóa văn bản đã lưu “{name}”?',
   'Fell at wave {wave}': 'Thất thủ ở đợt {wave}',
   'Held to wave {wave}; the end was not seen': 'Giữ đến đợt {wave}; không thấy kết thúc',
   'Held to wave {wave}, fell at {fell}': 'Giữ đến đợt {wave}, thất thủ ở đợt {fell}',

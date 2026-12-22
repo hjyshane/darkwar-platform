@@ -445,6 +445,8 @@ const CAPABILITIES = [
     description: '',
     sort_order: 151,
   },
+  // 0416. Officers keep the alliance's saved texts for the Text studio.
+  { capability: 'text.snippets', label: 'Keep saved texts', description: '', sort_order: 152 },
 ];
 
 /** `internal.discord_message_catalog` (0410; the database's placeholders 0412), every entry, as the screen reads it. */
@@ -4993,6 +4995,24 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
 
   // Sheets (0402). No `my-alliances` here either: listed under null.
   [['sheets', 'list', null], SHEETS],
+  // The Text studio's saved texts (0416): two, as an officer would keep them.
+  [
+    ['textSnippets', null],
+    [
+      {
+        snippetId: '41400000-0000-4000-8000-000000000001',
+        name: 'Recruiting',
+        body: '<align=center><size=36><color=#ff7e30><b>CBFW is recruiting</b></color></size>\nActive, friendly, top 3 on 580</align>',
+        updatedAt: '2026-12-20T10:00:00Z',
+      },
+      {
+        snippetId: '41400000-0000-4000-8000-000000000002',
+        name: 'Rules',
+        body: '<b>1.</b> No attacking allies\n<b>2.</b> <color=red>Shield</color> before Zombie Siege',
+        updatedAt: '2026-12-19T10:00:00Z',
+      },
+    ],
+  ],
   [['sheets', 'columns', SHEET.migration], SHEET_COLUMNS.migration],
   [['sheets', 'columns', SHEET.checklist], SHEET_COLUMNS.checklist],
   [['sheets', 'rows', SHEET.migration], MIGRATION_ROWS],

@@ -226,6 +226,15 @@ function calculatorChildren(ctx: NavContext): NavChild[] {
             current: ctx.route === 'tradeShop',
             screen: true,
           },
+          // The game's text codes (2026-12-21): a tool for anybody in the
+          // alliance; the saved texts in it are the officers'.
+          {
+            key: '#/text-studio',
+            href: '#/text-studio',
+            label: t('Text studio'),
+            current: ctx.route === 'textStudio',
+            screen: true,
+          },
         ]),
     // Sheets (0402): the officers' and admins' spreadsheet-like lists, filed
     // here (owner, 2026-12-14). The page and the tables refuse anybody else.
@@ -373,7 +382,8 @@ function buildCommunityNav(ctx: NavContext): NavGroup[] {
       ctx.route === 'planner' ||
       ctx.route === 'siegeSim' ||
       ctx.route === 'tradeShop' ||
-      ctx.route === 'sheets',
+      ctx.route === 'sheets' ||
+      ctx.route === 'textStudio',
     children: calculatorChildren(ctx),
   }));
   const guideTab = ctx.eventGuideTab ?? 'today';
@@ -602,7 +612,8 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
                 route === 'planner' ||
                 route === 'siegeSim' ||
                 route === 'tradeShop' ||
-                route === 'sheets',
+                route === 'sheets' ||
+                route === 'textStudio',
             ),
             children: calculatorChildren(ctx),
           },
