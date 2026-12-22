@@ -85,6 +85,9 @@ describe('what Home lists for a day', () => {
         expect.objectContaining({ title: 'MutaBeast Hunt', times: [], endsAt: null }),
       ]);
     }
+    // Its last server day, before and after it closes at 01:00Z.
+    expect(titles(WED, { calendar }, new Date('2026-12-24T00:59:00Z'))).toEqual(['MutaBeast Hunt']);
+    expect(titles(WED, { calendar }, new Date('2026-12-24T01:00:00Z'))).toEqual([]);
   });
 
   it('drops them when the season ends, known end or not', () => {

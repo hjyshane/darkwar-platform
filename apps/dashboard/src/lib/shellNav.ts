@@ -721,7 +721,8 @@ function buildAdminMenu(ctx: NavContext): NavItem[] {
 /** Entries below the groups: not screens about the game, but about the account. */
 export function buildFooter(
   route: Route,
-  isAdmin: boolean,
+  /** Whether Settings is listed: `useShellNav` says to whom. */
+  showSettings: boolean,
   admin: {
     group: AdminGroup;
     /** The setting on screen; null for the group's first. */
@@ -732,7 +733,7 @@ export function buildFooter(
   t: Translate = english,
 ): NavItem[] {
   return [
-    ...(isAdmin
+    ...(showSettings
       ? [
           {
             key: '#/admin',
@@ -744,24 +745,28 @@ export function buildFooter(
             // (owner, 2026-12-22). From 2026-12-04 it was one line and the page
             // carried two tab bars; both ran off the side of a phone. This is
             // the only list now, so nothing is named twice.
-            children: ADMIN_GROUPS.map((entry) => {
+            // A group with nothing in it for this reader is left out.
+            children: ADMIN_GROUPS.flatMap((entry) => {
               const here = route === 'admin' && admin.group === entry.group;
               const sections = admin.sectionsOf(entry.group);
+              if (sections.length === 0) return [];
               const slug =
                 sections.map(sectionSlug).find((each) => each === admin.section) ??
                 (sections[0] && sectionSlug(sections[0]));
-              return {
-                key: adminHash(entry.group),
-                href: adminHash(entry.group),
-                label: t(entry.label),
-                current: here,
-                fold: sections.map((section) => ({
-                  key: adminHash(entry.group, sectionSlug(section)),
-                  href: adminHash(entry.group, sectionSlug(section)),
-                  label: section.heading,
-                  current: here && sectionSlug(section) === slug,
-                })),
-              };
+              return [
+                {
+                  key: adminHash(entry.group),
+                  href: adminHash(entry.group),
+                  label: t(entry.label),
+                  current: here,
+                  fold: sections.map((section) => ({
+                    key: adminHash(entry.group, sectionSlug(section)),
+                    href: adminHash(entry.group, sectionSlug(section)),
+                    label: section.heading,
+                    current: here && sectionSlug(section) === slug,
+                  })),
+                },
+              ];
             }),
           },
         ]

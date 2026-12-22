@@ -4,6 +4,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
+import { ALARMS_KEY } from '../alarms/alarms';
 import { SOULSTONE_BOARD } from '../alarms/gameEvents';
 import { objectiveLabel } from '../blackGold/bgbPlan';
 
@@ -85,11 +86,12 @@ export function useMyBlackGold(playerId: string | null) {
 }
 
 /** The Soulstone Scramble's hours as an officer entered them on the Alarms page:
- * anything on its own board, or named for it on another. The game tells the
- * alliance's pick only in the record of a war already fought (0388). */
+ * anything on its own board, or named for it on another. The game does tell
+ * the hour before the war (`al.fight.act.info`, `startTime`), but nothing
+ * promotes that command yet. */
 export function useSoulstoneTimes() {
   return useQuery({
-    queryKey: ['home', 'soulstone-times'],
+    queryKey: [...ALARMS_KEY, 'soulstone-times'],
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();

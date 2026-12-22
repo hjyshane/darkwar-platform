@@ -27,7 +27,10 @@ import type { BoardSeed } from './gameEvents';
  * with no WHERE even when RLS would narrow it — and only prod does.
  */
 
-const KEY = ['alarms'] as const;
+/** Every alarm write invalidates all of it, so what is read from the alarms on
+ * another screen (Home's Soulstone hour) belongs under it too. */
+export const ALARMS_KEY = ['alarms'] as const;
+const KEY = ALARMS_KEY;
 /** The chips follow the minute job: what it sent is read again this often. */
 const DELIVERIES_POLL_MS = 60_000;
 

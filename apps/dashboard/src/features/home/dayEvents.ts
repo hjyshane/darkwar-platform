@@ -111,6 +111,7 @@ function calendarEvents(
   calendar: readonly CalendarEvent[],
   serverId: number | null,
   config: Pick<CalendarConfig, 'hiddenEvents' | 'visibleKeys' | 'knownKeys' | 'standingMs'>,
+  now: Date,
 ): DayEvent[] {
   const ours = calendar.filter((event) => event.server_id === serverId);
   return endWithSeason(ours).flatMap((event): DayEvent[] => {
@@ -120,6 +121,7 @@ function calendarEvents(
       name === null ||
       start === null ||
       end === null ||
+      Date.parse(end) <= now.getTime() ||
       isUnidentified(event) ||
       isStanding(event, config.standingMs) ||
       config.hiddenEvents.has(event.activity_id) ||
@@ -208,9 +210,7 @@ export function dayEvents(day: string, sources: DaySources, now: Date): DayEvent
       times: event.times.filter((iso) => Date.parse(iso) + ASSUMED_MS > now.getTime()),
     }))
     .filter((event) => event.times.length > 0);
-  const calendar = calendarEvents(day, sources.calendar, sources.serverId, sources.config).filter(
-    (event) => event.endsAt === null || Date.parse(event.endsAt) > now.getTime(),
-  );
+  const calendar = calendarEvents(day, sources.calendar, sources.serverId, sources.config, now);
   return [...captured, ...season, ...soulstoneEvents(day, sources, now), ...calendar].sort(
     (a, b) =>
       (a.times[0] ?? '9').localeCompare(b.times[0] ?? '9') || a.title.localeCompare(b.title),

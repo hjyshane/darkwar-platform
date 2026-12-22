@@ -251,7 +251,7 @@ export function Sidebar({
       </nav>
       <div className="shell-foot" data-tour="settings-groups">
         {footer.map((item) => (
-          <Entry collapsed={collapsed} item={item} key={item.key} />
+          <Entry collapsed={collapsed && !narrow} item={item} key={item.key} />
         ))}
         <button
           aria-label={collapsed ? t('Expand the sidebar') : t('Collapse the sidebar')}

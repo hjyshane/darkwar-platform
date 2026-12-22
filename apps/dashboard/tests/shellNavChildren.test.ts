@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // are the same), and Hive is no longer an entry with its steps beneath it but
 // a screen under the alliance, found as `CBFW › Hive › Draw the shape`. The
 // entry with tabs of its own is now Tools (Calculator until that day).
-import { sectionsIn } from '../src/lib/adminAccess';
+import { sectionsIn, usableSectionsIn } from '../src/lib/adminAccess';
 import type { AdminGroup } from '../src/lib/route';
 import {
   type NavChild,
@@ -203,7 +203,24 @@ describe('settings: its groups, each onto its settings', () => {
     expect(found).toContainEqual(['Settings › Shared › Heroes', '#/admin/catalogue/heroes']);
   });
 
-  it('is absent for a non-admin', () => {
+  it('leaves out a group with nothing in it for the reader', () => {
+    const at = {
+      group: 'access' as const,
+      section: null,
+      sectionsOf: (group: AdminGroup) => usableSectionsIn(group, 'member', []),
+    };
+    const listed = buildFooter('admin', true, at).find((entry) => entry.label === 'Settings');
+    expect(
+      listed?.children?.map((group) => [group.label, group.fold?.map((entry) => entry.label)]),
+    ).toEqual([
+      ['Access', ['Left the alliance']],
+      ['Alliance', ['Rank changes']],
+      ['Display', ['Notices']],
+      ['Shared', ['Collector health', 'Unrecognized commands']],
+    ]);
+  });
+
+  it('is absent when it is not to be shown', () => {
     const at = { group: 'access' as const, section: null, sectionsOf: sectionsIn };
     expect(buildFooter('admin', false, at).some((entry) => entry.label === 'Settings')).toBe(false);
   });

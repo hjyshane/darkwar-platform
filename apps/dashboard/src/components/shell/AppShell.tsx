@@ -90,8 +90,9 @@ export function AppShell({
   const [replay, setReplay] = useState(0);
 
   // A hash change is navigation: the drawer has done its job.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the route is the trigger
-  useEffect(() => setDrawer(false), [route, allianceId]);
+  // The whole address: another setting is the same route.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the address is the trigger
+  useEffect(() => setDrawer(false), [hash, allianceId]);
 
   // So has the ⋯ panel, including when the change came from a link inside it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the address is the trigger
