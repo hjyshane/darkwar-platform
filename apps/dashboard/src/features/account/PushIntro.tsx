@@ -169,7 +169,9 @@ export function PushIntroCard({
         <ol className="push-intro__steps">
           <li>
             <SharePicture />
-            <span>{t('In Safari, tap Share. If you do not see it, tap ⋯ first.')}</span>
+            <span>
+              {t('Tap Share in your browser. If you do not see it, open the browser menu first.')}
+            </span>
           </li>
           <li>
             <HomePicture />

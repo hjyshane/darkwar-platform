@@ -2600,7 +2600,6 @@ export const zh: Catalog = {
     '不在我们联盟的名单上，因此不关注：{names}',
   'On an iPhone, add this site to your Home Screen first:':
     '在 iPhone 上，请先把此网站添加到主屏幕：',
-  'Open this page in Safari and tap Share.': '用 Safari 打开此页面，然后点“共享”。',
   'Tap Add to Home Screen, then Add. If it offers Open as Web App, leave it on.':
     '点“添加到主屏幕”，再点“添加”。如果出现“作为网页 App 打开”，请保持开启。',
   'Open the new icon, sign in, and come back to this page to turn alerts on.':
@@ -2611,8 +2610,8 @@ export const zh: Catalog = {
     '当你的基地被攻击或有集结前来时，手机会通知你；在击杀日，护盾即将结束或消失时也会通知。不需要 Discord。',
   'Open this site on your phone and sign in. This card shows there too.':
     '在手机上打开此网站并登录，那里也会显示这张卡片。',
-  'In Safari, tap Share. If you do not see it, tap ⋯ first.':
-    '在 Safari 中点“共享”。如果看不到，请先点 ⋯。',
+  'Tap Share in your browser. If you do not see it, open the browser menu first.':
+    '在浏览器中点“共享”。如果看不到，请先打开浏览器菜单。',
   'Open the new icon, sign in, tap “{button}”, then Allow.':
     '打开新图标并登录，点“{button}”，再点“允许”。',
   'Tap “{button}”.': '点“{button}”。',

@@ -2675,7 +2675,6 @@ export const vi: Catalog = {
     'Không có trong danh sách liên minh của chúng ta nên không theo dõi: {names}',
   'On an iPhone, add this site to your Home Screen first:':
     'Trên iPhone, trước tiên hãy thêm trang này vào Màn hình chính:',
-  'Open this page in Safari and tap Share.': 'Mở trang này trong Safari và chạm Chia sẻ.',
   'Tap Add to Home Screen, then Add. If it offers Open as Web App, leave it on.':
     'Chạm Thêm vào MH chính, rồi Thêm. Nếu có mục Mở dưới dạng ứng dụng web, hãy để bật.',
   'Open the new icon, sign in, and come back to this page to turn alerts on.':
@@ -2686,8 +2685,8 @@ export const vi: Catalog = {
     'Điện thoại báo cho bạn khi căn cứ bị tấn công hoặc có tập kết kéo đến, và vào Kill Day khi khiên sắp hết hoặc đã mất. Không cần Discord.',
   'Open this site on your phone and sign in. This card shows there too.':
     'Mở trang này trên điện thoại và đăng nhập. Thẻ này cũng hiện ở đó.',
-  'In Safari, tap Share. If you do not see it, tap ⋯ first.':
-    'Trong Safari, chạm Chia sẻ. Nếu không thấy, hãy chạm ⋯ trước.',
+  'Tap Share in your browser. If you do not see it, open the browser menu first.':
+    'Chạm Chia sẻ trong trình duyệt. Nếu không thấy, hãy mở menu trình duyệt trước.',
   'Open the new icon, sign in, tap “{button}”, then Allow.':
     'Mở biểu tượng mới, đăng nhập, chạm “{button}”, rồi Cho phép.',
   'Tap “{button}”.': 'Chạm “{button}”.',

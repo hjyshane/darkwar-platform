@@ -2712,7 +2712,6 @@ export const it: Catalog = {
     'Non nella lista della nostra alleanza, quindi non sorvegliati: {names}',
   'On an iPhone, add this site to your Home Screen first:':
     'Su iPhone, aggiungi prima questo sito alla schermata Home:',
-  'Open this page in Safari and tap Share.': 'Apri questa pagina in Safari e tocca Condividi.',
   'Tap Add to Home Screen, then Add. If it offers Open as Web App, leave it on.':
     'Tocca Aggiungi alla schermata Home, poi Aggiungi. Se compare Apri come app web, lasciala attiva.',
   'Open the new icon, sign in, and come back to this page to turn alerts on.':
@@ -2723,8 +2722,8 @@ export const it: Catalog = {
     'Il telefono ti avvisa quando la tua base è attaccata o arriva un raduno e, nel Kill Day, quando il tuo scudo sta per finire o cade. Discord non serve.',
   'Open this site on your phone and sign in. This card shows there too.':
     'Apri questo sito sul telefono e accedi. Questa scheda compare anche lì.',
-  'In Safari, tap Share. If you do not see it, tap ⋯ first.':
-    'In Safari tocca Condividi. Se non lo vedi, tocca prima ⋯.',
+  'Tap Share in your browser. If you do not see it, open the browser menu first.':
+    'Tocca Condividi nel browser. Se non lo vedi, apri prima il menu del browser.',
   'Open the new icon, sign in, tap “{button}”, then Allow.':
     'Apri la nuova icona, accedi, tocca “{button}”, poi Consenti.',
   'Tap “{button}”.': 'Tocca “{button}”.',
