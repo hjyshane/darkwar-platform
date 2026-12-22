@@ -73,7 +73,7 @@ describe('PushAlertSetting', () => {
   it('gives an iPhone tab the steps, not a button that cannot work', async () => {
     api.pushSupport.mockReturnValue('ios-install');
     show();
-    expect(await screen.findByText(/tap Share/)).toBeTruthy();
+    expect(await screen.findByText(/Tap Share in your browser/)).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

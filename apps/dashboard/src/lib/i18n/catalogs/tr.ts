@@ -2684,7 +2684,6 @@ export const tr: Catalog = {
     'İttifak listemizde olmadığı için izlenmiyor: {names}',
   'On an iPhone, add this site to your Home Screen first:':
     'iPhone’da önce bu siteyi Ana Ekrana ekle:',
-  'Open this page in Safari and tap Share.': 'Bu sayfayı Safari’de aç ve Paylaş’a dokun.',
   'Tap Add to Home Screen, then Add. If it offers Open as Web App, leave it on.':
     'Ana Ekrana Ekle’ye, sonra Ekle’ye dokun. Web Uygulaması Olarak Aç seçeneği çıkarsa açık bırak.',
   'Open the new icon, sign in, and come back to this page to turn alerts on.':
@@ -2695,8 +2694,8 @@ export const tr: Catalog = {
     'Üssüne saldırıldığında veya bir toplanma geldiğinde, Kill Day’de de kalkanın bitmek üzereyken ya da düştüğünde telefonun haber verir. Discord gerekmez.',
   'Open this site on your phone and sign in. This card shows there too.':
     'Bu siteyi telefonunda aç ve giriş yap. Bu kart orada da çıkar.',
-  'In Safari, tap Share. If you do not see it, tap ⋯ first.':
-    'Safari’de Paylaş’a dokun. Görmüyorsan önce ⋯ simgesine dokun.',
+  'Tap Share in your browser. If you do not see it, open the browser menu first.':
+    'Tarayıcında Paylaş’a dokun. Görmüyorsan önce tarayıcı menüsünü aç.',
   'Open the new icon, sign in, tap “{button}”, then Allow.':
     'Yeni simgeyi aç, giriş yap, “{button}” düğmesine, sonra İzin Ver’e dokun.',
   'Tap “{button}”.': '“{button}” düğmesine dokun.',

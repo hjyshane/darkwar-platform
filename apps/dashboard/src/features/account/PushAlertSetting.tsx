@@ -206,7 +206,9 @@ function IosInstallGuide() {
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M8 10H6v11h12V10h-2M12 15V3M8.5 6.5 12 3l3.5 3.5" />
           </svg>
-          <span>{t('Open this page in Safari and tap Share.')}</span>
+          <span>
+            {t('Tap Share in your browser. If you do not see it, open the browser menu first.')}
+          </span>
         </li>
         <li>
           <svg viewBox="0 0 24 24" aria-hidden="true">

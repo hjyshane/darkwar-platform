@@ -134,14 +134,14 @@ describe('PushIntro', () => {
     show();
     await screen.findByText('When the phone asks, tap Allow.');
     fireEvent.click(screen.getByRole('button', { name: 'iPhone' }));
-    expect(screen.getByText(/In Safari, tap Share/)).toBeTruthy();
+    expect(screen.getByText(/Tap Share in your browser/)).toBeTruthy();
   });
 
   it('on an iPhone in Safari, only the install steps and no button', async () => {
     agent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)');
     api.pushSupport.mockReturnValue('ios-install');
     show();
-    await screen.findByText(/In Safari, tap Share/);
+    await screen.findByText(/Tap Share in your browser/);
     expect(screen.queryByRole('button', { name: 'Android' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Get alerts on this device' })).toBeNull();
   });
@@ -150,6 +150,6 @@ describe('PushIntro', () => {
     agent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)');
     show();
     await screen.findByRole('button', { name: 'Get alerts on this device' });
-    expect(screen.queryByText(/In Safari/)).toBeNull();
+    expect(screen.queryByText(/Tap Share/)).toBeNull();
   });
 });

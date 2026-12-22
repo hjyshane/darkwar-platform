@@ -7,7 +7,8 @@
 //    from apps/dashboard/src/lib/i18n/catalogs (English is the key itself), so
 //    a card never drifts from the site's wording. Re-run after a catalog change.
 // 2. out/<lang>/<card>.png at 1080 x 1920, with headless Edge (or Chrome).
-// 3. out/<lang>/<set>-sheet.png: the set's cards in one row, one image to post.
+// 3. out/<lang>/<set>-sheet.png: the set's cards in one row, one image to post
+//    (not for a set of one card).
 //
 // Node 22.6+ for --experimental-strip-types: the catalogs are .ts files.
 import { execFileSync } from 'node:child_process';
@@ -41,6 +42,7 @@ const SETS = {
     'officer-3-merchant-build',
     'officer-4-merchant-live',
   ],
+  alerts: ['phone-alerts'],
 };
 const CARD = { width: 1080, height: 1920 };
 const GAP = 40; // sheet.html's padding and gutter
@@ -336,6 +338,18 @@ const KEYS = [
   'Live — members are reading this plan.',
   'Move a base',
   '○ Often',
+  // The phone alerts card (cards-alerts.js), mostly the words of PushIntro.tsx.
+  'Get base alerts on your phone',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.',
+  'Tap Share in your browser. If you do not see it, open the browser menu first.',
+  'Tap Add to Home Screen, then Add. If it offers Open as Web App, leave it on.',
+  'Open the new icon, sign in, tap “{button}”, then Allow.',
+  'When the phone asks, tap Allow.',
+  'Get alerts on this device',
+  'Under attack: {name}',
+  'Hits: {count}. Latest: {by}',
+  'Shield ending: {name}',
+  'It ends in {minutes} min.',
 ];
 
 async function writeLabels() {
@@ -426,7 +440,8 @@ try {
     for (const [set, names] of sets) {
       for (let card = 1; card <= names.length; card++)
         process.stdout.write(`${shootCard(exe, profile, lang, set, card)}\n`);
-      process.stdout.write(`${shootSheet(exe, profile, lang, set)}\n`);
+      // A set of one card is its own sheet.
+      if (names.length > 1) process.stdout.write(`${shootSheet(exe, profile, lang, set)}\n`);
     }
   }
 } finally {

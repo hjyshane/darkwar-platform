@@ -170,7 +170,7 @@ function render() {
   document.getElementById('card').innerHTML = `
     <div class="top">
       <div class="brand"><b>${esc(label('Dark War dashboard'))}</b>${content.role ? `<span class="role">${esc(content.role)}</span>` : ''}</div>
-      <div class="index"><b>${cardNo}</b> / ${cards.length}</div>
+      ${cards.length > 1 ? `<div class="index"><b>${cardNo}</b> / ${cards.length}</div>` : ''}
     </div>
     <div class="progress">${bars}</div>
     <h1>${esc(content.title)}</h1>

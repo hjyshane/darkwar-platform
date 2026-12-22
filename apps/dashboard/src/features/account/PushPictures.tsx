@@ -40,7 +40,7 @@ function Bell({ x, y }: { x: number; y: number }) {
   );
 }
 
-/** Safari's bottom bar, Share lit. */
+/** The browser's bottom bar, Share lit. */
 export function SharePicture() {
   return (
     <Phone>

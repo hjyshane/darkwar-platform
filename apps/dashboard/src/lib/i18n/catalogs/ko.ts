@@ -2660,7 +2660,6 @@ export const ko: Catalog = {
     '우리 연맹 명단에 없어서 지켜보지 않음: {names}',
   'On an iPhone, add this site to your Home Screen first:':
     'iPhone에서는 먼저 이 사이트를 홈 화면에 추가하세요:',
-  'Open this page in Safari and tap Share.': 'Safari에서 이 페이지를 열고 공유를 누르세요.',
   'Tap Add to Home Screen, then Add. If it offers Open as Web App, leave it on.':
     '홈 화면에 추가를 누른 뒤 추가를 누르세요. ‘웹 앱으로 열기’가 보이면 켜 둔 채로 두세요.',
   'Open the new icon, sign in, and come back to this page to turn alerts on.':
@@ -2671,8 +2670,8 @@ export const ko: Catalog = {
     '내 기지가 공격받거나 집결이 오면 폰으로 알려 드려요. 킬데이에는 쉴드가 곧 끝나거나 꺼질 때도 알려 드려요. Discord는 필요 없어요.',
   'Open this site on your phone and sign in. This card shows there too.':
     '폰에서 이 사이트를 열고 로그인하세요. 거기에도 이 안내가 나와요.',
-  'In Safari, tap Share. If you do not see it, tap ⋯ first.':
-    'Safari에서 공유를 누르세요. 안 보이면 ⋯를 먼저 누르세요.',
+  'Tap Share in your browser. If you do not see it, open the browser menu first.':
+    '브라우저에서 공유를 누르세요. 안 보이면 브라우저 메뉴를 먼저 여세요.',
   'Open the new icon, sign in, tap “{button}”, then Allow.':
     '새 아이콘으로 열어 로그인하고 ‘{button}’를 누른 뒤 허용을 누르세요.',
   'Tap “{button}”.': '‘{button}’를 누르세요.',
