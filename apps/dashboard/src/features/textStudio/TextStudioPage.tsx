@@ -137,6 +137,7 @@ export function Preview({ lines }: { lines: readonly Line[] }) {
 
 export function TextStudioPage() {
   const t = useT();
+  const { active } = useActiveAlliance();
   const [code, setCode] = useState(readDraft);
   const [colour, setColour] = useState('#ff7e30');
   const [size, setSize] = useState('30');
@@ -358,7 +359,14 @@ export function TextStudioPage() {
               { base: BASE_SIZE },
             )}
           </p>
-          <SavedTexts code={code} onLoad={(body) => setCode(body)} />
+          {/* Keyed by the alliance: a text loaded under one alliance must not
+              be saved over under another (RLS would match no row, and the
+              panel would call that saved). Switching starts the panel afresh. */}
+          <SavedTexts
+            code={code}
+            key={active?.alliance_id ?? 'none'}
+            onLoad={(body) => setCode(body)}
+          />
         </div>
       </div>
     </section>
@@ -378,17 +386,26 @@ function SavedTexts({ code, onLoad }: { code: string; onLoad: (body: string) => 
   const [name, setName] = useState('');
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: snippetsKey(allianceId) });
+  // Both saves carry what was SENT and record that, not what the boxes hold
+  // when the answer comes back: an edit made while the save was in flight is
+  // not saved, and "changed" has to keep saying so.
   const saveNew = useMutation({
-    mutationFn: () => saveNewSnippet(name, code),
-    onSuccess: (snippetId) => {
-      setLoaded({ snippetId, name: name.trim(), body: code, updatedAt: new Date().toISOString() });
+    mutationFn: (sent: { name: string; body: string }) => saveNewSnippet(sent.name, sent.body),
+    onSuccess: (snippetId, sent) => {
+      setLoaded({
+        snippetId,
+        name: sent.name.trim(),
+        body: sent.body,
+        updatedAt: new Date().toISOString(),
+      });
       void refresh();
     },
   });
   const saveChanges = useMutation({
-    mutationFn: (snippet: Snippet) => updateSnippet(snippet.snippetId, name, code),
-    onSuccess: (_, snippet) => {
-      setLoaded({ ...snippet, name: name.trim(), body: code });
+    mutationFn: (sent: { snippet: Snippet; name: string; body: string }) =>
+      updateSnippet(sent.snippet.snippetId, sent.name, sent.body),
+    onSuccess: (_, sent) => {
+      setLoaded({ ...sent.snippet, name: sent.name.trim(), body: sent.body });
       void refresh();
     },
   });
@@ -462,7 +479,7 @@ function SavedTexts({ code, onLoad }: { code: string; onLoad: (body: string) => 
         </label>
         <button
           disabled={name.trim() === '' || code === '' || saveNew.isPending}
-          onClick={() => saveNew.mutate()}
+          onClick={() => saveNew.mutate({ name, body: code })}
           type="button"
         >
           {t('Save as new')}
@@ -471,7 +488,7 @@ function SavedTexts({ code, onLoad }: { code: string; onLoad: (body: string) => 
           <>
             <button
               disabled={!changed || name.trim() === '' || saveChanges.isPending}
-              onClick={() => saveChanges.mutate(loaded)}
+              onClick={() => saveChanges.mutate({ snippet: loaded, name, body: code })}
               type="button"
             >
               {t('Save changes to “{name}”', { name: loaded.name })}

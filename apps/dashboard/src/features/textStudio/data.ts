@@ -59,11 +59,17 @@ export async function saveNewSnippet(name: string, body: string): Promise<string
 }
 
 export async function updateSnippet(snippetId: string, name: string, body: string) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('game_text_snippets')
     .update({ name: name.trim(), body })
-    .eq('snippet_id', snippetId);
+    .eq('snippet_id', snippetId)
+    .select('snippet_id');
   if (error) throw sayWhy(error, name);
+  // RLS answers a row it will not touch with no row, not an error: deleted by
+  // another officer, or not this alliance's. Nothing was saved; say so.
+  if ((data ?? []).length === 0) {
+    throw new Error('That saved text is not there any more. Save it as new to keep it.');
+  }
 }
 
 export async function deleteSnippet(snippetId: string) {
