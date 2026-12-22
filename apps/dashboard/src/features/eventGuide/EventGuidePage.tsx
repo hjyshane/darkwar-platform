@@ -130,7 +130,7 @@ function OurTimes({
   const now = Date.now();
   const ahead = rows.filter((row) => Date.parse(row.startsAt) > now).slice(0, howMany);
   return (
-    <div className="entity">
+    <div className="entity entity--bare">
       <header className="entity-head">
         <span aria-hidden="true" className="entity-mark">
           EV

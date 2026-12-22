@@ -979,6 +979,73 @@ button.shell-link {
   padding: var(--space-2) var(--space-4);
 }
 
+/* On a phone a screen's header took a third to half of the first screenful, so
+ * what the reader came for began below it (owner, 2026-12-22, page by page).
+ * `--line` screens keep their figures as one row that scrolls sideways;
+ * `--bare` ones keep the name and the button. What says WHICH thing is on
+ * screen (a plan, an account, an alliance) is marked `entity-keep`, and errors
+ * always show. Wider than a phone nothing changes. */
+@media (max-width: 56rem) {
+  :is(.entity--line, .entity--bare)
+    :is(.entity-mark, .entity-meta, .entity-foot):not(.entity-keep) {
+    display: none;
+  }
+
+  :is(.entity--line, .entity--bare) .entity-head {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  :is(.entity--line, .entity--bare) .entity-head h2 {
+    font-size: var(--text-lg);
+  }
+
+  .entity--line .strip {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .entity--line .strip .stat {
+    flex: 1 0 auto;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .entity--line .strip .stat-note {
+    display: none;
+  }
+
+  .entity--line .strip :is(.stat-label, .stat-value) {
+    white-space: nowrap;
+  }
+
+  .entity--line .strip .stat-value,
+  .entity--line .strip .stat-hero .stat-value {
+    font-size: var(--text-base);
+  }
+
+  .entity--bare {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .entity--bare > :is(.strip, .empty) {
+    display: none;
+  }
+
+  /* The write button, or an error, sits beside the name. */
+  .entity--bare .entity-foot:not(.entity-keep):has(a, button, .error) {
+    border: none;
+    display: block;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .entity--bare .entity-foot p:not(.error) {
+    display: none;
+  }
+}
+
 /* A strip of figures divided by hairlines: the container shows its own colour
  * through a 1px gap, so no cell needs a border and a wrapped row stays ruled. */
 /* Hairlines are drawn on the cells, not shown through a gap, so a last row
@@ -1399,15 +1466,134 @@ button.shell-link {
   gap: var(--space-4);
 }
 
-/* Every setting is a panel of its own; the first section is the header. */
-.admin-screen > section:not(:first-child) {
+.settings-layout {
+  align-items: start;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 13rem minmax(0, 1fr);
+}
+
+.settings-body {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.settings-nav {
+  position: sticky;
+  top: 4rem;
+}
+
+.settings-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.settings-nav__groups {
+  border: 1px solid var(--border);
+}
+
+.settings-nav__groups > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.settings-nav__here {
+  display: none;
+}
+
+.settings-nav__here,
+.settings-nav__group {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: var(--fg);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  text-decoration: none;
+  width: 100%;
+}
+
+.settings-nav__group {
+  box-sizing: border-box;
+  display: flex;
+}
+
+.settings-nav button svg {
+  color: var(--fg-muted);
+  flex: none;
+}
+
+.settings-nav button[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.settings-nav li li a {
+  align-items: center;
+  border-left: 2px solid transparent;
+  color: var(--fg-muted);
+  display: flex;
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-4);
+  text-decoration: none;
+}
+
+.settings-nav a:hover {
+  background: var(--bg-hover);
+  color: var(--fg);
+}
+
+.settings-nav li li a[aria-current="page"] {
+  background: var(--bg-hover);
+  border-left-color: var(--accent);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+@media (pointer: coarse) {
+  .settings-nav a {
+    min-height: 2.75rem;
+  }
+}
+
+/* On a phone the list is behind the button naming where you are. */
+@media (max-width: 56rem) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-nav {
+    position: static;
+  }
+
+  .settings-nav__here {
+    border: 1px solid var(--border-strong);
+    display: flex;
+  }
+
+  .settings-nav:not(.settings-nav--shown) .settings-nav__groups {
+    display: none;
+  }
+
+  .settings-nav__groups {
+    border-top: none;
+  }
+}
+
+/* Every setting is a panel of its own. */
+.settings-body > section {
   background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
 }
 
-.admin-screen > section:not(:first-child) > h2 {
+.settings-body > section > h2 {
   font-size: var(--text-base);
   font-weight: 600;
   margin: 0 0 var(--space-3);

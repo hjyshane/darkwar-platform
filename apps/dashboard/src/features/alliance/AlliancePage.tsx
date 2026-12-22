@@ -249,7 +249,11 @@ export function AlliancePage({ allianceId, now }: { allianceId: string; now?: Da
         : 'members';
   return (
     <main className="alliance-screen">
-      <section aria-labelledby="alliance-heading" className="entity" data-tour="alliance-head">
+      <section
+        aria-labelledby="alliance-heading"
+        className="entity entity--line"
+        data-tour="alliance-head"
+      >
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">
             {(data.code ?? data.name ?? 'AL').slice(0, 2).toUpperCase()}
@@ -267,7 +271,7 @@ export function AlliancePage({ allianceId, now }: { allianceId: string; now?: Da
               )}
               {label}
             </h2>
-            <p className="entity-meta">
+            <p className="entity-meta entity-keep">
               <a href={serverHash(data.serverId)}>
                 {t('Server {server}', { server: data.serverId })}
               </a>
@@ -291,7 +295,7 @@ export function AlliancePage({ allianceId, now }: { allianceId: string; now?: Da
           rosterComplete={data.rosterComplete}
           serverId={data.serverId}
         />
-        <p className="entity-foot">
+        <p className="entity-foot entity-keep">
           {t(TERMS.lastSeen)} <FreshnessBadge capturedAt={data.lastSeenAt} now={now} />
           {data.isOwn && !data.rosterUnredactedSeen && (
             <>

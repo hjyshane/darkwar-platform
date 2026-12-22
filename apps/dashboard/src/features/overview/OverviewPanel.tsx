@@ -250,7 +250,11 @@ export function OverviewPanel({ now }: { now?: Date }) {
   const restricted = session !== undefined && session.role === 'viewer';
 
   return (
-    <section aria-labelledby="overview-heading" className="entity" data-tour="overview-head">
+    <section
+      aria-labelledby="overview-heading"
+      className="entity entity--line"
+      data-tour="overview-head"
+    >
       <header className="entity-head">
         <span aria-hidden="true" className="entity-mark">
           {(data?.allianceCode ?? 'DW').slice(0, 2)}
@@ -258,7 +262,7 @@ export function OverviewPanel({ now }: { now?: Date }) {
         <div>
           <h2 id="overview-heading">{data?.allianceName ?? t(TERMS.overview)}</h2>
           {data && (
-            <p className="entity-meta">
+            <p className="entity-meta entity-keep">
               {data.allianceCode && <span>[{data.allianceCode}]</span>}
               {data.allianceCount > 1 && (
                 <span>{t('{count} alliances', { count: data.allianceCount })}</span>
@@ -335,7 +339,7 @@ export function OverviewPanel({ now }: { now?: Date }) {
               );
             })}
           </div>
-          <p className="entity-foot">
+          <p className="entity-foot entity-keep">
             {rich(t('Roster last updated {badge}'), {
               badge: <FreshnessBadge capturedAt={data.rosterObservedAt} now={now} />,
             })}
