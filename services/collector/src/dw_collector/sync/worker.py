@@ -89,6 +89,9 @@ _TABLE_ORDER = [
     # it, no refs.
     "siege_scores",
     "siege_score_reads",
+    # The siege's battle stream (0415): one row per wave per batch; one player
+    # ref, the city's owner. The reinforcing marches carry uids, not refs.
+    "siege_wave_sightings",
     # Packs and shop entries (0215). No refs.
     "shop_pack_snapshots",
     # Which packs a capture listed (0235). No refs.

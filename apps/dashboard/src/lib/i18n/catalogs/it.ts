@@ -2985,7 +2985,6 @@ export const it: Catalog = {
     'Le tue squadre sono state tolte: i piani usano di nuovo quelle salvate.',
   'Save my squads': 'Salva le mie squadre',
   'Use the saved squads again': 'Usa di nuovo le squadre salvate',
-  'Not captured yet': 'Non ancora acquisito',
   Seen: 'Visto',
   'Not seen': 'Non visto',
   'Score per member per siege': 'Punteggio per membro per assedio',
@@ -2998,12 +2997,9 @@ export const it: Catalog = {
     "Nessuna classifica di Zombie Siege è stata ancora letta. Viene salvata quando qualcuno apre la classifica individuale dell'assedio durante o dopo un assedio.",
   'Siege day': "Giorno dell'assedio",
   'Could not load who was online: {error}': 'Impossibile caricare chi era online: {error}',
-  'Waves survived': 'Ondate superate',
   Reinforced: 'Rinforzi inviati',
   "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
     "Il punteggio è la classifica individuale dell'assedio, letta ogni volta che qualcuno la apre; conta la lettura più recente del giorno. Un trattino è un membro che non era in classifica all'ultima lettura.",
-  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
-    "Ondate superate e rinforzi non sono ancora acquisiti: sono nel flusso di battaglia dell'assedio, ancora in fase di studio.",
   'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
     "Online indica se la rilevazione dell'elenco ha visto il membro in gioco tra {from} e {to} (ora del server). Non visto non significa offline: la rilevazione coglie solo una parte del tempo.",
   'No siege start is captured for this day, so the window is the span of the board reads.':
@@ -3501,6 +3497,17 @@ export const it: Catalog = {
     'Prossimo slot che fa punti anche nel Duel: {day} {time} ora del server{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Slot di Survival Preparedness che fanno punti anche qui: {slots}.',
+  'Fell at wave {wave}': "Caduta all'ondata {wave}",
+  'Held to wave {wave}; the end was not seen':
+    "Ha retto fino all'ondata {wave}; la fine non è stata vista",
+  'Held to wave {wave}, fell at {fell}': "Ha retto fino all'ondata {wave}, caduta alla {fell}",
+  'Not captured': 'Non catturato',
+  'Waves held': 'Ondate rette',
+  'No battle stream was captured for this siege, so waves held and reinforcements are empty.':
+    'Per questo assedio non è stato catturato alcun flusso di battaglia, quindi ondate rette e rinforzi sono vuoti.',
+  "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
+    "Ondate rette è l'ultima ondata che la città del membro ha respinto prima di cadere la prima volta; 14+ significa che ha retto fino alla 14 e la fine non è stata vista. Rinforzi sono le città degli altri membri, e le ondate, in cui le marce del membro sono state viste combattere: 3 · 11 sono tre città in undici ondate. Entrambi vengono dal flusso di battaglia visto dal client del collettore: un trattino è una città non vista, non una città che non ha retto nulla.",
+  'Members helped: {members} · waves: {waves}': 'Membri aiutati: {members} · ondate: {waves}',
   '{count} left out': '{count} esclusi',
   'left out': 'escluso',
   'Put {name} back in the fills': 'Rimetti {name} nei riempimenti',

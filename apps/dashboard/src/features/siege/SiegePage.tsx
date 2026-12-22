@@ -1,20 +1,23 @@
 // Zombie Siege (owner, 2026-12-11): one siege at a time, one row per member —
-// the score off the siege's personal board, whether the roster sweep saw them
-// online during it, and the wave and reinforcement columns the battle stream
-// will fill once it is promoted (see data.ts).
+// the score off the siege's personal board, the wave their city held to and
+// whom they reinforced (the battle stream, 0415), and whether the roster sweep
+// saw them online during it (see data.ts).
 
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Explain } from '../../components/Explain';
+import { SortableTh } from '../../components/SortableTh';
 import { StatTile } from '../../components/StatTile';
+import { TableSearch } from '../../components/TableSearch';
 import { compactNumber } from '../../lib/compactNumber';
 import { useT } from '../../lib/i18n';
+import { type SortState, nextSortKeys } from '../../lib/tableControls';
 import { SERVER_ZONE, zonedDayKey, zonedTime } from '../../lib/timezone';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import { fetchOnlineHours } from '../participation/activity';
 import {
-  type SiegeMember,
+  type SiegeRow,
   fetchSiegeDay,
   fetchSiegeReads,
   fetchSiegeTime,
@@ -22,7 +25,9 @@ import {
   onlineRange,
   siegeDayKey,
   siegeDays,
+  siegeRows,
   siegeWindow,
+  streamSeen,
   summariseSiege,
 } from './data';
 
@@ -39,28 +44,63 @@ function serverStamp(at: number | string): string {
   return `${zonedDayKey(iso, SERVER_ZONE).slice(5)} ${zonedTime(iso, SERVER_ZONE)}`;
 }
 
-function NotCaptured() {
+/** `23` held to 23 and fell at 24; `14+` held to 14 and the end was never
+ * seen; `—` the city was not seen, or not seen held. */
+function WavesCell({ member }: { member: SiegeRow }) {
   const t = useT();
+  const { wavesHeld: held, fellAt } = member;
+  if (held === null) {
+    return (
+      <td
+        className="num muted"
+        title={fellAt === null ? t('Not seen') : t('Fell at wave {wave}', { wave: fellAt })}
+      >
+        —
+      </td>
+    );
+  }
   return (
-    <td className="num muted" title={t('Not captured yet')}>
-      —
+    <td
+      className="num"
+      title={
+        fellAt === null
+          ? t('Held to wave {wave}; the end was not seen', { wave: held })
+          : t('Held to wave {wave}, fell at {fell}', { wave: held, fell: fellAt })
+      }
+    >
+      {fellAt === null ? `${held}+` : held}
     </td>
   );
 }
 
-function OnlineCell({ seen }: { seen: boolean | undefined }) {
+function ReinforcedCell({ member }: { member: SiegeRow }) {
   const t = useT();
-  if (seen === undefined) return <td className="muted">—</td>;
+  const { reinforcedMembers: cities, reinforcedWaves: waves } = member;
+  if (cities === null || waves === null) {
+    return (
+      <td className="num muted" title={t('Not captured')}>
+        —
+      </td>
+    );
+  }
+  if (waves === 0) return <td className="num muted">0</td>;
+  return (
+    <td
+      className="num"
+      title={t('Members helped: {members} · waves: {waves}', { members: cities, waves })}
+    >
+      {cities} · {waves}
+    </td>
+  );
+}
+
+function OnlineCell({ seen }: { seen: boolean | null }) {
+  const t = useT();
+  if (seen === null) return <td className="muted">—</td>;
   return <td className={seen ? 'growth-up' : 'muted'}>{seen ? t('Seen') : t('Not seen')}</td>;
 }
 
-function MemberRow({
-  member,
-  online,
-}: {
-  member: SiegeMember;
-  online: Map<string, boolean> | null;
-}) {
+function MemberRow({ member, showOnline }: { member: SiegeRow; showOnline: boolean }) {
   return (
     <tr>
       <th className="label" scope="row">
@@ -70,9 +110,9 @@ function MemberRow({
         {member.score === null ? '—' : compact.format(member.score)}
       </td>
       <td className="num">{member.rank ?? '—'}</td>
-      <NotCaptured />
-      <NotCaptured />
-      {online !== null && <OnlineCell seen={online.get(member.playerId)} />}
+      <WavesCell member={member} />
+      <ReinforcedCell member={member} />
+      {showOnline && <OnlineCell seen={member.online} />}
     </tr>
   );
 }
@@ -85,6 +125,9 @@ export function SiegePage() {
   const serverId = active?.server_id ?? null;
   const maySeeOnline = session?.role === 'officer' || session?.role === 'admin';
   const [picked, setPicked] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<readonly SortState[]>([{ key: 'score', direction: 'desc' }]);
+  const onSort = (key: string, additive: boolean) => setSort(nextSortKeys(sort, key, additive));
 
   const reads = useQuery({
     queryKey: ['siege', 'reads', serverId],
@@ -130,6 +173,8 @@ export function SiegePage() {
   const days = heldOn === null || listed.includes(heldOn) ? listed : [heldOn, ...listed];
   const summary = siege.data === undefined ? null : summariseSiege(siege.data);
   const seenCount = online === null ? null : [...online.values()].filter(Boolean).length;
+  const rows = siege.data === undefined ? [] : siegeRows(siege.data.members, online, query, sort);
+  const stream = siege.data !== undefined && streamSeen(siege.data);
 
   return (
     <section aria-labelledby="siege-heading" className="participation-screen">
@@ -212,6 +257,14 @@ export function SiegePage() {
               </select>
             </label>
           </div>
+          <TableSearch
+            label={t('Search members')}
+            onChange={setQuery}
+            shown={rows.length}
+            total={siege.data.members.length}
+            unit={t('members')}
+            value={query}
+          />
           {hours.error && (
             <p className="error">
               {t('Could not load who was online: {error}', { error: hours.error.message })}
@@ -221,27 +274,31 @@ export function SiegePage() {
             <table className="compact">
               <thead>
                 <tr>
-                  <th className="label" scope="col">
+                  <SortableTh className="label" onSort={onSort} sort={sort} sortKey="name">
                     {t('Member')}
-                  </th>
-                  <th className="num" scope="col">
+                  </SortableTh>
+                  <SortableTh numeric onSort={onSort} sort={sort} sortKey="score">
                     {t('Score')}
-                  </th>
-                  <th className="num" scope="col">
+                  </SortableTh>
+                  <SortableTh numeric onSort={onSort} sort={sort} sortKey="rank">
                     {t('Rank')}
-                  </th>
-                  <th className="num" scope="col">
-                    {t('Waves survived')}
-                  </th>
-                  <th className="num" scope="col">
+                  </SortableTh>
+                  <SortableTh numeric onSort={onSort} sort={sort} sortKey="wavesHeld">
+                    {t('Waves held')}
+                  </SortableTh>
+                  <SortableTh numeric onSort={onSort} sort={sort} sortKey="reinforcedWaves">
                     {t('Reinforced')}
-                  </th>
-                  {online !== null && <th scope="col">{t('Online during the siege')}</th>}
+                  </SortableTh>
+                  {online !== null && (
+                    <SortableTh onSort={onSort} sort={sort} sortKey="online">
+                      {t('Online during the siege')}
+                    </SortableTh>
+                  )}
                 </tr>
               </thead>
               <tbody>
-                {siege.data.members.map((member) => (
-                  <MemberRow key={member.playerId} member={member} online={online} />
+                {rows.map((member) => (
+                  <MemberRow key={member.playerId} member={member} showOnline={online !== null} />
                 ))}
               </tbody>
             </table>
@@ -254,9 +311,16 @@ export function SiegePage() {
             </p>
             <p className="note">
               {t(
-                "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.",
+                "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.",
               )}
             </p>
+            {!stream && (
+              <p className="note">
+                {t(
+                  'No battle stream was captured for this siege, so waves held and reinforcements are empty.',
+                )}
+              </p>
+            )}
             {window !== null && online !== null && (
               <p className="note">
                 {t(

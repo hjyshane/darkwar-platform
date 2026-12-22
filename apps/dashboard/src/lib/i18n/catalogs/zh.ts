@@ -2866,7 +2866,6 @@ export const zh: Catalog = {
     '已移除你的部队：计划重新使用已保存的部队。',
   'Save my squads': '保存我的部队',
   'Use the saved squads again': '改回使用已保存的部队',
-  'Not captured yet': '尚未采集',
   Seen: '已见到',
   'Not seen': '未见到',
   'Score per member per siege': '每次围城的成员得分',
@@ -2879,12 +2878,9 @@ export const zh: Catalog = {
     '尚未读取过 Zombie Siege 榜单。在围城期间或结束后有人打开围城个人排行时会保存。',
   'Siege day': '围城日期',
   'Could not load who was online: {error}': '无法加载在线情况：{error}',
-  'Waves survived': '坚守波数',
   Reinforced: '已增援',
   "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
     '得分来自围城个人排行，每次有人打开时读取；以当天最新一次读取为准。短横表示最后一次读取时不在榜上的成员。',
-  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
-    '坚守波数和增援尚未采集：它们在围城的战斗数据流中，仍在解析。',
   'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
     '在线表示名单巡查是否在 {from} 到 {to}（服务器时间）之间看到该成员在游戏中。未见到不代表离线：巡查只覆盖部分时间。',
   'No siege start is captured for this day, so the window is the span of the board reads.':
@@ -3366,6 +3362,16 @@ export const zh: Catalog = {
     '下一个也计入 Duel 的时段：{day} 服务器时间 {time}{local}，{name}。',
   'Survival Preparedness slots that also score here: {slots}.':
     '在这里也计分的 Survival Preparedness 时段：{slots}。',
+  'Fell at wave {wave}': '第 {wave} 波失守',
+  'Held to wave {wave}; the end was not seen': '守到第 {wave} 波；未看到结局',
+  'Held to wave {wave}, fell at {fell}': '守到第 {wave} 波，第 {fell} 波失守',
+  'Not captured': '未采集',
+  'Waves held': '守住波数',
+  'No battle stream was captured for this siege, so waves held and reinforcements are empty.':
+    '这次围城没有采集到战斗流，所以守住波数和增援为空。',
+  "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
+    '守住波数是成员的城市第一次失守前最后守住的一波；14+ 表示守到第 14 波且未看到结局。增援是成员的行军被看到作战的其他成员城市和波数：3 · 11 表示 3 座城市、11 波。两者都来自采集器客户端看到的战斗流，所以 — 是没看到的城市，不是什么都没守住的城市。',
+  'Members helped: {members} · waves: {waves}': '帮助的成员：{members} · 波数：{waves}',
   '{count} left out': '{count} 人被排除',
   'left out': '已排除',
   'Put {name} back in the fills': '将 {name} 重新加入自动分配',

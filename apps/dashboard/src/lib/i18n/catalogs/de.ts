@@ -2973,7 +2973,6 @@ export const de: Catalog = {
     'Deine Trupps sind entfernt: Pläne nutzen wieder die gespeicherten.',
   'Save my squads': 'Meine Trupps speichern',
   'Use the saved squads again': 'Wieder die gespeicherten Trupps nutzen',
-  'Not captured yet': 'Noch nicht erfasst',
   Seen: 'Gesehen',
   'Not seen': 'Nicht gesehen',
   'Score per member per siege': 'Punkte pro Mitglied und Belagerung',
@@ -2986,12 +2985,9 @@ export const de: Catalog = {
     'Es wurde noch keine Zombie-Siege-Rangliste gelesen. Sie wird gespeichert, wenn jemand während oder nach einer Belagerung die Einzelrangliste der Belagerung öffnet.',
   'Siege day': 'Belagerungstag',
   'Could not load who was online: {error}': 'Konnte nicht laden, wer online war: {error}',
-  'Waves survived': 'Überstandene Wellen',
   Reinforced: 'Verstärkung geschickt',
   "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
     'Die Punkte stammen aus der Einzelrangliste der Belagerung, gelesen, wann immer jemand sie öffnet; es zählt die neueste Lesung des Tages. Ein Strich ist ein Mitglied, das bei der letzten Lesung nicht auf der Rangliste stand.',
-  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
-    'Überstandene Wellen und Verstärkungen werden noch nicht erfasst: Sie stecken im Kampfstrom der Belagerung, der noch ausgewertet wird.',
   'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
     'Online heißt, dass der Mitgliederabgleich das Mitglied zwischen {from} und {to} (Serverzeit) im Spiel gesehen hat. Nicht gesehen heißt nicht offline: Der Abgleich erfasst nur einen Teil der Zeit.',
   'No siege start is captured for this day, so the window is the span of the board reads.':
@@ -3495,6 +3491,18 @@ export const de: Catalog = {
     'Nächster Slot, der auch im Duell zählt: {day} {time} Serverzeit{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Survival-Preparedness-Slots, die auch hier zählen: {slots}.',
+  'Fell at wave {wave}': 'Gefallen in Welle {wave}',
+  'Held to wave {wave}; the end was not seen':
+    'Bis Welle {wave} gehalten; das Ende wurde nicht gesehen',
+  'Held to wave {wave}, fell at {fell}': 'Bis Welle {wave} gehalten, in Welle {fell} gefallen',
+  'Not captured': 'Nicht erfasst',
+  'Waves held': 'Gehaltene Wellen',
+  'No battle stream was captured for this siege, so waves held and reinforcements are empty.':
+    'Für diese Belagerung wurde kein Kampfstrom erfasst, daher sind gehaltene Wellen und Verstärkung leer.',
+  "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
+    'Gehaltene Wellen ist die letzte Welle, die die Stadt des Mitglieds vor ihrem ersten Fall abgewehrt hat; 14+ heißt, sie hielt bis 14 und das Ende wurde nicht gesehen. Verstärkt sind die Städte anderer Mitglieder und die Wellen, in denen Märsche des Mitglieds kämpfend gesehen wurden: 3 · 11 sind drei Städte in elf Wellen. Beides stammt aus dem Kampfstrom, den der Client des Collectors sah: Ein Strich ist eine nicht gesehene Stadt, keine Stadt, die nichts gehalten hat.',
+  'Members helped: {members} · waves: {waves}':
+    'Unterstützte Mitglieder: {members} · Wellen: {waves}',
   '{count} left out': '{count} ausgelassen',
   'left out': 'ausgelassen',
   'Put {name} back in the fills': '{name} wieder in die Füllungen aufnehmen',

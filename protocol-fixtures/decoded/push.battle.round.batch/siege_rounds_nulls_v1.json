@@ -1,0 +1,28 @@
+{
+  "observation_id": "00000000-0000-4000-8000-000000041503",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "push.battle.round.batch",
+  "schema_version": 1,
+  "direction": "inbound",
+  "captured_at": "2026-12-10T16:27:00+00:00",
+  "collected_from_server_id": 580,
+  "payload": {
+    "reports": [
+      {
+        "isUnAttackAble": false
+      },
+      {
+        "contentBytes": null
+      },
+      {
+        "contentBytes": "b64:!!!not-base64"
+      },
+      {
+        "contentBytes": "b64:AAEC"
+      },
+      {
+        "contentBytes": "no prefix"
+      }
+    ]
+  }
+}

@@ -34,6 +34,7 @@ from dw_collector.normalize import (
     shop,
     shop_offers,
     siege_rank,
+    siege_rounds,
     world_map,
     world_trucks,
 )
@@ -72,6 +73,7 @@ __all__ = [
     "shop",
     "shop_offers",
     "siege_rank",
+    "siege_rounds",
     "world_map",
     "world_trucks",
 ]
