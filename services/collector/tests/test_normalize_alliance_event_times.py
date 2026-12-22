@@ -16,6 +16,7 @@ from tests.conftest import load_observation
 
 SIEGE = "monster.siege.activity.info/siege_v1.json"
 BOSS = "get.alliance.boss.activity.info.new/boss_v1.json"
+WAR = "get.declare.war.info/war_v1.json"
 BLACK_GOLD = "dragon.activity.info/team_a_not_yet_fought_v1.json"
 SERVER = timedelta(hours=-2)
 
@@ -30,6 +31,53 @@ def test_registered() -> None:
     assert (
         registry.get("get.alliance.boss.activity.info.new") is alliance_event_times.normalize_boss
     )
+
+
+def test_the_war_is_read_before_it_is_fought_and_names_no_event() -> None:
+    observation = load_observation(WAR)
+    (row,) = alliance_event_times.normalize_war(observation)
+
+    assert registry.get("get.declare.war.info") is alliance_event_times.normalize_war
+    assert row.target_table == "alliance_event_times"
+    assert (row.row["event_key"], row.row["slot"]) == ("alliance_war", 1)
+    assert server_clock(row.row["starts_at"]) == "12-22 20:00"
+    assert server_clock(row.row["ends_at"]) == "12-22 21:00"
+    assert datetime.fromisoformat(row.row["starts_at"]) > observation.captured_at
+    assert row.entity_refs == {}
+    assert row.row["raw"]["avoid_set_at"] == 1700000000123
+
+
+def test_every_reading_of_a_war_is_its_own_row_and_a_replay_is_not() -> None:
+    """An unplaced first reading must not swallow the one that has its login."""
+    observation = load_observation(WAR)
+
+    def key(**later: int) -> str:
+        at = observation.captured_at + timedelta(**later)
+        moved = observation.model_copy(update={"captured_at": at})
+        return alliance_event_times.normalize_war(moved)[0].idempotency_key
+
+    first = alliance_event_times.normalize_war(observation)[0].idempotency_key
+    assert key() == first
+    assert key(minutes=10) != first
+
+
+def test_a_war_with_little_or_nothing_to_read() -> None:
+    (row,) = alliance_event_times.normalize_war(
+        load_observation("get.declare.war.info/war_nulls_v1.json")
+    )
+    assert row.row["ends_at"] is None
+    assert row.row["raw"]["avoid_set_at"] is None
+    malformed = load_observation("get.declare.war.info/war_malformed_v1.json")
+    assert alliance_event_times.normalize_war(malformed) == []
+
+
+def test_last_seasons_war_is_not_news() -> None:
+    """Between seasons the game keeps sending the last war it had."""
+    observation = load_observation(WAR)
+    stale = observation.model_copy(
+        update={"captured_at": observation.captured_at + timedelta(days=30)}
+    )
+    assert alliance_event_times.normalize_war(stale) == []
 
 
 def test_the_siege_starts_when_the_alliance_said() -> None:

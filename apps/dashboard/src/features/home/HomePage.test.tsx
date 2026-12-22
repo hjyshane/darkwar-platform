@@ -13,7 +13,7 @@ const mock = vi.hoisted(() => ({
   failed: false,
   seasonsFailed: false,
   seasons: [] as unknown[],
-  soulstone: [] as unknown[],
+  war: [] as unknown[],
   guide: { themes: [], scores: [], calendar: [] } as unknown,
   refetches: 0,
 }));
@@ -30,7 +30,7 @@ vi.mock('../../lib/timezone', async (original) => ({
 }));
 vi.mock('./homeData', () => ({
   useMyPlayer: () => ({ data: mock.playerId ? { name: 'Ann', serverId: 580 } : undefined }),
-  useSoulstoneTimes: () => ({ data: mock.soulstone }),
+  useWarTimes: () => ({ data: mock.war }),
   useMyBlackGold: () => ({
     isPending: false,
     data: {
@@ -98,7 +98,7 @@ beforeEach(() => {
   mock.times = [];
   mock.seasons = [];
   mock.seasonsFailed = false;
-  mock.soulstone = [];
+  mock.war = [];
   mock.guide = { themes: [], scores: [], calendar: [] };
   const base = { label: '', spanX: 3, spanY: 3, kind: 'base', colour: null };
   mock.board = [

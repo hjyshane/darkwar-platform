@@ -26,7 +26,7 @@ const event = (over: Partial<CalendarEvent>): CalendarEvent => ({
 });
 const none: DaySources = {
   captured: [],
-  soulstone: [],
+  war: [],
   calendar: [],
   serverId: 580,
   config: calendarConfig(DEFAULT_CATEGORIES, [], 180),
@@ -58,18 +58,35 @@ describe('what Home lists for a day', () => {
     expect(next[1]?.times).toEqual(['2026-12-23T14:00:00.000Z']);
   });
 
-  it("shows the scramble at the alliance's own hour, and drops it once fought", () => {
-    const entry = (startsAt: string) => [{ id: 's', title: 'x', startsAt, endsAt: null }];
-    const at20 = { seasons: [season], soulstone: entry('2026-12-22T22:00:00Z') };
-    const shown = dayEvents(TUE, { ...none, ...at20 }, NOW).filter((e) => e.key === 'soulstone');
-    expect(shown).toEqual([
+  const war = (startsAt: string, over = {}) => ({
+    id: 'w',
+    title: 'Soulstone Scramble',
+    startsAt,
+    endsAt: null,
+    fromGame: true,
+    ...over,
+  });
+
+  it("shows the alliance war at the alliance's own hour, and drops it once fought", () => {
+    const at20 = { seasons: [season], war: [war('2026-12-22T22:00:00Z')] };
+    expect(dayEvents(TUE, { ...none, ...at20 }, NOW).filter((e) => e.key === 'war')).toEqual([
       expect.objectContaining({ title: 'Soulstone Scramble', times: ['2026-12-22T22:00:00Z'] }),
     ]);
-    expect(titles(TUE, { seasons: [season], soulstone: entry('2026-12-22T04:00:00Z') })).toEqual([
+    expect(titles(TUE, { seasons: [season], war: [war('2026-12-22T04:00:00Z')] })).toEqual([
       'Miasma Burst',
     ]);
-    // Not read yet is not "nobody entered it".
-    expect(titles(TUE, { seasons: [season], soulstone: null })).toEqual(['Miasma Burst']);
+    // Not read yet is not "nobody knows the hour".
+    expect(titles(TUE, { seasons: [season], war: null })).toEqual(['Miasma Burst']);
+  });
+
+  it("lists the war once, at the game's hour over a typed one, in any season", () => {
+    const told = war('2026-12-22T22:00:00Z', { title: 'Alliance war' });
+    const typed = war('2026-12-22T21:00:00Z', { id: 't', title: 'Scramble', fromGame: false });
+    const sources = { captured: [told], war: [typed, told], seasons: [{ ...season, id: 5 }] };
+    expect(dayEvents(TUE, { ...none, ...sources }, NOW)).toEqual([
+      expect.objectContaining({ title: 'Alliance war', times: ['2026-12-22T22:00:00Z'] }),
+    ]);
+    expect(titles(TUE, { war: [typed] })).toEqual(['Scramble']);
   });
 
   it('names MutaBeast every day it runs, with no hour', () => {

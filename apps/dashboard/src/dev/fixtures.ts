@@ -3267,7 +3267,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
       ),
     },
   ],
-  [['alarms', 'soulstone-times'], []],
+  [['alarms', 'war-times'], []],
   [['home', 'player', PLAYER.shane], { name: 'Shane', serverId: 580 }],
   [
     ['home', 'black-gold', PLAYER.shane],

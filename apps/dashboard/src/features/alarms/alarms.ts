@@ -28,7 +28,7 @@ import type { BoardSeed } from './gameEvents';
  */
 
 /** Every alarm write invalidates all of it, so what is read from the alarms on
- * another screen (Home's Soulstone hour) belongs under it too. */
+ * another screen (Home's alliance war) belongs under it too. */
 export const ALARMS_KEY = ['alarms'] as const;
 const KEY = ALARMS_KEY;
 /** The chips follow the minute job: what it sent is read again this often. */
@@ -294,7 +294,15 @@ export function useUnplacedPicks(serverId: number | null) {
       }
       const { data, error } = await query.order('captured_at', { ascending: false });
       throwIf(error);
-      return (data ?? []).map((row) => ({
+      // A war is a row per reading (0420): the newest stands for the rest.
+      const seen = new Set<string>();
+      const picks = (data ?? []).filter((row) => {
+        const key = [row.event_key, row.slot, row.starts_at, row.collected_from_server_id].join(
+          '|',
+        );
+        return !seen.has(key) && seen.add(key);
+      });
+      return picks.map((row) => ({
         id: row.snapshot_id,
         eventKey: row.event_key,
         slot: row.slot,
