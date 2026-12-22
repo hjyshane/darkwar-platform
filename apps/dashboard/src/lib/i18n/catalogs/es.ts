@@ -3539,4 +3539,21 @@ export const es: Catalog = {
   'Save as new': 'Guardar como nuevo',
   'Save changes to “{name}”': 'Guardar cambios en “{name}”',
   'Delete the saved text “{name}”?': '¿Eliminar el texto guardado “{name}”?',
+  '{count} left out': '{count} excluidos',
+  'left out': 'excluido',
+  'Put {name} back in the fills': 'Volver a incluir a {name} en los rellenos',
+  'Leave {name} out of the fills': 'Excluir a {name} de los rellenos',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Excluido de los rellenos, en todos los planes. Pulsa para volver a incluirlo.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    'Excluirlo de los rellenos, en todos los planes. Elegirlo a mano sigue funcionando.',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    'Los rellenos omiten a {names}: están en la lista de excluidos (⊘ en la lista de miembros).',
+  'Could not change the leave-out list: {error}':
+    'No se pudo cambiar la lista de excluidos: {error}',
+  'Loading the leave-out list…': 'Cargando la lista de excluidos…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'No se pudo cargar la lista de excluidos, así que no se pueden repartir las bases vacías: {error}. Desmarca «Asignar ya las bases vacías» para crear el plan sin eso.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'No se pudo cargar la lista de excluidos, así que el relleno está desactivado: {error}. Colocar miembros a mano sigue funcionando.',
 };

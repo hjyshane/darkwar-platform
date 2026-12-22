@@ -3547,4 +3547,21 @@ export const it: Catalog = {
   'Save as new': 'Salva come nuovo',
   'Save changes to “{name}”': 'Salva le modifiche a “{name}”',
   'Delete the saved text “{name}”?': 'Eliminare il testo salvato “{name}”?',
+  '{count} left out': '{count} esclusi',
+  'left out': 'escluso',
+  'Put {name} back in the fills': 'Rimetti {name} nei riempimenti',
+  'Leave {name} out of the fills': 'Escludi {name} dai riempimenti',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Escluso dai riempimenti, per ogni piano. Premi per rimetterlo.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    'Escludilo dai riempimenti, per ogni piano. Sceglierlo a mano funziona ancora.',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    "I riempimenti saltano {names}: sono nell'elenco degli esclusi (⊘ nell'elenco dei membri).",
+  'Could not change the leave-out list: {error}':
+    "Impossibile modificare l'elenco degli esclusi: {error}",
+  'Loading the leave-out list…': "Caricamento dell'elenco degli esclusi…",
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    "Impossibile caricare l'elenco degli esclusi, quindi le basi vuote non possono essere assegnate: {error}. Deseleziona “Assegna subito le basi vuote” per creare il piano senza.",
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    "Impossibile caricare l'elenco degli esclusi, quindi i riempimenti sono disattivati: {error}. Posizionare i membri a mano funziona ancora.",
 };

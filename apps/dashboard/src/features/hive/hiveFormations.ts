@@ -396,6 +396,42 @@ export function useAssignableMembers() {
   });
 }
 
+/** The players this alliance's automatic deals skip (0413): a second
+ * account, a farm, somebody away. Only the deals read it — "Fill the empty
+ * tiles", "Re-deal", the new plan's deal. Picking one of them for a tile by
+ * hand still works, and somebody already standing on a tile keeps it.
+ *
+ * Planners only: a member is refused, which reads as an empty list. */
+export async function fetchLeaveOut(): Promise<Set<string>> {
+  const { data, error } = await supabase.from('hive_leave_out').select('player_id').limit(1000);
+  if (error) {
+    if (emptyOnRefusal(error.code)) {
+      return new Set();
+    }
+    throw new Error(`leave-out list query failed: ${error.message}`);
+  }
+  return new Set((data ?? []).map((row) => row.player_id));
+}
+
+export function useLeaveOut() {
+  return useQuery({
+    queryKey: ['hive', 'leaveOut'],
+    queryFn: fetchLeaveOut,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Put a player on the list, or take them off it. */
+export async function setLeftOut(playerId: string, leftOut: boolean): Promise<void> {
+  const { error } = leftOut
+    ? await supabase.from('hive_leave_out').insert({ player_id: playerId })
+    : await supabase.from('hive_leave_out').delete().eq('player_id', playerId);
+  // Already on the list is what was asked for: another planner got there first.
+  if (error && !(leftOut && error.code === '23505')) {
+    throw new Error(error.message);
+  }
+}
+
 /** Bases already standing on the ground a formation is being drawn over.
  *
  * ADVISORY, NEVER A REFUSAL. A sighting is where a base WAS when the

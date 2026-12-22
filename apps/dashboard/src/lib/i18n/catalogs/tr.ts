@@ -3516,4 +3516,21 @@ export const tr: Catalog = {
   'Save as new': 'Yeni olarak kaydet',
   'Save changes to “{name}”': '“{name}” değişikliklerini kaydet',
   'Delete the saved text “{name}”?': 'Kayıtlı metin “{name}” silinsin mi?',
+  '{count} left out': '{count} hariç',
+  'left out': 'hariç',
+  'Put {name} back in the fills': '{name} adlı oyuncuyu doldurmalara geri al',
+  'Leave {name} out of the fills': '{name} adlı oyuncuyu doldurmalardan çıkar',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Tüm planlarda doldurmalardan çıkarıldı. Geri almak için basın.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    'Tüm planlarda doldurmalardan çıkar. Elle seçmek yine de mümkün.',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    'Doldurmalar {names} oyuncularını atlar: hariç tutulanlar listesindeler (üye listesinde ⊘).',
+  'Could not change the leave-out list: {error}':
+    'Hariç tutulanlar listesi değiştirilemedi: {error}',
+  'Loading the leave-out list…': 'Dışarıda bırakılanlar listesi yükleniyor…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'Dışarıda bırakılanlar listesi yüklenemedi, bu yüzden boş üsler dağıtılamıyor: {error}. Planı bunsuz oluşturmak için “Boş üsleri şimdi dağıt” seçimini kaldırın.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'Dışarıda bırakılanlar listesi yüklenemedi, bu yüzden doldurma kapalı: {error}. Üyeleri elle yerleştirmek yine çalışır.',
 };

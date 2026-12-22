@@ -49,6 +49,9 @@ const TOPIC_QUERY_KEYS: Record<string, readonly (readonly string[])[]> = {
   // And a saved shape is a third thing again: it belongs to no map and no
   // week, so naming one reaches the picker and nothing else.
   hive_formation_templates: [['hive', 'templates']],
+  // The players a deal skips (0413): an officer ticking one has to reach the
+  // planner beside them before their next fill, and nothing else.
+  hive_leave_out: [['hive', 'leaveOut']],
   season_building_snapshots: [['seasonBoard']],
   // Black Gold plans. A new signup reading has to reach an officer who has
   // the editor open — the starter list is what they are placing — and a plan
