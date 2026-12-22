@@ -51,6 +51,7 @@ const PICK_BOARDS: ReadonlySet<string> = new Set([
   'game_bio_mutant',
   'game_black_gold',
   'game_alliance_war',
+  'game_city_war',
 ]);
 
 /** The calendar's categories that are things to BUY (0211): battle passes,

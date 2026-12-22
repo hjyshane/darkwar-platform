@@ -72,6 +72,8 @@ export const GAME_BOARDS: readonly BoardSeed[] = [
     kind: 'point',
     sourceKeyPrefix: 'alliance_war:',
   },
+  // Our declarations of war on a city, one entry per city (0421).
+  { category: 'game_city_war', label: 'City attack', kind: 'point', sourceKeyPrefix: 'city_war:' },
   {
     category: 'game_capital_clash',
     label: 'Capital Clash',
