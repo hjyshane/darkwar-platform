@@ -28,7 +28,7 @@ import type { BoardSeed } from './gameEvents';
  */
 
 /** Every alarm write invalidates all of it, so what is read from the alarms on
- * another screen (Home's Soulstone hour) belongs under it too. */
+ * another screen (Home's alliance war) belongs under it too. */
 export const ALARMS_KEY = ['alarms'] as const;
 const KEY = ALARMS_KEY;
 /** The chips follow the minute job: what it sent is read again this often. */

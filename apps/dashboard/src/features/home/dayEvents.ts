@@ -2,10 +2,9 @@
 // on the game's clock, decided from plain rows.
 //
 // Three sources. What the game told the collector about OUR alliance (siege,
-// Frankie, Black Gold); the server's own calendar; and three season events the
-// calendar carries no hours for, written down here as the owner gave them. The
-// Soulstone Scramble's hour is the alliance's own pick, which the game only
-// tells afterwards, so it is read from what an officer put on the Alarms page.
+// Frankie, Black Gold, the season's alliance war); the server's own calendar;
+// and the season events the calendar carries no hours for, written down here as
+// the owner gave them. The alliance war can also be entered on the Alarms page.
 
 import type { Season } from '../../lib/seasons';
 import { seasonPhase } from '../../lib/seasons';
@@ -71,22 +70,26 @@ function seasonEvents(day: string, seasons: readonly Season[], now: Date): DayEv
   return out.filter((entry) => entry.times.length > 0);
 }
 
-/** The scramble at the hour the alliance entered; on a season Tuesday with none
- * entered, the fight is still named and its hour said to be missing. */
-function soulstoneEvents(day: string, sources: DaySources, now: Date): DayEvent[] {
-  if (sources.soulstone === null) return [];
-  const base = { key: 'soulstone', title: 'Soulstone Scramble', endsAt: null, blackGold: false };
-  const entered = sources.soulstone.filter((entry) => serverDay(entry.startsAt) === day);
-  if (entered.length > 0) {
-    const times = entered.filter((entry) => !isOver(entry, now)).map((entry) => entry.startsAt);
-    return times.length > 0 ? [{ ...base, times }] : [];
+/** The season's alliance war under the name on its entry, so a new season needs
+ * nothing here. The game's hour wins over a typed one for the same day. In
+ * Season 4 a Tuesday with no hour still names the fight and says it is missing. */
+function warEvents(day: string, sources: DaySources, now: Date): DayEvent[] {
+  if (sources.war === null) return [];
+  const base = { key: 'war', endsAt: null, blackGold: false };
+  const known = sources.war.filter((entry) => serverDay(entry.startsAt) === day);
+  const told = known.filter((entry) => entry.fromGame);
+  const used = told.length > 0 ? told : known;
+  const [first] = used;
+  if (first !== undefined) {
+    const times = used.filter((entry) => !isOver(entry, now)).map((entry) => entry.startsAt);
+    return times.length > 0 ? [{ ...base, title: first.title, times }] : [];
   }
   const phase = seasonPhase(sources.seasons, now);
   if (phase.phase !== 'active' || phase.season.id !== TIMED_SEASON) return [];
   if (weekdayOf(day) !== TUESDAY) return [];
   if (Date.parse(at(day, '00:00')) >= Date.parse(phase.season.endsAt ?? TIMED_SEASON_END))
     return [];
-  return [{ ...base, times: [], timeUnset: true }];
+  return [{ ...base, title: 'Soulstone Scramble', times: [], timeUnset: true }];
 }
 
 /** What a calendar event shares with one already listed from a better source:
@@ -176,8 +179,8 @@ const isOver = (entry: TimedEntry, now: Date) =>
 
 export interface DaySources {
   captured: readonly TimedEntry[];
-  /** The scramble's hours as entered on the Alarms page; null until read. */
-  soulstone: readonly TimedEntry[] | null;
+  /** The alliance war's hours, told by the game or typed; null until read. */
+  war: readonly (TimedEntry & { fromGame: boolean })[] | null;
   calendar: readonly CalendarEvent[];
   serverId: number | null;
   config: Pick<CalendarConfig, 'hiddenEvents' | 'visibleKeys' | 'knownKeys' | 'standingMs'>;
@@ -190,7 +193,10 @@ export interface DaySources {
  * Anything already over by `now` is gone, an earlier burst today included. */
 export function dayEvents(day: string, sources: DaySources, now: Date): DayEvent[] {
   const other = sources.team === 1 ? 'team b' : sources.team === 2 ? 'team a' : null;
+  // The war is among the captured times too: it is listed once, by warEvents.
+  const wars = new Set(sources.war?.map((entry) => entry.id));
   const captured = sources.captured
+    .filter((entry) => !wars.has(entry.id))
     .filter((entry) => serverDay(entry.startsAt) === day)
     .map((entry) => ({ ...entry, blackGold: /black gold/i.test(entry.title) }))
     .filter((e) => !(e.blackGold && other !== null && e.title.toLowerCase().includes(other)))
@@ -211,7 +217,7 @@ export function dayEvents(day: string, sources: DaySources, now: Date): DayEvent
     }))
     .filter((event) => event.times.length > 0);
   const calendar = calendarEvents(day, sources.calendar, sources.serverId, sources.config, now);
-  return [...captured, ...season, ...soulstoneEvents(day, sources, now), ...calendar].sort(
+  return [...captured, ...season, ...warEvents(day, sources, now), ...calendar].sort(
     (a, b) =>
       (a.times[0] ?? '9').localeCompare(b.times[0] ?? '9') || a.title.localeCompare(b.title),
   );

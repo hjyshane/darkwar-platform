@@ -89,6 +89,11 @@
       "verdict": "승격"
     },
     {
+      "command": "get.declare.war.info",
+      "status": "promoted",
+      "verdict": "승격 완료 — 시즌 연맹전 시각 (2026-12-22 · 파서 1.0.0, 0420)"
+    },
+    {
       "command": "get.dragon.battle.times",
       "status": "hold",
       "verdict": "보류"

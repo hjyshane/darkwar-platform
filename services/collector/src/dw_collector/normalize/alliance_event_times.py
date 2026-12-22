@@ -1,13 +1,17 @@
 """The times an alliance chose for its weekly events -> alliance_event_times.
 
-Three events let the alliance pick when they happen, and the game tells every
-logged-in member the pick:
+Four events happen at the alliance's own hour, and the game tells every
+logged-in member when:
 
   zombie_siege  monster.siege.activity.info    `siegeST`, the siege's start
   bio_mutant    get.alliance.boss.activity.info.new   two battles a day,
                 `battleStartTime`..`battleEndTime` and `battle2StartTime`..
   black_gold    dragon.activity.info           one entry per team in `teamArr`
                 (teamIndex 1 = A, 2 = B), `timeInfo` prep / battleOpenTime / end
+  alliance_war  get.declare.war.info           the season's weekly war between two
+                alliances, whatever the season calls it (Furnace Fury, Soulstone
+                Scramble). It comes with every login, before the war as well as
+                after it, and names no event: the database titles it by season.
 
 Verified against what the alliance set on 2026-10-08 (server time, UTC-2): the
 siege at 11:30 (13:30 UTC), Frankie (bio_mutant) at 00:30 and 13:00, Black Gold
@@ -16,9 +20,12 @@ opens five minutes after the preparation hour). The server's own three Black
 Gold slots (`get.dragon.battle.times`) are the same for everyone and are not
 read: the teams in `teamArr` are the alliance's choice.
 
-Only the siege and Frankie payloads say nothing about WHICH alliance; the
+The siege, Frankie and war payloads say nothing about WHICH alliance; the
 collector's account is the only link, so the database resolves it from the
-account that was logged in (0249). Black Gold's payload names both alliances,
+account that was logged in (0249). A war also carries `avoidWarInfo`, the hours
+the alliance refuses to fight, stamped to the millisecond when it set them. That
+stamp tells alliances apart, so 0420 falls back on it when the login response
+itself was not captured. Black Gold's payload names both alliances,
 and our own is the one in every team's matchup (black_gold_activity).
 
 Times are epoch ms. One row per distinct time: the key hashes the event, slot
@@ -61,8 +68,10 @@ def time_row(
     prep_ms: int | None = None,
     *,
     alliance: dict[str, Any] | None = None,
+    extra: dict[str, Any] | None = None,
 ) -> list[NormalizedRow]:
-    """One row, or none when the start is missing, absurd or far from now."""
+    """One row, or none when the start is missing, absurd or far from now.
+    `extra` goes into `raw`, and so into the key."""
     if starts_ms is None:
         return []
     captured = observation.captured_at
@@ -71,6 +80,8 @@ def time_row(
     if ends_ms is not None and ends_ms <= starts_ms:
         ends_ms = None
     raw = {"event": event_key, "slot": slot, "start": starts_ms, "end": ends_ms, "prep": prep_ms}
+    if extra is not None:
+        raw |= extra
     key = entry_idempotency_key(
         observation, f"time:{event_key}:{slot}", str(starts_ms), raw, key_command=KEY_COMMAND
     )
@@ -124,6 +135,28 @@ def normalize_boss(observation: Observation) -> list[NormalizedRow]:
         2,
         _ms(info.get("battle2StartTime")),
         _ms(info.get("battle2EndTime")),
+    )
+
+
+@register("get.declare.war.info")
+def normalize_war(observation: Observation) -> list[NormalizedRow]:
+    """The season's alliance war, coming or just fought.
+
+    The key takes the capture's server day too: a first reading whose alliance
+    could not be told must not swallow every later one of the same war.
+    """
+    payload = observation.payload
+    avoid = payload.get("avoidWarInfo")
+    stamp = _ms(avoid.get("updateAvoidTime")) if isinstance(avoid, dict) else None
+    seen = (observation.captured_at.astimezone(UTC) - timedelta(hours=2)).date()
+    return time_row(
+        observation,
+        "alliance_war",
+        1,
+        _ms(payload.get("startTime")),
+        _ms(payload.get("endTime")),
+        _ms(payload.get("readyTime")),
+        extra={"avoid_set_at": stamp, "seen_day": seen.isoformat()},
     )
 
 

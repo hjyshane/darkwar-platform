@@ -1,0 +1,14 @@
+{
+  "observation_id": "5d0c1f0e-2f5b-5c54-9d1c-6c1f3a1f0420",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "get.declare.war.info",
+  "captured_at": "2026-12-21T17:34:13.743564+00:00",
+  "collected_from_server_id": 580,
+  "payload": {
+    "avoidWarInfo": "2",
+    "endTime": "1797980400000",
+    "readyTime": true,
+    "startTime": "1797976800000"
+  },
+  "schema_version": 1
+}

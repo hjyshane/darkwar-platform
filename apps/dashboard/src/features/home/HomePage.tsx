@@ -18,7 +18,7 @@ import { useBoard, useFormations } from '../hive/hiveFormations';
 import { AnnouncementsBlock } from '../overview/AnnouncementsBlock';
 import { GuidesBlock } from '../overview/GuidesBlock';
 import { type DayEvent, dayEvents, twoDays } from './dayEvents';
-import { useMyBlackGold, useMyPlayer, useSoulstoneTimes } from './homeData';
+import { useMyBlackGold, useMyPlayer, useWarTimes } from './homeData';
 import { blackGoldLine, nextBlackGold, todaysDuel } from './homeModel';
 
 /** Where every signed-in member lands (owner, 2026-11-18): this week on one
@@ -152,7 +152,7 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
   const guide = useEventGuide();
   const times = useCapturedTimes();
   const bg = useMyBlackGold(playerId);
-  const soulstone = useSoulstoneTimes();
+  const war = useWarTimes();
   const seasons = useSeasons();
   const config = useCalendarConfig();
   const calendar = useQuery({
@@ -166,7 +166,7 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
   const team = row?.state === 1 || row?.state === 2 ? (row.team_index ?? null) : null;
   const sources = {
     captured: times.data ?? [],
-    soulstone: soulstone.data ?? null,
+    war: war.data ?? null,
     calendar: calendar.data ?? [],
     serverId,
     config,
@@ -210,7 +210,7 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
     </span>
   );
   // The seasons too: without them the season's own events are simply missing.
-  const reads = [guide, times, bg, calendar, seasons, soulstone];
+  const reads = [guide, times, bg, calendar, seasons, war];
   return (
     <div className="panel home-card" data-tour="home-week">
       <h3 className="home-label">{t('Today and tomorrow')}</h3>
