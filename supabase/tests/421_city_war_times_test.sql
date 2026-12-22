@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(15);
+select plan(18);
 
 insert into public.collectors (collector_id, name)
 values ('00000000-0000-4000-8000-000000421001', 'city-war-test');
@@ -103,6 +103,29 @@ select results_eq(
   $$ values (pg_temp.d(3)) $$,
   'an older reading synced late does not move it back');
 
+-- The rival turns out to be ours: its open declaration goes up, a finished one
+-- does not. So does one read before the alliance was known.
+select pg_temp.declare_war('c:rival:past', 'ext-city-rival', 85, pg_temp.d(-3));
+update public.alliances set is_own = true
+ where alliance_id = '00000000-0000-4000-8000-000000421a02';
+select results_eq(
+  $$ select source_key like 'city_war:86:%', starts_at from public.schedule_events
+      where alliance_id = '00000000-0000-4000-8000-000000421a02' $$,
+  $$ values (true, pg_temp.d(1)) $$,
+  'an alliance that becomes ours gets the declarations it still has open');
+insert into public.alliances (alliance_id, server_id, external_id, current_name)
+values ('00000000-0000-4000-8000-000000421a03', 580, 'ext-city-nobody', 'LateCity');
+update public.alliances set is_own = true
+ where alliance_id = '00000000-0000-4000-8000-000000421a03';
+select is((select count(*)::int from public.schedule_events
+            where alliance_id = '00000000-0000-4000-8000-000000421a03'
+              and source_key like 'city_war:9:%'), 1,
+  'also when it was not known at all when the declaration was read');
+select is((select count(*)::int from public.schedule_events
+            where alliance_id = '00000000-0000-4000-8000-000000421a01'
+              and source_key like 'city_war:%'), 2,
+  'and nobody else''s entries change');
+
 select throws_ok(
   $$ insert into public.alliance_event_times
        (observation_id, source_command, parser_version, idempotency_key, captured_at,
@@ -111,7 +134,8 @@ select throws_ok(
              '00000000-0000-4000-8000-000000421001', 580, 'picnic', 1, now()) $$,
   '23514', null, 'an event nobody defined is still refused');
 select ok(not has_function_privilege('authenticated', 'internal.event_time_alliance()', 'execute')
-      and not has_function_privilege('authenticated', 'internal.apply_alliance_event_time()', 'execute'),
+      and not has_function_privilege('authenticated', 'internal.apply_alliance_event_time()', 'execute')
+      and not has_function_privilege('authenticated', 'internal.place_own_city_wars()', 'execute'),
   'no trigger function can be called by a member');
 
 set local role anon;

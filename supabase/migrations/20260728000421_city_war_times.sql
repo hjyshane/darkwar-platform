@@ -218,3 +218,38 @@ end;
 $$;
 
 revoke all on function internal.apply_alliance_event_time() from public, anon, authenticated;
+
+-- An alliance that turns out to be ours after its declarations were read (its
+-- roster arrives, or an admin pins it). The same declaration read again is the
+-- same row, so nothing else would ever put it on the board. Placing the rows that
+-- are still open afresh runs alliance_event_times_apply_placed (0420), and also
+-- ties the ones that came in before the alliance was known at all.
+create function internal.place_own_city_wars()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.alliance_event_times t
+     set alliance_id = null
+   where t.event_key = 'city_war'
+     and t.alliance_external_id = new.external_id
+     and coalesce(t.ends_at, t.starts_at) > now();
+  update public.alliance_event_times t
+     set alliance_id = new.alliance_id
+   where t.event_key = 'city_war'
+     and t.alliance_id is null
+     and t.alliance_external_id = new.external_id
+     and coalesce(t.ends_at, t.starts_at) > now();
+  return new;
+end;
+$$;
+
+revoke all on function internal.place_own_city_wars() from public, anon, authenticated;
+
+create trigger alliances_place_own_city_wars
+  after update of is_own on public.alliances
+  for each row
+  when (new.is_own and not old.is_own)
+  execute function internal.place_own_city_wars();
