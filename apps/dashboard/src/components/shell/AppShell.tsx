@@ -7,6 +7,7 @@ import { Sidebar } from './Sidebar';
 import { StatusLine } from './StatusLine';
 import { Tour } from './Tour';
 import { Icon } from './icons';
+import { useEdgeSwipe } from './useEdgeSwipe';
 import { useFoldedBar } from './useFoldedBar';
 import { useShellNav } from './useShellNav';
 
@@ -77,6 +78,8 @@ export function AppShell({
   const [drawer, setDrawer] = useState(false);
   const [palette, setPalette] = useState(false);
   const [more, setMore] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
+  useEdgeSwipe(frame, drawer, setDrawer);
   const bar = useRef<HTMLElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
@@ -87,8 +90,9 @@ export function AppShell({
   const [replay, setReplay] = useState(0);
 
   // A hash change is navigation: the drawer has done its job.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the route is the trigger
-  useEffect(() => setDrawer(false), [route, allianceId]);
+  // The whole address: another setting is the same route.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the address is the trigger
+  useEffect(() => setDrawer(false), [hash, allianceId]);
 
   // So has the ⋯ panel, including when the change came from a link inside it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the address is the trigger
@@ -158,6 +162,14 @@ export function AppShell({
     ),
     ...footer,
   ]);
+  // The member home; a community account has none and starts on its first screen.
+  const home = groups.flatMap((group) => group.items).some((item) => item.href === '#/home')
+    ? '#/home'
+    : '#/';
+  const goBack = () => {
+    if (window.history.length > 1) window.history.back();
+    else window.location.hash = home;
+  };
   const toggleCollapsed = () => {
     const next = !collapsed;
     setCollapsed(next);
@@ -167,6 +179,7 @@ export function AppShell({
   return (
     <div
       className={`shell${collapsed ? ' shell-collapsed' : ''}${drawer ? ' shell-drawer-open' : ''}`}
+      ref={frame}
     >
       <Sidebar
         collapsed={collapsed}
@@ -195,6 +208,22 @@ export function AppShell({
           >
             <Icon name="menu" size={18} />
           </button>
+          {/* Phones only: the left edge opens the menu there, so going back
+              needs a button of its own. */}
+          {hash !== home && (
+            <button aria-label={t('Back')} className="shell-back" onClick={goBack} type="button">
+              <Icon name="back" size={18} />
+            </button>
+          )}
+          <a
+            aria-current={hash === home ? 'page' : undefined}
+            aria-label={t('Home')}
+            className="shell-home"
+            href={home}
+            title={t('Home')}
+          >
+            <Icon name="home" size={18} />
+          </a>
           <nav aria-label={t('You are here')} className="shell-crumbs">
             {crumbs.map((crumb, index) => (
               <span
@@ -248,6 +277,14 @@ export function AppShell({
               id="shell-controls"
               onClick={closeAfterChoice}
             >
+              {/* The bar's ? on a phone, where the row has no room for it. */}
+              <button
+                className="shell-guide-row"
+                onClick={() => setReplay((count) => count + 1)}
+                type="button"
+              >
+                {t('Show the guide for this screen')}
+              </button>
               {controls}
             </div>
           </div>

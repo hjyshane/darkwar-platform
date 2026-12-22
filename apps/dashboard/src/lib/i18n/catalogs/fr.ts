@@ -67,7 +67,6 @@ export const fr: Catalog = {
   'My account': 'Mon compte',
   Next: 'Suivant',
   'Next: {event} in': 'Prochain : {event} dans',
-  'No Alliance Duel theme today.': "Pas de thème Alliance Duel aujourd'hui.",
   'No Black Gold signup list has been read yet.':
     "Aucune liste d'inscription Black Gold n'a encore été lue.",
   'No account yet?': 'Pas encore de compte ?',
@@ -131,6 +130,14 @@ export const fr: Catalog = {
   'This page did not load': "Cette page n'a pas pu se charger",
   'This page hit an error': 'Cette page a rencontré une erreur',
   'This ranking · weekly': 'Ce classement · hebdo',
+  'Today and tomorrow': "Aujourd'hui et demain",
+  Tomorrow: 'Demain',
+  'until {time}': "jusqu'à {time}",
+  'Nothing on the calendar.': 'Rien au calendrier.',
+  'The character linked to your account, and its server.':
+    'Le personnage lié à votre compte, et son serveur.',
+  'What is on today and tomorrow, in server time and yours. Black Gold names your team and your objective.':
+    "Ce qui a lieu aujourd'hui et demain, à l'heure du serveur et à la vôtre. Black Gold indique votre équipe et votre objectif.",
   'This week': 'Cette semaine',
   Thu: 'jeu.',
   Today: "Aujourd'hui",
@@ -151,7 +158,6 @@ export const fr: Catalog = {
   'Your objective: {objective}.': 'Votre objectif : {objective}.',
   'a team': 'une équipe',
   'moments ago': "à l'instant",
-  'server time': 'heure du serveur',
   'server time, UTC−2': 'heure du serveur, UTC−2',
   someone: "quelqu'un",
   'under a minute': "moins d'une minute",
@@ -166,7 +172,6 @@ export const fr: Catalog = {
   '{season} is over': '{season} est terminée',
   '{season} is over. {next} starts in {time}': '{season} est terminée. {next} commence dans {time}',
   '{step} of {steps}': '{step} sur {steps}',
-  '{time} server time': '{time} heure du serveur',
   '{time} your time': '{time} heure locale',
   'You have unread replies': 'Vous avez des réponses non lues',
   '$ each': '$ chacun',
@@ -248,6 +253,7 @@ export const fr: Catalog = {
   'All alliances': 'Toutes les alliances',
   'All classes': 'Toutes les classes',
   'All day': 'Toute la journée',
+  'Time not set yet': 'Heure pas encore fixée',
   'All guides': 'Tous les guides',
   'All notices': 'Toutes les annonces',
   'All notices →': 'Toutes les annonces →',
@@ -2416,21 +2422,17 @@ export const fr: Catalog = {
   "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.":
     'Le site parle neuf langues. Les noms des événements et fonctions du jeu, comme Black Gold ou Hive, restent en anglais.',
   'A guide on every screen': 'Un guide sur chaque écran',
-  'The first time you open a screen, a short guide like this one points out what matters on it. Press this button to see the guide for the screen you are on again.':
-    "La première fois que vous ouvrez un écran, un court guide comme celui-ci en souligne l'essentiel. Appuyez sur ce bouton pour revoir le guide de l'écran où vous êtes.",
+  'The first time you open a screen, a short guide like this one points out what matters on it. Press ? to see the guide for the screen you are on again; on a phone it is in the ⋯ menu.':
+    "À la première ouverture d'un écran, un petit guide comme celui-ci montre l'essentiel. Appuyez sur ? pour revoir le guide de l'écran affiché ; sur téléphone, il est dans le menu ⋯.",
   "The alliance's events": "Les événements de l'alliance",
   'Black Gold, Frankie, the clashes and the season each have a screen of their own. Switch between them here.':
     "Black Gold, Frankie, les clashs et la saison ont chacun leur écran. Passez de l'un à l'autre ici.",
   'Ranking boards': 'Tableaux de classement',
   'Alliances, players across the servers and, for members, the arena: each is a board of its own. Switch between them here.':
     "Alliances, joueurs de tous les serveurs et, pour les membres, l'Arena : chacun a son propre tableau. Passez de l'un à l'autre ici.",
-  'The character linked to your account, its server, and the server clock beside your own.':
-    "Le personnage associé à votre compte, son serveur, et l'heure du serveur à côté de la vôtre.",
   'Your hive tile': 'Votre emplacement Hive',
   "Where your base goes in the live hive plan. Copy coordinates puts it on your clipboard in the game's own form; See the plan shows the whole formation.":
     "L'endroit où va votre base dans le plan Hive en direct. Copier les coordonnées les place dans votre presse-papiers au format du jeu ; Voir le plan montre toute la formation.",
-  "Today's Alliance Duel theme, and the next Black Gold with your team and your objective in it.":
-    'Le thème Alliance Duel du jour, et le prochain Black Gold avec votre équipe et votre objectif.',
   'Guides your officers pinned for everyone. Notices they pin sit at the top of this page.':
     "Les guides que vos officiers ont épinglés pour tous. Les annonces qu'ils épinglent sont en haut de cette page.",
   'Two rankings': 'Deux classements',
@@ -2599,7 +2601,6 @@ export const fr: Catalog = {
   Groups: 'Groupes',
   'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.':
     'Les paramètres sont classés selon ce que vous venez faire : accès, alliance, affichage, opérations, et ce que toutes les alliances partagent.',
-  'The settings in this group, one screen each.': 'Les paramètres de ce groupe, un écran chacun.',
   'View as': 'Voir en tant que',
   'See the site as another role does, to check what they can open. A banner on every screen brings you back.':
     "Voyez le site comme un autre rôle, pour vérifier ce qu'il peut ouvrir. Une bannière sur chaque écran vous ramène.",

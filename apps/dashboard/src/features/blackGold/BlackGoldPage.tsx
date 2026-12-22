@@ -66,7 +66,7 @@ export function BlackGoldPage() {
 
   return (
     <section aria-labelledby="black-gold-heading" className="board-screen">
-      <div className="entity">
+      <div className="entity entity--line">
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">
             BG

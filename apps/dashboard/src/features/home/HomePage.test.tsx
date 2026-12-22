@@ -11,6 +11,10 @@ const mock = vi.hoisted(() => ({
   zone: 'Asia/Seoul',
   times: [] as unknown[],
   failed: false,
+  seasonsFailed: false,
+  seasons: [] as unknown[],
+  war: [] as unknown[],
+  guide: { themes: [], scores: [], calendar: [] } as unknown,
   refetches: 0,
 }));
 
@@ -26,6 +30,7 @@ vi.mock('../../lib/timezone', async (original) => ({
 }));
 vi.mock('./homeData', () => ({
   useMyPlayer: () => ({ data: mock.playerId ? { name: 'Ann', serverId: 580 } : undefined }),
+  useWarTimes: () => ({ data: mock.war }),
   useMyBlackGold: () => ({
     isPending: false,
     data: {
@@ -44,14 +49,28 @@ vi.mock('../hive/hiveFormations', () => ({
 }));
 vi.mock('../eventGuide/data', () => ({
   useEventGuide: () =>
-    mock.failed
-      ? { isError: true, refetch: () => mock.refetches++ }
-      : { data: { themes: [], scores: [], calendar: [] } },
+    mock.failed ? { isError: true, refetch: () => mock.refetches++ } : { data: mock.guide },
   useCapturedTimes: () => ({ data: mock.times }),
+}));
+vi.mock('../calendar/data', async (original) => ({
+  ...(await original<typeof import('../calendar/data')>()),
+  fetchCalendar: async () => [],
+}));
+vi.mock('../calendar/categories', async () => {
+  const { DEFAULT_CATEGORIES, calendarConfig } = await import('../calendar/categoryModel');
+  return { useCalendarConfig: () => calendarConfig(DEFAULT_CATEGORIES, [], 180) };
+});
+vi.mock('../../lib/seasons', async (original) => ({
+  ...(await original<typeof import('../../lib/seasons')>()),
+  useSeasons: () =>
+    mock.seasonsFailed
+      ? { isError: true, refetch: () => mock.refetches++ }
+      : { data: mock.seasons },
 }));
 vi.mock('../overview/AnnouncementsBlock', () => ({ AnnouncementsBlock: () => <p>notices</p> }));
 vi.mock('../overview/GuidesBlock', () => ({ GuidesBlock: () => <p>guides</p> }));
 
+import { SURVIVAL } from '../eventGuide/guide';
 import { HomePage } from './HomePage';
 
 const livePlan = {
@@ -77,6 +96,10 @@ beforeEach(() => {
   mock.plans = [livePlan];
   mock.zone = 'Asia/Seoul';
   mock.times = [];
+  mock.seasons = [];
+  mock.seasonsFailed = false;
+  mock.war = [];
+  mock.guide = { themes: [], scores: [], calendar: [] };
   const base = { label: '', spanX: 3, spanY: 3, kind: 'base', colour: null };
   mock.board = [
     { ...base, slotId: 's1', playerId: 'p1', x: 512, y: 300 },
@@ -123,7 +146,7 @@ describe('HomePage', () => {
   });
 
   it('gives the next Black Gold time on my own clock beside server time', () => {
-    mock.times = [{ title: 'Black Gold · Team A', startsAt: '2099-01-03T22:30:00Z' }];
+    mock.times = [{ id: 'b1', title: 'Black Gold · Team A', startsAt: '2099-01-03T22:30:00Z' }];
     show();
     // 22:30 UTC is 20:30 server time on the 3rd and 07:30 in Seoul on the 4th.
     expect(screen.getByText(/^Sat 20:30/)).toBeTruthy();
@@ -132,12 +155,72 @@ describe('HomePage', () => {
 
   it('does not repeat the time for a reader whose clock is server time', () => {
     mock.zone = 'Etc/GMT+2';
-    mock.times = [{ title: 'Black Gold · Team A', startsAt: '2099-01-03T22:30:00Z' }];
+    mock.times = [{ id: 'b1', title: 'Black Gold · Team A', startsAt: '2099-01-03T22:30:00Z' }];
     show();
     expect(screen.queryByText(/your time/)).toBeNull();
   });
 
+  it('says nothing of Black Gold once the battle is over and no next one is known', () => {
+    mock.times = [
+      {
+        id: 'b0',
+        title: 'Black Gold · Team A',
+        startsAt: '2020-01-05T19:00:00Z',
+        endsAt: '2020-01-05T19:45:00Z',
+      },
+    ];
+    show();
+    expect(screen.queryByText(/You are on Team A/)).toBeNull();
+    expect(screen.queryByText('Black Gold · Team A')).toBeNull();
+  });
+
+  it('names the Survival Preparedness theme running now, and a scramble with no hour', () => {
+    // Tuesday 10:00 server time: slot 3, 08:00 to 12:00.
+    vi.useFakeTimers({ now: new Date('2026-12-22T12:00:00Z'), toFake: ['Date'] });
+    try {
+      mock.seasons = [
+        { id: 4, name: 'Season 4', startsAt: '2026-11-09T02:00:00Z', endsAt: null, buildings: [] },
+      ];
+      mock.guide = {
+        themes: [{ activity_id: SURVIVAL, event_id: 'h', name: 'Heroes', day: null }],
+        scores: [],
+        calendar: [{ activity_id: SURVIVAL, day: 2, slot: 3, event_id: 'h' }],
+      };
+      show();
+      const row = screen.getByText('Survival Preparedness').closest('li');
+      expect(row?.textContent).toBe('NowSurvival Preparedness · Heroes until 12:00');
+      expect(screen.getByText('Time not set yet')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("names the reader's own day where it is not the server's", () => {
+    vi.useFakeTimers({ now: new Date('2026-12-22T12:00:00Z'), toFake: ['Date'] });
+    try {
+      mock.seasons = [
+        { id: 4, name: 'Season 4', startsAt: '2026-11-09T02:00:00Z', endsAt: null, buildings: [] },
+      ];
+      show();
+      // Tomorrow's bursts, Wednesday in server time: 00:15 and 09:15 are still
+      // Wednesday in Seoul, 17:15 is Thursday there.
+      expect(screen.getByText('11:15 · 20:15 · Thu 04:15 your time')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('says so when the seasons did not load, and asks again', () => {
+    mock.seasonsFailed = true;
+    mock.refetches = 0;
+    show();
+    expect(screen.getByText(/Could not load this week's events\./)).toBeTruthy();
+    screen.getByRole('button', { name: 'Try again' }).click();
+    expect(mock.refetches).toBe(1);
+  });
+
   it('shows my Black Gold team and objective, and no upgrade card', () => {
+    mock.times = [{ id: 'b1', title: 'Black Gold · Team A', startsAt: '2099-01-03T22:30:00Z' }];
     show();
     expect(
       screen.getByText(/You are on Team A, starter\. Your objective: Military Base A — hold\./),
@@ -162,8 +245,6 @@ describe('HomePage', () => {
     show();
     expect(screen.getByText(/Could not load the hive plan\./)).toBeTruthy();
     expect(screen.getByText(/Could not load this week's events\./)).toBeTruthy();
-    // Not the empty sentence, which would claim there is no theme today.
-    expect(screen.queryByText('No Alliance Duel theme today.')).toBeNull();
     for (const button of screen.getAllByRole('button', { name: 'Try again' })) button.click();
     expect(mock.refetches).toBeGreaterThanOrEqual(2);
     mock.failed = false;

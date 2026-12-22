@@ -74,9 +74,9 @@ export const SHELL_GUIDE: Guide = {
       body: "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.",
     },
     {
-      anchor: ['guide-button'],
+      anchor: ['guide-button', 'more'],
       title: 'A guide on every screen',
-      body: 'The first time you open a screen, a short guide like this one points out what matters on it. Press this button to see the guide for the screen you are on again.',
+      body: 'The first time you open a screen, a short guide like this one points out what matters on it. Press ? to see the guide for the screen you are on again; on a phone it is in the ⋯ menu.',
     },
   ],
 };
@@ -151,7 +151,7 @@ export const PAGE_GUIDES: Partial<Record<Route, Guide>> = {
       {
         anchor: ['home-head'],
         title: 'Your character',
-        body: 'The character linked to your account, its server, and the server clock beside your own.',
+        body: 'The character linked to your account, and its server.',
       },
       {
         anchor: ['home-hive'],
@@ -160,8 +160,8 @@ export const PAGE_GUIDES: Partial<Record<Route, Guide>> = {
       },
       {
         anchor: ['home-week'],
-        title: 'This week',
-        body: "Today's Alliance Duel theme, and the next Black Gold with your team and your objective in it.",
+        title: 'Today and tomorrow',
+        body: 'What is on today and tomorrow, in server time and yours. Black Gold names your team and your objective.',
       },
       {
         anchor: ['home-officers'],
@@ -586,14 +586,10 @@ export const PAGE_GUIDES: Partial<Record<Route, Guide>> = {
         body: 'Type what you are looking for; only the settings you may change are listed.',
       },
       {
-        anchor: ['settings-groups'],
+        // In the sidebar; on a phone, behind the menu button.
+        anchor: ['settings-groups', 'menu-button'],
         title: 'Groups',
         body: 'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.',
-      },
-      {
-        anchor: ['settings-sections'],
-        title: 'Sections',
-        body: 'The settings in this group, one screen each.',
       },
       {
         anchor: ['settings-view-as'],

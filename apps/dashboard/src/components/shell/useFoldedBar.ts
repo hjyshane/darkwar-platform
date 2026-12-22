@@ -2,7 +2,10 @@ import { type RefObject, useLayoutEffect, useRef } from 'react';
 
 /** Phone width, where the controls are always behind ⋯ (shell.css's narrow
  * block). Kept equal to that media query. */
-export const PHONE_QUERY = '(max-width: 56rem)';
+// A phone turned on its side counts too: the larger ones are wider than 56rem
+// that way, and were given the desktop's sidebar in 400px of height. Written
+// the same in every phone block of shell.css and index.css.
+export const PHONE_QUERY = '(max-width: 56rem), (max-height: 32rem) and (pointer: coarse)';
 
 /** Whether the bar's controls belong behind ⋯: always on a phone, and on a
  * wider screen whenever the bar laid out with them in it would run past its

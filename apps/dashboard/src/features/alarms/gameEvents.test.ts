@@ -12,6 +12,7 @@ describe('the game events an officer adds by hand', () => {
       'Capital Clash',
       'Server Clash',
       'Zombie Siege',
+      'Soulstone Scramble',
       'Season event',
     ]);
   });
@@ -29,6 +30,7 @@ describe('the game events an officer adds by hand', () => {
       'game_black_gold',
       'game_black_gold_signup',
       'game_black_gold_roster',
+      'game_alliance_war',
       'game_capital_clash',
     ]);
     // 0325 keys a calendar entry cal:<activity>:<stage>:<start>.
@@ -61,6 +63,7 @@ const ALL_BUT_BLACK_GOLD = [
   { category: 'game_bio_mutant' },
   { category: 'game_black_gold_signup' },
   { category: 'game_black_gold_roster' },
+  { category: 'game_alliance_war' },
   { category: 'game_capital_clash' },
 ];
 
@@ -102,6 +105,7 @@ describe('gameBoardsToRestore', () => {
         { category: 'black-gold' },
         { category: 'game_black_gold_signup' },
         { category: 'game_black_gold_roster' },
+        { category: 'game_alliance_war' },
         { category: 'game_capital_clash' },
       ],
       [],

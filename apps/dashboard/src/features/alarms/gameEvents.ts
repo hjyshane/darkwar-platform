@@ -67,6 +67,12 @@ export const GAME_BOARDS: readonly BoardSeed[] = [
     sourceKeyPrefix: 'cal:80002:roster:',
   },
   {
+    category: 'game_alliance_war',
+    label: 'Alliance war',
+    kind: 'point',
+    sourceKeyPrefix: 'alliance_war:',
+  },
+  {
     category: 'game_capital_clash',
     label: 'Capital Clash',
     kind: 'point',
@@ -83,6 +89,10 @@ const gameBoard = (category: string): BoardSeed => {
   }
   return seed;
 };
+
+/** The season's alliance war, whatever that season calls it: the game files its
+ * hour here (0420). */
+export const WAR_BOARD = 'game_alliance_war';
 
 /** One event in the add form's list. */
 export interface GameEventChoice {
@@ -113,6 +123,13 @@ export const GAME_EVENTS: readonly GameEventChoice[] = [
     board: { category: 'server-clash', label: 'Server Clash', kind: 'point' },
   },
   { key: 'zombie_siege', title: 'Zombie Siege', board: gameBoard('game_zombie_siege') },
+  {
+    // The game fills this board in (0420). By hand it is for a week in which
+    // no collector has logged in; Home shows either (useWarTimes).
+    key: 'soulstone',
+    title: 'Soulstone Scramble',
+    board: gameBoard(WAR_BOARD),
+  },
   {
     key: 'season',
     title: 'Season event',

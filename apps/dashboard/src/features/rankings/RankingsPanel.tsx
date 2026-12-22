@@ -66,7 +66,7 @@ export function RankingsPanel() {
   const shown = data ? filterByServer(data, server) : undefined;
   return (
     <section aria-labelledby="rankings-heading" className="board-screen">
-      <div className="entity">
+      <div className="entity entity--bare">
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">
             AR

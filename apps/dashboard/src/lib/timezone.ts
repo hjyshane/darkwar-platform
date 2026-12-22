@@ -181,6 +181,16 @@ export function zonedTime(iso: string, zone: string): string {
   return `${pad(p.hour ?? 0)}:${pad(p.minute ?? 0)}`;
 }
 
+/** Whether the reader's machine is on a different clock from the game's at
+ * that instant. Somebody whose clock already reads server time is not told
+ * the same time twice. */
+export function hasOwnClock(zone: string, iso: string): boolean {
+  return (
+    zonedTime(iso, zone) !== zonedTime(iso, SERVER_ZONE) ||
+    zonedDayKey(iso, zone) !== zonedDayKey(iso, SERVER_ZONE)
+  );
+}
+
 /** What `<input type="datetime-local">` wants, in that zone. */
 export function toInputValue(iso: string | null, zone: string): string {
   if (iso === null) {

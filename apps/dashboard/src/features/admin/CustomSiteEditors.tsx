@@ -79,88 +79,90 @@ function CalendarCategoriesEditor({
 
   return (
     <div className="site-categories">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Order</th>
-            <th scope="col">Name</th>
-            <th scope="col">Shown at first</th>
-            <th scope="col">Hidden</th>
-            <th scope="col">
-              <span className="visually-hidden">Remove</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {value.map((entry, index) => (
-            <tr key={entry.key}>
-              <td>
-                <button
-                  aria-label={`Move ${names.label(entry.key, english)} up`}
-                  disabled={index === 0}
-                  onClick={() => move(index, -1)}
-                  type="button"
-                >
-                  ↑
-                </button>{' '}
-                <button
-                  aria-label={`Move ${names.label(entry.key, english)} down`}
-                  disabled={index === value.length - 1}
-                  onClick={() => move(index, 1)}
-                  type="button"
-                >
-                  ↓
-                </button>
-              </td>
-              <td>
-                <input
-                  aria-label={`Name of ${names.label(entry.key, english)}`}
-                  maxLength={40}
-                  onChange={(event) =>
-                    update(index, {
-                      label:
-                        event.target.value === '' && isBuiltIn(entry.key)
-                          ? null
-                          : event.target.value,
-                    })
-                  }
-                  placeholder={isBuiltIn(entry.key) ? names.label(entry.key, english) : ''}
-                  value={entry.label ?? ''}
-                />
-                {isBuiltIn(entry.key) && <span className="subtle"> built in</span>}
-              </td>
-              <td>
-                <input
-                  aria-label={`${names.label(entry.key, english)} shown at first`}
-                  checked={entry.shownAtFirst}
-                  onChange={(event) => update(index, { shownAtFirst: event.target.checked })}
-                  type="checkbox"
-                />
-              </td>
-              <td>
-                <input
-                  aria-label={`${names.label(entry.key, english)} hidden`}
-                  checked={entry.hidden}
-                  onChange={(event) => update(index, { hidden: event.target.checked })}
-                  type="checkbox"
-                />
-              </td>
-              <td>
-                {/* A built-in cannot go: events filed under it would lose their
-                    place. Hide it instead. */}
-                {!isBuiltIn(entry.key) && (
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Order</th>
+              <th scope="col">Name</th>
+              <th scope="col">Shown at first</th>
+              <th scope="col">Hidden</th>
+              <th scope="col">
+                <span className="visually-hidden">Remove</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {value.map((entry, index) => (
+              <tr key={entry.key}>
+                <td>
                   <button
-                    onClick={() => onChange(value.filter((_, at) => at !== index))}
+                    aria-label={`Move ${names.label(entry.key, english)} up`}
+                    disabled={index === 0}
+                    onClick={() => move(index, -1)}
                     type="button"
                   >
-                    Remove
+                    ↑
+                  </button>{' '}
+                  <button
+                    aria-label={`Move ${names.label(entry.key, english)} down`}
+                    disabled={index === value.length - 1}
+                    onClick={() => move(index, 1)}
+                    type="button"
+                  >
+                    ↓
                   </button>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                </td>
+                <td>
+                  <input
+                    aria-label={`Name of ${names.label(entry.key, english)}`}
+                    maxLength={40}
+                    onChange={(event) =>
+                      update(index, {
+                        label:
+                          event.target.value === '' && isBuiltIn(entry.key)
+                            ? null
+                            : event.target.value,
+                      })
+                    }
+                    placeholder={isBuiltIn(entry.key) ? names.label(entry.key, english) : ''}
+                    value={entry.label ?? ''}
+                  />
+                  {isBuiltIn(entry.key) && <span className="subtle"> built in</span>}
+                </td>
+                <td>
+                  <input
+                    aria-label={`${names.label(entry.key, english)} shown at first`}
+                    checked={entry.shownAtFirst}
+                    onChange={(event) => update(index, { shownAtFirst: event.target.checked })}
+                    type="checkbox"
+                  />
+                </td>
+                <td>
+                  <input
+                    aria-label={`${names.label(entry.key, english)} hidden`}
+                    checked={entry.hidden}
+                    onChange={(event) => update(index, { hidden: event.target.checked })}
+                    type="checkbox"
+                  />
+                </td>
+                <td>
+                  {/* A built-in cannot go: events filed under it would lose their
+                    place. Hide it instead. */}
+                  {!isBuiltIn(entry.key) && (
+                    <button
+                      onClick={() => onChange(value.filter((_, at) => at !== index))}
+                      type="button"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="site-map-add">
         <label htmlFor="calendar-category-add">
           New category{' '}

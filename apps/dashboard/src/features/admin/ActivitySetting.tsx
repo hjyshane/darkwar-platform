@@ -112,7 +112,7 @@ export function ActivitySetting() {
       {error && <p className="error">Could not load it: {error.message}</p>}
       {data !== undefined && data.length === 0 && <p className="empty">Nobody to score yet.</p>}
       {data !== undefined && data.length > 0 && (
-        <div className="table-scroll">
+        <div className="table-wrap">
           <table>
             <thead>
               <tr>

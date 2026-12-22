@@ -106,14 +106,14 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
         <ViewAsPicker goHome />
       </div>
       <section aria-labelledby="admin-heading">
-        <div className="entity">
+        <div className="entity entity--bare">
           <header className="entity-head">
             <span aria-hidden="true" className="entity-mark">
               ST
             </span>
             <div>
               <h2 id="admin-heading">Settings</h2>
-              <p className="entity-meta">
+              <p className="entity-meta entity-keep">
                 <span>{ADMIN_GROUPS.find((entry) => entry.group === group)?.label}</span>
                 {active !== null && group !== 'catalogue' && (
                   <span>{allianceLabel(active.name, active.code)}</span>
@@ -123,7 +123,7 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
           </header>
           {/* No figures under the name (owner, 2026-12-04). There were four:
               the group (a fourth "Display" on a screen already naming it in
-              the header and both tab bars), "8 of 8" sections, the alliance
+              the header and the menu), "8 of 8" sections, the alliance
               ("—" until one is chosen) and the role. The two that could say
               something, a missing permission and the alliance, are said in a
               sentence just below. */}
@@ -170,39 +170,6 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
         <SettingsSearch
           sections={ADMIN_GROUPS.flatMap((entry) => usableSectionsIn(entry.group, role, grants))}
         />
-        {/* Same markup and the same aria-current as the main nav, so the
-            selected state cannot drift between the two bars. */}
-        <nav aria-label="Settings groups" className="tabs subtabs" data-tour="settings-groups">
-          {ADMIN_GROUPS.map((entry) => (
-            <a
-              key={entry.group}
-              aria-current={entry.group === group ? 'page' : undefined}
-              className="tab"
-              href={adminHash(entry.group)}
-            >
-              {entry.label}
-            </a>
-          ))}
-        </nav>
-        {/* The sections of this group, one of which is on screen. Same markup
-            as the group bar above it, so the two selected states cannot drift
-            apart. */}
-        <nav
-          aria-label={`${group} settings`}
-          className="tabs subtabs"
-          data-tour="settings-sections"
-        >
-          {sections.map((entry) => (
-            <a
-              key={entry.id}
-              aria-current={sectionSlug(entry) === openSlug ? 'page' : undefined}
-              className="tab"
-              href={adminHash(group, sectionSlug(entry))}
-            >
-              {entry.heading}
-            </a>
-          ))}
-        </nav>
       </section>
 
       {sections.length === 0 && (
@@ -210,7 +177,7 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
           <h2 id="admin-none-heading">Nothing here is yours</h2>
           <p className="empty">
             Every part of this group needs a permission you do not hold, so there is nothing to
-            draw. The other groups are still listed above — some of them may have a screen you can
+            draw. The other groups are still in the menu — some of them may have a screen you can
             read.
           </p>
         </section>

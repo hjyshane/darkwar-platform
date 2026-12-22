@@ -315,14 +315,14 @@ export function PlannerPage() {
 
   return (
     <main className="planner-screen">
-      <div className="entity">
+      <div className="entity entity--line">
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">
             PL
           </span>
           <div>
             <h2>{t('Material planner')}</h2>
-            <p className="entity-meta">
+            <p className="entity-meta entity-keep">
               <span>{account.name}</span>
               <span>
                 {scratch

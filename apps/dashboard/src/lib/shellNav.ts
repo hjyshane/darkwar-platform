@@ -20,6 +20,7 @@
 // first of them. Again, no address moved: `#/members`, `#/hive`, `#/events` and
 // `#/alliance/<uuid>/<view>` are what they were.
 
+import { type AdminSection, sectionSlug } from './adminAccess';
 import { type Translate, english } from './i18n/core';
 import { type MenuEditRef, applyMenuOverrides } from './menuOverrides';
 import {
@@ -88,6 +89,9 @@ export interface NavChild {
    * levels and does not draw them — the page carries its own strip — but
    * Ctrl+K still finds each (`Guides › Event guide › Alliance Duel`). */
   tabs?: NavChild[];
+  /** A third level the sidebar does draw, folding under this line: Settings'
+   * groups onto their settings, and nothing else (owner, 2026-12-22). */
+  fold?: NavChild[];
   /** Present when an admin can rename, reorder or hide it (menuOverrides.ts). */
   edit?: MenuEditRef;
   /** Hidden by an admin; only drawn in edit mode, dimmed. */
@@ -104,10 +108,6 @@ export interface NavItem {
    * screen is current: clicking the screen opens its main page, and the tabs
    * unfold beneath it. */
   children?: NavChild[];
-  /** The places a page lists in its own tab bar, kept for Ctrl+K only: the
-   * sidebar does not draw them, since the page already does (Settings' five
-   * groups, since 2026-12-04). */
-  tabs?: NavChild[];
   edit?: MenuEditRef;
   hidden?: boolean;
 }
@@ -721,12 +721,19 @@ function buildAdminMenu(ctx: NavContext): NavItem[] {
 /** Entries below the groups: not screens about the game, but about the account. */
 export function buildFooter(
   route: Route,
-  isAdmin: boolean,
-  adminGroup: AdminGroup | null = null,
+  /** Whether Settings is listed: `useShellNav` says to whom. */
+  showSettings: boolean,
+  admin: {
+    group: AdminGroup;
+    /** The setting on screen; null for the group's first. */
+    section: string | null;
+    /** The settings of a group this reader may use. */
+    sectionsOf: (group: AdminGroup) => readonly AdminSection[];
+  },
   t: Translate = english,
 ): NavItem[] {
   return [
-    ...(isAdmin
+    ...(showSettings
       ? [
           {
             key: '#/admin',
@@ -734,17 +741,33 @@ export function buildFooter(
             label: t('Settings'),
             icon: 'settings' as const,
             current: route === 'admin',
-            // ONE LINE (owner, 2026-12-04, UI review item 9). The five groups
-            // were drawn under it too, so Display appeared three times: in the
-            // sidebar, as the page's group tab, and over the section tabs. The
-            // page's own two tab bars are the list now; the groups stay here as
-            // `tabs` only so Ctrl+K still finds `Settings › Display`.
-            tabs: ADMIN_GROUPS.map((entry) => ({
-              key: adminHash(entry.group),
-              href: adminHash(entry.group),
-              label: t(entry.label),
-              current: route === 'admin' && (adminGroup ?? 'access') === entry.group,
-            })),
+            // Unfolds like every other entry, its groups onto their settings
+            // (owner, 2026-12-22). From 2026-12-04 it was one line and the page
+            // carried two tab bars; both ran off the side of a phone. This is
+            // the only list now, so nothing is named twice.
+            // A group with nothing in it for this reader is left out.
+            children: ADMIN_GROUPS.flatMap((entry) => {
+              const here = route === 'admin' && admin.group === entry.group;
+              const sections = admin.sectionsOf(entry.group);
+              if (sections.length === 0) return [];
+              const slug =
+                sections.map(sectionSlug).find((each) => each === admin.section) ??
+                (sections[0] && sectionSlug(sections[0]));
+              return [
+                {
+                  key: adminHash(entry.group),
+                  href: adminHash(entry.group),
+                  label: t(entry.label),
+                  current: here,
+                  fold: sections.map((section) => ({
+                    key: adminHash(entry.group, sectionSlug(section)),
+                    href: adminHash(entry.group, sectionSlug(section)),
+                    label: section.heading,
+                    current: here && sectionSlug(section) === slug,
+                  })),
+                },
+              ];
+            }),
           },
         ]
       : []),
@@ -885,13 +908,6 @@ export function nextUp(
 export function paletteEntries(items: readonly NavItem[]): NavItem[] {
   return items.flatMap((item) => [
     item,
-    ...(item.tabs ?? []).map((tab) => ({
-      key: `${item.key} > ${tab.key}`,
-      href: tab.href,
-      label: `${item.label} › ${tab.label}`,
-      icon: item.icon,
-      current: tab.current,
-    })),
     ...(item.children ?? []).flatMap((child) => [
       {
         // Not the child's own key: its first tab shares the screen's address, and
@@ -902,7 +918,7 @@ export function paletteEntries(items: readonly NavItem[]): NavItem[] {
         icon: item.icon,
         current: child.current,
       },
-      ...(child.tabs ?? []).map((tab) => ({
+      ...(child.tabs ?? child.fold ?? []).map((tab) => ({
         key: `${item.key} > ${child.key} > ${tab.key}`,
         href: tab.href,
         label: `${item.label} › ${child.label} › ${tab.label}`,

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { isIos } from '../../lib/iosManifest';
 import type { Route } from '../../lib/route';
@@ -106,7 +106,9 @@ export function PushIntroCard({
   // Ticked to begin with: the owner wants it seen once (2026-12-22).
   const [never, setNever] = useState(true);
 
-  useEffect(() => {
+  // A layout effect, so the card is never in the page with its dialog still
+  // closed: a plain effect may run a moment after the text is there.
+  useLayoutEffect(() => {
     const node = dialog.current;
     if (node === null || node.open) return;
     // jsdom has no showModal; the attribute is enough for a test to read.

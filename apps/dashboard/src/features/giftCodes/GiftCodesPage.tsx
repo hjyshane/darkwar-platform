@@ -395,7 +395,7 @@ export function GiftCodesPage() {
           />
         </div>
       )}
-      <div className="entity">
+      <div className="entity entity--line">
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">
             GC

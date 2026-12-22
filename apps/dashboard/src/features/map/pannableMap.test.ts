@@ -6,6 +6,7 @@ import {
   centreOn,
   clampView,
   pictureFraction,
+  pinchView,
   wheelFactor,
   zoomAt,
 } from './PannableMap';
@@ -23,6 +24,40 @@ describe('clampView', () => {
   it('does not zoom out past the whole map or in past the limit', () => {
     expect(clampView({ zoom: 0.2, x: 0, y: 0 }, 400, 300).zoom).toBe(1);
     expect(clampView({ zoom: 99, x: 0, y: 0 }, 400, 300).zoom).toBe(MAX_ZOOM);
+  });
+});
+
+describe('pinchView', () => {
+  const was = [
+    { x: 100, y: 100 },
+    { x: 200, y: 100 },
+  ] as const;
+  it('zooms by how far the fingers spread, about the spot between them', () => {
+    const now = [
+      { x: 50, y: 100 },
+      { x: 250, y: 100 },
+    ] as const;
+    expect(pinchView(HOME, was, now, 400, 300)).toEqual({ zoom: 2, x: -150, y: -100 });
+  });
+
+  it('carries the picture along when both fingers move together', () => {
+    const now = [
+      { x: 80, y: 90 },
+      { x: 180, y: 90 },
+    ] as const;
+    expect(pinchView({ zoom: 2, x: -150, y: -100 }, was, now, 400, 300)).toEqual({
+      zoom: 2,
+      x: -170,
+      y: -110,
+    });
+  });
+
+  it('stops at the whole map', () => {
+    const now = [
+      { x: 140, y: 100 },
+      { x: 150, y: 100 },
+    ] as const;
+    expect(pinchView(HOME, was, now, 400, 300)).toEqual(HOME);
   });
 });
 

@@ -156,7 +156,7 @@ export function HivePage() {
 
   return (
     <section aria-labelledby="hive-heading" className="hive-screen">
-      <div className="entity">
+      <div className="entity entity--line">
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">
             HV
@@ -164,7 +164,7 @@ export function HivePage() {
           <div>
             <h2 id="hive-heading">{TERMS.hive}</h2>
             {creating ? (
-              <p className="entity-meta">
+              <p className="entity-meta entity-keep">
                 <span>{t('New formation')}</span>
               </p>
             ) : (

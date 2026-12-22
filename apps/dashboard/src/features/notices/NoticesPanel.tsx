@@ -36,7 +36,7 @@ export function NoticesPanel() {
 
   return (
     <main className="board-screen">
-      <section aria-labelledby="notices-heading" className="entity">
+      <section aria-labelledby="notices-heading" className="entity entity--bare">
         <header className="entity-head">
           <span aria-hidden="true" className="entity-mark">
             NO

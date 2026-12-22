@@ -67,7 +67,6 @@ export const vi: Catalog = {
   'My account': 'Tài khoản của tôi',
   Next: 'Tiếp',
   'Next: {event} in': 'Tiếp theo: {event} sau',
-  'No Alliance Duel theme today.': 'Hôm nay không có chủ đề Alliance Duel.',
   'No Black Gold signup list has been read yet.': 'Chưa đọc được danh sách đăng ký Black Gold nào.',
   'No account yet?': 'Chưa có tài khoản?',
   'No character linked': 'Chưa liên kết nhân vật',
@@ -130,6 +129,14 @@ export const vi: Catalog = {
   'This page did not load': 'Không tải được trang này',
   'This page hit an error': 'Trang này gặp lỗi',
   'This ranking · weekly': 'Bảng xếp hạng này · hàng tuần',
+  'Today and tomorrow': 'Hôm nay và ngày mai',
+  Tomorrow: 'Ngày mai',
+  'until {time}': 'đến {time}',
+  'Nothing on the calendar.': 'Không có gì trên lịch.',
+  'The character linked to your account, and its server.':
+    'Nhân vật liên kết với tài khoản của bạn và máy chủ của nhân vật.',
+  'What is on today and tomorrow, in server time and yours. Black Gold names your team and your objective.':
+    'Những gì diễn ra hôm nay và ngày mai, theo giờ máy chủ và giờ của bạn. Black Gold ghi đội và mục tiêu của bạn.',
   'This week': 'Tuần này',
   Thu: 'T5',
   Today: 'Hôm nay',
@@ -150,7 +157,6 @@ export const vi: Catalog = {
   'Your objective: {objective}.': 'Mục tiêu của bạn: {objective}.',
   'a team': 'một đội',
   'moments ago': 'vừa xong',
-  'server time': 'giờ máy chủ',
   'server time, UTC−2': 'giờ máy chủ, UTC−2',
   someone: 'ai đó',
   'under a minute': 'chưa đến một phút',
@@ -165,7 +171,6 @@ export const vi: Catalog = {
   '{season} is over': '{season} đã kết thúc',
   '{season} is over. {next} starts in {time}': '{season} đã kết thúc. {next} bắt đầu sau {time}',
   '{step} of {steps}': '{step}/{steps}',
-  '{time} server time': '{time} giờ máy chủ',
   '{time} your time': '{time} giờ của bạn',
   'You have unread replies': 'Bạn có phản hồi chưa đọc',
   '$ each': '$ mỗi cái',
@@ -245,6 +250,7 @@ export const vi: Catalog = {
   'All alliances': 'Tất cả liên minh',
   'All classes': 'Tất cả lớp',
   'All day': 'Cả ngày',
+  'Time not set yet': 'Chưa đặt giờ',
   'All guides': 'Tất cả hướng dẫn',
   'All notices': 'Tất cả thông báo',
   'All notices →': 'Tất cả thông báo →',
@@ -2374,21 +2380,17 @@ export const vi: Catalog = {
   "The site speaks nine languages. Names of the game's events and features, such as Black Gold or Hive, stay in English.":
     'Trang hỗ trợ chín ngôn ngữ. Tên các sự kiện và tính năng của game, như Black Gold hay Hive, giữ nguyên tiếng Anh.',
   'A guide on every screen': 'Mỗi màn hình đều có hướng dẫn',
-  'The first time you open a screen, a short guide like this one points out what matters on it. Press this button to see the guide for the screen you are on again.':
-    'Lần đầu mở một màn hình, một hướng dẫn ngắn như thế này sẽ chỉ ra những điểm quan trọng. Nhấn nút này để xem lại hướng dẫn của màn hình bạn đang ở.',
+  'The first time you open a screen, a short guide like this one points out what matters on it. Press ? to see the guide for the screen you are on again; on a phone it is in the ⋯ menu.':
+    'Lần đầu bạn mở một màn hình, một hướng dẫn ngắn như thế này sẽ chỉ ra điều quan trọng. Nhấn ? để xem lại hướng dẫn của màn hình hiện tại; trên điện thoại, nó nằm trong menu ⋯.',
   "The alliance's events": 'Sự kiện của liên minh',
   'Black Gold, Frankie, the clashes and the season each have a screen of their own. Switch between them here.':
     'Black Gold, Frankie, các trận clash và mùa giải đều có màn hình riêng. Chuyển qua lại tại đây.',
   'Ranking boards': 'Các bảng xếp hạng',
   'Alliances, players across the servers and, for members, the arena: each is a board of its own. Switch between them here.':
     'Liên minh, người chơi trên các máy chủ và, dành cho thành viên, Arena: mỗi thứ là một bảng riêng. Chuyển qua lại tại đây.',
-  'The character linked to your account, its server, and the server clock beside your own.':
-    'Nhân vật được liên kết với tài khoản của bạn, máy chủ của nhân vật, và giờ máy chủ bên cạnh giờ của bạn.',
   'Your hive tile': 'Ô Hive của bạn',
   "Where your base goes in the live hive plan. Copy coordinates puts it on your clipboard in the game's own form; See the plan shows the whole formation.":
     'Vị trí căn cứ của bạn trong kế hoạch Hive đang áp dụng. Sao chép tọa độ đưa nó vào clipboard theo đúng dạng của game; Xem kế hoạch cho thấy toàn bộ đội hình.',
-  "Today's Alliance Duel theme, and the next Black Gold with your team and your objective in it.":
-    'Chủ đề Alliance Duel hôm nay, và trận Black Gold tiếp theo cùng đội và mục tiêu của bạn.',
   'Guides your officers pinned for everyone. Notices they pin sit at the top of this page.':
     'Các hướng dẫn mà sĩ quan ghim cho mọi người. Thông báo họ ghim nằm ở đầu trang này.',
   'Two rankings': 'Hai bảng xếp hạng',
@@ -2556,8 +2558,6 @@ export const vi: Catalog = {
   Groups: 'Nhóm',
   'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.':
     'Cài đặt được xếp theo việc bạn muốn làm: truy cập, liên minh, hiển thị, điều hành, và những gì mọi liên minh dùng chung.',
-  'The settings in this group, one screen each.':
-    'Các cài đặt trong nhóm này, mỗi cái một màn hình.',
   'View as': 'Xem với vai trò',
   'See the site as another role does, to check what they can open. A banner on every screen brings you back.':
     'Xem trang như một vai trò khác để kiểm tra họ mở được gì. Một biểu ngữ trên mọi màn hình đưa bạn quay lại.',

@@ -993,7 +993,7 @@ tbody tr:hover {
   margin-top: 0;
 }
 
-@media (max-width: 56rem) {
+@media (max-width: 56rem), (max-height: 32rem) and (pointer: coarse) {
   .discord-messages,
   .discord-messages__columns {
     grid-template-columns: minmax(0, 1fr);
@@ -1368,16 +1368,26 @@ th:has(.sort) {
  * ONLY WHERE THE POINTER IS A FINGER, so a mouse keeps the dense console it
  * was built for. ONLY CONTROLS: a link inside a sentence keeps the sentence's
  * line height (2.5.5 exempts it as well). The star sits inside names and
- * headings, so it grows an invisible hit area rather than its row; the rank
- * badge in the Members table stays as it is. The sidebar's links are in
- * shell.css. */
+ * headings, so it grows an invisible hit area rather than its row. The rank
+ * picker in the Members table was left at 22px until 2026-12-22, when the
+ * owner asked for it too. The sidebar's links are in shell.css. */
 @media (pointer: coarse) {
   button:not(.favourite),
-  select:not(.rank-badge),
+  select,
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
   .tab,
   a.filter-chip {
     min-height: 2.75rem;
+  }
+
+  /* An iPhone zooms the whole page in when a field under 16px takes the
+   * keyboard, and leaves it zoomed. !important because the fields' own sizes
+   * come from some two hundred rules of every specificity, and one that gets
+   * past this is that zoom again. */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+  select,
+  textarea {
+    font-size: 1rem !important;
   }
 
   /* Anchors are inline, which ignores min-height, and a taller flex box puts
@@ -3941,6 +3951,11 @@ kbd {
   margin-bottom: var(--space-2);
 }
 
+/* A banner that is only its head: no room kept for a list that is not there. */
+.reply-alerts-head:last-child {
+  margin-bottom: 0;
+}
+
 .reply-alerts ul {
   display: grid;
   gap: var(--space-2);
@@ -3960,23 +3975,37 @@ kbd {
   font-size: var(--text-sm);
 }
 
-/* The expired-key banner's names, drawn again for the phone strip below. */
-.gift-key-alert-names {
-  display: none;
-}
+/* On a phone each banner is one line: what it is, then what to do about it. Two
+ * of them as boxes, with a box's space around each, had the page itself start
+ * 40% of the way down (2026-12-22). The expired-key sentence, with whose key it
+ * is, stays for a screen reader (hidden like .visually-hidden). Its head is
+ * `display: contents` so its title and button join the strip's own row. */
+@media (max-width: 56rem), (max-height: 32rem) and (pointer: coarse) {
+  .reply-alerts {
+    margin: 0;
+    padding: 0 var(--space-3);
+  }
 
-/* On a phone the expired-key banner is a strip, not a paragraph: the title,
- * then the accounts, "Link again" and "Later" on one line. As a paragraph it
- * was 172px at 375 and Home's own content began below 300. The sentence stays
- * for a screen reader (hidden like .visually-hidden). The head is
- * `display: contents` so its title and button join the strip's own rows. */
-@media (max-width: 56rem) {
+  /* The page's own gap, halved between two banners. The map's page has none. */
+  .shell-content:not(:has(.map-screen)) > .reply-alerts + .reply-alerts {
+    margin-top: calc(-1 * var(--space-2));
+  }
+
+  .reply-alerts-head {
+    margin: 0;
+    min-height: 2.75rem;
+  }
+
+  .reply-alerts-head + ul {
+    padding-bottom: var(--space-3);
+  }
+
   .gift-key-alert {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--space-3);
-    padding: var(--space-2) var(--space-3);
+    min-height: 2.75rem;
   }
 
   .gift-key-alert .reply-alerts-head {
@@ -3984,16 +4013,15 @@ kbd {
   }
 
   .gift-key-alert strong {
-    flex: 1 0 100%;
+    flex: 1 1 auto;
   }
 
   .gift-key-alert p {
-    align-items: center;
-    display: flex;
-    flex: 1 1 0;
-    gap: var(--space-3);
     margin: 0;
-    min-width: 0;
+  }
+
+  .reply-alerts strong {
+    font-size: var(--text-sm);
   }
 
   .gift-key-alert-why {
@@ -4005,17 +4033,6 @@ kbd {
     width: 1px;
   }
 
-  .gift-key-alert-names {
-    color: var(--fg-muted);
-    display: block;
-    flex: 0 1 auto;
-    font-size: var(--text-sm);
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   .gift-key-alert p a {
     align-items: center;
     display: inline-flex;
@@ -4023,7 +4040,7 @@ kbd {
     min-height: 2.75rem;
   }
 
-  /* After the names and the link: the dismissal goes at the end of the line. */
+  /* After the link: the dismissal goes at the end of the line. */
   .gift-key-alert button {
     flex: none;
     order: 1;
@@ -9178,13 +9195,43 @@ button.server-link {
 
   .atlas {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 60dvh auto;
+    grid-template-rows: auto auto;
     height: auto;
   }
 
   .atlas .hunt-side {
     border-left: 0;
     border-top: 1px solid var(--border);
+  }
+}
+
+/* A phone on its side, whatever its width: the map fills the height there is and
+ * the panel scrolls beside it. The 30rem floor had the map's foot under the
+ * fold, where dragging moves the map rather than the page. By width and not by
+ * orientation, so an open keyboard on an upright phone does not count. */
+@media (min-width: 40rem) and (max-height: 32rem) {
+  .shell-content .map-screen {
+    height: calc(100dvh - 5rem);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .atlas {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 40%);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+  }
+
+  /* All of the panel scrolls: its search and filters alone are taller. */
+  .atlas .hunt-side {
+    border-left: 1px solid var(--border);
+    border-top: 0;
+    overflow-y: auto;
+  }
+
+  .atlas-side__body {
+    flex: none;
+    overflow: visible;
   }
 }
 
@@ -9937,11 +9984,21 @@ button.server-link {
   white-space: nowrap;
 }
 
-/* A phone-height map leaves the detail below the fold; keep the chip a thumb's
- * reach and let the stage leave room for the detail to show on first scroll. */
+/* The stage is the picture's own height plus a row for the chips above it, and
+ * stays that when a base is chosen. It was 55% of the screen, and all of it with
+ * a base chosen, while the picture is only as tall as the screen is wide allows:
+ * the rest was empty navy, half a phone of it (owner, 2026-12-22). */
 @media (max-width: 50rem) {
   .atlas {
-    grid-template-rows: 55dvh auto;
+    grid-template-rows: min(calc(100vw * 24407568 / 32323424 + 3.75rem), 75dvh) auto;
+  }
+
+  .atlas .pan-map {
+    place-items: end center;
+  }
+
+  .atlas .pan-map__window {
+    width: min(100cqw, calc((100cqh - 3.75rem) * 32323424 / 24407568));
   }
 
   .atlas-chip__main,
@@ -9961,28 +10018,11 @@ button.server-link {
   }
 }
 
-/* On a phone, a chosen base's detail is a sheet over the lower part of the map
- * rather than a column below it, so choosing a dot shows who it is without
- * scrolling away from the dot. The search and filters stay in the page flow and
- * come back when the selection is cleared. */
+/* On a phone, with a base chosen, the search and filters step aside so its detail
+ * comes straight under the map, and return when it is let go. The detail was a
+ * sheet over the lower part of the map while the map was a whole screen tall;
+ * now that the map is only as tall as its picture, there is room under it. */
 @media (max-width: 50rem) {
-  .atlas--sheet {
-    grid-template-rows: 100dvh;
-  }
-
-  .atlas--sheet .hunt-side {
-    background: var(--bg);
-    border-radius: var(--radius-lg, 12px) var(--radius-lg, 12px) 0 0;
-    border-top: 1px solid var(--border);
-    bottom: 0;
-    box-shadow: 0 -8px 24px rgb(0 0 0 / 0.35);
-    left: 0;
-    max-height: 45dvh;
-    position: fixed;
-    right: 0;
-    z-index: 20;
-  }
-
   .atlas--sheet .atlas-side__top,
   .atlas--sheet .atlas-side__filters {
     display: none;
@@ -10088,8 +10128,37 @@ button.server-link {
   max-width: 44rem;
 }
 
+/* A phone on its side: my tile and the day beside each other. */
+@media (min-width: 40rem) and (max-height: 32rem) {
+  .home {
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+  }
+
+  .home > :not(.home-card) {
+    grid-column: 1 / -1;
+  }
+}
+
+.home-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .home-head h2 {
-  margin-bottom: 0;
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.home-server {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  padding: 0.1rem var(--space-2);
 }
 
 .home-card {
@@ -10113,20 +10182,47 @@ button.server-link {
   font-weight: 700;
 }
 
-.home-week {
-  display: grid;
-  grid-template-columns: minmax(6rem, max-content) 1fr;
-  gap: var(--space-2) var(--space-3);
+.home-day + .home-day {
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+.home-day h4 {
+  color: var(--accent);
+  font-size: var(--text-base);
   margin: 0 0 var(--space-2);
 }
 
-.home-week dt {
-  color: var(--accent);
-  font-weight: 600;
+.home-day h4 .subtle {
+  font-weight: 400;
 }
 
-.home-week dd {
+.home-day p {
   margin: 0;
+}
+
+.home-day ul {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-day li {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 8.75rem minmax(0, 1fr);
+}
+
+.home-day__time {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-day__note {
+  display: block;
 }
 
 /* The plan as a thumbnail, the reader's base picked out. SVG in tile units, so
@@ -10369,6 +10465,7 @@ button.server-link {
 .site-values {
   display: grid;
   gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .site-value-head {
@@ -10579,17 +10676,12 @@ button.server-link {
   justify-content: space-between;
 }
 
-.board-status[role="tablist"] {
+.board-categories[role="tablist"] {
   margin: 0;
 }
 
 .board-search input {
   width: 16rem;
-}
-
-.board-categories .filter-chip {
-  font-size: var(--text-sm);
-  padding: 2px var(--space-3);
 }
 
 /* While selecting, the checkbox sits in a gutter of its own so the titles stay
