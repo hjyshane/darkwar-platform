@@ -50,6 +50,14 @@ export type PlanSource = 'preset' | 'template' | 'map' | 'copy' | 'file' | 'empt
  * with no count typed would draw 80 bases, nobody would be handed one, the
  * map would find no members, and a copy with its people would drop them all,
  * every one of them quietly. */
+/** Whether creating waits for the leave-out list (0413): only when members
+ * are dealt onto the draft. Dealing without it would hand tiles to the very
+ * players the planners took out of every deal, and nothing on screen would
+ * say so -- the list is not "empty" until it has loaded. */
+export function needsLeaveOut(choice: { source: PlanSource; deal: boolean }): boolean {
+  return choice.source !== 'empty' && choice.deal;
+}
+
 export function needsRoster(choice: {
   source: PlanSource;
   /** A base count was typed, so the preset is not sized by the roster. */
@@ -217,6 +225,18 @@ export function placeDraft(draft: PlanDraft, anchor: Coordinate): PlacedDraft {
   };
 }
 
+/** The people a deal hands tiles to: the roster less the leave-out list
+ * (0413) — except anybody the deal keeps where they are, who stays in the
+ * pool so their tile (and pin) is honoured rather than dropped as somebody
+ * no longer listed. */
+export function dealPool(
+  members: readonly AssignableMember[],
+  leaveOut: ReadonlySet<string>,
+  kept: ReadonlySet<string>,
+): AssignableMember[] {
+  return members.filter((member) => !leaveOut.has(member.playerId) || kept.has(member.playerId));
+}
+
 /** Who stands where, keyed by tile: the draft's people, plus — when `order`
  * is given — the rest of the roster dealt onto the empty bases, innermost
  * first. People who came with the draft keep their tile and their pin. */
@@ -224,6 +244,9 @@ export function dealDraft(
   placed: PlanDraft,
   members: readonly AssignableMember[],
   order: AssignOrder | null,
+  /** Players the deal skips (0413). Somebody the draft already brings keeps
+   * their tile; nobody here is handed an empty one or counted as unplaced. */
+  leaveOut: ReadonlySet<string> = new Set(),
 ): {
   placements: Map<string, { playerId: string; pinned: boolean }>;
   unplaced: AssignableMember[];
@@ -238,11 +261,12 @@ export function dealDraft(
     ]),
   );
   const bases = fillOrder(placed.tiles).filter(isMemberBase);
+  const standing = new Set(arriving.map((person) => person.playerId));
+  const pool = dealPool(members, leaveOut, standing);
   if (order === null) {
-    const standing = new Set(arriving.map((person) => person.playerId));
     return {
       placements,
-      unplaced: members.filter((member) => !standing.has(member.playerId)),
+      unplaced: pool.filter((member) => !standing.has(member.playerId)),
       emptyBases: bases.length - placements.size,
     };
   }
@@ -253,7 +277,7 @@ export function dealDraft(
     dy: tile.dy,
   }));
   const held = new Map(arriving.map((person) => [offsetKey(person), person.playerId]));
-  const result = autoAssign(slots, members, { order, pinned: held });
+  const result = autoAssign(slots, pool, { order, pinned: held });
   for (const [slotId, playerId] of result.assignments) {
     if (!placements.has(slotId)) {
       placements.set(slotId, { playerId, pinned: false });

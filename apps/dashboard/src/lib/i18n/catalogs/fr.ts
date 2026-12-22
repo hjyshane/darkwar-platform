@@ -3509,4 +3509,21 @@ export const fr: Catalog = {
     'Prochain créneau qui compte aussi pour le Duel : {day} {time} heure du serveur{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Créneaux de Survival Preparedness qui comptent aussi ici : {slots}.',
+  '{count} left out': '{count} exclu(s)',
+  'left out': 'exclu',
+  'Put {name} back in the fills': 'Remettre {name} dans les remplissages',
+  'Leave {name} out of the fills': 'Exclure {name} des remplissages',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Exclu des remplissages, pour chaque plan. Appuyez pour le remettre.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    "L'exclure des remplissages, pour chaque plan. Le choisir à la main reste possible.",
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    "Les remplissages ignorent {names} : ils sont sur la liste d'exclusion (⊘ dans la liste des membres).",
+  'Could not change the leave-out list: {error}':
+    "Impossible de modifier la liste d'exclusion : {error}",
+  'Loading the leave-out list…': 'Chargement de la liste des exclus…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'Impossible de charger la liste des exclus, les bases vides ne peuvent donc pas être distribuées : {error}. Décochez « Attribuer les bases vides maintenant » pour créer le plan sans cela.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'Impossible de charger la liste des exclus, le remplissage automatique est donc désactivé : {error}. Placer les membres à la main fonctionne toujours.',
 };

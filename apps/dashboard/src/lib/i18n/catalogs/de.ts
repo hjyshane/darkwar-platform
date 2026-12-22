@@ -3495,4 +3495,21 @@ export const de: Catalog = {
     'Nächster Slot, der auch im Duell zählt: {day} {time} Serverzeit{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Survival-Preparedness-Slots, die auch hier zählen: {slots}.',
+  '{count} left out': '{count} ausgelassen',
+  'left out': 'ausgelassen',
+  'Put {name} back in the fills': '{name} wieder in die Füllungen aufnehmen',
+  'Leave {name} out of the fills': '{name} von den Füllungen ausnehmen',
+  'Left out of the fills, for every plan. Press to put them back.':
+    'Für jeden Plan von den Füllungen ausgenommen. Drücken, um ihn wieder aufzunehmen.',
+  'Leave them out of the fills, for every plan. Picking them by hand still works.':
+    'Für jeden Plan von den Füllungen ausnehmen. Von Hand auswählen geht weiterhin.',
+  'The fills skip {names}: they are on the leave-out list (⊘ in the member list).':
+    'Die Füllungen überspringen {names}: Sie stehen auf der Ausnahmeliste (⊘ in der Mitgliederliste).',
+  'Could not change the leave-out list: {error}':
+    'Die Ausnahmeliste konnte nicht geändert werden: {error}',
+  'Loading the leave-out list…': 'Ausnahmeliste wird geladen…',
+  'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.':
+    'Die Ausnahmeliste konnte nicht geladen werden, daher können die leeren Basen nicht verteilt werden: {error}. Deaktiviere „Leere Basen jetzt verteilen“, um den Plan ohne das zu erstellen.',
+  'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
+    'Die Ausnahmeliste konnte nicht geladen werden, daher ist das Auffüllen aus: {error}. Mitglieder von Hand platzieren geht weiterhin.',
 };
