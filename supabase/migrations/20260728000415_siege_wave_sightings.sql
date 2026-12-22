@@ -17,7 +17,9 @@
 --
 -- WHAT THE READ DECIDES, and why here and not in the parser:
 --   * the wave's NUMBER. `wave_seq` counts waves (one per wave, consecutive)
---     but says nothing of which one was first. Each wave's first sighting is
+--     but says nothing of which one was first. Only waves at the alliance's
+--     own members' cities count (another alliance's siege on the same server
+--     runs on its own clock). Each wave's first sighting is
 --     placed against the siege's start (alliance_event_times, the game's
 --     `siegeST`; a round lasts 90.2 s: the game's own nextRoundTime moved by
 --     90.21 s a round on 12-10), and the offset most waves agree on wins --
@@ -181,6 +183,12 @@ as $$
        and s.held_on = (select d.held_on from day d)
   ),
   -- One row per wave at one city: the least left over every sighting.
+  -- Only the alliance's own members' cities. Another alliance's siege on the
+  -- same server and day is in the stream too when the client saw it, and its
+  -- waves count from its own start: let them vote below and they can move
+  -- every number on this page. A wave whose city was never named cannot be
+  -- told apart, so it is left out with them; so are the cities and waves a
+  -- member reinforced outside the alliance, which "reinforced" does not count.
   waves as (
     select s.wave_uuid,
            min(s.wave_seq) as wave_seq,
@@ -191,6 +199,7 @@ as $$
            min(s.garrison_left) as garrison_left
       from sightings s
      group by s.wave_uuid
+    having max(s.city_game_uid) in (select m.game_uid from members m)
   ),
   -- wave number = wave_seq + delta. Each wave guesses its number from when it
   -- was first seen; the delta most of them agree on is taken.

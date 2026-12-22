@@ -12,6 +12,9 @@
 --   Alpha         is listed at their own city once: not a reinforcement.
 -- Wave 4 was first seen late (16:06:10, inside wave 5's window); the other
 -- waves outvote it.
+-- Another alliance's siege on the same server and day (city …777, waves
+-- 5000-5004 on their own clock, five votes against our four) must neither
+-- renumber ours nor count Bravo's march there as a reinforcement.
 begin;
 create extension if not exists pgtap with schema extensions;
 
@@ -112,6 +115,13 @@ select pg_temp.sight(5, 580, 1003, 9415000000000101, '2026-12-10T16:06:10Z', 0, 
 select pg_temp.sight(6, 580, 1000, 9415000000000102, '2026-12-10T16:00:40Z', 0, 800, 790);
 select pg_temp.sight(7, 580, 1001, 9415000000000102, '2026-12-10T16:02:10Z', 0, 800, 700);
 select pg_temp.sight(8, 580, 1002, 9415000000000102, '2026-12-10T16:03:50Z', 400, 800, 480);
+-- Another alliance's city on 580, the same day, on its own clock.
+select pg_temp.sight(10, 580, 5000, 9415000000000777, '2026-12-10T16:00:30Z', 0, 900, 890);
+select pg_temp.sight(11, 580, 5001, 9415000000000777, '2026-12-10T16:02:00Z', 0, 900, 880,
+  '[{"march": "9006", "uid": "9415000000000102", "start": 60, "left": 50}]');
+select pg_temp.sight(12, 580, 5002, 9415000000000777, '2026-12-10T16:03:40Z', 0, 900, 870);
+select pg_temp.sight(13, 580, 5003, 9415000000000777, '2026-12-10T16:05:10Z', 0, 900, 860);
+select pg_temp.sight(14, 580, 5004, 9415000000000777, '2026-12-10T16:06:40Z', 0, 900, 850);
 -- On another server the same day: not this alliance's siege.
 select pg_temp.sight(9, 581, 1002, 9415000000000999, '2026-12-10T16:03:50Z', 0, 800, 700,
   '[{"march": "9005", "uid": "9415000000000102", "start": 60, "left": 60}]');
@@ -143,7 +153,7 @@ create temp table r on commit drop as select * from public.siege_member_scores()
 
 select is((select count(*) from r), 3::bigint, 'still one row per current member');
 select is((select waves_held from r where game_uid = 9415000000000101), 2,
-  'Alpha held to wave 2: the wave held after the fall does not count');
+  'Alpha held to wave 2: the wave held after the fall does not count, and the other alliance''s waves do not renumber ours');
 select is((select fell_at_wave from r where game_uid = 9415000000000101), 3,
   'and fell at 3, the garrison under 5% with the wave standing');
 select is((select waves_held from r where game_uid = 9415000000000102), 2,
@@ -158,7 +168,7 @@ select is((select (reinforced_members, reinforced_waves)::text from r
   'Charlie reinforced one member at two waves');
 select is((select (reinforced_members, reinforced_waves)::text from r
             where game_uid = 9415000000000102), '(1,1)',
-  'Bravo reinforced Alpha once; the march on 581 is another siege');
+  'Bravo reinforced Alpha once; the marches at another alliance''s city and on 581 do not count');
 select is((select (reinforced_members, reinforced_waves)::text from r
             where game_uid = 9415000000000101), '(0,0)',
   'a march at the owner''s own city is not a reinforcement');
