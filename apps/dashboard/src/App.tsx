@@ -11,9 +11,11 @@ import { ThemeToggle } from './components/ThemeToggle';
 import { PreviewBanner } from './components/ViewAs';
 import { AppShell } from './components/shell/AppShell';
 import { GiftKeyAlert } from './features/account/GiftKeyAlert';
+import { PushIntro } from './features/account/PushIntro';
 import { PushKeeper } from './features/account/PushKeeper';
 import { CharacterGate } from './features/auth/CharacterGate';
 import { LoginPage } from './features/auth/LoginPage';
+import { MessagesBanner, MessagesLink } from './features/messages/MessagesLink';
 import { isAlliancePinnedByHost } from './lib/activeAlliance';
 import { useRecordActivity } from './lib/activity';
 import { mustPickCharacter, openWhilePicking } from './lib/characterGate';
@@ -276,6 +278,7 @@ function Shell({
     <>
       <HeaderAllianceSwitcher />
       {isMember && !isCommunity && !mustPick && <RefreshButton />}
+      {isMember && !mustPick && <MessagesLink />}
       {isMember && !mustPick && <AccountLink />}
       {/* Signing out was only reachable from the login screen, which is the one
           place somebody already signed in has no reason to visit. It is here for
@@ -339,9 +342,12 @@ function Shell({
           {/* Above whatever screen the reader came for, because the whole problem
               it solves is that the answer is somewhere they are not (0117). */}
           <ReplyAlerts />
+          {route !== 'messages' && <MessagesBanner />}
           {/* A key the Gift Center refused: the member's codes wait until they
               link again, and only this tells them so wherever they are (0357). */}
           <GiftKeyAlert />
+          {/* Once, to a member with no alerts on this device (0418). */}
+          {!isCommunity && <PushIntro route={route} />}
           <RankingBoards route={route} />
           <PageSlot route={route}>{page}</PageSlot>
         </AppShell>

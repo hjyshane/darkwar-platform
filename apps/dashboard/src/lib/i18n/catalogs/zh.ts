@@ -2605,6 +2605,70 @@ export const zh: Catalog = {
     '点“添加到主屏幕”，再点“添加”。如果出现“作为网页 App 打开”，请保持开启。',
   'Open the new icon, sign in, and come back to this page to turn alerts on.':
     '打开新图标并登录，然后回到此页面开启提醒。',
+  // Push alerts: the card that introduces them
+  'Get base alerts on your phone': '在手机上接收基地提醒',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
+    '当你的基地被攻击或有集结前来时，手机会通知你；在击杀日，护盾即将结束或消失时也会通知。不需要 Discord。',
+  'Open this site on your phone and sign in. This card shows there too.':
+    '在手机上打开此网站并登录，那里也会显示这张卡片。',
+  'In Safari, tap Share. If you do not see it, tap ⋯ first.':
+    '在 Safari 中点“共享”。如果看不到，请先点 ⋯。',
+  'Open the new icon, sign in, tap “{button}”, then Allow.':
+    '打开新图标并登录，点“{button}”，再点“允许”。',
+  'Tap “{button}”.': '点“{button}”。',
+  'When the phone asks, tap Allow.': '手机询问时，点“允许”。',
+  'Done. Alerts arrive like this, even with the site closed.':
+    '完成。即使关闭网站，提醒也会这样出现。',
+  'You can also turn it on later: {account} › {manage}.':
+    '也可以以后再开启：{account} › {manage}。',
+  'Don’t show this again': '不再显示',
+  // Messages and what is pushed (0419)
+  Recipients: '收件人',
+  'Whole alliance': '全联盟',
+  'Chosen members': '指定成员',
+  'Everyone on the site (news)': '全站用户（新闻）',
+  'Send this to {count} people now?': '现在发送给 {count} 人吗？',
+  Ranks: '阶级',
+  '{people} people get it in their messages; {alerts} of them also as a phone alert.':
+    '{people} 人会在消息中收到，其中 {alerts} 人还会收到手机提醒。',
+  'Page to open on a tap (optional)': '点击后打开的页面（可选）',
+  'Paste the address of a page on this site.': '请粘贴本站页面的地址。',
+  Send: '发送',
+  'Sent to {people} people, {alerts} of them as a phone alert.':
+    '已发送给 {people} 人，其中 {alerts} 人会收到手机提醒。',
+  'Push alert': '推送提醒',
+  'Also push it to members’ phones': '同时推送到成员手机',
+  '{count} people have this on. Nobody gets the same post twice.':
+    '{count} 人已开启。同一篇帖子每人只会收到一次。',
+  Received: '收到的',
+  'Kept for 30 days. Only you and the people a message was sent to can read it.':
+    '保留 30 天。只有发送者和接收者能看到消息。',
+  'No messages in the last 30 days.': '最近 30 天没有消息。',
+  New: '新',
+  'Open the page': '打开页面',
+  'From {name}': '来自 {name}',
+  'To {name}': '发给 {name}',
+  'read by {read} of {people}': '{people} 人中 {read} 人已读',
+  'Reply sent.': '回复已发送。',
+  'Reply to {name}': '回复 {name}',
+  'Remove {name}': '移除 {name}',
+  'Type a name': '输入名字',
+  'no account here': '没有本站账号',
+  'alerts on': '提醒已开',
+  'alerts off': '提醒已关',
+  'No member by that name.': '没有这个名字的成员。',
+  'Messages ({count})': '消息 ({count})',
+  'New messages': '新消息',
+  'New messages: {count}': '新消息：{count}',
+  Read: '查看',
+  'Gift Center key expired: {name}': 'Gift Center 密钥已过期：{name}',
+  'Your gift codes are waiting. Tap to link it again.': '礼包码在等你。点击重新关联。',
+  'Attacks, rallies and shields': '攻击、集结和护盾',
+  'My Gift Center key expired': '我的 Gift Center 密钥过期',
+  'New notices and guides': '新公告和攻略',
+  'News about this site': '本站新闻',
+  'What to be told about, on all your devices': '接收哪些提醒（适用于你的所有设备）',
+  'Saved, but not pushed: {error}': '已保存，但未推送：{error}',
   // Store daily rewards (0373)
   'Store daily rewards': '商店每日奖励',
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':

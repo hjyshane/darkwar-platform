@@ -2707,6 +2707,71 @@ export const es: Catalog = {
     'Toca Añadir a pantalla de inicio y luego Añadir. Si aparece Abrir como app web, déjalo activado.',
   'Open the new icon, sign in, and come back to this page to turn alerts on.':
     'Abre el nuevo icono, inicia sesión y vuelve a esta página para activar las alertas.',
+  // Push alerts: the card that introduces them
+  'Get base alerts on your phone': 'Recibe las alertas de tu base en el teléfono',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
+    'Tu teléfono te avisa cuando atacan tu base o viene un rally y, en el Kill Day, cuando tu escudo está por terminar o cae. No hace falta Discord.',
+  'Open this site on your phone and sign in. This card shows there too.':
+    'Abre este sitio en tu teléfono e inicia sesión. Esta tarjeta también aparece allí.',
+  'In Safari, tap Share. If you do not see it, tap ⋯ first.':
+    'En Safari, toca Compartir. Si no lo ves, toca primero ⋯.',
+  'Open the new icon, sign in, tap “{button}”, then Allow.':
+    'Abre el nuevo icono, inicia sesión, toca “{button}” y luego Permitir.',
+  'Tap “{button}”.': 'Toca “{button}”.',
+  'When the phone asks, tap Allow.': 'Cuando el teléfono pregunte, toca Permitir.',
+  'Done. Alerts arrive like this, even with the site closed.':
+    'Listo. Las alertas llegan así, incluso con el sitio cerrado.',
+  'You can also turn it on later: {account} › {manage}.':
+    'También puedes activarlas más tarde: {account} › {manage}.',
+  'Don’t show this again': 'No volver a mostrar',
+  // Messages and what is pushed (0419)
+  Recipients: 'Destinatarios',
+  'Whole alliance': 'Toda la alianza',
+  'Chosen members': 'Miembros elegidos',
+  'Everyone on the site (news)': 'Todo el sitio (novedades)',
+  'Send this to {count} people now?': '¿Enviar ahora a {count} personas?',
+  Ranks: 'Rangos',
+  '{people} people get it in their messages; {alerts} of them also as a phone alert.':
+    '{people} personas lo reciben en sus mensajes; {alerts} también como aviso en el teléfono.',
+  'Page to open on a tap (optional)': 'Página que se abre al tocar (opcional)',
+  'Paste the address of a page on this site.': 'Pega la dirección de una página de este sitio.',
+  Send: 'Enviar',
+  'Sent to {people} people, {alerts} of them as a phone alert.':
+    'Enviado a {people} personas, {alerts} también como aviso en el teléfono.',
+  'Push alert': 'Aviso push',
+  'Also push it to members’ phones': 'Enviarlo también a los teléfonos de los miembros',
+  '{count} people have this on. Nobody gets the same post twice.':
+    '{count} personas lo tienen activado. Nadie recibe la misma publicación dos veces.',
+  Received: 'Recibidos',
+  'Kept for 30 days. Only you and the people a message was sent to can read it.':
+    'Se guardan 30 días. Solo quien envía y quienes reciben pueden leer un mensaje.',
+  'No messages in the last 30 days.': 'No hay mensajes en los últimos 30 días.',
+  New: 'Nuevo',
+  'Open the page': 'Abrir la página',
+  'From {name}': 'De {name}',
+  'To {name}': 'Para {name}',
+  'read by {read} of {people}': 'leído por {read} de {people}',
+  'Reply sent.': 'Respuesta enviada.',
+  'Reply to {name}': 'Responder a {name}',
+  'Remove {name}': 'Quitar a {name}',
+  'Type a name': 'Escribe un nombre',
+  'no account here': 'sin cuenta aquí',
+  'alerts on': 'avisos activados',
+  'alerts off': 'avisos desactivados',
+  'No member by that name.': 'No hay ningún miembro con ese nombre.',
+  'Messages ({count})': 'Mensajes ({count})',
+  'New messages': 'Mensajes nuevos',
+  'New messages: {count}': 'Mensajes nuevos: {count}',
+  Read: 'Leer',
+  'Gift Center key expired: {name}': 'Clave de Gift Center caducada: {name}',
+  'Your gift codes are waiting. Tap to link it again.':
+    'Tus códigos de regalo esperan. Toca para volver a vincularla.',
+  'Attacks, rallies and shields': 'Ataques, concentraciones y escudos',
+  'My Gift Center key expired': 'Mi clave de Gift Center caducó',
+  'New notices and guides': 'Avisos y guías nuevos',
+  'News about this site': 'Novedades de este sitio',
+  'What to be told about, on all your devices': 'De qué avisarte, en todos tus dispositivos',
+  'Saved, but not pushed: {error}': 'Guardado, pero no se envió el aviso: {error}',
   // Store daily rewards (0373)
   'Store daily rewards': 'Recompensas diarias de la tienda',
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':

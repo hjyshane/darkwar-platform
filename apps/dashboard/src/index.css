@@ -6664,6 +6664,189 @@ button.tile-grid:hover:not(:disabled) {
   border-radius: 6px;
 }
 
+/* Messages (0419): the box, and writing one. */
+.message-form {
+  max-width: 40rem;
+}
+.message-to {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+}
+.message-to legend {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+.message-form textarea,
+.message-form input[type="text"] {
+  width: 100%;
+}
+.messages {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  max-width: 45rem;
+  padding: 0;
+}
+.messages > li {
+  border-top: 1px solid var(--border);
+  padding: var(--space-3) 0;
+}
+.messages p {
+  margin: var(--space-2) 0;
+}
+.message-head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.message-body {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.recipient-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.recipient-chips li {
+  align-items: center;
+  background: var(--accent-wash);
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  padding-left: var(--space-2);
+}
+.recipient-chips button {
+  background: none;
+  border: 0;
+}
+.recipient-list button {
+  background: var(--bg-cell);
+  border-radius: 0;
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+}
+.recipient-list button[aria-selected="true"] {
+  background: var(--accent-wash);
+}
+.recipient-list button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* The card that introduces push alerts: a picture over each step, and beside it
+   on a phone, where three across would be too small to read. */
+.push-intro {
+  width: min(40rem, 92vw);
+}
+.push-intro__phones,
+.push-intro__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.push-intro__steps {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+  margin: var(--space-4) 0;
+  padding: 0;
+  counter-reset: push-step;
+}
+.push-intro__steps li {
+  counter-increment: push-step;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+}
+.push-intro__steps span::before {
+  content: counter(push-step) ". ";
+  font-weight: 600;
+}
+.push-intro__foot {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+  margin-top: var(--space-4);
+}
+.push-intro__buttons {
+  margin-left: auto;
+}
+.push-intro__go {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-fill-fg);
+}
+.push-pic {
+  height: 140px;
+  width: 90px;
+}
+.push-pic__body {
+  fill: var(--bg-raised);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+.push-pic__sheet {
+  fill: var(--bg-cell);
+  stroke: var(--border-strong);
+}
+.push-pic__dim {
+  fill: var(--border-strong);
+}
+.push-pic__line {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+.push-pic__hit {
+  fill: var(--accent-fill);
+}
+.push-pic__on-hit {
+  fill: none;
+  stroke: var(--accent-fill-fg);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+.push-pic__on-hit-fill {
+  fill: var(--accent-fill-fg);
+}
+@media (max-width: 40rem) {
+  .push-intro {
+    padding: var(--space-4);
+  }
+  .push-intro__steps {
+    gap: var(--space-3);
+    grid-template-columns: 1fr;
+  }
+  .push-intro__steps li {
+    align-items: center;
+    gap: var(--space-3);
+    grid-template-columns: 64px 1fr;
+    justify-items: start;
+    text-align: left;
+  }
+  .push-pic {
+    height: 100px;
+    width: 64px;
+  }
+}
+
 .gift-key-qr__show {
   display: flex;
   flex-wrap: wrap;

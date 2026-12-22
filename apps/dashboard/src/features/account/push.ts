@@ -24,10 +24,14 @@ export function pushSupport(win: Window = window): PushSupport {
     : 'ios-install';
 }
 
+export type PushTopic = 'base' | 'gift_key' | 'posts' | 'messages' | 'news';
+
 export interface PushStatus {
   on: boolean;
   last_error: string | null;
   characters: { name: string; on_roster: boolean }[];
+  /** Topics switched off. Absent before 0419: no switches. */
+  muted?: PushTopic[];
 }
 
 export const PUSH_QUERY = ['my-push-status'] as const;
@@ -41,6 +45,15 @@ export function pushWords(t: Translate): Record<string, [string, string]> {
     shield_ending: [t('Shield ending: {name}'), t('It ends in {minutes} min.')],
     shield_ended: [t('Shield down: {name}'), t('It has just run out.')],
     shield_down: [t('Shield down: {name}'), t('Your base was seen without its shield.')],
+    gift_key: [
+      t('Gift Center key expired: {name}'),
+      t('Your gift codes are waiting. Tap to link it again.'),
+    ],
+    notice: [t('New notice'), '{name}'],
+    guide: [t('New guide'), '{name}'],
+    message: ['{name}', '{by}\n— {from}'],
+    news: ['{name}', '{by}'],
+    other: ['Dark War dashboard', '{name}'],
     test: [t('Alerts work'), t('This is how an alert looks on this device.')],
   };
 }
@@ -68,6 +81,31 @@ function writeOwner(userId: string | null): void {
     else window.localStorage.setItem(OWNER_KEY, userId);
   } catch {
     // Alerts still work; they are just not renewed by themselves.
+  }
+}
+
+/** Whether this account has alerts on here, as far as this browser knows: true
+ * also while a dropped subscription is being renewed. */
+export function turnedOnHere(userId: string): boolean {
+  return readOwner() === userId;
+}
+
+/** The card that introduces alerts (PushIntro) is not shown again here. */
+const INTRO_KEY = 'dw-push-intro';
+
+export function introDone(): boolean {
+  try {
+    return window.localStorage.getItem(INTRO_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function markIntroDone(): void {
+  try {
+    window.localStorage.setItem(INTRO_KEY, 'done');
+  } catch {
+    // It comes back at the next visit; nothing worse.
   }
 }
 
@@ -123,18 +161,26 @@ export async function enablePush(t: Translate, userId: string): Promise<'on' | '
   const answer = await Notification.requestPermission();
   if (answer !== 'granted') return 'denied';
   await subscribe(t, userId);
+  markIntroDone();
   return 'on';
 }
 
 export async function disablePush(): Promise<void> {
   const subscription = await currentSubscription();
   writeOwner(null);
+  // Someone who turned them off knows about them.
+  markIntroDone();
   if (subscription === null) return;
   const { error } = await supabase.rpc('delete_push_subscription', {
     p_endpoint: subscription.endpoint,
   });
   if (error) throw new Error(error.message);
   await subscription.unsubscribe();
+}
+
+export async function setPushTopic(topic: PushTopic, on: boolean): Promise<void> {
+  const { error } = await supabase.rpc('set_push_topic', { p_topic: topic, p_on: on });
+  if (error) throw new Error(error.message);
 }
 
 export async function testPush(): Promise<string> {

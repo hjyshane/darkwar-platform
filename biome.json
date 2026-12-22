@@ -48,7 +48,10 @@
   },
   "overrides": [
     {
-      "include": ["apps/dashboard/src/components/ui/Select.tsx"],
+      "include": [
+        "apps/dashboard/src/components/ui/Select.tsx",
+        "apps/dashboard/src/features/messages/RecipientPicker.tsx"
+      ],
       "linter": {
         "rules": {
           "a11y": {

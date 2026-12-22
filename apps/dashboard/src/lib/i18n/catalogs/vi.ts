@@ -2680,6 +2680,71 @@ export const vi: Catalog = {
     'Chạm Thêm vào MH chính, rồi Thêm. Nếu có mục Mở dưới dạng ứng dụng web, hãy để bật.',
   'Open the new icon, sign in, and come back to this page to turn alerts on.':
     'Mở biểu tượng mới, đăng nhập, rồi quay lại trang này để bật cảnh báo.',
+  // Push alerts: the card that introduces them
+  'Get base alerts on your phone': 'Nhận cảnh báo căn cứ trên điện thoại',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
+    'Điện thoại báo cho bạn khi căn cứ bị tấn công hoặc có tập kết kéo đến, và vào Kill Day khi khiên sắp hết hoặc đã mất. Không cần Discord.',
+  'Open this site on your phone and sign in. This card shows there too.':
+    'Mở trang này trên điện thoại và đăng nhập. Thẻ này cũng hiện ở đó.',
+  'In Safari, tap Share. If you do not see it, tap ⋯ first.':
+    'Trong Safari, chạm Chia sẻ. Nếu không thấy, hãy chạm ⋯ trước.',
+  'Open the new icon, sign in, tap “{button}”, then Allow.':
+    'Mở biểu tượng mới, đăng nhập, chạm “{button}”, rồi Cho phép.',
+  'Tap “{button}”.': 'Chạm “{button}”.',
+  'When the phone asks, tap Allow.': 'Khi điện thoại hỏi, chạm Cho phép.',
+  'Done. Alerts arrive like this, even with the site closed.':
+    'Xong. Cảnh báo sẽ đến như thế này, kể cả khi đã đóng trang.',
+  'You can also turn it on later: {account} › {manage}.':
+    'Bạn cũng có thể bật sau: {account} › {manage}.',
+  'Don’t show this again': 'Không hiện lại',
+  // Messages and what is pushed (0419)
+  Recipients: 'Người nhận',
+  'Whole alliance': 'Toàn liên minh',
+  'Chosen members': 'Thành viên được chọn',
+  'Everyone on the site (news)': 'Mọi người trên trang (tin mới)',
+  'Send this to {count} people now?': 'Gửi cho {count} người ngay bây giờ?',
+  Ranks: 'Cấp bậc',
+  '{people} people get it in their messages; {alerts} of them also as a phone alert.':
+    '{people} người nhận trong hộp tin; {alerts} người trong đó còn nhận thông báo trên điện thoại.',
+  'Page to open on a tap (optional)': 'Trang mở ra khi chạm (không bắt buộc)',
+  'Paste the address of a page on this site.': 'Dán địa chỉ của một trang trên trang web này.',
+  Send: 'Gửi',
+  'Sent to {people} people, {alerts} of them as a phone alert.':
+    'Đã gửi cho {people} người, {alerts} người trong đó nhận thông báo trên điện thoại.',
+  'Push alert': 'Thông báo đẩy',
+  'Also push it to members’ phones': 'Gửi cả đến điện thoại của thành viên',
+  '{count} people have this on. Nobody gets the same post twice.':
+    '{count} người đang bật. Không ai nhận cùng một bài hai lần.',
+  Received: 'Đã nhận',
+  'Kept for 30 days. Only you and the people a message was sent to can read it.':
+    'Lưu trong 30 ngày. Chỉ người gửi và người nhận đọc được tin.',
+  'No messages in the last 30 days.': 'Không có tin nào trong 30 ngày qua.',
+  New: 'Mới',
+  'Open the page': 'Mở trang',
+  'From {name}': 'Từ {name}',
+  'To {name}': 'Đến {name}',
+  'read by {read} of {people}': '{read}/{people} người đã đọc',
+  'Reply sent.': 'Đã gửi trả lời.',
+  'Reply to {name}': 'Trả lời {name}',
+  'Remove {name}': 'Bỏ {name}',
+  'Type a name': 'Nhập tên',
+  'no account here': 'chưa có tài khoản ở đây',
+  'alerts on': 'đã bật thông báo',
+  'alerts off': 'đã tắt thông báo',
+  'No member by that name.': 'Không có thành viên nào tên đó.',
+  'Messages ({count})': 'Tin nhắn ({count})',
+  'New messages': 'Tin nhắn mới',
+  'New messages: {count}': 'Tin nhắn mới: {count}',
+  Read: 'Đọc',
+  'Gift Center key expired: {name}': 'Khóa Gift Center đã hết hạn: {name}',
+  'Your gift codes are waiting. Tap to link it again.':
+    'Mã quà đang chờ bạn. Chạm để liên kết lại.',
+  'Attacks, rallies and shields': 'Tấn công, tập kết và khiên',
+  'My Gift Center key expired': 'Khóa Gift Center của tôi hết hạn',
+  'New notices and guides': 'Thông báo và hướng dẫn mới',
+  'News about this site': 'Tin mới về trang này',
+  'What to be told about, on all your devices': 'Nhận thông báo về gì, trên mọi thiết bị của bạn',
+  'Saved, but not pushed: {error}': 'Đã lưu nhưng chưa đẩy được: {error}',
   // Store daily rewards (0373)
   'Store daily rewards': 'Phần thưởng hằng ngày của cửa hàng',
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':

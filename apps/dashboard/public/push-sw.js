@@ -3,7 +3,7 @@
 // but draw a push and open the site on a tap: no fetch handler, so it can never
 // serve a stale page.
 //
-// The message says what happened ({ kind, name, by, count, at }); the words are
+// The message says what happened ({ kind, name, by, count, at, from, url }); the words are
 // the ones the page left in the cache in the member's language. No words left
 // (storage cleared): the English below.
 
@@ -14,6 +14,15 @@ const FALLBACK = {
   shield_ending: ['Shield ending: {name}', 'It ends in {minutes} min.'],
   shield_ended: ['Shield down: {name}', 'It has just run out.'],
   shield_down: ['Shield down: {name}', 'Your base was seen without its shield.'],
+  gift_key: [
+    'Gift Center key expired: {name}',
+    'Your gift codes are waiting. Tap to link it again.',
+  ],
+  notice: ['New notice', '{name}'],
+  guide: ['New guide', '{name}'],
+  message: ['{name}', '{by}\n— {from}'],
+  news: ['{name}', '{by}'],
+  other: ['Dark War dashboard', '{name}'],
   test: ['Alerts work', 'This is how an alert looks on this device.'],
 };
 
@@ -31,7 +40,12 @@ function shape(data, now) {
   const left = typeof data.at === 'number' ? data.at * 1000 - now : null;
   if (data.kind === 'rally' && left === null) return 'rally_untimed';
   if (data.kind === 'shield_ending' && left !== null && left <= 0) return 'shield_ended';
-  return data.kind in FALLBACK ? data.kind : 'attack';
+  return data.kind in FALLBACK ? data.kind : 'other';
+}
+
+/** Where a tap goes: a page of this site, whatever the message says. */
+function pageOf(url) {
+  return typeof url === 'string' && url.startsWith('#/') ? `/${url}` : null;
 }
 
 async function draw(data) {
@@ -40,6 +54,7 @@ async function draw(data) {
   const values = {
     name: data.name ?? '',
     by: data.by ?? '',
+    from: data.from ?? '',
     count: data.count ?? 1,
     minutes: Math.max(1, Math.round(((data.at ?? 0) * 1000 - now) / 60_000)),
   };
@@ -50,6 +65,7 @@ async function draw(data) {
     // One line per character and kind, the newest, sounding again each time.
     tag: `${data.kind}:${data.name ?? ''}`,
     renotify: true,
+    data: { url: pageOf(data.url) },
   });
 }
 
@@ -68,10 +84,15 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const url = event.notification.data?.url ?? null;
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((open) => {
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (open) => {
       const [page] = open;
-      return page ? page.focus() : self.clients.openWindow('/');
+      if (!page) return self.clients.openWindow(url ?? '/');
+      // Focus first: it is only allowed straight from the tap.
+      await page.focus();
+      // A page this worker does not control yet refuses; a new one then.
+      return url && page.navigate(url).catch(() => self.clients.openWindow(url));
     }),
   );
 });

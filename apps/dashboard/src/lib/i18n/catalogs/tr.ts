@@ -2689,6 +2689,71 @@ export const tr: Catalog = {
     'Ana Ekrana Ekle’ye, sonra Ekle’ye dokun. Web Uygulaması Olarak Aç seçeneği çıkarsa açık bırak.',
   'Open the new icon, sign in, and come back to this page to turn alerts on.':
     'Yeni simgeyi aç, giriş yap ve uyarıları açmak için bu sayfaya dön.',
+  // Push alerts: the card that introduces them
+  'Get base alerts on your phone': 'Üs uyarılarını telefonuna al',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
+    'Üssüne saldırıldığında veya bir toplanma geldiğinde, Kill Day’de de kalkanın bitmek üzereyken ya da düştüğünde telefonun haber verir. Discord gerekmez.',
+  'Open this site on your phone and sign in. This card shows there too.':
+    'Bu siteyi telefonunda aç ve giriş yap. Bu kart orada da çıkar.',
+  'In Safari, tap Share. If you do not see it, tap ⋯ first.':
+    'Safari’de Paylaş’a dokun. Görmüyorsan önce ⋯ simgesine dokun.',
+  'Open the new icon, sign in, tap “{button}”, then Allow.':
+    'Yeni simgeyi aç, giriş yap, “{button}” düğmesine, sonra İzin Ver’e dokun.',
+  'Tap “{button}”.': '“{button}” düğmesine dokun.',
+  'When the phone asks, tap Allow.': 'Telefon sorduğunda İzin Ver’e dokun.',
+  'Done. Alerts arrive like this, even with the site closed.':
+    'Tamam. Uyarılar site kapalıyken bile böyle gelir.',
+  'You can also turn it on later: {account} › {manage}.':
+    'Daha sonra da açabilirsin: {account} › {manage}.',
+  'Don’t show this again': 'Bunu bir daha gösterme',
+  // Messages and what is pushed (0419)
+  Recipients: 'Alıcılar',
+  'Whole alliance': 'Tüm ittifak',
+  'Chosen members': 'Seçilen üyeler',
+  'Everyone on the site (news)': 'Sitedeki herkes (haber)',
+  'Send this to {count} people now?': 'Şimdi {count} kişiye gönderilsin mi?',
+  Ranks: 'Rütbeler',
+  '{people} people get it in their messages; {alerts} of them also as a phone alert.':
+    '{people} kişi mesajlarında görür; {alerts} kişiye telefon bildirimi de gider.',
+  'Page to open on a tap (optional)': 'Dokununca açılacak sayfa (isteğe bağlı)',
+  'Paste the address of a page on this site.': 'Bu sitedeki bir sayfanın adresini yapıştırın.',
+  Send: 'Gönder',
+  'Sent to {people} people, {alerts} of them as a phone alert.':
+    '{people} kişiye gönderildi; {alerts} kişiye telefon bildirimi de gitti.',
+  'Push alert': 'Anlık bildirim',
+  'Also push it to members’ phones': 'Üyelerin telefonlarına da bildir',
+  '{count} people have this on. Nobody gets the same post twice.':
+    '{count} kişide bu açık. Aynı gönderi kimseye iki kez gitmez.',
+  Received: 'Gelen',
+  'Kept for 30 days. Only you and the people a message was sent to can read it.':
+    '30 gün saklanır. Bir mesajı yalnızca gönderen ve alanlar okuyabilir.',
+  'No messages in the last 30 days.': 'Son 30 günde mesaj yok.',
+  New: 'Yeni',
+  'Open the page': 'Sayfayı aç',
+  'From {name}': 'Gönderen: {name}',
+  'To {name}': 'Alıcı: {name}',
+  'read by {read} of {people}': '{people} kişiden {read} kişi okudu',
+  'Reply sent.': 'Yanıt gönderildi.',
+  'Reply to {name}': '{name} kişisine yanıt',
+  'Remove {name}': '{name} kişisini çıkar',
+  'Type a name': 'Bir ad yazın',
+  'no account here': 'burada hesabı yok',
+  'alerts on': 'bildirimler açık',
+  'alerts off': 'bildirimler kapalı',
+  'No member by that name.': 'Bu adda üye yok.',
+  'Messages ({count})': 'Mesajlar ({count})',
+  'New messages': 'Yeni mesajlar',
+  'New messages: {count}': 'Yeni mesajlar: {count}',
+  Read: 'Oku',
+  'Gift Center key expired: {name}': 'Gift Center anahtarının süresi doldu: {name}',
+  'Your gift codes are waiting. Tap to link it again.':
+    'Hediye kodlarınız bekliyor. Yeniden bağlamak için dokunun.',
+  'Attacks, rallies and shields': 'Saldırılar, toplanmalar ve kalkanlar',
+  'My Gift Center key expired': 'Gift Center anahtarımın süresi doldu',
+  'New notices and guides': 'Yeni duyurular ve rehberler',
+  'News about this site': 'Bu siteyle ilgili haberler',
+  'What to be told about, on all your devices': 'Tüm cihazlarınızda neler bildirilsin',
+  'Saved, but not pushed: {error}': 'Kaydedildi ama bildirim gönderilemedi: {error}',
   // Store daily rewards (0373)
   'Store daily rewards': 'Mağaza günlük ödülleri',
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':

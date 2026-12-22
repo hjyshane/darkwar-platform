@@ -2705,6 +2705,71 @@ export const de: Catalog = {
     'Tippe auf Zum Home-Bildschirm und dann auf Hinzufügen. Falls Als Web-App öffnen erscheint, lass es an.',
   'Open the new icon, sign in, and come back to this page to turn alerts on.':
     'Öffne das neue Symbol, melde dich an und komm auf diese Seite zurück, um die Alarme einzuschalten.',
+  // Push alerts: the card that introduces them
+  'Get base alerts on your phone': 'Hol dir Basis-Alarme aufs Telefon',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
+    'Dein Telefon meldet sich, wenn deine Basis angegriffen wird oder eine Rally kommt, und am Kill-Tag, wenn dein Schild bald endet oder weg ist. Discord ist nicht nötig.',
+  'Open this site on your phone and sign in. This card shows there too.':
+    'Öffne diese Seite auf deinem Telefon und melde dich an. Diese Karte erscheint auch dort.',
+  'In Safari, tap Share. If you do not see it, tap ⋯ first.':
+    'Tippe in Safari auf Teilen. Falls du es nicht siehst, tippe zuerst auf ⋯.',
+  'Open the new icon, sign in, tap “{button}”, then Allow.':
+    'Öffne das neue Symbol, melde dich an, tippe auf „{button}“ und dann auf Erlauben.',
+  'Tap “{button}”.': 'Tippe auf „{button}“.',
+  'When the phone asks, tap Allow.': 'Wenn das Telefon fragt, tippe auf Zulassen.',
+  'Done. Alerts arrive like this, even with the site closed.':
+    'Fertig. So kommen die Alarme an, auch wenn die Seite geschlossen ist.',
+  'You can also turn it on later: {account} › {manage}.':
+    'Du kannst sie auch später einschalten: {account} › {manage}.',
+  'Don’t show this again': 'Nicht mehr anzeigen',
+  // Messages and what is pushed (0419)
+  Recipients: 'Empfänger',
+  'Whole alliance': 'Ganze Allianz',
+  'Chosen members': 'Ausgewählte Mitglieder',
+  'Everyone on the site (news)': 'Alle auf der Seite (Neuigkeiten)',
+  'Send this to {count} people now?': 'Jetzt an {count} Personen senden?',
+  Ranks: 'Ränge',
+  '{people} people get it in their messages; {alerts} of them also as a phone alert.':
+    '{people} Personen bekommen sie in ihre Nachrichten, {alerts} davon auch als Handy-Meldung.',
+  'Page to open on a tap (optional)': 'Seite, die beim Antippen aufgeht (optional)',
+  'Paste the address of a page on this site.': 'Füge die Adresse einer Seite dieser Website ein.',
+  Send: 'Senden',
+  'Sent to {people} people, {alerts} of them as a phone alert.':
+    'An {people} Personen gesendet, {alerts} davon auch als Handy-Meldung.',
+  'Push alert': 'Push-Meldung',
+  'Also push it to members’ phones': 'Auch auf die Handys der Mitglieder schicken',
+  '{count} people have this on. Nobody gets the same post twice.':
+    '{count} Personen haben das an. Niemand bekommt denselben Beitrag zweimal.',
+  Received: 'Empfangen',
+  'Kept for 30 days. Only you and the people a message was sent to can read it.':
+    'Werden 30 Tage aufbewahrt. Nur Absender und Empfänger können eine Nachricht lesen.',
+  'No messages in the last 30 days.': 'Keine Nachrichten in den letzten 30 Tagen.',
+  New: 'Neu',
+  'Open the page': 'Seite öffnen',
+  'From {name}': 'Von {name}',
+  'To {name}': 'An {name}',
+  'read by {read} of {people}': 'von {read} von {people} gelesen',
+  'Reply sent.': 'Antwort gesendet.',
+  'Reply to {name}': 'Antwort an {name}',
+  'Remove {name}': '{name} entfernen',
+  'Type a name': 'Namen eingeben',
+  'no account here': 'kein Konto hier',
+  'alerts on': 'Meldungen an',
+  'alerts off': 'Meldungen aus',
+  'No member by that name.': 'Kein Mitglied mit diesem Namen.',
+  'Messages ({count})': 'Nachrichten ({count})',
+  'New messages': 'Neue Nachrichten',
+  'New messages: {count}': 'Neue Nachrichten: {count}',
+  Read: 'Lesen',
+  'Gift Center key expired: {name}': 'Gift-Center-Schlüssel abgelaufen: {name}',
+  'Your gift codes are waiting. Tap to link it again.':
+    'Deine Geschenkcodes warten. Tippe, um ihn neu zu verknüpfen.',
+  'Attacks, rallies and shields': 'Angriffe, Rallys und Schilde',
+  'My Gift Center key expired': 'Mein Gift-Center-Schlüssel ist abgelaufen',
+  'New notices and guides': 'Neue Mitteilungen und Guides',
+  'News about this site': 'Neuigkeiten zu dieser Seite',
+  'What to be told about, on all your devices': 'Worüber du auf allen Geräten informiert wirst',
+  'Saved, but not pushed: {error}': 'Gespeichert, aber nicht gepusht: {error}',
   // Store daily rewards (0373)
   'Store daily rewards': 'Tägliche Store-Belohnungen',
   'Once a day, after the server reset, this site reads your reward pages on the official web store (attendance, missions, member center) with the Gift Center key linked above, while your officers have it turned on. For now it only reads them: nothing is claimed yet. Turn it off here at any time.':

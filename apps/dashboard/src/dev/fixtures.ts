@@ -438,6 +438,7 @@ const CAPABILITIES = [
   { capability: 'migration.manage', label: 'Manage migrations', description: '', sort_order: 150 },
   // 0402. Officers make the alliance's sheets and read the ones kept for them.
   { capability: 'sheets.manage', label: 'Manage sheets', description: '', sort_order: 150 },
+  { capability: 'push.send', label: 'Send messages', description: '', sort_order: 160 },
   // 0410. Officers and admins word the Discord messages.
   {
     capability: 'discord.messages',
@@ -2542,11 +2543,95 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     ],
   ],
   [['my-discord-identity'], { linked: true, name: 'Alpha' }],
+  // Messages (0419).
+  [['push-reach'], { posts: 41, alliance: 72, alliance_alerts: 43, site: 190, site_alerts: 88 }],
+  [
+    ['push-roster'],
+    Array.from({ length: 84 }, (_, i) => ({
+      player_id: `p-${i}`,
+      name: ['Nâdïnê', 'Alpha', 'Echo', '달빛', 'Nadir', 'DarkNight'][i] ?? `Member ${i + 1}`,
+      member_rank: i === 0 ? 5 : i < 9 ? 4 : i < 40 ? 3 : i < 70 ? 2 : 1,
+      has_account: i % 7 !== 3,
+      alerts: i % 7 !== 3 && i % 2 === 0,
+    })),
+  ],
+  [['messages', 'unread'], 1],
+  [
+    ['messages', 'in'],
+    [
+      {
+        message_id: 'm-1',
+        title: 'Everybody online at 12:00 UTC',
+        body: 'Capital fight. Shields down only when R4 calls it.\nBring your strongest squad.',
+        link: '#/calendar',
+        sender_name: 'Nâdïnê',
+        audience: 'alliance',
+        ranks: null,
+        to_names: null,
+        sent_at: '2026-12-22T09:10:00Z',
+        read_at: null,
+        may_reply: true,
+        people: null,
+        people_read: null,
+      },
+      {
+        message_id: 'm-2',
+        title: 'New: messages',
+        body: 'Officers can now write to your phone from this site.',
+        link: null,
+        sender_name: 'Alpha',
+        audience: 'site',
+        ranks: null,
+        to_names: null,
+        sent_at: '2026-12-20T18:00:00Z',
+        read_at: '2026-12-20T19:00:00Z',
+        may_reply: false,
+        people: null,
+        people_read: null,
+      },
+    ],
+  ],
+  [
+    ['messages', 'out'],
+    [
+      {
+        message_id: 'm-3',
+        title: 'R4 meeting',
+        body: 'Tonight in Discord, 20:00 UTC.',
+        link: null,
+        sender_name: 'Alpha',
+        audience: 'ranks',
+        ranks: [5, 4],
+        to_names: null,
+        sent_at: '2026-12-21T08:00:00Z',
+        read_at: null,
+        may_reply: false,
+        people: 8,
+        people_read: 5,
+      },
+      {
+        message_id: 'm-4',
+        title: 'Your shield',
+        body: 'It runs out during the kill day.',
+        link: null,
+        sender_name: 'Alpha',
+        audience: 'players',
+        ranks: null,
+        to_names: ['Echo', '달빛'],
+        sent_at: '2026-12-19T08:00:00Z',
+        read_at: null,
+        may_reply: false,
+        people: 2,
+        people_read: 2,
+      },
+    ],
+  ],
   // Push alerts (0418), off: a real browser starts so. `?push=on` for the other.
   [
     ['my-push-status'],
     {
       on: new URLSearchParams(window.location.search).get('push') === 'on',
+      muted: ['news'],
       last_error: null,
       characters: [
         { name: 'Alpha', on_roster: true },

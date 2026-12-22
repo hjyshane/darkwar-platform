@@ -168,6 +168,9 @@ export const ACCOUNT_PLANS = '#/account/plans';
  * link officers share so members scan the store QR there (0357). */
 export const ACCOUNT_GIFT_KEY = '#/account/gift-key';
 
+/** The account's messages (0419). A push of one opens here. */
+export const MESSAGES = '#/messages';
+
 /** The account tab an address opens, or null for the page's default. Only these
  * two of its tabs have an address. */
 export function accountTabFromHash(fullHash: string): 'plans' | 'account' | null {
