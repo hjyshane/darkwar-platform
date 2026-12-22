@@ -2991,7 +2991,6 @@ export const fr: Catalog = {
     'Vos escouades sont retirées : les plans utilisent de nouveau celles enregistrées.',
   'Save my squads': 'Enregistrer mes escouades',
   'Use the saved squads again': 'Réutiliser les escouades enregistrées',
-  'Not captured yet': 'Pas encore capté',
   Seen: 'Vu',
   'Not seen': 'Pas vu',
   'Score per member per siege': 'Score par membre et par siège',
@@ -3004,12 +3003,9 @@ export const fr: Catalog = {
     "Aucun classement de Zombie Siege n'a encore été lu. Il est enregistré quand quelqu'un ouvre le classement individuel du siège pendant ou après un siège.",
   'Siege day': 'Jour du siège',
   'Could not load who was online: {error}': 'Impossible de charger qui était en ligne : {error}',
-  'Waves survived': 'Vagues tenues',
   Reinforced: 'Renforts envoyés',
   "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
     "Le score est le classement individuel du siège, lu chaque fois que quelqu'un l'ouvre ; la lecture la plus récente du jour compte. Un tiret est un membre absent du classement lors de sa dernière lecture.",
-  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
-    "Les vagues tenues et les renforts ne sont pas encore captés : ils sont dans le flux de combat du siège, encore à l'étude.",
   'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
     "En ligne indique si le relevé de la liste a vu le membre en jeu entre {from} et {to} (heure du serveur). Pas vu ne veut pas dire hors ligne : le relevé ne couvre qu'une partie du temps.",
   'No siege start is captured for this day, so the window is the span of the board reads.':
@@ -3557,6 +3553,17 @@ export const fr: Catalog = {
   'Save as new': 'Enregistrer comme nouveau',
   'Save changes to “{name}”': 'Enregistrer les modifications de « {name} »',
   'Delete the saved text “{name}”?': 'Supprimer le texte enregistré « {name} » ?',
+  'Fell at wave {wave}': 'Tombée à la vague {wave}',
+  'Held to wave {wave}; the end was not seen':
+    "A tenu jusqu'à la vague {wave} ; la fin n'a pas été vue",
+  'Held to wave {wave}, fell at {fell}': "A tenu jusqu'à la vague {wave}, tombée à la {fell}",
+  'Not captured': 'Non capturé',
+  'Waves held': 'Vagues tenues',
+  'No battle stream was captured for this siege, so waves held and reinforcements are empty.':
+    "Aucun flux de combat n'a été capturé pour ce siège : vagues tenues et renforts sont vides.",
+  "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
+    "Vagues tenues : la dernière vague que la ville du membre a repoussée avant de tomber pour la première fois ; 14+ signifie qu'elle a tenu jusqu'à 14 et que la fin n'a pas été vue. Renforts : les villes des autres membres, et les vagues, où les marches du membre ont été vues combattre ; 3 · 11 signifie trois villes sur onze vagues. Les deux viennent du flux de combat vu par le client du collecteur : un tiret est une ville qu'il n'a pas vue, pas une ville qui n'a rien tenu.",
+  'Members helped: {members} · waves: {waves}': 'Membres aidés : {members} · vagues : {waves}',
   '{count} left out': '{count} exclu(s)',
   'left out': 'exclu',
   'Put {name} back in the fills': 'Remettre {name} dans les remplissages',

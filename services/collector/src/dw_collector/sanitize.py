@@ -1025,3 +1025,132 @@ def sanitize_alliance_march(payload: dict[str, Any]) -> dict[str, Any]:
             raw = raw.replace(real, fake)
         march["armyBytes"] = "b64:" + base64.b64encode(raw).decode()
     return sanitized
+
+
+# --- push.battle.round.batch: Zombie Siege rounds (0415) ----------------------
+#
+# Every round is a protobuf blob. The strings in it are player uids (field 4 of
+# a march's unit) and the numbers that place it are map points (field 4 of a
+# march); nothing else names anybody. The blob is decoded along the round's
+# known shape, those two are replaced, and it is written back: unlike a rally's
+# armyBytes, a point is a varint whose length may change, so a byte swap is
+# not enough. Every other field -- uuids, troops, the effect logs -- is written
+# back exactly as read, which `test_round_blobs_reencode_byte_for_byte` pins.
+
+_ROUND_SHAPE: dict[str, dict[int, str]] = {
+    "round": {2: "pair", 3: "holder"},
+    "holder": {1: "pair", 2: "march"},
+    "pair": {1: "march", 2: "march"},
+    "march": {1: "unit", 4: "point"},
+    "unit": {4: "uid"},
+}
+
+_PbField = tuple[int, int, Any]
+
+
+def _pb_varint(buf: bytes, i: int) -> tuple[int, int]:
+    result = shift = 0
+    while True:
+        byte = buf[i]
+        i += 1
+        result |= (byte & 0x7F) << shift
+        shift += 7
+        if not byte & 0x80:
+            return result, i
+
+
+def pb_read(buf: bytes) -> list[_PbField] | None:
+    """(field, wire type, value) in order; fixed-width values stay raw bytes."""
+    out: list[_PbField] = []
+    i = 0
+    try:
+        while i < len(buf):
+            key, i = _pb_varint(buf, i)
+            number, wire = key >> 3, key & 7
+            if number == 0:
+                return None
+            value: Any
+            if wire == 0:
+                value, i = _pb_varint(buf, i)
+            elif wire in (1, 5):
+                width = 8 if wire == 1 else 4
+                value = buf[i : i + width]
+                if len(value) != width:
+                    return None
+                i += width
+            elif wire == 2:
+                length, i = _pb_varint(buf, i)
+                value = buf[i : i + length]
+                if len(value) != length:
+                    return None
+                i += length
+            else:
+                return None
+            out.append((number, wire, value))
+    except IndexError:
+        return None
+    return out
+
+
+def _pb_put_varint(value: int) -> bytes:
+    out = bytearray()
+    while True:
+        byte = value & 0x7F
+        value >>= 7
+        if value:
+            out.append(byte | 0x80)
+        else:
+            out.append(byte)
+            return bytes(out)
+
+
+def pb_write(fields: list[_PbField]) -> bytes:
+    out = bytearray()
+    for number, wire, value in fields:
+        out += _pb_put_varint(number << 3 | wire)
+        if wire == 0:
+            out += _pb_put_varint(value)
+        elif wire == 2:
+            out += _pb_put_varint(len(value)) + value
+        else:
+            out += value
+    return bytes(out)
+
+
+def _round_rewrite(buf: bytes, shape: str) -> bytes:
+    fields = pb_read(buf)
+    if fields is None:
+        return buf
+    out: list[_PbField] = []
+    for number, wire, value in fields:
+        part = _ROUND_SHAPE[shape].get(number)
+        if part == "uid" and wire == 2:
+            text = value.decode("ascii", "replace")
+            value = _fake_uid(text).encode() if text.isdigit() else value
+        elif part == "point" and wire == 0 and value > 0:
+            value = _shift_point(value)
+        elif part in _ROUND_SHAPE and wire == 2:
+            value = _round_rewrite(value, part)
+        out.append((number, wire, value))
+    return pb_write(out)
+
+
+def sanitize_push_battle_round_batch(payload: dict[str, Any]) -> dict[str, Any]:
+    """Uids and map points out of every round blob; everything else as read."""
+    sanitized = dict(payload)
+    reports = payload.get("reports")
+    if not isinstance(reports, list):
+        return sanitized
+    out: list[Any] = []
+    for report in reports:
+        blob = report.get("contentBytes") if isinstance(report, dict) else None
+        if not (isinstance(blob, str) and blob.startswith("b64:")):
+            out.append(report)
+            continue
+        raw = _round_rewrite(base64.b64decode(blob[4:]), "round")
+        out.append({**report, "contentBytes": "b64:" + base64.b64encode(raw).decode()})
+    sanitized["reports"] = out
+    return sanitized
+
+
+SANITIZERS["push.battle.round.batch"] = sanitize_push_battle_round_batch

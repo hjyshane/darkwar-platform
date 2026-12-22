@@ -1,23 +1,27 @@
 // Zombie Siege, as an Events tab (owner, 2026-12-11): each member's score on
-// one siege, whether the roster sweep saw them online during it, and two
-// columns the game has but we do not capture yet.
+// one siege, the wave their city held to and whom they reinforced, and
+// whether the roster sweep saw them online during it.
 //
-// FOUR SOURCES, none of them new:
-//   siege_member_scores (0383)   one row per current member: the latest score
-//                                read off the siege's personal board that day
+// FOUR SOURCES:
+//   siege_member_scores (0383,   one row per current member: the latest score
+//                        0415)   read off the siege's personal board that day,
+//                                and from the battle stream the last wave their
+//                                city held, the first it fell at, and the other
+//                                members' cities and waves they reinforced
 //   siege_score_reads (0383)     one row per time the board was opened: which
 //                                days have a siege, and when it was read
 //   alliance_event_times (0249)  when the alliance set the siege to start
 //   member_online_hours (0389)   the hours the roster sweep saw each member
 //                                online -- officers and admins only
 //
-// NOT CAPTURED YET: the wave each member's base held to, and whether they sent
-// reinforcements. Both are in the battle stream (`push.battle.round.batch`),
-// which is not promoted, and the only journal holding a siege (2026-12-10) is
-// the Mac's. `wavesSurvived` and `reinforced` are the seam that parser fills:
-// null here means "not captured", never "none".
+// THE BATTLE STREAM (`push.battle.round.batch`, 0415) is what the client saw
+// of the fight, so it has gaps: on 2026-12-10 it saw 1,363 of 2,100 city waves
+// to an end. Null is "not seen", never "none": `wavesHeld` null is a city the
+// stream never showed, and `reinforcedWaves` is null for everyone on a day
+// with no stream at all (0 is "seen, and helped nobody").
 
 import { supabase } from '../../lib/supabase';
+import { type SortState, searchRows, sortRows } from '../../lib/tableControls';
 import type { OnlineHoursRow } from '../participation/activity';
 
 const HOUR_MS = 3_600_000;
@@ -36,10 +40,16 @@ export interface SiegeMember {
    * read after they scored). Not zero. */
   score: number | null;
   rank: number | null;
-  /** The last wave their base held. Battle stream, not captured: null. */
-  wavesSurvived: number | null;
-  /** Whether they reinforced anybody. Battle stream, not captured: null. */
-  reinforced: boolean | null;
+  /** The last wave their city held before its first fall. Null: the city
+   * was never seen held, or no siege start was captured to number the waves. */
+  wavesHeld: number | null;
+  /** The first wave seen to break the city. Null: no fall was seen, so
+   * `wavesHeld` is a floor. */
+  fellAt: number | null;
+  /** Other members' cities their marches were seen fighting at. */
+  reinforcedMembers: number | null;
+  /** And at how many waves, all those cities together. */
+  reinforcedWaves: number | null;
 }
 
 /** The query key of one siege day, shared by this tab and the alliance
@@ -76,10 +86,47 @@ export async function fetchSiegeDay(day: string | null): Promise<SiegeDay> {
       memberRank: row.member_rank as number | null,
       score: (row.score as number | null) === null ? null : Number(row.score),
       rank: (row.rank as number | null) === null ? null : Number(row.rank),
-      wavesSurvived: null,
-      reinforced: null,
+      ...waves(row.waves_held as number | null, row.fell_at_wave as number | null),
+      reinforcedMembers: row.reinforced_members as number | null,
+      reinforcedWaves: row.reinforced_waves as number | null,
     })),
   };
+}
+
+/** A city that fell at the first wave held none; that is a measurement, not
+ * a gap, so it reads 0. A later first fall with nothing held before it is
+ * waves the stream did not see: still unknown. */
+export function waves(
+  held: number | null,
+  fellAt: number | null,
+): Pick<SiegeMember, 'wavesHeld' | 'fellAt'> {
+  return { wavesHeld: held === null && fellAt === 1 ? 0 : held, fellAt };
+}
+
+/** Whether the day had any battle stream: the read gives every member a
+ * reinforcement count (0 included) then, and none otherwise. */
+export function streamSeen(day: SiegeDay): boolean {
+  return day.members.some((member) => member.reinforcedWaves !== null);
+}
+
+/** A member's row as the table sorts it. */
+export interface SiegeRow extends SiegeMember {
+  /** Officers and admins only; null where the column is not shown. */
+  online: boolean | null;
+}
+
+/** The table: filtered by name, then sorted (unknowns last, tableControls). */
+export function siegeRows(
+  members: readonly SiegeMember[],
+  online: ReadonlyMap<string, boolean> | null,
+  query: string,
+  sort: SortState | readonly SortState[] | null,
+): SiegeRow[] {
+  const rows = members.map((member) => ({
+    ...member,
+    online: online === null ? null : (online.get(member.playerId) ?? null),
+  }));
+  return sortRows(searchRows(rows, query, ['name']), sort);
 }
 
 /** One opening of the siege board. */

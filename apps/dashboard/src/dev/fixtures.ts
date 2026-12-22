@@ -1751,27 +1751,34 @@ const tradePlan = (planId: string, level: 1 | 2 | 3, name: string, isLive: boole
   deletedAt: null,
 });
 
-/** One siege (0383), as `fetchSiegeDay` folds it: scores where the board
- * named the member, null where it did not. Waves and reinforcements are not
- * captured, so null throughout. */
+/** One siege (0383, 0415), as `fetchSiegeDay` folds it: scores where the board
+ * named the member, null where it did not; the wave the city held to and
+ * the first it fell at, and whom the member reinforced, from the battle
+ * stream. Every case the table draws: a fall seen (23 → 24), an end never
+ * seen (14+), a city fallen at wave 1 (0), a city never seen (—), and the
+ * reinforcement counts beside a 0 (seen, helped nobody). */
 const SIEGE_DAY = {
   heldOn: '2026-12-10',
   lastReadAt: '2026-12-10T16:23:00Z',
-  members: [
-    ['Mira', 1_840_220, 4],
-    ['Shane', 962_379, 23],
-    ['Kova', 514_833, 91],
-    ['Dex', 220_400, 160],
-    ['Ren', null, null],
-    ['Lio', null, null],
-  ].map(([name, score, rank], index) => ({
+  members: (
+    [
+      ['Mira', 1_840_220, 4, 24, null, 3, 11],
+      ['Shane', 962_379, 23, 23, 24, 1, 2],
+      ['Kova', 514_833, 91, 21, 22, 0, 0],
+      ['Dex', 220_400, 160, 14, null, 2, 5],
+      ['Ren', null, null, 0, 1, 0, 0],
+      ['Lio', null, null, null, null, 0, 0],
+    ] as const
+  ).map(([name, score, rank, wavesHeld, fellAt, cities, waves], index) => ({
     playerId: `siege-${index}`,
     name: name as string,
     memberRank: index === 0 ? 5 : 2,
     score: score as number | null,
     rank: rank as number | null,
-    wavesSurvived: null,
-    reinforced: null,
+    wavesHeld: wavesHeld as number | null,
+    fellAt: fellAt as number | null,
+    reinforcedMembers: cities as number,
+    reinforcedWaves: waves as number,
   })),
 };
 

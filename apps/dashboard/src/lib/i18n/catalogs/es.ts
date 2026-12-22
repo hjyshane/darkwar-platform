@@ -2976,7 +2976,6 @@ export const es: Catalog = {
     'Se quitaron tus escuadrones: los planes vuelven a usar los guardados.',
   'Save my squads': 'Guardar mis escuadrones',
   'Use the saved squads again': 'Volver a usar los escuadrones guardados',
-  'Not captured yet': 'Aún no capturado',
   Seen: 'Visto',
   'Not seen': 'No visto',
   'Score per member per siege': 'Puntuación por miembro y asedio',
@@ -2989,12 +2988,9 @@ export const es: Catalog = {
     'Aún no se ha leído ninguna clasificación de Zombie Siege. Se guarda cuando alguien abre la clasificación individual del asedio durante o después de un asedio.',
   'Siege day': 'Día del asedio',
   'Could not load who was online: {error}': 'No se pudo cargar quién estaba en línea: {error}',
-  'Waves survived': 'Oleadas resistidas',
   Reinforced: 'Envió refuerzos',
   "Score is the siege's personal ranking, read whenever somebody opens it; the newest read of the day counts. A dash is a member not on the board when it was last read.":
     'La puntuación es la clasificación individual del asedio, leída cada vez que alguien la abre; cuenta la lectura más reciente del día. Un guion es un miembro que no estaba en la clasificación cuando se leyó por última vez.',
-  "Waves survived and reinforcements are not captured yet: they are in the siege's battle stream, which is still being worked out.":
-    'Las oleadas resistidas y los refuerzos aún no se capturan: están en el flujo de combate del asedio, que todavía se está estudiando.',
   'Online is whether the roster sweep saw the member in the game between {from} and {to} (server time). Not seen is not offline: the sweep only catches part of the time.':
     'En línea indica si el barrido de la lista vio al miembro en el juego entre {from} y {to} (hora del servidor). No visto no significa desconectado: el barrido solo capta parte del tiempo.',
   'No siege start is captured for this day, so the window is the span of the board reads.':
@@ -3539,6 +3535,17 @@ export const es: Catalog = {
   'Save as new': 'Guardar como nuevo',
   'Save changes to “{name}”': 'Guardar cambios en “{name}”',
   'Delete the saved text “{name}”?': '¿Eliminar el texto guardado “{name}”?',
+  'Fell at wave {wave}': 'Cayó en la oleada {wave}',
+  'Held to wave {wave}; the end was not seen':
+    'Resistió hasta la oleada {wave}; no se vio el final',
+  'Held to wave {wave}, fell at {fell}': 'Resistió hasta la oleada {wave}, cayó en la {fell}',
+  'Not captured': 'No capturado',
+  'Waves held': 'Oleadas resistidas',
+  'No battle stream was captured for this siege, so waves held and reinforcements are empty.':
+    'No se capturó flujo de batalla en este asedio, así que oleadas resistidas y refuerzos están vacíos.',
+  "Waves held is the last wave the member's city cleared before it first fell; 14+ means it held to 14 and the end was not seen. Reinforced is the other members' cities, and the waves, where the member's marches were seen fighting: 3 · 11 is three cities over eleven waves. Both come from the battle stream the collector's client saw, so a dash is a city it did not see, not a city that held nothing.":
+    'Oleadas resistidas es la última oleada que la ciudad del miembro despejó antes de caer por primera vez; 14+ significa que resistió hasta la 14 y no se vio el final. Refuerzos son las ciudades de otros miembros, y las oleadas, donde se vieron luchar las marchas del miembro: 3 · 11 son tres ciudades en once oleadas. Ambos salen del flujo de batalla que vio el cliente del recolector: un guion es una ciudad que no vio, no una ciudad que no resistió nada.',
+  'Members helped: {members} · waves: {waves}': 'Miembros ayudados: {members} · oleadas: {waves}',
   '{count} left out': '{count} excluidos',
   'left out': 'excluido',
   'Put {name} back in the fills': 'Volver a incluir a {name} en los rellenos',
