@@ -3581,4 +3581,45 @@ export const fr: Catalog = {
     'Impossible de charger la liste des exclus, les bases vides ne peuvent donc pas être distribuées : {error}. Décochez « Attribuer les bases vides maintenant » pour créer le plan sans cela.',
   'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
     'Impossible de charger la liste des exclus, le remplissage automatique est donc désactivé : {error}. Placer les membres à la main fonctionne toujours.',
+  // The siege simulator's squads from heroes (0417).
+  'Squads from heroes': 'Escouades à partir des héros',
+  'Builds the squads from the heroes the game has shown in rally lineups and the arena deck, and picks who defends the city. Everybody else stays as the plan has them, and the burn guard still asks for what the city holds today.':
+    "Compose les escouades avec les héros que le jeu a montrés dans les rassemblements et la défense d'arène, et choisit qui défend la ville. Les autres restent comme dans le plan, et la limite contre l'incendie exige toujours ce que la ville tient aujourd'hui.",
+  'The power of {heroes} is not known, so the arena deck stays as the garrison. Type their power below to let them move too.':
+    "La puissance de {heroes} n'est pas connue : la défense d'arène reste donc la garnison. Saisissez leur puissance ci-dessous pour pouvoir les déplacer aussi.",
+  '{count} heroes known: not enough for a garrison and a squad. Add more below.':
+    '{count} héros connus : pas assez pour une garnison et une escouade. Ajoutez-en ci-dessous.',
+  'Find the best squads': 'Trouver les meilleures escouades',
+  'Nothing found that keeps the burn guard. Lower it, or add heroes.':
+    'Rien trouvé qui empêche la ville de brûler. Baissez la limite ou ajoutez des héros.',
+  "Today's squads are already about the best these heroes can do: {best}.":
+    'Les escouades actuelles sont déjà à peu près le mieux que ces héros puissent faire : {best}.',
+  "The best found scores {best}. Today's squads cannot be compared: a hero in them has no known power.":
+    "La meilleure composition trouvée marque {best}. Impossible de comparer avec les escouades actuelles : la puissance d'un de leurs héros est inconnue.",
+  "Today's squads, placed as well as they can be, score {today}. The best found scores {best}, {gain} more.":
+    'Les escouades actuelles, placées au mieux, marquent {today}. La meilleure composition trouvée marque {best}, soit {gain} de plus.',
+  'Use as my siege squads': 'Utiliser comme mes escouades de siège',
+  "Only {name}'s own account can save these as their squads.":
+    'Seul le compte de {name} peut enregistrer ces escouades comme les siennes.',
+  'Squad CP is worked out from hero power and {count} of their own lineups: usually within about 15% of the real one.':
+    'Le CP des escouades est calculé à partir de la puissance des héros et de {count} de ses propres compositions : en général à moins de 15 % environ du CP réel.',
+  "Squad CP is worked out from hero power at an average player's level: none of their own lineups has been seen.":
+    "Le CP des escouades est calculé à partir de la puissance des héros au niveau d'un joueur moyen : aucune de ses propres compositions n'a été vue.",
+  '"{text}" is not a hero power: write 6,103,600 or 6.1M.':
+    "« {text} » n'est pas une puissance de héros : écrivez 6,103,600 ou 6.1M.",
+  'Heroes to build from: {count}': 'Héros disponibles : {count}',
+  'Each at the power last seen. Correct one, leave one out, or add a hero the game has not shown yet. Kept in this browser.':
+    "Chacun à sa dernière puissance vue. Corrigez-en un, retirez-en un, ou ajoutez un héros que le jeu n'a pas encore montré. Conservé dans ce navigateur.",
+  'Search heroes': 'Rechercher un héros',
+  heroes: 'héros',
+  Class: 'Classe',
+  Use: 'Utiliser',
+  'Power of {hero}': 'Puissance de {hero}',
+  'Use {hero}': 'Utiliser {hero}',
+  'Add hero': 'Ajouter un héros',
+  'Defends the city': 'Défend la ville',
+  'No squads of {name} are known yet. Build them from heroes below.':
+    "Aucune escouade de {name} n'est encore connue. Composez-les à partir des héros ci-dessous.",
+  'The best found scores {best}. No squads of today to compare it with.':
+    'La meilleure composition trouvée marque {best}. Aucune escouade actuelle à laquelle la comparer.',
 };

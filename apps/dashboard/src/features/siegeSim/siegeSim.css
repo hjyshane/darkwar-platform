@@ -16,6 +16,13 @@
   gap: var(--space-1);
 }
 
+/* A long field (a squad's heroes) shrinks to a phone's width. */
+.siege-toolbar label,
+.siege-toolbar input {
+  max-width: 100%;
+  min-width: 0;
+}
+
 .siege-waves {
   align-items: end;
   display: grid;
@@ -131,6 +138,7 @@
 }
 
 /* A lineup's row header carries names, not a column label: not small caps. */
+.siege-pool tbody th.label,
 .siege-member tbody th.label {
   color: var(--fg);
   font-size: var(--text-sm);
@@ -288,4 +296,32 @@
 
 .siege-count {
   width: 4rem;
+}
+
+/* Squads from heroes (My best): the lineups found, and the hero list. */
+.siege-lineups {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  list-style: none;
+  margin: var(--space-2) 0;
+  padding: 0;
+}
+
+.siege-lineups li {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+}
+
+.siege-pool {
+  margin-top: var(--space-3);
+}
+
+.siege-pool > summary {
+  cursor: pointer;
+}
+
+.siege-power {
+  text-align: right;
 }

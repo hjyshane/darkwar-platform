@@ -3563,4 +3563,45 @@ export const es: Catalog = {
     'No se pudo cargar la lista de excluidos, así que no se pueden repartir las bases vacías: {error}. Desmarca «Asignar ya las bases vacías» para crear el plan sin eso.',
   'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
     'No se pudo cargar la lista de excluidos, así que el relleno está desactivado: {error}. Colocar miembros a mano sigue funcionando.',
+  // The siege simulator's squads from heroes (0417).
+  'Squads from heroes': 'Escuadrones a partir de héroes',
+  'Builds the squads from the heroes the game has shown in rally lineups and the arena deck, and picks who defends the city. Everybody else stays as the plan has them, and the burn guard still asks for what the city holds today.':
+    'Forma los escuadrones con los héroes que el juego ha mostrado en rallies y en la defensa de arena, y elige quién defiende la ciudad. Los demás siguen como en el plan, y el límite contra el incendio sigue pidiendo lo que la ciudad aguanta hoy.',
+  'The power of {heroes} is not known, so the arena deck stays as the garrison. Type their power below to let them move too.':
+    'No se conoce el poder de {heroes}, así que la defensa de arena se queda como guarnición. Escribe su poder abajo para poder moverlos también.',
+  '{count} heroes known: not enough for a garrison and a squad. Add more below.':
+    '{count} héroes conocidos: no bastan para una guarnición y un escuadrón. Añade más abajo.',
+  'Find the best squads': 'Buscar los mejores escuadrones',
+  'Nothing found that keeps the burn guard. Lower it, or add heroes.':
+    'No se encontró nada que evite que la ciudad arda. Baja el límite o añade héroes.',
+  "Today's squads are already about the best these heroes can do: {best}.":
+    'Los escuadrones de hoy ya son más o menos lo mejor que pueden dar estos héroes: {best}.',
+  "The best found scores {best}. Today's squads cannot be compared: a hero in them has no known power.":
+    'Lo mejor encontrado puntúa {best}. No se puede comparar con los escuadrones de hoy: no se conoce el poder de uno de sus héroes.',
+  "Today's squads, placed as well as they can be, score {today}. The best found scores {best}, {gain} more.":
+    'Los escuadrones de hoy, colocados lo mejor posible, puntúan {today}. Lo mejor encontrado puntúa {best}, un {gain} más.',
+  'Use as my siege squads': 'Usar como mis escuadrones de asedio',
+  "Only {name}'s own account can save these as their squads.":
+    'Solo la cuenta de {name} puede guardarlos como sus escuadrones.',
+  'Squad CP is worked out from hero power and {count} of their own lineups: usually within about 15% of the real one.':
+    'El CP de los escuadrones se calcula con el poder de los héroes y {count} de sus propias formaciones: normalmente a menos de un 15 % del real.',
+  "Squad CP is worked out from hero power at an average player's level: none of their own lineups has been seen.":
+    'El CP de los escuadrones se calcula con el poder de los héroes al nivel de un jugador medio: no se ha visto ninguna de sus formaciones.',
+  '"{text}" is not a hero power: write 6,103,600 or 6.1M.':
+    '"{text}" no es un poder de héroe: escribe 6,103,600 o 6.1M.',
+  'Heroes to build from: {count}': 'Héroes disponibles: {count}',
+  'Each at the power last seen. Correct one, leave one out, or add a hero the game has not shown yet. Kept in this browser.':
+    'Cada uno con el último poder visto. Corrige uno, deja uno fuera o añade un héroe que el juego aún no haya mostrado. Se guarda en este navegador.',
+  'Search heroes': 'Buscar héroes',
+  heroes: 'héroes',
+  Class: 'Clase',
+  Use: 'Usar',
+  'Power of {hero}': 'Poder de {hero}',
+  'Use {hero}': 'Usar {hero}',
+  'Add hero': 'Añadir héroe',
+  'Defends the city': 'Defiende la ciudad',
+  'No squads of {name} are known yet. Build them from heroes below.':
+    'Aún no se conoce ningún escuadrón de {name}. Fórmalos con los héroes de abajo.',
+  'The best found scores {best}. No squads of today to compare it with.':
+    'Lo mejor encontrado puntúa {best}. No hay escuadrones de hoy con los que compararlo.',
 };

@@ -3571,4 +3571,45 @@ export const it: Catalog = {
     "Impossibile caricare l'elenco degli esclusi, quindi le basi vuote non possono essere assegnate: {error}. Deseleziona “Assegna subito le basi vuote” per creare il piano senza.",
   'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
     "Impossibile caricare l'elenco degli esclusi, quindi i riempimenti sono disattivati: {error}. Posizionare i membri a mano funziona ancora.",
+  // The siege simulator's squads from heroes (0417).
+  'Squads from heroes': 'Gruppi dagli eroi',
+  'Builds the squads from the heroes the game has shown in rally lineups and the arena deck, and picks who defends the city. Everybody else stays as the plan has them, and the burn guard still asks for what the city holds today.':
+    "Compone i gruppi con gli eroi che il gioco ha mostrato nei raduni e nella difesa dell'arena, e sceglie chi difende la città. Tutti gli altri restano come nel piano, e il limite contro l'incendio chiede ancora quello che la città regge oggi.",
+  'The power of {heroes} is not known, so the arena deck stays as the garrison. Type their power below to let them move too.':
+    "La potenza di {heroes} non è nota, quindi la difesa dell'arena resta come guarnigione. Scrivi la loro potenza qui sotto per poter spostare anche loro.",
+  '{count} heroes known: not enough for a garrison and a squad. Add more below.':
+    '{count} eroi noti: non bastano per una guarnigione e un gruppo. Aggiungine altri qui sotto.',
+  'Find the best squads': 'Trova i gruppi migliori',
+  'Nothing found that keeps the burn guard. Lower it, or add heroes.':
+    'Non è stato trovato nulla che non faccia bruciare la città. Abbassa il limite o aggiungi eroi.',
+  "Today's squads are already about the best these heroes can do: {best}.":
+    'I gruppi di oggi sono già più o meno il meglio che questi eroi possono fare: {best}.',
+  "The best found scores {best}. Today's squads cannot be compared: a hero in them has no known power.":
+    'Il migliore trovato fa {best} punti. Non si può confrontare con i gruppi di oggi: di un loro eroe non si conosce la potenza.',
+  "Today's squads, placed as well as they can be, score {today}. The best found scores {best}, {gain} more.":
+    'I gruppi di oggi, piazzati al meglio, fanno {today} punti. Il migliore trovato ne fa {best}, {gain} in più.',
+  'Use as my siege squads': "Usa come mie squadre d'assedio",
+  "Only {name}'s own account can save these as their squads.":
+    "Solo l'account di {name} può salvarli come propri gruppi.",
+  'Squad CP is worked out from hero power and {count} of their own lineups: usually within about 15% of the real one.':
+    'Il CP dei gruppi è calcolato dalla potenza degli eroi e da {count} delle sue formazioni: di solito entro circa il 15% di quello reale.',
+  "Squad CP is worked out from hero power at an average player's level: none of their own lineups has been seen.":
+    'Il CP dei gruppi è calcolato dalla potenza degli eroi al livello di un giocatore medio: nessuna delle sue formazioni è stata vista.',
+  '"{text}" is not a hero power: write 6,103,600 or 6.1M.':
+    '"{text}" non è una potenza di eroe: scrivi 6,103,600 o 6.1M.',
+  'Heroes to build from: {count}': 'Eroi da usare: {count}',
+  'Each at the power last seen. Correct one, leave one out, or add a hero the game has not shown yet. Kept in this browser.':
+    "Ognuno con l'ultima potenza vista. Correggine una, escludi un eroe o aggiungine uno che il gioco non ha ancora mostrato. Salvato in questo browser.",
+  'Search heroes': 'Cerca eroi',
+  heroes: 'eroi',
+  Class: 'Classe',
+  Use: 'Usa',
+  'Power of {hero}': 'Potenza di {hero}',
+  'Use {hero}': 'Usa {hero}',
+  'Add hero': 'Aggiungi eroe',
+  'Defends the city': 'Difende la città',
+  'No squads of {name} are known yet. Build them from heroes below.':
+    'Di {name} non si conosce ancora nessun gruppo. Componili dagli eroi qui sotto.',
+  'The best found scores {best}. No squads of today to compare it with.':
+    'Il migliore trovato fa {best} punti. Non ci sono gruppi di oggi con cui confrontarlo.',
 };

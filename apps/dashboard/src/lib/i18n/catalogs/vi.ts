@@ -3530,4 +3530,45 @@ export const vi: Catalog = {
     'Không tải được danh sách loại trừ nên chưa thể chia căn cứ trống: {error}. Bỏ chọn “Phân các căn cứ trống ngay” để tạo kế hoạch mà không chia.',
   'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
     'Không tải được danh sách loại trừ nên tính năng tự điền đã tắt: {error}. Vẫn có thể xếp thành viên bằng tay.',
+  // The siege simulator's squads from heroes (0417).
+  'Squads from heroes': 'Đội từ anh hùng',
+  'Builds the squads from the heroes the game has shown in rally lineups and the arena deck, and picks who defends the city. Everybody else stays as the plan has them, and the burn guard still asks for what the city holds today.':
+    'Lập đội từ các anh hùng mà game đã cho thấy trong đội hình tập kết và đội hình thủ đấu trường, đồng thời chọn ai giữ thành. Những người khác giữ như kế hoạch, và mức chống cháy vẫn đòi hỏi những đợt mà thành giữ được hôm nay.',
+  'The power of {heroes} is not known, so the arena deck stays as the garrison. Type their power below to let them move too.':
+    'Chưa biết sức mạnh của {heroes}, nên đội hình thủ đấu trường vẫn là quân đồn trú. Hãy nhập sức mạnh của họ bên dưới để có thể chuyển cả họ.',
+  '{count} heroes known: not enough for a garrison and a squad. Add more below.':
+    'Biết {count} anh hùng: chưa đủ cho một quân đồn trú và một đội. Hãy thêm bên dưới.',
+  'Find the best squads': 'Tìm đội tốt nhất',
+  'Nothing found that keeps the burn guard. Lower it, or add heroes.':
+    'Không tìm được cách nào giữ thành không cháy. Hãy hạ mức đó hoặc thêm anh hùng.',
+  "Today's squads are already about the best these heroes can do: {best}.":
+    'Các đội hiện nay đã gần như tốt nhất mà những anh hùng này làm được: {best}.',
+  "The best found scores {best}. Today's squads cannot be compared: a hero in them has no known power.":
+    'Kết quả tốt nhất tìm được là {best} điểm. Không so được với các đội hiện nay: có anh hùng trong đó chưa biết sức mạnh.',
+  "Today's squads, placed as well as they can be, score {today}. The best found scores {best}, {gain} more.":
+    'Các đội hiện nay, khi bố trí tốt nhất, được {today} điểm. Kết quả tốt nhất tìm được là {best}, cao hơn {gain}.',
+  'Use as my siege squads': 'Dùng làm đội công thành của tôi',
+  "Only {name}'s own account can save these as their squads.":
+    'Chỉ tài khoản của chính {name} mới lưu được các đội này làm đội của mình.',
+  'Squad CP is worked out from hero power and {count} of their own lineups: usually within about 15% of the real one.':
+    'CP của đội được tính từ sức mạnh anh hùng và {count} đội hình của chính họ: thường lệch không quá khoảng 15% so với thực tế.',
+  "Squad CP is worked out from hero power at an average player's level: none of their own lineups has been seen.":
+    'CP của đội được tính từ sức mạnh anh hùng theo mức của người chơi trung bình: chưa thấy đội hình nào của chính họ.',
+  '"{text}" is not a hero power: write 6,103,600 or 6.1M.':
+    '"{text}" không phải là sức mạnh anh hùng: hãy viết 6,103,600 hoặc 6.1M.',
+  'Heroes to build from: {count}': 'Anh hùng có thể dùng: {count}',
+  'Each at the power last seen. Correct one, leave one out, or add a hero the game has not shown yet. Kept in this browser.':
+    'Mỗi người theo sức mạnh thấy gần nhất. Bạn có thể sửa, bỏ bớt, hoặc thêm anh hùng mà game chưa cho thấy. Lưu trong trình duyệt này.',
+  'Search heroes': 'Tìm anh hùng',
+  heroes: 'anh hùng',
+  Class: 'Lớp',
+  Use: 'Dùng',
+  'Power of {hero}': 'Sức mạnh của {hero}',
+  'Use {hero}': 'Dùng {hero}',
+  'Add hero': 'Thêm anh hùng',
+  'Defends the city': 'Giữ thành',
+  'No squads of {name} are known yet. Build them from heroes below.':
+    'Chưa biết đội nào của {name}. Hãy lập đội từ anh hùng bên dưới.',
+  'The best found scores {best}. No squads of today to compare it with.':
+    'Kết quả tốt nhất tìm được là {best} điểm. Không có đội hiện nay để so sánh.',
 };

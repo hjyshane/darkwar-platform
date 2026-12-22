@@ -3512,4 +3512,45 @@ export const ko: Catalog = {
     '뺄 멤버 목록을 불러오지 못해 빈 기지를 배정할 수 없습니다: {error}. 「빈 기지를 지금 배정」을 끄면 배정하지 않고 계획을 만들 수 있습니다.',
   'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.':
     '뺄 멤버 목록을 불러오지 못해 자동 채우기를 껐습니다: {error}. 멤버를 직접 배치하는 것은 됩니다.',
+  // The siege simulator's squads from heroes (0417).
+  'Squads from heroes': '영웅으로 부대 짜기',
+  'Builds the squads from the heroes the game has shown in rally lineups and the arena deck, and picks who defends the city. Everybody else stays as the plan has them, and the burn guard still asks for what the city holds today.':
+    '게임이 집결 라인업과 아레나 방어덱에서 보여 준 영웅들로 부대를 짜고, 누가 도시를 지킬지도 골라요. 다른 사람은 계획 그대로 두고, 불 안 타기 기준은 지금 도시가 막는 웨이브를 그대로 요구해요.',
+  'The power of {heroes} is not known, so the arena deck stays as the garrison. Type their power below to let them move too.':
+    '{heroes}의 전투력을 몰라서 아레나 방어덱을 그대로 수비대로 둬요. 아래에 전투력을 적으면 이 영웅들도 옮겨 볼 수 있어요.',
+  '{count} heroes known: not enough for a garrison and a squad. Add more below.':
+    '아는 영웅이 {count}명이라 수비대와 부대를 짜기에 모자라요. 아래에서 더 추가하세요.',
+  'Find the best squads': '최적 부대 찾기',
+  'Nothing found that keeps the burn guard. Lower it, or add heroes.':
+    '불 안 타기 기준을 지키는 조합을 찾지 못했어요. 기준을 낮추거나 영웅을 추가하세요.',
+  "Today's squads are already about the best these heroes can do: {best}.":
+    '지금 부대가 이 영웅들로 낼 수 있는 최고에 이미 가까워요: {best}.',
+  "The best found scores {best}. Today's squads cannot be compared: a hero in them has no known power.":
+    '찾은 최고 점수는 {best}이에요. 지금 부대에 전투력을 모르는 영웅이 있어 비교할 수 없어요.',
+  "Today's squads, placed as well as they can be, score {today}. The best found scores {best}, {gain} more.":
+    '지금 부대를 가장 잘 배치하면 {today}점, 찾은 최고 조합은 {best}점으로 {gain} 높아요.',
+  'Use as my siege squads': '내 시즈 부대로 쓰기',
+  "Only {name}'s own account can save these as their squads.":
+    '{name} 님 본인 계정만 이 부대를 저장할 수 있어요.',
+  'Squad CP is worked out from hero power and {count} of their own lineups: usually within about 15% of the real one.':
+    '부대 CP는 영웅 전투력과 본인 라인업 {count}개로 계산해요. 보통 실제 값과 15% 안쪽이에요.',
+  "Squad CP is worked out from hero power at an average player's level: none of their own lineups has been seen.":
+    '본인 라인업을 본 적이 없어서, 부대 CP는 평균적인 플레이어 수준으로 영웅 전투력에서 계산해요.',
+  '"{text}" is not a hero power: write 6,103,600 or 6.1M.':
+    '"{text}"은(는) 영웅 전투력이 아니에요. 6,103,600이나 6.1M처럼 적으세요.',
+  'Heroes to build from: {count}': '쓸 수 있는 영웅: {count}명',
+  'Each at the power last seen. Correct one, leave one out, or add a hero the game has not shown yet. Kept in this browser.':
+    '마지막으로 본 전투력이에요. 값을 고치거나, 영웅을 빼거나, 게임이 아직 보여 주지 않은 영웅을 추가할 수 있어요. 이 브라우저에만 저장돼요.',
+  'Search heroes': '영웅 검색',
+  heroes: '영웅',
+  Class: '병종',
+  Use: '사용',
+  'Power of {hero}': '{hero} 전투력',
+  'Use {hero}': '{hero} 사용',
+  'Add hero': '영웅 추가',
+  'Defends the city': '도시 수비',
+  'No squads of {name} are known yet. Build them from heroes below.':
+    '{name} 님의 부대를 아직 몰라요. 아래에서 영웅으로 부대를 짜 보세요.',
+  'The best found scores {best}. No squads of today to compare it with.':
+    '찾은 최고 점수는 {best}이에요. 비교할 지금 부대가 없어요.',
 };

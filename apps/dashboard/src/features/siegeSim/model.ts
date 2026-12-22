@@ -182,6 +182,10 @@ export interface Member {
   gFull: number | null;
   /** Garrison CP with every other squad out, in G; null = same as gFull. */
   gOut: number | null;
+  /** The garrison the burn guard answers to, in G, when it is not gFull: a
+   * lineup rebuilt from heroes (heroSquads.ts) is held to what the city holds
+   * TODAY, or a weaker new garrison would loosen its own guard. */
+  guardFull?: number;
   /** How many squads they may have out at once: 3, or 4 with the monthly pass. */
   maxOut: 3 | 4;
   /** Where maxOut came from: `game` (four marches seen out at once lately, or
@@ -339,8 +343,9 @@ export function guardOk(
     return true;
   }
   const garrison = garrisonFor(member, sent) ?? 0;
+  const full = member.guardFull ?? member.gFull;
   for (const wave of wavesOf(params, phase)) {
-    const alone = pClear((member.gFull * 1e9) / wave.zombieCp, params);
+    const alone = pClear((full * 1e9) / wave.zombieCp, params);
     const after = pClear((garrison * 1e9) / wave.zombieCp, params);
     if (alone >= params.guard && after < params.guard - 1e-9) {
       return false;
