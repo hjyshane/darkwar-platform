@@ -1,0 +1,178 @@
+/* Tools › Text studio. Tokens from index.css only. Imported from
+ * TextStudioPage, never from index.css. */
+
+.text-studio__body {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+@media (max-width: 900px) {
+  .text-studio__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.text-studio__editor,
+.text-studio__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.text-studio__side h3 {
+  margin: 0;
+}
+
+.text-studio__toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.text-studio__toolbar > button {
+  min-width: 2rem;
+}
+
+.text-studio__sep {
+  align-self: stretch;
+  border-left: 1px solid var(--border);
+  margin: 0 var(--space-1);
+}
+
+.text-studio__size {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.text-studio__size input {
+  width: 4.5rem;
+}
+
+.text-studio__swatch {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  height: 1.75rem;
+  min-width: 1.75rem;
+  padding: 0;
+  width: 1.75rem;
+}
+
+.text-studio__picker input {
+  block-size: 1.75rem;
+  inline-size: 2.5rem;
+  padding: 0;
+}
+
+.text-studio__code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  min-height: 12rem;
+  resize: vertical;
+  width: 100%;
+}
+
+.text-studio__under {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.text-studio__under .subtle {
+  flex: 1 1 auto;
+}
+
+.text-studio__problems {
+  background: var(--warn-bg);
+  border-radius: var(--radius-md);
+  color: var(--warn-fg);
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-3);
+}
+
+.text-studio__problems ul {
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-4);
+}
+
+.text-studio__problems code,
+.text-studio__problems li {
+  overflow-wrap: anywhere;
+}
+
+/* The game draws on a dark panel in white; the preview does too, whatever
+ * the dashboard's own theme, so a colour reads as it will in the game. */
+.text-studio__preview {
+  background: #1d232c;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: #f2f2f2;
+  font-size: 1rem;
+  line-height: 1.35;
+  min-height: 8rem;
+  overflow-wrap: anywhere;
+  padding: var(--space-3);
+}
+
+.text-studio__line {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.text-studio__line--center {
+  text-align: center;
+}
+
+.text-studio__line--right {
+  text-align: right;
+}
+
+.text-studio__line--justified {
+  text-align: justify;
+}
+
+.text-studio__saved {
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+.text-studio__saved p {
+  margin: 0;
+}
+
+.text-studio__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.text-studio__list button[aria-pressed="true"] {
+  border-color: var(--gold);
+}
+
+.text-studio__save {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.text-studio__save label {
+  display: flex;
+  flex: 1 1 10rem;
+  flex-direction: column;
+  font-size: var(--text-sm);
+  gap: 2px;
+}

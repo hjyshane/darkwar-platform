@@ -3443,4 +3443,51 @@ export const ko: Catalog = {
     '결투에서도 점수가 오르는 다음 슬롯: {day} 서버 시간 {time}{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     '여기서도 점수가 오르는 Survival Preparedness 슬롯: {slots}.',
+  'Game orange': '게임 주황',
+  Red: '빨강',
+  Gold: '금색',
+  'Sky blue': '하늘색',
+  Violet: '보라',
+  Pink: '분홍',
+  White: '흰색',
+  '{tag} is never closed: it runs to the end of the text.':
+    '{tag}이(가) 닫히지 않았어요: 글 끝까지 적용됩니다.',
+  '{tag} closes nothing that is open. The game hides it.':
+    '{tag}이(가) 닫을 태그가 없어요. 게임에서는 보이지 않습니다.',
+  '{tag}: the game does not read that colour, and shows the tag as text.':
+    '{tag}: 게임이 읽지 못하는 색이라 태그가 글자로 보입니다.',
+  '{tag}: the game does not read that size, and shows the tag as text.':
+    '{tag}: 게임이 읽지 못하는 크기라 태그가 글자로 보입니다.',
+  '{tag}: use left, center, right or justified.':
+    '{tag}: left, center, right, justified 중 하나를 쓰세요.',
+  'Text studio': '글자 편집기',
+  'Write an alliance description or notice with the game’s colour and size codes. Select some text, press a button, and the code goes around it; paste a code from the game to see it and to find what is wrong with it. Copy the result into the game.':
+    '게임의 색·크기 코드로 연맹 소개나 공지를 씁니다. 글자를 고르고 버튼을 누르면 코드가 둘러싸이고, 게임에서 가져온 코드를 붙여 넣으면 어떻게 보이는지와 무엇이 틀렸는지 알려 줍니다. 결과를 복사해 게임에 붙여 넣으세요.',
+  Formatting: '서식',
+  Underline: '밑줄',
+  'Strike through': '취소선',
+  'Align left': '왼쪽 정렬',
+  Centre: '가운데 정렬',
+  'Align right': '오른쪽 정렬',
+  Size: '크기',
+  'Set size': '크기 적용',
+  'Clear codes': '코드 지우기',
+  'Colour: {name}': '색: {name}',
+  'Pick a colour': '색 고르기',
+  'Set colour {hex}': '{hex} 색 적용',
+  '{count} characters with the codes · {visible} shown':
+    '코드 포함 {count}자 · 보이는 글자 {visible}자',
+  'Copy the code': '코드 복사',
+  'Close the open tags and drop the stray ones': '열린 태그는 닫고 남는 태그는 지우기',
+  'Close to the game, not exact: the game’s own font and the width of its box are not reproduced. Size {base} is drawn as this box’s normal size.':
+    '게임과 비슷하지만 똑같지는 않아요: 게임의 글꼴과 글상자 폭은 재현하지 않습니다. 크기 {base}를 이 상자의 기본 크기로 그립니다.',
+  'Replace the text in the box with “{name}”?': '상자의 글을 “{name}”(으)로 바꿀까요?',
+  'Saved texts': '저장한 글',
+  'Kept for the alliance’s officers. Pressing one puts it in the box.':
+    '연맹 간부용으로 보관합니다. 누르면 상자에 들어갑니다.',
+  'Find a saved text': '저장한 글 찾기',
+  'Find a saved text…': '저장한 글 찾기…',
+  'Save as new': '새로 저장',
+  'Save changes to “{name}”': '“{name}”에 변경 저장',
+  'Delete the saved text “{name}”?': '저장한 글 “{name}”을(를) 지울까요?',
 };

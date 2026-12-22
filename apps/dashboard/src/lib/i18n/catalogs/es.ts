@@ -3492,4 +3492,51 @@ export const es: Catalog = {
     'Próxima franja que también puntúa en el Duel: {day} {time} hora del servidor{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Franjas de Survival Preparedness que también puntúan aquí: {slots}.',
+  'Game orange': 'Naranja del juego',
+  Red: 'Rojo',
+  Gold: 'Dorado',
+  'Sky blue': 'Celeste',
+  Violet: 'Violeta',
+  Pink: 'Rosa',
+  White: 'Blanco',
+  '{tag} is never closed: it runs to the end of the text.':
+    '{tag} nunca se cierra: se aplica hasta el final del texto.',
+  '{tag} closes nothing that is open. The game hides it.':
+    '{tag} no cierra nada abierto. El juego lo oculta.',
+  '{tag}: the game does not read that colour, and shows the tag as text.':
+    '{tag}: el juego no lee ese color y muestra la etiqueta como texto.',
+  '{tag}: the game does not read that size, and shows the tag as text.':
+    '{tag}: el juego no lee ese tamaño y muestra la etiqueta como texto.',
+  '{tag}: use left, center, right or justified.': '{tag}: usa left, center, right o justified.',
+  'Text studio': 'Estudio de texto',
+  'Write an alliance description or notice with the game’s colour and size codes. Select some text, press a button, and the code goes around it; paste a code from the game to see it and to find what is wrong with it. Copy the result into the game.':
+    'Escribe una descripción o un aviso de alianza con los códigos de color y tamaño del juego. Selecciona texto, pulsa un botón y el código lo rodea; pega un código del juego para verlo y encontrar qué falla. Copia el resultado en el juego.',
+  Formatting: 'Formato',
+  Underline: 'Subrayado',
+  'Strike through': 'Tachado',
+  'Align left': 'Alinear a la izquierda',
+  Centre: 'Centrar',
+  'Align right': 'Alinear a la derecha',
+  Size: 'Tamaño',
+  'Set size': 'Aplicar tamaño',
+  'Clear codes': 'Quitar códigos',
+  'Colour: {name}': 'Color: {name}',
+  'Pick a colour': 'Elegir un color',
+  'Set colour {hex}': 'Aplicar el color {hex}',
+  '{count} characters with the codes · {visible} shown':
+    '{count} caracteres con los códigos · {visible} visibles',
+  'Copy the code': 'Copiar el código',
+  'Close the open tags and drop the stray ones':
+    'Cerrar las etiquetas abiertas y quitar las sueltas',
+  'Close to the game, not exact: the game’s own font and the width of its box are not reproduced. Size {base} is drawn as this box’s normal size.':
+    'Parecido al juego, no idéntico: no se reproducen la fuente del juego ni el ancho de su cuadro. El tamaño {base} se dibuja como el tamaño normal de este cuadro.',
+  'Replace the text in the box with “{name}”?': '¿Sustituir el texto del cuadro por “{name}”?',
+  'Saved texts': 'Textos guardados',
+  'Kept for the alliance’s officers. Pressing one puts it in the box.':
+    'Guardados para los oficiales de la alianza. Al pulsar uno, va al cuadro.',
+  'Find a saved text': 'Buscar un texto guardado',
+  'Find a saved text…': 'Buscar un texto guardado…',
+  'Save as new': 'Guardar como nuevo',
+  'Save changes to “{name}”': 'Guardar cambios en “{name}”',
+  'Delete the saved text “{name}”?': '¿Eliminar el texto guardado “{name}”?',
 };

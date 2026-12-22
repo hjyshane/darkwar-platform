@@ -3509,4 +3509,52 @@ export const fr: Catalog = {
     'Prochain créneau qui compte aussi pour le Duel : {day} {time} heure du serveur{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Créneaux de Survival Preparedness qui comptent aussi ici : {slots}.',
+  'Game orange': 'Orange du jeu',
+  Red: 'Rouge',
+  Gold: 'Or',
+  'Sky blue': 'Bleu ciel',
+  Violet: 'Violet',
+  Pink: 'Rose',
+  White: 'Blanc',
+  '{tag} is never closed: it runs to the end of the text.':
+    "{tag} n'est jamais fermé : il s'applique jusqu'à la fin du texte.",
+  '{tag} closes nothing that is open. The game hides it.':
+    "{tag} ne ferme rien d'ouvert. Le jeu le masque.",
+  '{tag}: the game does not read that colour, and shows the tag as text.':
+    '{tag} : le jeu ne lit pas cette couleur et affiche la balise comme du texte.',
+  '{tag}: the game does not read that size, and shows the tag as text.':
+    '{tag} : le jeu ne lit pas cette taille et affiche la balise comme du texte.',
+  '{tag}: use left, center, right or justified.':
+    '{tag} : utilisez left, center, right ou justified.',
+  'Text studio': 'Atelier de texte',
+  'Write an alliance description or notice with the game’s colour and size codes. Select some text, press a button, and the code goes around it; paste a code from the game to see it and to find what is wrong with it. Copy the result into the game.':
+    "Rédigez une description ou une annonce d'alliance avec les codes de couleur et de taille du jeu. Sélectionnez du texte, appuyez sur un bouton et le code l'entoure ; collez un code du jeu pour le voir et repérer ce qui ne va pas. Copiez le résultat dans le jeu.",
+  Formatting: 'Mise en forme',
+  Underline: 'Souligné',
+  'Strike through': 'Barré',
+  'Align left': 'Aligner à gauche',
+  Centre: 'Centrer',
+  'Align right': 'Aligner à droite',
+  Size: 'Taille',
+  'Set size': 'Appliquer la taille',
+  'Clear codes': 'Effacer les codes',
+  'Colour: {name}': 'Couleur : {name}',
+  'Pick a colour': 'Choisir une couleur',
+  'Set colour {hex}': 'Appliquer la couleur {hex}',
+  '{count} characters with the codes · {visible} shown':
+    '{count} caractères avec les codes · {visible} affichés',
+  'Copy the code': 'Copier le code',
+  'Close the open tags and drop the stray ones':
+    'Fermer les balises ouvertes et retirer les orphelines',
+  'Close to the game, not exact: the game’s own font and the width of its box are not reproduced. Size {base} is drawn as this box’s normal size.':
+    'Proche du jeu, pas identique : la police du jeu et la largeur de sa zone ne sont pas reproduites. La taille {base} est dessinée à la taille normale de ce cadre.',
+  'Replace the text in the box with “{name}”?': 'Remplacer le texte du cadre par « {name} » ?',
+  'Saved texts': 'Textes enregistrés',
+  'Kept for the alliance’s officers. Pressing one puts it in the box.':
+    "Conservés pour les officiers de l'alliance. En appuyer un le place dans le cadre.",
+  'Find a saved text': 'Trouver un texte enregistré',
+  'Find a saved text…': 'Trouver un texte enregistré…',
+  'Save as new': 'Enregistrer comme nouveau',
+  'Save changes to “{name}”': 'Enregistrer les modifications de « {name} »',
+  'Delete the saved text “{name}”?': 'Supprimer le texte enregistré « {name} » ?',
 };

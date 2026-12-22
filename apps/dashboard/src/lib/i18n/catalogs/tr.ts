@@ -3469,4 +3469,51 @@ export const tr: Catalog = {
     'Duel için de puan kazandıran sonraki dilim: {day} {time} sunucu saati{local}, {name}.',
   'Survival Preparedness slots that also score here: {slots}.':
     'Burada da puan kazandıran Survival Preparedness dilimleri: {slots}.',
+  'Game orange': 'Oyun turuncusu',
+  Red: 'Kırmızı',
+  Gold: 'Altın',
+  'Sky blue': 'Gök mavisi',
+  Violet: 'Mor',
+  Pink: 'Pembe',
+  White: 'Beyaz',
+  '{tag} is never closed: it runs to the end of the text.':
+    '{tag} hiç kapatılmamış: metnin sonuna kadar uygulanır.',
+  '{tag} closes nothing that is open. The game hides it.':
+    '{tag} açık olan hiçbir şeyi kapatmıyor. Oyun bunu gizler.',
+  '{tag}: the game does not read that colour, and shows the tag as text.':
+    '{tag}: oyun bu rengi okuyamaz ve etiketi metin olarak gösterir.',
+  '{tag}: the game does not read that size, and shows the tag as text.':
+    '{tag}: oyun bu boyutu okuyamaz ve etiketi metin olarak gösterir.',
+  '{tag}: use left, center, right or justified.':
+    '{tag}: left, center, right veya justified kullanın.',
+  'Text studio': 'Metin stüdyosu',
+  'Write an alliance description or notice with the game’s colour and size codes. Select some text, press a button, and the code goes around it; paste a code from the game to see it and to find what is wrong with it. Copy the result into the game.':
+    'Oyunun renk ve boyut kodlarıyla bir ittifak açıklaması veya duyurusu yazın. Metni seçip bir düğmeye basın, kod etrafına eklenir; oyundan bir kod yapıştırarak nasıl göründüğünü ve neyin yanlış olduğunu görün. Sonucu oyuna kopyalayın.',
+  Formatting: 'Biçim',
+  Underline: 'Altı çizili',
+  'Strike through': 'Üstü çizili',
+  'Align left': 'Sola hizala',
+  Centre: 'Ortala',
+  'Align right': 'Sağa hizala',
+  Size: 'Boyut',
+  'Set size': 'Boyutu uygula',
+  'Clear codes': 'Kodları temizle',
+  'Colour: {name}': 'Renk: {name}',
+  'Pick a colour': 'Renk seç',
+  'Set colour {hex}': '{hex} rengini uygula',
+  '{count} characters with the codes · {visible} shown':
+    'Kodlarla {count} karakter · {visible} görünür',
+  'Copy the code': 'Kodu kopyala',
+  'Close the open tags and drop the stray ones': 'Açık etiketleri kapat, fazlalıkları kaldır',
+  'Close to the game, not exact: the game’s own font and the width of its box are not reproduced. Size {base} is drawn as this box’s normal size.':
+    'Oyuna yakın ama birebir değil: oyunun yazı tipi ve kutu genişliği yeniden üretilmez. {base} boyutu bu kutunun normal boyutu olarak çizilir.',
+  'Replace the text in the box with “{name}”?': 'Kutudaki metin “{name}” ile değiştirilsin mi?',
+  'Saved texts': 'Kayıtlı metinler',
+  'Kept for the alliance’s officers. Pressing one puts it in the box.':
+    'İttifak yetkilileri için saklanır. Birine basınca kutuya yerleşir.',
+  'Find a saved text': 'Kayıtlı metin bul',
+  'Find a saved text…': 'Kayıtlı metin bul…',
+  'Save as new': 'Yeni olarak kaydet',
+  'Save changes to “{name}”': '“{name}” değişikliklerini kaydet',
+  'Delete the saved text “{name}”?': 'Kayıtlı metin “{name}” silinsin mi?',
 };
