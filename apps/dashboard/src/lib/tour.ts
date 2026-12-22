@@ -586,14 +586,10 @@ export const PAGE_GUIDES: Partial<Record<Route, Guide>> = {
         body: 'Type what you are looking for; only the settings you may change are listed.',
       },
       {
-        anchor: ['settings-groups'],
+        // In the sidebar; on a phone, behind the menu button.
+        anchor: ['settings-groups', 'menu-button'],
         title: 'Groups',
         body: 'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.',
-      },
-      {
-        anchor: ['settings-sections'],
-        title: 'Sections',
-        body: 'The settings in this group, one screen each.',
       },
       {
         anchor: ['settings-view-as'],

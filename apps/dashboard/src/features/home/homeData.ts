@@ -4,6 +4,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
+import { SOULSTONE_BOARD } from '../alarms/gameEvents';
 import { objectiveLabel } from '../blackGold/bgbPlan';
 
 export interface MyPlayer {
@@ -79,6 +80,34 @@ export function useMyBlackGold(playerId: string | null) {
               }
             : null,
       };
+    },
+  });
+}
+
+/** The Soulstone Scramble's hours as an officer entered them on the Alarms page:
+ * anything on its own board, or named for it on another. The game tells the
+ * alliance's pick only in the record of a war already fought (0388). */
+export function useSoulstoneTimes() {
+  return useQuery({
+    queryKey: ['home', 'soulstone-times'],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await supabase
+        .from('schedule_events')
+        .select('schedule_event_id, title, starts_at, ends_at')
+        .eq('hidden', false)
+        .or(`category.eq.${SOULSTONE_BOARD},title.ilike.*soul*stone*`)
+        .gte('starts_at', since)
+        .order('starts_at')
+        .limit(10);
+      if (error) throw new Error(`soulstone times query failed: ${error.message}`);
+      return data.map((row) => ({
+        id: row.schedule_event_id,
+        title: row.title,
+        startsAt: row.starts_at,
+        endsAt: row.ends_at,
+      }));
     },
   });
 }

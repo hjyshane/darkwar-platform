@@ -247,6 +247,7 @@ export const ko: Catalog = {
   'All alliances': '모든 연맹',
   'All classes': '모든 병종',
   'All day': '종일',
+  'Time not set yet': '시간 미정',
   'All guides': '모든 가이드',
   'All notices': '모든 공지',
   'All notices →': '모든 공지 →',
@@ -2544,7 +2545,6 @@ export const ko: Catalog = {
   Groups: '그룹',
   'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.':
     '설정은 하려는 일별로 나뉘어 있어요: 접근 권한, 연맹, 화면, 운영, 그리고 모든 연맹이 함께 쓰는 것.',
-  'The settings in this group, one screen each.': '이 그룹의 설정이에요. 하나에 한 화면씩이에요.',
   'View as': '다른 역할로 보기',
   'See the site as another role does, to check what they can open. A banner on every screen brings you back.':
     '다른 역할에게 사이트가 어떻게 보이는지 확인해요. 모든 화면에 뜨는 배너로 돌아올 수 있어요.',

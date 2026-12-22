@@ -233,7 +233,7 @@ function Comparison({
 
   return (
     <>
-      <div className="table-scroll">
+      <div className="table-wrap">
         <table className="server-clash-table">
           <thead>
             <tr>
@@ -290,7 +290,7 @@ function AllianceTable({ rows }: { rows: ClashAlliance[] }) {
     return <p className="empty">No alliance on the board.</p>;
   }
   return (
-    <div className="table-scroll">
+    <div className="table-wrap">
       <table>
         <thead>
           <tr>
@@ -353,7 +353,7 @@ function PlayerTable({ rows }: { rows: ClashPlayer[] }) {
   const shown = rows.slice(0, PLAYERS_SHOWN);
   return (
     <>
-      <div className="table-scroll">
+      <div className="table-wrap">
         <table>
           <thead>
             <tr>

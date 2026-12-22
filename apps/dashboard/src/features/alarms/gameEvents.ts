@@ -84,6 +84,9 @@ const gameBoard = (category: string): BoardSeed => {
   return seed;
 };
 
+/** The alliance's own board for the Soulstone Scramble's hour. */
+export const SOULSTONE_BOARD = 'soulstone-scramble';
+
 /** One event in the add form's list. */
 export interface GameEventChoice {
   key: string;
@@ -113,6 +116,13 @@ export const GAME_EVENTS: readonly GameEventChoice[] = [
     board: { category: 'server-clash', label: 'Server Clash', kind: 'point' },
   },
   { key: 'zombie_siege', title: 'Zombie Siege', board: gameBoard('game_zombie_siege') },
+  {
+    // Home shows this board's hour (useSoulstoneTimes): the game tells the
+    // alliance's pick only once the war is over.
+    key: 'soulstone',
+    title: 'Soulstone Scramble',
+    board: { category: SOULSTONE_BOARD, label: 'Soulstone Scramble', kind: 'point' },
+  },
   {
     key: 'season',
     title: 'Season event',

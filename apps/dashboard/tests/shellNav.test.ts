@@ -393,10 +393,14 @@ describe('buildNav', () => {
   });
 });
 
+const ADMIN_AT = { group: 'access' as const, section: null, sectionsOf: () => [] };
+
 describe('buildFooter and breadcrumb', () => {
   it('offers Settings to admins only', () => {
-    expect(buildFooter('overview', false).map((item) => item.label)).toEqual(['My account']);
-    expect(buildFooter('overview', true).map((item) => item.label)).toEqual([
+    expect(buildFooter('overview', false, ADMIN_AT).map((item) => item.label)).toEqual([
+      'My account',
+    ]);
+    expect(buildFooter('overview', true, ADMIN_AT).map((item) => item.label)).toEqual([
       'Settings',
       'My account',
     ]);
@@ -404,7 +408,7 @@ describe('buildFooter and breadcrumb', () => {
 
   it('says the group and the screen, or just the screen when it has no group', () => {
     const at = (route: Route, ctx = base) =>
-      breadcrumb(buildNav(ctx({ route })), buildFooter(route, true), route);
+      breadcrumb(buildNav(ctx({ route })), buildFooter(route, true, ADMIN_AT), route);
 
     expect(at('home')).toEqual(['Menu', 'Home']);
     // A screen filed under an entry is named after it: Hive too, since

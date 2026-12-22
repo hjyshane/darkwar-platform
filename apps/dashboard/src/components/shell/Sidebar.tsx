@@ -1,9 +1,60 @@
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n';
 import type { MenuEditRef } from '../../lib/menuOverrides';
-import type { NavGroup, NavItem } from '../../lib/shellNav';
+import type { NavChild, NavGroup, NavItem } from '../../lib/shellNav';
 import { MenuEditControls, ResetMenuButton, editKeys } from './MenuEdit';
 import { Icon } from './icons';
+import { PHONE_QUERY } from './useFoldedBar';
+
+/** A list opened at the foot of the menu unfolds below the screen: bring it in.
+ * Its own line stays in view when the list is taller than the menu. */
+function showOpened(button: HTMLElement) {
+  requestAnimationFrame(() => {
+    button.parentElement?.scrollIntoView?.({ block: 'nearest' });
+    button.scrollIntoView?.({ block: 'nearest' });
+  });
+}
+
+/** A line that folds onto a third level: a Settings group and its settings. */
+function Fold({ child, list }: { child: NavChild; list: readonly NavChild[] }) {
+  const [manual, setManual] = useState<boolean | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `current` is the trigger
+  useEffect(() => setManual(null), [child.current]);
+  const open = manual ?? child.current;
+  return (
+    <>
+      <button
+        aria-expanded={open}
+        className="shell-sublink"
+        onClick={(event) => {
+          setManual(!open);
+          if (!open) showOpened(event.currentTarget);
+        }}
+        type="button"
+      >
+        {child.label}
+        <span aria-hidden="true" className="shell-caret" data-open={open}>
+          <Icon name="chevron" size={12} />
+        </span>
+      </button>
+      {open && (
+        <ul className="shell-sub">
+          {list.map((entry) => (
+            <li key={entry.key}>
+              <a
+                aria-current={entry.current ? 'page' : undefined}
+                className="shell-sublink"
+                href={entry.href}
+              >
+                {entry.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
 
 function Entry({
   item,
@@ -45,7 +96,10 @@ function Entry({
           aria-current={item.current ? 'page' : undefined}
           aria-expanded={open}
           className="shell-link"
-          onClick={() => setManual(!open)}
+          onClick={(event) => {
+            setManual(!open);
+            if (!open) showOpened(event.currentTarget);
+          }}
           type="button"
         >
           {inner}
@@ -74,13 +128,17 @@ function Entry({
         <ul className="shell-sub">
           {item.children.map((child) => (
             <li className={child.hidden === true ? 'menu-hidden' : undefined} key={child.key}>
-              <a
-                aria-current={child.current ? 'page' : undefined}
-                className="shell-sublink"
-                href={child.href}
-              >
-                {child.label}
-              </a>
+              {child.fold !== undefined && child.fold.length > 0 ? (
+                <Fold child={child} list={child.fold} />
+              ) : (
+                <a
+                  aria-current={child.current ? 'page' : undefined}
+                  className="shell-sublink"
+                  href={child.href}
+                >
+                  {child.label}
+                </a>
+              )}
               {editing && child.edit !== undefined && (
                 <MenuEditControls
                   edit={child.edit}
@@ -97,12 +155,10 @@ function Entry({
   );
 }
 
-const NARROW = '(max-width: 56rem)';
-
 function useNarrow(): boolean {
-  const [narrow, setNarrow] = useState(() => window.matchMedia?.(NARROW).matches ?? false);
+  const [narrow, setNarrow] = useState(() => window.matchMedia?.(PHONE_QUERY).matches ?? false);
   useEffect(() => {
-    const query = window.matchMedia?.(NARROW);
+    const query = window.matchMedia?.(PHONE_QUERY);
     if (query === undefined) return;
     const onChange = () => setNarrow(query.matches);
     query.addEventListener('change', onChange);
@@ -134,12 +190,13 @@ export function Sidebar({
   // must not wait on a collapse the admin cannot see or undo there.
   const narrow = useNarrow();
   const editable = editing && (!collapsed || narrow);
-  const nav = useRef<HTMLElement>(null);
+  const sidebar = useRef<HTMLElement>(null);
   const t = useT();
   const here = [...groups.flatMap((group) => group.items), ...footer]
-    .map(
-      (item) => `${item.key}:${item.current}:${item.children?.find((child) => child.current)?.key}`,
-    )
+    .map((item) => {
+      const child = item.children?.find((entry) => entry.current);
+      return `${item.key}:${item.current}:${child?.key}:${child?.fold?.find((entry) => entry.current)?.key}`;
+    })
     .join('|');
 
   // On a phone the list scrolls inside the drawer, and the open screen's tabs
@@ -147,20 +204,20 @@ export function Sidebar({
   // address changes. `nearest` leaves the list alone when it is already seen.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `here` is the trigger
   useEffect(() => {
-    const open = nav.current?.querySelector('.shell-sublink[aria-current="page"]');
-    const target = open ?? nav.current?.querySelector('.shell-link[aria-current="page"]');
+    const open = sidebar.current?.querySelector('.shell-sublink[aria-current="page"]');
+    const target = open ?? sidebar.current?.querySelector('.shell-link[aria-current="page"]');
     target?.scrollIntoView?.({ block: 'nearest' });
   }, [here]);
 
   return (
-    <aside className="shell-sidebar">
+    <aside className="shell-sidebar" ref={sidebar}>
       <a className="shell-brand" href="#/" title={collapsed ? 'Dark War' : undefined}>
         <span aria-hidden="true" className="shell-mark">
           DW
         </span>
         <span className="shell-brand-name">Dark War</span>
       </a>
-      <nav aria-label={t('Screens')} className="shell-nav" data-tour="nav" ref={nav}>
+      <nav aria-label={t('Screens')} className="shell-nav" data-tour="nav">
         {groups.map((group) => (
           <section aria-label={group.label} className="shell-group" key={group.id}>
             <h2 className="shell-group-label">
@@ -192,7 +249,7 @@ export function Sidebar({
           </p>
         )}
       </nav>
-      <div className="shell-foot">
+      <div className="shell-foot" data-tour="settings-groups">
         {footer.map((item) => (
           <Entry collapsed={collapsed} item={item} key={item.key} />
         ))}

@@ -32,9 +32,15 @@
   flex-direction: column;
   gap: var(--space-2);
   height: 100vh;
-  overflow: hidden;
+  /* One scroll for the whole menu, since Settings unfolds at its foot: a scroll
+   * for the screens and another for the foot left each half a list. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-2);
   padding: var(--space-3) var(--space-2);
   position: sticky;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
   top: 0;
 }
 
@@ -70,14 +76,8 @@
 .shell-nav {
   align-content: start;
   display: grid;
-  flex: 1;
+  flex: 1 0 auto;
   gap: var(--space-3);
-  min-height: 0;
-  /* Only the list scrolls, so the account entries stay in reach. */
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-color: var(--border-strong) transparent;
-  scrollbar-width: thin;
 }
 
 .shell-group {
@@ -155,6 +155,8 @@ button.shell-link {
   border-top: 1px solid var(--border);
   display: grid;
   gap: 2px;
+  grid-template-columns: minmax(0, 1fr);
+  flex: none;
   padding-top: var(--space-2);
 }
 
@@ -613,7 +615,7 @@ button.shell-link {
 
 /* ------------------------------------------------------------------- narrow */
 
-@media (max-width: 56rem) {
+@media (max-width: 56rem), (max-height: 32rem) and (pointer: coarse) {
   .shell,
   .shell-collapsed {
     grid-template-columns: minmax(0, 1fr);
@@ -826,7 +828,7 @@ button.shell-link {
 }
 
 /* A wider folded bar still has its ?, so the row is a phone's alone. */
-@media (min-width: 56.01rem) {
+@media (min-width: 56.01rem) and (min-height: 32.01rem), (min-width: 56.01rem) and (pointer: fine) {
   .shell-top[data-folded] .shell-controls .shell-guide-row {
     display: none;
   }
@@ -834,7 +836,7 @@ button.shell-link {
 
 /* On a phone the name takes all the room there is, so what follows it sits at
  * the right end whatever the name's length. */
-@media (max-width: 56rem) {
+@media (max-width: 56rem), (max-height: 32rem) and (pointer: coarse) {
   .shell-top[data-folded] .shell-crumbs {
     flex: 1 1 0;
   }
@@ -897,6 +899,38 @@ button.shell-link {
   .shell-sidebar,
   .shell-collapse svg {
     transition: none;
+  }
+}
+
+/* A phone on its side has about 375px of height, and the clock row and two
+ * banners took half of it: the row is thin there, and the banners share one. */
+@media (min-width: 40rem) and (max-height: 32rem) {
+  .shell-status {
+    padding-bottom: 0;
+    padding-top: 0;
+  }
+
+  .shell-content {
+    padding-top: var(--space-2);
+  }
+
+  .entity-head {
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+/* Side by side only where each still fits on one line. */
+@media (min-width: 46rem) and (max-height: 32rem) {
+  .shell-content:has(> .reply-alerts + .reply-alerts) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shell-content:has(> .reply-alerts + .reply-alerts) > :not(.reply-alerts) {
+    grid-column: 1 / -1;
+  }
+
+  .shell-content:not(:has(.map-screen)) > .reply-alerts + .reply-alerts {
+    margin-top: 0;
   }
 }
 
@@ -985,7 +1019,7 @@ button.shell-link {
  * `--bare` ones keep the name and the button. What says WHICH thing is on
  * screen (a plan, an account, an alliance) is marked `entity-keep`, and errors
  * always show. Wider than a phone nothing changes. */
-@media (max-width: 56rem) {
+@media (max-width: 56rem), (max-height: 32rem) and (pointer: coarse) {
   :is(.entity--line, .entity--bare)
     :is(.entity-mark, .entity-meta, .entity-foot):not(.entity-keep) {
     display: none;
@@ -1140,7 +1174,7 @@ button.shell-link {
   white-space: nowrap;
 }
 
-@media (max-width: 56rem) {
+@media (max-width: 56rem), (max-height: 32rem) and (pointer: coarse) {
   .overview-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1464,136 +1498,20 @@ button.shell-link {
 .admin-screen {
   display: grid;
   gap: var(--space-4);
-}
-
-.settings-layout {
-  align-items: start;
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: 13rem minmax(0, 1fr);
-}
-
-.settings-body {
-  display: grid;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
-.settings-nav {
-  position: sticky;
-  top: 4rem;
-}
-
-.settings-nav ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.settings-nav__groups {
-  border: 1px solid var(--border);
-}
-
-.settings-nav__groups > li + li {
-  border-top: 1px solid var(--border);
-}
-
-.settings-nav__here {
-  display: none;
-}
-
-.settings-nav__here,
-.settings-nav__group {
-  align-items: center;
-  background: none;
-  border: none;
-  border-radius: 0;
-  color: var(--fg);
-  cursor: pointer;
-  font: inherit;
-  font-weight: 600;
-  justify-content: space-between;
-  padding: var(--space-2) var(--space-3);
-  text-align: left;
-  text-decoration: none;
-  width: 100%;
-}
-
-.settings-nav__group {
-  box-sizing: border-box;
-  display: flex;
-}
-
-.settings-nav button svg {
-  color: var(--fg-muted);
-  flex: none;
-}
-
-.settings-nav button[aria-expanded="true"] svg {
-  transform: rotate(90deg);
-}
-
-.settings-nav li li a {
-  align-items: center;
-  border-left: 2px solid transparent;
-  color: var(--fg-muted);
-  display: flex;
-  font-size: var(--text-sm);
-  padding: var(--space-2) var(--space-4);
-  text-decoration: none;
-}
-
-.settings-nav a:hover {
-  background: var(--bg-hover);
-  color: var(--fg);
-}
-
-.settings-nav li li a[aria-current="page"] {
-  background: var(--bg-hover);
-  border-left-color: var(--accent);
-  color: var(--fg);
-  font-weight: 600;
-}
-
-@media (pointer: coarse) {
-  .settings-nav a {
-    min-height: 2.75rem;
-  }
-}
-
-/* On a phone the list is behind the button naming where you are. */
-@media (max-width: 56rem) {
-  .settings-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .settings-nav {
-    position: static;
-  }
-
-  .settings-nav__here {
-    border: 1px solid var(--border-strong);
-    display: flex;
-  }
-
-  .settings-nav:not(.settings-nav--shown) .settings-nav__groups {
-    display: none;
-  }
-
-  .settings-nav__groups {
-    border-top: none;
-  }
+  /* Not `auto`: that column grows to its widest table, and the whole page slid
+   * sideways on a phone instead of the table inside its own box. */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* Every setting is a panel of its own. */
-.settings-body > section {
+.admin-screen > section:not(:first-of-type) {
   background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
 }
 
-.settings-body > section > h2 {
+.admin-screen > section:not(:first-of-type) > h2 {
   font-size: var(--text-base);
   font-weight: 600;
   margin: 0 0 var(--space-3);
@@ -1801,6 +1719,18 @@ button.shell-link {
   text-decoration: none;
 }
 
+button.shell-sublink {
+  align-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  width: 100%;
+}
+
 .shell-sublink:hover {
   background: var(--bg-hover);
   color: var(--fg);
@@ -1886,7 +1816,7 @@ button.shell-link {
 
 /* On a phone a bar's button drops to a line of its own, where it touched
  * whatever came next. */
-@media (max-width: 56rem) {
+@media (max-width: 56rem), (max-height: 32rem) and (pointer: coarse) {
   .gift-screen .migration-bar {
     margin-bottom: var(--space-4);
   }

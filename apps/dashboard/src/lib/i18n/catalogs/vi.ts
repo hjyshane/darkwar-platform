@@ -250,6 +250,7 @@ export const vi: Catalog = {
   'All alliances': 'Tất cả liên minh',
   'All classes': 'Tất cả lớp',
   'All day': 'Cả ngày',
+  'Time not set yet': 'Chưa đặt giờ',
   'All guides': 'Tất cả hướng dẫn',
   'All notices': 'Tất cả thông báo',
   'All notices →': 'Tất cả thông báo →',
@@ -2557,8 +2558,6 @@ export const vi: Catalog = {
   Groups: 'Nhóm',
   'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.':
     'Cài đặt được xếp theo việc bạn muốn làm: truy cập, liên minh, hiển thị, điều hành, và những gì mọi liên minh dùng chung.',
-  'The settings in this group, one screen each.':
-    'Các cài đặt trong nhóm này, mỗi cái một màn hình.',
   'View as': 'Xem với vai trò',
   'See the site as another role does, to check what they can open. A banner on every screen brings you back.':
     'Xem trang như một vai trò khác để kiểm tra họ mở được gì. Một biểu ngữ trên mọi màn hình đưa bạn quay lại.',

@@ -244,6 +244,7 @@ export const zh: Catalog = {
   'All alliances': '所有联盟',
   'All classes': '所有职业',
   'All day': '全天',
+  'Time not set yet': '时间未定',
   'All guides': '所有攻略',
   'All notices': '所有公告',
   'All notices →': '所有公告 →',
@@ -2489,7 +2490,6 @@ export const zh: Catalog = {
   Groups: '分组',
   'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.':
     '设置按用途归类：访问权限、联盟、显示、运营，以及所有联盟共用的内容。',
-  'The settings in this group, one screen each.': '此分组中的设置，每项一个页面。',
   'View as': '查看身份',
   'See the site as another role does, to check what they can open. A banner on every screen brings you back.':
     '以其他角色的视角查看网站，检查他们能打开什么。每个页面上的横幅可让你返回。',

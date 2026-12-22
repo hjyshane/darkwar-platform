@@ -26,6 +26,7 @@ const event = (over: Partial<CalendarEvent>): CalendarEvent => ({
 });
 const none: DaySources = {
   captured: [],
+  soulstone: [],
   calendar: [],
   serverId: 580,
   config: calendarConfig(DEFAULT_CATEGORIES, [], 180),
@@ -48,12 +49,42 @@ describe('what Home lists for a day', () => {
   it('gives the season its bursts, the Tuesday scramble and the trade war', () => {
     const today = dayEvents(TUE, { ...none, seasons: [season] }, NOW);
     expect(today.map((e) => e.title)).toEqual(['Miasma Burst', 'Soulstone Scramble']);
+    expect(today[1]).toMatchObject({ times: [], timeUnset: true });
     // 00:15 is long over at 10:00; the 09:15 burst is still inside its hour.
     expect(today[0]?.times).toEqual(['2026-12-22T11:15:00.000Z', '2026-12-22T19:15:00.000Z']);
     const next = dayEvents(WED, { ...none, seasons: [season] }, NOW);
     expect(next.map((e) => e.title)).toEqual(['Miasma Burst', 'Trade Shop · Lv 2']);
     expect(next[0]?.times).toHaveLength(3);
     expect(next[1]?.times).toEqual(['2026-12-23T14:00:00.000Z']);
+  });
+
+  it("shows the scramble at the alliance's own hour, and drops it once fought", () => {
+    const entry = (startsAt: string) => [{ id: 's', title: 'x', startsAt, endsAt: null }];
+    const at20 = { seasons: [season], soulstone: entry('2026-12-22T22:00:00Z') };
+    const shown = dayEvents(TUE, { ...none, ...at20 }, NOW).filter((e) => e.key === 'soulstone');
+    expect(shown).toEqual([
+      expect.objectContaining({ title: 'Soulstone Scramble', times: ['2026-12-22T22:00:00Z'] }),
+    ]);
+    expect(titles(TUE, { seasons: [season], soulstone: entry('2026-12-22T04:00:00Z') })).toEqual([
+      'Miasma Burst',
+    ]);
+    // Not read yet is not "nobody entered it".
+    expect(titles(TUE, { seasons: [season], soulstone: null })).toEqual(['Miasma Burst']);
+  });
+
+  it('names MutaBeast every day it runs, with no hour', () => {
+    const calendar = [
+      event({
+        name: 'MutaBeast Hunt',
+        starts_at: '2026-12-18T14:00:00Z',
+        ends_at: '2026-12-24T01:00:00Z',
+      }),
+    ];
+    for (const day of [TUE, WED]) {
+      expect(dayEvents(day, { ...none, calendar }, NOW)).toEqual([
+        expect.objectContaining({ title: 'MutaBeast Hunt', times: [], endsAt: null }),
+      ]);
+    }
   });
 
   it('drops them when the season ends, known end or not', () => {
@@ -91,6 +122,13 @@ describe('what Home lists for a day', () => {
       event({ name: null }),
       event({ server_id: 581 }),
       event({ name: 'Black Gold Battlefield' }),
+      event({ name: 'Bio-Mutant', category: 'major' }),
+      event({ name: 'Survival Preparedness', category: 'recurring' }),
+      event({ name: 'Tyrant-C Comes', category: 'recurring' }),
+      event({ name: 'Tyrant-D Comes', category: 'recurring' }),
+      event({ name: 'Customized Equipment' }),
+      event({ name: 'Survivor Market', category: 'season' }),
+      event({ name: 'Lucky Draw', activity_type: 36 }),
     ];
     expect(titles(TUE, { calendar })).toEqual([]);
   });

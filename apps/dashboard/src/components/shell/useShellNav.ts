@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { usableSectionsIn } from '../../lib/adminAccess';
 import { useEditMode } from '../../lib/editMode';
 import { useT } from '../../lib/i18n';
 import { type MenuEditRef, storedMenuRefs } from '../../lib/menuOverrides';
@@ -8,6 +9,7 @@ import {
   MEMBERS,
   type Route,
   adminGroupFromHash,
+  adminSectionFromHash,
   allianceViewFromHash,
   calculatorTabFromHash,
   eventGuideTabFromHash,
@@ -94,7 +96,16 @@ export function useShellNav(
       '#/season2': pastSeason(list, now)?.name,
     },
   });
-  const footer = buildFooter(route, isAdmin, adminGroupFromHash(hash), t);
+  const footer = buildFooter(
+    route,
+    isAdmin,
+    {
+      group: adminGroupFromHash(hash) ?? 'access',
+      section: adminSectionFromHash(hash),
+      sectionsOf: (group) => usableSectionsIn(group, session?.role, permissions?.grants),
+    },
+    t,
+  );
   return {
     groups,
     footer,

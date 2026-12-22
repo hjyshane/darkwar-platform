@@ -11,13 +11,14 @@ import { useSession } from '../../lib/useSession';
 import { useCalendarConfig } from '../calendar/categories';
 import { fetchCalendar, serverDay } from '../calendar/data';
 import { useCapturedTimes, useEventGuide } from '../eventGuide/data';
-import { WEEKDAYS } from '../eventGuide/guide';
+import { runningNow } from '../eventGuide/extras';
+import { SURVIVAL, WEEKDAYS, serverNow, themesOf, weekGrid } from '../eventGuide/guide';
 import { HiveSnapshot } from '../hive/HiveSnapshot';
 import { useBoard, useFormations } from '../hive/hiveFormations';
 import { AnnouncementsBlock } from '../overview/AnnouncementsBlock';
 import { GuidesBlock } from '../overview/GuidesBlock';
 import { type DayEvent, dayEvents, twoDays } from './dayEvents';
-import { useMyBlackGold, useMyPlayer } from './homeData';
+import { useMyBlackGold, useMyPlayer, useSoulstoneTimes } from './homeData';
 import { blackGoldLine, nextBlackGold, todaysDuel } from './homeModel';
 
 /** Where every signed-in member lands (owner, 2026-11-18): this week on one
@@ -151,6 +152,7 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
   const guide = useEventGuide();
   const times = useCapturedTimes();
   const bg = useMyBlackGold(playerId);
+  const soulstone = useSoulstoneTimes();
   const seasons = useSeasons();
   const config = useCalendarConfig();
   const calendar = useQuery({
@@ -164,6 +166,7 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
   const team = row?.state === 1 || row?.state === 2 ? (row.team_index ?? null) : null;
   const sources = {
     captured: times.data ?? [],
+    soulstone: soulstone.data ?? null,
     calendar: calendar.data ?? [],
     serverId,
     config,
@@ -180,6 +183,14 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
     duel: todaysDuel(guide.data?.themes ?? [], new Date(`${entry.day}T12:00:00-02:00`)),
     events: dayEvents(entry.day, sources, now),
   }));
+  // The one theme running at this hour, as the game guide names it.
+  const prep = guide.data
+    ? runningNow(
+        weekGrid(guide.data.calendar, SURVIVAL),
+        themesOf(guide.data.themes, SURVIVAL),
+        serverNow(now),
+      )
+    : null;
   const next = nextBlackGold(times.data ?? [], team, now);
   // Further off than tomorrow, it still gets its line: a team is signed up for
   // days ahead. With no next one there is no line at all.
@@ -199,7 +210,7 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
     </span>
   );
   // The seasons too: without them the season's own events are simply missing.
-  const reads = [guide, times, bg, calendar, seasons];
+  const reads = [guide, times, bg, calendar, seasons, soulstone];
   return (
     <div className="panel home-card" data-tour="home-week">
       <h3 className="home-label">{t('Today and tomorrow')}</h3>
@@ -227,6 +238,15 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
                 <span className="home-day__time subtle">{t('All day')}</span>
                 <span>
                   <strong>Alliance Duel</strong> · {duel.name}
+                </span>
+              </li>
+            )}
+            {day === today && prep && (
+              <li>
+                <span className="home-day__time subtle">{t('Now')}</span>
+                <span>
+                  <strong>Survival Preparedness</strong> · {prep.name}{' '}
+                  <span className="subtle">{t('until {time}', { time: prep.until })}</span>
                 </span>
               </li>
             )}
@@ -292,7 +312,11 @@ function endClock(iso: string): string {
 function EventTimes({ event, localZone }: { event: DayEvent; localZone: string }) {
   const t = useT();
   if (event.times.length === 0) {
-    return <span className="home-day__time subtle">{t('All day')}</span>;
+    return (
+      <span className="home-day__time subtle">
+        {event.timeUnset ? t('Time not set yet') : t('All day')}
+      </span>
+    );
   }
   const clocks = (zone: string) =>
     event.times
