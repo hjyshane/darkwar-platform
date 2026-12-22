@@ -14,7 +14,11 @@
 --     Without that login, `raw.avoid_set_at` decides: the instant the alliance
 --     last set the hours it will not fight. An earlier war row with the same
 --     stamp that was tied to an alliance ties this one too. No match leaves it
---     unplaced, as before, until a later reading can tell.
+--     unplaced, as before, until another reading can tell; the rows it answers
+--     go on the board then (alliance_event_times_apply_placed).
+--   * ONE WAR AT A TIME. The game names only the latest, so only the newest
+--     reading of an alliance's war touches its board, whatever day it is for. An
+--     older one synced late must not move the entry back to last week.
 --
 -- DELIBERATELY NOT HERE: city declarations and fortress wars. They are other
 -- commands, whose fields have not been judged.
@@ -64,13 +68,6 @@ begin
        and t.raw ->> 'avoid_set_at' = new.raw ->> 'avoid_set_at'
      order by t.captured_at desc
      limit 1;
-  else
-    -- Readings from before the alliance could be told: this one is their answer.
-    update public.alliance_event_times t
-       set alliance_id = new.alliance_id
-     where t.event_key = 'alliance_war'
-       and t.alliance_id is null
-       and t.raw ->> 'avoid_set_at' = new.raw ->> 'avoid_set_at';
   end if;
   return new;
 end;
@@ -126,8 +123,9 @@ begin
        and t.event_key = new.event_key
        and t.slot = new.slot
        and t.snapshot_id <> new.snapshot_id
-       and to_char((t.starts_at - interval '2 hours') at time zone 'UTC', 'YYYY-MM-DD')
-           = to_char((new.starts_at - interval '2 hours') at time zone 'UTC', 'YYYY-MM-DD')
+       and (new.event_key = 'alliance_war'
+            or to_char((t.starts_at - interval '2 hours') at time zone 'UTC', 'YYYY-MM-DD')
+             = to_char((new.starts_at - interval '2 hours') at time zone 'UTC', 'YYYY-MM-DD'))
        and t.captured_at > new.captured_at
   ) then
     return new;
@@ -186,3 +184,36 @@ end;
 $$;
 
 revoke all on function internal.apply_alliance_event_time() from public, anon, authenticated;
+
+-- Readings nobody could be tied to, answered by one that can be. AFTER the
+-- insert, and by name after its board entry, so that each row placed here sees
+-- the new one: only the newest of them all may touch the board.
+create function internal.place_unplaced_wars()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.alliance_event_times t
+     set alliance_id = new.alliance_id
+   where t.event_key = 'alliance_war'
+     and t.alliance_id is null
+     and t.raw ->> 'avoid_set_at' = new.raw ->> 'avoid_set_at';
+  return new;
+end;
+$$;
+
+revoke all on function internal.place_unplaced_wars() from public, anon, authenticated;
+
+create trigger alliance_event_times_apply_placed
+  after update of alliance_id on public.alliance_event_times
+  for each row
+  when (old.alliance_id is null and new.alliance_id is not null)
+  execute function internal.apply_alliance_event_time();
+
+create trigger alliance_event_times_place_unplaced
+  after insert on public.alliance_event_times
+  for each row
+  when (new.event_key = 'alliance_war' and new.alliance_id is not null)
+  execute function internal.place_unplaced_wars();

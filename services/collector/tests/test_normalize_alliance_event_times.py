@@ -47,20 +47,18 @@ def test_the_war_is_read_before_it_is_fought_and_names_no_event() -> None:
     assert row.row["raw"]["avoid_set_at"] == 1700000000123
 
 
-def test_a_war_is_one_row_a_day_however_often_it_is_seen() -> None:
+def test_every_reading_of_a_war_is_its_own_row_and_a_replay_is_not() -> None:
+    """An unplaced first reading must not swallow the one that has its login."""
     observation = load_observation(WAR)
 
     def key(**later: int) -> str:
         at = observation.captured_at + timedelta(**later)
-        # The season's score moves with every login; it is not the pick.
-        payload = {**observation.payload, "seasonScore": 1}
-        moved = observation.model_copy(update={"captured_at": at, "payload": payload})
+        moved = observation.model_copy(update={"captured_at": at})
         return alliance_event_times.normalize_war(moved)[0].idempotency_key
 
     first = alliance_event_times.normalize_war(observation)[0].idempotency_key
     assert key() == first
-    assert key(hours=1) == first
-    assert key(days=1) != first
+    assert key(minutes=10) != first
 
 
 def test_a_war_with_little_or_nothing_to_read() -> None:

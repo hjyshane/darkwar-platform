@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(15);
 
 insert into public.collectors (collector_id, name)
 values ('00000000-0000-4000-8000-000000420001', 'war-times-test');
@@ -109,6 +109,20 @@ select results_eq(
 select is(pg_temp.whose('w:sister'), '00000000-0000-4000-8000-000000420a02'::uuid,
   'and the sister alliance''s first reading is answered with it');
 
+-- Synced out of order: the newer reading first, with no login and a new stamp,
+-- then an older one of the same war that has its login, then last week's.
+select pg_temp.war('w:late:new', 333, pg_temp.d(10), now() + interval '20 minutes');
+select pg_temp.war('w:late:past', 333, pg_temp.d(-3), now() + interval '9 minutes');
+select pg_temp.login('00000000-0000-4000-8000-000000420b01', now() + interval '10 minutes');
+select pg_temp.war('w:late:old', 333, pg_temp.d(10, 13), now() + interval '10 minutes 1 second');
+select is(pg_temp.whose('w:late:new'), '00000000-0000-4000-8000-000000420a01'::uuid,
+  'an older reading with a login answers a newer one without');
+select results_eq(
+  $$ select starts_at from public.schedule_events
+      where alliance_id = '00000000-0000-4000-8000-000000420a01' and starts_at > now() $$,
+  $$ values (pg_temp.d(10)) $$,
+  'and the newest reading is the one on the board, not the older or last week''s');
+
 select throws_ok(
   $$ insert into public.alliance_event_times
        (observation_id, source_command, parser_version, idempotency_key, captured_at,
@@ -117,8 +131,9 @@ select throws_ok(
              '00000000-0000-4000-8000-000000420001', 580, 'picnic', 1, now()) $$,
   '23514', null, 'an event nobody defined is still refused');
 select ok(not has_function_privilege('authenticated', 'internal.event_time_alliance()', 'execute')
-      and not has_function_privilege('authenticated', 'internal.apply_alliance_event_time()', 'execute'),
-  'neither trigger function can be called by a member');
+      and not has_function_privilege('authenticated', 'internal.apply_alliance_event_time()', 'execute')
+      and not has_function_privilege('authenticated', 'internal.place_unplaced_wars()', 'execute'),
+  'no trigger function can be called by a member');
 
 select * from finish();
 rollback;

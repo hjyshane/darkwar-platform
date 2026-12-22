@@ -30,7 +30,7 @@ and our own is the one in every team's matchup (black_gold_activity).
 
 Times are epoch ms. One row per distinct time: the key hashes the event, slot
 and instants, so every login that sees the same pick is one row, and a moved
-event is a new row.
+event is a new row. A war is one row per reading (normalize_war says why).
 """
 
 from __future__ import annotations
@@ -142,13 +142,14 @@ def normalize_boss(observation: Observation) -> list[NormalizedRow]:
 def normalize_war(observation: Observation) -> list[NormalizedRow]:
     """The season's alliance war, coming or just fought.
 
-    The key takes the capture's server day too: a first reading whose alliance
-    could not be told must not swallow every later one of the same war.
+    The key takes the capture's instant too, so every reading is a row: one whose
+    alliance could not be told must not swallow the next, ten minutes later, that
+    has its login beside it. A replayed observation still makes the same key.
     """
     payload = observation.payload
     avoid = payload.get("avoidWarInfo")
     stamp = _ms(avoid.get("updateAvoidTime")) if isinstance(avoid, dict) else None
-    seen = (observation.captured_at.astimezone(UTC) - timedelta(hours=2)).date()
+    seen = observation.captured_at.astimezone(UTC).isoformat()
     return time_row(
         observation,
         "alliance_war",
@@ -156,7 +157,7 @@ def normalize_war(observation: Observation) -> list[NormalizedRow]:
         _ms(payload.get("startTime")),
         _ms(payload.get("endTime")),
         _ms(payload.get("readyTime")),
-        extra={"avoid_set_at": stamp, "seen_day": seen.isoformat()},
+        extra={"avoid_set_at": stamp, "seen_at": seen},
     )
 
 
