@@ -1,4 +1,4 @@
--- 0414: game_text_snippets - the alliance's saved in-game texts, for the
+-- 0416: game_text_snippets - the alliance's saved in-game texts, for the
 -- Text studio (Tools › Text studio).
 --
 -- Asked for on 2026-12-21: an editor for the game's colour and size codes

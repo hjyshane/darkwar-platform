@@ -1,4 +1,4 @@
--- 0414: game_text_snippets. That text.snippets holders (officers and admins by
+-- 0416: game_text_snippets. That text.snippets holders (officers and admins by
 -- default) keep the alliance's saved texts, that a member reads and writes
 -- none, and that one alliance's texts are invisible and untouchable from
 -- another's.
@@ -11,26 +11,26 @@ select plan(15);
 
 insert into public.alliances (alliance_id, server_id, external_id, current_name, current_code)
 values
-  ('00000000-0000-4000-8000-000000414a01', 580, 'ext-414-a', 'TextAlpha', 'TXA'),
-  ('00000000-0000-4000-8000-000000414a02', 581, 'ext-414-b', 'TextBravo', 'TXB');
+  ('00000000-0000-4000-8000-000000416a01', 580, 'ext-414-a', 'TextAlpha', 'TXA'),
+  ('00000000-0000-4000-8000-000000416a02', 581, 'ext-414-b', 'TextBravo', 'TXB');
 
 delete from public.app_settings where key = 'own_alliance';
 insert into public.app_settings (key, value)
-values ('own_alliance', '{"alliance_ids": ["00000000-0000-4000-8000-000000414a01",
-                                           "00000000-0000-4000-8000-000000414a02"]}');
+values ('own_alliance', '{"alliance_ids": ["00000000-0000-4000-8000-000000416a01",
+                                           "00000000-0000-4000-8000-000000416a02"]}');
 
 insert into auth.users (id, instance_id, aud, role, email) values
-  ('00000000-0000-4000-8000-000000414c01', '00000000-0000-0000-0000-000000000000',
+  ('00000000-0000-4000-8000-000000416c01', '00000000-0000-0000-0000-000000000000',
    'authenticated', 'authenticated', 'text-officer@test.invalid'),
-  ('00000000-0000-4000-8000-000000414c02', '00000000-0000-0000-0000-000000000000',
+  ('00000000-0000-4000-8000-000000416c02', '00000000-0000-0000-0000-000000000000',
    'authenticated', 'authenticated', 'text-member@test.invalid');
 insert into public.app_users (user_id, role) values
-  ('00000000-0000-4000-8000-000000414c01', 'officer'),
-  ('00000000-0000-4000-8000-000000414c02', 'member');
+  ('00000000-0000-4000-8000-000000416c01', 'officer'),
+  ('00000000-0000-4000-8000-000000416c02', 'member');
 
 -- Bravo's text, written as the owner.
 insert into public.game_text_snippets (snippet_id, alliance_id, name, body)
-values ('00000000-0000-4000-8000-000000414d02', '00000000-0000-4000-8000-000000414a02',
+values ('00000000-0000-4000-8000-000000416d02', '00000000-0000-4000-8000-000000416a02',
         'Recruiting', '<color=red>Bravo</color>');
 
 create function pg_temp.as_user(p_uid uuid, p_alliance uuid) returns void language sql as $$
@@ -49,12 +49,12 @@ select is(
 
 -- 3-7. An officer viewing Alpha keeps Alpha's texts.
 set local role authenticated;
-select pg_temp.as_user('00000000-0000-4000-8000-000000414c01',
-                       '00000000-0000-4000-8000-000000414a01');
+select pg_temp.as_user('00000000-0000-4000-8000-000000416c01',
+                       '00000000-0000-4000-8000-000000416a01');
 
 select lives_ok(
   $$ insert into public.game_text_snippets (snippet_id, name, body)
-     values ('00000000-0000-4000-8000-000000414d01', 'Recruiting',
+     values ('00000000-0000-4000-8000-000000416d01', 'Recruiting',
              '<align=center><size=40><b>Alpha</b></size></align>') $$,
   'an officer saves a text under a name Bravo also uses');
 select is(
@@ -67,7 +67,7 @@ select throws_ok(
   'the same name twice in one alliance is refused, case and spaces aside');
 select lives_ok(
   $$ update public.game_text_snippets set body = '<b>Alpha</b>'
-      where snippet_id = '00000000-0000-4000-8000-000000414d01' $$,
+      where snippet_id = '00000000-0000-4000-8000-000000416d01' $$,
   'an officer changes a saved text');
 select throws_ok(
   $$ insert into public.game_text_snippets (name, body) values ('Long', repeat('x', 4001)) $$,
@@ -77,25 +77,25 @@ select throws_ok(
 -- 8-9. Nothing reaches across to Bravo from Alpha.
 select throws_ok(
   $$ insert into public.game_text_snippets (alliance_id, name, body)
-     values ('00000000-0000-4000-8000-000000414a02', 'Sneaky', 'x') $$,
+     values ('00000000-0000-4000-8000-000000416a02', 'Sneaky', 'x') $$,
   '42501', null,
   'an officer viewing Alpha cannot save into Bravo');
 update public.game_text_snippets set body = 'overwritten'
- where snippet_id = '00000000-0000-4000-8000-000000414d02';
+ where snippet_id = '00000000-0000-4000-8000-000000416d02';
 delete from public.game_text_snippets
- where snippet_id = '00000000-0000-4000-8000-000000414d02';
+ where snippet_id = '00000000-0000-4000-8000-000000416d02';
 
 reset role;
 select is(
   (select body from public.game_text_snippets
-    where snippet_id = '00000000-0000-4000-8000-000000414d02'),
+    where snippet_id = '00000000-0000-4000-8000-000000416d02'),
   '<color=red>Bravo</color>',
   'and an update and a delete aimed at Bravo''s text from Alpha changed nothing');
 
 -- 10-13. A member reads nothing and writes nothing.
 set local role authenticated;
-select pg_temp.as_user('00000000-0000-4000-8000-000000414c02',
-                       '00000000-0000-4000-8000-000000414a01');
+select pg_temp.as_user('00000000-0000-4000-8000-000000416c02',
+                       '00000000-0000-4000-8000-000000416a01');
 select is(
   (select count(*)::int from public.game_text_snippets),
   0,
@@ -109,14 +109,14 @@ delete from public.game_text_snippets;
 reset role;
 select is(
   (select body from public.game_text_snippets
-    where snippet_id = '00000000-0000-4000-8000-000000414d01'),
+    where snippet_id = '00000000-0000-4000-8000-000000416d01'),
   '<b>Alpha</b>',
   'and a member''s update and delete changed nothing');
 
 -- 13. updated_at moves on an update.
 select ok(
   (select updated_at >= created_at from public.game_text_snippets
-    where snippet_id = '00000000-0000-4000-8000-000000414d01'),
+    where snippet_id = '00000000-0000-4000-8000-000000416d01'),
   'updated_at is kept');
 
 -- 14-15. anon holds nothing.

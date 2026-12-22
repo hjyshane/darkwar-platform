@@ -445,7 +445,7 @@ const CAPABILITIES = [
     description: '',
     sort_order: 151,
   },
-  // 0414. Officers keep the alliance's saved texts for the Text studio.
+  // 0416. Officers keep the alliance's saved texts for the Text studio.
   { capability: 'text.snippets', label: 'Keep saved texts', description: '', sort_order: 152 },
 ];
 
@@ -4995,7 +4995,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
 
   // Sheets (0402). No `my-alliances` here either: listed under null.
   [['sheets', 'list', null], SHEETS],
-  // The Text studio's saved texts (0414): two, as an officer would keep them.
+  // The Text studio's saved texts (0416): two, as an officer would keep them.
   [
     ['textSnippets', null],
     [

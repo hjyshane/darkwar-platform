@@ -1,4 +1,4 @@
-// The alliance's saved in-game texts (0414). Written straight to the table:
+// The alliance's saved in-game texts (0416). Written straight to the table:
 // RLS decides who may (`text.snippets`), and keys the rows to the alliance
 // being viewed, so every query here is keyed by it too.
 

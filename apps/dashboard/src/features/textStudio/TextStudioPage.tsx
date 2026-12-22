@@ -2,7 +2,7 @@
 // them, see roughly how the game will draw them, and copy the result.
 //
 // Asked for on 2026-12-21 (z-war.icu comparison, item 6), with a shared shelf
-// of saved texts for officers (0414). The editor writes nothing anywhere: the
+// of saved texts for officers (0416). The editor writes nothing anywhere: the
 // code is the text in the box, and the buttons only put tags around what is
 // selected in it. Pasting a code from the game shows it, and lists what the
 // game would trip over.
@@ -373,7 +373,7 @@ export function TextStudioPage() {
   );
 }
 
-/** The alliance's saved texts (0414), for `text.snippets` holders. */
+/** The alliance's saved texts (0416), for `text.snippets` holders. */
 function SavedTexts({ code, onLoad }: { code: string; onLoad: (body: string) => void }) {
   const t = useT();
   const mayKeep = useMayView('text.snippets');

@@ -76,7 +76,7 @@ const TOPIC_QUERY_KEYS: Record<string, readonly (readonly string[])[]> = {
   // a cell an officer types reaches everybody with the sheet open. The grid
   // lays unsaved writes over what comes back, so a refetch under it is safe.
   sheets: [['sheets']],
-  // The Text studio's saved texts (0414).
+  // The Text studio's saved texts (0416).
   game_text_snippets: [['textSnippets']],
   arena_entries: [['arena'], ['player']],
   // Written by an admin rather than the collector, and the only topic here
