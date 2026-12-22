@@ -193,6 +193,7 @@ describe('sidebar tabs for the alliance screens', () => {
         ['Planner', '#/planner', true],
         ['Siege simulator', '#/siege-sim', false],
         ['Merchant builder', '#/merchant-builder', false],
+        ['Text studio', '#/text-studio', false],
       ]);
     }
     // The siege simulator is filed there too (0385), and keeps Tools current.
@@ -210,6 +211,13 @@ describe('sidebar tabs for the alliance screens', () => {
     ]);
     expect(routeFromHash('#/merchant-builder')).toBe('tradeShop');
     expect(routeFromHash('#/trade-shop')).toBe('tradeShop');
+    // And the Text studio (2026-12-21).
+    const studio = under(base({ route: 'textStudio' }));
+    expect(studio?.current).toBe(true);
+    expect(studio?.children?.filter((child) => child.current).map((child) => child.href)).toEqual([
+      '#/text-studio',
+    ]);
+    expect(routeFromHash('#/text-studio')).toBe('textStudio');
     const wait = under(base({ route: 'calculator', tabs: { calculator: 'wait' } }));
     expect(wait?.children?.filter((child) => child.current).map((child) => child.label)).toEqual([
       'Resource wait time',

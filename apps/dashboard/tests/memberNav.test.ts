@@ -82,6 +82,8 @@ describe('the member menu', () => {
       'Planner',
       'Siege simulator',
       'Merchant builder',
+      // The game's text codes (2026-12-21).
+      'Text studio',
     ]);
     // Both plan with our members: a community account is offered neither.
     expect(children(member({ isCommunity: true }), 'Tools')).not.toContain('Siege simulator');

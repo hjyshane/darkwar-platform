@@ -132,6 +132,9 @@ const TradeShopPage = lazyPage(() =>
   import('./features/tradeShop/TradeShopPage').then((m) => m.TradeShopPage),
 );
 const SheetsPage = lazyPage(() => import('./features/sheets/SheetsPage').then((m) => m.SheetsPage));
+const TextStudioPage = lazyPage(() =>
+  import('./features/textStudio/TextStudioPage').then((m) => m.TextStudioPage),
+);
 const SiegeSimPage = lazyPage(() =>
   import('./features/siegeSim/SiegeSimPage').then((m) => m.SiegeSimPage),
 );
@@ -414,6 +417,7 @@ export const PAGES = {
   tradeShop: screen(() => <TradeShopPage />),
   // Officers and admins (0402), filed under Tools.
   sheets: screen(() => <SheetsScreen />),
+  textStudio: screen(() => <TextStudioPage />),
   // Member-only (0215); editing values is gated by RLS to officers and admins.
   shopValue: screen(() => <ShopValuePage />),
   // Member-only (0248).

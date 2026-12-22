@@ -5223,6 +5223,61 @@ export type Database = {
         }
         Relationships: []
       }
+      game_text_snippets: {
+        Row: {
+          alliance_id: string
+          body: string
+          created_at: string
+          created_by: string | null
+          name: string
+          snippet_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          alliance_id?: string
+          body: string
+          created_at?: string
+          created_by?: string | null
+          name: string
+          snippet_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          alliance_id?: string
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          name?: string
+          snippet_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_text_snippets_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "game_text_snippets_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "game_text_snippets_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+        ]
+      }
       game_train_stations: {
         Row: {
           point_id: number

@@ -157,6 +157,15 @@ export const ROUTE_DEFS = {
     section: 'alliance',
     tabKey: null,
   },
+  // The game's colour and size codes, written with buttons (2026-12-21), and
+  // the alliance's saved texts (0416). Filed under Tools.
+  textStudio: {
+    hash: '#/text-studio',
+    title: 'Text studio',
+    icon: 'planner',
+    section: 'alliance',
+    tabKey: null,
+  },
   participation: {
     hash: '#/participation',
     icon: 'participation',

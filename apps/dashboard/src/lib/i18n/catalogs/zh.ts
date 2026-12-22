@@ -3362,6 +3362,52 @@ export const zh: Catalog = {
     '下一个也计入 Duel 的时段：{day} 服务器时间 {time}{local}，{name}。',
   'Survival Preparedness slots that also score here: {slots}.':
     '在这里也计分的 Survival Preparedness 时段：{slots}。',
+  'Game orange': '游戏橙',
+  Red: '红色',
+  Gold: '金色',
+  'Sky blue': '天蓝',
+  Violet: '紫色',
+  Pink: '粉色',
+  White: '白色',
+  '{tag} is never closed: it runs to the end of the text.':
+    '{tag} 没有闭合：会一直作用到文本末尾。',
+  '{tag} closes nothing that is open. The game hides it.': '{tag} 没有可闭合的标签。游戏会隐藏它。',
+  '{tag}: the game does not read that colour, and shows the tag as text.':
+    '{tag}：游戏无法识别该颜色，会把标签当作文字显示。',
+  '{tag}: the game does not read that size, and shows the tag as text.':
+    '{tag}：游戏无法识别该字号，会把标签当作文字显示。',
+  '{tag}: use left, center, right or justified.':
+    '{tag}：请使用 left、center、right 或 justified。',
+  'Text studio': '文字工作室',
+  'Write an alliance description or notice with the game’s colour and size codes. Select some text, press a button, and the code goes around it; paste a code from the game to see it and to find what is wrong with it. Copy the result into the game.':
+    '用游戏的颜色和字号代码撰写联盟简介或公告。选中文字后点按钮，代码就会包住它；粘贴游戏里的代码即可预览并找出问题。把结果复制到游戏中。',
+  Formatting: '格式',
+  Underline: '下划线',
+  'Strike through': '删除线',
+  'Align left': '左对齐',
+  Centre: '居中',
+  'Align right': '右对齐',
+  Size: '字号',
+  'Set size': '应用字号',
+  'Clear codes': '清除代码',
+  'Colour: {name}': '颜色：{name}',
+  'Pick a colour': '选择颜色',
+  'Set colour {hex}': '应用颜色 {hex}',
+  '{count} characters with the codes · {visible} shown':
+    '含代码共 {count} 个字符 · 可见 {visible} 个',
+  'Copy the code': '复制代码',
+  'Close the open tags and drop the stray ones': '闭合未关的标签并删去多余的',
+  'Close to the game, not exact: the game’s own font and the width of its box are not reproduced. Size {base} is drawn as this box’s normal size.':
+    '与游戏接近但不完全一致：不还原游戏字体和文本框宽度。字号 {base} 按此框的正常大小绘制。',
+  'Replace the text in the box with “{name}”?': '用“{name}”替换框中的文字？',
+  'Saved texts': '已保存的文字',
+  'Kept for the alliance’s officers. Pressing one puts it in the box.':
+    '为联盟官员保存。点击即可放入框中。',
+  'Find a saved text': '查找已保存的文字',
+  'Find a saved text…': '查找已保存的文字…',
+  'Save as new': '另存为新',
+  'Save changes to “{name}”': '保存对“{name}”的修改',
+  'Delete the saved text “{name}”?': '删除已保存的文字“{name}”？',
   'Fell at wave {wave}': '第 {wave} 波失守',
   'Held to wave {wave}; the end was not seen': '守到第 {wave} 波；未看到结局',
   'Held to wave {wave}, fell at {fell}': '守到第 {wave} 波，第 {fell} 波失守',
