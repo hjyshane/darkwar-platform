@@ -252,6 +252,7 @@ export const de: Catalog = {
   'All alliances': 'Alle Allianzen',
   'All classes': 'Alle Klassen',
   'All day': 'Ganztägig',
+  'Time not set yet': 'Uhrzeit noch offen',
   'All guides': 'Alle Guides',
   'All notices': 'Alle Hinweise',
   'All notices →': 'Alle Hinweise →',
@@ -2582,8 +2583,6 @@ export const de: Catalog = {
   Groups: 'Gruppen',
   'Settings are filed by what you came to do: access, the alliance, the display, operations, and what every alliance shares.':
     'Einstellungen sind danach sortiert, was du tun willst: Zugang, die Allianz, die Anzeige, Operationen und was alle Allianzen teilen.',
-  'The settings in this group, one screen each.':
-    'Die Einstellungen dieser Gruppe, jeweils eine Ansicht.',
   'View as': 'Ansehen als',
   'See the site as another role does, to check what they can open. A banner on every screen brings you back.':
     'Sieh die Seite wie eine andere Rolle, um zu prüfen, was sie öffnen kann. Ein Banner auf jeder Ansicht bringt dich zurück.',

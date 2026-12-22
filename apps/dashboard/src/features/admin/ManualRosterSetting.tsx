@@ -111,40 +111,42 @@ export function ManualRosterSetting() {
             least once can be added.
           </p>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Server</th>
-                <th scope="col">Power</th>
-                <th scope="col" />
-              </tr>
-            </thead>
-            <tbody>
-              {candidates.map((player) => (
-                <tr key={player.player_id}>
-                  <td className="label">{player.current_name ?? '—'}</td>
-                  <td className="num">{player.server_id}</td>
-                  <td className="num">{player.power?.toLocaleString('ko-KR') ?? '—'}</td>
-                  <td>
-                    <button
-                      disabled={change.isPending}
-                      onClick={() =>
-                        change.mutate({
-                          playerId: player.player_id,
-                          member: true,
-                          name: player.current_name ?? 'That player',
-                        })
-                      }
-                      type="button"
-                    >
-                      Add
-                    </button>
-                  </td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Server</th>
+                  <th scope="col">Power</th>
+                  <th scope="col" />
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {candidates.map((player) => (
+                  <tr key={player.player_id}>
+                    <td className="label">{player.current_name ?? '—'}</td>
+                    <td className="num">{player.server_id}</td>
+                    <td className="num">{player.power?.toLocaleString('ko-KR') ?? '—'}</td>
+                    <td>
+                      <button
+                        disabled={change.isPending}
+                        onClick={() =>
+                          change.mutate({
+                            playerId: player.player_id,
+                            member: true,
+                            name: player.current_name ?? 'That player',
+                          })
+                        }
+                        type="button"
+                      >
+                        Add
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ))}
 
       <h3>On the roster now ({members.length})</h3>
@@ -155,37 +157,39 @@ export function ManualRosterSetting() {
       ) : members.length === 0 ? (
         <p className="empty">Nobody is on the roster.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Power</th>
-              <th scope="col" />
-            </tr>
-          </thead>
-          <tbody>
-            {members.map((member) => (
-              <tr key={member.player_id}>
-                <td className="label">{member.current_name ?? '—'}</td>
-                <td className="num">{member.power?.toLocaleString('ko-KR') ?? '—'}</td>
-                <td>
-                  <button
-                    disabled={change.isPending}
-                    onClick={() => {
-                      const name = member.current_name ?? 'this member';
-                      if (window.confirm(`Take ${name} off the roster?`)) {
-                        change.mutate({ playerId: member.player_id, member: false, name });
-                      }
-                    }}
-                    type="button"
-                  >
-                    Remove
-                  </button>
-                </td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Power</th>
+                <th scope="col" />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {members.map((member) => (
+                <tr key={member.player_id}>
+                  <td className="label">{member.current_name ?? '—'}</td>
+                  <td className="num">{member.power?.toLocaleString('ko-KR') ?? '—'}</td>
+                  <td>
+                    <button
+                      disabled={change.isPending}
+                      onClick={() => {
+                        const name = member.current_name ?? 'this member';
+                        if (window.confirm(`Take ${name} off the roster?`)) {
+                          change.mutate({ playerId: member.player_id, member: false, name });
+                        }
+                      }}
+                      type="button"
+                    >
+                      Remove
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

@@ -263,50 +263,52 @@ function MapEditor({
 
   return (
     <div className="site-map">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">{keyLabel}</th>
-            <th scope="col">Filed under</th>
-            <th scope="col">
-              <span className="visually-hidden">Remove</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {codes.map((code) => (
-            <tr key={code}>
-              <td className="num">{code}</td>
-              <td>
-                <select
-                  aria-label={`${keyLabel} ${code}`}
-                  onChange={(event) => onChange({ ...map, [code]: event.target.value })}
-                  value={map[code]}
-                >
-                  {options.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </td>
-              <td>
-                <button
-                  aria-label={`Remove ${keyLabel.toLowerCase()} ${code}`}
-                  onClick={() => {
-                    const next = { ...map };
-                    delete next[code];
-                    onChange(next);
-                  }}
-                  type="button"
-                >
-                  Remove
-                </button>
-              </td>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{keyLabel}</th>
+              <th scope="col">Filed under</th>
+              <th scope="col">
+                <span className="visually-hidden">Remove</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {codes.map((code) => (
+              <tr key={code}>
+                <td className="num">{code}</td>
+                <td>
+                  <select
+                    aria-label={`${keyLabel} ${code}`}
+                    onChange={(event) => onChange({ ...map, [code]: event.target.value })}
+                    value={map[code]}
+                  >
+                    {options.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td>
+                  <button
+                    aria-label={`Remove ${keyLabel.toLowerCase()} ${code}`}
+                    onClick={() => {
+                      const next = { ...map };
+                      delete next[code];
+                      onChange(next);
+                    }}
+                    type="button"
+                  >
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="site-map-add">
         <label htmlFor={`map-key-${id}`}>
           {keyLabel}{' '}

@@ -46,7 +46,6 @@ import { SeasonBuildingAlertSetting } from './SeasonBuildingAlertSetting';
 import { SeasonsSetting } from './SeasonsSetting';
 import { ServerClashSetting } from './ServerClashSetting';
 import { SettingsHistory } from './SettingsHistory';
-import { SettingsNav } from './SettingsNav';
 import { SettingsSearch } from './SettingsSearch';
 import { SiteValuesSetting } from './SiteValuesSetting';
 import { TabVisibilitySetting } from './TabVisibilitySetting';
@@ -107,14 +106,14 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
         <ViewAsPicker goHome />
       </div>
       <section aria-labelledby="admin-heading">
-        <div className="entity">
+        <div className="entity entity--bare">
           <header className="entity-head">
             <span aria-hidden="true" className="entity-mark">
               ST
             </span>
             <div>
               <h2 id="admin-heading">Settings</h2>
-              <p className="entity-meta">
+              <p className="entity-meta entity-keep">
                 <span>{ADMIN_GROUPS.find((entry) => entry.group === group)?.label}</span>
                 {active !== null && group !== 'catalogue' && (
                   <span>{allianceLabel(active.name, active.code)}</span>
@@ -124,7 +123,7 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
           </header>
           {/* No figures under the name (owner, 2026-12-04). There were four:
               the group (a fourth "Display" on a screen already naming it in
-              the header and the list), "8 of 8" sections, the alliance
+              the header and the menu), "8 of 8" sections, the alliance
               ("—" until one is chosen) and the role. The two that could say
               something, a missing permission and the alliance, are said in a
               sentence just below. */}
@@ -173,31 +172,22 @@ export function AdminPage({ group, section }: { group: AdminGroup; section: stri
         />
       </section>
 
-      <div className="settings-layout">
-        <SettingsNav
-          group={group}
-          openSlug={openSlug}
-          sectionsOf={(of) => usableSectionsIn(of, role, grants)}
-        />
-        <div className="settings-body">
-          {sections.length === 0 && (
-            <section aria-labelledby="admin-none-heading">
-              <h2 id="admin-none-heading">Nothing here is yours</h2>
-              <p className="empty">
-                Every part of this group needs a permission you do not hold, so there is nothing to
-                draw. The other groups are still in the list — some of them may have a screen you
-                can read.
-              </p>
-            </section>
-          )}
+      {sections.length === 0 && (
+        <section aria-labelledby="admin-none-heading">
+          <h2 id="admin-none-heading">Nothing here is yours</h2>
+          <p className="empty">
+            Every part of this group needs a permission you do not hold, so there is nothing to
+            draw. The other groups are still in the menu — some of them may have a screen you can
+            read.
+          </p>
+        </section>
+      )}
 
-          {sections.length > 0 && group === 'access' && <AccessGroup section={openSlug} />}
-          {sections.length > 0 && group === 'alliance' && <AllianceGroup section={openSlug} />}
-          {sections.length > 0 && group === 'display' && <DisplayGroup section={openSlug} />}
-          {sections.length > 0 && group === 'catalogue' && <CatalogueGroup section={openSlug} />}
-          {sections.length > 0 && group === 'operations' && <OperationsGroup section={openSlug} />}
-        </div>
-      </div>
+      {sections.length > 0 && group === 'access' && <AccessGroup section={openSlug} />}
+      {sections.length > 0 && group === 'alliance' && <AllianceGroup section={openSlug} />}
+      {sections.length > 0 && group === 'display' && <DisplayGroup section={openSlug} />}
+      {sections.length > 0 && group === 'catalogue' && <CatalogueGroup section={openSlug} />}
+      {sections.length > 0 && group === 'operations' && <OperationsGroup section={openSlug} />}
     </main>
   );
 }

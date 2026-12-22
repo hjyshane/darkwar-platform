@@ -12,6 +12,7 @@ describe('the game events an officer adds by hand', () => {
       'Capital Clash',
       'Server Clash',
       'Zombie Siege',
+      'Soulstone Scramble',
       'Season event',
     ]);
   });

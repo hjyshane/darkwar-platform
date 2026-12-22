@@ -37,42 +37,44 @@ export function DepartedSetting() {
       {rows.length === 0 ? (
         <p className="empty">Nobody has left since the collector started watching.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">HQ</th>
-              <th scope="col">Power when last seen</th>
-              <th scope="col">Last seen as a member</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row: DepartureRow) => (
-              <tr key={row.game_uid}>
-                <td className="label">
-                  {row.player_id === null ? (
-                    (row.last_known_name ?? '—')
-                  ) : (
-                    <a href={`#/player/${row.player_id}`}>{row.last_known_name ?? '—'}</a>
-                  )}
-                  {row.confirmed === false && (
-                    <span
-                      className="badge"
-                      title="The newest capture did not cover the whole roster"
-                    >
-                      unconfirmed
-                    </span>
-                  )}
-                </td>
-                <td className="num">{row.last_hq_level ?? '—'}</td>
-                <td className="num">
-                  {row.last_power === null ? '—' : row.last_power.toLocaleString('ko-KR')}
-                </td>
-                <td>{row.last_seen_in_alliance_at.slice(0, 10)}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">HQ</th>
+                <th scope="col">Power when last seen</th>
+                <th scope="col">Last seen as a member</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((row: DepartureRow) => (
+                <tr key={row.game_uid}>
+                  <td className="label">
+                    {row.player_id === null ? (
+                      (row.last_known_name ?? '—')
+                    ) : (
+                      <a href={`#/player/${row.player_id}`}>{row.last_known_name ?? '—'}</a>
+                    )}
+                    {row.confirmed === false && (
+                      <span
+                        className="badge"
+                        title="The newest capture did not cover the whole roster"
+                      >
+                        unconfirmed
+                      </span>
+                    )}
+                  </td>
+                  <td className="num">{row.last_hq_level ?? '—'}</td>
+                  <td className="num">
+                    {row.last_power === null ? '—' : row.last_power.toLocaleString('ko-KR')}
+                  </td>
+                  <td>{row.last_seen_in_alliance_at.slice(0, 10)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

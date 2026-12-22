@@ -993,7 +993,7 @@ tbody tr:hover {
   margin-top: 0;
 }
 
-@media (max-width: 56rem) {
+@media (max-width: 56rem), (max-height: 32rem) and (pointer: coarse) {
   .discord-messages,
   .discord-messages__columns {
     grid-template-columns: minmax(0, 1fr);
@@ -3980,7 +3980,7 @@ kbd {
  * 40% of the way down (2026-12-22). The expired-key sentence, with whose key it
  * is, stays for a screen reader (hidden like .visually-hidden). Its head is
  * `display: contents` so its title and button join the strip's own row. */
-@media (max-width: 56rem) {
+@media (max-width: 56rem), (max-height: 32rem) and (pointer: coarse) {
   .reply-alerts {
     margin: 0;
     padding: 0 var(--space-3);
@@ -9205,6 +9205,36 @@ button.server-link {
   }
 }
 
+/* A phone on its side, whatever its width: the map fills the height there is and
+ * the panel scrolls beside it. The 30rem floor had the map's foot under the
+ * fold, where dragging moves the map rather than the page. By width and not by
+ * orientation, so an open keyboard on an upright phone does not count. */
+@media (min-width: 40rem) and (max-height: 32rem) {
+  .shell-content .map-screen {
+    height: calc(100dvh - 5rem);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .atlas {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 40%);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+  }
+
+  /* All of the panel scrolls: its search and filters alone are taller. */
+  .atlas .hunt-side {
+    border-left: 1px solid var(--border);
+    border-top: 0;
+    overflow-y: auto;
+  }
+
+  .atlas-side__body {
+    flex: none;
+    overflow: visible;
+  }
+}
+
 /* Truck roads and tags: the dashed leg each truck is on, and a pill beside it. */
 .atlas-routes {
   position: absolute;
@@ -10098,6 +10128,19 @@ button.server-link {
   max-width: 44rem;
 }
 
+/* A phone on its side: my tile and the day beside each other. */
+@media (min-width: 40rem) and (max-height: 32rem) {
+  .home {
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+  }
+
+  .home > :not(.home-card) {
+    grid-column: 1 / -1;
+  }
+}
+
 .home-head {
   align-items: center;
   display: flex;
@@ -10422,6 +10465,7 @@ button.server-link {
 .site-values {
   display: grid;
   gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .site-value-head {

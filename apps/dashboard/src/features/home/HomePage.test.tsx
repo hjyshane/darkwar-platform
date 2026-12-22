@@ -13,6 +13,8 @@ const mock = vi.hoisted(() => ({
   failed: false,
   seasonsFailed: false,
   seasons: [] as unknown[],
+  soulstone: [] as unknown[],
+  guide: { themes: [], scores: [], calendar: [] } as unknown,
   refetches: 0,
 }));
 
@@ -28,6 +30,7 @@ vi.mock('../../lib/timezone', async (original) => ({
 }));
 vi.mock('./homeData', () => ({
   useMyPlayer: () => ({ data: mock.playerId ? { name: 'Ann', serverId: 580 } : undefined }),
+  useSoulstoneTimes: () => ({ data: mock.soulstone }),
   useMyBlackGold: () => ({
     isPending: false,
     data: {
@@ -46,9 +49,7 @@ vi.mock('../hive/hiveFormations', () => ({
 }));
 vi.mock('../eventGuide/data', () => ({
   useEventGuide: () =>
-    mock.failed
-      ? { isError: true, refetch: () => mock.refetches++ }
-      : { data: { themes: [], scores: [], calendar: [] } },
+    mock.failed ? { isError: true, refetch: () => mock.refetches++ } : { data: mock.guide },
   useCapturedTimes: () => ({ data: mock.times }),
 }));
 vi.mock('../calendar/data', async (original) => ({
@@ -69,6 +70,7 @@ vi.mock('../../lib/seasons', async (original) => ({
 vi.mock('../overview/AnnouncementsBlock', () => ({ AnnouncementsBlock: () => <p>notices</p> }));
 vi.mock('../overview/GuidesBlock', () => ({ GuidesBlock: () => <p>guides</p> }));
 
+import { SURVIVAL } from '../eventGuide/guide';
 import { HomePage } from './HomePage';
 
 const livePlan = {
@@ -96,6 +98,8 @@ beforeEach(() => {
   mock.times = [];
   mock.seasons = [];
   mock.seasonsFailed = false;
+  mock.soulstone = [];
+  mock.guide = { themes: [], scores: [], calendar: [] };
   const base = { label: '', spanX: 3, spanY: 3, kind: 'base', colour: null };
   mock.board = [
     { ...base, slotId: 's1', playerId: 'p1', x: 512, y: 300 },
@@ -168,6 +172,27 @@ describe('HomePage', () => {
     show();
     expect(screen.queryByText(/You are on Team A/)).toBeNull();
     expect(screen.queryByText('Black Gold · Team A')).toBeNull();
+  });
+
+  it('names the Survival Preparedness theme running now, and a scramble with no hour', () => {
+    // Tuesday 10:00 server time: slot 3, 08:00 to 12:00.
+    vi.useFakeTimers({ now: new Date('2026-12-22T12:00:00Z'), toFake: ['Date'] });
+    try {
+      mock.seasons = [
+        { id: 4, name: 'Season 4', startsAt: '2026-11-09T02:00:00Z', endsAt: null, buildings: [] },
+      ];
+      mock.guide = {
+        themes: [{ activity_id: SURVIVAL, event_id: 'h', name: 'Heroes', day: null }],
+        scores: [],
+        calendar: [{ activity_id: SURVIVAL, day: 2, slot: 3, event_id: 'h' }],
+      };
+      show();
+      const row = screen.getByText('Survival Preparedness').closest('li');
+      expect(row?.textContent).toBe('NowSurvival Preparedness · Heroes until 12:00');
+      expect(screen.getByText('Time not set yet')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("names the reader's own day where it is not the server's", () => {

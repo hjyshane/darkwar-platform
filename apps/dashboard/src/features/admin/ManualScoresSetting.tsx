@@ -208,39 +208,41 @@ export function ManualScoresSetting() {
       ) : rows.length === 0 ? (
         <p className="empty">Nobody is on the roster to enter scores for.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Member</th>
-              <th scope="col">Duel (weekly)</th>
-              <th scope="col">Donation (weekly)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const typedRow = draft.get(row.player_id) ?? { duel: '', donation: '' };
-              return (
-                <tr key={row.player_id}>
-                  <td className="label">{row.current_name ?? '—'}</td>
-                  <ScoreCell
-                    draft={typedRow.duel}
-                    label={`Duel score for ${row.current_name ?? 'this member'}`}
-                    onChange={(value) => type(row.player_id, 'duel', value)}
-                    typed={row.duel_typed}
-                    value={row.duel}
-                  />
-                  <ScoreCell
-                    draft={typedRow.donation}
-                    label={`Donation score for ${row.current_name ?? 'this member'}`}
-                    onChange={(value) => type(row.player_id, 'donation', value)}
-                    typed={row.donation_typed}
-                    value={row.donation}
-                  />
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Member</th>
+                <th scope="col">Duel (weekly)</th>
+                <th scope="col">Donation (weekly)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const typedRow = draft.get(row.player_id) ?? { duel: '', donation: '' };
+                return (
+                  <tr key={row.player_id}>
+                    <td className="label">{row.current_name ?? '—'}</td>
+                    <ScoreCell
+                      draft={typedRow.duel}
+                      label={`Duel score for ${row.current_name ?? 'this member'}`}
+                      onChange={(value) => type(row.player_id, 'duel', value)}
+                      typed={row.duel_typed}
+                      value={row.duel}
+                    />
+                    <ScoreCell
+                      draft={typedRow.donation}
+                      label={`Donation score for ${row.current_name ?? 'this member'}`}
+                      onChange={(value) => type(row.player_id, 'donation', value)}
+                      typed={row.donation_typed}
+                      value={row.donation}
+                    />
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <p>

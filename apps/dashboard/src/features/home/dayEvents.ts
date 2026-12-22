@@ -3,7 +3,9 @@
 //
 // Three sources. What the game told the collector about OUR alliance (siege,
 // Frankie, Black Gold); the server's own calendar; and three season events the
-// calendar carries no hours for, written down here as the owner gave them.
+// calendar carries no hours for, written down here as the owner gave them. The
+// Soulstone Scramble's hour is the alliance's own pick, which the game only
+// tells afterwards, so it is read from what an officer put on the Alarms page.
 
 import type { Season } from '../../lib/seasons';
 import { seasonPhase } from '../../lib/seasons';
@@ -30,6 +32,8 @@ export interface DayEvent {
   /** For something on all day that finishes this day: when. */
   endsAt: string | null;
   blackGold: boolean;
+  /** It has an hour, and nobody has entered it yet. */
+  timeUnset?: boolean;
 }
 
 /** The season these hours belong to. */
@@ -64,23 +68,50 @@ function seasonEvents(day: string, seasons: readonly Season[], now: Date): DayEv
   const out = [event('miasma', 'Miasma Burst', MIASMA_BURSTS)];
   const level = levelOf(day);
   if (level !== null) out.push(event('trade', `Trade Shop · Lv ${level}`, [TRADE_WAR]));
-  const timed = out.filter((entry) => entry.times.length > 0);
-  if (weekdayOf(day) === TUESDAY && Date.parse(at(day, '00:00')) < end) {
-    timed.push(event('soulstone', 'Soulstone Scramble', []));
+  return out.filter((entry) => entry.times.length > 0);
+}
+
+/** The scramble at the hour the alliance entered; on a season Tuesday with none
+ * entered, the fight is still named and its hour said to be missing. */
+function soulstoneEvents(day: string, sources: DaySources, now: Date): DayEvent[] {
+  if (sources.soulstone === null) return [];
+  const base = { key: 'soulstone', title: 'Soulstone Scramble', endsAt: null, blackGold: false };
+  const entered = sources.soulstone.filter((entry) => serverDay(entry.startsAt) === day);
+  if (entered.length > 0) {
+    const times = entered.filter((entry) => !isOver(entry, now)).map((entry) => entry.startsAt);
+    return times.length > 0 ? [{ ...base, times }] : [];
   }
-  return timed;
+  const phase = seasonPhase(sources.seasons, now);
+  if (phase.phase !== 'active' || phase.season.id !== TIMED_SEASON) return [];
+  if (weekdayOf(day) !== TUESDAY) return [];
+  if (Date.parse(at(day, '00:00')) >= Date.parse(phase.season.endsAt ?? TIMED_SEASON_END))
+    return [];
+  return [{ ...base, times: [], timeUnset: true }];
 }
 
 /** What a calendar event shares with one already listed from a better source:
- * the calendar knows the week, the others know the hour. */
+ * the calendar knows the week, the others know the hour. Bio-Mutant is Frankie,
+ * at the hours the alliance picked. */
 const TOLD_ELSEWHERE =
-  /black gold|alliance duel|frankie|zombie siege|miasma|soulstone|trade shop|merchant guild/i;
+  /black gold|alliance duel|frankie|bio.?mutant|zombie siege|miasma|soul.?stone|trade shop|merchant guild|survival preparedness/i;
+/** Not worth a line on Home (owner, 2026-12-22). */
+const NOT_LISTED = /\btyrant[\s-]?[cd]\b/i;
+/** Something to buy, whatever category it was filed under: the game's own shop,
+ * pack and draw types (`SHOP_TYPES`, gamedata/names.py), and the names of those
+ * that share a type with an event. */
+const SHOP_TYPES: ReadonlySet<number> = new Set([
+  20, 27, 36, 43, 45, 46, 93, 205, 240, 250, 257, 274, 288, 998,
+]);
+const SHOP_NAME = /customi[sz]e|\b(shop|store|market|pack|package|bundle|gift|exchange|sale)s?\b/i;
+/** Only that it is on matters: every day it runs, with no hour. */
+const DAY_ONLY = /muta.?beast/i;
 
 function calendarEvents(
   day: string,
   calendar: readonly CalendarEvent[],
   serverId: number | null,
   config: Pick<CalendarConfig, 'hiddenEvents' | 'visibleKeys' | 'knownKeys' | 'standingMs'>,
+  now: Date,
 ): DayEvent[] {
   const ours = calendar.filter((event) => event.server_id === serverId);
   return endWithSeason(ours).flatMap((event): DayEvent[] => {
@@ -90,6 +121,7 @@ function calendarEvents(
       name === null ||
       start === null ||
       end === null ||
+      Date.parse(end) <= now.getTime() ||
       isUnidentified(event) ||
       isStanding(event, config.standingMs) ||
       config.hiddenEvents.has(event.activity_id) ||
@@ -97,9 +129,23 @@ function calendarEvents(
       category === 'pass' ||
       category === 'premium' ||
       TOLD_ELSEWHERE.test(name) ||
+      NOT_LISTED.test(name) ||
+      SHOP_NAME.test(name) ||
+      (event.activity_type !== null && SHOP_TYPES.has(event.activity_type)) ||
       !runsOn(event, day)
     ) {
       return [];
+    }
+    if (DAY_ONLY.test(name)) {
+      return [
+        {
+          key: `cal:${event.activity_id}`,
+          title: name,
+          times: [],
+          endsAt: null,
+          blackGold: false,
+        },
+      ];
     }
     const first = serverDay(start) === day;
     const last = lastServerDay(end) === day;
@@ -117,8 +163,21 @@ function calendarEvents(
   });
 }
 
+interface TimedEntry {
+  id: string;
+  title: string;
+  startsAt: string;
+  endsAt: string | null;
+}
+
+const isOver = (entry: TimedEntry, now: Date) =>
+  (entry.endsAt === null ? Date.parse(entry.startsAt) + ASSUMED_MS : Date.parse(entry.endsAt)) <=
+  now.getTime();
+
 export interface DaySources {
-  captured: readonly { id: string; title: string; startsAt: string; endsAt: string | null }[];
+  captured: readonly TimedEntry[];
+  /** The scramble's hours as entered on the Alarms page; null until read. */
+  soulstone: readonly TimedEntry[] | null;
   calendar: readonly CalendarEvent[];
   serverId: number | null;
   config: Pick<CalendarConfig, 'hiddenEvents' | 'visibleKeys' | 'knownKeys' | 'standingMs'>;
@@ -135,11 +194,7 @@ export function dayEvents(day: string, sources: DaySources, now: Date): DayEvent
     .filter((entry) => serverDay(entry.startsAt) === day)
     .map((entry) => ({ ...entry, blackGold: /black gold/i.test(entry.title) }))
     .filter((e) => !(e.blackGold && other !== null && e.title.toLowerCase().includes(other)))
-    .filter(
-      (e) =>
-        (e.endsAt === null ? Date.parse(e.startsAt) + ASSUMED_MS : Date.parse(e.endsAt)) >
-        now.getTime(),
-    )
+    .filter((e) => !isOver(e, now))
     .map(
       (e): DayEvent => ({
         key: e.id,
@@ -152,15 +207,11 @@ export function dayEvents(day: string, sources: DaySources, now: Date): DayEvent
   const season = seasonEvents(day, sources.seasons, now)
     .map((event) => ({
       ...event,
-      had: event.times.length,
       times: event.times.filter((iso) => Date.parse(iso) + ASSUMED_MS > now.getTime()),
     }))
-    .filter((event) => event.had === 0 || event.times.length > 0)
-    .map(({ had: _, ...event }) => event);
-  const calendar = calendarEvents(day, sources.calendar, sources.serverId, sources.config).filter(
-    (event) => event.endsAt === null || Date.parse(event.endsAt) > now.getTime(),
-  );
-  return [...captured, ...season, ...calendar].sort(
+    .filter((event) => event.times.length > 0);
+  const calendar = calendarEvents(day, sources.calendar, sources.serverId, sources.config, now);
+  return [...captured, ...season, ...soulstoneEvents(day, sources, now), ...calendar].sort(
     (a, b) =>
       (a.times[0] ?? '9').localeCompare(b.times[0] ?? '9') || a.title.localeCompare(b.title),
   );

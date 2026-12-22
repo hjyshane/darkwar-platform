@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { mayOpenSettings, usableSectionsIn } from '../../lib/adminAccess';
 import { useEditMode } from '../../lib/editMode';
 import { useT } from '../../lib/i18n';
 import { type MenuEditRef, storedMenuRefs } from '../../lib/menuOverrides';
@@ -8,6 +9,7 @@ import {
   MEMBERS,
   type Route,
   adminGroupFromHash,
+  adminSectionFromHash,
   allianceViewFromHash,
   calculatorTabFromHash,
   eventGuideTabFromHash,
@@ -94,7 +96,18 @@ export function useShellNav(
       '#/season2': pastSeason(list, now)?.name,
     },
   });
-  const footer = buildFooter(route, isAdmin, adminGroupFromHash(hash), t);
+  // Always there for an admin. A member or officer who has opened Settings from
+  // a link gets it while they are in it: it is the only list of what is there.
+  const footer = buildFooter(
+    route,
+    isAdmin || (route === 'admin' && mayOpenSettings(session?.role)),
+    {
+      group: adminGroupFromHash(hash) ?? 'access',
+      section: adminSectionFromHash(hash),
+      sectionsOf: (group) => usableSectionsIn(group, session?.role, permissions?.grants),
+    },
+    t,
+  );
   return {
     groups,
     footer,

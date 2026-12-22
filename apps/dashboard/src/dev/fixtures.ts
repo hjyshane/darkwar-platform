@@ -1852,6 +1852,9 @@ const CALENDAR_ROWS_RAW = [
   calendarEvent('300004', -1.5, 1.2, 'Mod Vehicle Combo Pack', 8),
   calendarEvent('40739', -47, 9, "Bob's Supply Shack"),
   calendarEvent('30000', null, null, 'Daily Sign-in', 6),
+  calendarEvent('96003', -4, 3, 'MutaBeast Hunt'),
+  calendarEvent('111401', -1, 1.5, 'Bio-Mutant'),
+  calendarEvent('4000401', -0.5, 1.5, 'Tyrant-C Comes'),
 ];
 const CALENDAR_ROWS = CALENDAR_ROWS_RAW.map((row) => ({
   ...row,
@@ -3264,6 +3267,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
       ),
     },
   ],
+  [['alarms', 'soulstone-times'], []],
   [['home', 'player', PLAYER.shane], { name: 'Shane', serverId: 580 }],
   [
     ['home', 'black-gold', PLAYER.shane],
@@ -4570,7 +4574,29 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
 
   // Admin — Alliance
   [['admin-own-alliance'], { alliance_id: ALLIANCE.ours, current_name: 'HELLBOUND' }],
-  [['rank-tiers'], []],
+  [
+    ['rank-tiers'],
+    {
+      r3_percent: 20,
+      r2_percent: 50,
+      offline_hours: 48,
+      normalisation: 'percentile',
+      weights: { donation: 0.4, duel: 0.6, power_growth: 0 },
+      minimums: { enabled: true, donation_weekly: 60000, duel_weekly: 5000000, rule: 'any' },
+      season_lab: {
+        enabled: false,
+        starts_at: '',
+        ends_at: '',
+        building_id: null,
+        low: 0,
+        high: 0,
+        penalty: 0,
+        bonus: 0,
+      },
+      duel_scoring: 'points',
+      duel_daily_minimums: { mon: 0, tue: 0, wed: 0, thu: 0, fri: 0, sat: 0 },
+    },
+  ],
   [['rank-report'], []],
   ...RANK_REPORT_FIXTURES,
   // One of each state the entry screen draws: captured (no box), typed (a

@@ -1,10 +1,12 @@
+import { describe, expect, it } from 'vitest';
 // The tabs a screen keeps for Ctrl+K, and the rows the palette makes of them.
 //
 // Changed on 2026-11-24: "Event guide" is labelled "Game guide" (its addresses
 // are the same), and Hive is no longer an entry with its steps beneath it but
 // a screen under the alliance, found as `CBFW › Hive › Draw the shape`. The
 // entry with tabs of its own is now Tools (Calculator until that day).
-import { describe, expect, it } from 'vitest';
+import { sectionsIn, usableSectionsIn } from '../src/lib/adminAccess';
+import type { AdminGroup } from '../src/lib/route';
 import {
   type NavChild,
   type NavContext,
@@ -162,50 +164,65 @@ describe('sidebar tabs: rankings', () => {
   });
 });
 
-// Changed on 2026-12-04 (UI review item 9): Settings is one line. The five
-// groups were drawn under it as well as on the page's own group bar, so the
-// sidebar draws none and keeps them as `tabs` for Ctrl+K alone.
-describe('settings: one line, its groups for Ctrl+K', () => {
-  const settings = (route: 'admin' | 'overview', group: 'catalogue' | null) =>
-    buildFooter(route, true, group).find((entry) => entry.label === 'Settings');
+// Changed on 2026-12-22 (owner): Settings unfolds in the sidebar like the other
+// entries, its groups onto their settings. The page's own list is gone.
+describe('settings: its groups, each onto its settings', () => {
+  const footer = (route: 'admin' | 'overview', group: AdminGroup, section: string | null = null) =>
+    buildFooter(route, true, { group, section, sectionsOf: sectionsIn });
+  const settings = (...at: Parameters<typeof footer>) =>
+    footer(...at).find((entry) => entry.label === 'Settings');
+  const marked = (...at: Parameters<typeof footer>) =>
+    settings(...at)?.children?.flatMap((group) => [
+      ...(group.current ? [group.label] : []),
+      ...(group.fold ?? []).filter((entry) => entry.current).map((entry) => entry.label),
+    ]);
 
-  it('draws no groups under it in the sidebar', () => {
-    expect(settings('admin', null)?.children).toBeUndefined();
-    expect(settings('admin', null)?.href).toBe('#/admin');
-    expect(settings('admin', null)?.current).toBe(true);
-    expect(settings('overview', null)?.current).toBe(false);
-  });
-
-  it('keeps the five groups, Access first, for Ctrl+K', () => {
-    expect(settings('admin', null)?.tabs?.map((tab) => tab.label)).toEqual([
+  it('lists the five groups, Access first', () => {
+    expect(settings('admin', 'access')?.children?.map((group) => group.label)).toEqual([
       'Access',
       'Alliance',
       'Display',
       'Operations',
       'Shared',
     ]);
-    expect(settings('admin', null)?.tabs?.[0]?.href).toBe('#/admin/access');
-    const found = paletteEntries(buildFooter('overview', true)).map((entry) => [
+  });
+
+  it('marks the setting in the address, the first where it names none it knows', () => {
+    expect(marked('admin', 'access', 'departed')).toEqual(['Access', 'Left the alliance']);
+    expect(marked('admin', 'access')).toEqual(['Access', 'Members']);
+    expect(marked('admin', 'access', 'nowhere')).toEqual(['Access', 'Members']);
+    expect(marked('overview', 'access')).toEqual([]);
+  });
+
+  it('puts every group and setting in Ctrl+K', () => {
+    const found = paletteEntries(footer('overview', 'access')).map((entry) => [
       entry.label,
       entry.href,
     ]);
     expect(found).toContainEqual(['Settings › Display', '#/admin/display']);
-    expect(found).toContainEqual(['Settings › Shared', '#/admin/catalogue']);
+    expect(found).toContainEqual(['Settings › Shared › Heroes', '#/admin/catalogue/heroes']);
   });
 
-  it('marks the group in the address, and Access for the bare address', () => {
-    const open = (group: 'catalogue' | null) =>
-      settings('admin', group)
-        ?.tabs?.filter((tab) => tab.current)
-        .map((tab) => tab.label);
-
-    expect(open('catalogue')).toEqual(['Shared']);
-    expect(open(null)).toEqual(['Access']);
+  it('leaves out a group with nothing in it for the reader', () => {
+    const at = {
+      group: 'access' as const,
+      section: null,
+      sectionsOf: (group: AdminGroup) => usableSectionsIn(group, 'member', []),
+    };
+    const listed = buildFooter('admin', true, at).find((entry) => entry.label === 'Settings');
+    expect(
+      listed?.children?.map((group) => [group.label, group.fold?.map((entry) => entry.label)]),
+    ).toEqual([
+      ['Access', ['Left the alliance']],
+      ['Alliance', ['Rank changes']],
+      ['Display', ['Notices']],
+      ['Shared', ['Collector health', 'Unrecognized commands']],
+    ]);
   });
 
-  it('marks no group when another screen is open, and is absent for a non-admin', () => {
-    expect(settings('overview', null)?.tabs?.some((tab) => tab.current)).toBe(false);
-    expect(buildFooter('admin', false).some((entry) => entry.label === 'Settings')).toBe(false);
+  it('is absent when it is not to be shown', () => {
+    const at = { group: 'access' as const, section: null, sectionsOf: sectionsIn };
+    expect(buildFooter('admin', false, at).some((entry) => entry.label === 'Settings')).toBe(false);
   });
 });
 
