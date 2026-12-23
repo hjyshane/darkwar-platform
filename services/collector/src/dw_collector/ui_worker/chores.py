@@ -152,6 +152,9 @@ class ChoreScreen(GotoScreen):
     def grant(self, seconds: float) -> None:
         self._stop_at = self._clock() + seconds
 
+    def pause(self, seconds: float) -> None:
+        self._sleep(seconds)
+
     # -- looking and pressing ---------------------------------------------
 
     def locate(self, look: Look, frame: Frame | None = None) -> Match | None:

@@ -218,6 +218,13 @@ def test_a_jump_to_another_server_types_all_three_and_zooms_back_out() -> None:
     assert _wheels(client) == 1
 
 
+def test_the_text_bar_is_known_in_korean_too() -> None:
+    korean = _screen(gs.WINDOW, gs.GO_BUTTON, gs.ENTRY_KO)
+    screen, client = _driver([MAP, WINDOW, korean, korean])
+    assert screen.jump(goto.Target(582, 350, 75), current_server=582) is True
+    assert _typed(client) == ["350", "75"]
+
+
 def test_a_jump_on_the_same_server_leaves_state_alone() -> None:
     # Four looks: the map, the window, and the text bar twice. Nothing after Go.
     screen, client = _driver([MAP, WINDOW, TYPING, TYPING])

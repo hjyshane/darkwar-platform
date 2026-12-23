@@ -62,10 +62,23 @@ uv run --no-sync dw-ui-worker goto-sweep                                   # 566
 로그는 `C:\DW_data\logs\map-sweep.log`. 끝에 서버별 `583: 70/70 landed`가 나오고, 못 간 서버는
 `refused by the client`, 멈춘 이유는 `STOPPED: ...`(종료 코드 1).
 
+## 미니맵 스캔 (`dw-ui-worker map-scan`) — 579·580, 매시 :03
+
+BlueStacks 매크로 `579_580_scan`·`579580_scan`을 대신한다. 코드: `ui_worker/map_scan.py`.
+
+- 서버로는 위의 "World" 창으로 한 번 가고, 그다음 70곳은 **줌아웃 화면 오른쪽 위 미니맵을 한 번씩 누른다**.
+  한 번 누르면 0.2초 뒤 그 좌표의 `world.get.new`가 온다(좌표 이동 창은 한 곳에 11초).
+- 화면 밖 연맹 표시는 화면 가장자리에 그려져서, 카메라 북동쪽에 있는 표시가 미니맵을 가린다. 거기를 누르면 표시한
+  곳으로 가 버린다. 저널로 빠진 곳을 찾아 **북동쪽 구석(950,950)에 갔다가** 다시 누른다. 최대 3바퀴.
+- 5번 누를 때마다 화면을 본다. 줌아웃 화면이 아니면 멈추고 다음 바퀴에서 이어서 한다.
+- 판정은 저널로만 한다. 캡처가 멈춰 있으면 `the journal is behind`가 나오고 종료 코드 1. `chore`와 달리 실패해도 꺼지지 않는다.
+- 줌아웃(viewLvl 1)에는 **시즌 건물(맵 종류 6)이 오지 않는다.** 매크로도 줌아웃에 실패했을 때만 받았다.
+- 예약은 `scripts/windows/register-chores.ps1`의 `DarkWar-MapScan`, 로그는 `C:\DW_data\logs\map-scan.log`.
+
 ## 게임 업데이트로 화면이 바뀌면
 
 `STOPPED: ... did not open` 같은 줄과 스크린샷이 남는다. 새 스크린샷(`dw-ui-worker screenshot`)에서
-템플릿 6개를 다시 자르고(`goto_bar_magnifier`·`goto_window_title`·`goto_window_go`·`goto_entry_ok`·`goto_close_x`·`goto_back_arrow`),
+템플릿 7개를 다시 자르고(`goto_bar_magnifier`·`goto_window_title`·`goto_window_go`·`goto_entry_ok`·`goto_entry_ok_ko`(Android가 한국어일 때)·`goto_close_x`·`goto_back_arrow`),
 좌표가 바뀌었으면 `goto_screen.py` 상단 상수를 고친다. 자른 뒤 모든 스크린샷에 점수를 매겨
 맞는 화면 ≥0.95, 아닌 화면 ≤0.6인지 본다.
 

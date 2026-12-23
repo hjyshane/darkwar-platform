@@ -1,4 +1,4 @@
-# Register the tasks that do chores and read trucks by looking at the screen.
+# Register the tasks that do chores, read trucks and scan maps by looking at the screen.
 #
 # ASCII only. Windows PowerShell 5.1 reads a .ps1 without a BOM as ANSI, so
 # non-ASCII here does not merely display wrong - it can break the parser.
@@ -6,10 +6,11 @@
 #   DarkWar-ChoreAlliance  donate, claim gifts   00:20 and every 4 h
 #   DarkWar-ChoreCamp      adventure camp        01:14 and every 8 h
 #   DarkWar-ChoreTrucks    Dark Syndicate list   00:14 and every 4 h
+#   DarkWar-MapScan        maps of 579 and 580   every hour at :03
 #
-# TAKE THE THREE MACROS OFF THE BLUESTACKS SCHEDULE FIRST ("alliance donation and
-# collect", "adventure camp collect" and "syndicate_truck_scan"). Both hands on one screen is the one
-# thing the looking cannot fix. The times are the macros' own slots, so nothing
+# TAKE THE MACROS OFF THE BLUESTACKS SCHEDULE FIRST ("alliance donation and
+# collect", "adventure camp collect", "syndicate_truck_scan", "579_580_scan" and
+# "579580_scan"). Both hands on one screen is the one thing the looking cannot fix. The times are the macros' own slots, so nothing
 # else on the BlueStacks schedule needs to move.
 #
 #   .\scripts\windows\register-chores.ps1
@@ -38,22 +39,23 @@ $uv = (Get-Command uv).Source
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 
 $chores = @(
-    @{ Name = 'DarkWar-ChoreAlliance'; Chore = 'alliance'; Start = '00:20'; Hours = 4 }
-    @{ Name = 'DarkWar-ChoreCamp';     Chore = 'camp';     Start = '01:14'; Hours = 8 }
-    @{ Name = 'DarkWar-ChoreTrucks';   Chore = 'trucks';   Start = '00:14'; Hours = 4 }
+    @{ Name = 'DarkWar-ChoreAlliance'; Log = 'chore-alliance'; Command = 'chore alliance'; Start = '00:20'; Hours = 4 }
+    @{ Name = 'DarkWar-ChoreCamp';     Log = 'chore-camp';     Command = 'chore camp';     Start = '01:14'; Hours = 8 }
+    @{ Name = 'DarkWar-ChoreTrucks';   Log = 'chore-trucks';   Command = 'chore trucks';   Start = '00:14'; Hours = 4 }
+    @{ Name = 'DarkWar-MapScan';       Log = 'map-scan';       Command = 'map-scan';       Start = '00:03'; Hours = 1 }
 )
 foreach ($c in $chores) {
-    $log    = Join-Path $LogDir ('chore-' + $c.Chore + '.log')
-    $script = Join-Path $ScriptDir ('run-Chore-' + $c.Chore + '.cmd')
+    $log    = Join-Path $LogDir ($c.Log + '.log')
+    $script = Join-Path $ScriptDir ('run-' + $c.Log + '.cmd')
     # --no-sync for the reason register-tasks.ps1 documents: `uv run` re-syncs
     # the environment and the always-on tasks hold .venv\Scripts open.
     $body = @(
         '@echo off'
         'chcp 65001 >nul'
         'set PYTHONIOENCODING=utf-8'
-        ('echo [%date% %time%] chore ' + $c.Chore + ' >> "' + $log + '"')
+        ('echo [%date% %time%] ' + $c.Command + ' >> "' + $log + '"')
         ('cd /d "' + $Collector + '"')
-        ('"' + $uv + '" run --no-sync dw-ui-worker chore ' + $c.Chore + ' --jitter 60 >> "' + $log + '" 2>&1')
+        ('"' + $uv + '" run --no-sync dw-ui-worker ' + $c.Command + ' --jitter 60 >> "' + $log + '" 2>&1')
     )
     [IO.File]::WriteAllLines($script, $body, [Text.UTF8Encoding]::new($false))
 
@@ -79,7 +81,7 @@ foreach ($c in $chores) {
         -WorkingDirectory $Collector
     try {
         Register-ScheduledTask -TaskName $c.Name -Action $action -Trigger $trigger `
-            -Settings $settings -Description ('Dark War chore: ' + $c.Chore) `
+            -Settings $settings -Description ('Dark War screen task: ' + $c.Command) `
             -Force -ErrorAction Stop | Out-Null
     } catch {
         Write-Output ('FAIL ' + $c.Name + ' : ' + $_.Exception.Message)
