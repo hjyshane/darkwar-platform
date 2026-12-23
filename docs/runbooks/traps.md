@@ -351,3 +351,18 @@ dumpcap 필터와 리더(`protocol/pcapng.py`, `capture/session.py`)가 둘 다 
   FK도 통과.
 
 *출처: log/2026-11.md, 2026-11-24 (게임 포트 범위)*
+
+---
+
+## 함정 — 저널에서 만든 견본은 bytes를 글자로 보여 준다
+
+실시간 캡처는 SFS 타입 10을 `bytes`로 풀고, 저널은 그것을 `"b64:…"` 글자로 적는다(`models.json_default`).
+그래서 저널에서 만든 견본과 `backfill`로만 확인한 파서는 실시간에서 처음으로 `bytes`를 만난다. 0415 시즈 파서가
+`contentBytes: str`로 받아 실시간 `push.battle.round.batch`를 전부 거부했다(2026-12-23). **거부된 응답은 저널에도
+안 남는다** — 파서가 없던 때(발견으로 저장)보다 나빠진다.
+
+- **확인법**: Ingest 로그의 `rejected=`가 0이 아니다. 원본은 `C:\DW_data\live`의 캡처 파일에 남아 있다.
+- **막는 법**: bytes가 드는 명령은 견본의 `b64:`를 bytes로 되돌린 관측으로도 시험한다
+  (`test_a_live_capture_reads_as_its_replay_does`).
+
+*출처: log/2026-12.md, 2026-12-23 (시즈 파서가 실시간 전투 기록을 거부)*

@@ -48,12 +48,18 @@ import base64
 import binascii
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 from dw_collector.battle_report import parse
-from dw_collector.models import NormalizedRow, Observation, entry_idempotency_key, stable_uuid
+from dw_collector.models import (
+    NormalizedRow,
+    Observation,
+    entry_idempotency_key,
+    json_default,
+    stable_uuid,
+)
 from dw_collector.registry import register
 
 PARSER_VERSION = "1.0.0"
@@ -77,10 +83,19 @@ _DAY_TURNS = timedelta(hours=2)
 _Msg = list[tuple[int, Any]]
 
 
+def _as_journalled(value: Any) -> Any:
+    """A live capture hands the blob over as bytes; the journal, and so a replay,
+    as the text `json_default` makes of it. One spelling, so both read alike and
+    make the same keys."""
+    return json_default(value) if isinstance(value, bytes) else value
+
+
 class _Report(BaseModel):
     model_config = ConfigDict(extra="allow")
 
-    content: str | None = Field(default=None, alias="contentBytes")
+    content: Annotated[str | None, BeforeValidator(_as_journalled)] = Field(
+        default=None, alias="contentBytes"
+    )
 
 
 class _Payload(BaseModel):
