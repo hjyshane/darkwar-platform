@@ -45,6 +45,14 @@ Nor are `chore centers` and `chore rankings`: they open the Alliance Centers'
 places on the map and the duel, arena, member and siege boards, and press
 nothing on them. Recall, Challenge and Reschedule are never pressed.
 
+Since 2026-12-23 the owner also allows automation on the ACE account's window,
+`Pagoda` (the BlueStacks instance first listed as `lostidas`). It runs
+`map-scan` (scheduled for server 579) and nothing else: every other command and
+every queued routine is refused there (`instances.SCAN_ONLY`), because this
+account is also played by hand. A scan stops at once, and leaves the screen as it
+is, when somebody uses the emulator. The actions in the
+table above stay the collector account's.
+
 Planned, not yet allowed: `radio_station_recruit` (only when the button says
 Free, never the ticket or gem button) and the radio station dispatch mission.
 Healing Potion and Emergency Project (also in Survivor's Act) are not on the
@@ -56,7 +64,7 @@ The screens, coordinates and the responses that verify each step are in
 Kept from ADR-0002 as defaults, because they protect the account and cost
 nothing to keep. Each is a number or a switch in code that the owner can change:
 
-1. **Collector account only.** UID allowlist and the adb target guard. The main
+1. **Collector account only**, bar the map scan on Pagoda. UID allowlist and the adb target guard. The main
    account is never acted on, and `FR-COL-010` stands unchanged.
 2. **Named actions.** A trigger names an allowlist key; it never carries a
    payload.

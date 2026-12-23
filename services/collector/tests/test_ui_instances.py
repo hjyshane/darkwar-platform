@@ -130,8 +130,10 @@ def test_only_listed_windows_are_automatable() -> None:
     name the main account. The list is what stops that."""
     assert instances.automatable("collector") == "collector"
     assert instances.automatable(" LostIdas ") == "lostidas"
-    with pytest.raises(ValueError, match="not a scanning instance"):
-        instances.automatable("wonderedoffduck")
+    assert instances.automatable("Pagoda") == "pagoda"
+    for title in ("wonderedoffduck", "wonderedoffduck main", "wonderingduck"):
+        with pytest.raises(ValueError, match="not a scanning instance"):
+            instances.automatable(title)
 
 
 def test_driving_lostidas_denies_the_collector_and_the_main_account() -> None:

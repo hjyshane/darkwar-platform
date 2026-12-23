@@ -24,6 +24,7 @@ from dw_collector.storage.journal import Journal
 from dw_collector.ui_worker.adb import AdbClient, AdbError
 from dw_collector.ui_worker.guard import AdbGuardError, AdbPolicy
 from dw_collector.ui_worker.idle import IdlePolicy
+from dw_collector.ui_worker.instances import is_scan_only
 from dw_collector.ui_worker.routine import Routine
 from dw_collector.ui_worker.runner import RoutineRunner
 
@@ -71,6 +72,9 @@ class RoutineExecutor:
             return self.policy
         if not isinstance(instance, str) or not instance.strip():
             msg = f"payload.instance is not a window title: {instance!r}"
+            raise AdbGuardError(msg)
+        if is_scan_only(instance):
+            msg = f"{instance!r} is played by hand; routines do not run there (ADR-0003)"
             raise AdbGuardError(msg)
         return self.resolve_policy(self.adb, instance)
 
