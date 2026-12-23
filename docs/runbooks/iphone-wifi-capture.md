@@ -1,7 +1,7 @@
 # 런북: 케이블 없이, 같은 와이파이의 폰에서 게임 데이터 받기 (Windows)
 
-**상태 (2026-12-22): 1~4단계와 5단계의 작업 등록까지 됐다 (메인 PC에서 확인함). 폰의 데이터가 `live.db`로 들어온다.**
-**다음: 중계를 미니 PC로 옮긴다** — 아래 「미니 PC로 옮기기」. 터널은 On-Demand로 집 와이파이에서 저절로 켜진다. 결과는 맨 아래 표에 있다. 이어받는 Claude 세션은 이 문서부터 읽는다.
+**상태 (2026-12-22): 상시로 쓴다. 폰은 미니 PC의 중계를 거치고, 메인 PC의 중계는 예비로 남겨 둔다 (둘 다 확인함).**
+폰 터널은 PC마다 하나(`darkwar-mini`, `darkwar-pc`)이고 한 번에 하나만 켠다. 결과는 맨 아래 표에 있다. 이어받는 Claude 세션은 이 문서부터 읽는다.
 
 ## 왜 이 방법인가
 
@@ -115,10 +115,10 @@ Get-NetTCPConnection -State Established | Where-Object { $_.RemotePort -ge 8600 
 **알고 시작할 단점:** 터널이 켜져 있는데 PC가 꺼지거나 자면 폰에서 게임이 접속되지 않는다. 터널을 좁히기(2번) 전에는
 폰 인터넷 전체가 끊긴다. 터널을 끄면 바로 풀린다.
 
-## 미니 PC로 옮기기
+## 다른 PC에 중계 놓기 (미니 PC, 12-22 이렇게 했다)
 
 키와 주소가 PC마다 달라 폰에 새 터널을 만든다. 아이폰은 VPN을 한 번에 하나만 켠다. 폰과 같은 공유기여야 하고,
-`DarkWar-Capture`·`Ingest`·`Sync`가 `Running`이어야 한다. **미니 PC에서**, 저장소를 `git pull`한 뒤:
+`DarkWar-Capture`·`Ingest`·`Sync`가 `Running`이어야 한다. **그 PC에서**, 저장소를 `git pull`한 뒤:
 
 1. 일반 PowerShell:
 
@@ -139,10 +139,25 @@ Get-NetTCPConnection -State Established | Where-Object { $_.RemotePort -ge 8600 
    uv run --no-project --with segno --with cryptography python C:\darkwar-platform\scripts\windows\show_phone_relay_qr.py
    ```
 
-4. 폰: 옛 터널의 On-Demand를 끄고 새 터널에 켠다. 다크워를 완전히 종료했다가 연다. `phone-relay.log`에 `game` 줄이
-   생기고 Ingest 로그의 `ingested`가 0보다 크면 옛 터널을 지운다.
-5. **메인 PC**(관리자): `register-phone-relay-task.ps1 -Remove`.
-6. 공유기에서 미니 PC의 주소를 예약한다.
+4. 폰: 옛 터널의 On-Demand와 스위치를 끄고 새 터널을 켠다. 다크워를 완전히 종료했다가 연다. **접속됐다고 수집된 것은
+   아니다** — 게임 주소가 바뀌면 터널 밖으로 접속된다. 그 PC의 `phone-relay.log`에 `game` 줄이 생기고 그 시각 뒤
+   Ingest 로그의 `ingested`가 0보다 커야 한다.
+5. On-Demand(집 와이파이 이름만)는 주로 쓰는 터널 하나에만 켠다.
+6. 공유기에서 그 PC의 주소를 예약한다.
+
+**예비 PC로 바꿀 때:** 주 터널의 On-Demand와 스위치를 끄고 예비 터널을 켠다. 저절로 넘어가지 않는다. 메인 PC의
+`darkwar-pc`는 폰 인터넷 전체가 거치는 터널이다 — 좁히려면 폰에서 Edit → DNS servers를 비우고 Allowed IPs를
+`34.48.132.238/32, 75.2.106.185/32`로 바꾼다. 예비가 필요 없어지면 그 PC에서 `register-phone-relay-task.ps1 -Remove`(관리자).
+
+## 게임 서버 주소가 바뀌면
+
+주소는 이름 두 개에서 나온다 (12-22 확인함): `game-ds-gcp-r1.omnilojoapps.com` → `34.48.132.238`,
+`game-ds-aws-r1.omnilojoapps.com` → `75.2.106.185`. 폰은 둘 다로 붙는다. `dw-notify`가 몇 분마다 두 이름을 조회해
+터널에 없는 주소가 나오면 Discord로 한 번 알린다. 설정 › Operations › Discord의 **Phone tunnel address**를 켜고 채널을
+골라야 온다. 게임이 다른 이름을 쓰기 시작하면 이 알림은 모른다.
+
+알림이 오면: 폰의 터널 Edit → Allowed IPs를 알림에 적힌 줄로 바꾸고, 터널을 껐다 켜고, 게임을 다시 연다. 그다음
+`notify/phone_relay.py`의 `TUNNELLED`와 `show_phone_relay_qr.py`의 `GAME_ADDRESSES`를 고친다(테스트가 둘을 맞춘다).
 
 ## 되돌리기
 
@@ -154,3 +169,4 @@ Get-NetTCPConnection -State Established | Where-Object { $_.RemotePort -ge 8600 
 |---|---|---|---|---|
 | 2026-12-22 | June_PC_home / iOS 버전 안 적음 | 됨 — `python`(mitmdump)이 `34.48.132.238:8680`(서버 580)에 연결 | 됨 — 폰 연결만 떼어 파싱하니 조각 3개에서 40건(`ingested` 32·4·4, 약 35초). 거기서 나온 정규화 행 1,916개 중 1,915개가 `live.db`에 있음 | BlueStacks(579·580·629)를 켠 채로 시험. 580이 겹쳐 로컬 포트로 폰 연결만 갈라 확인. BlueStacks는 다른 주소(`75.2.106.185`)로 붙는다 — 5단계의 `AllowedIPs`는 폰 쪽 주소로 모을 것 |
 | 2026-12-22 | June_PC_home / iOS 버전 안 적음 | 됨 — 등록한 `DarkWar-PhoneRelay` 작업을 거쳐 같은 주소로 | 됨 — 폰 로그인(19:25:42)이 든 조각 `ingested=158`, `commands=141` | BlueStacks가 같이 돌아 158에는 그쪽 것도 섞임. 죽은 작업을 5분 안에 살리는지는 안 해 봄 |
+| 2026-12-22 | 미니 PC / iOS 버전 안 적음 | 됨 — `DarkWar-PhoneRelay`를 거쳐 `75.2.106.185:8680`(서버 580)에, 게임 주소만 타는 터널로 | 됨 — 접속(23:35:52) 전 조각 3개는 `ingested=0`, 접속이 든 조각부터 12개에서 178건. sync `failed=0` | 폰도 `75.2.106.185`로 붙는다 — `AllowedIPs`에 두 주소가 다 있어야 한다. 미니 PC에 BlueStacks가 켜져 있었는지는 안 적음 |

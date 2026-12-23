@@ -46,6 +46,8 @@ from dw_collector.notify.compose import (
     treasure_message,
     waiting_message,
 )
+from dw_collector.notify.phone_relay import EVENT as PHONE_RELAY
+from dw_collector.notify.phone_relay import moved_messages
 
 log = structlog.get_logger()
 
@@ -878,6 +880,11 @@ class NotifyWorker:
             ),
         )
 
+    def phone_relay_candidates(self, routing: dict[str, Row]) -> list[Message]:
+        """A game server has an address the phone's tunnel does not carry."""
+        channel = self._target(routing, PHONE_RELAY)
+        return [] if channel is None else moved_messages(channel)
+
     def _silence_candidates(
         self,
         routing: dict[str, Row],
@@ -1149,6 +1156,7 @@ class NotifyWorker:
             # `_silence_candidates` with the one that left — and because the
             # composing rules are the specification the SQL was written from.
             self.data_stall_candidates,
+            self.phone_relay_candidates,
         )
 
     def run_once(self) -> NotifyStats:

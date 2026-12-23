@@ -3366,7 +3366,11 @@ export const vi: Catalog = {
   'New sign-ups': 'Đăng ký mới',
   'Collection stopped': 'Đã ngừng thu thập',
   'Collector offline': 'Bộ thu thập ngoại tuyến',
+  'Phone tunnel address': 'Địa chỉ đường hầm điện thoại',
   'Database disk': 'Ổ đĩa cơ sở dữ liệu',
+  'The wording of this message is fixed.': 'Nội dung của tin nhắn này là cố định.',
+  'The game server moved to an address the phone’s WireGuard tunnel does not carry. The game keeps working, but nothing is collected from the phone until the new address is added; the message says what to enter. Checked every few minutes, one message per new address.':
+    'Máy chủ trò chơi đã chuyển sang một địa chỉ mà đường hầm WireGuard của điện thoại không bao gồm. Trò chơi vẫn chạy, nhưng không thu thập được gì từ điện thoại cho đến khi thêm địa chỉ mới; tin nhắn cho biết cần nhập gì. Kiểm tra vài phút một lần, mỗi địa chỉ mới một tin nhắn.',
   Reports: 'Báo cáo',
   'Member alerts': 'Cảnh báo thành viên',
   'Officer alerts': 'Cảnh báo sĩ quan',

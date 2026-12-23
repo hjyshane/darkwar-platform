@@ -20,6 +20,7 @@ export function eventLabel(t: Translate, event: string): string {
     new_signup: t('New sign-ups'),
     data_stalled: t('Collection stopped'),
     sync_stalled: t('Collector offline'),
+    phone_relay: t('Phone tunnel address'),
     disk_high: t('Database disk'),
     test: t('Channel test'),
     message_test: t('Message test'),
@@ -96,6 +97,10 @@ export function deliveryNote(t: Translate, event: string): string | null {
     case 'data_stalled':
       return t(
         'The process is alive and reporting, but two hours have passed without a packet. This is the failure the board cannot show you: the figures simply stop moving while everything on screen still says healthy.',
+      );
+    case 'phone_relay':
+      return t(
+        'The game server moved to an address the phone’s WireGuard tunnel does not carry. The game keeps working, but nothing is collected from the phone until the new address is added; the message says what to enter. Checked every few minutes, one message per new address.',
       );
     case 'treasure_spots':
       return t(

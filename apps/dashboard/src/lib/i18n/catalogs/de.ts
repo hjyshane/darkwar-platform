@@ -3395,7 +3395,11 @@ export const de: Catalog = {
   'New sign-ups': 'Neue Anmeldungen',
   'Collection stopped': 'Erfassung gestoppt',
   'Collector offline': 'Sammler offline',
+  'Phone tunnel address': 'Adresse des Handy-Tunnels',
   'Database disk': 'Datenbank-Speicher',
+  'The wording of this message is fixed.': 'Der Wortlaut dieser Nachricht ist fest.',
+  'The game server moved to an address the phone’s WireGuard tunnel does not carry. The game keeps working, but nothing is collected from the phone until the new address is added; the message says what to enter. Checked every few minutes, one message per new address.':
+    'Der Spielserver ist zu einer Adresse umgezogen, die der WireGuard-Tunnel des Handys nicht führt. Das Spiel läuft weiter, aber vom Handy wird nichts erfasst, bis die neue Adresse eingetragen ist; die Nachricht sagt, was einzutragen ist. Alle paar Minuten geprüft, eine Nachricht pro neuer Adresse.',
   Reports: 'Berichte',
   'Member alerts': 'Mitgliederwarnungen',
   'Officer alerts': 'Offizierswarnungen',

@@ -18,6 +18,7 @@ import { DiscordPreview } from './DiscordPreview';
 import {
   type Channel,
   DELIVERY_EVENTS,
+  FIXED_WORDING,
   type Route,
   type Routing,
   SERVER_PICK_EVENTS,
@@ -343,6 +344,9 @@ function Wording({
         <a href="#/alarms">{t('Open the alarm boards')}</a>
       </p>
     );
+  }
+  if (FIXED_WORDING.has(item.event)) {
+    return <p className="subtle">{t('The wording of this message is fixed.')}</p>;
   }
   if (!canWord || item.entry === null) {
     return (
