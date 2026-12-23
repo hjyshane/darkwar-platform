@@ -378,102 +378,146 @@ export function strongestAlliances(
   );
 }
 
-/** Zoom from which base names are drawn at all. */
-export const NAME_ZOOM = 10;
 /** Zoom from which the alliance clump names step aside for the base names. */
 export const CLUMP_NAME_HIDE_ZOOM = 12;
-/** Zoom from which a base is drawn as its tower instead of a dot. The tower
- * starts at a small fixed size and grows with the map from about zoom 11, so
- * there is no level where everything jumps. */
-export const TOWER_ZOOM = 8;
 
-// How much screen a base name takes, and how far apart tiles sit on screen at
-// zoom 1: the same ~700 px per 1,000 tiles LABEL_SPAN_TILES assumes, squashed
-// vertically because the plot is wider than it is tall. Estimates on purpose: the
-// window can be any size, and a name hidden by a wrong guess comes back one
-// zoom step later while one that overlaps stays unreadable.
-const PX_PER_TILE_X = 0.7;
-const PX_PER_TILE_Y = 0.58;
-const NAME_HEIGHT_PX = 14;
-const NAME_GAP_PX = 3;
+/** Screen width of one tile from which a base is drawn as its tower instead of a
+ * dot. Measured in pixels, not zoom: the same zoom is a third as wide on a phone,
+ * where the towers would be specks standing on each other. */
+export const TOWER_TILE_PX = 7;
 
-function nameWidthPx(name: string, hq: number | null): number {
+/** The same for the shield timers, which are read across the map. */
+const TIMER_TILE_PX = 2.8;
+
+/** A tile is 4 wide and 3 tall (lib/tileShape.ts). */
+const TILE_TALL = 0.75;
+/** Bases in a hive stand exactly three tiles apart, so two sightings closer than
+ * this are one spot seen at two times. */
+const SAME_SPOT_TILES = 2;
+
+// What a name tag takes on screen, matching `.atlas-tag` in index.css.
+const TAG_HEIGHT_PX = 18;
+/** A name on two lines, used once two rows of a hive are this far apart. */
+const TALL_TAG_HEIGHT_PX = 32;
+const HIVE_ROW_TILES = 3;
+const TAG_GAP_PX = 3;
+const TAG_PADDING_PX = 12;
+const CHIP_PX = 46;
+/** Below this a name is cut to a few letters, which names nobody. */
+const MIN_NAME_PX = 64;
+const MIN_TALL_NAME_PX = 44;
+
+function textWidthPx(name: string): number {
   // Wide scripts (Korean, Chinese, Vietnamese stacks) run about twice a Latin letter.
-  let width = 10;
-  for (const ch of name) width += ch.charCodeAt(0) < 0x250 ? 5.6 : 10;
-  // The "HQ27" tag after the name.
-  return hq === null ? width : width + 34;
+  let width = 0;
+  for (const ch of name) width += ch.charCodeAt(0) < 0x250 ? 6.6 : 11.5;
+  return width;
 }
 
-/** The base names that fit on screen without sitting on each other at `zoom`.
+/** One base's tag: how wide it may be, and which of its two parts it has room for. */
+export interface NameTag {
+  maxWidth: number;
+  name: boolean;
+  chip: boolean;
+  /** The name runs over two lines. */
+  tall: boolean;
+}
+
+/** The name tags to draw when a tile is `tilePx` wide on screen.
  *
- * Names are placed in the order given by `first` (the picked base, the lit ones)
- * and then by power, and a name is dropped when an already placed one overlaps it.
- * Zooming in spreads the bases apart on screen, so the dropped ones come back; at
- * the last zoom steps every name fits. Returns game uids.
+ * A tag is never wider than the way to the next base in its row, so it cannot
+ * cover a neighbour: the figure after a long name goes first, then the name
+ * takes two lines where the rows leave the height for it, then it is cut short,
+ * and with no room for a readable name there is no tag. Zooming in spreads the
+ * bases apart and brings the rest back.
  *
- * `only` narrows the candidates to a highlighted set (a picked alliance, a search
- * result) so the rest of the map stays unlabelled. A base with no alliance is
- * named only when it is the `clicked` one: those are the stragglers and the
- * unknowns, and a name over each would bury the alliances that matter.
+ * `only` narrows it to a highlighted set (a picked alliance, a search result);
+ * the dimmed bases neither get a tag nor take room from one. A base with no
+ * alliance is named only when it is the `clicked` one: those are the stragglers,
+ * and a name over each would bury the alliances that matter. The clicked base is
+ * always named in full, and the tags it covers are dropped.
  *
- * `minZoom` lets a mode that is about names (the shield timers) start earlier. */
-export function visibleNames(
-  atlas: Atlas,
-  zoom: number,
-  first: ReadonlySet<number> = new Set(),
-  only: ReadonlySet<number> | null = null,
-  clicked: number | null = null,
-  minZoom: number = NAME_ZOOM,
-): Set<number> {
-  const shown = new Set<number>();
-  if (zoom < minZoom) return shown;
-  const ordered = atlas.bases
-    .filter((base) => base.name !== null && base.name !== '')
-    .filter(
-      (base) =>
-        base.gameUid === clicked ||
-        (base.alliance >= 0 && (only === null || only.has(base.gameUid))),
-    )
-    .sort(
-      (a, b) =>
-        Number(first.has(b.gameUid)) - Number(first.has(a.gameUid)) ||
-        (b.power ?? 0) - (a.power ?? 0),
-    );
-  // Placed boxes bucketed on a grid, so a candidate is compared with its
-  // neighbours rather than with every name already on the map.
-  const CELL_X = 200;
-  const CELL_Y = NAME_HEIGHT_PX + NAME_GAP_PX;
-  const grid = new Map<string, { x: number; y: number; w: number }[]>();
-  for (const base of ordered) {
-    const name = base.name as string;
-    const w = nameWidthPx(name, base.hq);
-    const x = base.at.x * PX_PER_TILE_X * zoom;
-    const y = base.at.y * PX_PER_TILE_Y * zoom;
-    const cx = Math.floor(x / CELL_X);
-    const cy = Math.floor(y / CELL_Y);
-    let crowded = false;
-    for (let gx = cx - 1; gx <= cx + 1 && !crowded; gx += 1) {
-      for (let gy = cy - 1; gy <= cy + 1 && !crowded; gy += 1) {
-        for (const other of grid.get(`${gx}:${gy}`) ?? []) {
-          if (
-            Math.abs(other.x - x) < (other.w + w) / 2 + NAME_GAP_PX &&
-            Math.abs(other.y - y) < NAME_HEIGHT_PX + NAME_GAP_PX
-          ) {
-            crowded = true;
-            break;
-          }
+ * `timers` puts the figure before the name (the Shield filter: the time left is
+ * what is being read). */
+export function nameTags(
+  atlas: Pick<Atlas, 'bases'>,
+  tilePx: number,
+  {
+    only = null,
+    clicked = null,
+    timers = false,
+  }: { only?: ReadonlySet<number> | null; clicked?: number | null; timers?: boolean } = {},
+): Map<number, NameTag> {
+  const tags = new Map<number, NameTag>();
+  const tileTallPx = tilePx * TILE_TALL;
+  const shown = atlas.bases.filter(
+    (base) => base.gameUid === clicked || only === null || only.has(base.gameUid),
+  );
+  const picked = shown.find((base) => base.gameUid === clicked);
+  const pickedPx = picked ? textWidthPx(picked.name ?? '') + CHIP_PX + TAG_PADDING_PX : 0;
+  if (picked?.name) {
+    tags.set(picked.gameUid, {
+      maxWidth: Number.POSITIVE_INFINITY,
+      name: true,
+      chip: true,
+      tall: false,
+    });
+  }
+  if (tilePx < (timers ? TIMER_TILE_PX : TOWER_TILE_PX)) return tags;
+
+  // By row, so a base is compared with those whose tags could sit beside its own.
+  const rows = new Map<number, AtlasBase[]>();
+  for (const base of shown) {
+    const row = rows.get(base.at.y);
+    if (row) row.push(base);
+    else rows.set(base.at.y, [base]);
+  }
+  // One height for every tag at this zoom, so two of them need comparing only by width.
+  const tall = HIVE_ROW_TILES * tileTallPx >= TALL_TAG_HEIGHT_PX + 2;
+  const height = tall ? TALL_TAG_HEIGHT_PX : TAG_HEIGHT_PX;
+  const least = tall ? MIN_TALL_NAME_PX : MIN_NAME_PX;
+  const reach = Math.ceil(height / tileTallPx);
+
+  for (const base of shown) {
+    if (!base.name || base.alliance < 0 || base.gameUid === clicked) continue;
+    let room = Number.POSITIVE_INFINITY;
+    for (let y = base.at.y - reach; y <= base.at.y + reach && room > 0; y += 1) {
+      for (const other of rows.get(y) ?? []) {
+        if (other === base) continue;
+        const dx = Math.abs(other.at.x - base.at.x);
+        const dy = Math.abs(y - base.at.y);
+        if (dx < SAME_SPOT_TILES && dy < SAME_SPOT_TILES) {
+          // The newer sighting is who stands there; the older one keeps quiet.
+          const newer =
+            base.seenAt.getTime() - other.seenAt.getTime() || base.gameUid - other.gameUid;
+          if (newer > 0) continue;
+          room = 0;
+          break;
         }
+        if (dy * tileTallPx >= height) continue;
+        const gap = dx * tilePx - TAG_GAP_PX;
+        room = Math.min(room, other === picked ? 2 * gap - pickedPx : gap);
       }
     }
-    if (crowded) continue;
-    shown.add(base.gameUid);
-    const key = `${cx}:${cy}`;
-    const bucket = grid.get(key);
-    if (bucket) bucket.push({ x, y, w });
-    else grid.set(key, [{ x, y, w }]);
+    const text = textWidthPx(base.name) + TAG_PADDING_PX;
+    const chipOnly = CHIP_PX + TAG_PADDING_PX;
+    if (timers && room >= chipOnly) {
+      tags.set(base.gameUid, {
+        maxWidth: room,
+        name: room >= Math.min(text, least) + CHIP_PX,
+        chip: true,
+        tall: false,
+      });
+    } else if (room >= Math.min(text, least)) {
+      tags.set(base.gameUid, {
+        maxWidth: room,
+        name: true,
+        chip: room >= text + CHIP_PX,
+        tall: tall && room < text,
+      });
+    }
   }
-  return shown;
+  return tags;
 }
 
 export interface AllianceSummary {

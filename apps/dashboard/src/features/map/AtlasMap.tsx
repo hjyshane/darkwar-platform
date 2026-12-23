@@ -3,37 +3,39 @@ import { type CSSProperties, type ReactNode, useMemo, useState } from 'react';
 import { useIcons } from '../../lib/gameIcons';
 import { useT } from '../../lib/i18n';
 import { AtlasHover } from './AtlasHover';
-import { useMapZoom } from './PannableMap';
+import { useMapZoom, useTilePx } from './PannableMap';
 import {
   type Atlas,
   type AtlasBase,
   CLUMP_NAME_HIDE_ZOOM,
-  NAME_ZOOM,
-  TOWER_ZOOM,
+  type NameTag,
+  TOWER_TILE_PX,
   allianceColor,
   clusters,
   formatPower,
   isShielded,
   isStale,
+  nameTags,
   shieldLeft,
   strongestAlliances,
   visibleLabels,
-  visibleNames,
 } from './atlas';
 import type { PlanTile } from './plan';
 
 /** Zoom from which a planned tile with nobody on it names who it is for. */
 const PLAN_NAME_ZOOM = 6;
 
-/** Zoom from which the shield timers are named in the Shield filter. */
-const SHIELD_NAME_ZOOM = 4;
+/** Lower on the map stands in front, as towers in the client do. y grows upwards. */
+const depth = (y: number) => 10 + (999 - y);
+/** Every name tag is over every tower: a tag inside its own base was covered by
+ * the towers in front of it. */
+const TAG_DEPTH = 1100;
 
 /** Every swept base as a dot on the map picture, coloured by alliance.
  *
  * Dots are positioned boxes rather than SVG circles: the plot is not square
  * (3,054 x 2,554 px for a 1,000 x 1,000 tile map), so an SVG stretched over it
- * would draw ovals. They keep their pixel size while the window zooms: the
- * stylesheet divides by `--map-zoom`, which PannableMap sets.
+ * would draw ovals. They keep their pixel size while the window zooms.
  *
  * `lit` is the set of bases to keep bright; everything else is dimmed, which is
  * how a picked alliance or a search result stands out of two thousand dots.
@@ -73,6 +75,8 @@ export function AtlasMap({
   const now = new Date();
   const clumps = useMemo(() => clusters(atlas), [atlas]);
   const zoom = useMapZoom();
+  const tilePx = useTilePx();
+  const asTowers = tilePx >= TOWER_TILE_PX;
   const planning = planTiles !== null;
   // The tower picture per HQ level (0268); nothing for a visitor, who gets rings.
   const towers = useIcons('tower').data;
@@ -87,22 +91,14 @@ export function AtlasMap({
     );
     return visibleLabels(wanted, atlas, zoom);
   }, [clumps, atlas, zoom, pickedAlliance, territory]);
-  // Base names that fit without overlapping: the picked base and the lit ones
-  // first. Everything else is dropped when it would sit on a name already placed.
-  const baseNames = useMemo(() => {
-    // Territory and Plan are not about who a base is: no name tags under them.
-    if (territory || planning) return new Set<number>();
-    const first = new Set<number>(lit ?? []);
-    if (selectedUid !== null) first.add(selectedUid);
-    return visibleNames(
-      atlas,
-      zoom,
-      first,
-      lit,
-      selectedUid,
-      shieldMode ? SHIELD_NAME_ZOOM : NAME_ZOOM,
-    );
-  }, [atlas, zoom, lit, selectedUid, shieldMode, territory, planning]);
+  const tags = useMemo(
+    () =>
+      // Territory and Plan are not about who a base is: no name tags under them.
+      territory || planning
+        ? new Map<number, NameTag>()
+        : nameTags(atlas, tilePx, { only: lit, clicked: selectedUid, timers: shieldMode }),
+    [atlas, tilePx, lit, selectedUid, shieldMode, territory, planning],
+  );
 
   const dots = useMemo(
     () =>
@@ -149,10 +145,8 @@ export function AtlasMap({
             if (isShielded(base, now)) classes.push('atlas-dot--shield');
             if (base.gameUid === selectedUid) classes.push('atlas-dot--on');
             const sprite =
-              zoom >= TOWER_ZOOM && !territory && base.hq !== null
-                ? towers?.get(String(base.hq))
-                : undefined;
-            if (zoom >= TOWER_ZOOM) classes.push('atlas-dot--tower');
+              asTowers && !territory && base.hq !== null ? towers?.get(String(base.hq)) : undefined;
+            if (asTowers) classes.push('atlas-dot--tower');
             if (sprite) classes.push('atlas-dot--sprite');
             if (planning) classes.push('atlas-dot--plan');
             return (
@@ -167,8 +161,7 @@ export function AtlasMap({
                     left,
                     top,
                     '--dot': color,
-                    // Lower on the map stands in front, as towers in the client do.
-                    zIndex: sprite ? 10 + base.at.y : undefined,
+                    zIndex: sprite ? depth(base.at.y) : undefined,
                   } as CSSProperties
                 }
                 tabIndex={-1}
@@ -178,13 +171,28 @@ export function AtlasMap({
                 {sprite && (
                   <img alt="" className="atlas-dot__tower" draggable={false} src={sprite} />
                 )}
-                {baseNames.has(base.gameUid) && (
-                  <span className="atlas-dot__name">
-                    {base.name}
-                    <NameChip base={base} now={now} />
-                  </span>
-                )}
               </button>
+            );
+          })}
+          {dots.map(({ base, left, top }) => {
+            const tag = tags.get(base.gameUid);
+            if (!tag) return null;
+            const on = base.gameUid === selectedUid;
+            return (
+              <span
+                aria-hidden="true"
+                className={`atlas-tag${on ? ' atlas-tag--on' : ''}${tag.tall ? ' atlas-tag--tall' : ''}`}
+                key={`tag-${base.gameUid}`}
+                style={{
+                  left,
+                  top,
+                  zIndex: on ? TAG_DEPTH + 1 : TAG_DEPTH,
+                  maxWidth: Number.isFinite(tag.maxWidth) ? tag.maxWidth : undefined,
+                }}
+              >
+                {tag.name && <span className="atlas-tag__name">{base.name}</span>}
+                {tag.chip && <NameChip base={base} now={now} />}
+              </span>
             );
           })}
           {/* The alliance's name over its clump, kept the same size on screen. */}
@@ -217,7 +225,7 @@ export function AtlasMap({
                   left: `${f.left * 100}%`,
                   top: `${f.top * 100}%`,
                   // In front of the tower standing on it, behind the one in front.
-                  zIndex: 11 + slot.y,
+                  zIndex: depth(slot.y) + 1,
                 }}
                 title={`${slot.playerName ?? t('Open tile')} · X:${slot.x} Y:${slot.y} · ${
                   base ? t('in place') : t('not on its tile')
@@ -245,7 +253,7 @@ export function AtlasMap({
 function NameChip({ base, now }: { base: AtlasBase; now: Date }) {
   const t = useT();
   const left = isShielded(base, now) && base.shieldEnd ? shieldLeft(base.shieldEnd, now) : null;
-  if (left) return <em className="atlas-dot__shield">{left}</em>;
+  if (left) return <em className="atlas-tag__shield">{left}</em>;
   if (base.power !== null) return <em>{formatPower(base.power)}</em>;
   return base.hq !== null ? <em>{t('HQ{level}', { level: base.hq })}</em> : null;
 }

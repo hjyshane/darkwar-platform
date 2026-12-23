@@ -828,19 +828,25 @@ function atlasFixture() {
   }));
   const bases: Array<Array<number | string | null>> = [];
   let uid = 1_000_000_000_000_581;
+  // Hives as the game packs them: bases exactly three tiles apart, a few tiles
+  // left open. Scattered at random they never showed a tower standing on the
+  // next one, which is what a real hive did (2026-12-23).
+  const names = ['Nâdïnê', 'NGốc Yêu Em 97', '달미Dalmi', '我不会玩ghost', 'WonderingDuck'];
   centres.forEach(([code, , cx, cy, count], index) => {
-    for (let n = 0; n < count; n += 1) {
-      const angle = random() * Math.PI * 2;
-      const radius = Math.sqrt(random()) * 32;
+    const across = Math.ceil(Math.sqrt(count * 1.15));
+    let placed = 0;
+    for (let cell = 0; placed < count; cell += 1) {
+      if (random() < 0.12) continue;
+      const n = placed++;
       bases.push([
         uid++,
-        Math.round(cx + Math.cos(angle) * radius),
-        Math.round(cy + Math.sin(angle) * radius * 0.8),
+        cx + 3 * ((cell % across) - Math.floor(across / 2)),
+        cy + 3 * (Math.floor(cell / across) - Math.floor(across / 2)),
         28 + Math.floor(random() * 8),
-        Math.round(20_000_000 + random() * 200_000_000),
+        Math.round(200_000_000 + random() * 1_200_000_000),
         index,
         Math.floor(Date.now() / 1000) - Math.floor(random() * 200_000),
-        `${code} ${n + 1}`,
+        n % 3 === 1 ? `${names[n % names.length]}` : `${code} ${n + 1}`,
         random() < 0.06 ? Math.floor(Date.now() / 1000) + 7200 : null,
       ]);
     }
@@ -2295,6 +2301,10 @@ const CALC_RESOURCE_NAMES = new Map([
 
 /** Placeholder art: a coloured disc. The real icons are the game's and are
  * never committed; this only shows where they sit. */
+/** The shape of the game's tower pictures (about twice as tall as wide), drawn by hand. */
+const PLACEHOLDER_TOWER = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 78"><path d="M4 74V30h32v44z" fill="#8a4b32"/><path d="M2 30 20 6l18 24z" fill="#4f6b52"/><path d="M4 48h32M4 60h32" stroke="#5b2f20" stroke-width="3"/><circle cx="20" cy="5" r="4" fill="#d9a441"/></svg>',
+)}`;
 const PLACEHOLDER_ICON = (colour: string) =>
   `data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="${colour}"/></svg>`,
@@ -3346,6 +3356,10 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   // Map: the swept server, then what the atlas draws on it.
   [['map', 'servers'], [{ serverId: MAP_SERVER_ID, sweptAt: ago(20) }]],
   [['map', 'atlas', MAP_SERVER_ID], atlasFixture()],
+  [
+    ['game-icons', 'tower'],
+    new Map(Array.from({ length: 16 }, (_, i) => [String(20 + i), PLACEHOLDER_TOWER])),
+  ],
   // 0422: a scan 4 minutes old that read the lower left of the map, and one
   // search ("CBFW 1") whose player also stands on another server's map.
   [

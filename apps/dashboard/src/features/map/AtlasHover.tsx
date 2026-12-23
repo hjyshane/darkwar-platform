@@ -7,9 +7,7 @@ import { type Atlas, allianceColor, formatPower, isShielded, shieldLeft } from '
  * and how long the shield has left.
  *
  * It listens on the plot from the outside, so the two thousand dots are not
- * re-rendered on every move. It sits in the plot at the base's own position and
- * keeps its size on screen like the other labels (the stylesheet divides by
- * `--map-zoom`).
+ * re-rendered on every move. It sits in the plot at the base's own position.
  */
 export function AtlasHover({ atlas, oursIndex }: { atlas: Atlas; oursIndex: number }) {
   const t = useT();
