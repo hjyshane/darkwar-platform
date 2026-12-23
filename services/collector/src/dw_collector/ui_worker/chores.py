@@ -73,11 +73,18 @@ REFRESH = Look("chore_truck_refresh", (870, 30, 1000, 150))
 MIASMA = Look("chore_miasma", (100, 880, 980, 1150))
 _POPUP_X = (700, 100, 1080, 900)
 CLOSE_BUTTONS = (Look("chore_popup_x_white", _POPUP_X), Look("chore_popup_x_gold", _POPUP_X))
-TAP_AWAY_POPUPS = (CONGRATS, MIASMA)
 
 #: Closes a "tap anywhere" window. Tapped only while one is on screen, and
 #: chosen so that a window gone a moment earlier leaves no button under it.
 TAP_AWAY = (540, 1050)
+#: The Miasma alert opens 2-3 min after the event starts (06:15, 14:15, 21:15
+#: Eastern) and can open with the game. It ignores taps on its picture; this
+#: spot, below View Details, closes it (2026-12-23). The "empty click" macro
+#: closes it for the scan macros, which cannot see it.
+BELOW_MIASMA = (540, 1520)
+TAP_AWAY_POPUPS = ((CONGRATS, TAP_AWAY), (MIASMA, BELOW_MIASMA))
+#: Tries at one popup before it counts as one that cannot be closed.
+MAX_POPUP_TAPS = 5
 #: From the thumbs-up badge to the middle of the tech it sits on.
 THUMB_TO_TECH = (54, 49)
 #: A greyed button is the coloured one without its colour, so grey levels
@@ -204,13 +211,19 @@ class ChoreScreen(GotoScreen):
     def reach(self, goal: Look) -> None:
         """Close what is known to be closable until `goal` is showing."""
         deadline = self._clock() + PATIENCE
+        popup_taps = 0
         for _ in range(60):
             frame = self.frame()
             if self.sees(frame, goal):
                 return
-            if any(self.sees(frame, popup) for popup in TAP_AWAY_POPUPS):
-                self.client.tap(*TAP_AWAY)
+            away = next((spot for popup, spot in TAP_AWAY_POPUPS if self.sees(frame, popup)), None)
+            if away is not None:
+                if popup_taps >= MAX_POPUP_TAPS:
+                    raise self._fail(f"a popup stayed open after {popup_taps} taps")
+                self.client.tap(*away)
+                popup_taps += 1
             else:
+                popup_taps = 0
                 way_out = next(
                     (
                         hit
