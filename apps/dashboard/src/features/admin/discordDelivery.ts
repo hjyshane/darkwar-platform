@@ -85,6 +85,7 @@ export const DELIVERY_EVENTS: readonly string[] = [
   'sync_stalled',
   'disk_high',
   'data_stalled',
+  'phone_relay',
   'treasure_spots',
 ];
 
@@ -93,6 +94,9 @@ export const SERVER_PICK_EVENTS: ReadonlySet<string> = new Set(['treasure_spots'
 
 /** Events worded somewhere else: calendar reminders on their alarm boards. */
 export const WORDED_ON_BOARDS: ReadonlySet<string> = new Set(['schedule_reminder']);
+
+/** Events whose words are fixed in the sender, with no catalogue entry. */
+export const FIXED_WORDING: ReadonlySet<string> = new Set(['phone_relay']);
 
 const NO_ROUTE: Route = { channel: '', enabled: false };
 

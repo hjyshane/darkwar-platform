@@ -3270,7 +3270,11 @@ export const zh: Catalog = {
   'New sign-ups': '新注册',
   'Collection stopped': '采集已停止',
   'Collector offline': '采集器离线',
+  'Phone tunnel address': '手机隧道地址',
   'Database disk': '数据库磁盘',
+  'The wording of this message is fixed.': '这条消息的文字是固定的。',
+  'The game server moved to an address the phone’s WireGuard tunnel does not carry. The game keeps working, but nothing is collected from the phone until the new address is added; the message says what to enter. Checked every few minutes, one message per new address.':
+    '游戏服务器换到了手机 WireGuard 隧道未包含的地址。游戏照常运行，但在添加新地址之前，不会从手机采集任何数据；消息会说明要填写什么。每隔几分钟检查一次，每个新地址只发一条消息。',
   Reports: '报告',
   'Member alerts': '成员提醒',
   'Officer alerts': '官员提醒',

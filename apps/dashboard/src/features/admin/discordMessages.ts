@@ -240,7 +240,7 @@ export const MESSAGE_GROUPS: readonly { id: string; events: readonly string[] }[
     events: ['member_attacked', 'shield_alert', 'gift_key_expired'],
   },
   { id: 'officers', events: ['gift_key_expired_officers', 'player_claim', 'new_signup'] },
-  { id: 'system', events: ['data_stalled', 'sync_stalled', 'disk_high'] },
+  { id: 'system', events: ['data_stalled', 'sync_stalled', 'phone_relay', 'disk_high'] },
 ];
 
 /** One line of the Messages list: its wording (null when it is worded

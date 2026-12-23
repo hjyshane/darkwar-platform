@@ -3348,7 +3348,11 @@ export const ko: Catalog = {
   'New sign-ups': '새 가입',
   'Collection stopped': '수집 중단',
   'Collector offline': '수집기 오프라인',
+  'Phone tunnel address': '폰 터널 주소',
   'Database disk': '데이터베이스 디스크',
+  'The wording of this message is fixed.': '이 메시지의 문구는 바꿀 수 없어요.',
+  'The game server moved to an address the phone’s WireGuard tunnel does not carry. The game keeps working, but nothing is collected from the phone until the new address is added; the message says what to enter. Checked every few minutes, one message per new address.':
+    '게임 서버가 폰의 WireGuard 터널에 없는 주소로 옮겨 갔어요. 게임은 계속 되지만, 새 주소를 넣을 때까지 폰에서는 아무것도 수집되지 않아요. 무엇을 넣을지는 메시지에 나와요. 몇 분마다 확인하고, 새 주소마다 한 번만 보내요.',
   Reports: '보고',
   'Member alerts': '멤버 알림',
   'Officer alerts': '간부 알림',

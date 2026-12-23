@@ -3373,7 +3373,11 @@ export const tr: Catalog = {
   'New sign-ups': 'Yeni kayıtlar',
   'Collection stopped': 'Toplama durdu',
   'Collector offline': 'Toplayıcı çevrimdışı',
+  'Phone tunnel address': 'Telefon tüneli adresi',
   'Database disk': 'Veritabanı diski',
+  'The wording of this message is fixed.': 'Bu mesajın metni sabittir.',
+  'The game server moved to an address the phone’s WireGuard tunnel does not carry. The game keeps working, but nothing is collected from the phone until the new address is added; the message says what to enter. Checked every few minutes, one message per new address.':
+    'Oyun sunucusu, telefonun WireGuard tünelinin taşımadığı bir adrese taşındı. Oyun çalışmaya devam eder, ama yeni adres eklenene kadar telefondan hiçbir şey toplanmaz; ne girileceği mesajda yazar. Birkaç dakikada bir kontrol edilir, her yeni adres için bir mesaj gönderilir.',
   Reports: 'Raporlar',
   'Member alerts': 'Üye uyarıları',
   'Officer alerts': 'Yetkili uyarıları',

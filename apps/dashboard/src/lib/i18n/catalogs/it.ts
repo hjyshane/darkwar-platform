@@ -3407,7 +3407,11 @@ export const it: Catalog = {
   'New sign-ups': 'Nuove iscrizioni',
   'Collection stopped': 'Raccolta interrotta',
   'Collector offline': 'Raccoglitore offline',
+  'Phone tunnel address': 'Indirizzo del tunnel del telefono',
   'Database disk': 'Disco del database',
+  'The wording of this message is fixed.': 'Il testo di questo messaggio è fisso.',
+  'The game server moved to an address the phone’s WireGuard tunnel does not carry. The game keeps working, but nothing is collected from the phone until the new address is added; the message says what to enter. Checked every few minutes, one message per new address.':
+    'Il server di gioco si è spostato a un indirizzo che il tunnel WireGuard del telefono non copre. Il gioco continua a funzionare, ma dal telefono non si raccoglie nulla finché non si aggiunge il nuovo indirizzo; il messaggio dice cosa inserire. Controllato ogni pochi minuti, un messaggio per ogni nuovo indirizzo.',
   Reports: 'Rapporti',
   'Member alerts': 'Avvisi ai membri',
   'Officer alerts': 'Avvisi agli ufficiali',
