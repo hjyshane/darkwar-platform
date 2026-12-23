@@ -84,6 +84,9 @@ BAR = Look("goto_bar_magnifier", (300, 1660, 480, 1800))
 WINDOW = Look("goto_window_title", (400, 690, 680, 820))
 GO_BUTTON = Look("goto_window_go", (400, 1100, 680, 1260))
 ENTRY = Look("goto_entry_ok", (900, 1800, 1080, 1920))
+#: The same button when Android runs in Korean, as the collector's did by
+#: 2026-12-23. It sits in the same place, so ENTRY_OK below serves both.
+ENTRY_KO = Look("goto_entry_ok_ko", (900, 1800, 1080, 1920))
 #: The X of the World window, and of other windows drawn the same way. Looked
 #: for anywhere; on the 33 measuring screens it scored 1.00 only on the World
 #: window and at most 0.53 elsewhere.
@@ -231,7 +234,7 @@ class GotoScreen:
                 self.client.tap(*closer.center)
                 self._sleep(self.timing.settle)
                 continue
-            if self.sees(frame, ENTRY):
+            if self._text_bar(frame):
                 # Android's own text bar, not a game window: Back dismisses it
                 # and presses nothing.
                 self.client.back()
@@ -248,9 +251,20 @@ class GotoScreen:
             break
         raise self._fail("no magnifier bar, and nothing on screen this knows how to close")
 
+    def _text_bar(self, frame: Frame) -> bool:
+        return self.sees(frame, ENTRY) or self.sees(frame, ENTRY_KO)
+
+    def _wait_for_text_bar(self) -> bool:
+        for attempt in range(self.timing.looks):
+            if attempt:
+                self._sleep(self.timing.between_looks)
+            if self._text_bar(self.frame()):
+                return True
+        return False
+
     def _type(self, field: tuple[int, int], value: int) -> None:
         self.client.tap(*field)
-        if self.expect(ENTRY) is None:
+        if not self._wait_for_text_bar():
             raise self._fail(f"tapped a field at {field} and no text bar opened")
         self.client.text(str(value))
         self._sleep(self.timing.after_type)

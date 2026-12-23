@@ -1109,6 +1109,123 @@ def chore(
         raise typer.Exit(code=1) from exc
 
 
+#: Two servers take about 4 minutes.
+MAP_SCAN_BUDGET_SECONDS = 540.0
+
+
+def _map_scan_budget(now: datetime) -> float:
+    """Seconds the scan may take: a run from :03 stops at :12, however late it began.
+
+    After that come the last look at the journal and the way home, and the
+    truck chore wants the screen at :14.
+    """
+    if now.minute >= 12:
+        return MAP_SCAN_BUDGET_SECONDS
+    return min(MAP_SCAN_BUDGET_SECONDS, float((12 - now.minute) * 60 - now.second))
+
+
+@app.command("map-scan")
+def map_scan(
+    servers: Annotated[str, typer.Option(help="which servers, e.g. 579,580")] = "579,580",
+    adb: Annotated[str, _ADB] = "adb",
+    db: Annotated[Path | None, typer.Option("--db")] = None,
+    wait_for_idle_seconds: Annotated[
+        float, typer.Option(help="wait this long for the operator to leave the emulator")
+    ] = 120.0,
+    verify_seconds: Annotated[
+        float, typer.Option(help="how long to wait for the journal to show what was read")
+    ] = 90.0,
+    jitter: Annotated[
+        float, typer.Option(help="wait a random time up to this many seconds first")
+    ] = 0.0,
+) -> None:
+    """Read whole server maps by tapping the minimap; see map_scan.py.
+
+    Replaces the BlueStacks macros 579_580_scan and 579580_scan. Take both off
+    the BlueStacks schedule before scheduling this, or both will tap.
+
+    What was read is judged from the journal, not from the taps. There is no
+    switch-off after repeated failures, unlike `chore`: this only looks, and a
+    stopped capture would otherwise turn it off for good.
+    """
+    try:
+        wanted = _parse_servers(servers)
+    except ValueError as exc:
+        typer.echo(f"--servers: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    if not wanted:
+        typer.echo("--servers names no server", err=True)
+        raise typer.Exit(code=2)
+    policy, target = _resolve(adb)
+    client = AdbClient(policy=policy, serial=target, executable=adb)
+    time.sleep(random.uniform(0.0, jitter))
+    state_dir = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db")).parent
+    journal = _open_journal(db)
+    try:
+        with _one_chore_at_a_time(state_dir / "chores.lock.db", CHORE_LOCK_SECONDS):
+            _wait_for_idle(wait_for_idle_seconds)
+            _do_map_scan(client, wanted, journal, state_dir / "ui-shots", verify_seconds)
+    except sqlite3.OperationalError as exc:
+        typer.echo(f"STOPPED: a chore has the screen, or the state files: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    except (AdbGuardError, AdbError, OSError, subprocess.TimeoutExpired) as exc:
+        typer.echo(f"STOPPED: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    finally:
+        journal.close()
+
+
+def _do_map_scan(
+    client: AdbClient, servers: list[int], journal: Journal, shots: Path, verify_seconds: float
+) -> None:
+    from dw_collector.ui_worker import goto as goto_mod
+    from dw_collector.ui_worker.chores import GRACE, ChoreScreen, OutOfTimeError
+    from dw_collector.ui_worker.goto_screen import ScreenError
+    from dw_collector.ui_worker.map_scan import go_home, scan
+
+    mark, since = journal.watermark(), datetime.now(UTC)
+    behind = False
+
+    def unread(targets: list[goto_mod.Target]) -> list[goto_mod.Target]:
+        nonlocal behind
+        behind = not _journal_caught_up(journal, datetime.now(UTC), verify_seconds)
+        seen = goto_mod.parse_landings(journal.payloads_after(mark, goto_mod.MAP_COMMAND, since))
+        return goto_mod.unreached(targets, seen)
+
+    started = time.monotonic()
+    screen = ChoreScreen(client, shots=shots, budget=_map_scan_budget(datetime.now()))
+    home = False
+    try:
+        missing, problems = scan(screen, servers, unread)
+    finally:
+        # Also after an adb error: the next macro expects the own server's map.
+        screen.grant(GRACE)
+        try:
+            go_home(screen)
+            home = True
+        except (
+            ScreenError,
+            OutOfTimeError,
+            AdbGuardError,
+            AdbError,
+            OSError,
+            subprocess.TimeoutExpired,
+        ) as exc:
+            typer.echo(f"  FAIL return to the map: {exc}", err=True)
+
+    for server in servers:
+        total = len(goto_mod.plan_server(server))
+        lost = sum(1 for spot in missing if spot.server == server)
+        typer.echo(f"  {'FAIL' if lost else 'ok  '} {server}: {total - lost}/{total} places read")
+    for problem in problems:
+        typer.echo(f"  note {problem}")
+    if behind:
+        typer.echo("  the journal is behind: is capture running?", err=True)
+    typer.echo(f"map-scan: {time.monotonic() - started:.0f}s")
+    if missing or not home:
+        raise typer.Exit(code=1)
+
+
 def _wait_for_idle(seconds: float) -> None:
     idle = IdlePolicy.from_env()
     if idle is not None:

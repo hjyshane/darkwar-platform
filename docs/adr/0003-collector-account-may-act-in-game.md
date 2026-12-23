@@ -40,6 +40,7 @@ slots of the macros they replace. There the proof of a step is the screen (the
 donate button goes grey, the "Congrats!" window opens), not the response.
 `chore trucks` is not an action on this list: it opens the Dark Syndicate loot
 list and presses its refresh button, which only reads, and touches no truck.
+Nor is `dw-ui-worker map-scan`: it taps the minimap to move the camera.
 
 Planned, not yet allowed: `radio_station_recruit` (only when the button says
 Free, never the ticket or gem button) and the radio station dispatch mission.
