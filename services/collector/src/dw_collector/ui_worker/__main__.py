@@ -817,16 +817,30 @@ def _parse_servers(spec: str) -> list[int]:
     return list(dict.fromkeys(out))
 
 
+#: Rows from the end in which the newest packet is looked for: files are read in
+#: order, so it is among the last few, and a busy minute writes a few hundred.
+CAUGHT_UP_ROWS = 1_000
+
+
 def _journal_caught_up(journal: Journal, until: datetime, timeout: float) -> bool:
     """Wait until the journal holds packets captured at or after `until`.
 
     Capture writes the journal tens of seconds behind the wire (dumpcap closes
     a file every 15s and ingest reads it a little later), so checking where
     jumps landed straight after the last one would read their absence.
+
+    Only the newest rows are asked: captured_at has no index, so a max over the
+    table reads all of it. On the mini PC's 98 GB journal (2026-12-23) that took
+    minutes, saw only what was there when it began, and called a journal that
+    was half a minute behind "not caught up".
     """
     deadline = time.monotonic() + timeout
     while True:
-        row = journal.conn.execute("select max(captured_at) from raw_observations").fetchone()
+        row = journal.conn.execute(
+            "select max(captured_at) from (select captured_at from raw_observations"
+            " order by rowid desc limit ?)",
+            (CAUGHT_UP_ROWS,),
+        ).fetchone()
         latest = row[0] if row else None
         if latest and datetime.fromisoformat(str(latest)) >= until:
             return True
