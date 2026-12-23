@@ -1,9 +1,9 @@
 """dw-ui-worker: open the collector's screens so capture can record them.
 
-Read-only screens only. This drives rosters and ranking tabs — the things
-that make the server send data — and takes no action that changes game
-state. That is not a coincidence: every step is verified by the response it
-produces, and a step that changes state has no such proof (see runner.py).
+Read-only screens, with one exception. This drives rosters and ranking tabs —
+the things that make the server send data — and every step is verified by the
+response it produces (see runner.py). The exception is `chore`, which does the
+few actions ADR-0003 names and checks each on the screen instead (chores.py).
 
 Requires `dw-capture` to already be running; without it nothing is
 journalled, step one fails verification, and the routine stops.
@@ -12,6 +12,8 @@ journalled, step one fails verification, and the routine stops.
 from __future__ import annotations
 
 import os
+import random
+import subprocess
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -1022,6 +1024,108 @@ def goto_sweep(
         typer.echo(f"\n{len(missed)} jump(s) never confirmed", err=True)
         raise typer.Exit(code=1)
     typer.echo("\nevery jump landed")
+
+
+#: A chore takes 12 to 36 s; two attempts of every step on a slow game fit here.
+CHORE_BUDGET_SECONDS = 300.0
+#: Less than this before the scan macro is not worth starting in.
+CHORE_MIN_SECONDS = 120.0
+
+
+def _seconds_to_scan(now: datetime) -> float:
+    """Time until the hourly BlueStacks scan macro needs the screen; 0 while it does.
+
+    It starts at :03 and took up to 9 min 45 s (2026-12-22), so :02 to :13 is
+    its own. A macro cannot be seen from here; the minutes are what keeps two
+    hands off one screen.
+    """
+    if 2 <= now.minute < 13:
+        return 0.0
+    return float(((62 - now.minute) % 60) * 60 - now.second)
+
+
+@app.command()
+def chore(
+    name: Annotated[str, typer.Argument(help="alliance (donate, gifts) or camp")],
+    adb: Annotated[str, _ADB] = "adb",
+    wait_for_idle_seconds: Annotated[
+        float, typer.Option(help="wait this long for the operator to stop using the machine")
+    ] = 120.0,
+    shots: Annotated[
+        Path | None,
+        typer.Option(help="where to save an unrecognised screen; default beside the journal"),
+    ] = None,
+    jitter: Annotated[
+        float, typer.Option(help="wait a random time up to this many seconds first")
+    ] = 0.0,
+    enable: Annotated[
+        bool, typer.Option("--enable", help="switch steps back on that failures switched off")
+    ] = False,
+) -> None:
+    """Do one in-game chore by looking at the screen before every tap.
+
+    Replaces the BlueStacks macros of the same purpose; see chores.py. Take the
+    macro off the BlueStacks schedule before scheduling this, or both will tap.
+
+    A step that fails three runs in a row is switched off (ADR-0003) until
+    somebody has looked at the saved screens and passes --enable.
+    """
+    from dw_collector.cloud.schedule import Schedule
+    from dw_collector.ui_worker.chores import CHORES, ChoreScreen, OutOfTimeError, run_chore
+
+    if name not in CHORES:
+        typer.echo(f"unknown chore {name!r}; one of: {', '.join(CHORES)}", err=True)
+        raise typer.Exit(code=2)
+    policy, target = _resolve(adb)
+    time.sleep(random.uniform(0.0, jitter))
+    idle = IdlePolicy.from_env()
+    if idle is not None:
+        deadline = time.monotonic() + wait_for_idle_seconds
+        while not (state := idle.contends()).is_idle:
+            if time.monotonic() >= deadline:
+                typer.echo(f"still in use: {state.reason}", err=True)
+                raise typer.Exit(code=1)
+            time.sleep(5.0)
+    free = _seconds_to_scan(datetime.now())
+    if free < CHORE_MIN_SECONDS:
+        typer.echo("too close to the hourly scan macro (:03 to :13); not starting", err=True)
+        raise typer.Exit(code=1)
+
+    journal_path = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db"))
+    client = AdbClient(policy=policy, serial=target, executable=adb)
+    screen = ChoreScreen(
+        client,
+        shots=shots or journal_path.parent / "ui-shots",
+        budget=min(CHORE_BUDGET_SECONDS, free),
+    )
+    steps = [step for step, _ in CHORES[name]]
+    journal_path.parent.mkdir(parents=True, exist_ok=True)
+    history = Schedule(journal_path.parent / "chores.db")
+    started = time.monotonic()
+    try:
+        if enable:
+            for step in steps:
+                history.enable(step)
+        off = frozenset(step for step in steps if history.is_disabled(step))
+        outcomes = run_chore(screen, name, off)
+        for item in outcomes:
+            if item.ok:
+                history.succeeded(item.name, time.time(), 0.0)
+            elif item.name in steps and history.failed(item.name, time.time(), item.detail):
+                typer.echo(f"  {item.name} failed 3 runs in a row: switched off", err=True)
+    except (AdbGuardError, AdbError, OSError, OutOfTimeError, subprocess.TimeoutExpired) as exc:
+        typer.echo(f"STOPPED: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    finally:
+        history.close()
+    for step in sorted(off):
+        typer.echo(f"  OFF  {step}: failed too often; look at the screens, then --enable")
+    for item in outcomes:
+        saved = f"  (screen: {item.shot})" if item.shot else ""
+        typer.echo(f"  {'ok  ' if item.ok else 'FAIL'} {item.name}: {item.detail}{saved}")
+    typer.echo(f"{name}: {time.monotonic() - started:.0f}s")
+    if off or not all(item.ok for item in outcomes):
+        raise typer.Exit(code=1)
 
 
 @app.command()

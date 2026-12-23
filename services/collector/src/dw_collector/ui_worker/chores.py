@@ -1,0 +1,299 @@
+"""Alliance donation, alliance gifts and the adventure camp, by looking.
+
+These were BlueStacks macros: taps replayed at recorded times. When the game
+stalled, every later tap landed on the wrong screen. And a tap at a fixed spot
+goes stale: on 2026-12-23 the donation macro was still pressing "Shoot Master
+I", already MAX, while the alliance's recommended tech had moved to another.
+
+Here a tap happens only on something matched on the CURRENT screen, and the
+next step starts only when the screen it needs is up. A slow game is waited
+for (`PATIENCE`); a tap the game swallowed is repeated only while its button is
+still showing (`press`); a screen nothing here knows is never tapped - the run
+stops and saves it.
+
+Measured on the collector's BlueStacks, 1080x1920, 2026-12-23. The templates
+scored 0.96-1.00 on their own screens and at most 0.84 on about 90 others.
+
+NEVER PRESSED: the orange Donate (gems), Combat, the gifts' bin, any price.
+The search regions below are what keeps the first three out: each excludes the
+button that sits beside the wanted one.
+
+What the account may do is ADR-0003's list: alliance_tech_donate,
+alliance_gift_claim, adventure_camp_claim.
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+import structlog
+
+from dw_collector.cloud.vision import Frame, Match, find
+from dw_collector.ui_worker.adb import AdbClient
+from dw_collector.ui_worker.goto_screen import BACK_ARROW, GotoScreen, Look, ScreenError
+
+log = structlog.get_logger()
+
+#: Shelter shows a World button bottom-right; the map shows Shelter there.
+IN_SHELTER = Look("chore_world", (880, 1740, 1080, 1920))
+ON_MAP = Look("chore_shelter", (880, 1740, 1080, 1920))
+
+ALLIANCE = Look("chore_alliance_icon", (900, 1250, 1080, 1400))
+TECHS = Look("chore_alliance_techs", (100, 1060, 540, 1240))
+GIFTS = Look("chore_alliance_gifts", (540, 1060, 980, 1240))
+TECHS_TITLE = Look("chore_techs_title", (300, 0, 800, 100))
+#: The thumbs-up on the recommended tech, wherever in the tree it is.
+THUMB = Look("chore_thumb", (0, 260, 1080, 1740))
+#: Right half only: the same word on the left costs gems.
+DONATE = Look("chore_donate", (540, 1300, 940, 1480))
+GIFTS_TITLE = Look("chore_gifts_title", (300, 0, 800, 100))
+QUICK_CLAIM = Look("chore_quick_claim", (400, 1750, 800, 1900))
+RARE_TAB = Look("chore_rare_tab", (540, 460, 1000, 580))
+#: A line only the Rare tab has: proof that the tab really changed.
+RARE_UP = Look("chore_rare_up", (100, 1640, 900, 1750))
+CONGRATS = Look("chore_congrats", (150, 520, 930, 680))
+ADVENTURE = Look("chore_adventure_icon", (0, 1480, 110, 1610))
+#: Proof that the adventure screen is up, and NEVER tapped: it starts a fight.
+#: The title will not do - it is drawn over scenery that turns to night.
+ADVENTURE_UP = Look("chore_adventure_combat", (340, 1740, 740, 1900))
+CHEST = Look("chore_adventure_chest", (840, 1400, 1070, 1520))
+REWARD_TITLE = Look("chore_reward_title", (200, 440, 850, 560))
+#: Ends above Combat, which is the same colour further down.
+REWARD_CLAIM = Look("chore_reward_claim", (360, 1280, 720, 1430))
+MIASMA = Look("chore_miasma", (100, 880, 980, 1150))
+_POPUP_X = (700, 100, 1080, 900)
+CLOSE_BUTTONS = (Look("chore_popup_x_white", _POPUP_X), Look("chore_popup_x_gold", _POPUP_X))
+TAP_AWAY_POPUPS = (CONGRATS, MIASMA)
+
+#: Closes a "tap anywhere" window. Tapped only while one is on screen, and
+#: chosen so that a window gone a moment earlier leaves no button under it.
+TAP_AWAY = (540, 1050)
+#: From the thumbs-up badge to the middle of the tech it sits on.
+THUMB_TO_TECH = (54, 49)
+#: A greyed button is the coloured one without its colour, so grey levels
+#: cannot tell them apart.
+ENABLED_SATURATION = 0.25
+#: Holding the button repeats it: 14 donations went in one 3 s hold.
+DONATE_HOLD_MS = 3000
+MAX_HOLDS = 6
+
+#: How long a screen may take to appear before the step is a failure.
+PATIENCE = 30.0
+#: How long a tap gets to show an effect before its button is looked for again.
+RETAP_AFTER = 8.0
+#: How long to look for something that may simply not be there.
+GLIMPSE = 5.0
+ATTEMPTS = 2
+
+
+@dataclass(frozen=True)
+class Outcome:
+    name: str
+    ok: bool
+    detail: str
+    shot: Path | None = None
+
+
+class OutOfTimeError(RuntimeError):
+    """The run's time is up. Ends the run at once: a macro needs the screen."""
+
+
+class ChoreScreen(GotoScreen):
+    def __init__(
+        self,
+        client: AdbClient,
+        *,
+        shots: Path | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.monotonic,
+        capture: Callable[[], Frame] | None = None,
+        budget: float = float("inf"),
+    ) -> None:
+        super().__init__(client, shots=shots, sleep=sleep, capture=capture)
+        self._clock = clock
+        self._stop_at = clock() + budget
+
+    def frame(self) -> Frame:
+        # Every tap follows a look, so stopping here stops all of them.
+        if self._clock() >= self._stop_at:
+            msg = "out of time; stopped so the next macro has the screen"
+            raise OutOfTimeError(msg)
+        return super().frame()
+
+    # -- looking and pressing ---------------------------------------------
+
+    def locate(self, look: Look, frame: Frame | None = None) -> Match | None:
+        return find(frame or self.frame(), self._template(look.template), region=look.region)
+
+    def wait_for(self, look: Look, seconds: float = PATIENCE) -> Match | None:
+        deadline = self._clock() + seconds
+        while True:
+            hit = self.locate(look)
+            if hit is not None or self._clock() >= deadline:
+                return hit
+            self._sleep(self.timing.between_looks)
+
+    def need(self, look: Look) -> Match:
+        hit = self.wait_for(look)
+        if hit is None:
+            raise self._fail(f"{look.template} did not appear in {PATIENCE:.0f}s")
+        return hit
+
+    def press(
+        self,
+        button: Look,
+        until: Look,
+        offset: tuple[int, int] = (0, 0),
+        *,
+        retap: bool = True,
+    ) -> Match:
+        """Tap `button` and wait for `until`.
+
+        A stalled game can drop a tap, so it is repeated, but only while the
+        button is still on a fresh screenshot and `until` is not.
+
+        `retap=False` where the next window puts something costly under the
+        same spot: a stalled game may queue taps instead of dropping them, and
+        the second one would land on that window.
+        """
+        deadline = self._clock() + PATIENCE
+        hit: Match | None = self.need(button)
+        while True:
+            if hit is not None:
+                self.client.tap(hit.center[0] + offset[0], hit.center[1] + offset[1])
+            arrived = self.wait_for(until, RETAP_AFTER)
+            if arrived is not None:
+                return arrived
+            if self._clock() >= deadline:
+                raise self._fail(f"pressed {button.template}, {until.template} never came")
+            hit = self.locate(button) if retap else None
+
+    def enabled(self, look: Look) -> bool:
+        """Whether the button is coloured. A button that is gone is a failure."""
+        hit = self.need(look)
+        frame = self.last_frame
+        return frame is not None and frame.mean_saturation(hit) >= ENABLED_SATURATION
+
+    # -- getting around ----------------------------------------------------
+
+    def reach(self, goal: Look) -> None:
+        """Close what is known to be closable until `goal` is showing."""
+        deadline = self._clock() + PATIENCE
+        for _ in range(60):
+            frame = self.frame()
+            if self.sees(frame, goal):
+                return
+            if any(self.sees(frame, popup) for popup in TAP_AWAY_POPUPS):
+                self.client.tap(*TAP_AWAY)
+            else:
+                way_out = next(
+                    (
+                        hit
+                        for look in (*CLOSE_BUTTONS, BACK_ARROW, ON_MAP)
+                        if (hit := self.locate(look, frame)) is not None
+                    ),
+                    None,
+                )
+                if way_out is None:
+                    if self._clock() >= deadline:
+                        break
+                    self._sleep(1.0)
+                    continue
+                self.client.tap(*way_out.center)
+            # Something was closed, so the clock on being stuck starts again.
+            deadline = self._clock() + PATIENCE
+            self._sleep(1.5)
+        raise self._fail(f"could not get to {goal.template}")
+
+    def rest(self) -> None:
+        """Leave the game on the map, where the remaining macros expect it."""
+        if self.locate(ON_MAP) is None:
+            self.reach(IN_SHELTER)
+            self.press(IN_SHELTER, ON_MAP)
+
+    # -- the chores --------------------------------------------------------
+
+    def donate(self) -> str:
+        # If the tech levels up under the button, the button is gone and
+        # `enabled` fails; the second attempt finds the new recommended tech.
+        self.press(ALLIANCE, TECHS)
+        self.press(TECHS, TECHS_TITLE)
+        # The tech can sit right where the window's gem button will be.
+        self.press(THUMB, DONATE, THUMB_TO_TECH, retap=False)
+        holds = 0
+        while self.enabled(DONATE):
+            if holds >= MAX_HOLDS:
+                raise self._fail(f"donate button still lit after {holds} holds")
+            x, y = self.need(DONATE).center
+            self.client.swipe(x, y, x, y, DONATE_HOLD_MS)
+            holds += 1
+            self._sleep(1.0)
+        return "donated until none were left" if holds else "no donations left"
+
+    def _quick_claim(self, screen: Look) -> bool:
+        if self.wait_for(QUICK_CLAIM, GLIMPSE) is None:
+            return False
+        self.press(QUICK_CLAIM, CONGRATS)
+        self.client.tap(*TAP_AWAY)
+        self.need(screen)
+        return True
+
+    def gifts(self) -> str:
+        self.press(ALLIANCE, GIFTS)
+        self.press(GIFTS, GIFTS_TITLE)
+        claimed = ["common"] if self._quick_claim(GIFTS_TITLE) else []
+        self.press(RARE_TAB, RARE_UP)
+        if self._quick_claim(RARE_UP):
+            claimed.append("rare")
+        return f"claimed {' and '.join(claimed)}" if claimed else "nothing to quick-claim"
+
+    def camp(self) -> str:
+        self.press(ADVENTURE, ADVENTURE_UP)
+        if not self.enabled(CHEST):
+            return "nothing to claim yet"
+        self.press(CHEST, REWARD_TITLE)
+        self.press(REWARD_CLAIM, CONGRATS)
+        self.client.tap(*TAP_AWAY)
+        self.need(ADVENTURE_UP)
+        return "claimed"
+
+
+#: What each command name runs. Every step starts from the shelter, so one
+#: that fails does not take the next one with it.
+CHORES: dict[str, tuple[tuple[str, Callable[[ChoreScreen], str]], ...]] = {
+    "alliance": (
+        ("alliance_tech_donate", ChoreScreen.donate),
+        ("alliance_gift_claim", ChoreScreen.gifts),
+    ),
+    "camp": (("adventure_camp_claim", ChoreScreen.camp),),
+}
+
+
+def run_chore(screen: ChoreScreen, name: str, skip: frozenset[str] = frozenset()) -> list[Outcome]:
+    """Run chore `name`'s steps, bar those in `skip`; the game is left on the map."""
+    outcomes = [
+        _run_step(screen, step, action) for step, action in CHORES[name] if step not in skip
+    ]
+    try:
+        screen.rest()
+    except ScreenError as exc:
+        outcomes.append(Outcome("return_to_map", False, str(exc), exc.shot))
+    return outcomes
+
+
+def _run_step(screen: ChoreScreen, name: str, action: Callable[[ChoreScreen], str]) -> Outcome:
+    failure = Outcome(name, False, "not attempted")
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            screen.reach(IN_SHELTER)
+            detail = action(screen)
+        except ScreenError as exc:
+            failure = Outcome(name, False, str(exc), exc.shot)
+            log.warning("chore.failed", name=name, attempt=attempt, detail=str(exc))
+            continue
+        log.info("chore.done", name=name, attempt=attempt, detail=detail)
+        return Outcome(name, True, detail)
+    return failure

@@ -95,3 +95,24 @@ ADR-0003이 허용한 동작과 그 화면 절차다. 2026-11-11에 GCE 에뮬�
 - 일시정지: `python -m dw_collector.cloud pause` → 게임을 닫고 루틴·워치독을 멈춘다(직접 로그인 가능). `resume` → 워치독을 리셋하고 게임을 다시 켠다. `status`로 상태와 동작별 일정을 본다.
 - 창고·캠프·라디오·Survivor's Act는 카메라 경로와 버튼 판별을 VM에서 보정한 뒤에 넣는다. 아직 코드에 없다.
 - 실제 기기에서는 아직 한 번도 돌려 보지 않았다. 테스트는 템플릿을 붙여 만든 가짜 화면으로만 검증했다.
+
+## BlueStacks collector에서 (`dw-ui-worker chore`, 2026-12-23)
+
+BlueStacks 매크로 두 개(연맹 기부·선물, 어드벤처 캠프)를 대신한다. 매크로는 녹화된 시각에 누르므로 게임이 버벅이면 어긋난다. 이 명령은 **지금 화면에서 찾은 버튼만** 누르고, 다음 화면이 뜰 때까지 최대 30초 기다린다.
+
+```
+uv run dw-ui-worker chore alliance   # 기부 -> 선물 Quick Claim(Common, Rare)
+uv run dw-ui-worker chore camp       # 캠프 보상
+```
+
+- 화면은 1080x1920. 템플릿은 `ui_worker/templates/chore_*.png`(위 320x640용과 별개).
+- 월드맵이든 쉘터든 시작할 수 있고, 끝나면 월드맵에 둔다(남은 스캔 매크로의 시작점).
+- :03 스캔 매크로 때문에 매시 :00~:12에는 시작하지 않고, 도는 중이라도 :02 또는 5분이 되면 그 자리에서 멈춘다.
+- 같은 동작이 3회 연속 실패하면 꺼진다(저널 옆 `chores.db`). `ui-shots/`를 본 뒤 `--enable`로 다시 켠다.
+- 예약 실행은 0~60초를 무작위로 기다렸다가 시작한다. kill switch와 idle 게이트는 다른 명령과 같다.
+- 기부는 엄지(추천) 기술을 찾아 청록 버튼을 3초씩 꾹 누르고, 회색이 되면 끝낸다. 3초에 14회가 들어갔다. 추천 기술은 바뀐다: 매크로는 고정 좌표라 MAX인 기술을 누르고 있었다.
+- 캠프 화면은 배경이 낮과 밤으로 바뀐다. 제목은 배경이 비쳐서 못 쓰고, 불투명한 Combat 버튼으로 화면을 알아본다(**누르지 않는다**).
+- Rare 선물은 Quick Claim이 있을 때만 받는다. 하나씩 있는 Claim은 누르지 않는다.
+- 모르는 화면이면 누르지 않고 저널 옆 `ui-shots/`에 저장한 뒤 종료 코드 1.
+- 예약: BlueStacks 스케줄에서 두 매크로를 **먼저 뺀 뒤** 관리자 PowerShell로 `powershell -ExecutionPolicy Bypass -File scripts\windows\register-chores.ps1`. 기부 00:20부터 4시간, 캠프 01:14부터 8시간. 로그는 `C:\DW_data\logs\chore-*.log`.
+- 실제로 돌려 본 것(2026-12-23, June_PC_home): 기부(남은 1회), 선물 Common, 캠프 수령. 기부·선물 31~36초, 캠프 12초. **안 돌려 본 것:** Rare의 Quick Claim, 기부 중 기술 레벨업, 예약 작업, 미니 PC.

@@ -33,6 +33,12 @@ a reviewed change to the list and to the table below, with no new ADR needed.
 | `adventure_camp_claim` | 2026-11-11 | Screen automation; Claim only, never Combat | When the camp's chest shows (8 h cap) |
 | `survivor_act_use` | 2026-11-11 | Screen automation; Total Mobilization, Resource Allocation, Double Efficiency, Survivor Celebration. These cost currency and Total Mobilization lowers survivor mood by 10; the owner accepted that. Survivor Celebration and Total Mobilization are never active together. | When a card is off cooldown |
 
+Since 2026-12-23 `alliance_tech_donate`, `alliance_gift_claim` and
+`adventure_camp_claim` also run on the collector's BlueStacks instance
+(`dw-ui-worker chore alliance|camp`), on a clock: every 4 h and every 8 h, the
+slots of the macros they replace. There the proof of a step is the screen (the
+donate button goes grey, the "Congrats!" window opens), not the response.
+
 Planned, not yet allowed: `radio_station_recruit` (only when the button says
 Free, never the ticket or gem button) and the radio station dispatch mission.
 Healing Potion and Emergency Project (also in Survivor's Act) are not on the
