@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from dw_collector import pipeline, registry
 from dw_collector.battle_report import parse
+from dw_collector.models import Observation
 from dw_collector.normalize import siege_rounds
 from dw_collector.sanitize import pb_read, pb_write
 from tests.conftest import load_observation
@@ -137,6 +138,33 @@ def test_reports_without_a_round_are_skipped() -> None:
 def test_malformed_payload_is_rejected() -> None:
     with pytest.raises(ValidationError):
         siege_rounds.normalize(load_observation(MALFORMED))
+
+
+def _live(observation: Observation) -> Observation:
+    """The observation as the capture decodes it: the blobs still bytes."""
+    reports = [
+        {**r, "contentBytes": base64.b64decode(r["contentBytes"][4:])}
+        for r in observation.payload["reports"]
+    ]
+    return observation.model_copy(update={"payload": {**observation.payload, "reports": reports}})
+
+
+def test_a_live_capture_reads_as_its_replay_does() -> None:
+    """The journal turns bytes into text, so a fixture from it never showed that
+    every live batch was rejected, and lost (2026-12-23)."""
+    replayed = load_observation(ROUNDS)
+    live = _live(replayed)
+    assert all(isinstance(r["contentBytes"], bytes) for r in live.payload["reports"])
+
+    rows = pipeline.observe(live)
+    assert len(rows) == 19
+    assert rows == siege_rounds.normalize(replayed)
+
+
+def test_live_rounds_of_other_kinds_are_not_rejected() -> None:
+    """A rejected observation is not journalled, so this must return nothing
+    rather than raise."""
+    assert pipeline.observe(_live(load_observation(OTHER))) == []
 
 
 def test_replay_produces_the_same_keys() -> None:
