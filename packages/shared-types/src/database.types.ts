@@ -14390,6 +14390,16 @@ export type Database = {
         Args: { p_apply_to_assigned?: boolean; p_period_start: string }
         Returns: number
       }
+      recent_map_scans: {
+        Args: { p_hours?: number; p_server_id?: number }
+        Returns: {
+          cells: number[]
+          cells_seen: number
+          cells_total: number
+          last_scan_at: string
+          server_id: number
+        }[]
+      }
       recent_rank_periods: {
         Args: { p_count?: number }
         Returns: {
@@ -14402,16 +14412,6 @@ export type Database = {
       recommend_step_pairs: {
         Args: { p_buildings: Json; p_science: Json }
         Returns: Json
-      }
-      recent_map_scans: {
-        Args: { p_hours?: number; p_server_id?: number }
-        Returns: {
-          cells: number[]
-          cells_seen: number
-          cells_total: number
-          last_scan_at: string
-          server_id: number
-        }[]
       }
       record_departure: {
         Args: { p_action: string; p_user: string }
