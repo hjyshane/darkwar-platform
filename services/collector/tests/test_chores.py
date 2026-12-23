@@ -7,6 +7,7 @@ of the current screen is recorded as a stray, and no test may produce one.
 
 from __future__ import annotations
 
+import sqlite3
 from datetime import datetime
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from PIL import Image
 
 from dw_collector.cloud.vision import Frame
 from dw_collector.ui_worker import chores as ch
-from dw_collector.ui_worker.__main__ import _seconds_to_scan
+from dw_collector.ui_worker.__main__ import _one_chore_at_a_time, _seconds_to_scan
 from dw_collector.ui_worker.adb import AdbClient
 from dw_collector.ui_worker.goto_screen import BACK_ARROW, TEMPLATES, Look
 from dw_collector.ui_worker.guard import AdbPolicy
@@ -28,7 +29,7 @@ INSET = 10
 #: What each screen shows.
 SCREENS: dict[str, tuple[Look, ...]] = {
     "map": (ch.ON_MAP, ch.ALLIANCE),
-    "shelter": (ch.IN_SHELTER, ch.ALLIANCE, ch.ADVENTURE),
+    "shelter": (ch.IN_SHELTER, ch.ALLIANCE, ch.ADVENTURE, ch.EVENTS),
     "alliance": (ch.TECHS, ch.GIFTS, BACK_ARROW),
     "techs": (ch.TECHS_TITLE, ch.THUMB, BACK_ARROW),
     "donate": (ch.DONATE, WHITE_X),
@@ -41,6 +42,10 @@ SCREENS: dict[str, tuple[Look, ...]] = {
     "adventure": (ch.ADVENTURE_UP, ch.CHEST, BACK_ARROW),
     "reward": (ch.ADVENTURE_UP, ch.REWARD_TITLE, ch.REWARD_CLAIM, WHITE_X),
     "adventure_congrats": (ch.CONGRATS,),
+    "events": (ch.EVENTS_TITLE, BACK_ARROW),
+    "events_low": (ch.EVENTS_TITLE, ch.SYNDICATE, BACK_ARROW),
+    "escort": (ch.LOOT_TAB, BACK_ARROW),
+    "loot": (ch.LOOT_TAB, ch.REFRESH, BACK_ARROW),
     "sale": (WHITE_X,),
     "unknown": (),
 }
@@ -65,6 +70,14 @@ MOVES: dict[tuple[str, Look], str] = {
     ("adventure", ch.CHEST): "reward",
     ("adventure", BACK_ARROW): "shelter",
     ("reward", ch.REWARD_CLAIM): "adventure_congrats",
+    ("shelter", ch.EVENTS): "events",
+    ("events", BACK_ARROW): "shelter",
+    ("events_low", BACK_ARROW): "shelter",
+    ("events_low", ch.SYNDICATE): "escort",
+    ("escort", ch.LOOT_TAB): "loot",
+    ("escort", BACK_ARROW): "shelter",
+    ("loot", ch.REFRESH): "loot",
+    ("loot", BACK_ARROW): "shelter",
     ("sale", WHITE_X): "shelter",
 }
 AFTER_CONGRATS = {
@@ -84,9 +97,12 @@ _FRAMES: dict[tuple[str, frozenset[Look]], Frame] = {}
 
 
 def _draw(name: str, grey: frozenset[Look]) -> Frame:
+    """`grey` buttons lose their colour; a refresh button in it is not drawn."""
     if (name, grey) not in _FRAMES:
         image = Image.fromarray(_BACKGROUND)
         for look in SCREENS[name]:
+            if look is ch.REFRESH and look in grey:
+                continue
             tile = Image.open(TEMPLATES / f"{look.template}.png").convert("RGB")
             if look in grey:
                 tile = tile.convert("L").convert("RGB")
@@ -104,6 +120,9 @@ class Game(AdbClient):
         self.pending: tuple[float, str] | None = None
         self.donations = 14
         self.chest_full = True
+        self.lists = 0
+        self.refresh_back_at = 0.0
+        self.refresh_dead = False
         self.pressed: list[str] = []
         self.strays: list[tuple[int, int]] = []
 
@@ -119,6 +138,8 @@ class Game(AdbClient):
             grey.add(ch.DONATE)
         if self.screen == "adventure" and not self.chest_full:
             grey.add(ch.CHEST)
+        if self.screen == "loot" and self.now < self.refresh_back_at:
+            grey.add(ch.REFRESH)
         return _draw(self.screen, frozenset(grey))
 
     def _go(self, screen: str) -> None:
@@ -143,11 +164,21 @@ class Game(AdbClient):
                     self.drop -= 1
                     return
                 self.pressed.append(look.template)
+                if look is ch.REFRESH:
+                    if not self.refresh_dead:
+                        self.lists += 1
+                        self.refresh_back_at = self.now + 2.5
+                    return
                 self._go(MOVES[self.screen, look])
                 return
         self.strays.append((x, y))
 
     def swipe(self, x1: int, y1: int, x2: int, y2: int, duration_ms: int = 400) -> None:
+        if self.screen == "events":
+            if self.pending is None:
+                self._go("events_low")
+            self.sleep(duration_ms / 1000)
+            return
         x0, top, right, bottom = _box(ch.DONATE)
         assert self.screen == "donate"
         assert (x1, y1) == (x2, y2)
@@ -184,6 +215,55 @@ def test_camp_claims_and_ends_on_the_map() -> None:
     assert game.strays == []
 
 
+def test_trucks_reads_every_list_and_ends_on_the_map() -> None:
+    game = Game()
+    (outcome,) = _run(game, "trucks")
+    assert outcome.ok, outcome.detail
+    assert game.lists == ch.TRUCK_REFRESHES
+    assert game.screen == "map"
+    assert game.strays == []
+
+
+def test_a_refresh_button_that_ignores_taps_is_a_failure() -> None:
+    game = Game()
+    game.refresh_dead = True
+    (outcome,) = _run(game, "trucks")
+    assert not outcome.ok
+    assert "stopped answering" in outcome.detail
+
+
+def test_a_refresh_stall_is_waited_out_and_a_retry_carries_on() -> None:
+    game = Game(screen="loot")
+    screen = ch.ChoreScreen(game, sleep=game.sleep, clock=lambda: game.now, capture=game.look)
+    screen._refreshes = 40
+    game.refresh_dead = True
+    plain = game.sleep
+
+    def sleep(seconds: float) -> None:
+        plain(seconds)
+        game.refresh_dead = game.now < 20.0
+
+    screen._sleep = sleep
+    assert screen._refresh_trucks() == ch.TRUCK_REFRESHES
+    assert game.lists == ch.TRUCK_REFRESHES - 40
+
+
+def test_refresh_taps_the_game_dropped_are_not_counted() -> None:
+    game = Game(screen="loot", drop=3)
+    screen = ch.ChoreScreen(game, sleep=game.sleep, clock=lambda: game.now, capture=game.look)
+    screen._refresh_trucks()
+    assert game.lists == ch.TRUCK_REFRESHES
+
+
+def test_only_one_chore_holds_the_screen(tmp_path: Path) -> None:
+    path = tmp_path / "chores.lock.db"
+    with _one_chore_at_a_time(path, 0.1):  # noqa: SIM117
+        with pytest.raises(sqlite3.OperationalError), _one_chore_at_a_time(path, 0.1):
+            pytest.fail("two chores had the screen")
+    with _one_chore_at_a_time(path, 0.1):
+        pass
+
+
 def test_nothing_to_do_is_a_success_that_presses_no_grey_button() -> None:
     game = Game()
     game.donations = 0
@@ -193,7 +273,7 @@ def test_nothing_to_do_is_a_success_that_presses_no_grey_button() -> None:
     assert ch.CHEST.template not in game.pressed
 
 
-@pytest.mark.parametrize("name", ["alliance", "camp"])
+@pytest.mark.parametrize("name", ["alliance", "camp", "trucks"])
 def test_a_game_that_takes_ten_seconds_a_screen_is_waited_for(name: str) -> None:
     game = Game(lag=10.0)
     assert all(o.ok for o in _run(game, name))
@@ -201,7 +281,7 @@ def test_a_game_that_takes_ten_seconds_a_screen_is_waited_for(name: str) -> None
     assert game.strays == []
 
 
-@pytest.mark.parametrize("name", ["alliance", "camp"])
+@pytest.mark.parametrize("name", ["alliance", "camp"])  # trucks taps its card once, on purpose
 def test_dropped_taps_are_repeated(name: str) -> None:
     game = Game(screen="shelter", drop=2)
     assert all(o.ok for o in _run(game, name))
@@ -245,14 +325,16 @@ def test_the_tech_is_tapped_once_even_when_its_window_is_slow() -> None:
     assert len(taps) == 1
 
 
-def test_time_running_out_stops_the_run_instead_of_retrying() -> None:
-    game = Game(lag=10.0)
+def test_time_running_out_fails_the_step_and_goes_back_to_the_map() -> None:
+    game = Game(lag=3.0)
     screen = ch.ChoreScreen(
         game, sleep=game.sleep, clock=lambda: game.now, capture=game.look, budget=15.0
     )
-    with pytest.raises(ch.OutOfTimeError):
-        ch.run_chore(screen, "alliance")
-    assert game.now < 25.0
+    outcomes = ch.run_chore(screen, "alliance")
+    assert [(o.name, o.ok) for o in outcomes] == [("alliance_tech_donate", False)]
+    assert "out of time" in outcomes[0].detail
+    assert game.screen == "map"
+    assert game.now < 15.0 + ch.GRACE
 
 
 def test_a_switched_off_step_is_skipped() -> None:
