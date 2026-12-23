@@ -13,8 +13,11 @@ from __future__ import annotations
 
 import os
 import random
+import sqlite3
 import subprocess
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
@@ -1026,10 +1029,27 @@ def goto_sweep(
     typer.echo("\nevery jump landed")
 
 
-#: A chore takes 12 to 36 s; two attempts of every step on a slow game fit here.
+#: camp and alliance take 12 to 45 s, trucks about 3 minutes.
 CHORE_BUDGET_SECONDS = 300.0
 #: Less than this before the scan macro is not worth starting in.
 CHORE_MIN_SECONDS = 120.0
+#: How long a chore waits for the one before it to let go of the screen.
+CHORE_LOCK_SECONDS = 180.0
+
+
+@contextmanager
+def _one_chore_at_a_time(path: Path, wait: float) -> Iterator[None]:
+    """Hold the screen for this chore; raise sqlite3.OperationalError if it stays taken.
+
+    An SQLite write lock, because it works on every host and the operating
+    system drops it when the holder dies, so a killed run leaves nothing stale.
+    """
+    lock = sqlite3.connect(path, timeout=wait, isolation_level=None)
+    try:
+        lock.execute("BEGIN EXCLUSIVE")
+        yield
+    finally:
+        lock.close()
 
 
 def _seconds_to_scan(now: datetime) -> float:
@@ -1046,7 +1066,7 @@ def _seconds_to_scan(now: datetime) -> float:
 
 @app.command()
 def chore(
-    name: Annotated[str, typer.Argument(help="alliance (donate, gifts) or camp")],
+    name: Annotated[str, typer.Argument(help="alliance (donate, gifts), camp or trucks")],
     adb: Annotated[str, _ADB] = "adb",
     wait_for_idle_seconds: Annotated[
         float, typer.Option(help="wait this long for the operator to stop using the machine")
@@ -1070,37 +1090,48 @@ def chore(
     A step that fails three runs in a row is switched off (ADR-0003) until
     somebody has looked at the saved screens and passes --enable.
     """
-    from dw_collector.cloud.schedule import Schedule
-    from dw_collector.ui_worker.chores import CHORES, ChoreScreen, OutOfTimeError, run_chore
+    from dw_collector.ui_worker.chores import CHORES
 
     if name not in CHORES:
         typer.echo(f"unknown chore {name!r}; one of: {', '.join(CHORES)}", err=True)
         raise typer.Exit(code=2)
     policy, target = _resolve(adb)
+    client = AdbClient(policy=policy, serial=target, executable=adb)
     time.sleep(random.uniform(0.0, jitter))
+    state_dir = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db")).parent
+    state_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        with _one_chore_at_a_time(state_dir / "chores.lock.db", CHORE_LOCK_SECONDS):
+            _wait_for_idle(wait_for_idle_seconds)
+            _do_chore(client, name, state_dir, shots or state_dir / "ui-shots", enable)
+    except sqlite3.OperationalError as exc:
+        typer.echo(f"STOPPED: another chore has the screen, or the state files: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
+def _wait_for_idle(seconds: float) -> None:
     idle = IdlePolicy.from_env()
     if idle is not None:
-        deadline = time.monotonic() + wait_for_idle_seconds
+        deadline = time.monotonic() + seconds
         while not (state := idle.contends()).is_idle:
             if time.monotonic() >= deadline:
                 typer.echo(f"still in use: {state.reason}", err=True)
                 raise typer.Exit(code=1)
             time.sleep(5.0)
+
+
+def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable: bool) -> None:
+    from dw_collector.cloud.schedule import Schedule
+    from dw_collector.ui_worker.chores import CHORES, ChoreScreen, run_chore
+
     free = _seconds_to_scan(datetime.now())
     if free < CHORE_MIN_SECONDS:
         typer.echo("too close to the hourly scan macro (:03 to :13); not starting", err=True)
         raise typer.Exit(code=1)
 
-    journal_path = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db"))
-    client = AdbClient(policy=policy, serial=target, executable=adb)
-    screen = ChoreScreen(
-        client,
-        shots=shots or journal_path.parent / "ui-shots",
-        budget=min(CHORE_BUDGET_SECONDS, free),
-    )
+    screen = ChoreScreen(client, shots=shots, budget=min(CHORE_BUDGET_SECONDS, free))
     steps = [step for step, _ in CHORES[name]]
-    journal_path.parent.mkdir(parents=True, exist_ok=True)
-    history = Schedule(journal_path.parent / "chores.db")
+    history = Schedule(state_dir / "chores.db")
     started = time.monotonic()
     try:
         if enable:
@@ -1113,7 +1144,7 @@ def chore(
                 history.succeeded(item.name, time.time(), 0.0)
             elif item.name in steps and history.failed(item.name, time.time(), item.detail):
                 typer.echo(f"  {item.name} failed 3 runs in a row: switched off", err=True)
-    except (AdbGuardError, AdbError, OSError, OutOfTimeError, subprocess.TimeoutExpired) as exc:
+    except (AdbGuardError, AdbError, OSError, subprocess.TimeoutExpired) as exc:
         typer.echo(f"STOPPED: {exc}", err=True)
         raise typer.Exit(code=1) from exc
     finally:

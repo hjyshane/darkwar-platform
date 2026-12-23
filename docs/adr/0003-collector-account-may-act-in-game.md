@@ -38,6 +38,8 @@ Since 2026-12-23 `alliance_tech_donate`, `alliance_gift_claim` and
 (`dw-ui-worker chore alliance|camp`), on a clock: every 4 h and every 8 h, the
 slots of the macros they replace. There the proof of a step is the screen (the
 donate button goes grey, the "Congrats!" window opens), not the response.
+`chore trucks` is not an action on this list: it opens the Dark Syndicate loot
+list and presses its refresh button, which only reads, and touches no truck.
 
 Planned, not yet allowed: `radio_station_recruit` (only when the button says
 Free, never the ticket or gem button) and the radio station dispatch mission.

@@ -1,4 +1,4 @@
-"""Alliance donation, alliance gifts and the adventure camp, by looking.
+"""Alliance donation and gifts, the adventure camp and the truck list, by looking.
 
 These were BlueStacks macros: taps replayed at recorded times. When the game
 stalled, every later tap landed on the wrong screen. And a tap at a fixed spot
@@ -14,12 +14,13 @@ stops and saves it.
 Measured on the collector's BlueStacks, 1080x1920, 2026-12-23. The templates
 scored 0.96-1.00 on their own screens and at most 0.84 on about 90 others.
 
-NEVER PRESSED: the orange Donate (gems), Combat, the gifts' bin, any price.
-The search regions below are what keeps the first three out: each excludes the
-button that sits beside the wanted one.
+NEVER PRESSED: the orange Donate (gems), Combat, the gifts' bin, any price, a
+truck. The search regions below are what keeps the first three out: each
+excludes the button that sits beside the wanted one.
 
 What the account may do is ADR-0003's list: alliance_tech_donate,
-alliance_gift_claim, adventure_camp_claim.
+alliance_gift_claim, adventure_camp_claim. The truck list is only read: each
+refresh makes the server send ten more trucks (train.list), and none is touched.
 """
 
 from __future__ import annotations
@@ -63,6 +64,12 @@ CHEST = Look("chore_adventure_chest", (840, 1400, 1070, 1520))
 REWARD_TITLE = Look("chore_reward_title", (200, 440, 850, 560))
 #: Ends above Combat, which is the same colour further down.
 REWARD_CLAIM = Look("chore_reward_claim", (360, 1280, 720, 1430))
+#: The lantern opens Regular Events; it sits lower in the shelter than on the map.
+EVENTS = Look("chore_lantern", (0, 1240, 110, 1500))
+EVENTS_TITLE = Look("chore_events_title", (300, 0, 800, 100))
+SYNDICATE = Look("chore_syndicate_card", (60, 100, 760, 1740))
+LOOT_TAB = Look("chore_loot_tab", (260, 1770, 560, 1880))
+REFRESH = Look("chore_truck_refresh", (870, 30, 1000, 150))
 MIASMA = Look("chore_miasma", (100, 880, 980, 1150))
 _POPUP_X = (700, 100, 1080, 900)
 CLOSE_BUTTONS = (Look("chore_popup_x_white", _POPUP_X), Look("chore_popup_x_gold", _POPUP_X))
@@ -79,6 +86,16 @@ ENABLED_SATURATION = 0.25
 #: Holding the button repeats it: 14 donations went in one 3 s hold.
 DONATE_HOLD_MS = 3000
 MAX_HOLDS = 6
+
+#: One drag up the event list, slow enough not to fling it.
+SCROLL = (410, 1500, 410, 900, 900)
+MAX_SCROLLS = 6
+#: What the macro did in a run. Still finding ~8 new trucks in ten at the end:
+#: 53 lists held 391 to 457 different trucks (2026-12-22/23).
+TRUCK_REFRESHES = 55
+#: Extra time, once a run is out of time, to put the game back on the map. The
+#: scan macro starts a minute after the runs must end.
+GRACE = 40.0
 
 #: How long a screen may take to appear before the step is a failure.
 PATIENCE = 30.0
@@ -98,7 +115,7 @@ class Outcome:
 
 
 class OutOfTimeError(RuntimeError):
-    """The run's time is up. Ends the run at once: a macro needs the screen."""
+    """The run's time is up. No step goes on or is retried: a macro needs the screen."""
 
 
 class ChoreScreen(GotoScreen):
@@ -115,6 +132,8 @@ class ChoreScreen(GotoScreen):
         super().__init__(client, shots=shots, sleep=sleep, capture=capture)
         self._clock = clock
         self._stop_at = clock() + budget
+        #: Kept across attempts, so a second one finishes the run, not restarts it.
+        self._refreshes = 0
 
     def frame(self) -> Frame:
         # Every tap follows a look, so stopping here stops all of them.
@@ -122,6 +141,9 @@ class ChoreScreen(GotoScreen):
             msg = "out of time; stopped so the next macro has the screen"
             raise OutOfTimeError(msg)
         return super().frame()
+
+    def grant(self, seconds: float) -> None:
+        self._stop_at = self._clock() + seconds
 
     # -- looking and pressing ---------------------------------------------
 
@@ -260,6 +282,46 @@ class ChoreScreen(GotoScreen):
         self.need(ADVENTURE_UP)
         return "claimed"
 
+    def _find_card(self, card: Look) -> Match:
+        """Scroll the event list until `card` is on screen and has stopped moving."""
+        for _ in range(MAX_SCROLLS + 1):
+            hit = self.wait_for(card, 1.0)
+            while hit is not None:
+                self._sleep(0.5)
+                again = self.locate(card)
+                if again is not None and again.center == hit.center:
+                    return again
+                hit = again
+            self.client.swipe(*SCROLL)
+            self._sleep(1.0)
+        raise self._fail(f"{card.template} is not in the event list")
+
+    def trucks(self) -> str:
+        self.press(EVENTS, EVENTS_TITLE)
+        # One tap only: a second, queued one would land on the road, where the
+        # account's own truck slots are.
+        self.client.tap(*self._find_card(SYNDICATE).center)
+        self.need(LOOT_TAB)
+        self.press(LOOT_TAB, REFRESH)
+        return f"refreshed the truck list {self._refresh_trucks()} times"
+
+    def _refresh_trucks(self) -> int:
+        answered = self._clock()
+        while self._refreshes < TRUCK_REFRESHES:
+            self.client.tap(*self.need(REFRESH).center)
+            self._sleep(0.5)
+            # A refresh takes the button away for 2.3 to 2.8 s. A button that is
+            # still there did not get the tap yet; a spare refresh does no harm.
+            if self.locate(REFRESH) is None:
+                self._refreshes += 1
+                answered = self._clock()
+            elif self._clock() - answered >= PATIENCE:
+                raise self._fail(f"the refresh button stopped answering after {self._refreshes}")
+            else:
+                self._sleep(1.0)
+        self.need(REFRESH)
+        return self._refreshes
+
 
 #: What each command name runs. Every step starts from the shelter, so one
 #: that fails does not take the next one with it.
@@ -269,18 +331,28 @@ CHORES: dict[str, tuple[tuple[str, Callable[[ChoreScreen], str]], ...]] = {
         ("alliance_gift_claim", ChoreScreen.gifts),
     ),
     "camp": (("adventure_camp_claim", ChoreScreen.camp),),
+    "trucks": (("syndicate_truck_read", ChoreScreen.trucks),),
 }
 
 
 def run_chore(screen: ChoreScreen, name: str, skip: frozenset[str] = frozenset()) -> list[Outcome]:
     """Run chore `name`'s steps, bar those in `skip`; the game is left on the map."""
-    outcomes = [
-        _run_step(screen, step, action) for step, action in CHORES[name] if step not in skip
-    ]
+    outcomes: list[Outcome] = []
+    for step, action in CHORES[name]:
+        if step in skip:
+            continue
+        try:
+            outcomes.append(_run_step(screen, step, action))
+        except OutOfTimeError as exc:
+            # This step's failure; the ones after it never got a turn.
+            outcomes.append(Outcome(step, False, str(exc)))
+            screen.grant(GRACE)
+            break
     try:
         screen.rest()
-    except ScreenError as exc:
-        outcomes.append(Outcome("return_to_map", False, str(exc), exc.shot))
+    except (ScreenError, OutOfTimeError) as exc:
+        shot = exc.shot if isinstance(exc, ScreenError) else None
+        outcomes.append(Outcome("return_to_map", False, str(exc), shot))
     return outcomes
 
 

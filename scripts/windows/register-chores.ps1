@@ -1,13 +1,14 @@
-# Register the tasks that do the in-game chores by looking at the screen.
+# Register the tasks that do chores and read trucks by looking at the screen.
 #
 # ASCII only. Windows PowerShell 5.1 reads a .ps1 without a BOM as ANSI, so
 # non-ASCII here does not merely display wrong - it can break the parser.
 #
 #   DarkWar-ChoreAlliance  donate, claim gifts   00:20 and every 4 h
 #   DarkWar-ChoreCamp      adventure camp        01:14 and every 8 h
+#   DarkWar-ChoreTrucks    Dark Syndicate list   00:14 and every 4 h
 #
-# TAKE THE TWO MACROS OFF THE BLUESTACKS SCHEDULE FIRST ("alliance donation and
-# collect" and "adventure camp collect"). Both hands on one screen is the one
+# TAKE THE THREE MACROS OFF THE BLUESTACKS SCHEDULE FIRST ("alliance donation and
+# collect", "adventure camp collect" and "syndicate_truck_scan"). Both hands on one screen is the one
 # thing the looking cannot fix. The times are the macros' own slots, so nothing
 # else on the BlueStacks schedule needs to move.
 #
@@ -39,6 +40,7 @@ New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $chores = @(
     @{ Name = 'DarkWar-ChoreAlliance'; Chore = 'alliance'; Start = '00:20'; Hours = 4 }
     @{ Name = 'DarkWar-ChoreCamp';     Chore = 'camp';     Start = '01:14'; Hours = 8 }
+    @{ Name = 'DarkWar-ChoreTrucks';   Chore = 'trucks';   Start = '00:14'; Hours = 4 }
 )
 foreach ($c in $chores) {
     $log    = Join-Path $LogDir ('chore-' + $c.Chore + '.log')
@@ -70,7 +72,7 @@ foreach ($c in $chores) {
     # whatever minute it wakes, which may belong to a macro.
     $settings = New-ScheduledTaskSettingsSet `
         -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-        -ExecutionTimeLimit (New-TimeSpan -Minutes 10) `
+        -ExecutionTimeLimit (New-TimeSpan -Minutes 15) `
         -MultipleInstances IgnoreNew
     $action = New-ScheduledTaskAction -Execute 'wscript.exe' `
         -Argument ('//B //Nologo "' + $launcher + '" "' + $script + '"') `

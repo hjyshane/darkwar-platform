@@ -98,11 +98,12 @@ ADR-0003이 허용한 동작과 그 화면 절차다. 2026-11-11에 GCE 에뮬�
 
 ## BlueStacks collector에서 (`dw-ui-worker chore`, 2026-12-23)
 
-BlueStacks 매크로 두 개(연맹 기부·선물, 어드벤처 캠프)를 대신한다. 매크로는 녹화된 시각에 누르므로 게임이 버벅이면 어긋난다. 이 명령은 **지금 화면에서 찾은 버튼만** 누르고, 다음 화면이 뜰 때까지 최대 30초 기다린다.
+BlueStacks 매크로 세 개(연맹 기부·선물, 어드벤처 캠프, 트럭 스캔)를 대신한다. 매크로는 녹화된 시각에 누르므로 게임이 버벅이면 어긋난다. 이 명령은 **지금 화면에서 찾은 버튼만** 누르고, 다음 화면이 뜰 때까지 최대 30초 기다린다.
 
 ```
 uv run dw-ui-worker chore alliance   # 기부 -> 선물 Quick Claim(Common, Rare)
 uv run dw-ui-worker chore camp       # 캠프 보상
+uv run dw-ui-worker chore trucks     # Dark Syndicate 목록 새로고침 55번 (읽기만)
 ```
 
 - 화면은 1080x1920. 템플릿은 `ui_worker/templates/chore_*.png`(위 320x640용과 별개).
@@ -114,5 +115,7 @@ uv run dw-ui-worker chore camp       # 캠프 보상
 - 캠프 화면은 배경이 낮과 밤으로 바뀐다. 제목은 배경이 비쳐서 못 쓰고, 불투명한 Combat 버튼으로 화면을 알아본다(**누르지 않는다**).
 - Rare 선물은 Quick Claim이 있을 때만 받는다. 하나씩 있는 Claim은 누르지 않는다.
 - 모르는 화면이면 누르지 않고 저널 옆 `ui-shots/`에 저장한 뒤 종료 코드 1.
-- 예약: BlueStacks 스케줄에서 두 매크로를 **먼저 뺀 뒤** 관리자 PowerShell로 `powershell -ExecutionPolicy Bypass -File scripts\windows\register-chores.ps1`. 기부 00:20부터 4시간, 캠프 01:14부터 8시간. 로그는 `C:\DW_data\logs\chore-*.log`.
+- 트럭은 Regular Events → Dark Syndicate → Loot에서 새로고침만 누르고 트럭은 누르지 않는다. 새로고침 버튼은 눌리면 2.3~2.8초 사라졌다가 돌아온다: 안 사라졌으면 탭이 안 들어간 것이니 세지 않는다. 버튼이 돌아온 것이 응답이 온 증거는 아니다 — 받은 목록 수는 저널의 `train.list`로 본다.
+- 한 번에 하나만 돈다(저널 옆 `chores.lock.db`). 앞의 것이 끝나기를 3분까지 기다린다.
+- 예약: BlueStacks 스케줄에서 세 매크로를 **먼저 뺀 뒤** 관리자 PowerShell로 `powershell -ExecutionPolicy Bypass -File scripts\windows\register-chores.ps1`. 트럭 00:14부터 4시간, 기부 00:20부터 4시간, 캠프 01:14부터 8시간. 로그는 `C:\DW_data\logs\chore-*.log`.
 - 실제로 돌려 본 것(2026-12-23, June_PC_home): 기부(남은 1회), 선물 Common, 캠프 수령. 기부·선물 31~36초, 캠프 12초. **안 돌려 본 것:** Rare의 Quick Claim, 기부 중 기술 레벨업, 예약 작업, 미니 PC.
