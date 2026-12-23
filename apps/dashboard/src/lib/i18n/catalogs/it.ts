@@ -1283,7 +1283,7 @@ export const it: Catalog = {
   Played: 'Giocate',
   'Played {played} of {expected}: every battle as a starter, and the ones a substitute played. Missed as starter {missed}. A substitute who did not play ({unneeded}) is not counted. Only battles with a captured report count.':
     'Giocate {played} su {expected}: ogni battaglia da titolare, e quelle giocate da riserva. Saltate da titolare {missed}. Una riserva che non ha giocato ({unneeded}) non viene contata. Contano solo le battaglie con un rapporto catturato.',
-  'Player, alliance or X:Y': 'Giocatore, alleanza o X:Y',
+  'Player, alliance, UID or X:Y': 'Giocatore, alleanza, UID o X:Y',
   'Players ranked': 'Giocatori in classifica',
   Plunder: 'Saccheggio',
   Points: 'Punti',
@@ -2482,8 +2482,8 @@ export const it: Catalog = {
   'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
     'Atlante classifica le alleanze di questo server; Camion, Missioni e Tesoro elencano ciò che vale la pena cercare; Cambi di server elenca le basi che si sono spostate.',
   'Find a base': 'Trova una base',
-  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
-    "Cerca un giocatore, un'alleanza o una coordinata X:Y e restringi la mappa per scudo, livello HQ e potenza.",
+  'Search for a player, a UID, an alliance or an X:Y coordinate. Players on other servers’ maps are listed too. Narrow this map by shield, HQ level and power.':
+    'Cerca un giocatore, un UID, un’alleanza o una coordinata X:Y. Compaiono anche i giocatori sulle mappe di altri server. Filtra questa mappa per scudo, livello del QG e potenza.',
   'Your tile': 'La tua posizione',
   'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
     'Dove va la tua base in questa formazione, come coordinata. Se dice che il tuo account non è collegato, collega il tuo personaggio in Il mio account.',
@@ -3721,4 +3721,14 @@ export const it: Catalog = {
     'Di {name} non si conosce ancora nessun gruppo. Componili dagli eroi qui sotto.',
   'The best found scores {best}. No squads of today to compare it with.':
     'Il migliore trovato fa {best} punti. Non ci sono gruppi di oggi con cui confrontarlo.',
+  'Scanned {age} · {percent}% of this map in the last day':
+    'Scansionata {age} · {percent}% di questa mappa nell’ultimo giorno',
+  'Not scanned in the last day': 'Non scansionata nell’ultimo giorno',
+  'Shade the ground nobody scanned in the last day':
+    'Scurisci il terreno che nessuno ha scansionato nell’ultimo giorno',
+  'On other maps': 'Su altre mappe',
+  'No base by that name or UID on any scanned map.':
+    'Nessuna base con quel nome o UID sulle mappe scansionate.',
+  'Looking on every map…': 'Ricerca su tutte le mappe…',
+  'Could not search the other maps.': 'Impossibile cercare sulle altre mappe.',
 };

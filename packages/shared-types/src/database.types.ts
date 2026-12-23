@@ -13554,6 +13554,21 @@ export type Database = {
           score: number
         }[]
       }
+      find_bases: {
+        Args: { p_limit?: number; p_query: string }
+        Returns: {
+          alliance_code: string
+          captured_at: string
+          game_uid: number
+          hq_level: number
+          map_server_id: number
+          name: string
+          power: number
+          shield_end_at: string
+          x: number
+          y: number
+        }[]
+      }
       find_players_and_alliances: {
         Args: { p_limit?: number; p_query: string }
         Returns: {
@@ -14374,6 +14389,16 @@ export type Database = {
       rebuild_rank_period: {
         Args: { p_apply_to_assigned?: boolean; p_period_start: string }
         Returns: number
+      }
+      recent_map_scans: {
+        Args: { p_hours?: number; p_server_id?: number }
+        Returns: {
+          cells: number[]
+          cells_seen: number
+          cells_total: number
+          last_scan_at: string
+          server_id: number
+        }[]
       }
       recent_rank_periods: {
         Args: { p_count?: number }

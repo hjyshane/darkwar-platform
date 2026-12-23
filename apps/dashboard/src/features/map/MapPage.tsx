@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { TERMS } from '../../lib/terms';
 import { useActiveAlliance, useMyAlliances } from '../../lib/useMyAlliances';
-import { AtlasPage } from './AtlasPage';
+import { type Arrival, AtlasPage } from './AtlasPage';
 import { MapLoadError } from './MapLoadError';
 import { defaultMapServer, useScannedServers } from './mapLocations';
 
@@ -19,6 +19,8 @@ export function MapPage({ serverId }: { serverId: number | null }) {
   const { isPending: alliancesPending } = useMyAlliances();
   const { active: viewing } = useActiveAlliance();
   const [chosen, setChosen] = useState<number | null>(serverId);
+  // A base picked from the every-map search: the map it is on opens on it.
+  const [arrival, setArrival] = useState<Arrival | null>(null);
 
   // The address wins on first paint; after that the tabs do. With neither,
   // the viewed alliance's server (defaultMapServer), so switching alliance in
@@ -54,7 +56,20 @@ export function MapPage({ serverId }: { serverId: number | null }) {
       <h2 className="visually-hidden" id="map-heading">
         {TERMS.map}
       </h2>
-      <AtlasPage key={active} onServer={setChosen} serverId={active} servers={ordered} />
+      <AtlasPage
+        arrival={arrival?.serverId === active ? arrival : null}
+        key={active}
+        onElsewhere={(found) => {
+          setArrival(found);
+          setChosen(found.serverId);
+        }}
+        onServer={(id) => {
+          setArrival(null);
+          setChosen(id);
+        }}
+        serverId={active}
+        servers={ordered}
+      />
     </section>
   );
 }

@@ -1260,7 +1260,7 @@ export const vi: Catalog = {
   Played: 'Đã chơi',
   'Played {played} of {expected}: every battle as a starter, and the ones a substitute played. Missed as starter {missed}. A substitute who did not play ({unneeded}) is not counted. Only battles with a captured report count.':
     'Đã chơi {played} trên {expected}: mọi trận ở vai trò chính thức, và các trận dự bị đã chơi. Vắng khi là chính thức {missed}. Dự bị không chơi ({unneeded}) không được tính. Chỉ tính các trận có báo cáo đã ghi nhận.',
-  'Player, alliance or X:Y': 'Người chơi, liên minh hoặc X:Y',
+  'Player, alliance, UID or X:Y': 'Người chơi, liên minh, UID hoặc X:Y',
   'Players ranked': 'Người chơi được xếp hạng',
   Plunder: 'Cướp bóc',
   Points: 'Điểm',
@@ -2444,8 +2444,8 @@ export const vi: Catalog = {
   'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
     'Atlas xếp hạng các liên minh trên máy chủ này; Xe tải, Nhiệm vụ và Kho báu liệt kê những thứ đáng đi lấy; Chuyển máy chủ liệt kê các căn cứ đã di chuyển.',
   'Find a base': 'Tìm một căn cứ',
-  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
-    'Tìm người chơi, liên minh hoặc tọa độ X:Y, và thu hẹp bản đồ theo khiên, cấp HQ và sức mạnh.',
+  'Search for a player, a UID, an alliance or an X:Y coordinate. Players on other servers’ maps are listed too. Narrow this map by shield, HQ level and power.':
+    'Tìm người chơi, UID, liên minh hoặc tọa độ X:Y. Người chơi trên bản đồ của server khác cũng được liệt kê. Thu hẹp bản đồ này theo khiên, cấp HQ và sức mạnh.',
   'Your tile': 'Ô của bạn',
   'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
     'Vị trí căn cứ của bạn trong đội hình này, dưới dạng tọa độ. Nếu báo tài khoản chưa được liên kết, hãy liên kết nhân vật của bạn tại Tài khoản của tôi.',
@@ -3679,4 +3679,13 @@ export const vi: Catalog = {
     'Chưa biết đội nào của {name}. Hãy lập đội từ anh hùng bên dưới.',
   'The best found scores {best}. No squads of today to compare it with.':
     'Kết quả tốt nhất tìm được là {best} điểm. Không có đội hiện nay để so sánh.',
+  'Scanned {age} · {percent}% of this map in the last day':
+    'Đã quét {age} · {percent}% bản đồ này trong một ngày qua',
+  'Not scanned in the last day': 'Chưa quét trong một ngày qua',
+  'Shade the ground nobody scanned in the last day': 'Làm tối vùng chưa ai quét trong một ngày qua',
+  'On other maps': 'Trên các bản đồ khác',
+  'No base by that name or UID on any scanned map.':
+    'Không có căn cứ nào mang tên hoặc UID đó trên các bản đồ đã quét.',
+  'Looking on every map…': 'Đang tìm trên mọi bản đồ…',
+  'Could not search the other maps.': 'Không tìm được trên các bản đồ khác.',
 };

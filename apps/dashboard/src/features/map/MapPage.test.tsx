@@ -1,6 +1,6 @@
 // Which server the map opens on: the address, else the viewed alliance's own
 // server (CBFW 580, ACE 579), else the newest sweep (2026-12-14).
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MapPage } from './MapPage';
 import { type ScannedServer, defaultMapServer } from './mapLocations';
@@ -34,7 +34,33 @@ vi.mock('./mapLocations', async (original) => ({
 }));
 // The atlas itself is not under test: only which server it was asked for.
 vi.mock('./AtlasPage', () => ({
-  AtlasPage: ({ serverId }: { serverId: number }) => <p>atlas {serverId}</p>,
+  AtlasPage: ({
+    serverId,
+    arrival,
+    onElsewhere,
+    onServer,
+  }: {
+    serverId: number;
+    arrival: { gameUid: number } | null;
+    onElsewhere: (found: object) => void;
+    onServer: (id: number) => void;
+  }) => (
+    <>
+      <p>atlas {serverId}</p>
+      <p>arrival {arrival?.gameUid ?? 'none'}</p>
+      <button
+        onClick={() =>
+          onElsewhere({ serverId: 579, gameUid: 42, at: { x: 1, y: 2 }, query: 'Runner' })
+        }
+        type="button"
+      >
+        found on 579
+      </button>
+      <button onClick={() => onServer(580)} type="button">
+        pick 580
+      </button>
+    </>
+  ),
 }));
 
 beforeEach(() => {
@@ -97,5 +123,18 @@ describe('MapPage', () => {
   it('falls back to the newest sweep for an account with no alliance', () => {
     render(<MapPage serverId={null} />);
     expect(screen.getByText('atlas 578')).toBeTruthy();
+  });
+});
+
+describe('a base found on another map', () => {
+  it('opens that map on the base, and a server picked by hand lets go of it', () => {
+    render(<MapPage serverId={580} />);
+    expect(screen.getByText('arrival none')).toBeTruthy();
+    fireEvent.click(screen.getByText('found on 579'));
+    expect(screen.getByText('atlas 579')).toBeTruthy();
+    expect(screen.getByText('arrival 42')).toBeTruthy();
+    fireEvent.click(screen.getByText('pick 580'));
+    expect(screen.getByText('atlas 580')).toBeTruthy();
+    expect(screen.getByText('arrival none')).toBeTruthy();
   });
 });

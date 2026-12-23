@@ -1275,7 +1275,7 @@ export const de: Catalog = {
   Played: 'Gespielt',
   'Played {played} of {expected}: every battle as a starter, and the ones a substitute played. Missed as starter {missed}. A substitute who did not play ({unneeded}) is not counted. Only battles with a captured report count.':
     'Gespielt {played} von {expected}: jede Schlacht als Stammspieler und die, die ein Ersatz gespielt hat. Als Stammspieler verpasst {missed}. Ein Ersatz, der nicht gespielt hat ({unneeded}), zählt nicht. Nur Schlachten mit erfasstem Bericht zählen.',
-  'Player, alliance or X:Y': 'Spieler, Allianz oder X:Y',
+  'Player, alliance, UID or X:Y': 'Spieler, Allianz, UID oder X:Y',
   'Players ranked': 'Gerankte Spieler',
   Plunder: 'Plündern',
   Points: 'Punkte',
@@ -2468,8 +2468,8 @@ export const de: Catalog = {
   'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
     'Atlas rankt die Allianzen dieses Servers; Trucks, Missionen und Schätze listen, was sich lohnt; Serverwechsel listet Basen, die umgezogen sind.',
   'Find a base': 'Eine Basis finden',
-  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
-    'Suche nach Spieler, Allianz oder einer X:Y-Koordinate und grenze die Karte nach Schild, HQ-Stufe und Macht ein.',
+  'Search for a player, a UID, an alliance or an X:Y coordinate. Players on other servers’ maps are listed too. Narrow this map by shield, HQ level and power.':
+    'Suche nach einem Spieler, einer UID, einer Allianz oder einer X:Y-Koordinate. Spieler auf den Karten anderer Server werden auch aufgelistet. Diese Karte lässt sich nach Schild, HQ-Stufe und Macht eingrenzen.',
   'Your tile': 'Dein Feld',
   'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
     'Hier liegt deine Basis in dieser Formation, als Koordinate. Steht dort, dein Konto sei nicht verknüpft, verknüpfe unter Mein Konto deinen Charakter.',
@@ -3716,4 +3716,14 @@ export const de: Catalog = {
     'Von {name} sind noch keine Trupps bekannt. Stell sie unten aus Helden zusammen.',
   'The best found scores {best}. No squads of today to compare it with.':
     'Das beste Ergebnis hat {best} Punkte. Es gibt keine heutigen Trupps zum Vergleichen.',
+  'Scanned {age} · {percent}% of this map in the last day':
+    'Gescannt {age} · {percent} % dieser Karte am letzten Tag',
+  'Not scanned in the last day': 'Am letzten Tag nicht gescannt',
+  'Shade the ground nobody scanned in the last day':
+    'Gebiet abdunkeln, das am letzten Tag niemand gescannt hat',
+  'On other maps': 'Auf anderen Karten',
+  'No base by that name or UID on any scanned map.':
+    'Auf keiner gescannten Karte gibt es eine Basis mit diesem Namen oder dieser UID.',
+  'Looking on every map…': 'Suche auf allen Karten…',
+  'Could not search the other maps.': 'Die anderen Karten konnten nicht durchsucht werden.',
 };

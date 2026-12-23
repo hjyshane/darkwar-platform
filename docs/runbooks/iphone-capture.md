@@ -374,7 +374,7 @@ uv run --no-sync python -m dw_collector.iphone`. Ctrl+C로 멈춘다.
 | `DW_DATA_DIR` | `C:\DW_data` / `~/dw-data` | 데이터 위치 |
 | `DW_IPHONE_DIR` | `<DATA>/iphone` | 조각 파일 |
 | `DW_IPHONE_DB` | `<DATA>/iphone.db` | 폰 전용 저널 |
-| `DW_IPHONE_CHUNK_SECONDS` | 300 | 조각 길이. 짧을수록 반영이 빠르다 |
+| `DW_IPHONE_CHUNK_SECONDS` | 60 | 조각 길이. 짧을수록 반영이 빠르다. 2026-12-23까지 300이었다. 교대에서 끊기면(`overlap_unsupported`) `C:\DW_data\.env`에 300을 적고 재시작한다 |
 | `DW_IPHONE_OVERLAP_SECONDS` | 10 | 조각 교대 때 새 캡처가 첫 패킷을 받을 때까지 옛 캡처를 살려 두는 최대 시간. 0이면 끊고 나서 시작한다(몇 초의 틈이 생긴다) |
 | `DW_IPHONE_RELAUNCH_HOURS` | 6 | 꽂아 둔 채로 게임을 다시 켜는 간격. 0이면 끈다 |
 | `DW_IPHONE_BUNDLE_ID` | `com.readygo.dark.nbios` | 게임 |

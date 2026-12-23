@@ -1278,7 +1278,7 @@ export const es: Catalog = {
   Played: 'Jugadas',
   'Played {played} of {expected}: every battle as a starter, and the ones a substitute played. Missed as starter {missed}. A substitute who did not play ({unneeded}) is not counted. Only battles with a captured report count.':
     'Jugadas {played} de {expected}: todas las batallas como titular y las que jugó como suplente. Perdidas como titular {missed}. No se cuenta un suplente que no jugó ({unneeded}). Solo cuentan las batallas con un informe capturado.',
-  'Player, alliance or X:Y': 'Jugador, alianza o X:Y',
+  'Player, alliance, UID or X:Y': 'Jugador, alianza, UID o X:Y',
   'Players ranked': 'Jugadores en el ranking',
   Plunder: 'Saqueo',
   Points: 'Puntos',
@@ -2473,8 +2473,8 @@ export const es: Catalog = {
   'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
     'Atlas ordena las alianzas de este servidor; Camiones, Misiones y Tesoros listan lo que vale la pena buscar; Cambios de servidor lista las bases que se mudaron.',
   'Find a base': 'Busca una base',
-  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
-    'Busca un jugador, una alianza o una coordenada X:Y, y acota el mapa por escudo, nivel de cuartel y poder.',
+  'Search for a player, a UID, an alliance or an X:Y coordinate. Players on other servers’ maps are listed too. Narrow this map by shield, HQ level and power.':
+    'Busca un jugador, un UID, una alianza o una coordenada X:Y. También aparecen los jugadores de los mapas de otros servidores. Filtra este mapa por escudo, nivel del HQ y poder.',
   'Your tile': 'Tu casilla',
   'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
     'Dónde va tu base en esta formación, como coordenada. Si dice que tu cuenta no está vinculada, vincula tu personaje en Mi cuenta.',
@@ -3713,4 +3713,14 @@ export const es: Catalog = {
     'Aún no se conoce ningún escuadrón de {name}. Fórmalos con los héroes de abajo.',
   'The best found scores {best}. No squads of today to compare it with.':
     'Lo mejor encontrado puntúa {best}. No hay escuadrones de hoy con los que compararlo.',
+  'Scanned {age} · {percent}% of this map in the last day':
+    'Escaneado {age} · {percent}% de este mapa en el último día',
+  'Not scanned in the last day': 'Sin escanear en el último día',
+  'Shade the ground nobody scanned in the last day':
+    'Oscurecer el terreno que nadie escaneó en el último día',
+  'On other maps': 'En otros mapas',
+  'No base by that name or UID on any scanned map.':
+    'No hay ninguna base con ese nombre o UID en los mapas escaneados.',
+  'Looking on every map…': 'Buscando en todos los mapas…',
+  'Could not search the other maps.': 'No se pudo buscar en los otros mapas.',
 };

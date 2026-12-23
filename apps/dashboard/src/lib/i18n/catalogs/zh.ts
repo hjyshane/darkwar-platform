@@ -1223,7 +1223,7 @@ export const zh: Catalog = {
   Played: '已参战',
   'Played {played} of {expected}: every battle as a starter, and the ones a substitute played. Missed as starter {missed}. A substitute who did not play ({unneeded}) is not counted. Only battles with a captured report count.':
     '参战 {played}/{expected}：作为首发的每场战斗，以及替补上场的战斗。首发缺席 {missed} 场。未上场的替补（{unneeded}）不计入。只统计有已抓取战报的战斗。',
-  'Player, alliance or X:Y': '玩家、联盟或 X:Y',
+  'Player, alliance, UID or X:Y': '玩家、联盟、UID 或 X:Y',
   'Players ranked': '上榜玩家',
   Plunder: '掠夺',
   Points: '积分',
@@ -2377,8 +2377,8 @@ export const zh: Catalog = {
   'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
     '“图集”对本服联盟排名；“货车”“任务”“宝藏”列出值得去的目标；“换服”列出迁移过的基地。',
   'Find a base': '查找基地',
-  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
-    '搜索玩家、联盟或 X:Y 坐标，并可按护盾、HQ 等级和战力缩小地图范围。',
+  'Search for a player, a UID, an alliance or an X:Y coordinate. Players on other servers’ maps are listed too. Narrow this map by shield, HQ level and power.':
+    '可搜索玩家、UID、联盟或 X:Y 坐标，其他服务器地图上的玩家也会列出。可按护盾、总部等级和战力筛选此地图。',
   'Your tile': '你的地块',
   'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
     '你的基地在此阵型中的位置，以坐标表示。如果显示你的账号未关联，请在“我的账号”下关联你的角色。',
@@ -3579,4 +3579,12 @@ export const zh: Catalog = {
     '还不知道 {name} 的小队。请在下方用英雄组建。',
   'The best found scores {best}. No squads of today to compare it with.':
     '找到的最高得分为 {best}。没有现在的小队可供比较。',
+  'Scanned {age} · {percent}% of this map in the last day':
+    '{age}扫描 · 最近一天内扫描了此地图的 {percent}%',
+  'Not scanned in the last day': '最近一天未扫描',
+  'Shade the ground nobody scanned in the last day': '将最近一天无人扫描的区域调暗',
+  'On other maps': '在其他地图上',
+  'No base by that name or UID on any scanned map.': '已扫描的地图上没有该名称或 UID 的基地。',
+  'Looking on every map…': '正在搜索所有地图…',
+  'Could not search the other maps.': '无法搜索其他地图。',
 };

@@ -1251,7 +1251,7 @@ export const ko: Catalog = {
   Played: '참전',
   'Played {played} of {expected}: every battle as a starter, and the ones a substitute played. Missed as starter {missed}. A substitute who did not play ({unneeded}) is not counted. Only battles with a captured report count.':
     '참전 {played}/{expected}: 선발로 나선 모든 전투와 후보로 참전한 전투. 선발 불참 {missed}. 참전하지 않은 후보({unneeded})는 세지 않아요. 보고서가 수집된 전투만 계산돼요.',
-  'Player, alliance or X:Y': '플레이어, 연맹 또는 X:Y',
+  'Player, alliance, UID or X:Y': '플레이어, 연맹, UID 또는 X:Y',
   'Players ranked': '순위에 오른 플레이어',
   Plunder: '약탈',
   Points: '점수',
@@ -2431,8 +2431,8 @@ export const ko: Catalog = {
   'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
     '아틀라스는 이 서버의 연맹 순위, 트럭·미션·보물은 노려 볼 만한 대상 목록, 서버 이동은 위치를 옮긴 기지 목록이에요.',
   'Find a base': '기지 찾기',
-  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
-    '플레이어, 연맹, X:Y 좌표로 검색하고 보호막, HQ 레벨, 전투력으로 지도를 좁혀요.',
+  'Search for a player, a UID, an alliance or an X:Y coordinate. Players on other servers’ maps are listed too. Narrow this map by shield, HQ level and power.':
+    '플레이어, UID, 연맹 또는 X:Y 좌표로 찾아요. 다른 서버 지도에 있는 플레이어도 함께 나와요. 이 지도는 보호막, HQ 레벨, 전투력으로 좁힐 수 있어요.',
   'Your tile': '내 타일',
   'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
     '이 포메이션에서 내 기지가 갈 자리를 좌표로 보여 줘요. 계정이 연결되지 않았다고 나오면 내 계정에서 캐릭터를 연결하세요.',
@@ -3660,4 +3660,13 @@ export const ko: Catalog = {
     '{name} 님의 부대를 아직 몰라요. 아래에서 영웅으로 부대를 짜 보세요.',
   'The best found scores {best}. No squads of today to compare it with.':
     '찾은 최고 점수는 {best}이에요. 비교할 지금 부대가 없어요.',
+  'Scanned {age} · {percent}% of this map in the last day':
+    '{age} 스캔 · 최근 하루 동안 이 지도의 {percent}%',
+  'Not scanned in the last day': '최근 하루 동안 스캔하지 않았어요',
+  'Shade the ground nobody scanned in the last day': '최근 하루 동안 스캔하지 않은 곳 어둡게 표시',
+  'On other maps': '다른 지도',
+  'No base by that name or UID on any scanned map.':
+    '스캔한 지도 어디에도 그 이름이나 UID의 기지가 없어요.',
+  'Looking on every map…': '모든 지도에서 찾는 중…',
+  'Could not search the other maps.': '다른 지도를 검색하지 못했어요.',
 };

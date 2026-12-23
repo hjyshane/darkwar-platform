@@ -79,7 +79,9 @@ class Backend(Protocol):
 @dataclass(frozen=True)
 class IphoneConfig:
     directory: Path
-    chunk_seconds: float = 300.0
+    #: A minute, not five (2026-12-23): a chunk is read only once it has ended, so
+    #: its length is how long a person panning the map waits to see it on the site.
+    chunk_seconds: float = 60.0
     #: A live phone is never silent (8 s of an idle one gave 93 KB), so a file
     #: that stops growing means the capture is wedged, not that nothing is
     #: happening.

@@ -119,6 +119,16 @@ describe('searchAtlas', () => {
     expect(found.kind === 'text' && found.bases.map((b) => b.gameUid)).toEqual([3]);
   });
 
+  it('finds a base by its whole uid, never by part of one', () => {
+    const [first] = atlas.bases;
+    const one = { ...atlas, bases: first ? [{ ...first, gameUid: 1_000_000_900_000_579 }] : [] };
+    const whole = searchAtlas(one, '1000000900000579');
+    const part = searchAtlas(one, '000579');
+
+    expect(whole.kind === 'text' && whole.bases).toHaveLength(1);
+    expect(part.kind === 'text' && part.bases).toHaveLength(0);
+  });
+
   it('finds the bases nearest a coordinate', () => {
     const found = searchAtlas(atlas, '12:22');
 
