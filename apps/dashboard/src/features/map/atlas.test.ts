@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  NAME_ZOOM,
   NO_ALLIANCE_COLOR,
   NO_BASE_FILTER,
   OURS_COLOR,
+  TOWER_TILE_PX,
   allianceColor,
   allianceSummary,
   byPower,
@@ -16,6 +16,7 @@ import {
   isShielded,
   isStale,
   matchesFilter,
+  nameTags,
   parseAtlas,
   parseCoordinate,
   parsePower,
@@ -24,7 +25,6 @@ import {
   shieldedCounts,
   strongestAlliances,
   visibleLabels,
-  visibleNames,
 } from './atlas';
 
 const json = {
@@ -335,45 +335,87 @@ describe('visibleLabels', () => {
   });
 });
 
-describe('visibleNames', () => {
-  const near = parseAtlas({
-    alliances: [{ id: 'a', code: 'A', name: 'A', bases: 3, power: 1 }],
+describe('nameTags', () => {
+  // A hive row: three tiles apart, as the game packs them.
+  const T = 1_790_000_000;
+  const row = parseAtlas({
+    alliances: [{ id: 'a', code: 'A', name: 'A', bases: 4, power: 1 }],
     bases: [
-      [1, 100, 100, 30, 900, 0, 1_790_000_000, 'Strong'],
-      [2, 102, 100, 30, 100, 0, 1_790_000_000, 'Weak'],
-      [3, 500, 500, 30, 50, 0, 1_790_000_000, 'Far away'],
+      [1, 100, 100, 30, 900_000_000, 0, T, 'A very long player name'],
+      [2, 103, 100, 30, 100_000_000, 0, T, 'Bo'],
+      [3, 106, 100, 30, 100_000_000, 0, T, 'Another long one'],
+      [4, 500, 500, 30, 50_000_000, 0, T, 'Far away from everybody'],
     ],
   });
 
-  it('draws no base names until zoomed in', () => {
-    expect(visibleNames(near, NAME_ZOOM - 1).size).toBe(0);
+  it('draws none until the bases are drawn as towers', () => {
+    expect(nameTags(row, TOWER_TILE_PX - 0.1).size).toBe(0);
   });
 
-  it('drops a name that would sit on a stronger one, and keeps the far one', () => {
-    expect([...visibleNames(near, NAME_ZOOM)].sort()).toEqual([1, 3]);
+  it('gives a base standing alone its whole name and figure', () => {
+    expect(nameTags(row, 10).get(4)).toEqual({
+      maxWidth: Number.POSITIVE_INFINITY,
+      name: true,
+      chip: true,
+      tall: false,
+    });
   });
 
-  it('brings the dropped name back once zoomed far enough to separate them', () => {
-    expect(visibleNames(near, 64).has(2)).toBe(true);
+  it('never lets a tag reach the next base in its row', () => {
+    for (const tilePx of [7, 10, 16, 24, 40, 60]) {
+      for (const [uid, tag] of nameTags(row, tilePx)) {
+        if (uid !== 4) expect(tag.maxWidth).toBeLessThan(3 * tilePx);
+      }
+    }
   });
 
-  it('names only the highlighted set, and a base with no alliance only once clicked', () => {
-    const mixed = parseAtlas({
-      alliances: [{ id: 'a', code: 'A', name: 'A', bases: 1, power: 1 }],
+  it('leaves out a name there is no room to read, and brings it back closer in', () => {
+    expect(nameTags(row, 10).has(1)).toBe(false);
+    expect(nameTags(row, 16).get(1)).toMatchObject({ name: true, chip: false, tall: true });
+    expect(nameTags(row, 80).get(1)).toMatchObject({ name: true, chip: true, tall: false });
+  });
+
+  it('names the clicked base in full and drops the tags under it', () => {
+    const tags = nameTags(row, 16, { clicked: 2 });
+    expect(tags.get(2)).toMatchObject({
+      maxWidth: Number.POSITIVE_INFINITY,
+      name: true,
+      chip: true,
+    });
+    expect(tags.has(1)).toBe(false);
+    expect(nameTags(row, 1, { clicked: 2 }).has(2)).toBe(true);
+  });
+
+  it('takes no room for the bases outside the highlighted set', () => {
+    const tags = nameTags(row, 10, { only: new Set([1]) });
+    expect([...tags.keys()]).toEqual([1]);
+    expect(tags.get(1)?.maxWidth).toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it('puts the shield time before the name in the Shield filter', () => {
+    expect(nameTags(row, 21, { timers: true }).get(1)).toMatchObject({ name: false, chip: true });
+  });
+
+  it('names a base with no alliance only once clicked', () => {
+    const loner = parseAtlas({
+      alliances: [],
+      bases: [[9, 500, 500, 30, 700, -1, T, 'Loner']],
+    });
+    expect(nameTags(loner, 20).size).toBe(0);
+    expect(nameTags(loner, 20, { clicked: 9 }).has(9)).toBe(true);
+  });
+
+  it('names the newer of two sightings on one spot', () => {
+    const twice = parseAtlas({
+      alliances: [{ id: 'a', code: 'A', name: 'A', bases: 2, power: 1 }],
       bases: [
-        [1, 100, 100, 30, 900, 0, 1_790_000_000, 'In'],
-        [2, 300, 300, 30, 800, 0, 1_790_000_000, 'Out'],
-        [3, 500, 500, 30, 700, -1, 1_790_000_000, 'Loner'],
+        [1, 100, 100, 30, 1, 0, T, 'Left'],
+        [2, 100, 100, 30, 1, 0, T + 60, 'Here now'],
       ],
     });
-    expect([...visibleNames(mixed, NAME_ZOOM)].sort()).toEqual([1, 2]);
-    expect([...visibleNames(mixed, NAME_ZOOM, new Set(), new Set([1]))]).toEqual([1]);
-    expect([...visibleNames(mixed, NAME_ZOOM, new Set(), null, 3)].sort()).toEqual([1, 2, 3]);
-  });
-
-  it('places the picked base first even when it is the weaker one', () => {
-    expect(visibleNames(near, NAME_ZOOM, new Set([2])).has(2)).toBe(true);
-    expect(visibleNames(near, NAME_ZOOM, new Set([2])).has(1)).toBe(false);
+    expect([...nameTags(twice, 20).keys()]).toEqual([2]);
+    // The older one, once clicked, is the only tag on the spot.
+    expect([...nameTags(twice, 20, { clicked: 1 }).keys()]).toEqual([1]);
   });
 });
 

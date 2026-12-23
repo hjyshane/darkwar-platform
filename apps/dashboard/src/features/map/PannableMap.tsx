@@ -32,6 +32,12 @@ export const HOME: View = { zoom: 1, x: 0, y: 0 };
 const ZoomContext = createContext(1);
 export const useMapZoom = () => useContext(ZoomContext);
 
+/** How wide one tile is on screen, from the same stepped zoom. What fits beside
+ * what depends on this, and a phone's map is a third as wide as a desktop's. */
+const TilePxContext = createContext(1);
+export const useTilePx = () => useContext(TilePxContext);
+const TILES_ACROSS = 1000;
+
 /** How much one wheel event zooms by. Proportional to how far the wheel moved,
  * so a notch of a mouse is a small step (about 13%) and a trackpad's stream of
  * tiny deltas is smooth, where a fixed 25% per event jumped a whole level at a
@@ -106,8 +112,7 @@ export function centreOn(at: Coordinate, zoom: number, w: number, h: number): Vi
 /** A window onto the map that can be dragged, zoomed with the wheel, two fingers
  * or the buttons, and sent to a tile with `focus`.
  *
- * Pins keep their size while the picture scales: the stylesheet divides them by
- * `--map-zoom`. A drag that moves further than a few pixels is not a click, so
+ * Pins keep their size while the picture scales under them. A drag that moves further than a few pixels is not a click, so
  * letting go over a pin does not select it.
  */
 export function PannableMap({
@@ -156,6 +161,17 @@ export function PannableMap({
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    setWidth(el.clientWidth);
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(() => setWidth(el.clientWidth));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
   const nonce = focus?.nonce;
   const target = focus?.at;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new nonce is the trigger; `target` is read with it
@@ -197,107 +213,128 @@ export function PannableMap({
     if (left !== undefined) drag.current = { ...left, from: latest.current, moved: true };
   };
 
+  const zoom = Math.round(view.zoom * 2) / 2;
+  const tilePx = (width * zoom * (1 - MAP_INSET.left - MAP_INSET.right)) / TILES_ACROSS;
+
   return (
-    <ZoomContext.Provider value={Math.round(view.zoom * 2) / 2}>
-      <div
-        className="pan-map"
-        onClickCapture={(event) => {
-          // A drag that ends over a pin is not a click on it.
-          if (justDragged.current) {
-            event.stopPropagation();
-            event.preventDefault();
-            justDragged.current = false;
-          }
-        }}
-        onPointerDown={(event) => {
-          // A fresh press clears a drag whose click never came (it ended on
-          // empty ground), so it cannot swallow this press's click.
-          justDragged.current = false;
-          if ((event.target as Element).closest('.pan-map__tools')) return;
-          const point = { x: event.clientX, y: event.clientY };
-          down.current.set(event.pointerId, point);
-          const [first, second] = [...down.current];
-          if (first !== undefined && second !== undefined) {
-            // A second finger turns the drag into a pinch. A third is ignored.
-            pinch.current ??= {
-              ids: [first[0], second[0]],
-              was: [first[1], second[1]],
-              from: latest.current,
-            };
-            drag.current = null;
-            return;
-          }
-          drag.current = { ...point, from: latest.current, moved: false };
-        }}
-        onPointerMove={(event) => {
-          if (down.current.has(event.pointerId)) {
-            down.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-          }
-          const { w, h } = size();
-          const p = pinch.current;
-          if (p) {
-            const a = down.current.get(p.ids[0]);
-            const b = down.current.get(p.ids[1]);
-            const box = frame.current?.getBoundingClientRect();
-            if (!a || !b || !box) return;
-            const inside = (at: Point) => ({ x: at.x - box.left, y: at.y - box.top });
-            setView(
-              pinchView(p.from, [inside(p.was[0]), inside(p.was[1])], [inside(a), inside(b)], w, h),
-            );
-            return;
-          }
-          const d = drag.current;
-          if (!d) return;
-          const dx = event.clientX - d.x;
-          const dy = event.clientY - d.y;
-          if (!d.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
-          d.moved = true;
-          setView(clampView({ ...d.from, x: d.from.x + dx, y: d.from.y + dy }, w, h));
-        }}
-        onPointerUp={(event) => {
-          justDragged.current = pinch.current !== null || (drag.current?.moved ?? false);
-          lift(event.pointerId);
-        }}
-        onPointerCancel={(event) => lift(event.pointerId)}
-        onPointerLeave={(event) => lift(event.pointerId)}
-        ref={root}
-      >
-        <div className="pan-map__tools">
-          <button
-            aria-label={fullscreen ? t('Leave full screen') : t('Full screen')}
-            onClick={toggleFullscreen}
-            type="button"
-          >
-            {fullscreen ? '✕' : '⛶'}
-          </button>
-          <button aria-label={t('Zoom in')} onClick={() => step(1.3)} type="button">
-            +
-          </button>
-          <button aria-label={t('Zoom out')} onClick={() => step(1 / 1.3)} type="button">
-            −
-          </button>
-          <button aria-label={t('Show the whole map')} onClick={() => setView(HOME)} type="button">
-            ⌂
-          </button>
-        </div>
+    <ZoomContext.Provider value={zoom}>
+      <TilePxContext.Provider value={tilePx}>
         <div
-          className={view.zoom > 1 ? 'pan-map__window pan-map__window--zoomed' : 'pan-map__window'}
-          ref={frame}
-        >
-          <div
-            className="pan-map__sheet"
-            data-zoom={Math.min(MAX_ZOOM, Math.floor(view.zoom))}
-            style={
-              {
-                transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`,
-                '--map-zoom': view.zoom,
-              } as React.CSSProperties
+          className="pan-map"
+          onClickCapture={(event) => {
+            // A drag that ends over a pin is not a click on it.
+            if (justDragged.current) {
+              event.stopPropagation();
+              event.preventDefault();
+              justDragged.current = false;
             }
+          }}
+          onPointerDown={(event) => {
+            // A fresh press clears a drag whose click never came (it ended on
+            // empty ground), so it cannot swallow this press's click.
+            justDragged.current = false;
+            if ((event.target as Element).closest('.pan-map__tools')) return;
+            const point = { x: event.clientX, y: event.clientY };
+            down.current.set(event.pointerId, point);
+            const [first, second] = [...down.current];
+            if (first !== undefined && second !== undefined) {
+              // A second finger turns the drag into a pinch. A third is ignored.
+              pinch.current ??= {
+                ids: [first[0], second[0]],
+                was: [first[1], second[1]],
+                from: latest.current,
+              };
+              drag.current = null;
+              return;
+            }
+            drag.current = { ...point, from: latest.current, moved: false };
+          }}
+          onPointerMove={(event) => {
+            if (down.current.has(event.pointerId)) {
+              down.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+            }
+            const { w, h } = size();
+            const p = pinch.current;
+            if (p) {
+              const a = down.current.get(p.ids[0]);
+              const b = down.current.get(p.ids[1]);
+              const box = frame.current?.getBoundingClientRect();
+              if (!a || !b || !box) return;
+              const inside = (at: Point) => ({ x: at.x - box.left, y: at.y - box.top });
+              setView(
+                pinchView(
+                  p.from,
+                  [inside(p.was[0]), inside(p.was[1])],
+                  [inside(a), inside(b)],
+                  w,
+                  h,
+                ),
+              );
+              return;
+            }
+            const d = drag.current;
+            if (!d) return;
+            const dx = event.clientX - d.x;
+            const dy = event.clientY - d.y;
+            if (!d.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+            d.moved = true;
+            setView(clampView({ ...d.from, x: d.from.x + dx, y: d.from.y + dy }, w, h));
+          }}
+          onPointerUp={(event) => {
+            justDragged.current = pinch.current !== null || (drag.current?.moved ?? false);
+            lift(event.pointerId);
+          }}
+          onPointerCancel={(event) => lift(event.pointerId)}
+          onPointerLeave={(event) => lift(event.pointerId)}
+          ref={root}
+        >
+          <div className="pan-map__tools">
+            <button
+              aria-label={fullscreen ? t('Leave full screen') : t('Full screen')}
+              onClick={toggleFullscreen}
+              type="button"
+            >
+              {fullscreen ? '✕' : '⛶'}
+            </button>
+            <button aria-label={t('Zoom in')} onClick={() => step(1.3)} type="button">
+              +
+            </button>
+            <button aria-label={t('Zoom out')} onClick={() => step(1 / 1.3)} type="button">
+              −
+            </button>
+            <button
+              aria-label={t('Show the whole map')}
+              onClick={() => setView(HOME)}
+              type="button"
+            >
+              ⌂
+            </button>
+          </div>
+          <div
+            className={
+              view.zoom > 1 ? 'pan-map__window pan-map__window--zoomed' : 'pan-map__window'
+            }
+            ref={frame}
           >
-            {children}
+            <div
+              className="pan-map__sheet"
+              data-zoom={Math.min(MAX_ZOOM, Math.floor(view.zoom))}
+              style={
+                {
+                  // Laid out at its real size, not scaled up: browsers round a box's
+                  // place to a whole pixel BEFORE a scale, so at zoom 26 the towers of
+                  // an even row stood up to 13px off. Only the picture is scaled.
+                  width: `${view.zoom * 100}%`,
+                  transform: `translate(${view.x}px, ${view.y}px)`,
+                  '--sheet-zoom': view.zoom,
+                } as React.CSSProperties
+              }
+            >
+              {children}
+            </div>
           </div>
         </div>
-      </div>
+      </TilePxContext.Provider>
     </ZoomContext.Provider>
   );
 }
