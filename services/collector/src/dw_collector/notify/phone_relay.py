@@ -50,10 +50,12 @@ def moved_messages(channel: str, resolver: Resolver = resolve) -> list[Message]:
     """One message per name that now leads outside the tunnel.
 
     Keyed on the new addresses, so a move is told once however long it lasts
-    and however many collectors notice it.
+    and however many collectors notice it. Every name is looked up before
+    anything is written: the line to paste replaces the tunnel's whole list, so
+    each message has to carry the other name's new address too.
     """
     known = set(TUNNELLED.values())
-    out: list[Message] = []
+    moved: dict[str, list[str]] = {}
     for host in TUNNELLED:
         try:
             new = sorted(set(resolver(host)) - known)
@@ -63,8 +65,9 @@ def moved_messages(channel: str, resolver: Resolver = resolve) -> list[Message]:
             log.warning("notify.phone_relay_lookup_failed", host=host, error=str(error))
             continue
         if new:
-            out.append(_message(channel, host, new, sorted(known | set(new))))
-    return out
+            moved[host] = new
+    allowed = sorted(known.union(*moved.values()))
+    return [_message(channel, host, new, allowed) for host, new in moved.items()]
 
 
 def _message(channel: str, host: str, new: list[str], allowed: list[str]) -> Message:

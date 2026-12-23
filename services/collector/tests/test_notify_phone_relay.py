@@ -38,6 +38,15 @@ def test_a_new_address_is_told_with_the_whole_line_to_paste() -> None:
     assert "`34.48.132.238/32, 35.1.2.3/32, 75.2.106.185/32`" in message.body
 
 
+def test_two_moves_at_once_each_carry_both_new_addresses() -> None:
+    """The line replaces the whole list, so pasting either must not drop the other."""
+    answers = {GCP: "35.1.2.3", AWS: "35.1.2.4"}
+    messages = moved_messages("alarm", lambda host: [answers[host]])
+    assert len(messages) == 2
+    line = "`34.48.132.238/32, 35.1.2.3/32, 35.1.2.4/32, 75.2.106.185/32`"
+    assert all(line in message.body for message in messages)
+
+
 def test_the_same_move_has_one_key_whatever_order_dns_answers_in() -> None:
     first = moved_messages("alarm", lambda host: ["35.1.2.3", "35.1.2.4"])
     second = moved_messages("alarm", lambda host: ["35.1.2.4", "35.1.2.3"])
