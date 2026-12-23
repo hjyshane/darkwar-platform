@@ -771,6 +771,22 @@ def _left(until: datetime | None, now: datetime) -> str:
     return f"{minutes // 60}h {minutes % 60:02d}m left"
 
 
+#: The end of a spot's line that `_left` wrote.
+_TIME_LEFT = re.compile(r" · (?:under a minute|(?:\d+h )?\d+m) left$")
+
+
+def has_new_spots(spots: str, last_spots: str) -> bool:
+    """Whether a spot list says anything the room's last one did not.
+
+    Compared line by line with the time left taken off, so a new spot, a lit
+    lantern or a changed explorer count is news. A list that only LOST lines is
+    not: a spot closing on time was already announced by its countdown, and
+    posting the rest again is the repeat this exists to stop.
+    """
+    last = {_TIME_LEFT.sub("", line) for line in last_spots.splitlines()}
+    return any(_TIME_LEFT.sub("", line) not in last for line in spots.splitlines())
+
+
 def treasure_message(
     *,
     channel: str,
@@ -785,26 +801,19 @@ def treasure_message(
     line straight into the game's jump box. Our own tile would land one square
     off (0315).
 
-    KEYED ON THE SET OF COORDINATES, not on the states. A lantern being lit,
-    or the hour on an open spot ticking down, is the same list of places and
-    should not post again; a lantern expiring or a new batch spawning changes
-    the set and does. The key carries the channel, as guides do, so a second
-    room is not silenced by the first.
+    KEYED ON EACH SPOT AND ITS STATE, never on the time left: a lantern being
+    lit or another scout exploring is an update, the clock is not. A spot
+    going away changes the key too, and `has_new_spots` is what keeps that
+    from posting. The key carries the channel, as guides do, so a second room
+    is not silenced by the first.
 
     None when there is nothing standing: "no treasure" is not news worth a
     message, and posting it would make the empty list the thing that repeats.
     """
     if not sites:
         return None
-    coords = sorted(
-        (int(row["game_x"]), int(row["game_y"]))
-        for row in sites
-        if isinstance(row.get("game_x"), int) and isinstance(row.get("game_y"), int)
-    )
-    if not coords:
-        return None
-    digest = hashlib.sha1(";".join(f"{x},{y}" for x, y in coords).encode()).hexdigest()[:16]
     lines: list[str] = []
+    identities: list[str] = []
     # Unlit first — those are the ones to go and light — then by expiry.
     ordered = sorted(sites, key=lambda r: (r.get("status") != SITE_UNLIT, str(r.get("expires_at"))))
     for row in ordered:
@@ -820,6 +829,11 @@ def treasure_message(
         left = _left(_site_closes_at(row), now)
         tail = f" · {left}" if left else ""
         lines.append(f"`#{server_id}[X:{row['game_x']} Y:{row['game_y']}]` · {state}{tail}")
+        # The uuid too, so a later lantern on the same square is a new spot.
+        identities.append(f"{row.get('site_uuid')},{row['game_x']},{row['game_y']},{state}")
+    if not lines:
+        return None
+    digest = hashlib.sha1(";".join(sorted(identities)).encode()).hexdigest()[:16]
     count = len(lines)
     return Message(
         vars={"server": str(server_id), "count": str(count), "spots": "\n".join(lines)},

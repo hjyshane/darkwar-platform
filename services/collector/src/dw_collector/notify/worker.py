@@ -38,6 +38,7 @@ from dw_collector.notify.compose import (
     finish_dressed_payload,
     guide_message,
     hand_sent_rank_period_key,
+    has_new_spots,
     notice_message,
     rank_period_message,
     reminder_message,
@@ -597,12 +598,13 @@ class NotifyWorker:
         return not (isinstance(ends_at, str) and datetime.fromisoformat(ends_at) <= now)
 
     def treasure_candidates(self, routing: dict[str, Row]) -> list[Message]:
-        """Every server's standing Large Treasure Spots, whenever the list changes.
+        """Every server's standing Large Treasure Spots, when there is news.
 
-        "Whenever the list changes" is the outbox's doing, not a timer's: the
-        message is keyed on the set of coordinates, so a pass that sees the same
-        lanterns standing enqueues nothing and a pass that sees a new batch, or
-        one gone, posts the whole current list. See `treasure_message`.
+        News is a new spot, a changed state or a changed explorer count, judged
+        against the last list that room was sent (`has_new_spots`). The time
+        left moving, or a spot closing, posts nothing. The last list is read
+        from the outbox rather than remembered, so a restart and the second PC
+        agree on it.
 
         PER ALLIANCE ROOM, like everything since 0199: the primary's routing and
         each other alliance's own decide where it goes; the spots themselves
@@ -616,7 +618,7 @@ class NotifyWorker:
             return []
         rooms = self._treasure_rooms(routing)
         rows = self._get(
-            "season_sites_live?select=server_id,game_x,game_y,status,expires_at,"
+            "season_sites_live?select=site_uuid,server_id,game_x,game_y,status,expires_at,"
             "revealed_at,limit_seconds,participant_count"
             f"&cat_group=eq.{LARGE_TREASURE_GROUP}"
             "&order=server_id,expires_at"
@@ -634,9 +636,32 @@ class NotifyWorker:
                 message = treasure_message(
                     channel=channel, server_id=server_id, sites=sites, now=now
                 )
-                if message is not None:
+                if message is None:
+                    continue
+                last = self._last_treasure_spots(channel, server_id, now)
+                if last is None or has_new_spots((message.vars or {})["spots"], last):
                     messages.append(message)
         return messages
+
+    def _last_treasure_spots(self, channel: str, server_id: int, now: datetime) -> str | None:
+        """The spot lines this room was last sent for one server, or None.
+
+        A day back is enough: `season_sites_live` holds nothing seen earlier.
+        """
+        since = (now - timedelta(days=1)).isoformat()
+        rows = self._get(
+            # `*`, not `vars` by name: a database without 0410 would answer 400.
+            "notification_outbox?select=*&event=eq.treasure_spots"
+            f"&channel=eq.{filter_value(channel)}"
+            f"&idempotency_key=like.{filter_value(f'treasure:{server_id}:')}*"
+            f"&created_at=gte.{filter_value(since)}"
+            "&order=notification_id.desc&limit=1"
+        )
+        if not rows:
+            return None
+        said = rows[0].get("vars")
+        spots = said.get("spots") if isinstance(said, dict) else None
+        return spots if isinstance(spots, str) else str(rows[0].get("body") or "")
 
     def _treasure_rooms(self, routing: dict[str, Row]) -> dict[str, set[int] | None]:
         """Each room that wants treasure spots, and which servers' lists it wants.
@@ -999,8 +1024,8 @@ class NotifyWorker:
                 raise
             return self._get(f"{query}&select=*")
 
-    def deliver(self, row: Row, channels: dict[str, str]) -> bool:
-        """Post one row. Returns whether it left."""
+    def deliver(self, row: Row, channels: dict[str, str]) -> bool | None:
+        """Post one row. Whether it left, or None when another machine has it."""
         url = channels.get(row["channel"])
         if url is None:
             # Not an attempt: the channel being off or absent is a configuration
@@ -1033,6 +1058,8 @@ class NotifyWorker:
             if isinstance(dressed, dict)
             else discord_payload(message)
         )
+        if not self._claim(row):
+            return None
         try:
             if picture is None:
                 response = httpx.post(url, json=payload, timeout=30.0)
@@ -1091,8 +1118,32 @@ class NotifyWorker:
         content_type = response.headers.get("content-type", "application/octet-stream")
         return attachment_name(image_url), response.content, content_type
 
+    def _claim(self, row: Row) -> bool:
+        """Take one row for this process. False when somebody else already has it.
+
+        TWO PCS RUN THIS WORKER on the same outbox. The unique key makes them
+        write one row, but both could read it as pending and both post it. So
+        the row is marked delivered BEFORE the post, in one UPDATE that only
+        matches while it is undelivered: Postgres lets one of them through.
+        `_mark` clears it again when the post fails. The cost is that a process
+        killed between the two loses that message rather than repeating it.
+        """
+        response = self.client.patch(
+            f"{self.rest}/notification_outbox?notification_id=eq.{row['notification_id']}"
+            "&delivered_at=is.null",
+            json={"delivered_at": _now(), "attempts": row["attempts"] + 1},
+            headers={"Prefer": "return=representation"},
+        )
+        response.raise_for_status()
+        return bool(response.json())
+
     def _mark(self, row: Row, *, error: str | None) -> None:
-        patch: dict[str, object] = {"attempts": row["attempts"] + 1, "last_error": error}
+        patch: dict[str, object] = {
+            "attempts": row["attempts"] + 1,
+            "last_error": error,
+            # Undoes `_claim`, so a failed post is tried again.
+            "delivered_at": None,
+        }
         if error is None:
             # An ISO timestamp, not the string "now()" — PostgREST sends JSON
             # values as literals, so "now()" arrives as eight characters and the
@@ -1210,9 +1261,10 @@ class NotifyWorker:
         # every source this pass failed.
         channels = self.channels()
         for row in self.pending():
-            if self.deliver(row, channels):
+            left = self.deliver(row, channels)
+            if left:
                 stats.delivered += 1
-            else:
+            elif left is False:
                 stats.failed += 1
         return stats
 
