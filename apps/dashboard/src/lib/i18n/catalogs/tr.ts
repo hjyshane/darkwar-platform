@@ -1264,7 +1264,7 @@ export const tr: Catalog = {
   Played: 'Oynadı',
   'Played {played} of {expected}: every battle as a starter, and the ones a substitute played. Missed as starter {missed}. A substitute who did not play ({unneeded}) is not counted. Only battles with a captured report count.':
     'Oynanan {played} / {expected}: asil olarak her savaş ve bir yedeğin oynadıkları. Asil olarak kaçırılan {missed}. Oynamayan yedek ({unneeded}) sayılmaz. Yalnızca raporu kaydedilen savaşlar sayılır.',
-  'Player, alliance or X:Y': 'Oyuncu, ittifak veya X:Y',
+  'Player, alliance, UID or X:Y': 'Oyuncu, ittifak, UID veya X:Y',
   'Players ranked': 'Sıralanan oyuncular',
   Plunder: 'Yağma',
   Points: 'Puan',
@@ -2456,8 +2456,8 @@ export const tr: Catalog = {
   'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
     'Atlas bu sunucudaki ittifakları sıralar; Kamyonlar, Görevler ve Hazine değer olanları listeler; Sunucu değişiklikleri yer değiştiren üsleri listeler.',
   'Find a base': 'Bir üs bul',
-  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
-    'Bir oyuncu, ittifak veya X:Y koordinatı ara; haritayı kalkana, merkez seviyesine ve güce göre daralt.',
+  'Search for a player, a UID, an alliance or an X:Y coordinate. Players on other servers’ maps are listed too. Narrow this map by shield, HQ level and power.':
+    'Oyuncu, UID, ittifak veya X:Y koordinatı ara. Diğer sunucuların haritalarındaki oyuncular da listelenir. Bu haritayı kalkan, HQ seviyesi ve güce göre daralt.',
   'Your tile': 'Konumun',
   'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
     'Üssün bu dizilimde nereye gidiyor, koordinat olarak. Hesabının bağlı olmadığı yazıyorsa Hesabım altından karakterini bağla.',
@@ -3687,4 +3687,14 @@ export const tr: Catalog = {
     '{name} için henüz bilinen bir takım yok. Aşağıda kahramanlardan takım kur.',
   'The best found scores {best}. No squads of today to compare it with.':
     'Bulunan en iyi sonuç {best} puan. Karşılaştırılacak bugünkü takım yok.',
+  'Scanned {age} · {percent}% of this map in the last day':
+    '{age} tarandı · son bir günde bu haritanın %{percent} kadarı',
+  'Not scanned in the last day': 'Son bir günde taranmadı',
+  'Shade the ground nobody scanned in the last day':
+    'Son bir günde kimsenin taramadığı alanı karart',
+  'On other maps': 'Diğer haritalarda',
+  'No base by that name or UID on any scanned map.':
+    'Taranan haritaların hiçbirinde bu ada veya UID’ye sahip üs yok.',
+  'Looking on every map…': 'Tüm haritalarda aranıyor…',
+  'Could not search the other maps.': 'Diğer haritalarda arama yapılamadı.',
 };

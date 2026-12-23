@@ -9,6 +9,7 @@ import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { AtlasMap } from './AtlasMap';
 import { MovesPanel } from './AtlasMoves';
 import { AllianceDetail, BaseDetail } from './AtlasPanel';
+import { FindEverywhere, ScanNote, UnscannedShade } from './FindEverywhere';
 import { CopyHint, PlunderList, TreasureList, TrucksList } from './HuntLists';
 import { HuntPins } from './HuntPins';
 import { MapLoadError } from './MapLoadError';
@@ -36,6 +37,7 @@ import {
   shieldedCounts,
   useAtlas,
 } from './atlas';
+import { type FoundBase, useFindBases, useMapScan } from './findBase';
 import {
   NO_FILTER,
   type TruckFilter,
@@ -59,6 +61,14 @@ const BASES_SHOWN = 50;
  * (operator, 2026-11-19). */
 type Panel = 'atlas' | 'trucks' | 'missions' | 'treasure' | 'moves';
 
+/** A base found from another map: which one, and the search that found it. */
+export interface Arrival {
+  serverId: number;
+  gameUid: number;
+  at: Coordinate;
+  query: string;
+}
+
 /** One server's swept bases coloured by alliance, with the alliances ranked
  * beside the map. Clicking an alliance lights its bases; clicking a base or a
  * row picks it, sends the map there and copies the coordinate.
@@ -70,22 +80,30 @@ export function AtlasPage({
   serverId,
   servers,
   onServer,
+  arrival = null,
+  onElsewhere,
 }: {
   serverId: number;
   servers: readonly ScannedServer[];
   onServer: (id: number) => void;
+  /** The base a search on another map opened this one for. */
+  arrival?: Arrival | null;
+  onElsewhere: (arrival: Arrival) => void;
 }) {
   const t = useT();
   const { data, isPending, error, refetch } = useAtlas(serverId);
   const sweptAt = servers.find((server) => server.serverId === serverId)?.sweptAt;
   const { active: mine } = useActiveAlliance();
   const atlas = data ?? EMPTY_ATLAS;
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(arrival?.query ?? '');
   const [panel, setPanel] = useState<Panel>('atlas');
   const [mode, setMode] = useState<MapMode>('map');
   const [picked, setPicked] = useState<number | null>(null);
-  const [selectedUid, setSelectedUid] = useState<number | null>(null);
-  const [focus, setFocus] = useState<{ at: Coordinate; nonce: number } | null>(null);
+  const [selectedUid, setSelectedUid] = useState<number | null>(arrival?.gameUid ?? null);
+  const [focus, setFocus] = useState<{ at: Coordinate; nonce: number } | null>(
+    arrival === null ? null : { at: arrival.at, nonce: 0 },
+  );
+  const [shadeUnread, setShadeUnread] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [baseFilter, setBaseFilter] = useState<BaseFilter>(NO_BASE_FILTER);
@@ -95,6 +113,8 @@ export function AtlasPage({
   const [layers, setLayers] = useState(readLayers);
   const [pickedHunt, setPickedHunt] = useState<string | null>(null);
   const hunt = useHuntData(serverId);
+  const everywhere = useFindBases(panel === 'atlas' ? query : '');
+  const scan = useMapScan(serverId);
   const plan = usePlan(serverId, mode === 'plan');
   const planMatch = mode === 'plan' ? matchPlan(plan.slots, atlas.bases) : null;
   const now = new Date();
@@ -215,6 +235,17 @@ export function AtlasPage({
     goTo(base.at, base.gameUid);
   }
 
+  /** A base from the every-map search. One on this map that the atlas does not
+   * hold yet is still a place to go to. */
+  function openFound(base: FoundBase) {
+    if (base.serverId === serverId) {
+      goTo(base.at, base.gameUid);
+      return;
+    }
+    writeCopy(shareCoordinate(base.serverId, base.at));
+    onElsewhere({ serverId: base.serverId, gameUid: base.gameUid, at: base.at, query });
+  }
+
   function copyBase(base: AtlasBase) {
     writeCopy(shareCoordinate(serverId, base.at));
   }
@@ -262,6 +293,7 @@ export function AtlasPage({
             planTiles={planMatch?.tiles ?? null}
             territory={mode === 'territory'}
           >
+            {shadeUnread && scan !== undefined && <UnscannedShade cells={scan?.cells ?? []} />}
             <HuntPins
               missions={pinned('missions') ? hunt.open : []}
               onChoose={chooseHunt}
@@ -352,6 +384,8 @@ export function AtlasPage({
           </span>
         </div>
 
+        <ScanNote now={now} scan={scan} />
+
         {sweptAt !== undefined && isOldSweep(sweptAt, now) && (
           <output className="subtle atlas-old-sweep">
             {t(
@@ -396,7 +430,7 @@ export function AtlasPage({
                 const found = searchAtlas(atlas, next);
                 if (found.kind === 'coordinate') goTo(found.at, null);
               }}
-              placeholder={t('Player, alliance or X:Y')}
+              placeholder={t('Player, alliance, UID or X:Y')}
               type="search"
               value={query}
             />
@@ -460,6 +494,14 @@ export function AtlasPage({
           </div>
           <details className="atlas-filters">
             <summary>{t('Layers and help')}</summary>
+            <label>
+              <input
+                checked={shadeUnread}
+                onChange={(event) => setShadeUnread(event.target.checked)}
+                type="checkbox"
+              />
+              {t('Shade the ground nobody scanned in the last day')}
+            </label>
             <label>
               <input
                 checked={baseFilter.hideStale}
@@ -527,7 +569,7 @@ export function AtlasPage({
                   })}
                 </p>
               )}
-              {search.kind === 'text' && visible.length === 0 && (
+              {search.kind === 'text' && visible.length === 0 && listed.length > 0 && (
                 <p className="empty">{t('No alliance matches that. Players do: see Bases.')}</p>
               )}
               <ul className="map-results atlas-ranking">
@@ -584,7 +626,9 @@ export function AtlasPage({
                       {t('Nearest to {coordinate}.', { coordinate: formatCoordinate(search.at) })}
                     </p>
                   )}
-                  {listed.length === 0 && <p className="empty">{t('Nobody matches.')}</p>}
+                  {listed.length === 0 && !everywhere.asking && (
+                    <p className="empty">{t('Nobody matches.')}</p>
+                  )}
                   <ul className="map-results">
                     {rows.map((base) => {
                       const alliance =
@@ -620,6 +664,16 @@ export function AtlasPage({
                       {t('Show all {count}', { count: ranked.length })}
                     </button>
                   )}
+                  <FindEverywhere
+                    hereCount={listed.length}
+                    now={now}
+                    onOpen={openFound}
+                    onThisMap={(found) =>
+                      found.serverId === serverId &&
+                      atlas.bases.some((base) => base.gameUid === found.gameUid)
+                    }
+                    search={everywhere}
+                  />
                 </>
               )}
             </>

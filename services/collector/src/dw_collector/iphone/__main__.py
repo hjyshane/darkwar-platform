@@ -83,7 +83,7 @@ def main() -> None:
 
     config = IphoneConfig(
         directory=capture_dir,
-        chunk_seconds=float(os.environ.get("DW_IPHONE_CHUNK_SECONDS", "300")),
+        chunk_seconds=float(os.environ.get("DW_IPHONE_CHUNK_SECONDS", "60")),
         relaunch_seconds=float(os.environ.get("DW_IPHONE_RELAUNCH_HOURS", "6")) * 3600,
         overlap_seconds=float(os.environ.get("DW_IPHONE_OVERLAP_SECONDS", "10")),
     )

@@ -1287,7 +1287,7 @@ export const fr: Catalog = {
   Played: 'Joué',
   'Played {played} of {expected}: every battle as a starter, and the ones a substitute played. Missed as starter {missed}. A substitute who did not play ({unneeded}) is not counted. Only battles with a captured report count.':
     "Joué {played} sur {expected} : chaque bataille en tant que titulaire, et celles qu'un remplaçant a jouées. Manqué en tant que titulaire : {missed}. Un remplaçant qui n'a pas joué ({unneeded}) n'est pas compté. Seules les batailles avec un rapport capturé comptent.",
-  'Player, alliance or X:Y': 'Joueur, alliance ou X:Y',
+  'Player, alliance, UID or X:Y': 'Joueur, alliance, UID ou X:Y',
   'Players ranked': 'Joueurs classés',
   Plunder: 'Pillage',
   Points: 'Points',
@@ -2486,8 +2486,8 @@ export const fr: Catalog = {
   'Atlas ranks the alliances on this server; Trucks, Missions and Treasure list what is worth going for; Moves lists bases that moved.':
     'Atlas classe les alliances de ce serveur ; Camions, Missions et Trésor listent ce qui vaut le coup ; Changements de serveur liste les bases qui ont bougé.',
   'Find a base': 'Trouver une base',
-  'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.':
-    'Cherchez un joueur, une alliance ou une coordonnée X:Y, et affinez la carte par bouclier, niveau de QG et puissance.',
+  'Search for a player, a UID, an alliance or an X:Y coordinate. Players on other servers’ maps are listed too. Narrow this map by shield, HQ level and power.':
+    'Cherche un joueur, un UID, une alliance ou une coordonnée X:Y. Les joueurs des cartes d’autres serveurs apparaissent aussi. Filtre cette carte par bouclier, niveau du QG et puissance.',
   'Your tile': 'Votre emplacement',
   'Where your base goes in this formation, as a coordinate. If it says your account is not linked, link your character under My account.':
     "L'endroit où va votre base dans cette formation, en coordonnée. S'il indique que votre compte n'est pas associé, associez votre personnage dans Mon compte.",
@@ -3733,4 +3733,14 @@ export const fr: Catalog = {
     "Aucune escouade de {name} n'est encore connue. Composez-les à partir des héros ci-dessous.",
   'The best found scores {best}. No squads of today to compare it with.':
     'La meilleure composition trouvée marque {best}. Aucune escouade actuelle à laquelle la comparer.',
+  'Scanned {age} · {percent}% of this map in the last day':
+    'Scanné {age} · {percent} % de cette carte depuis un jour',
+  'Not scanned in the last day': 'Pas scanné depuis un jour',
+  'Shade the ground nobody scanned in the last day':
+    'Assombrir le terrain que personne n’a scanné depuis un jour',
+  'On other maps': 'Sur les autres cartes',
+  'No base by that name or UID on any scanned map.':
+    'Aucune base avec ce nom ou cet UID sur les cartes scannées.',
+  'Looking on every map…': 'Recherche sur toutes les cartes…',
+  'Could not search the other maps.': 'Impossible de chercher sur les autres cartes.',
 };

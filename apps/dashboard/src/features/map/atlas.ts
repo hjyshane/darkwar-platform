@@ -197,6 +197,8 @@ export function searchAtlas(atlas: Atlas, query: string): AtlasSearch {
   const bases = atlas.bases.filter(
     (base) =>
       (base.name ?? '').toLowerCase().includes(term) ||
+      // Whole, never part: the last six digits are the server's, not the player's.
+      String(base.gameUid) === term ||
       (base.alliance >= 0 && inAlliance.has(base.alliance)),
   );
   return { kind: 'text', alliances, bases };

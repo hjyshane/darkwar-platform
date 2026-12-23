@@ -3346,6 +3346,35 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   // Map: the swept server, then what the atlas draws on it.
   [['map', 'servers'], [{ serverId: MAP_SERVER_ID, sweptAt: ago(20) }]],
   [['map', 'atlas', MAP_SERVER_ID], atlasFixture()],
+  // 0422: a scan 4 minutes old that read the lower left of the map, and one
+  // search ("CBFW 1") whose player also stands on another server's map.
+  [
+    ['map', 'scans', MAP_SERVER_ID],
+    [
+      {
+        serverId: MAP_SERVER_ID,
+        lastScanAt: new Date(Date.now() - 4 * 60_000).toISOString(),
+        share: 0.39,
+        cells: Array.from({ length: 25 * 25 }, (_, i) => Math.floor(i / 25) * 40 + (i % 25)),
+      },
+    ],
+  ],
+  [
+    ['map', 'find', 'CBFW 1'],
+    [
+      {
+        gameUid: 1_000_000_900_000_579,
+        serverId: 579,
+        at: { x: 412, y: 388 },
+        name: 'CBFW 1 farm',
+        hq: 24,
+        code: 'ACE',
+        power: 18_400_000,
+        seenAt: new Date(Date.now() - 3 * 60_000),
+        shieldEnd: null,
+      },
+    ],
+  ],
   [['map', 'trucks'], huntTrucksFixture()],
   [['map', 'stations'], HUNT_STATIONS],
   [['map', 'missions', MAP_SERVER_ID], huntMissionsFixture()],

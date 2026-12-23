@@ -294,7 +294,7 @@ export const PAGE_GUIDES: Partial<Record<Route, Guide>> = {
       {
         anchor: ['map-filters'],
         title: 'Find a base',
-        body: 'Search for a player, an alliance or an X:Y coordinate, and narrow the map by shield, HQ level and power.',
+        body: 'Search for a player, a UID, an alliance or an X:Y coordinate. Players on other servers’ maps are listed too. Narrow this map by shield, HQ level and power.',
       },
     ],
   },

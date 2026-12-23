@@ -13554,6 +13554,21 @@ export type Database = {
           score: number
         }[]
       }
+      find_bases: {
+        Args: { p_limit?: number; p_query: string }
+        Returns: {
+          alliance_code: string
+          captured_at: string
+          game_uid: number
+          hq_level: number
+          map_server_id: number
+          name: string
+          power: number
+          shield_end_at: string
+          x: number
+          y: number
+        }[]
+      }
       find_players_and_alliances: {
         Args: { p_limit?: number; p_query: string }
         Returns: {
@@ -14387,6 +14402,16 @@ export type Database = {
       recommend_step_pairs: {
         Args: { p_buildings: Json; p_science: Json }
         Returns: Json
+      }
+      recent_map_scans: {
+        Args: { p_hours?: number; p_server_id?: number }
+        Returns: {
+          cells: number[]
+          cells_seen: number
+          cells_total: number
+          last_scan_at: string
+          server_id: number
+        }[]
       }
       record_departure: {
         Args: { p_action: string; p_user: string }

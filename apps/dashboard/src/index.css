@@ -9091,6 +9091,31 @@ button.server-link {
   text-align: right;
 }
 
+.atlas-scan {
+  font-size: var(--text-sm);
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-2);
+}
+
+.atlas-elsewhere {
+  font-size: var(--text-sm);
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+/* Ground no scan has read in the last day, over the picture and under the pins. */
+.atlas-unscanned {
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+}
+
+.atlas-unscanned path {
+  fill: var(--map-bg);
+  fill-opacity: 0.6;
+}
+
 .shell-content .atlas .map-search {
   padding: 0;
   border: 0;
