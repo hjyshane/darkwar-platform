@@ -414,6 +414,8 @@ describe('nameTags', () => {
       ],
     });
     expect([...nameTags(twice, 20).keys()]).toEqual([2]);
+    // The older one, once clicked, is the only tag on the spot.
+    expect([...nameTags(twice, 20, { clicked: 1 }).keys()]).toEqual([1]);
   });
 });
 

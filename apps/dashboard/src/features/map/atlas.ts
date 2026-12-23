@@ -487,10 +487,11 @@ export function nameTags(
         const dx = Math.abs(other.at.x - base.at.x);
         const dy = Math.abs(y - base.at.y);
         if (dx < SAME_SPOT_TILES && dy < SAME_SPOT_TILES) {
-          // The newer sighting is who stands there; the older one keeps quiet.
+          // The newer sighting is who stands there; the older one keeps quiet,
+          // unless it is the clicked one, whose full tag covers the spot.
           const newer =
             base.seenAt.getTime() - other.seenAt.getTime() || base.gameUid - other.gameUid;
-          if (newer > 0) continue;
+          if (newer > 0 && !(other === picked && other.name)) continue;
           room = 0;
           break;
         }
