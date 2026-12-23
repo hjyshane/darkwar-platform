@@ -47,6 +47,7 @@ SCREENS: dict[str, tuple[Look, ...]] = {
     "escort": (ch.LOOT_TAB, BACK_ARROW),
     "loot": (ch.LOOT_TAB, ch.REFRESH, BACK_ARROW),
     "sale": (WHITE_X,),
+    "miasma": (ch.MIASMA,),
     "unknown": (),
 }
 MOVES: dict[tuple[str, Look], str] = {
@@ -123,6 +124,7 @@ class Game(AdbClient):
         self.lists = 0
         self.refresh_back_at = 0.0
         self.refresh_dead = False
+        self.miasma_stuck = False
         self.pressed: list[str] = []
         self.strays: list[tuple[int, int]] = []
 
@@ -149,6 +151,11 @@ class Game(AdbClient):
     def tap(self, x: int, y: int) -> None:
         if self.pending is not None:
             return  # a stalled game ignores input
+        if self.screen == "miasma":
+            # As in the game: the picture ignores taps, View Details ends at 1440.
+            if y > 1440 and not self.miasma_stuck:
+                self._go("shelter")
+            return
         if self.screen in AFTER_CONGRATS:
             if self.screen == "adventure_congrats":
                 self.chest_full = False
@@ -292,6 +299,20 @@ def test_a_sale_popup_is_closed_by_its_x() -> None:
     game = Game(screen="sale")
     assert all(o.ok for o in _run(game, "camp"))
     assert game.strays == []
+
+
+def test_the_alert_that_opens_with_the_game_is_closed() -> None:
+    game = Game(screen="miasma")
+    assert all(o.ok for o in _run(game, "camp"))
+    assert game.strays == []
+
+
+def test_a_popup_that_will_not_close_fails_the_step_soon() -> None:
+    game = Game(screen="miasma")
+    game.miasma_stuck = True
+    outcomes = _run(game, "camp")
+    assert "stayed open" in outcomes[0].detail
+    assert game.now < 60.0
 
 
 def test_an_unknown_screen_is_saved_and_never_tapped(tmp_path: Path) -> None:
