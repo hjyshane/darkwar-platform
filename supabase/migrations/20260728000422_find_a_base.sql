@@ -88,8 +88,10 @@ as $$
     left join public.players p on p.player_id = w.player_id
    -- The newest sighting itself has to answer: an old name on an old map is not
    -- what this base is called now.
-   where w.game_uid = q.uid
-      or w.name ilike '%' || q.part || '%'
+   where (w.game_uid = q.uid or w.name ilike '%' || q.part || '%')
+     -- map_atlas's rule (0321): a row that never named its map gives way to a
+     -- player now known on another server - that is the base they left.
+     and (w.map_named or p.server_id is null or p.server_id = w.map_server_id)
    order by (w.game_uid = q.uid) desc nulls last,
             (lower(w.name) = q.needle) desc nulls last,
             (lower(w.name) like q.part || '%') desc nulls last,

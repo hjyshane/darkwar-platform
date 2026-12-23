@@ -2,7 +2,7 @@
 -- and what was scanned lately is known per server.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(25);
 
 select ok(not has_function_privilege('anon', 'public.find_bases(text, integer)', 'execute'),
   'signed out cannot search bases');
@@ -39,6 +39,24 @@ select pg_temp.city(9742202000000578, 579, '2027-06-10T12:00Z', 44, 'Wvknewname'
 select pg_temp.city(9742203000000579, 579, '2027-06-11T12:00Z', 55, 'The Zqxrunner', 'c1');
 select pg_temp.city(9742204000000579, 579, '2027-06-11T12:00Z', 66, '쿼자', 'alone');
 select pg_temp.city(9742205000000579, 579, '2027-06-11T12:00Z', 77, 'Zq%_x', 'e1');
+
+-- Rows from before 0318, which name no map: one player is now known on 581, one
+-- is not; and a named sighting outranks the players table.
+insert into public.players (player_id, server_id, game_uid, current_name) values
+  ('00000000-0000-4000-8000-0000000422b1', 581, 9742206000000580, 'Movqjout'),
+  ('00000000-0000-4000-8000-0000000422b2', 580, 9742207000000580, 'Stayqjed'),
+  ('00000000-0000-4000-8000-0000000422b3', 577, 9742208000000577, 'Movqjin');
+insert into public.world_city_snapshots
+  (observation_id, source_command, parser_version, idempotency_key, captured_at,
+   collector_id, collected_from_server_id, server_id, map_server_id, player_id, game_uid,
+   point_id, x, y, name, hq_level)
+select gen_random_uuid(), 'world.get.new', 't', 'find:p' || u, '2027-06-10T12:00Z',
+       '00000000-0000-4000-8000-0000000422c1', 580, s, m, p::uuid, u, 9001, 5, 7, n, 25
+  from (values
+    (9742206000000580, 580, null::int, '00000000-0000-4000-8000-0000000422b1', 'Movqjout'),
+    (9742207000000580, 580, null, '00000000-0000-4000-8000-0000000422b2', 'Stayqjed'),
+    (9742208000000577, 577, 580, '00000000-0000-4000-8000-0000000422b3', 'Movqjin')
+  ) as v (u, s, m, p, n);
 
 create function pg_temp.pan(p_server int, p_x int, p_y int, p_lvl int, p_objects int, p_ago interval, p_key text)
 returns void language sql as $$
@@ -81,6 +99,11 @@ select results_eq($$select game_uid from public.find_bases('q%_')$$,
 select is_empty($$select 1 from public.find_bases('9999999999999999999')$$,
   'a number past bigint finds nobody');
 select is((select count(*)::int from public.find_bases('zqx', 1)), 1, 'the limit is kept');
+
+select is((select array_agg(name order by name) from public.find_bases('vqj')), array['Movqjin'],
+  'a base known to have left is not offered where it stood; one seen on the map is');
+select is((select map_server_id from public.find_bases('9742207000000580')), 580,
+  'an old row nothing contradicts still answers');
 
 select results_eq(
   $$select cells_seen, cells_total from public.recent_map_scans() where server_id = 587$$,
