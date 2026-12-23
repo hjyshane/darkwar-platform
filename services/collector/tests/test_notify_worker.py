@@ -13,9 +13,11 @@ it wrong either announces the same notice twice or silently announces nothing.
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta
 
 import httpx
+import pytest
 
 from dw_collector.notify.compose import Message
 from dw_collector.notify.worker import NotifyConfig, NotifyWorker, Row
@@ -394,6 +396,7 @@ def test_a_dressed_row_posts_what_the_database_dressed(monkeypatch: object) -> N
     import dw_collector.notify.worker as module
 
     worker = _worker([])
+    worker._claim = lambda row: True  # type: ignore[method-assign]
     worker._mark = lambda row, error: None  # type: ignore[method-assign]
     worker._touch_channel = lambda channel, error: None  # type: ignore[method-assign]
     original = module.httpx.post
@@ -416,3 +419,68 @@ def test_a_dressed_row_posts_what_the_database_dressed(monkeypatch: object) -> N
     finally:
         module.httpx.post = original  # type: ignore[assignment]
     assert posted == [dressed]
+
+
+def _outbox_worker(row: Row) -> NotifyWorker:
+    """A worker over one stored outbox row, whose PATCH honours the filter."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method != "PATCH" or not request.url.path.endswith("/notification_outbox"):
+            return httpx.Response(200, json=[])
+        wants_undelivered = request.url.params.get("delivered_at") == "is.null"
+        if wants_undelivered and row["delivered_at"] is not None:
+            return httpx.Response(200, json=[])
+        row.update(json.loads(request.content))
+        return httpx.Response(200, json=[row])
+
+    worker = NotifyWorker(NotifyConfig(supabase_url="http://supabase.test", secret_key="k"))
+    worker.client.close()
+    worker.client = httpx.Client(transport=httpx.MockTransport(handler))
+    return worker
+
+
+def _stored() -> Row:
+    return {
+        "notification_id": 1,
+        "channel": "general",
+        "event": "treasure_spots",
+        "idempotency_key": "k",
+        "title": "t",
+        "body": "b",
+        "attempts": 0,
+        "delivered_at": None,
+        "last_error": None,
+    }
+
+
+def test_two_machines_holding_the_same_row_post_it_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    posted: list[str] = []
+
+    def post(url: str, **kwargs: object) -> httpx.Response:
+        posted.append(url)
+        return httpx.Response(204, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr("dw_collector.notify.worker.httpx.post", post)
+    row = _stored()
+    worker = _outbox_worker(row)
+    # Both read the row as pending before either posted.
+    mine, theirs = dict(row), dict(row)
+    hooks = {"general": "https://discord.test/hook"}
+
+    assert worker.deliver(mine, hooks) is True
+    assert worker.deliver(theirs, hooks) is None
+    assert len(posted) == 1
+    assert row["delivered_at"] is not None
+
+
+def test_a_failed_post_hands_the_row_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    def post(url: str, **kwargs: object) -> httpx.Response:
+        return httpx.Response(500, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr("dw_collector.notify.worker.httpx.post", post)
+    row = _stored()
+
+    assert _outbox_worker(row).deliver(dict(row), {"general": "https://discord.test/hook"}) is False
+    assert row["delivered_at"] is None
+    assert row["attempts"] == 1
+    assert row["last_error"]

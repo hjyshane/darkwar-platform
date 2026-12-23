@@ -1,7 +1,7 @@
 """Large Treasure Spots to Discord (0315): what is said, when, and what stops a repeat.
 
-The things that fail silently here: a key that moves with a lantern's state
-posts the same list every five minutes; a key that ignores the channel
+The things that fail silently here: a list that only lost a spot, or whose
+clock moved, posts the same lines again; a key that ignores the channel
 silences the second room; a message off-season announces a list that means
 something else; and a coordinate in our tile form sends a member one square
 off from the lantern.
@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 
 import httpx
 
-from dw_collector.notify.compose import treasure_message
+from dw_collector.notify.compose import has_new_spots, treasure_message
 from dw_collector.notify.worker import (
     TREASURE_SEASON_ID,
     NotifyConfig,
@@ -73,31 +73,52 @@ def test_unlit_lanterns_are_listed_before_open_spots() -> None:
     assert message.body.index("X:453") < message.body.index("X:456")
 
 
-def test_the_key_moves_with_the_places_not_with_their_state() -> None:
-    before = treasure_message(channel="season4", server_id=580, sites=[_site()], now=NOW)
-    lit = treasure_message(
-        channel="season4", server_id=580, sites=[_site(status=0)], now=NOW + timedelta(minutes=5)
-    )
-    reordered = treasure_message(
-        channel="season4",
-        server_id=580,
-        sites=[_site(game_x=456, game_y=261), _site()],
-        now=NOW,
-    )
-    ordered = treasure_message(
-        channel="season4",
-        server_id=580,
-        sites=[_site(), _site(game_x=456, game_y=261)],
-        now=NOW,
-    )
-    other_room = treasure_message(channel="general", server_id=580, sites=[_site()], now=NOW)
+def _key(*sites: Row, channel: str = "season4", now: datetime = NOW) -> str:
+    message = treasure_message(channel=channel, server_id=580, sites=list(sites), now=now)
+    assert message is not None
+    return message.idempotency_key
 
-    assert before is not None and lit is not None and other_room is not None
-    assert before.idempotency_key == lit.idempotency_key
-    assert reordered is not None and ordered is not None
-    assert reordered.idempotency_key == ordered.idempotency_key
-    assert reordered.idempotency_key != before.idempotency_key
-    assert other_room.idempotency_key != before.idempotency_key
+
+def test_the_key_ignores_the_clock_and_the_order() -> None:
+    other = _site(game_x=456, game_y=261)
+    assert _key(_site()) == _key(_site(), now=NOW + timedelta(minutes=5))
+    assert _key(_site(), other) == _key(other, _site())
+    assert _key(_site(), other) != _key(_site())
+    assert _key(_site()) != _key(_site(), channel="general")
+
+
+def test_the_key_moves_when_a_lantern_is_lit_or_somebody_starts_exploring() -> None:
+    keys = [
+        _key(_site()),
+        _key(_site(status=0)),
+        _key(_site(status=2, participant_count=0)),
+        _key(_site(status=2, participant_count=3)),
+    ]
+    assert len(set(keys)) == len(keys)
+    # Lit and revealing both read "being lit": the same line is not an update.
+    assert _key(_site(status=0)) == _key(_site(status=1, participant_count=2))
+
+
+def _spots(*sites: Row, now: datetime = NOW) -> str:
+    message = treasure_message(channel="season4", server_id=580, sites=list(sites), now=now)
+    assert message is not None
+    return (message.vars or {})["spots"]
+
+
+def test_only_a_line_the_room_has_not_read_is_news() -> None:
+    gone = _site(game_x=456, game_y=261, status=2, participant_count=3)
+    before = _spots(_site(), gone)
+    later = NOW + timedelta(minutes=30)
+
+    # The clock moved, and a spot closed: nothing to say.
+    assert not has_new_spots(_spots(_site(), gone, now=later), before)
+    assert not has_new_spots(_spots(_site(), now=later), before)
+    # The last minute is worded differently, and is still only the clock.
+    assert not has_new_spots(_spots(_site(), now=NOW + timedelta(minutes=74, seconds=20)), before)
+
+    assert has_new_spots(_spots(_site(status=0)), before)
+    assert has_new_spots(_spots(_site(), {**gone, "participant_count": 4}), before)
+    assert has_new_spots(_spots(_site(), _site(game_x=1, game_y=1)), before)
 
 
 def test_nothing_standing_is_not_a_message() -> None:
@@ -171,6 +192,31 @@ def test_in_season_each_server_gets_its_own_list() -> None:
         ("season4", "Large Treasure Spots · #581 · 1"),
     ]
     assert all(m.event == "treasure_spots" for m in messages)
+
+
+def test_a_list_that_only_lost_a_spot_is_not_posted_again() -> None:
+    closed = _site(game_x=456, game_y=261, status=2)
+    last = {"body": "clamped", "vars": {"spots": _spots(_site(), closed)}}
+    answers = {
+        "seasons": [_season(TREASURE_SEASON_ID)],
+        "season_sites_live": [_site()],
+        "notification_outbox": [last],
+    }
+    assert _worker(answers).treasure_candidates(ROUTING) == []
+
+    answers["season_sites_live"] = [_site(status=0)]
+    assert len(_worker(answers).treasure_candidates(ROUTING)) == 1
+
+
+def test_a_last_message_without_vars_is_read_from_its_body() -> None:
+    message = treasure_message(channel="season4", server_id=580, sites=[_site()], now=NOW)
+    assert message is not None
+    answers = {
+        "seasons": [_season(TREASURE_SEASON_ID)],
+        "season_sites_live": [_site()],
+        "notification_outbox": [{"body": message.body, "vars": None}],
+    }
+    assert _worker(answers).treasure_candidates(ROUTING) == []
 
 
 def _three_servers() -> list[Row]:
