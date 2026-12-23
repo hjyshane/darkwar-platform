@@ -1033,6 +1033,13 @@ def goto_sweep(
 CHORE_BUDGET_SECONDS = 300.0
 #: Less than this before the scan macro is not worth starting in.
 CHORE_MIN_SECONDS = 120.0
+#: Capture writes the journal 25 to 35 s behind the game.
+JOURNAL_PATIENCE_SECONDS = 90.0
+#: The server the collector account lives on.
+HOME_SERVER = 580
+#: Two days of journal rows or so (400,000 were 22 h on 2026-12-23); the siege's
+#: time comes with every login.
+SIEGE_LOOKBACK_ROWS = 1_000_000
 #: How long a chore waits for the one before it to let go of the screen.
 CHORE_LOCK_SECONDS = 180.0
 
@@ -1066,7 +1073,7 @@ def _seconds_to_scan(now: datetime) -> float:
 
 @app.command()
 def chore(
-    name: Annotated[str, typer.Argument(help="alliance (donate, gifts), camp or trucks")],
+    name: Annotated[str, typer.Argument(help="alliance, camp, trucks, centers or rankings")],
     adb: Annotated[str, _ADB] = "adb",
     wait_for_idle_seconds: Annotated[
         float, typer.Option(help="wait this long for the operator to stop using the machine")
@@ -1090,10 +1097,10 @@ def chore(
     A step that fails three runs in a row is switched off (ADR-0003) until
     somebody has looked at the saved screens and passes --enable.
     """
-    from dw_collector.ui_worker.chores import CHORES
+    from dw_collector.ui_worker.reads import COMMANDS
 
-    if name not in CHORES:
-        typer.echo(f"unknown chore {name!r}; one of: {', '.join(CHORES)}", err=True)
+    if name not in COMMANDS:
+        typer.echo(f"unknown chore {name!r}; one of: {', '.join(COMMANDS)}", err=True)
         raise typer.Exit(code=2)
     policy, target = _resolve(adb)
     client = AdbClient(policy=policy, serial=target, executable=adb)
@@ -1237,9 +1244,42 @@ def _wait_for_idle(seconds: float) -> None:
             time.sleep(5.0)
 
 
+def _siege_due(journal: Journal) -> bool:
+    """Whether the newest siege time the game sent says ours ended today."""
+    from dw_collector.ui_worker.reads import SIEGE_INFO, siege_ended_today
+
+    row = journal.conn.execute(
+        # The floor keeps this quick: nothing indexes the command.
+        "select payload_json from raw_observations where rowid > ? and source_command = ?"
+        " and collected_from_server_id = ? order by rowid desc limit 1",
+        (journal.watermark() - SIEGE_LOOKBACK_ROWS, SIEGE_INFO, HOME_SERVER),
+    ).fetchone()
+    return siege_ended_today(row[0] if row else None, datetime.now(UTC))
+
+
+def _unread(journal: Journal, done: list[str], mark: int, since: datetime) -> list[str]:
+    """What the finished steps should have put in the journal and did not."""
+    from dw_collector.ui_worker.reads import missing
+
+    if not done:
+        return []
+    if not _journal_caught_up(journal, datetime.now(UTC), JOURNAL_PATIENCE_SECONDS):
+        return ["the journal did not catch up: is capture running?"]
+
+    def payloads(command: str) -> list[str]:
+        return [text for _, text in journal.payloads_after(mark, command, since)]
+
+    return [
+        f"{step}: the screen opened, but nothing arrived: {gone}"
+        for step in done
+        for gone in missing(step, payloads)
+    ]
+
+
 def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable: bool) -> None:
     from dw_collector.cloud.schedule import Schedule
-    from dw_collector.ui_worker.chores import CHORES, ChoreScreen, run_chore
+    from dw_collector.ui_worker.chores import ChoreScreen, run_chore
+    from dw_collector.ui_worker.reads import ARRIVALS, COMMANDS
 
     free = _seconds_to_scan(datetime.now())
     if free < CHORE_MIN_SECONDS:
@@ -1247,32 +1287,46 @@ def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable
         raise typer.Exit(code=1)
 
     screen = ChoreScreen(client, shots=shots, budget=min(CHORE_BUDGET_SECONDS, free))
-    steps = [step for step, _ in CHORES[name]]
+    steps = [step for step, _ in COMMANDS[name]]
     history = Schedule(state_dir / "chores.db")
+    journal = _open_journal(None) if any(step in ARRIVALS for step in steps) else None
+    mark = journal.watermark() if journal else 0
+    since = datetime.now(UTC)
+    unread: list[str] = []
     started = time.monotonic()
     try:
         if enable:
             for step in steps:
                 history.enable(step)
         off = frozenset(step for step in steps if history.is_disabled(step))
-        outcomes = run_chore(screen, name, off)
+        skip = off
+        if journal is not None and "siege_rank_read" in steps and not _siege_due(journal):
+            skip = off | {"siege_rank_read"}
+            typer.echo("  --   siege_rank_read: ours did not end today, by the last time received")
+        outcomes = run_chore(screen, COMMANDS[name], skip)
         for item in outcomes:
             if item.ok:
                 history.succeeded(item.name, time.time(), 0.0)
             elif item.name in steps and history.failed(item.name, time.time(), item.detail):
                 typer.echo(f"  {item.name} failed 3 runs in a row: switched off", err=True)
+        if journal is not None:
+            unread = _unread(journal, [item.name for item in outcomes if item.ok], mark, since)
     except (AdbGuardError, AdbError, OSError, subprocess.TimeoutExpired) as exc:
         typer.echo(f"STOPPED: {exc}", err=True)
         raise typer.Exit(code=1) from exc
     finally:
         history.close()
+        if journal is not None:
+            journal.close()
     for step in sorted(off):
         typer.echo(f"  OFF  {step}: failed too often; look at the screens, then --enable")
     for item in outcomes:
         saved = f"  (screen: {item.shot})" if item.shot else ""
         typer.echo(f"  {'ok  ' if item.ok else 'FAIL'} {item.name}: {item.detail}{saved}")
+    for note in unread:
+        typer.echo(f"  FAIL {note}", err=True)
     typer.echo(f"{name}: {time.monotonic() - started:.0f}s")
-    if off or not all(item.ok for item in outcomes):
+    if off or unread or not all(item.ok for item in outcomes):
         raise typer.Exit(code=1)
 
 

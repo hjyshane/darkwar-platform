@@ -199,7 +199,7 @@ def _run(game: Game, name: str, shots: Path | None = None) -> list[ch.Outcome]:
     screen = ch.ChoreScreen(
         game, shots=shots, sleep=game.sleep, clock=lambda: game.now, capture=game.look
     )
-    return ch.run_chore(screen, name)
+    return ch.run_chore(screen, ch.CHORES[name])
 
 
 def test_alliance_donates_everything_then_claims_gifts_and_ends_on_the_map() -> None:
@@ -351,7 +351,7 @@ def test_time_running_out_fails_the_step_and_goes_back_to_the_map() -> None:
     screen = ch.ChoreScreen(
         game, sleep=game.sleep, clock=lambda: game.now, capture=game.look, budget=15.0
     )
-    outcomes = ch.run_chore(screen, "alliance")
+    outcomes = ch.run_chore(screen, ch.CHORES["alliance"])
     assert [(o.name, o.ok) for o in outcomes] == [("alliance_tech_donate", False)]
     assert "out of time" in outcomes[0].detail
     assert game.screen == "map"
@@ -361,7 +361,7 @@ def test_time_running_out_fails_the_step_and_goes_back_to_the_map() -> None:
 def test_a_switched_off_step_is_skipped() -> None:
     game = Game()
     screen = ch.ChoreScreen(game, sleep=game.sleep, clock=lambda: game.now, capture=game.look)
-    outcomes = ch.run_chore(screen, "alliance", frozenset({"alliance_tech_donate"}))
+    outcomes = ch.run_chore(screen, ch.CHORES["alliance"], frozenset({"alliance_tech_donate"}))
     assert [o.name for o in outcomes] == ["alliance_gift_claim"]
     assert game.donations == 14
 
