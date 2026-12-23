@@ -43,6 +43,11 @@ $chores = @(
     @{ Name = 'DarkWar-ChoreCamp';     Log = 'chore-camp';     Command = 'chore camp';     Start = '01:14'; Hours = 8 }
     @{ Name = 'DarkWar-ChoreTrucks';   Log = 'chore-trucks';   Command = 'chore trucks';   Start = '00:14'; Hours = 4 }
     @{ Name = 'DarkWar-MapScan';       Log = 'map-scan';       Command = 'map-scan';       Start = '00:03'; Hours = 1 }
+    @{ Name = 'DarkWar-ChoreCenters';  Log = 'chore-centers';  Command = 'chore centers';  Start = '02:24'; Hours = 4 }
+    # The boards as they stand at the end of the game day (21:00 Eastern in
+    # winter). Waits longer for a free screen: the day has no second chance. Even
+    # with every wait used up it is done by 20:58, inside the 15-minute limit.
+    @{ Name = 'DarkWar-ChoreRankings'; Log = 'chore-rankings'; Command = 'chore rankings --wait-for-idle-seconds 240'; Start = '20:45'; Hours = 24 }
 )
 foreach ($c in $chores) {
     $log    = Join-Path $LogDir ($c.Log + '.log')
@@ -88,7 +93,8 @@ foreach ($c in $chores) {
         exit 1
     }
     $repeat = (Get-ScheduledTask -TaskName $c.Name).Triggers[0].Repetition.Interval
-    if ($repeat -ne ('PT' + $c.Hours + 'H')) {
+    # 24 hours comes back as P1D, so compare durations, not text.
+    if (-not $repeat -or [Xml.XmlConvert]::ToTimeSpan($repeat).TotalHours -ne $c.Hours) {
         Write-Output ('FAIL ' + $c.Name + ' : repetition is "' + $repeat + '"')
         exit 1
     }

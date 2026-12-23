@@ -25,6 +25,7 @@ refresh makes the server send ten more trucks (train.list), and none is touched.
 
 from __future__ import annotations
 
+import subprocess
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -33,7 +34,7 @@ from pathlib import Path
 import structlog
 
 from dw_collector.cloud.vision import Frame, Match, find
-from dw_collector.ui_worker.adb import AdbClient
+from dw_collector.ui_worker.adb import AdbClient, AdbError
 from dw_collector.ui_worker.goto_screen import BACK_ARROW, GotoScreen, Look, ScreenError
 
 log = structlog.get_logger()
@@ -142,12 +143,22 @@ class ChoreScreen(GotoScreen):
         #: Kept across attempts, so a second one finishes the run, not restarts it.
         self._refreshes = 0
 
-    def frame(self) -> Frame:
-        # Every tap follows a look, so stopping here stops all of them.
+    def _check_time(self) -> None:
         if self._clock() >= self._stop_at:
             msg = "out of time; stopped so the next macro has the screen"
             raise OutOfTimeError(msg)
-        return super().frame()
+
+    def frame(self) -> Frame:
+        # Every tap follows a look, so stopping here stops all of them.
+        self._check_time()
+        # A screenshot changes nothing, so one the emulator sat on is asked for
+        # again: on 2026-12-23 a single 20 s hang ended a run of four boards.
+        try:
+            return super().frame()
+        except (AdbError, subprocess.TimeoutExpired) as exc:
+            log.warning("chore.screenshot_retry", detail=str(exc))
+            self._check_time()  # the hang may have used up what was left
+            return super().frame()
 
     def grant(self, seconds: float) -> None:
         self._stop_at = self._clock() + seconds
@@ -298,7 +309,7 @@ class ChoreScreen(GotoScreen):
         self.need(ADVENTURE_UP)
         return "claimed"
 
-    def _find_card(self, card: Look) -> Match:
+    def find_card(self, card: Look) -> Match:
         """Scroll the event list until `card` is on screen and has stopped moving."""
         for _ in range(MAX_SCROLLS + 1):
             hit = self.wait_for(card, 1.0)
@@ -316,7 +327,7 @@ class ChoreScreen(GotoScreen):
         self.press(EVENTS, EVENTS_TITLE)
         # One tap only: a second, queued one would land on the road, where the
         # account's own truck slots are.
-        self.client.tap(*self._find_card(SYNDICATE).center)
+        self.client.tap(*self.find_card(SYNDICATE).center)
         self.need(LOOT_TAB)
         self.press(LOOT_TAB, REFRESH)
         return f"refreshed the truck list {self._refresh_trucks()} times"
@@ -351,10 +362,14 @@ CHORES: dict[str, tuple[tuple[str, Callable[[ChoreScreen], str]], ...]] = {
 }
 
 
-def run_chore(screen: ChoreScreen, name: str, skip: frozenset[str] = frozenset()) -> list[Outcome]:
-    """Run chore `name`'s steps, bar those in `skip`; the game is left on the map."""
+def run_chore(
+    screen: ChoreScreen,
+    steps: tuple[tuple[str, Callable[[ChoreScreen], str]], ...],
+    skip: frozenset[str] = frozenset(),
+) -> list[Outcome]:
+    """Run a chore's steps, bar those in `skip`; the game is left on the map."""
     outcomes: list[Outcome] = []
-    for step, action in CHORES[name]:
+    for step, action in steps:
         if step in skip:
             continue
         try:
@@ -369,6 +384,8 @@ def run_chore(screen: ChoreScreen, name: str, skip: frozenset[str] = frozenset()
     except (ScreenError, OutOfTimeError) as exc:
         shot = exc.shot if isinstance(exc, ScreenError) else None
         outcomes.append(Outcome("return_to_map", False, str(exc), shot))
+    except (AdbError, subprocess.TimeoutExpired) as exc:
+        outcomes.append(Outcome("return_to_map", False, f"adb: {exc}"))
     return outcomes
 
 
@@ -380,6 +397,12 @@ def _run_step(screen: ChoreScreen, name: str, action: Callable[[ChoreScreen], st
             detail = action(screen)
         except ScreenError as exc:
             failure = Outcome(name, False, str(exc), exc.shot)
+            log.warning("chore.failed", name=name, attempt=attempt, detail=str(exc))
+            continue
+        except (AdbError, subprocess.TimeoutExpired) as exc:
+            # The next attempt, or the next step, starts by finding out where
+            # the game is, so a tap whose answer was lost does no harm.
+            failure = Outcome(name, False, f"adb: {exc}")
             log.warning("chore.failed", name=name, attempt=attempt, detail=str(exc))
             continue
         log.info("chore.done", name=name, attempt=attempt, detail=detail)

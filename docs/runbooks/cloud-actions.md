@@ -104,6 +104,8 @@ BlueStacks 매크로 세 개(연맹 기부·선물, 어드벤처 캠프, 트럭 
 uv run dw-ui-worker chore alliance   # 기부 -> 선물 Quick Claim(Common, Rare)
 uv run dw-ui-worker chore camp       # 캠프 보상
 uv run dw-ui-worker chore trucks     # Dark Syndicate 목록 새로고침 55번 (읽기만)
+uv run dw-ui-worker chore centers    # Alliance Center 1~3 방문: 연맹 시즌 건물 (읽기만)
+uv run dw-ui-worker chore rankings   # 듀얼, 아레나, 기여·멤버, 시즈 순위 (읽기만)
 ```
 
 - 화면은 1080x1920. 템플릿은 `ui_worker/templates/chore_*.png`(위 320x640용과 별개).
@@ -119,3 +121,7 @@ uv run dw-ui-worker chore trucks     # Dark Syndicate 목록 새로고침 55번 
 - 한 번에 하나만 돈다(저널 옆 `chores.lock.db`). 앞의 것이 끝나기를 3분까지 기다린다.
 - 예약: BlueStacks 스케줄에서 세 매크로를 **먼저 뺀 뒤** 관리자 PowerShell로 `powershell -ExecutionPolicy Bypass -File scripts\windows\register-chores.ps1`. 트럭 00:14부터 4시간, 기부 00:20부터 4시간, 캠프 01:14부터 8시간. 로그는 `C:\DW_data\logs\chore-*.log`.
 - 실제로 돌려 본 것(2026-12-23, June_PC_home): 기부(남은 1회), 선물 Common, 캠프 수령. 기부·선물 31~36초, 캠프 12초. **안 돌려 본 것:** Rare의 Quick Claim, 기부 중 기술 레벨업, 예약 작업, 미니 PC.
+- `centers`·`rankings`는 화면을 연 뒤 응답이 저널에 왔는지도 본다. 화면은 열렸는데 응답이 없으면 `FAIL`이다. 캡처가 멈춰 있으면 여기서 드러난다.
+- 시즈는 우리 시즈가 끝난 그 게임 날에만 읽는다(`siege_ended_today`). 시각은 저널의 가장 새 `monster.siege.activity.info`에서 온다. 아니면 `--` 줄을 남기고 건너뛴다.
+- 센터 화면의 회색 Recall은 센터를 철거한다. 좌표 링크(x<400)만 누른다.
+- 예약: 센터 02:24부터 4시간, 랭킹 매일 20:45(EST에서 리셋 15분 전). 서머타임에는 리셋이 22:00이 되니 랭킹 시각을 21:45로 옮긴다.

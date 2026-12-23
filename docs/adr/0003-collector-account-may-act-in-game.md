@@ -41,6 +41,9 @@ donate button goes grey, the "Congrats!" window opens), not the response.
 `chore trucks` is not an action on this list: it opens the Dark Syndicate loot
 list and presses its refresh button, which only reads, and touches no truck.
 Nor is `dw-ui-worker map-scan`: it taps the minimap to move the camera.
+Nor are `chore centers` and `chore rankings`: they open the Alliance Centers'
+places on the map and the duel, arena, member and siege boards, and press
+nothing on them. Recall, Challenge and Reschedule are never pressed.
 
 Planned, not yet allowed: `radio_station_recruit` (only when the button says
 Free, never the ticket or gem button) and the radio station dispatch mission.
