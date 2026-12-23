@@ -143,17 +143,21 @@ class ChoreScreen(GotoScreen):
         #: Kept across attempts, so a second one finishes the run, not restarts it.
         self._refreshes = 0
 
-    def frame(self) -> Frame:
-        # Every tap follows a look, so stopping here stops all of them.
+    def _check_time(self) -> None:
         if self._clock() >= self._stop_at:
             msg = "out of time; stopped so the next macro has the screen"
             raise OutOfTimeError(msg)
+
+    def frame(self) -> Frame:
+        # Every tap follows a look, so stopping here stops all of them.
+        self._check_time()
         # A screenshot changes nothing, so one the emulator sat on is asked for
         # again: on 2026-12-23 a single 20 s hang ended a run of four boards.
         try:
             return super().frame()
         except (AdbError, subprocess.TimeoutExpired) as exc:
             log.warning("chore.screenshot_retry", detail=str(exc))
+            self._check_time()  # the hang may have used up what was left
             return super().frame()
 
     def grant(self, seconds: float) -> None:

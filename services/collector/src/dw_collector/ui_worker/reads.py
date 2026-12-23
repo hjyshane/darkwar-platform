@@ -32,7 +32,7 @@ from dw_collector.ui_worker.chores import (
     ON_MAP,
     ChoreScreen,
 )
-from dw_collector.ui_worker.goto_screen import BACK_ARROW, Look
+from dw_collector.ui_worker.goto_screen import BACK_ARROW, Look, ScreenError
 
 VS = Look("read_vs", (940, 200, 1080, 900))
 DUEL_RANKING = Look("read_duel_ranking", (880, 120, 1080, 320))
@@ -76,6 +76,8 @@ TAB_DRAGS = (TABS_BACK, TABS_BACK, TABS_ON, TABS_ON, TABS_ON)
 
 #: The game day turns at 02:00 UTC.
 DAY_TURNS = timedelta(hours=2)
+#: Opening the siege board can take this long on a slow game.
+SIEGE_READ_TAKES = timedelta(minutes=3)
 #: A siege took 36 minutes both times its end was seen (2026-12-16, -17).
 SIEGE_LASTS = timedelta(minutes=45)
 SIEGE_INFO = "monster.siege.activity.info"
@@ -140,7 +142,9 @@ def centers(screen: ChoreScreen) -> str:
     return f"visited {len(TITLE_TO_CENTERS)} alliance centers"
 
 
-READS: dict[str, tuple[tuple[str, Callable[[ChoreScreen], str]], ...]] = {
+Steps = tuple[tuple[str, Callable[[ChoreScreen], str]], ...]
+
+READS: dict[str, Steps] = {
     "centers": (("alliance_centers_read", centers),),
     "rankings": (
         ("duel_rank_read", duel),
@@ -152,18 +156,20 @@ READS: dict[str, tuple[tuple[str, Callable[[ChoreScreen], str]], ...]] = {
 #: Everything `dw-ui-worker chore` knows by name.
 COMMANDS = {**CHORES, **READS}
 
-#: The responses a step brings: the command, and the board `type` it must carry
-#: where one command serves several boards.
-ARRIVALS: dict[str, tuple[tuple[str, int | None], ...]] = {
+#: The responses a step brings: the command, and where one command serves several
+#: boards, the field that tells them apart and its value.
+ARRIVALS: dict[str, tuple[tuple[str, tuple[str, int] | None], ...]] = {
     "alliance_centers_read": (("world.get.new", None),),
-    "duel_rank_read": tuple(("al.battle.rank.info", board) for board in (0, 1, 2)),
-    "arena_rank_read": (("user.get.arena.info", None),),
+    "duel_rank_read": tuple(("al.battle.rank.info", ("type", board)) for board in (0, 1, 2)),
+    "arena_rank_read": tuple(
+        ("user.get.arena.info", ("userArenaType", league)) for league in (1, 2)
+    ),
     "member_rank_read": (
         ("get.daily.alliance.donate.rank", None),
         ("get.week.alliance.donate.rank", None),
         ("al.rank", None),
     ),
-    "siege_rank_read": (("rank.get", SIEGE_PERSONAL_BOARD),),
+    "siege_rank_read": (("rank.get", ("type", SIEGE_PERSONAL_BOARD)),),
 }
 
 
@@ -178,8 +184,8 @@ def missing(step: str, payloads: Callable[[str], list[str]]) -> list[str]:
         got = payloads(command)
         if board is None and not got:
             gone.append(command)
-        elif board is not None and all(json.loads(p).get("type") != board for p in got):
-            gone.append(f"{command} type {board}")
+        elif board is not None and all(json.loads(p).get(board[0]) != board[1] for p in got):
+            gone.append(f"{command} {board[0]} {board[1]}")
     return gone
 
 
@@ -213,3 +219,23 @@ def siege_ended_today(payload: str | None, now: datetime) -> bool:
         else start + SIEGE_LASTS
     )
     return end <= now and (start - DAY_TURNS).date() == (now - DAY_TURNS).date()
+
+
+def siege_readable(payload: str | None, now: datetime) -> bool:
+    """`siege_ended_today`, and still so by the time a read started now is over."""
+    return siege_ended_today(payload, now) and siege_ended_today(payload, now + SIEGE_READ_TAKES)
+
+
+def with_siege_check(steps: Steps, due: Callable[[], bool]) -> Steps:
+    """`steps`, with the siege read asking `due` again when its turn comes.
+
+    The boards before it take minutes, and the game day may turn meanwhile.
+    """
+
+    def checked(screen: ChoreScreen) -> str:
+        if not due():
+            msg = "not opened: the game day has turned, or is about to"
+            raise ScreenError(msg)
+        return siege(screen)
+
+    return tuple((name, checked if name == "siege_rank_read" else action) for name, action in steps)

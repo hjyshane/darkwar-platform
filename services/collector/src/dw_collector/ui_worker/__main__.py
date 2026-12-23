@@ -1245,8 +1245,9 @@ def _wait_for_idle(seconds: float) -> None:
 
 
 def _siege_due(journal: Journal) -> bool:
-    """Whether the newest siege time the game sent says ours ended today."""
-    from dw_collector.ui_worker.reads import SIEGE_INFO, siege_ended_today
+    """Whether ours ended today, by the newest siege time the game sent, and the
+    day leaves time to read its board."""
+    from dw_collector.ui_worker.reads import SIEGE_INFO, siege_readable
 
     row = journal.conn.execute(
         # The floor keeps this quick: nothing indexes the command.
@@ -1254,7 +1255,7 @@ def _siege_due(journal: Journal) -> bool:
         " and collected_from_server_id = ? order by rowid desc limit 1",
         (journal.watermark() - SIEGE_LOOKBACK_ROWS, SIEGE_INFO, HOME_SERVER),
     ).fetchone()
-    return siege_ended_today(row[0] if row else None, datetime.now(UTC))
+    return siege_readable(row[0] if row else None, datetime.now(UTC))
 
 
 def _unread(journal: Journal, done: list[str], mark: int, since: datetime) -> list[str]:
@@ -1279,7 +1280,7 @@ def _unread(journal: Journal, done: list[str], mark: int, since: datetime) -> li
 def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable: bool) -> None:
     from dw_collector.cloud.schedule import Schedule
     from dw_collector.ui_worker.chores import ChoreScreen, run_chore
-    from dw_collector.ui_worker.reads import ARRIVALS, COMMANDS
+    from dw_collector.ui_worker.reads import ARRIVALS, COMMANDS, with_siege_check
 
     free = _seconds_to_scan(datetime.now())
     if free < CHORE_MIN_SECONDS:
@@ -1303,7 +1304,10 @@ def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable
         if journal is not None and "siege_rank_read" in steps and not _siege_due(journal):
             skip = off | {"siege_rank_read"}
             typer.echo("  --   siege_rank_read: ours did not end today, by the last time received")
-        outcomes = run_chore(screen, COMMANDS[name], skip)
+        todo = COMMANDS[name]
+        if journal is not None:
+            todo = with_siege_check(todo, lambda: _siege_due(journal))
+        outcomes = run_chore(screen, todo, skip)
         for item in outcomes:
             if item.ok:
                 history.succeeded(item.name, time.time(), 0.0)

@@ -272,6 +272,11 @@ def test_a_board_counts_only_when_its_own_response_arrived(journal: Journal) -> 
         ("al.battle.rank.info", {"type": t}) for t in (0, 0, 1)
     ]
     assert _unread_after(journal, "duel_rank_read", duel) == 1
+    gold: tuple[str, dict[str, object]] = ("user.get.arena.info", {"userArenaType": 1})
+    silver: tuple[str, dict[str, object]] = ("user.get.arena.info", {"userArenaType": 2})
+    assert _unread_after(journal, "arena_rank_read", [gold, gold]) == 1
+    assert _unread_after(journal, "arena_rank_read", [silver]) == 1
+    assert _unread_after(journal, "arena_rank_read", [gold, silver]) == 0
     assert _unread_after(journal, "member_rank_read", [("al.rank", {})]) == 2
     assert _unread_after(journal, "adventure_camp_claim", []) == 0
 
@@ -329,3 +334,40 @@ def test_the_siege_board_is_read_on_the_sieges_own_day(
     payload: str | None, now: str, due: bool
 ) -> None:
     assert rd.siege_ended_today(payload, _at(now)) is due
+
+
+def test_a_siege_is_not_read_when_the_day_could_turn_meanwhile() -> None:
+    siege = _siege("2026-12-24T16:00")
+    assert rd.siege_readable(siege, _at("2026-12-25T01:55"))
+    assert not rd.siege_readable(siege, _at("2026-12-25T01:58"))
+    assert not rd.siege_readable(siege, _at("2026-12-25T02:01"))
+
+
+def test_the_siege_is_checked_again_when_its_turn_comes() -> None:
+    game = Boards()
+    turned = {"at": 5.0}  # the day turns while the first boards are read
+    steps = rd.with_siege_check(rd.READS["rankings"], lambda: game.now < turned["at"])
+    screen = ch.ChoreScreen(game, sleep=game.sleep, clock=lambda: game.now, capture=game.look)
+    outcomes = ch.run_chore(screen, steps)
+    assert [o.ok for o in outcomes] == [True, True, True, False]
+    assert rd.SIEGE_RANKINGS.template not in game.pressed
+    assert game.screen == "map"
+
+
+def test_a_hang_that_uses_up_the_time_is_not_followed_by_another_look() -> None:
+    game = Boards()
+    looks: list[float] = []
+
+    def look() -> Frame:
+        looks.append(game.now)
+        if len(looks) == 1:
+            game.sleep(20.0)
+            raise subprocess.TimeoutExpired("adb", 20.0)
+        return game.look()
+
+    screen = ch.ChoreScreen(
+        game, sleep=game.sleep, clock=lambda: game.now, capture=look, budget=10.0
+    )
+    with pytest.raises(ch.OutOfTimeError):
+        screen.frame()
+    assert len(looks) == 1
