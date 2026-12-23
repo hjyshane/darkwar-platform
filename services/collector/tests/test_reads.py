@@ -15,9 +15,10 @@ import pytest
 from dw_collector.cloud.vision import Frame
 from dw_collector.models import Observation
 from dw_collector.storage.journal import Journal
+from dw_collector.ui_worker import __main__ as worker
 from dw_collector.ui_worker import chores as ch
 from dw_collector.ui_worker import reads as rd
-from dw_collector.ui_worker.__main__ import _siege_due, _unread
+from dw_collector.ui_worker.__main__ import _journal_caught_up, _siege_due, _unread
 from dw_collector.ui_worker.goto_screen import BACK_ARROW, Look
 from tests.test_chores import INSET, MOVES, SCREENS, Game, _box
 
@@ -253,6 +254,29 @@ def _put(
         ),
         [],
     )
+
+
+def test_caught_up_finds_the_newest_packet_among_the_last_rows(journal: Journal) -> None:
+    now = datetime.now(UTC)
+    assert not _journal_caught_up(journal, now, 0.0)
+    _put(journal, "a", {}, now - timedelta(seconds=30))
+    assert not _journal_caught_up(journal, now, 0.0)
+    _put(journal, "b", {}, now)
+    # Two connections in one file: the last row written is not the newest packet.
+    _put(journal, "c", {}, now - timedelta(seconds=5))
+    assert _journal_caught_up(journal, now, 0.0)
+
+
+def test_caught_up_does_not_read_the_whole_journal(
+    journal: Journal, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A max over the table took minutes on a 98 GB journal (2026-12-23)."""
+    monkeypatch.setattr(worker, "CAUGHT_UP_ROWS", 2)
+    now = datetime.now(UTC)
+    _put(journal, "a", {}, now)
+    for _ in range(2):
+        _put(journal, "b", {}, now - timedelta(seconds=30))
+    assert not _journal_caught_up(journal, now, 0.0)
 
 
 def _unread_after(book: Journal, step: str, arrivals: list[tuple[str, dict[str, object]]]) -> int:
