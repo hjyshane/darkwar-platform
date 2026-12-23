@@ -87,6 +87,7 @@ def _composed() -> list[Message]:
         server_id=580,
         sites=[{"game_x": 456, "game_y": 261, "status": SITE_UNLIT, "expires_at": None}],
         now=datetime(2026, 12, 21, tzinfo=UTC),
+        slot="s",
     )
     assert treasure is not None
     stalled = silence_message(

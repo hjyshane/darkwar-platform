@@ -10,7 +10,6 @@ Nothing in this module talks to the network or to a database.
 
 from __future__ import annotations
 
-import hashlib
 import re
 from collections import Counter
 from dataclasses import dataclass
@@ -793,6 +792,7 @@ def treasure_message(
     server_id: int,
     sites: list[Row],
     now: datetime,
+    slot: str,
 ) -> Message | None:
     """Every Large Treasure Spot standing on one server, as the game's coordinates.
 
@@ -801,10 +801,9 @@ def treasure_message(
     line straight into the game's jump box. Our own tile would land one square
     off (0315).
 
-    KEYED ON EACH SPOT AND ITS STATE, never on the time left: a lantern being
-    lit or another scout exploring is an update, the clock is not. A spot
-    going away changes the key too, and `has_new_spots` is what keeps that
-    from posting. The key carries the channel, as guides do, so a second room
+    KEYED ON THE SLOT, never on the spots: one message per server for each
+    side of a Miasma Burst (`miasma.treasure_window`), whatever changes on the
+    map meanwhile. The key carries the channel, as guides do, so a second room
     is not silenced by the first.
 
     None when there is nothing standing: "no treasure" is not news worth a
@@ -813,7 +812,6 @@ def treasure_message(
     if not sites:
         return None
     lines: list[str] = []
-    identities: list[str] = []
     # Unlit first — those are the ones to go and light — then by expiry.
     ordered = sorted(sites, key=lambda r: (r.get("status") != SITE_UNLIT, str(r.get("expires_at"))))
     for row in ordered:
@@ -829,17 +827,14 @@ def treasure_message(
         left = _left(_site_closes_at(row), now)
         tail = f" · {left}" if left else ""
         lines.append(f"`#{server_id}[X:{row['game_x']} Y:{row['game_y']}]` · {state}{tail}")
-        # The uuid too, so a later lantern on the same square is a new spot.
-        identities.append(f"{row.get('site_uuid')},{row['game_x']},{row['game_y']},{state}")
     if not lines:
         return None
-    digest = hashlib.sha1(";".join(sorted(identities)).encode()).hexdigest()[:16]
     count = len(lines)
     return Message(
         vars={"server": str(server_id), "count": str(count), "spots": "\n".join(lines)},
         channel=channel,
         event="treasure_spots",
-        idempotency_key=f"treasure:{server_id}:{digest}:{channel}",
+        idempotency_key=f"treasure:{server_id}:{slot}:{channel}",
         title=clamp(f"Large Treasure Spots · #{server_id} · {count}", TITLE_LIMIT),
         body=clamp(
             "\n".join(

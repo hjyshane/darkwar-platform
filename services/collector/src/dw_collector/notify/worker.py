@@ -47,6 +47,7 @@ from dw_collector.notify.compose import (
     treasure_message,
     waiting_message,
 )
+from dw_collector.notify.miasma import treasure_window
 from dw_collector.notify.phone_relay import EVENT as PHONE_RELAY
 from dw_collector.notify.phone_relay import moved_messages
 
@@ -597,8 +598,16 @@ class NotifyWorker:
         ends_at = rows[0].get("ends_at")
         return not (isinstance(ends_at, str) and datetime.fromisoformat(ends_at) <= now)
 
-    def treasure_candidates(self, routing: dict[str, Row]) -> list[Message]:
-        """Every server's standing Large Treasure Spots, when there is news.
+    def treasure_candidates(
+        self, routing: dict[str, Row], now: datetime | None = None
+    ) -> list[Message]:
+        """Every server's standing Large Treasure Spots, around a Miasma Burst.
+
+        Once before each burst and once after (`treasure_window`). Inside a
+        window a server waits until its sweep has finished, so the one message
+        is not half a list. The one after a burst goes out even when it reads
+        like the last: those are new lanterns, and the slot in the key is what
+        keeps it to one.
 
         News is a new spot, a changed state or a changed explorer count, judged
         against the last list that room was sent (`has_new_spots`). The time
@@ -613,13 +622,14 @@ class NotifyWorker:
         """
         if not self._anyone_wants(routing, "treasure_spots"):
             return []
-        now = datetime.now(UTC)
-        if not self._treasure_season_is_on(now):
+        now = now or datetime.now(UTC)
+        window = treasure_window(now)
+        if window is None or not self._treasure_season_is_on(now):
             return []
         rooms = self._treasure_rooms(routing)
         rows = self._get(
             "season_sites_live?select=site_uuid,server_id,game_x,game_y,status,expires_at,"
-            "revealed_at,limit_seconds,participant_count"
+            "revealed_at,limit_seconds,participant_count,seen_at"
             f"&cat_group=eq.{LARGE_TREASURE_GROUP}"
             "&order=server_id,expires_at"
         )
@@ -628,15 +638,23 @@ class NotifyWorker:
             server_id = row.get("server_id")
             if isinstance(server_id, int):
                 by_server.setdefault(server_id, []).append(row)
+        ready = {
+            server_id: sites
+            for server_id, sites in sorted(by_server.items())
+            if window.is_ready([datetime.fromisoformat(r["seen_at"]) for r in sites], now)
+        }
         messages: list[Message] = []
         for channel, wanted in rooms.items():
-            for server_id, sites in sorted(by_server.items()):
+            for server_id, sites in ready.items():
                 if wanted is not None and server_id not in wanted:
                     continue
                 message = treasure_message(
-                    channel=channel, server_id=server_id, sites=sites, now=now
+                    channel=channel, server_id=server_id, sites=sites, now=now, slot=window.slot
                 )
                 if message is None:
+                    continue
+                if window.is_after:
+                    messages.append(message)
                     continue
                 last = self._last_treasure_spots(channel, server_id, now)
                 if last is None or has_new_spots((message.vars or {})["spots"], last):

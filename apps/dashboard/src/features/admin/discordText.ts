@@ -104,7 +104,7 @@ export function deliveryNote(t: Translate, event: string): string | null {
       );
     case 'treasure_spots':
       return t(
-        'Every Large Treasure Spot the sweep can see — the lanterns still hiding one and the spots already open — as a list of the game’s own coordinates (#580[X:456 Y:261]), one message per server whenever the list changes. Tick servers to hear about only those; none ticked means every server the sweep covers. Only while Season 4 is the current season; off-season it sends nothing even when switched on.',
+        'Every Large Treasure Spot the sweep can see — the lanterns still hiding one and the spots already open — as a list of the game’s own coordinates (#580[X:456 Y:261]), one message per server, at most twice around each Miasma Burst: in the half hour before it, and from half an hour after it once the sweep has seen the new spots. Tick servers to hear about only those; none ticked means every server the sweep covers. Only while Season 4 is the current season; off-season it sends nothing even when switched on.',
       );
     default:
       return null;

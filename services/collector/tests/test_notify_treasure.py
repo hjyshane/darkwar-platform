@@ -1,7 +1,8 @@
 """Large Treasure Spots to Discord (0315): what is said, when, and what stops a repeat.
 
-The things that fail silently here: a list that only lost a spot, or whose
-clock moved, posts the same lines again; a key that ignores the channel
+The things that fail silently here: a post outside the two moments around a
+Miasma Burst, or a second one inside the same moment; a list sent while the
+sweep is still filling it; a list that only lost a spot posted again; a key that ignores the channel
 silences the second room; a message off-season announces a list that means
 something else; and a coordinate in our tile form sends a member one square
 off from the lantern.
@@ -14,6 +15,7 @@ from datetime import UTC, datetime, timedelta
 import httpx
 
 from dw_collector.notify.compose import has_new_spots, treasure_message
+from dw_collector.notify.miasma import treasure_window
 from dw_collector.notify.worker import (
     TREASURE_SEASON_ID,
     NotifyConfig,
@@ -23,6 +25,10 @@ from dw_collector.notify.worker import (
 )
 
 NOW = datetime(2026, 11, 10, 1, 10, 26, tzinfo=UTC)
+#: Inside the window before the 02:15 burst.
+BEFORE = datetime(2026, 11, 10, 1, 55, tzinfo=UTC)
+BURST = datetime(2026, 11, 10, 2, 15, tzinfo=UTC)
+SLOT = "s"
 ROUTING: dict[str, Row] = {"treasure_spots": {"enabled": True, "channel": "season4"}}
 
 
@@ -36,13 +42,16 @@ def _site(**overrides: object) -> Row:
         "revealed_at": None,
         "limit_seconds": None,
         "participant_count": 0,
+        "seen_at": "2026-11-10T01:06:00+00:00",
     }
     row.update(overrides)
     return row
 
 
 def test_the_list_is_the_games_own_coordinates_in_share_form() -> None:
-    message = treasure_message(channel="season4", server_id=580, sites=[_site()], now=NOW)
+    message = treasure_message(
+        channel="season4", server_id=580, sites=[_site()], now=NOW, slot=SLOT
+    )
 
     assert message is not None
     assert message.event == "treasure_spots"
@@ -59,7 +68,7 @@ def test_an_open_spot_says_so_and_counts_down_its_hour_not_the_expiry() -> None:
         limit_seconds=3600,
         participant_count=3,
     )
-    message = treasure_message(channel="season4", server_id=580, sites=[opened], now=NOW)
+    message = treasure_message(channel="season4", server_id=580, sites=[opened], now=NOW, slot=SLOT)
 
     assert message is not None
     assert "`#580[X:456 Y:261]` · open · 3 exploring · 30m left" in message.body
@@ -67,40 +76,105 @@ def test_an_open_spot_says_so_and_counts_down_its_hour_not_the_expiry() -> None:
 
 def test_unlit_lanterns_are_listed_before_open_spots() -> None:
     opened = _site(game_x=456, game_y=261, status=2)
-    message = treasure_message(channel="season4", server_id=580, sites=[opened, _site()], now=NOW)
+    message = treasure_message(
+        channel="season4", server_id=580, sites=[opened, _site()], now=NOW, slot=SLOT
+    )
 
     assert message is not None
     assert message.body.index("X:453") < message.body.index("X:456")
 
 
-def _key(*sites: Row, channel: str = "season4", now: datetime = NOW) -> str:
-    message = treasure_message(channel=channel, server_id=580, sites=list(sites), now=now)
-    assert message is not None
-    return message.idempotency_key
+def test_the_key_is_the_slot_whatever_the_map_does() -> None:
+    def key(site: Row, slot: str = SLOT, channel: str = "season4") -> str:
+        message = treasure_message(channel=channel, server_id=580, sites=[site], now=NOW, slot=slot)
+        assert message is not None
+        return message.idempotency_key
+
+    # Lit, explored: still the one message of this slot.
+    assert key(_site()) == key(_site(status=2, participant_count=3))
+    assert key(_site()) != key(_site(), slot="t")
+    assert key(_site()) != key(_site(), channel="general")
 
 
-def test_the_key_ignores_the_clock_and_the_order() -> None:
-    other = _site(game_x=456, game_y=261)
-    assert _key(_site()) == _key(_site(), now=NOW + timedelta(minutes=5))
-    assert _key(_site(), other) == _key(other, _site())
-    assert _key(_site(), other) != _key(_site())
-    assert _key(_site()) != _key(_site(), channel="general")
+def test_the_windows_are_half_an_hour_either_side_of_a_burst() -> None:
+    def slot(minutes: float) -> str | None:
+        window = treasure_window(BURST + timedelta(minutes=minutes))
+        return window.slot if window else None
+
+    assert slot(-31) == "20261109T1915-after"
+    assert slot(-30) == slot(-1) == "20261110T0215-before"
+    assert slot(0) is None
+    assert slot(29) is None
+    # Open until the next burst's own window: a sweep can be hours late.
+    assert slot(30) == slot(8 * 60 + 29) == "20261110T0215-after"
+    assert slot(8 * 60 + 30) == "20261110T1115-before"
+    # And over midnight.
+    assert slot(23 * 60 + 29) == "20261110T1915-after"
+    # The other two bursts of the day.
+    assert slot(9 * 60 + 30) == "20261110T1115-after"
+    assert slot(17 * 60 - 30) == "20261110T1915-before"
 
 
-def test_the_key_moves_when_a_lantern_is_lit_or_somebody_starts_exploring() -> None:
-    keys = [
-        _key(_site()),
-        _key(_site(status=0)),
-        _key(_site(status=2, participant_count=0)),
-        _key(_site(status=2, participant_count=3)),
-    ]
-    assert len(set(keys)) == len(keys)
-    # Lit and revealing both read "being lit": the same line is not an update.
-    assert _key(_site(status=0)) == _key(_site(status=1, participant_count=2))
+def test_a_day_of_passes_has_six_slots() -> None:
+    passes = (treasure_window(BURST + timedelta(minutes=5 * n)) for n in range(288))
+    assert len({w.slot for w in passes if w}) == 6
+
+
+def test_after_a_burst_a_server_waits_for_a_finished_sweep() -> None:
+    def post(seen: int, now: int) -> int:
+        """Messages at `now` when the newest spot was seen at `seen`, both after the burst."""
+        site = _site(
+            expires_at="2026-11-10T09:15:00+00:00",
+            seen_at=(BURST + timedelta(minutes=seen)).isoformat(),
+        )
+        answers = {"seasons": [_season(TREASURE_SEASON_ID)], "season_sites_live": [site]}
+        return len(_worker(answers).treasure_candidates(ROUTING, BURST + timedelta(minutes=now)))
+
+    # Seen by somebody passing, before the sweep: not the list.
+    assert post(seen=10, now=35) == 0
+    # The sweep is still running, then done.
+    assert post(seen=50, now=52) == 0
+    assert post(seen=50, now=56) == 1
+    # A sweep that came hours late still gets its message, and still whole.
+    assert post(seen=268, now=270) == 0
+    assert post(seen=268, now=274) == 1
+
+
+def test_a_list_somebody_keeps_growing_is_sent_after_a_quarter_hour() -> None:
+    window = treasure_window(BURST + timedelta(minutes=50))
+    assert window is not None
+    first, latest = BURST + timedelta(minutes=35), BURST + timedelta(minutes=49)
+    assert not window.is_ready([first, latest], latest)
+    assert window.is_ready([first, latest], BURST + timedelta(minutes=50))
+
+
+def test_the_message_after_a_burst_goes_out_even_if_it_reads_the_same() -> None:
+    site = _site(
+        expires_at="2026-11-10T09:15:00+00:00",
+        seen_at=(BURST + timedelta(minutes=50)).isoformat(),
+    )
+    answers = {
+        "seasons": [_season(TREASURE_SEASON_ID)],
+        "season_sites_live": [site],
+        "notification_outbox": [{"body": "", "vars": {"spots": _spots(site)}}],
+    }
+    now = BURST + timedelta(minutes=56)
+    assert len(_worker(answers).treasure_candidates(ROUTING, now)) == 1
+
+
+def test_right_after_a_burst_nothing_is_fetched() -> None:
+    seen: list[str] = []
+    worker = _worker(
+        {"seasons": [_season(TREASURE_SEASON_ID)], "season_sites_live": [_site()]}, seen
+    )
+    assert worker.treasure_candidates(ROUTING, BURST + timedelta(minutes=10)) == []
+    assert seen == []
 
 
 def _spots(*sites: Row, now: datetime = NOW) -> str:
-    message = treasure_message(channel="season4", server_id=580, sites=list(sites), now=now)
+    message = treasure_message(
+        channel="season4", server_id=580, sites=list(sites), now=now, slot=SLOT
+    )
     assert message is not None
     return (message.vars or {})["spots"]
 
@@ -122,7 +196,7 @@ def test_only_a_line_the_room_has_not_read_is_news() -> None:
 
 
 def test_nothing_standing_is_not_a_message() -> None:
-    assert treasure_message(channel="season4", server_id=580, sites=[], now=NOW) is None
+    assert treasure_message(channel="season4", server_id=580, sites=[], now=NOW, slot=SLOT) is None
 
 
 def _worker(answers: dict[str, list[Row]], seen: list[str] | None = None) -> NotifyWorker:
@@ -148,7 +222,7 @@ def test_nothing_is_fetched_when_the_event_is_off() -> None:
     seen: list[str] = []
     worker = _worker({"seasons": [_season(TREASURE_SEASON_ID)]}, seen)
 
-    assert worker.treasure_candidates({"treasure_spots": {"enabled": False}}) == []
+    assert worker.treasure_candidates({"treasure_spots": {"enabled": False}}, BEFORE) == []
     assert seen == []
 
 
@@ -158,7 +232,7 @@ def test_off_season_the_sites_are_not_even_asked_for() -> None:
         {"seasons": [_season(TREASURE_SEASON_ID - 1)], "season_sites_live": [_site()]}, seen
     )
 
-    assert worker.treasure_candidates(ROUTING) == []
+    assert worker.treasure_candidates(ROUTING, BEFORE) == []
     assert seen == ["seasons"]
 
 
@@ -170,7 +244,7 @@ def test_a_season_that_has_ended_counts_as_off_season() -> None:
         }
     )
 
-    assert worker.treasure_candidates(ROUTING) == []
+    assert worker.treasure_candidates(ROUTING, BEFORE) == []
 
 
 def test_in_season_each_server_gets_its_own_list() -> None:
@@ -185,7 +259,7 @@ def test_in_season_each_server_gets_its_own_list() -> None:
         }
     )
 
-    messages = worker.treasure_candidates(ROUTING)
+    messages = worker.treasure_candidates(ROUTING, BEFORE)
 
     assert [(m.channel, m.title) for m in messages] == [
         ("season4", "Large Treasure Spots · #580 · 2"),
@@ -202,21 +276,23 @@ def test_a_list_that_only_lost_a_spot_is_not_posted_again() -> None:
         "season_sites_live": [_site()],
         "notification_outbox": [last],
     }
-    assert _worker(answers).treasure_candidates(ROUTING) == []
+    assert _worker(answers).treasure_candidates(ROUTING, BEFORE) == []
 
     answers["season_sites_live"] = [_site(status=0)]
-    assert len(_worker(answers).treasure_candidates(ROUTING)) == 1
+    assert len(_worker(answers).treasure_candidates(ROUTING, BEFORE)) == 1
 
 
 def test_a_last_message_without_vars_is_read_from_its_body() -> None:
-    message = treasure_message(channel="season4", server_id=580, sites=[_site()], now=NOW)
+    message = treasure_message(
+        channel="season4", server_id=580, sites=[_site()], now=NOW, slot=SLOT
+    )
     assert message is not None
     answers = {
         "seasons": [_season(TREASURE_SEASON_ID)],
         "season_sites_live": [_site()],
         "notification_outbox": [{"body": message.body, "vars": None}],
     }
-    assert _worker(answers).treasure_candidates(ROUTING) == []
+    assert _worker(answers).treasure_candidates(ROUTING, BEFORE) == []
 
 
 def _three_servers() -> list[Row]:
@@ -235,7 +311,7 @@ def test_a_room_that_picked_servers_hears_only_about_those() -> None:
         "treasure_spots": {"enabled": True, "channel": "season4", "servers": [580, 581]}
     }
 
-    messages = worker.treasure_candidates(routing)
+    messages = worker.treasure_candidates(routing, BEFORE)
 
     assert [m.title for m in messages] == [
         "Large Treasure Spots · #580 · 1",
@@ -251,8 +327,8 @@ def test_an_empty_or_missing_pick_means_every_server() -> None:
         "treasure_spots": {"enabled": True, "channel": "season4", "servers": []}
     }
 
-    assert len(_worker(answers).treasure_candidates(ROUTING)) == 3
-    assert len(_worker(answers).treasure_candidates(empty)) == 3
+    assert len(_worker(answers).treasure_candidates(ROUTING, BEFORE)) == 3
+    assert len(_worker(answers).treasure_candidates(empty, BEFORE)) == 3
 
 
 def test_each_alliance_room_gets_its_own_pick() -> None:
@@ -266,7 +342,7 @@ def test_each_alliance_room_gets_its_own_pick() -> None:
         "treasure_spots": {"enabled": True, "channel": "season4", "servers": [580]}
     }
 
-    messages = worker.treasure_candidates(routing)
+    messages = worker.treasure_candidates(routing, BEFORE)
 
     assert [(m.channel, m.title) for m in messages] == [
         ("season4", "Large Treasure Spots · #580 · 1"),
@@ -300,7 +376,7 @@ def test_a_malformed_pick_falls_back_to_every_server() -> None:
 
 def test_a_row_without_a_game_coordinate_is_left_out_not_guessed() -> None:
     message = treasure_message(
-        channel="season4", server_id=580, sites=[_site(game_x=None)], now=NOW
+        channel="season4", server_id=580, sites=[_site(game_x=None)], now=NOW, slot=SLOT
     )
 
     assert message is None
