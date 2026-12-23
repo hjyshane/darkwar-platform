@@ -217,6 +217,31 @@
       "verdict": "유망 — Ice Pit의 Tundra Titan 피해 랭킹으로 추정"
     },
     {
+      "command": "alliance.declare.war.get",
+      "status": "promoted",
+      "verdict": "승격 — 도시 선전포고 시각 (2026-12-22 · 파서 1.0.0, 0421)"
+    },
+    {
+      "command": "push.new.alliance.declare.war",
+      "status": "hold",
+      "verdict": "보류 — 새 선전포고 알림 (2026-12-22)"
+    },
+    {
+      "command": "get.fortress.activity.info",
+      "status": "hold",
+      "verdict": "보류 — 요새전, 시각은 여기 없다 (2026-12-22)"
+    },
+    {
+      "command": "get.server.world.info",
+      "status": "promising",
+      "verdict": "유망 — 요새전의 배정된 시각 (2026-12-22)"
+    },
+    {
+      "command": "user.get.act.boss.march",
+      "status": "rejected",
+      "verdict": "기각 — 연맹 시각이 아니다 (2026-12-22)"
+    },
+    {
       "command": "user.get.shop.info",
       "status": "promoted",
       "verdict": "승격 완료 (2026-10-03 · 파서 1.0.0, 0215)"

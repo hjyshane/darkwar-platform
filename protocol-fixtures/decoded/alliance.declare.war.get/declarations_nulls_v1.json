@@ -1,0 +1,27 @@
+{
+  "observation_id": "5d0c1f0e-2f5b-5c54-9d1c-6c1f3a1f0421",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "alliance.declare.war.get",
+  "captured_at": "2026-11-11T21:11:12.561677+00:00",
+  "collected_from_server_id": 580,
+  "payload": {
+    "_id": 225,
+    "_time": 145,
+    "infos": [
+      {
+        "aId": "000000000000000000000000000000a1",
+        "alAbbr": null,
+        "alIcon": "8;8;2;8",
+        "alName": null,
+        "anno": null,
+        "content": "84",
+        "et": null,
+        "st": 1794448800000,
+        "state": null,
+        "type": null,
+        "uuid": null
+      }
+    ]
+  },
+  "schema_version": 1
+}

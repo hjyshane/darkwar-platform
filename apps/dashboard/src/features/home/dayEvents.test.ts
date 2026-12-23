@@ -116,6 +116,24 @@ describe('what Home lists for a day', () => {
     expect(titles(TUE, { seasons: [{ ...season, id: 5 }] })).toEqual([]);
   });
 
+  it('lists our war on a city at the hour the attack opens, on that day only', () => {
+    const captured = [
+      {
+        id: 'city',
+        title: 'City attack: Lv 1 (501, 946)',
+        startsAt: '2026-12-23T14:00:00Z',
+        endsAt: '2026-12-24T02:00:00Z',
+      },
+    ];
+    expect(titles(TUE, { captured })).toEqual([]);
+    expect(dayEvents(WED, { ...none, captured }, NOW)).toEqual([
+      expect.objectContaining({
+        title: 'City attack: Lv 1 (501, 946)',
+        times: ['2026-12-23T14:00:00Z'],
+      }),
+    ]);
+  });
+
   it("leaves out what is over and the other team's Black Gold", () => {
     const captured = [
       { id: 'a', title: 'Frankie 1', startsAt: '2026-12-22T03:00:00Z', endsAt: null },

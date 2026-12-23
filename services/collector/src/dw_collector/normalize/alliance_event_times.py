@@ -1,6 +1,6 @@
 """The times an alliance chose for its weekly events -> alliance_event_times.
 
-Four events happen at the alliance's own hour, and the game tells every
+Five events happen at the alliance's own hour, and the game tells every
 logged-in member when:
 
   zombie_siege  monster.siege.activity.info    `siegeST`, the siege's start
@@ -12,6 +12,9 @@ logged-in member when:
                 alliances, whatever the season calls it (Furnace Fury, Soulstone
                 Scramble). It comes with every login, before the war as well as
                 after it, and names no event: the database titles it by season.
+  city_war      alliance.declare.war.get       every declaration of war on a city
+                the server knows of: `st`, when the attack opens, and `et`, twelve
+                hours later. One row per declaration; the slot is the city's id.
 
 Verified against what the alliance set on 2026-10-08 (server time, UTC-2): the
 siege at 11:30 (13:30 UTC), Frankie (bio_mutant) at 00:30 and 13:00, Black Gold
@@ -26,7 +29,12 @@ account that was logged in (0249). A war also carries `avoidWarInfo`, the hours
 the alliance refuses to fight, stamped to the millisecond when it set them. That
 stamp tells alliances apart, so 0420 falls back on it when the login response
 itself was not captured. Black Gold's payload names both alliances,
-and our own is the one in every team's matchup (black_gold_activity).
+and our own is the one in every team's matchup (black_gold_activity). A city
+declaration names the alliance that DECLARED (`aId`), never the one that holds
+the city, and the list has every alliance's. The row carries that id and no
+alliance reference: a reference would have the sync create an alliance for each
+stranger, on a server the response does not give. 0421 looks the id up instead,
+and only our own alliances' declarations reach a board.
 
 Times are epoch ms. One row per distinct time: the key hashes the event, slot
 and instants, so every login that sees the same pick is one row, and a moved
@@ -68,10 +76,12 @@ def time_row(
     prep_ms: int | None = None,
     *,
     alliance: dict[str, Any] | None = None,
+    alliance_external_id: str | None = None,
     extra: dict[str, Any] | None = None,
 ) -> list[NormalizedRow]:
     """One row, or none when the start is missing, absurd or far from now.
-    `extra` goes into `raw`, and so into the key."""
+    `extra` goes into `raw`, and so into the key. `alliance` also makes the sync
+    find or create that alliance; `alliance_external_id` only names it."""
     if starts_ms is None:
         return []
     captured = observation.captured_at
@@ -82,6 +92,8 @@ def time_row(
     raw = {"event": event_key, "slot": slot, "start": starts_ms, "end": ends_ms, "prep": prep_ms}
     if extra is not None:
         raw |= extra
+    if alliance is not None:
+        alliance_external_id = alliance.get("external_id")
     key = entry_idempotency_key(
         observation, f"time:{event_key}:{slot}", str(starts_ms), raw, key_command=KEY_COMMAND
     )
@@ -103,7 +115,7 @@ def time_row(
                 "prep_at": None if prep_ms is None else _at(prep_ms),
                 "starts_at": _at(starts_ms),
                 "ends_at": None if ends_ms is None else _at(ends_ms),
-                "alliance_external_id": None if alliance is None else alliance.get("external_id"),
+                "alliance_external_id": alliance_external_id,
             },
             entity_refs={} if alliance is None else {"alliance": alliance},
         )
@@ -159,6 +171,53 @@ def normalize_war(observation: Observation) -> list[NormalizedRow]:
         _ms(payload.get("readyTime")),
         extra={"avoid_set_at": stamp, "seen_at": seen},
     )
+
+
+def _city(value: Any) -> int | None:
+    """A city id: digits in a string, as the game sends it."""
+    if not isinstance(value, str) or not (value.isascii() and value.isdigit()):
+        return None
+    return int(value) or None
+
+
+@register("alliance.declare.war.get")
+def normalize_city_wars(observation: Observation) -> list[NormalizedRow]:
+    """Each declaration of war on a city, whoever declared it.
+
+    The game's id for the declaration (`uuid`) goes into the key: the same city
+    declared on again is a new row, the same declaration seen at the next login
+    is not.
+    """
+    infos = observation.payload.get("infos")
+    out: list[NormalizedRow] = []
+    for info in infos if isinstance(infos, list) else []:
+        if not isinstance(info, dict):
+            continue
+        city = _city(info.get("content"))
+        declarer = info.get("aId")
+        if city is None or not isinstance(declarer, str) or not declarer:
+            continue
+        uuid = info.get("uuid")
+        out.extend(
+            time_row(
+                observation,
+                "city_war",
+                city,
+                _ms(info.get("st")),
+                _ms(info.get("et")),
+                alliance_external_id=declarer,
+                extra={
+                    "declaration": None if uuid is None else str(uuid),
+                    "alliance": declarer,
+                    "tag": info.get("alAbbr"),
+                    "name": info.get("alName"),
+                    "note": info.get("anno"),
+                    "state": info.get("state"),
+                    "type": info.get("type"),
+                },
+            )
+        )
+    return out
 
 
 def black_gold_rows(

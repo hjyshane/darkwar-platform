@@ -321,6 +321,12 @@ describe('useUnplacedPicks', () => {
     ]);
   });
 
+  test("leaves out other alliances' city declarations", async () => {
+    const { result } = renderHook(() => useUnplacedPicks(581), { wrapper });
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    expect(ops('alliance_event_times')[0]).toContainEqual(['neq', ['event_key', 'city_war']]);
+  });
+
   test('with the server unknown, every unplaced pick is asked for', async () => {
     const { result } = renderHook(() => useUnplacedPicks(null), { wrapper });
     await waitFor(() => expect(result.current.data).toBeDefined());

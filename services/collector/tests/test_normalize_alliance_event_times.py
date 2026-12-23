@@ -17,6 +17,7 @@ from tests.conftest import load_observation
 SIEGE = "monster.siege.activity.info/siege_v1.json"
 BOSS = "get.alliance.boss.activity.info.new/boss_v1.json"
 WAR = "get.declare.war.info/war_v1.json"
+CITY_WARS = "alliance.declare.war.get/declarations_v1.json"
 BLACK_GOLD = "dragon.activity.info/team_a_not_yet_fought_v1.json"
 SERVER = timedelta(hours=-2)
 
@@ -78,6 +79,61 @@ def test_last_seasons_war_is_not_news() -> None:
         update={"captured_at": observation.captured_at + timedelta(days=30)}
     )
     assert alliance_event_times.normalize_war(stale) == []
+
+
+def test_every_city_declaration_is_a_row_named_by_who_declared_it() -> None:
+    observation = load_observation(CITY_WARS)
+    rows = alliance_event_times.normalize_city_wars(observation)
+
+    assert registry.get("alliance.declare.war.get") is alliance_event_times.normalize_city_wars
+    assert {r.target_table for r in rows} == {"alliance_event_times"}
+    # The slot is the city, so two cities never move each other's entry.
+    assert [(r.row["event_key"], r.row["slot"]) for r in rows] == [
+        ("city_war", 84),
+        ("city_war", 86),
+        ("city_war", 9),
+        ("city_war", 47),
+    ]
+    assert len({r.idempotency_key for r in rows}) == 4
+    assert server_clock(rows[0].row["starts_at"]) == "11-12 00:00"
+    assert server_clock(rows[0].row["ends_at"]) == "11-12 12:00"
+    assert datetime.fromisoformat(rows[0].row["starts_at"]) > observation.captured_at
+    ids = [info["aId"] for info in observation.payload["infos"]]
+    assert [r.row["alliance_external_id"] for r in rows] == ids
+    # A reference would make the sync create an alliance for every stranger.
+    assert all(r.entity_refs == {} for r in rows)
+    assert rows[0].row["raw"]["tag"] == "OURS"
+
+
+def test_a_declaration_is_one_row_until_the_city_is_declared_on_again() -> None:
+    observation = load_observation(CITY_WARS)
+    later = observation.model_copy(
+        update={"captured_at": observation.captured_at + timedelta(hours=1)}
+    )
+    keys = [r.idempotency_key for r in alliance_event_times.normalize_city_wars(observation)]
+    assert [r.idempotency_key for r in alliance_event_times.normalize_city_wars(later)] == keys
+
+    first = observation.payload["infos"][0]
+    again = {"infos": [{**first, "uuid": first["uuid"] + 1}, {**first, "aId": "f" * 32}]}
+    others = alliance_event_times.normalize_city_wars(
+        observation.model_copy(update={"payload": again})
+    )
+    # Declared again at the same hour, and by another alliance at the same hour.
+    assert len({keys[0], *(r.idempotency_key for r in others)}) == 3
+
+
+def test_a_declaration_with_little_or_nothing_to_read() -> None:
+    (row,) = alliance_event_times.normalize_city_wars(
+        load_observation("alliance.declare.war.get/declarations_nulls_v1.json")
+    )
+    assert row.row["ends_at"] is None
+    assert row.row["raw"]["declaration"] is None
+    malformed = load_observation("alliance.declare.war.get/declarations_malformed_v1.json")
+    assert len(malformed.payload["infos"]) == 8
+    assert alliance_event_times.normalize_city_wars(malformed) == []
+    for payload in ({"infos": []}, {"infos": None}, {}):
+        empty = malformed.model_copy(update={"payload": payload})
+        assert alliance_event_times.normalize_city_wars(empty) == []
 
 
 def test_the_siege_starts_when_the_alliance_said() -> None:

@@ -288,6 +288,8 @@ export function useUnplacedPicks(serverId: number | null) {
           'snapshot_id, event_key, slot, starts_at, ends_at, captured_at, collected_from_server_id',
         )
         .is('alliance_id', null)
+        // A city declaration names its alliance (0421): unplaced means a stranger's.
+        .neq('event_key', 'city_war')
         .gte('captured_at', new Date(Date.now() - AHEAD_MS).toISOString());
       if (serverId !== null) {
         query = query.eq('collected_from_server_id', serverId);
