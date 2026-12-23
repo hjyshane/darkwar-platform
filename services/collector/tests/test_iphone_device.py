@@ -1,7 +1,8 @@
-"""PmdBackend.launch must not restart a game that is already running."""
+"""PmdBackend: which phones count, and not restarting a game that is running."""
 
 from __future__ import annotations
 
+import json
 import subprocess
 from typing import Any
 
@@ -50,3 +51,36 @@ def test_force_restarts_even_a_running_game(monkeypatch: pytest.MonkeyPatch) -> 
 
     assert PmdBackend("pmd").launch("com.x", force=True) is True
     assert calls == ["launch"]
+
+
+def _listed(monkeypatch: pytest.MonkeyPatch, rows: list[dict[str, str]]) -> None:
+    def run(argv: list[str], **_: Any) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess(argv, 0, json.dumps(rows).encode(), b"")
+
+    monkeypatch.setattr(subprocess, "run", run)
+
+
+def test_a_phone_seen_only_over_wifi_is_not_capturable(monkeypatch: pytest.MonkeyPatch) -> None:
+    _listed(monkeypatch, [{"UniqueDeviceID": "A", "ConnectionType": "Network"}])
+
+    assert PmdBackend("pmd").devices() == []
+    assert PmdBackend("pmd", udid="A").devices() == []
+
+
+def test_a_plugged_in_phone_also_on_wifi_is_listed_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    _listed(
+        monkeypatch,
+        [
+            {"UniqueDeviceID": "A", "ConnectionType": "Network"},
+            {"UniqueDeviceID": "A", "ConnectionType": "USB"},
+            {"UniqueDeviceID": "B", "ConnectionType": "Network"},
+        ],
+    )
+
+    assert PmdBackend("pmd").devices() == ["A"]
+
+
+def test_a_row_without_a_connection_type_still_counts(monkeypatch: pytest.MonkeyPatch) -> None:
+    _listed(monkeypatch, [{"UniqueDeviceID": "A"}])
+
+    assert PmdBackend("pmd").devices() == ["A"]

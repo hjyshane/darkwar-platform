@@ -248,6 +248,8 @@ uv run dw-collector sync
 폰이 **꽂혀 있는 동안** 캡처 → 읽기 → 업로드가 이어진다. 어느 폰이든, 몇 대든 같다 —
 USB에 보이는 폰마다 캡처가 하나씩 붙고, 뽑았다 꽂으면 알아서 이어진다. 폰이 없는 동안은
 아무것도 수집되지 않는다.
+와이파이로만 보이는 폰은 없는 폰으로 친다(2026-12-22) — iOS가 캡처를 USB로만 내준다.
+케이블 없이 받는 방법은 `iphone-wifi-capture.md`.
 
 `dw-iphone` 프로세스 하나가 전체다: 폰별 캡처, 그리고 자식으로 `ingest-dir
 --delete-ingested`와 `dw-sync`. 자식은 부모가 어떻게 죽어도 같이 죽는다(Windows는 job

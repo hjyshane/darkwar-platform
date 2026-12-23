@@ -88,6 +88,11 @@ class PmdBackend:
         Windows lists the phone as a USB device long after usbmux has dropped
         it, so this asks usbmux and not the device manager. An error and an
         empty list mean the same thing to the caller: not capturable now.
+
+        A phone on the same Wi-Fi is listed too, as "Network", but iOS serves
+        pcapd over USB only: every capture on it dies, and each retry could
+        open the game on a phone nobody plugged in. It does not count. When a
+        phone is on both, the tool itself picks USB for the same UDID.
         """
         try:
             done = subprocess.run(
@@ -101,7 +106,11 @@ class PmdBackend:
         except (OSError, subprocess.SubprocessError, ValueError) as exc:
             log.warning("iphone.usbmux_failed", error=str(exc))
             return []
-        found = [str(r["UniqueDeviceID"]) for r in rows if "UniqueDeviceID" in r]
+        found = [
+            str(r["UniqueDeviceID"])
+            for r in rows
+            if "UniqueDeviceID" in r and r.get("ConnectionType") != "Network"
+        ]
         if self._udid:
             found = [u for u in found if u == self._udid]
         return found
