@@ -46,7 +46,21 @@ COLLECTOR_WINDOW = "collector"
 COLLECTOR_WINDOWS: dict[str, str] = {
     COLLECTOR_WINDOW: "CBFW",
     "lostidas": "ACE",
+    # The same BlueStacks instance as lostidas (Pie64_2), under the title it has
+    # on the main PC since. Allowed by the owner on 2026-12-23 (ADR-0003).
+    "pagoda": "ACE",
 }
+
+
+#: Windows that may only be looked through: accounts that are played by hand.
+#: Moving the map camera is all automation does there (ADR-0003).
+SCAN_ONLY = frozenset({"pagoda"})
+#: The `dw-ui-worker` commands such a window accepts.
+SCAN_ONLY_COMMANDS = frozenset({"devices", "screenshot", "map-scan"})
+
+
+def is_scan_only(title: str) -> bool:
+    return title.strip().lower() in SCAN_ONLY
 
 
 def automatable(title: str) -> str:

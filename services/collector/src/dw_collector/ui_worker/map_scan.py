@@ -89,6 +89,8 @@ def _sweep(screen: ChoreScreen, targets: Sequence[Target], *, from_corner: bool)
         if from_corner:
             screen.client.tap(*corner)
             screen.pause(PACE)
+        # Several taps go by between looks; somebody may sit down in between.
+        screen.yield_to_operator()
         screen.client.tap(*minimap_point(target.x, target.y))
         screen.pause(PACE)
 

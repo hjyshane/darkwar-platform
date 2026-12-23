@@ -74,6 +74,9 @@ BlueStacks 매크로 `579_580_scan`·`579580_scan`을 대신한다. 코드: `ui_
 - 판정은 저널로만 한다. 캡처가 멈춰 있으면 `the journal is behind`가 나오고 종료 코드 1. `chore`와 달리 실패해도 꺼지지 않는다.
 - 줌아웃(viewLvl 1)에는 **시즌 건물(맵 종류 6)이 오지 않는다.** 매크로도 줌아웃에 실패했을 때만 받았다.
 - 예약은 `scripts/windows/register-chores.ps1`의 `DarkWar-MapScan`, 로그는 `C:\DW_data\logs\map-scan.log`.
+- **둘로 나눔(2026-12-23):** Pagoda가 매시 :45에 579만 읽는다(`--instance pagoda map-scan --servers 579`, 작업
+  `DarkWar-MapScanPagoda`, 로그 `map-scan-pagoda.log`). collector는 :03에 `--skip-fresh-minutes 30`으로, 579의 70곳이
+  최근 30분 안에 모두 저널에 있으면 580만 읽는다. Pagoda가 못 읽었으면 collector가 579도 읽으므로 빈 시간이 없다.
 
 ## 게임 업데이트로 화면이 바뀌면
 

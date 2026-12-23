@@ -126,6 +126,10 @@ class OutOfTimeError(RuntimeError):
     """The run's time is up. No step goes on or is retried: a macro needs the screen."""
 
 
+class InUseError(RuntimeError):
+    """Somebody is at the emulator. The run stops and leaves the screen to them."""
+
+
 class ChoreScreen(GotoScreen):
     def __init__(
         self,
@@ -136,10 +140,13 @@ class ChoreScreen(GotoScreen):
         clock: Callable[[], float] = time.monotonic,
         capture: Callable[[], Frame] | None = None,
         budget: float = float("inf"),
+        in_use: Callable[[], str | None] = lambda: None,
     ) -> None:
         super().__init__(client, shots=shots, sleep=sleep, capture=capture)
         self._clock = clock
         self._stop_at = clock() + budget
+        self._in_use = in_use
+        self.hands_off = False
         #: Kept across attempts, so a second one finishes the run, not restarts it.
         self._refreshes = 0
 
@@ -148,8 +155,13 @@ class ChoreScreen(GotoScreen):
             msg = "out of time; stopped so the next macro has the screen"
             raise OutOfTimeError(msg)
 
+    def yield_to_operator(self) -> None:
+        if (reason := self._in_use()) is not None:
+            raise InUseError(reason)
+
     def frame(self) -> Frame:
         # Every tap follows a look, so stopping here stops all of them.
+        self.yield_to_operator()
         self._check_time()
         # A screenshot changes nothing, so one the emulator sat on is asked for
         # again: on 2026-12-23 a single 20 s hang ended a run of four boards.

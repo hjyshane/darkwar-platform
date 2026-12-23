@@ -42,7 +42,10 @@ $chores = @(
     @{ Name = 'DarkWar-ChoreAlliance'; Log = 'chore-alliance'; Command = 'chore alliance'; Start = '00:20'; Hours = 4 }
     @{ Name = 'DarkWar-ChoreCamp';     Log = 'chore-camp';     Command = 'chore camp';     Start = '01:14'; Hours = 8 }
     @{ Name = 'DarkWar-ChoreTrucks';   Log = 'chore-trucks';   Command = 'chore trucks';   Start = '00:14'; Hours = 4 }
-    @{ Name = 'DarkWar-MapScan';       Log = 'map-scan';       Command = 'map-scan';       Start = '00:03'; Hours = 1 }
+    @{ Name = 'DarkWar-MapScan';       Log = 'map-scan';       Command = 'map-scan --skip-fresh-minutes 30'; Start = '00:03'; Hours = 1 }
+    # Pagoda reads 579 at :45, clear of its own macros (:04, :07, :20, :37). When
+    # it is closed, in use or fails, the scan above reads 579 at :03 instead.
+    @{ Name = 'DarkWar-MapScanPagoda'; Log = 'map-scan-pagoda'; Command = '--instance pagoda map-scan --servers 579'; Start = '00:45'; Hours = 1 }
     @{ Name = 'DarkWar-ChoreCenters';  Log = 'chore-centers';  Command = 'chore centers';  Start = '02:24'; Hours = 4 }
     # The boards as they stand at the end of the game day (21:00 Eastern in
     # winter). Waits longer for a free screen: the day has no second chance. Even

@@ -18,7 +18,7 @@ import subprocess
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated
 
@@ -34,6 +34,11 @@ from dw_collector.ui_worker import zoom as zoom_mod
 from dw_collector.ui_worker.adb import AdbClient, AdbError, list_devices, wait_for_serial
 from dw_collector.ui_worker.guard import AdbGuardError, AdbPolicy
 from dw_collector.ui_worker.idle import IdlePolicy
+from dw_collector.ui_worker.instances import (
+    COLLECTOR_WINDOW,
+    SCAN_ONLY_COMMANDS,
+    is_scan_only,
+)
 from dw_collector.ui_worker.routine import Routine
 from dw_collector.ui_worker.runner import RoutineRunner
 
@@ -60,18 +65,27 @@ _instance: str | None = None
 
 @app.callback()
 def _bootstrap(
+    ctx: typer.Context,
     instance: Annotated[
         str | None,
         typer.Option(
             "--instance",
             envvar="DW_UI_INSTANCE",
-            help="scanning window to drive (collector, lostidas); default: as configured",
+            help="scanning window to drive (collector, pagoda, lostidas); default: as configured",
         ),
     ] = None,
 ) -> None:
     global _instance
     load_env_file()
     _instance = instance.strip() if instance and instance.strip() else None
+    if (
+        _instance is not None
+        and is_scan_only(_instance)
+        and ctx.invoked_subcommand not in SCAN_ONLY_COMMANDS
+    ):
+        allowed = ", ".join(sorted(SCAN_ONLY_COMMANDS))
+        typer.echo(f"{_instance!r} is played by hand; only {allowed} run there", err=True)
+        raise typer.Exit(code=2)
 
 
 def _policy_for_serial_commands(adb: str) -> AdbPolicy:
@@ -1059,6 +1073,14 @@ def _one_chore_at_a_time(path: Path, wait: float) -> Iterator[None]:
         lock.close()
 
 
+def _screen_lock(state_dir: Path) -> Path:
+    """The lock for the window this run drives: each window is a screen of its own."""
+    window = (_instance or COLLECTOR_WINDOW).lower()
+    return state_dir / (
+        "chores.lock.db" if window == COLLECTOR_WINDOW else f"chores-{window}.lock.db"
+    )
+
+
 def _seconds_to_scan(now: datetime) -> float:
     """Time until the hourly BlueStacks scan macro needs the screen; 0 while it does.
 
@@ -1102,13 +1124,16 @@ def chore(
     if name not in COMMANDS:
         typer.echo(f"unknown chore {name!r}; one of: {', '.join(COMMANDS)}", err=True)
         raise typer.Exit(code=2)
+    if (_instance or COLLECTOR_WINDOW).lower() != COLLECTOR_WINDOW:
+        typer.echo(f"chores run on the collector only, not {_instance!r} (ADR-0003)", err=True)
+        raise typer.Exit(code=2)
     policy, target = _resolve(adb)
     client = AdbClient(policy=policy, serial=target, executable=adb)
     time.sleep(random.uniform(0.0, jitter))
     state_dir = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db")).parent
     state_dir.mkdir(parents=True, exist_ok=True)
     try:
-        with _one_chore_at_a_time(state_dir / "chores.lock.db", CHORE_LOCK_SECONDS):
+        with _one_chore_at_a_time(_screen_lock(state_dir), CHORE_LOCK_SECONDS):
             _wait_for_idle(wait_for_idle_seconds)
             _do_chore(client, name, state_dir, shots or state_dir / "ui-shots", enable)
     except sqlite3.OperationalError as exc:
@@ -1118,6 +1143,7 @@ def chore(
 
 #: Two servers take about 4 minutes.
 MAP_SCAN_BUDGET_SECONDS = 540.0
+FRESH_LOOKBACK_ROWS = 100_000
 
 
 def _map_scan_budget(now: datetime) -> float:
@@ -1145,11 +1171,18 @@ def map_scan(
     jitter: Annotated[
         float, typer.Option(help="wait a random time up to this many seconds first")
     ] = 0.0,
+    skip_fresh_minutes: Annotated[
+        float, typer.Option(help="leave out a server read whole within this many minutes")
+    ] = 0.0,
 ) -> None:
     """Read whole server maps by tapping the minimap; see map_scan.py.
 
     Replaces the BlueStacks macros 579_580_scan and 579580_scan. Take both off
     the BlueStacks schedule before scheduling this, or both will tap.
+
+    Two windows share the work: `--instance pagoda map-scan --servers 579`, and
+    the collector with --skip-fresh-minutes. When Pagoda is closed, in use or
+    fails, 579 is not fresh and the collector reads it as before.
 
     What was read is judged from the journal, not from the taps. There is no
     switch-off after repeated failures, unlike `chore`: this only looks, and a
@@ -1169,7 +1202,13 @@ def map_scan(
     state_dir = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db")).parent
     journal = _open_journal(db)
     try:
-        with _one_chore_at_a_time(state_dir / "chores.lock.db", CHORE_LOCK_SECONDS):
+        with _one_chore_at_a_time(_screen_lock(state_dir), CHORE_LOCK_SECONDS):
+            fresh = _fresh_servers(journal, wanted, skip_fresh_minutes)
+            for server in fresh:
+                typer.echo(f"  --   {server}: read whole within {skip_fresh_minutes:.0f} min")
+            wanted = [server for server in wanted if server not in fresh]
+            if not wanted:
+                return
             _wait_for_idle(wait_for_idle_seconds)
             _do_map_scan(client, wanted, journal, state_dir / "ui-shots", verify_seconds)
     except sqlite3.OperationalError as exc:
@@ -1182,11 +1221,24 @@ def map_scan(
         journal.close()
 
 
+def _fresh_servers(journal: Journal, servers: list[int], minutes: float) -> list[int]:
+    """The servers whose every place was read in the last `minutes`, by any window."""
+    from dw_collector.ui_worker import goto as goto_mod
+
+    if minutes <= 0:
+        return []
+    since = datetime.now(UTC) - timedelta(minutes=minutes)
+    # 18,000 rows an hour on 2026-12-23; the floor only keeps the read short.
+    mark = max(0, journal.watermark() - FRESH_LOOKBACK_ROWS)
+    seen = goto_mod.parse_landings(journal.payloads_after(mark, goto_mod.MAP_COMMAND, since))
+    return [s for s in servers if not goto_mod.unreached(goto_mod.plan_server(s), seen)]
+
+
 def _do_map_scan(
     client: AdbClient, servers: list[int], journal: Journal, shots: Path, verify_seconds: float
 ) -> None:
     from dw_collector.ui_worker import goto as goto_mod
-    from dw_collector.ui_worker.chores import GRACE, ChoreScreen, OutOfTimeError
+    from dw_collector.ui_worker.chores import GRACE, ChoreScreen, InUseError, OutOfTimeError
     from dw_collector.ui_worker.goto_screen import ScreenError
     from dw_collector.ui_worker.map_scan import go_home, scan
 
@@ -1200,17 +1252,26 @@ def _do_map_scan(
         return goto_mod.unreached(targets, seen)
 
     started = time.monotonic()
-    screen = ChoreScreen(client, shots=shots, budget=_map_scan_budget(datetime.now()))
+    screen = ChoreScreen(
+        client, shots=shots, budget=_map_scan_budget(datetime.now()), in_use=_in_use
+    )
     home = False
     try:
         missing, problems = scan(screen, servers, unread)
+    except InUseError as exc:
+        # Not even the way home: the screen is the player's now.
+        screen.hands_off = True
+        typer.echo(f"STOPPED: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
     finally:
         # Also after an adb error: the next macro expects the own server's map.
         screen.grant(GRACE)
         try:
-            go_home(screen)
-            home = True
+            if not screen.hands_off:
+                go_home(screen)
+                home = True
         except (
+            InUseError,
             ScreenError,
             OutOfTimeError,
             AdbGuardError,
@@ -1231,6 +1292,15 @@ def _do_map_scan(
     typer.echo(f"map-scan: {time.monotonic() - started:.0f}s")
     if missing or not home:
         raise typer.Exit(code=1)
+
+
+def _in_use() -> str | None:
+    """Why the screen is the operator's right now, or None."""
+    idle = IdlePolicy.from_env()
+    if idle is None:
+        return None
+    state = idle.contends()
+    return None if state.is_idle else state.reason
 
 
 def _wait_for_idle(seconds: float) -> None:
