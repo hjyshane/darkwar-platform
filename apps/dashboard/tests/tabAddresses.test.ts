@@ -193,6 +193,7 @@ describe('sidebar tabs for the alliance screens', () => {
         ['Planner', '#/planner', true],
         ['Siege simulator', '#/siege-sim', false],
         ['Merchant builder', '#/merchant-builder', false],
+        ['Kill day radar', '#/kill-day', false],
         ['Text studio', '#/text-studio', false],
       ]);
     }
@@ -211,6 +212,13 @@ describe('sidebar tabs for the alliance screens', () => {
     ]);
     expect(routeFromHash('#/merchant-builder')).toBe('tradeShop');
     expect(routeFromHash('#/trade-shop')).toBe('tradeShop');
+    // The Kill day radar (2026-12-23), where its push alerts open.
+    const radar = under(base({ route: 'killDay' }));
+    expect(radar?.current).toBe(true);
+    expect(radar?.children?.filter((child) => child.current).map((child) => child.href)).toEqual([
+      '#/kill-day',
+    ]);
+    expect(routeFromHash('#/kill-day')).toBe('killDay');
     // And the Text studio (2026-12-21).
     const studio = under(base({ route: 'textStudio' }));
     expect(studio?.current).toBe(true);

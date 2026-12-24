@@ -1,0 +1,48 @@
+/* The Kill day radar. Tokens from index.css only. Imported from KillDayPage,
+ * never from index.css. */
+
+.kill-day__when {
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.kill-day__hint {
+  background: var(--warn-bg);
+  border-radius: var(--radius-md);
+  color: var(--warn-fg);
+  padding: var(--space-2) var(--space-3);
+}
+
+.kill-day__hint a {
+  color: inherit;
+}
+
+.kill-day__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.kill-day__note {
+  font-size: var(--text-sm);
+  margin: var(--space-2) 0;
+}
+
+/* A phone scrolls the table sideways rather than folding a time over three lines. */
+.kill-day__table td {
+  white-space: nowrap;
+}
+
+.kill-day__open {
+  color: var(--danger-fg);
+  font-weight: 600;
+}
+
+.kill-day__open .subtle {
+  font-weight: 400;
+}
+
+.kill-day__moved {
+  display: block;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}

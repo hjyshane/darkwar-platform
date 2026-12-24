@@ -24,7 +24,7 @@ export function pushSupport(win: Window = window): PushSupport {
     : 'ios-install';
 }
 
-export type PushTopic = 'base' | 'gift_key' | 'posts' | 'messages' | 'news';
+export type PushTopic = 'base' | 'gift_key' | 'posts' | 'messages' | 'news' | 'enemy';
 
 export interface PushStatus {
   on: boolean;
@@ -45,6 +45,10 @@ export function pushWords(t: Translate): Record<string, [string, string]> {
     shield_ending: [t('Shield ending: {name}'), t('It ends in {minutes} min.')],
     shield_ended: [t('Shield down: {name}'), t('It has just run out.')],
     shield_down: [t('Shield down: {name}'), t('Your base was seen without its shield.')],
+    enemy_ending: [t('Enemy shield ending: {name}'), t('It ends in {minutes} min. {by}')],
+    enemy_ended: [t('Enemy shield down: {name}'), t('It should have just run out. {by}')],
+    enemy_down: [t('Enemy shield down: {name}'), t('Seen without its shield. {by}')],
+    enemy_moved: [t('Enemy base moved: {name}'), t('It is now at {by}')],
     gift_key: [
       t('Gift Center key expired: {name}'),
       t('Your gift codes are waiting. Tap to link it again.'),
