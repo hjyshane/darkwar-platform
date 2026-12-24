@@ -39,7 +39,8 @@ DOG = Look("auto_radar_dog", (340, 40, 480, 160))
 
 _TARGET = (440, 1050, 640, 1230)
 #: What may be pressed at an event's place. Nothing else there is.
-HELP = Look("auto_radar_help", (480, 1050, 760, 1230))
+#: Higher where the ring has three buttons and not four.
+HELP = Look("auto_radar_help", (480, 980, 780, 1230))
 RESCUE = Look("auto_radar_rescue", _TARGET)
 SAMPLE = Look("auto_radar_sample", _TARGET)
 ADVENTURE = Look("auto_radar_adventure", _TARGET)

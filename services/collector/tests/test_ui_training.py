@@ -287,3 +287,20 @@ def test_another_open_tab_is_left_for_the_events_own() -> None:
     screen = ch.ChoreScreen(game, sleep=game.sleep, clock=lambda: game.now, capture=look)
     training.open_event(screen)
     assert len(game.taps) == 2
+
+
+def test_a_neighbours_card_is_dragged_away_and_not_tapped() -> None:
+    """In a hive a tap beside the card opened the next neighbour's."""
+    game = Game(set())
+    drags: list[tuple[int, ...]] = []
+    game.swipe = lambda *drag: drags.append(drag)  # type: ignore[method-assign]
+    card = Look(ch.MAP_TARGET.template, (490, 590, 0, 0))
+
+    def look() -> Frame:
+        game.now += 0.5
+        return Frame.from_image(_with(ch.ON_MAP if drags else card))
+
+    screen = ch.ChoreScreen(game, sleep=game.sleep, clock=lambda: game.now, capture=look)
+    screen.reach(ch.ON_MAP)
+    assert drags == [ch.CARD_AWAY]
+    assert game.taps == []
