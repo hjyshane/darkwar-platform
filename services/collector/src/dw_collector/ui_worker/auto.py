@@ -366,7 +366,8 @@ def season_boss(turn: Turn) -> Done:
     count = boss.open_card(turn.screen)
     if count is not None and count >= BOSS_ATTACKS_A_DAY:
         history.succeeded(BOSS_WAITS, now.timestamp(), 0.0)
-        return Done(f"all {BOSS_ATTACKS_A_DAY} are done", _tomorrow(now))
+        took = ", took the rewards" if boss.claim(turn.screen) else ""
+        return Done(f"all {BOSS_ATTACKS_A_DAY} are done{took}", _tomorrow(now))
     boss.go(turn.screen)
     # Not read, so one at a time: a fifth would cost energy for nothing.
     most = BOSS_ATTACKS_A_DAY - count if count is not None else 1

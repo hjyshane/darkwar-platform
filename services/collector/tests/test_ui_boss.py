@@ -34,6 +34,7 @@ class Game:
         self.out: dict[int, tuple[int, int, int]] = {}
         self.sent: list[int] = []
         self.strays: list[tuple[str, int, int]] = []
+        self.claimed = False
 
     def looks(self) -> list[tuple[Look | str, tuple[int, int]]]:
         def put(*looks: Look) -> list[tuple[Look | str, tuple[int, int]]]:
@@ -51,7 +52,8 @@ class Game:
         return put(
             *{
                 "map": (ch.ON_MAP, ch.EVENTS),
-                "page": (boss.GO,),
+                "page": (boss.GO, *((boss.CLAIMED,) if self.claimed else ())),
+                "congrats": (ch.CONGRATS,),
                 "there": (ch.ON_MAP, ch.EVENTS),
                 "boss": (boss.ATTACK,),
                 "squads": (last,),
@@ -100,6 +102,10 @@ class Game:
             self.out[self.picked] = (120, 225, 50)
             self.energy -= auto.BOSS_ENERGY
             self.at = "map" if self.moves else "there"
+        elif self.at == "page" and (x, y) == boss.REWARD and self.count == 4:
+            self.at, self.claimed = "congrats", True
+        elif self.at == "congrats":
+            self.at = "page"
         elif self.at == "map" and (x, y) == boss.BOSS_AT:
             pass  # empty land: the map had moved on
         else:
@@ -144,6 +150,14 @@ def test_as_many_squads_go_as_the_page_leaves_open(
     assert waits == (count != 4)
     # Done for the day, or looked at again once the squads have hit it.
     assert (done.next_in > 20 * 3600) == (count == 4)
+
+
+def test_the_rewards_are_taken_once(monkeypatch: pytest.MonkeyPatch, history: Schedule) -> None:
+    game = Game(4)
+    assert "took the rewards" in auto.season_boss(_turn(game, monkeypatch, history)).detail
+    game.at = "map"
+    assert "took" not in auto.season_boss(_turn(game, monkeypatch, history)).detail
+    assert game.sent == [] and game.strays == []
 
 
 def test_the_boss_is_found_again_when_the_map_moved_on(

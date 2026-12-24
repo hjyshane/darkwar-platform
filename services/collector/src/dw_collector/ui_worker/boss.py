@@ -16,12 +16,16 @@ from collections.abc import Callable
 
 from dw_collector.cloud.vision import Frame, Match
 from dw_collector.ui_worker.chores import EVENTS, EVENTS_TITLE, GLIMPSE, ON_MAP, ChoreScreen
+from dw_collector.ui_worker.dots import dismiss
 from dw_collector.ui_worker.goto_screen import Look
 from dw_collector.ui_worker.radar import MARCH_PAID
 
 #: The name up to its last letter, which changes with the day.
 CARD = Look("auto_boss_card", (60, 60, 760, 1740))
 GO = Look("auto_boss_go", (420, 1750, 660, 1880))
+#: One press on any of the three rewards takes them all, once four are counted.
+REWARD = (374, 1656)
+CLAIMED = Look("auto_boss_claimed", (200, 1500, 900, 1600))
 #: Where Go puts the boss, clear of the squads that march to it.
 BOSS_AT = (500, 840)
 ATTACK = Look("auto_boss_attack", (380, 1050, 560, 1230))
@@ -49,6 +53,17 @@ def open_card(screen: ChoreScreen) -> int | None:
     screen.client.tap(*card.center)
     screen.need(GO)
     return count
+
+
+def claim(screen: ChoreScreen) -> bool:
+    """Take the day's rewards from the open page; False if they were taken."""
+    screen.pause(1.0)
+    if screen.locate(CLAIMED) is not None:
+        return False
+    screen.client.tap(*REWARD)
+    dismiss(screen)
+    screen.need(CLAIMED)
+    return True
 
 
 def go(screen: ChoreScreen) -> None:
@@ -88,4 +103,16 @@ def attack(
     return True
 
 
-__all__ = ["ATTACK", "BOSS_AT", "CARD", "GET_ENERGY", "GO", "attack", "go", "open_card"]
+__all__ = [
+    "ATTACK",
+    "BOSS_AT",
+    "CARD",
+    "CLAIMED",
+    "GET_ENERGY",
+    "GO",
+    "REWARD",
+    "attack",
+    "claim",
+    "go",
+    "open_card",
+]
