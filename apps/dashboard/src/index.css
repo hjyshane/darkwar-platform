@@ -8496,6 +8496,8 @@ button.server-link {
 }
 
 .pan-map__window {
+  /* The picture's shape at zoom 1, or the window would grow with the sheet in it. */
+  aspect-ratio: 32323424 / 24407568;
   overflow: hidden;
   touch-action: none;
   cursor: grab;
@@ -8518,12 +8520,24 @@ button.server-link {
  * filter on it works on a picture of screen size, not on one 60,000px wide. */
 .pan-map__sheet .map-frame__image {
   width: calc(100% / var(--sheet-zoom, 1));
+  height: calc(100% / var(--sheet-zoom, 1));
+  object-fit: fill;
   transform: scale(var(--sheet-zoom, 1));
   transform-origin: 0 0;
 }
 
+/* A tile is 4 wide and 3 tall in the game (lib/tileShape.ts), and the picture's
+ * 3054 x 2554 world is not that shape, so it is stretched to it: the frame's
+ * aspect is 4/3 times the picture's own inset-corrected ratio, and the
+ * picture fills the frame rather than setting its height. MAP_INSET is in
+ * fractions of the picture, so every pin still lands where it did.
+ *
+ * On every map in this window, not the atlas alone: the picture is laid out at
+ * the window's size, so a frame that took its height from it stayed that tall
+ * while its width zoomed, and the dots left the ground they stand on. */
 .pan-map__sheet .map-frame {
   max-width: none;
+  aspect-ratio: 32323424 / 24407568;
 }
 
 /* Pins keep their size while the picture scales under them. */
@@ -8636,17 +8650,6 @@ button.server-link {
 
 .atlas .map-frame {
   background: var(--map-bg);
-  /* A tile is 4 wide and 3 tall in the game (lib/tileShape.ts), and the picture's
-   * 3054 x 2554 world is not that shape, so it is stretched to it: the frame's
-   * aspect is 4/3 times the picture's own inset-corrected ratio, and the
-   * picture fills the frame rather than setting its height. MAP_INSET is in
-   * fractions of the picture, so every pin still lands where it did. */
-  aspect-ratio: 32323424 / 24407568;
-}
-
-.atlas .map-frame__image {
-  height: calc(100% / var(--sheet-zoom, 1));
-  object-fit: fill;
 }
 
 .atlas .map-range label:has(input[type="checkbox"]) {
@@ -8963,7 +8966,6 @@ button.server-link {
 
 .atlas .pan-map__window {
   width: min(100cqw, calc(100cqh * 32323424 / 24407568));
-  aspect-ratio: 32323424 / 24407568;
   border-radius: 0;
 }
 
