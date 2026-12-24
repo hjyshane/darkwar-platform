@@ -14,6 +14,10 @@ const FALLBACK = {
   shield_ending: ['Shield ending: {name}', 'It ends in {minutes} min.'],
   shield_ended: ['Shield down: {name}', 'It has just run out.'],
   shield_down: ['Shield down: {name}', 'Your base was seen without its shield.'],
+  enemy_ending: ['Enemy shield ending: {name}', 'It ends in {minutes} min. {by}'],
+  enemy_ended: ['Enemy shield down: {name}', 'It should have just run out. {by}'],
+  enemy_down: ['Enemy shield down: {name}', 'Seen without its shield. {by}'],
+  enemy_moved: ['Enemy base moved: {name}', 'It is now at {by}'],
   gift_key: [
     'Gift Center key expired: {name}',
     'Your gift codes are waiting. Tap to link it again.',
@@ -40,6 +44,7 @@ function shape(data, now) {
   const left = typeof data.at === 'number' ? data.at * 1000 - now : null;
   if (data.kind === 'rally' && left === null) return 'rally_untimed';
   if (data.kind === 'shield_ending' && left !== null && left <= 0) return 'shield_ended';
+  if (data.kind === 'enemy_ending' && left !== null && left <= 0) return 'enemy_ended';
   return data.kind in FALLBACK ? data.kind : 'other';
 }
 

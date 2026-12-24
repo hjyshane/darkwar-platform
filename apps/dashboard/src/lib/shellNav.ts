@@ -226,6 +226,14 @@ function calculatorChildren(ctx: NavContext): NavChild[] {
             current: ctx.route === 'tradeShop',
             screen: true,
           },
+          // The duel opponent's bases on the kill day (0423).
+          {
+            key: '#/kill-day',
+            href: '#/kill-day',
+            label: t('Kill day radar'),
+            current: ctx.route === 'killDay',
+            screen: true,
+          },
           // The game's text codes (2026-12-21): a tool for anybody in the
           // alliance; the saved texts in it are the officers'.
           {
@@ -383,6 +391,7 @@ function buildCommunityNav(ctx: NavContext): NavGroup[] {
       ctx.route === 'siegeSim' ||
       ctx.route === 'tradeShop' ||
       ctx.route === 'sheets' ||
+      ctx.route === 'killDay' ||
       ctx.route === 'textStudio',
     children: calculatorChildren(ctx),
   }));
@@ -613,6 +622,7 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
                 route === 'siegeSim' ||
                 route === 'tradeShop' ||
                 route === 'sheets' ||
+                route === 'killDay' ||
                 route === 'textStudio',
             ),
             children: calculatorChildren(ctx),

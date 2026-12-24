@@ -3839,6 +3839,111 @@ export type Database = {
           },
         ]
       }
+      duel_matchups: {
+        Row: {
+          alliance_code: string | null
+          alliance_external_id: string
+          alliance_name: string | null
+          captured_at: string
+          collected_from_server_id: number
+          collector_id: string
+          created_at: string
+          fight_ends_at: string
+          fight_starts_at: string
+          idempotency_key: string
+          observation_id: string
+          opponent_code: string | null
+          opponent_external_id: string
+          opponent_name: string | null
+          opponent_server_id: number
+          parser_version: string
+          raw: Json
+          server_id: number
+          snapshot_id: string
+          source_command: string
+        }
+        Insert: {
+          alliance_code?: string | null
+          alliance_external_id: string
+          alliance_name?: string | null
+          captured_at: string
+          collected_from_server_id: number
+          collector_id: string
+          created_at?: string
+          fight_ends_at: string
+          fight_starts_at: string
+          idempotency_key: string
+          observation_id: string
+          opponent_code?: string | null
+          opponent_external_id: string
+          opponent_name?: string | null
+          opponent_server_id: number
+          parser_version: string
+          raw?: Json
+          server_id: number
+          snapshot_id: string
+          source_command: string
+        }
+        Update: {
+          alliance_code?: string | null
+          alliance_external_id?: string
+          alliance_name?: string | null
+          captured_at?: string
+          collected_from_server_id?: number
+          collector_id?: string
+          created_at?: string
+          fight_ends_at?: string
+          fight_starts_at?: string
+          idempotency_key?: string
+          observation_id?: string
+          opponent_code?: string | null
+          opponent_external_id?: string
+          opponent_name?: string | null
+          opponent_server_id?: number
+          parser_version?: string
+          raw?: Json
+          server_id?: number
+          snapshot_id?: string
+          source_command?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duel_matchups_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "duel_matchups_collected_from_server_id_fkey"
+            columns: ["collected_from_server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "duel_matchups_collector_id_fkey"
+            columns: ["collector_id"]
+            isOneToOne: false
+            referencedRelation: "collectors"
+            referencedColumns: ["collector_id"]
+          },
+          {
+            foreignKeyName: "duel_matchups_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "servers"
+            referencedColumns: ["server_id"]
+          },
+          {
+            foreignKeyName: "duel_matchups_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "world_sweep_coverage"
+            referencedColumns: ["server_id"]
+          },
+        ]
+      }
       event_attendance: {
         Row: {
           alliance_id: string | null
@@ -6451,6 +6556,33 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
         ]
+      }
+      kill_day_watches: {
+        Row: {
+          created_at: string
+          game_uid: number
+          told_down_at: string | null
+          told_ending_at: string | null
+          told_moved_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          game_uid: number
+          told_down_at?: string | null
+          told_ending_at?: string | null
+          told_moved_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          game_uid?: number
+          told_down_at?: string | null
+          told_ending_at?: string | null
+          told_moved_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       member_roster_current: {
         Row: {
@@ -13755,6 +13887,8 @@ export type Database = {
           server_id: number
         }[]
       }
+      kill_day_radar: { Args: { p_server_id: number }; Returns: Json }
+      kill_day_status: { Args: never; Returns: Json }
       leave_active_alliance: { Args: never; Returns: undefined }
       leave_alliance: { Args: never; Returns: undefined }
       linked_player_id: { Args: never; Returns: string }
@@ -14709,6 +14843,10 @@ export type Database = {
       set_gift_site_feed_enabled: {
         Args: { p_enabled: boolean }
         Returns: undefined
+      }
+      set_kill_day_watch: {
+        Args: { p_game_uid: number; p_on: boolean }
+        Returns: string
       }
       set_membership: {
         Args: {

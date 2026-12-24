@@ -25,6 +25,20 @@ Discord를 못 쓰는 멤버도 자기 폰·PC로 공격·쉴드 알림을 받�
   서버로 → `push_settle`. 실패는 1분 뒤 다시, 최대 3번. 404·410은 기기가 사라진 것이라 지운다.
 - **문구**: 서버는 사실만 보낸다. 페이지가 멤버 언어의 문구를 브라우저 캐시에 두고 `push-sw.js`가 채워 그린다.
 
+## 적 기지 알림 (0423)
+
+Kill day radar(`#/kill-day`)에서 멤버가 ☆로 표시한 기지만, 그 멤버에게만. 종류 스위치는 `enemy` 하나다.
+
+| 종류 | 조건 |
+|---|---|
+| `enemy_ending` | 쉴드가 10분 안에 끝남(끝나는 시각이 킬데이 안). 마지막 목격이 한 시간 안일 때만 |
+| `enemy_down` | 쉴드가 있던 기지가 쉴드 없이 보임. 필드가 아예 없으면 두 번째 목격에 |
+| `enemy_moved` | 킬데이 중 위치가 바뀜. 맞고 날아간 것과 텔레포트를 구별하지 못한다 |
+
+- 자체 cron `kill-day-radar`(매분)가 탐지하고 발송은 같은 길이다. 함수 `push`는 다시 배포하지 않는다.
+- 늦기는 맵 스캔 간격만큼 늦는다. 스캔이 없으면 알림도 없다.
+- 배포 뒤 사이트를 한 번도 안 연 기기는 새 종류를 「Dark War dashboard / 기지 이름」으로만 그린다.
+
 ## 메시지함과 사람이 보내는 푸시 (0419)
 
 게임 안 메시지는 폰 알림이 없어서 만든 것. 주인 요청 2026-12-22.
@@ -38,7 +52,7 @@ Discord를 못 쓰는 멤버도 자기 폰·PC로 공격·쉴드 알림을 받�
 - **공지·가이드**: 편집 화면의 「멤버 폰으로도 알리기」. 기본은 꺼짐. 같은 글은 계정당 한 번. 푸시가 실패해도 글은 올라가 있다.
 - **두 연맹에 있는 사람**: 푸시 주소에 `?alliance=`이 붙고, 사이트가 그 연맹으로 바꾼 뒤 연다(`lib/allianceLink.ts`).
 - **Gift Center 키 만료**: 0379와 같은 기준으로 만료마다 한 번. Discord로 알렸는지와 무관하다.
-- **멤버가 끄기**: 계정 페이지에서 종류별(기지·키·공지와 가이드·메시지·소식). 푸시만 막고 메시지함에는 그대로 들어간다.
+- **멤버가 끄기**: 계정 페이지에서 종류별(기지·적 기지·키·공지와 가이드·메시지·소식). 푸시만 막고 메시지함에는 그대로 들어간다.
 - **옛 서비스 워커.** 0419 배포 뒤 사이트를 한 번도 안 연 기기는 새 종류를 모르고 「Under attack」으로 그린다. 한 번 열면 고쳐진다.
   배포 직후에 전체 발송을 하지 않는 게 좋다.
 
@@ -84,6 +98,7 @@ select m.kind, m.data ->> 'name' as name, m.created_at, d.attempts, d.sent_at, d
 
 ## 파일
 
+`supabase/migrations/20260728000423_kill_day_radar.sql` · `supabase/tests/423_kill_day_radar_test.sql` · `apps/dashboard/src/features/killDay/` ·
 `supabase/migrations/20260728000419_messages.sql` · `supabase/tests/419_messages_test.sql` · `apps/dashboard/src/features/messages/` ·
 `supabase/migrations/20260728000418_web_push.sql` · `supabase/tests/418_web_push_test.sql` ·
 `supabase/functions/push/` · `apps/dashboard/public/push-sw.js`, `manifest-ios.webmanifest` ·

@@ -3747,4 +3747,58 @@ export const fr: Catalog = {
     'Aucune base avec ce nom ou cet UID sur les cartes scannées.',
   'Looking on every map…': 'Recherche sur toutes les cartes…',
   'Could not search the other maps.': 'Impossible de chercher sur les autres cartes.',
+  // The Kill day radar (0423).
+  'Kill day radar': 'Radar du Kill Day',
+  'the kill day radar': 'le radar du Kill Day',
+  'the opponent’s bases': 'les bases adverses',
+  'This page is not switched on yet.': 'Cette page n’est pas encore activée.',
+  'This page is for members of the alliance.': 'Cette page est réservée aux membres de l’alliance.',
+  'Duel opponents': 'Adversaires du duel',
+  'Not known yet whom #{server} faces. It appears once a collecting account on #{server} has opened the Alliance Duel screen in the game this week.':
+    'On ne sait pas encore qui #{server} affronte. Cela apparaît dès qu’un compte de collecte sur #{server} a ouvert l’écran du duel d’alliance dans le jeu cette semaine.',
+  'You have switched off alerts about enemy bases, so marks alert nobody.':
+    'Vous avez désactivé les alertes sur les bases ennemies : marquer n’alerte personne.',
+  'Alerts are off on this device, so your marks will not reach it.':
+    'Les alertes sont désactivées sur cet appareil : vos marques n’y arriveront pas.',
+  'Alert settings': 'Réglages des alertes',
+  '{count} bases are marked already. Unmark one first.':
+    '{count} bases sont déjà marquées. Retirez-en une d’abord.',
+  'That base is no longer on the opponent’s map.': 'Cette base n’est plus sur la carte adverse.',
+  'Could not save the mark. Try again.': 'La marque n’a pas pu être enregistrée. Réessayez.',
+  Marked: 'Marquées',
+  Mark: 'Marque',
+  'Shield ends within 1 h': 'Bouclier fini dans l’heure',
+  Moved: 'Déplacées',
+  'Moved {age}': 'Déplacée {age}',
+  'from {place}': 'depuis {place}',
+  'Ends in {time}': 'Se termine dans {time}',
+  'Map never scanned': 'Carte jamais scannée',
+  'Map scanned {age}': 'Carte scannée {age}',
+  'Open the map': 'Ouvrir la carte',
+  'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
+    'Marquez une base avec ☆ pour être alerté 10 minutes avant la fin de son bouclier, quand elle est vue sans bouclier et quand elle se déplace. Les déplacements et les boucliers perdus sont suivis à partir d’une heure avant le Kill Day. Une base chassée par une attaque et une base téléportée se ressemblent : les deux sont dites « déplacée ».',
+  'Nobody has scanned #{server} yet, so there are no bases to show.':
+    'Personne n’a encore scanné #{server}, il n’y a donc aucune base à montrer.',
+  'Search by name, tag or UID': 'Rechercher par nom, tag ou UID',
+  bases: 'bases',
+  'Any tower level': 'Tous niveaux de tour',
+  'Tap a coordinate to copy it for the game chat.':
+    'Touchez une coordonnée pour la copier pour le chat du jeu.',
+  Position: 'Position',
+  Tower: 'Tour',
+  'No base marked yet. Tap ☆ on a row to mark one.':
+    'Aucune base marquée. Touchez ☆ sur une ligne pour en marquer une.',
+  'No base matches.': 'Aucune base ne correspond.',
+  'Alert me about {name}': 'M’alerter pour {name}',
+  'lost {age}': 'perdu {age}',
+  'Ran out {age}': 'Expiré {age}',
+  'not seen since': 'pas revue depuis',
+  'Enemy shield ending: {name}': 'Bouclier ennemi bientôt fini : {name}',
+  'Enemy shield down: {name}': 'Bouclier ennemi tombé : {name}',
+  'Enemy base moved: {name}': 'Base ennemie déplacée : {name}',
+  'It ends in {minutes} min. {by}': 'Il se termine dans {minutes} min. {by}',
+  'It should have just run out. {by}': 'Il vient sans doute d’expirer. {by}',
+  'Seen without its shield. {by}': 'Vue sans son bouclier. {by}',
+  'It is now at {by}': 'Elle est maintenant à {by}',
+  'Enemy bases I marked on the Kill day radar': 'Bases ennemies marquées sur le radar du Kill Day',
 };

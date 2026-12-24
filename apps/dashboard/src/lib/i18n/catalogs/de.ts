@@ -3730,4 +3730,61 @@ export const de: Catalog = {
     'Auf keiner gescannten Karte gibt es eine Basis mit diesem Namen oder dieser UID.',
   'Looking on every map…': 'Suche auf allen Karten…',
   'Could not search the other maps.': 'Die anderen Karten konnten nicht durchsucht werden.',
+  // The Kill day radar (0423).
+  'Kill day radar': 'Kill-Day-Radar',
+  'the kill day radar': 'das Kill-Day-Radar',
+  'the opponent’s bases': 'die Basen des Gegners',
+  'This page is not switched on yet.': 'Diese Seite ist noch nicht freigeschaltet.',
+  'This page is for members of the alliance.': 'Diese Seite ist für Mitglieder der Allianz.',
+  'Duel opponents': 'Duellgegner',
+  'Not known yet whom #{server} faces. It appears once a collecting account on #{server} has opened the Alliance Duel screen in the game this week.':
+    'Noch ist nicht bekannt, gegen wen #{server} antritt. Es erscheint, sobald ein Sammelkonto auf #{server} diese Woche im Spiel den Bildschirm des Allianzduells geöffnet hat.',
+  'You have switched off alerts about enemy bases, so marks alert nobody.':
+    'Du hast Alarme zu feindlichen Basen abgeschaltet, Markierungen lösen also nichts aus.',
+  'Alerts are off on this device, so your marks will not reach it.':
+    'Auf diesem Gerät sind Alarme aus, deine Markierungen melden sich hier also nicht.',
+  'Alert settings': 'Alarm-Einstellungen',
+  '{count} bases are marked already. Unmark one first.':
+    '{count} Basen sind schon markiert. Entferne zuerst eine.',
+  'That base is no longer on the opponent’s map.':
+    'Diese Basis ist nicht mehr auf der Karte des Gegners.',
+  'Could not save the mark. Try again.':
+    'Die Markierung konnte nicht gespeichert werden. Versuche es noch einmal.',
+  Marked: 'Markiert',
+  Mark: 'Markierung',
+  'Shield ends within 1 h': 'Schild endet in 1 Std.',
+  Moved: 'Umgezogen',
+  'Moved {age}': 'Umgezogen {age}',
+  'from {place}': 'von {place}',
+  'Ends in {time}': 'Endet in {time}',
+  'Map never scanned': 'Karte nie gescannt',
+  'Map scanned {age}': 'Karte gescannt {age}',
+  'Open the map': 'Karte öffnen',
+  'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
+    'Markiere eine Basis mit ☆, dann kommt ein Alarm 10 Minuten vor dem Ende ihres Schilds, wenn sie ohne Schild gesehen wird und wenn sie umzieht. Umzüge und verlorene Schilde werden ab einer Stunde vor dem Kill Day verfolgt. Eine weggeschlagene und eine teleportierte Basis sehen gleich aus, beide heißen daher „umgezogen“.',
+  'Nobody has scanned #{server} yet, so there are no bases to show.':
+    'Noch hat niemand #{server} gescannt, daher gibt es keine Basen zu zeigen.',
+  'Search by name, tag or UID': 'Nach Name, Kürzel oder UID suchen',
+  bases: 'Basen',
+  'Any tower level': 'Alle Turmlevel',
+  'Tap a coordinate to copy it for the game chat.':
+    'Tippe auf eine Koordinate, um sie für den Spielchat zu kopieren.',
+  Position: 'Position',
+  Tower: 'Turm',
+  'No base marked yet. Tap ☆ on a row to mark one.':
+    'Noch keine Basis markiert. Tippe in einer Zeile auf ☆.',
+  'No base matches.': 'Keine Basis passt.',
+  'Alert me about {name}': 'Bei {name} alarmieren',
+  'lost {age}': 'weg {age}',
+  'Ran out {age}': 'Abgelaufen {age}',
+  'not seen since': 'seither nicht gesehen',
+  'Enemy shield ending: {name}': 'Feindlicher Schild endet bald: {name}',
+  'Enemy shield down: {name}': 'Feindlicher Schild weg: {name}',
+  'Enemy base moved: {name}': 'Feindliche Basis umgezogen: {name}',
+  'It ends in {minutes} min. {by}': 'Er endet in {minutes} Min. {by}',
+  'It should have just run out. {by}': 'Er müsste gerade abgelaufen sein. {by}',
+  'Seen without its shield. {by}': 'Ohne Schild gesehen. {by}',
+  'It is now at {by}': 'Sie steht jetzt bei {by}',
+  'Enemy bases I marked on the Kill day radar':
+    'Feindliche Basen, die ich im Kill-Day-Radar markiert habe',
 };

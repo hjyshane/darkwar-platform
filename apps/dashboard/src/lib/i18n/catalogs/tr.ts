@@ -3701,4 +3701,58 @@ export const tr: Catalog = {
     'Taranan haritaların hiçbirinde bu ada veya UID’ye sahip üs yok.',
   'Looking on every map…': 'Tüm haritalarda aranıyor…',
   'Could not search the other maps.': 'Diğer haritalarda arama yapılamadı.',
+  // The Kill day radar (0423).
+  'Kill day radar': 'Kill day radarı',
+  'the kill day radar': 'kill day radarı',
+  'the opponent’s bases': 'rakibin üsleri',
+  'This page is not switched on yet.': 'Bu sayfa henüz açılmadı.',
+  'This page is for members of the alliance.': 'Bu sayfa ittifak üyeleri içindir.',
+  'Duel opponents': 'Düello rakipleri',
+  'Not known yet whom #{server} faces. It appears once a collecting account on #{server} has opened the Alliance Duel screen in the game this week.':
+    '#{server} kiminle karşılaşıyor henüz bilinmiyor. #{server} sunucusundaki bir toplama hesabı bu hafta oyunda İttifak Düellosu ekranını açınca görünür.',
+  'You have switched off alerts about enemy bases, so marks alert nobody.':
+    'Düşman üsleri uyarılarını kapattın, bu yüzden işaretler uyarı göndermez.',
+  'Alerts are off on this device, so your marks will not reach it.':
+    'Bu cihazda uyarılar kapalı, işaretlerinin uyarısı buraya gelmez.',
+  'Alert settings': 'Uyarı ayarları',
+  '{count} bases are marked already. Unmark one first.':
+    'Zaten {count} üs işaretli. Önce birinin işaretini kaldır.',
+  'That base is no longer on the opponent’s map.': 'O üs artık rakibin haritasında değil.',
+  'Could not save the mark. Try again.': 'İşaret kaydedilemedi. Tekrar dene.',
+  Marked: 'İşaretli',
+  Mark: 'İşaret',
+  'Shield ends within 1 h': 'Kalkan 1 saat içinde bitiyor',
+  Moved: 'Taşınmış',
+  'Moved {age}': '{age} taşındı',
+  'from {place}': 'önceki yer {place}',
+  'Ends in {time}': '{time} sonra bitiyor',
+  'Map never scanned': 'Harita hiç taranmadı',
+  'Map scanned {age}': 'Harita {age} tarandı',
+  'Open the map': 'Haritayı aç',
+  'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
+    'Bir üssü ☆ ile işaretle: kalkanı bitmeden 10 dakika önce, kalkansız görüldüğünde ve yer değiştirdiğinde uyarı alırsın. Taşınmalar ve düşen kalkanlar kill day’den bir saat önce izlenmeye başlar. Saldırıyla savrulan üs ile ışınlanan üs aynı görünür, ikisi de “taşındı” yazar.',
+  'Nobody has scanned #{server} yet, so there are no bases to show.':
+    '#{server} henüz taranmadı, gösterilecek üs yok.',
+  'Search by name, tag or UID': 'Ad, etiket veya UID ile ara',
+  bases: 'üs',
+  'Any tower level': 'Tüm kule seviyeleri',
+  'Tap a coordinate to copy it for the game chat.':
+    'Oyun sohbeti için kopyalamak üzere bir koordinata dokun.',
+  Position: 'Konum',
+  Tower: 'Kule',
+  'No base marked yet. Tap ☆ on a row to mark one.':
+    'Henüz işaretli üs yok. İşaretlemek için satırdaki ☆ simgesine dokun.',
+  'No base matches.': 'Eşleşen üs yok.',
+  'Alert me about {name}': '{name} için beni uyar',
+  'lost {age}': '{age} düştü',
+  'Ran out {age}': '{age} bitti',
+  'not seen since': 'o zamandan beri görülmedi',
+  'Enemy shield ending: {name}': 'Düşman kalkanı bitiyor: {name}',
+  'Enemy shield down: {name}': 'Düşman kalkanı düştü: {name}',
+  'Enemy base moved: {name}': 'Düşman üssü taşındı: {name}',
+  'It ends in {minutes} min. {by}': '{minutes} dk sonra bitiyor. {by}',
+  'It should have just run out. {by}': 'Az önce bitmiş olmalı. {by}',
+  'Seen without its shield. {by}': 'Kalkansız görüldü. {by}',
+  'It is now at {by}': 'Şimdi burada: {by}',
+  'Enemy bases I marked on the Kill day radar': 'Kill day radarında işaretlediğim düşman üsleri',
 };
