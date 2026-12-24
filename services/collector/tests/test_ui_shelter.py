@@ -306,3 +306,22 @@ def test_a_camp_is_idle_only_where_no_speed_up_stands() -> None:
     assert shelter.idle_camps(empty.screen()) == ["fighter", "shooter", "rider"]
     # Neither Speed Up nor Complete, which costs rubies, is among the taps.
     assert empty.taps == tabs
+
+
+def test_the_zoom_is_set_only_once_the_camera_has_stopped_gliding(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """2026-12-24: a step in that came during the glide out left another zoom."""
+    game = Still(ch.IN_SHELTER, paint={})
+    turned: list[tuple[int, int]] = []
+    looks = iter([False, False, True])
+    seen: list[bool] = []
+
+    def same(_one: Frame, _two: Frame) -> bool:
+        seen.append(next(looks))
+        return seen[-1]
+
+    monkeypatch.setattr(game, "wheel", lambda _x, _y, n, **_: turned.append((n, len(seen))))
+    monkeypatch.setattr(shelter, "_same_view", same)
+    shelter._set_zoom(game.screen())
+    assert turned == [(shelter.OUT, 0), (shelter.IN, 3)]

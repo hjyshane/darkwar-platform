@@ -25,12 +25,21 @@ CORNER = (850, 1300, 250, 700, 400)
 MAX_CORNER_DRAGS = 8
 #: Shelter with no button over it.
 OPEN_VIEW = (150, 400, 820, 1200)
+#: The camera keeps whatever zoom it was left at: on 2026-12-24 the owner's was
+#: 0.75 of the one these ways were measured at, and every one of them led astray.
+#: So it is zoomed all the way out, which always ends at the same place, and in
+#: again. A notch is about 13%, and this many come to 1.01 of it.
+OUT, IN = -20, 5
+MAX_ZOOMS_OUT = 5
+WHEEL_AT = (540, 960)
 _UP = (540, 700, 540, 1300, 1500)
 _DOWN = (540, 1300, 540, 700, 1500)
 _WEST = (250, 1100, 850, 1100, 1500)
-TO_ACTS = (_UP, _UP, _UP, _WEST, _UP, _UP, _WEST)
+#: Or the radio's bubble ends under the drawer's arrow at the left edge.
+_NUDGE = (400, 1100, 550, 1100, 1000)
+TO_ACTS = (_UP, _UP, _UP, _WEST, _UP, _UP, _WEST, _NUDGE)
 TO_RADIO = (*TO_ACTS, _DOWN)
-TO_WAREHOUSE = (*TO_RADIO, _WEST, (250, 1300, 800, 900, 1500))
+TO_WAREHOUSE = (*TO_RADIO, _WEST, (250, 1300, 650, 900, 1500))
 
 TO_WORKSHOP = (_UP, _UP, _UP, _WEST)
 
@@ -88,7 +97,9 @@ FREE_ROWS = ((ENERGY_HERO, 100), (ENERGY_FREE, 125))
 def go_to(screen: ChoreScreen, drags: tuple[tuple[int, int, int, int, int], ...]) -> None:
     """From anywhere to the shelter, with the camera at a known place."""
     screen.reach(IN_SHELTER)
+    _set_zoom(screen)
     before = screen.frame()
+    still = 0
     for _ in range(MAX_CORNER_DRAGS):
         screen.client.swipe(*CORNER)
         screen.client.swipe(*CORNER)
@@ -99,14 +110,37 @@ def go_to(screen: ChoreScreen, drags: tuple[tuple[int, int, int, int, int], ...]
             # map lies where the one to the shelter was (2026-12-23).
             screen.reach(IN_SHELTER)
             after = screen.frame()
+            still = 0
         elif _same_view(before, after):
-            break
+            # Once may be a busy PC that has not drawn the drags yet: on
+            # 2026-12-24 a way began short of the corner and ended off the map.
+            still += 1
+            if still == 2:
+                break
+        else:
+            still = 0
         before = after
     else:
         raise screen.fail("the shelter's camera never came to rest in its corner")
     for drag in drags:
         screen.client.swipe(*drag)
         screen.pause(1.0)
+
+
+def _set_zoom(screen: ChoreScreen) -> None:
+    screen.client.wheel(*WHEEL_AT, OUT)
+    screen.pause(1.5)
+    before = screen.frame()
+    for _ in range(MAX_ZOOMS_OUT):
+        # It glides there, on a busy PC for seconds, and a step in that comes
+        # before its end leaves the zoom anywhere (2026-12-24).
+        screen.pause(1.0)
+        after = screen.frame()
+        if _same_view(before, after):
+            break
+        before = after
+    screen.client.wheel(*WHEEL_AT, IN)
+    screen.pause(1.5)
 
 
 def _same_view(one: Frame, two: Frame) -> bool:
