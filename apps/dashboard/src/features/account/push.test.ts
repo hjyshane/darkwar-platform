@@ -114,6 +114,12 @@ describe('push-sw.js', () => {
       'Enemy shield down: [THR] Bo',
     );
     expect((await push({ kind: 'enemy_moved', ...enemy }))?.body).toBe('It is now at #566 X:1 Y:2');
+    const scan = { kind: 'enemy_scan', name: '#566', count: 1 };
+    expect(await push({ ...scan, by: '→ [THR] Bo #566 X:1 Y:2' })).toEqual({
+      title: 'Scan done: #566',
+      body: 'Marked bases seen: 1\n→ [THR] Bo #566 X:1 Y:2',
+    });
+    expect((await push({ ...scan, count: 0, by: '' }))?.body).toBe('Marked bases seen: 0');
   });
 
   it('speaks the language the page left', async () => {

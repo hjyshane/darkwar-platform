@@ -3,10 +3,14 @@
 // `kill_day_status` says whom and when and is a few hundred bytes, so it is asked
 // often; `kill_day_radar` is a whole server's bases, so it is asked again only
 // when the status says the map has been read since (KillDayPage).
+//
+// The list is what the latest scan saw, in an alliance (0424). A marked base comes
+// whatever became of it, and shows under Marked alone, where it can be let go.
 
 import type { Coordinate } from '@dw/ui';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
+import type { Atlas } from '../map/atlas';
 
 export interface Target {
   homeServerId: number;
@@ -17,11 +21,19 @@ export interface Target {
   endsAt: Date;
   /** The newest sighting on the opponent's map; null when never scanned. */
   seenAt: Date | null;
+  /** A scan a member asked for that is not in yet. */
+  scanAskedAt: Date | null;
+  /** This member is among those who asked, and is told when it is done. */
+  scanMine: boolean;
+  /** Nobody took that request in time: it may be made again. */
+  scanMissed: boolean;
 }
 
 export interface KillDay {
   homeServers: number[];
   targets: Target[];
+  /** Whether a collector is there to take a request for a scan (0425). */
+  scanOnRequest: boolean;
 }
 
 export interface EnemyBase {
@@ -41,6 +53,10 @@ export interface EnemyBase {
   movedAt: Date | null;
   from: { serverId: number; at: Coordinate } | null;
   marked: boolean;
+  /** Null when the player is not on file: nothing to open. */
+  playerId: string | null;
+  /** The latest scan of the map it stands on saw it. */
+  inScan: boolean;
 }
 
 /** `open`: seen without a shield. `due`: its shield has run out since it was
@@ -68,8 +84,13 @@ const iso = (value: unknown): Date | null => {
 /** Null for an account the database does not answer. */
 export function parseKillDay(json: unknown): KillDay | null {
   if (typeof json !== 'object' || json === null) return null;
-  const { home_servers: homes, targets } = json as { home_servers?: unknown; targets?: unknown };
+  const {
+    home_servers: homes,
+    targets,
+    scan_on_request: onRequest,
+  } = json as { home_servers?: unknown; targets?: unknown; scan_on_request?: unknown };
   return {
+    scanOnRequest: onRequest === true,
     homeServers: (Array.isArray(homes) ? homes : []).filter((id) => num(id) !== null),
     targets: (Array.isArray(targets) ? targets : []).flatMap((raw) => {
       const row = raw as Record<string, unknown>;
@@ -89,18 +110,21 @@ export function parseKillDay(json: unknown): KillDay | null {
           startsAt,
           endsAt,
           seenAt: iso(row.seen_at),
+          scanAskedAt: iso(row.scan_asked_at),
+          scanMine: row.scan_mine === true,
+          scanMissed: row.scan_state === 'missed',
         },
       ];
     }),
   };
 }
 
-/** 0423's array per base. One that cannot be placed is dropped, not guessed at. */
+/** 0424's array per base; 0423's, which lacks the last two, reads as in the scan. One that cannot be placed is dropped, not guessed at. */
 export function parseRadar(json: unknown): EnemyBase[] {
   return (Array.isArray(json) ? json : []).flatMap((raw) => {
     if (!Array.isArray(raw)) return [];
     const [uid, server, x, y, name, level, code, power, seen, shield, open, moved] = raw;
-    const [fromServer, fromX, fromY, marked] = raw.slice(12);
+    const [fromServer, fromX, fromY, marked, playerId, inScan] = raw.slice(12);
     const gameUid = text(uid);
     const serverId = num(server);
     const at = { x: num(x), y: num(y) };
@@ -126,6 +150,8 @@ export function parseRadar(json: unknown): EnemyBase[] {
             ? null
             : { serverId: from.serverId, at: { x: from.x, y: from.y } },
         marked: marked === true,
+        playerId: text(playerId),
+        inScan: inScan !== false,
       },
     ];
   });
@@ -139,13 +165,16 @@ export function shieldState(base: Pick<EnemyBase, 'shieldEnd' | 'seenAt'>, now: 
 
 export type RadarView = 'all' | 'marked' | 'open' | 'soon' | 'shielded' | 'moved';
 
+/** Is it one the page lists? A base in no alliance is not (the owner, 2026-12-24). */
+const isListed = (base: EnemyBase) => base.code !== null && base.inScan;
+
 export function inView(base: EnemyBase, view: RadarView, now: Date): boolean {
+  if (view === 'marked') return base.marked;
+  if (!isListed(base)) return false;
   const state = shieldState(base, now);
   switch (view) {
     case 'all':
       return true;
-    case 'marked':
-      return base.marked;
     case 'open':
       return state !== 'shielded';
     case 'soon':
@@ -171,16 +200,36 @@ export interface RadarRow {
   movedAt: number | null;
   seenAt: number;
   marked: boolean;
+  /** In the very alliance ours is matched against. */
+  rival: boolean;
   base: EnemyBase;
 }
 
 /** Strongest first, which is what is left of the order where a sort ties. */
 export function radarRows(
   bases: readonly EnemyBase[],
-  { view, minLevel, now }: { view: RadarView; minLevel: number; now: Date },
+  {
+    view,
+    minLevel,
+    now,
+    alliance = null,
+    rivals = [],
+  }: {
+    view: RadarView;
+    minLevel: number;
+    now: Date;
+    /** One tag, or null for all of them. */
+    alliance?: string | null;
+    rivals?: readonly string[];
+  },
 ): RadarRow[] {
   return bases
-    .filter((base) => (base.level ?? 0) >= minLevel && inView(base, view, now))
+    .filter(
+      (base) =>
+        (base.level ?? 0) >= minLevel &&
+        (alliance === null || base.code === alliance) &&
+        inView(base, view, now),
+    )
     .sort((a, b) => (b.power ?? -1) - (a.power ?? -1))
     .map((base) => ({
       gameUid: base.gameUid,
@@ -193,8 +242,65 @@ export function radarRows(
       movedAt: base.movedAt?.getTime() ?? null,
       seenAt: base.seenAt.getTime(),
       marked: base.marked,
+      rival: base.code !== null && rivals.includes(base.code),
       base,
     }));
+}
+
+/** The tags on the list with how many bases each has: whom we face first, then
+ * the largest. */
+export function allianceOptions(
+  bases: readonly EnemyBase[],
+  rivals: readonly string[],
+): { code: string; count: number; rival: boolean }[] {
+  const counts = new Map<string, number>();
+  for (const base of bases) {
+    if (base.code !== null && isListed(base)) {
+      counts.set(base.code, (counts.get(base.code) ?? 0) + 1);
+    }
+  }
+  return [...counts]
+    .map(([code, count]) => ({ code, count, rival: rivals.includes(code) }))
+    .sort(
+      (a, b) =>
+        Number(b.rival) - Number(a.rival) || b.count - a.count || a.code.localeCompare(b.code),
+    );
+}
+
+/** The rows as the server map draws them. A base goes by its place in `rows`: the
+ * map keys on a number, and these uids are rounded as one. `rival` is the index
+ * of the alliance we face, which the map colours as it does ours on its own page. */
+export function radarAtlas(rows: readonly RadarRow[]): { atlas: Atlas; rival: number } {
+  const codes = [...new Set(rows.flatMap((row) => (row.code === null ? [] : [row.code])))];
+  const alliances = codes.map((code) => {
+    const theirs = rows.filter((row) => row.code === code);
+    return {
+      id: code,
+      code,
+      name: null,
+      bases: theirs.length,
+      // The map names the strongest few: the one we face is always among them.
+      power: theirs[0]?.rival
+        ? Number.MAX_SAFE_INTEGER
+        : theirs.reduce((sum, row) => sum + (row.power ?? 0), 0),
+    };
+  });
+  return {
+    atlas: {
+      alliances,
+      bases: rows.map((row, index) => ({
+        gameUid: index,
+        at: row.base.at,
+        hq: row.level,
+        power: row.power,
+        alliance: row.code === null ? -1 : codes.indexOf(row.code),
+        seenAt: row.base.seenAt,
+        name: row.name,
+        shieldEnd: row.base.shieldEnd,
+      })),
+    },
+    rival: codes.findIndex((code) => rows.some((row) => row.code === code && row.rival)),
+  };
 }
 
 /** One tab per server of ours: whom it faces, or null while that is unknown. */
@@ -202,6 +308,8 @@ export interface Front {
   key: string;
   homeServerId: number;
   target: Target | null;
+  /** The tags of the alliances ours are matched against over there. */
+  rivals: string[];
 }
 
 export function fronts(day: KillDay): Front[] {
@@ -215,11 +323,19 @@ export function fronts(day: KillDay): Front[] {
         seen.add(target.serverId);
         return true;
       });
-      if (facing.length === 0) return [{ key: `${homeServerId}`, homeServerId, target: null }];
+      if (facing.length === 0)
+        return [{ key: `${homeServerId}`, homeServerId, target: null, rivals: [] }];
       return facing.map((target) => ({
         key: `${homeServerId}-${target.serverId}`,
         homeServerId,
         target,
+        rivals: day.targets.flatMap((other) =>
+          other.homeServerId === homeServerId &&
+          other.serverId === target.serverId &&
+          other.opponentCode !== null
+            ? [other.opponentCode]
+            : [],
+        ),
       }));
     });
 }
@@ -274,4 +390,40 @@ export async function setMark(gameUid: string, on: boolean): Promise<MarkAnswer>
   });
   if (error) throw new Error(error.message);
   return data as MarkAnswer;
+}
+
+export type ScanAnswer = 'asked' | 'waiting' | 'fresh' | 'off' | 'not_there';
+
+/** Asks the collector to read that server's map now (0425). */
+export async function askForScan(serverId: number): Promise<ScanAnswer> {
+  const { data, error } = await supabase.rpc('request_kill_day_scan', { p_server_id: serverId });
+  if (error) throw new Error(error.message);
+  return data as ScanAnswer;
+}
+
+const ALARMS_KEY = ['killDay', 'alarms'] as const;
+
+/** The uids of the bases this member has a shield alarm on; null before 0426. */
+export async function fetchAlarms(): Promise<string[] | null> {
+  const { data, error } = await supabase.rpc('kill_day_alarms');
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return (Array.isArray(data) ? data : []).filter((uid) => typeof uid === 'string');
+}
+
+export const useAlarms = () =>
+  useQuery({ queryKey: ALARMS_KEY, queryFn: fetchAlarms, refetchInterval: RADAR_MS });
+
+export type AlarmAnswer = 'on' | 'off' | 'no_shield' | 'after' | 'full' | 'not_there';
+
+/** An alarm for the end of that base's shield, on any day; it rings once. `late`: the
+ * shield outlasts the kill day, and only its early loss is to be told. */
+export async function setAlarm(gameUid: string, on: boolean, late: boolean): Promise<AlarmAnswer> {
+  const { data, error } = await supabase.rpc('set_kill_day_alarm', {
+    p_game_uid: gameUid,
+    p_on: on,
+    p_late: late,
+  });
+  if (error) throw new Error(error.message);
+  return data as AlarmAnswer;
 }

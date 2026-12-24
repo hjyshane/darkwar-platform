@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   type EnemyBase,
+  allianceOptions,
   fronts,
   type inView,
   parseKillDay,
   parseRadar,
+  radarAtlas,
   radarRows,
   shieldState,
 } from './killDay';
@@ -37,6 +39,8 @@ const base = (over: Partial<EnemyBase> = {}): EnemyBase => ({
   movedAt: null,
   from: null,
   marked: false,
+  playerId: null,
+  inScan: true,
   ...over,
 });
 
@@ -73,6 +77,7 @@ describe('fronts', () => {
     });
     if (day === null) throw new Error('no day');
     expect(fronts(day)).toHaveLength(1);
+    expect(fronts(day)[0]?.rivals).toEqual(['THR', 'TWO']);
   });
 });
 
@@ -95,6 +100,8 @@ describe('parseRadar', () => {
     11,
     21,
     true,
+    '11111111-1111-4111-8111-111111111101',
+    false,
   ];
 
   it('reads a base, its last move and the mark', () => {
@@ -113,8 +120,14 @@ describe('parseRadar', () => {
         movedAt: at(-3),
         from: { serverId: 566, at: { x: 11, y: 21 } },
         marked: true,
+        playerId: '11111111-1111-4111-8111-111111111101',
+        inScan: false,
       },
     ]);
+  });
+
+  it('reads 0423’s shorter row as in the scan, with nobody to open', () => {
+    expect(parseRadar([row.slice(0, 16)])).toMatchObject([{ playerId: null, inScan: true }]);
   });
 
   it('keeps a base with nulls, and drops one that has no place', () => {
@@ -160,5 +173,50 @@ describe('the list', () => {
     const order = [...rows].sort((a, b) => a.opensAt - b.opensAt).map((row) => row.gameUid);
     expect(order).toEqual(['1', '4', '2', '3']);
     expect(rows.find((row) => row.gameUid === '2')?.label).toBe('[THR] Base');
+  });
+
+  const mixed = [
+    base({ gameUid: '1', power: 4 }),
+    base({ gameUid: '2', power: 3, code: 'BIG' }),
+    base({ gameUid: '3', power: 2, code: 'BIG' }),
+    base({ gameUid: '4', code: null, marked: true }),
+    base({ gameUid: '5', code: null }),
+    base({ gameUid: '6', inScan: false, marked: true }),
+    base({ gameUid: '7', inScan: false }),
+  ];
+  const all = { view: 'all', minLevel: 0, now: NOW } as const;
+
+  it('leaves out who is in no alliance or not in the scan, but never a mark', () => {
+    expect(radarRows(mixed, all).map((row) => row.gameUid)).toEqual(['1', '2', '3']);
+    expect(radarRows(mixed, { ...all, view: 'open' })).toHaveLength(3);
+    expect(radarRows(mixed, { ...all, view: 'marked' }).map((row) => row.gameUid)).toEqual([
+      '4',
+      '6',
+    ]);
+  });
+
+  it('filters by alliance, and offers the one we face before the largest', () => {
+    expect(radarRows(mixed, { ...all, alliance: 'BIG' }).map((row) => row.gameUid)).toEqual([
+      '2',
+      '3',
+    ]);
+    expect(allianceOptions(mixed, ['THR'])).toEqual([
+      { code: 'THR', count: 1, rival: true },
+      { code: 'BIG', count: 2, rival: false },
+    ]);
+  });
+
+  it('draws the rows by their place, the alliance we face named and coloured', () => {
+    const rows = radarRows(mixed, { ...all, rivals: ['BIG'] });
+    expect(rows.map((row) => row.rival)).toEqual([false, true, true]);
+    const { atlas, rival } = radarAtlas(rows);
+    expect(atlas.bases.map((b) => [b.gameUid, b.alliance])).toEqual([
+      [0, 0],
+      [1, 1],
+      [2, 1],
+    ]);
+    expect(rival).toBe(1);
+    expect(atlas.alliances[1]?.power).toBeGreaterThan(atlas.alliances[0]?.power ?? 0);
+    expect(radarAtlas(radarRows(mixed, all)).rival).toBe(-1);
   });
 });

@@ -46,3 +46,59 @@
   font-size: var(--text-sm);
   white-space: nowrap;
 }
+
+/* The alliance ours is matched against. The name cell is pinned and paints its own
+ * background, so it is named too. */
+.kill-day__table tbody tr.kill-day__rival,
+.kill-day__table tbody tr.kill-day__rival .label {
+  background: var(--accent-wash);
+}
+
+.kill-day__versus {
+  color: var(--accent);
+}
+
+.kill-day__missed {
+  display: block;
+  font-size: var(--text-sm);
+}
+
+.kill-day__map {
+  margin-block: var(--space-3);
+}
+
+.kill-day__key {
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+  height: 0.6em;
+  width: 0.6em;
+}
+
+.kill-day__scan {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-block: var(--space-3);
+}
+
+.kill-day__alarm {
+  margin-inline-start: var(--space-2);
+  white-space: nowrap;
+}
+
+.kill-day__answers {
+  display: flex;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+/* Beside the pinned name a phone has room for the time or the button, not both. */
+@media (max-width: 40rem) {
+  .kill-day__alarm {
+    display: block;
+    margin-block-start: var(--space-1);
+    margin-inline-start: 0;
+  }
+}
