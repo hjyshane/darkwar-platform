@@ -13895,6 +13895,7 @@ export type Database = {
           server_id: number
         }[]
       }
+      kill_day_alarms: { Args: never; Returns: Json }
       kill_day_radar: { Args: { p_server_id: number }; Returns: Json }
       kill_day_status: { Args: never; Returns: Json }
       leave_active_alliance: { Args: never; Returns: undefined }
@@ -14623,6 +14624,7 @@ export type Database = {
         Args: { p_body: string; p_message_id: string }
         Returns: Json
       }
+      request_kill_day_scan: { Args: { p_server_id: number }; Returns: string }
       research_prerequisite_steps: {
         Args: { p_subjects: string[] }
         Returns: Json
@@ -14852,6 +14854,10 @@ export type Database = {
         Args: { p_enabled: boolean }
         Returns: undefined
       }
+      set_kill_day_alarm: {
+        Args: { p_game_uid: string; p_late?: boolean; p_on: boolean }
+        Returns: string
+      }
       set_kill_day_watch: {
         Args: { p_game_uid: string; p_on: boolean }
         Returns: string
@@ -14997,6 +15003,13 @@ export type Database = {
           p_uuid: string
         }
         Returns: string
+      }
+      take_kill_day_scan_requests: {
+        Args: never
+        Returns: {
+          asked_at: string
+          server_id: number
+        }[]
       }
       tier_rank: { Args: { p_tier: string }; Returns: number }
       trade_war_candidates: {

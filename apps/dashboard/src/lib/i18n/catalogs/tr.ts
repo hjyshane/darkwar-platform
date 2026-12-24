@@ -3736,6 +3736,49 @@ export const tr: Catalog = {
   'Search by name, tag or UID': 'Ad, etiket veya UID ile ara',
   bases: 'üs',
   'Any tower level': 'Tüm kule seviyeleri',
+  'Duel opponent': 'Düello rakibi',
+  'Not in the latest scan': 'Son taramada yok',
+  'Tap a base to see it below the map.': 'Haritanın altında görmek için bir üsse dokun.',
+  '{count} have jumped to another map and are only in the list.':
+    '{count} üs başka haritaya geçti, yalnızca listede.',
+  'Only bases in an alliance that the latest scan of the map saw are listed.':
+    'Yalnızca haritanın son taramasında görülen, bir ittifaktaki üsler listelenir.',
+  'Scan #{server} now': '#{server} haritasını şimdi tara',
+  'Scan asked for {age}. The list updates as the map is read.':
+    'Tarama istendi: {age}. Harita okundukça liste güncellenir.',
+  'The scan asked for {age} did not happen. Ask again.':
+    'İstenen tarama ({age}) yapılmadı. Yeniden iste.',
+  'The collector is not taking scan requests right now.':
+    'Toplayıcı şu anda tarama isteği almıyor.',
+  'The map was scanned less than 5 minutes ago.': 'Harita 5 dakikadan kısa süre önce tarandı.',
+  '#{server} is no longer a duel opponent.': '#{server} artık düello rakibi değil.',
+  'Could not ask for a scan. Try again.': 'Tarama istenemedi. Tekrar dene.',
+  'Scan done: {name}': 'Tarama bitti: {name}',
+  'Marked bases seen: {count}': 'Görülen işaretli üs: {count}',
+  'A scan was asked for {age}. Ask too to get an alert when it is done.':
+    'Bir tarama istendi: {age}. Bitince bildirim almak için sen de iste.',
+  'You get an alert when it is done.': 'Bitince bildirim alırsın.',
+  'Turn on alerts on this device?': 'Bu cihazda bildirimler açılsın mı?',
+  'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.':
+    'Telefonun, istediğin tarama bitince, alarm kurduğun kalkan bitince ve Kill Day’de işaretli bir üs taşınınca haber verir.',
+  'That base has no shield left to wait for.': 'O üssün süren bir kalkanı yok.',
+  'That shield ends after the kill day, so no alarm was set.':
+    'O kalkan Kill Day’den sonra bitiyor, bu yüzden alarm kurulmadı.',
+  'You have 50 shield alarms already. Clear one first.':
+    'Zaten 50 kalkan alarmın var. Önce birini kaldır.',
+  'Alarm set: 10 minutes before the shield of {name} ends, and when it has.':
+    'Alarm kuruldu: {name} kalkanı bitmeden 10 dakika önce ve bitince.',
+  'Could not set the alarm. Try again.': 'Alarm kurulamadı. Tekrar dene.',
+  'Alarm for the end of the shield of {name}': '{name} kalkanının bitiş alarmı',
+  'Alarm on': 'Alarm açık',
+  'Set alarm': 'Alarm kur',
+  'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?':
+    'Bu kalkan Kill Day’den sonra bitiyor, bu yüzden bitişi bildirilmez. Sonraki bir tarama kalkanın gittiğini görürse haber verilsin mi?',
+  'Yes, tell me': 'Evet, haber ver',
+  No: 'Hayır',
+  'Alarm if it is lost': 'Düşerse alarm',
+  'Alarm set: when a later scan sees {name} without its shield.':
+    'Alarm kuruldu: sonraki bir tarama {name} üssünü kalkansız görünce.',
   'Tap a coordinate to copy it for the game chat.':
     'Oyun sohbeti için kopyalamak üzere bir koordinata dokun.',
   Position: 'Konum',

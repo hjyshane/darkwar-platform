@@ -49,6 +49,7 @@ export function pushWords(t: Translate): Record<string, [string, string]> {
     enemy_ended: [t('Enemy shield down: {name}'), t('It should have just run out. {by}')],
     enemy_down: [t('Enemy shield down: {name}'), t('Seen without its shield. {by}')],
     enemy_moved: [t('Enemy base moved: {name}'), t('It is now at {by}')],
+    enemy_scan: [t('Scan done: {name}'), `${t('Marked bases seen: {count}')}\n{by}`],
     gift_key: [
       t('Gift Center key expired: {name}'),
       t('Your gift codes are waiting. Tap to link it again.'),

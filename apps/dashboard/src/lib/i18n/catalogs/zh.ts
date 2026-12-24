@@ -3625,6 +3625,46 @@ export const zh: Catalog = {
   'Search by name, tag or UID': '按名称、标签或 UID 搜索',
   bases: '个基地',
   'Any tower level': '所有塔等级',
+  'Duel opponent': '对决对手',
+  'Not in the latest scan': '最近一次扫描未见',
+  'Tap a base to see it below the map.': '点按基地即可在地图下方查看。',
+  '{count} have jumped to another map and are only in the list.':
+    '{count} 个已跳到其他地图，仅在列表中显示。',
+  'Only bases in an alliance that the latest scan of the map saw are listed.':
+    '仅列出最近一次地图扫描看到的、属于联盟的基地。',
+  'Scan #{server} now': '立即扫描 #{server}',
+  'Scan asked for {age}. The list updates as the map is read.':
+    '已于{age}请求扫描。列表会随地图读取而更新。',
+  'The scan asked for {age} did not happen. Ask again.': '{age}请求的扫描未执行，请重新请求。',
+  'The collector is not taking scan requests right now.': '采集器目前不接受扫描请求。',
+  'The map was scanned less than 5 minutes ago.': '地图在 5 分钟内刚扫描过。',
+  '#{server} is no longer a duel opponent.': '#{server} 已不再是对决对手。',
+  'Could not ask for a scan. Try again.': '无法请求扫描，请重试。',
+  'Scan done: {name}': '扫描完成：{name}',
+  'Marked bases seen: {count}': '看到的已标记基地：{count}',
+  'A scan was asked for {age}. Ask too to get an alert when it is done.':
+    '{age}已有人请求扫描。你也请求即可在完成时收到提醒。',
+  'You get an alert when it is done.': '完成时你会收到提醒。',
+  'Turn on alerts on this device?': '在此设备上开启提醒？',
+  'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.':
+    '当你请求的扫描完成、你设了闹钟的护盾结束，以及 Kill Day 当天已标记基地移动时，手机会提醒你。',
+  'That base has no shield left to wait for.': '该基地已没有护盾。',
+  'That shield ends after the kill day, so no alarm was set.':
+    '该护盾在 Kill Day 之后才结束，因此未设闹钟。',
+  'You have 50 shield alarms already. Clear one first.': '你已有 50 个护盾闹钟，请先取消一个。',
+  'Alarm set: 10 minutes before the shield of {name} ends, and when it has.':
+    '闹钟已设：{name} 的护盾结束前 10 分钟和结束时提醒。',
+  'Could not set the alarm. Try again.': '无法设置闹钟，请重试。',
+  'Alarm for the end of the shield of {name}': '{name} 护盾结束闹钟',
+  'Alarm on': '闹钟已开',
+  'Set alarm': '设闹钟',
+  'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?':
+    '该护盾在 Kill Day 之后才结束，因此不会提醒其结束。如果之后的扫描发现护盾已消失，要提醒你吗？',
+  'Yes, tell me': '是，提醒我',
+  No: '否',
+  'Alarm if it is lost': '消失时提醒',
+  'Alarm set: when a later scan sees {name} without its shield.':
+    '闹钟已设：之后的扫描发现 {name} 没有护盾时提醒。',
   'Tap a coordinate to copy it for the game chat.': '点按坐标即可复制到游戏聊天。',
   Position: '位置',
   Tower: '塔',

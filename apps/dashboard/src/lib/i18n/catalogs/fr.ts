@@ -3782,6 +3782,50 @@ export const fr: Catalog = {
   'Search by name, tag or UID': 'Rechercher par nom, tag ou UID',
   bases: 'bases',
   'Any tower level': 'Tous niveaux de tour',
+  'Duel opponent': 'Adversaire du duel',
+  'Not in the latest scan': 'Absente du dernier scan',
+  'Tap a base to see it below the map.': 'Touche une base pour la voir sous la carte.',
+  '{count} have jumped to another map and are only in the list.':
+    '{count} ont sauté sur une autre carte et ne sont que dans la liste.',
+  'Only bases in an alliance that the latest scan of the map saw are listed.':
+    'Seules les bases d’une alliance vues au dernier scan de la carte sont listées.',
+  'Scan #{server} now': 'Scanner #{server} maintenant',
+  'Scan asked for {age}. The list updates as the map is read.':
+    'Scan demandé {age}. La liste se met à jour au fil de la lecture de la carte.',
+  'The scan asked for {age} did not happen. Ask again.':
+    'Le scan demandé {age} n’a pas eu lieu. Redemande-le.',
+  'The collector is not taking scan requests right now.':
+    'Le collecteur n’accepte pas de demandes de scan pour le moment.',
+  'The map was scanned less than 5 minutes ago.':
+    'La carte a été scannée il y a moins de 5 minutes.',
+  '#{server} is no longer a duel opponent.': '#{server} n’est plus un adversaire du duel.',
+  'Could not ask for a scan. Try again.': 'Impossible de demander un scan. Réessaie.',
+  'Scan done: {name}': 'Scan terminé : {name}',
+  'Marked bases seen: {count}': 'Bases marquées vues : {count}',
+  'A scan was asked for {age}. Ask too to get an alert when it is done.':
+    'Un scan a été demandé {age}. Demande-le aussi pour être alerté à la fin.',
+  'You get an alert when it is done.': 'Tu recevras une alerte à la fin.',
+  'Turn on alerts on this device?': 'Activer les alertes sur cet appareil ?',
+  'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.':
+    'Ton téléphone t’avertit quand un scan demandé est terminé, quand un bouclier avec alarme se termine et, le Kill Day, quand une base marquée se déplace.',
+  'That base has no shield left to wait for.': 'Cette base n’a plus de bouclier actif.',
+  'That shield ends after the kill day, so no alarm was set.':
+    'Ce bouclier se termine après le Kill Day : aucune alarme n’a été réglée.',
+  'You have 50 shield alarms already. Clear one first.':
+    'Tu as déjà 50 alarmes de bouclier. Retires-en une d’abord.',
+  'Alarm set: 10 minutes before the shield of {name} ends, and when it has.':
+    'Alarme réglée : 10 minutes avant la fin du bouclier de {name}, puis à la fin.',
+  'Could not set the alarm. Try again.': 'Impossible de régler l’alarme. Réessaie.',
+  'Alarm for the end of the shield of {name}': 'Alarme pour la fin du bouclier de {name}',
+  'Alarm on': 'Alarme activée',
+  'Set alarm': 'Régler une alarme',
+  'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?':
+    'Ce bouclier se termine après le Kill Day, sa fin n’est donc pas signalée. T’avertir si un scan ultérieur le voit disparu ?',
+  'Yes, tell me': 'Oui, avertis-moi',
+  No: 'Non',
+  'Alarm if it is lost': 'Alarme s’il tombe',
+  'Alarm set: when a later scan sees {name} without its shield.':
+    'Alarme réglée : quand un scan ultérieur verra {name} sans bouclier.',
   'Tap a coordinate to copy it for the game chat.':
     'Touchez une coordonnée pour la copier pour le chat du jeu.',
   Position: 'Position',

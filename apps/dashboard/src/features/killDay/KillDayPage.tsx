@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Pager } from '../../components/Pager';
 import { QueryProblem } from '../../components/QueryProblem';
 import { SortableTh } from '../../components/SortableTh';
@@ -8,24 +8,31 @@ import { useNow } from '../../components/shell/useShellNav';
 import { Tabs } from '../../components/ui/Tabs';
 import { formatAge } from '../../lib/freshness';
 import { type Translate, useLanguage, useT } from '../../lib/i18n';
-import { mapHash } from '../../lib/route';
+import { mapHash, playerHash } from '../../lib/route';
 import { shareCoordinate } from '../../lib/shareCoordinate';
 import { readZone } from '../../lib/timezone';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
+import { useSession } from '../../lib/useSession';
 import { useTableView } from '../../lib/useTableView';
-import { PUSH_QUERY, fetchPushStatus } from '../account/push';
+import { PushIntroCard } from '../account/PushIntro';
+import { PUSH_QUERY, fetchPushStatus, pushSupport } from '../account/push';
 import { formatPower, shieldLeft } from '../map/atlas';
+import { KillDayMap } from './KillDayMap';
 import {
   type EnemyBase,
   MAX_MARKS,
   type RadarRow,
   type RadarView,
   type Target,
+  allianceOptions,
+  askForScan,
   fronts,
   radarKey,
   radarRows,
+  setAlarm,
   setMark,
   shieldState,
+  useAlarms,
   useKillDay,
   useRadar,
 } from './killDay';
@@ -91,7 +98,12 @@ export function KillDayPage() {
               )}
             </p>
           ) : (
-            <Radar key={front.key} target={front.target} />
+            <Radar
+              key={front.key}
+              rivals={front.rivals}
+              scanOnRequest={typeof day === 'object' && day?.scanOnRequest === true}
+              target={front.target}
+            />
           )}
         </>
       )}
@@ -119,7 +131,11 @@ function PushHint() {
   );
 }
 
-function Radar({ target }: { target: Target }) {
+function Radar({
+  target,
+  rivals,
+  scanOnRequest,
+}: { target: Target; rivals: readonly string[]; scanOnRequest: boolean }) {
   const t = useT();
   const { language } = useLanguage();
   const now = useNow(10_000);
@@ -127,8 +143,16 @@ function Radar({ target }: { target: Target }) {
   const { data: bases, isPending, error, refetch, isFetching } = useRadar(target.serverId);
   const [view, setView] = useState<RadarView>('all');
   const [minLevel, setMinLevel] = useState(0);
+  const [alliance, setAlliance] = useState<string | null>(null);
+  const [shape, setShape] = useState<'list' | 'map'>('list');
+  const [picked, setPicked] = useState<string | null>(null);
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
+  const { data: alarms } = useAlarms();
+  const [popup, setPopup] = useState<{ name: string; text: string; ask: RadarRow | null } | null>(
+    null,
+  );
+  const alerts = useAlertOffer();
 
   // The map has been read since: ask for the bases again.
   const seen = target.seenAt?.getTime() ?? null;
@@ -140,11 +164,12 @@ function Radar({ target }: { target: Target }) {
   }, [client, seen, target.serverId]);
 
   const rows = useMemo(
-    () => radarRows(bases ?? [], { view, minLevel, now }),
-    [bases, view, minLevel, now],
+    () => radarRows(bases ?? [], { view, minLevel, now, alliance, rivals }),
+    [bases, view, minLevel, now, alliance, rivals],
   );
   const counts = useMemo(() => {
-    const count = (id: RadarView) => radarRows(bases ?? [], { view: id, minLevel, now }).length;
+    const count = (id: RadarView) =>
+      radarRows(bases ?? [], { view: id, minLevel, now, alliance }).length;
     return {
       all: count('all'),
       marked: count('marked'),
@@ -153,8 +178,14 @@ function Radar({ target }: { target: Target }) {
       shielded: count('shielded'),
       moved: count('moved'),
     };
-  }, [bases, minLevel, now]);
+  }, [bases, minLevel, now, alliance]);
+  const options = useMemo(() => allianceOptions(bases ?? [], rivals), [bases, rivals]);
+  const listed = options.reduce((sum, option) => sum + option.count, 0);
   const table = useTableView(rows, SEARCH_FIELDS, { key: 'level', direction: 'desc' }, PAGE_SIZE);
+
+  // Under the map stands the one base picked on it, with all the list says.
+  const drawn =
+    shape === 'list' ? table.pageRows : table.view.filter((row) => row.gameUid === picked);
 
   const mark = async (row: RadarRow) => {
     const on = !row.marked;
@@ -178,6 +209,57 @@ function Radar({ target }: { target: Target }) {
       }
     } catch {
       setNote({ text: t('Could not save the mark. Try again.'), bad: true });
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  // All it has to say is in a popup: the line above the table is out of sight from a
+  // row further down (the owner, 2026-12-24).
+  const alarm = async (row: RadarRow, sure = false) => {
+    const on = alarms?.includes(row.gameUid) !== true;
+    const late = outlasts(row.base, target.endsAt);
+    const say = (text: string) => setPopup({ name: row.label, text, ask: null });
+    if (on && late && !sure) {
+      setPopup({
+        name: row.label,
+        text: t(
+          'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?',
+        ),
+        ask: row,
+      });
+      return;
+    }
+    setPopup(null);
+    setSaving(row.gameUid);
+    try {
+      const answer = await setAlarm(row.gameUid, on, late);
+      if (answer === 'on') {
+        // One popup at a time: the offer to turn alerts on says what they are for.
+        if (!alerts.offer()) {
+          say(
+            late
+              ? t('Alarm set: when a later scan sees {name} without its shield.', {
+                  name: row.label,
+                })
+              : t('Alarm set: 10 minutes before the shield of {name} ends, and when it has.', {
+                  name: row.label,
+                }),
+          );
+        }
+      } else if (answer !== 'off') {
+        say(
+          {
+            no_shield: t('That base has no shield left to wait for.'),
+            after: t('That shield ends after the kill day, so no alarm was set.'),
+            full: t('You have 50 shield alarms already. Clear one first.'),
+            not_there: t('That base is no longer on the opponent’s map.'),
+          }[answer],
+        );
+      }
+      await client.invalidateQueries({ queryKey: ['killDay', 'alarms'] });
+    } catch {
+      say(t('Could not set the alarm. Try again.'));
     } finally {
       setSaving(null);
     }
@@ -231,10 +313,12 @@ function Radar({ target }: { target: Target }) {
         {' · '}
         <a href={mapHash(target.serverId)}>{t('Open the map')}</a>
       </p>
+      <ScanRequest now={now} on={scanOnRequest} target={target} />
       <p className="subtle">
         {t(
           'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.',
-        )}
+        )}{' '}
+        {t('Only bases in an alliance that the latest scan of the map saw are listed.')}
       </p>
 
       {isPending ? (
@@ -254,14 +338,29 @@ function Radar({ target }: { target: Target }) {
       ) : (
         <>
           <TableSearch
-            filtered={view !== 'all' || minLevel > 0}
+            filtered={view !== 'all' || minLevel > 0 || alliance !== null}
             label={t('Search by name, tag or UID')}
             onChange={table.setQuery}
             shown={table.shown}
-            total={bases.length}
+            total={view === 'marked' ? Math.max(listed, table.shown) : listed}
             unit={t('bases')}
             value={table.query}
           >
+            <select
+              aria-label={t('Alliance')}
+              onChange={(event) => {
+                setAlliance(event.target.value === '' ? null : event.target.value);
+                table.setPage(1);
+              }}
+              value={alliance ?? ''}
+            >
+              <option value="">{t('All alliances')}</option>
+              {options.map((option) => (
+                <option key={option.code} value={option.code}>
+                  {option.rival ? `⚔ ${t('Duel opponent')} ` : ''}[{option.code}] ({option.count})
+                </option>
+              ))}
+            </select>
             <select
               aria-label={t('Tower level')}
               onChange={(event) => {
@@ -297,53 +396,87 @@ function Radar({ target }: { target: Target }) {
           <p aria-live="polite" className={note?.bad ? 'error kill-day__note' : 'kill-day__note'}>
             {note?.text ?? t('Tap a coordinate to copy it for the game chat.')}
           </p>
-          <div className="table-wrap kill-day__table">
-            <table>
-              <thead>
-                <tr>
-                  <SortableTh
-                    className="label"
-                    onSort={table.onSort}
-                    sort={table.sort}
-                    sortKey="label"
-                  >
-                    {t('Name')}
-                  </SortableTh>
-                  <SortableTh onSort={table.onSort} sort={table.sort} sortKey="marked">
-                    {t('Mark')}
-                  </SortableTh>
-                  <SortableTh onSort={table.onSort} sort={table.sort} sortKey="opensAt">
-                    {t('Shield')}
-                  </SortableTh>
-                  <SortableTh onSort={table.onSort} sort={table.sort} sortKey="movedAt">
-                    {t('Position')}
-                  </SortableTh>
-                  <SortableTh numeric onSort={table.onSort} sort={table.sort} sortKey="level">
-                    {t('Tower')}
-                  </SortableTh>
-                  <SortableTh numeric onSort={table.onSort} sort={table.sort} sortKey="power">
-                    {t('Power')}
-                  </SortableTh>
-                  <SortableTh onSort={table.onSort} sort={table.sort} sortKey="seenAt">
-                    {t('Seen')}
-                  </SortableTh>
-                </tr>
-              </thead>
-              <tbody>
-                {table.pageRows.map((row) => (
-                  <BaseRow
-                    busy={saving === row.gameUid}
-                    home={target.serverId}
-                    key={row.gameUid}
-                    now={now}
-                    onCopy={() => void copy(row.base)}
-                    onMark={() => void mark(row)}
-                    row={row}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Tabs
+            items={[
+              { id: 'list', label: t('List') },
+              { id: 'map', label: t('Map') },
+            ]}
+            label={t('View')}
+            onChange={setShape}
+            value={shape}
+          />
+          {alerts.card}
+          {popup !== null && (
+            <AlarmPopup
+              name={popup.name}
+              onClose={() => setPopup(null)}
+              onYes={popup.ask === null ? null : () => void alarm(popup.ask as RadarRow, true)}
+              text={popup.text}
+            />
+          )}
+          {shape === 'map' && (
+            <KillDayMap
+              onPick={setPicked}
+              picked={picked}
+              rows={table.view}
+              serverId={target.serverId}
+            />
+          )}
+          {drawn.length > 0 && (
+            <div className="table-wrap kill-day__table">
+              <table>
+                <thead>
+                  <tr>
+                    <SortableTh onSort={table.onSort} sort={table.sort} sortKey="marked">
+                      {t('Mark')}
+                    </SortableTh>
+                    <SortableTh
+                      className="label"
+                      onSort={table.onSort}
+                      sort={table.sort}
+                      sortKey="name"
+                    >
+                      {t('Name')}
+                    </SortableTh>
+                    <SortableTh onSort={table.onSort} sort={table.sort} sortKey="code">
+                      {t('Alliance')}
+                    </SortableTh>
+                    <SortableTh onSort={table.onSort} sort={table.sort} sortKey="opensAt">
+                      {t('Shield')}
+                    </SortableTh>
+                    <SortableTh onSort={table.onSort} sort={table.sort} sortKey="movedAt">
+                      {t('Position')}
+                    </SortableTh>
+                    <SortableTh numeric onSort={table.onSort} sort={table.sort} sortKey="level">
+                      {t('Tower')}
+                    </SortableTh>
+                    <SortableTh numeric onSort={table.onSort} sort={table.sort} sortKey="power">
+                      {t('Power')}
+                    </SortableTh>
+                    <SortableTh onSort={table.onSort} sort={table.sort} sortKey="seenAt">
+                      {t('Seen')}
+                    </SortableTh>
+                  </tr>
+                </thead>
+                <tbody>
+                  {drawn.map((row) => (
+                    <BaseRow
+                      alarm={alarms == null ? null : alarms.includes(row.gameUid)}
+                      busy={saving === row.gameUid}
+                      dayEndsAt={target.endsAt}
+                      home={target.serverId}
+                      key={row.gameUid}
+                      now={now}
+                      onAlarm={() => void alarm(row)}
+                      onCopy={() => void copy(row.base)}
+                      onMark={() => void mark(row)}
+                      row={row}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           {table.shown === 0 && (
             <p className="empty">
               {view === 'marked' && table.query.trim() === ''
@@ -351,10 +484,123 @@ function Radar({ target }: { target: Target }) {
                 : t('No base matches.')}
             </p>
           )}
-          <Pager onGo={table.setPage} page={table.page} pageCount={table.pageCount} />
+          {shape === 'list' && (
+            <Pager onGo={table.setPage} page={table.page} pageCount={table.pageCount} />
+          )}
         </>
       )}
     </>
+  );
+}
+
+/** Asked no more on this device about alerts for enemy bases. */
+const NO_ALERT_KEY = 'dw-push-enemy-no';
+
+function alertsRefused(): boolean {
+  try {
+    return window.localStorage.getItem(NO_ALERT_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether an alert about an enemy base would reach this member, and the card that
+ * offers to turn alerts on here, for right after they have asked for one. */
+function useAlertOffer() {
+  const t = useT();
+  const userId = useSession().data?.userId ?? null;
+  const { data: push } = useQuery({ queryKey: PUSH_QUERY, queryFn: fetchPushStatus });
+  const [open, setOpen] = useState(false);
+  return {
+    told: push?.on === true && push.muted?.includes('enemy') !== true,
+    /** Whether there is anything to offer. */
+    offer: () => {
+      const due = push != null && !push.on && pushSupport() !== 'none' && !alertsRefused();
+      setOpen(due);
+      return due;
+    },
+    card: open && userId !== null && (
+      <PushIntroCard
+        lead={{
+          title: t('Turn on alerts on this device?'),
+          text: t(
+            'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.',
+          ),
+        }}
+        neverTicked={false}
+        onClose={(never) => {
+          if (never) {
+            try {
+              window.localStorage.setItem(NO_ALERT_KEY, '1');
+            } catch {
+              // It is offered again at the next request; nothing worse.
+            }
+          }
+          setOpen(false);
+        }}
+        userId={userId}
+      />
+    ),
+  };
+}
+
+/** Has the collector read this map now: the marked bases, and every other on it.
+ * Whoever asks gets an alert when it is done, so one without alerts is offered them. */
+function ScanRequest({ target, on, now }: { target: Target; on: boolean; now: Date }) {
+  const t = useT();
+  const client = useQueryClient();
+  const alerts = useAlertOffer();
+  const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
+  const [asking, setAsking] = useState(false);
+  const { scanAskedAt: askedAt, scanMine: mine, scanMissed: missed } = target;
+  const open = askedAt !== null && !missed;
+  const age = askedAt === null ? '' : formatAge(askedAt.toISOString(), now, t);
+
+  const ask = async () => {
+    setNote(null);
+    setAsking(true);
+    try {
+      const answer = await askForScan(target.serverId);
+      if (answer === 'fresh') {
+        setNote({ text: t('The map was scanned less than 5 minutes ago.'), bad: false });
+      } else if (answer === 'not_there') {
+        setNote({
+          text: t('#{server} is no longer a duel opponent.', { server: target.serverId }),
+          bad: true,
+        });
+      } else if (answer !== 'off') {
+        alerts.offer();
+      }
+      await client.invalidateQueries({ queryKey: ['killDay', 'status'] });
+    } catch {
+      setNote({ text: t('Could not ask for a scan. Try again.'), bad: true });
+    } finally {
+      setAsking(false);
+    }
+  };
+
+  const status = () => {
+    if (note !== null) return note.text;
+    if (open && !mine) {
+      return t('A scan was asked for {age}. Ask too to get an alert when it is done.', { age });
+    }
+    if (open) {
+      const asked = t('Scan asked for {age}. The list updates as the map is read.', { age });
+      return alerts.told ? `${asked} ${t('You get an alert when it is done.')}` : asked;
+    }
+    if (!on) return t('The collector is not taking scan requests right now.');
+    return missed ? t('The scan asked for {age} did not happen. Ask again.', { age }) : null;
+  };
+  return (
+    <div className="kill-day__scan">
+      <button disabled={(open && mine) || !on || asking} onClick={() => void ask()} type="button">
+        {t('Scan #{server} now', { server: target.serverId })}
+      </button>
+      <span aria-live="polite" className={note?.bad ? 'error' : 'subtle'}>
+        {status()}
+      </span>
+      {alerts.card}
+    </div>
   );
 }
 
@@ -364,6 +610,9 @@ function BaseRow({
   now,
   busy,
   onMark,
+  alarm,
+  dayEndsAt,
+  onAlarm,
   onCopy,
 }: {
   row: RadarRow;
@@ -373,16 +622,16 @@ function BaseRow({
   busy: boolean;
   onMark: () => void;
   onCopy: () => void;
+  /** Set, not set, or null where alarms are not switched on yet. */
+  alarm: boolean | null;
+  dayEndsAt: Date;
+  onAlarm: () => void;
 }) {
   const t = useT();
   const { base } = row;
   const name = base.name ?? `UID ${base.gameUid}`;
   return (
-    <tr>
-      <td className="label">
-        {base.code !== null && <span className="subtle">[{base.code}] </span>}
-        {name}
-      </td>
+    <tr className={row.rival ? 'kill-day__rival' : undefined}>
       <td>
         <button
           aria-label={t('Alert me about {name}', { name })}
@@ -395,8 +644,33 @@ function BaseRow({
           {base.marked ? '★' : '☆'}
         </button>
       </td>
+      <td className="label">
+        {base.playerId === null ? name : <a href={playerHash(base.playerId)}>{name}</a>}
+        {!base.inScan && (
+          <span className="kill-day__missed subtle">{t('Not in the latest scan')}</span>
+        )}
+      </td>
+      <td>
+        {base.code === null ? '—' : `[${base.code}]`}
+        {row.rival && (
+          <span className="kill-day__versus" title={t('Duel opponent')}>
+            {' '}
+            <span aria-hidden="true">⚔</span>
+            <span className="visually-hidden">{t('Duel opponent')}</span>
+          </span>
+        )}
+      </td>
       <td>
         <Shield base={base} now={now} t={t} />
+        {alarm !== null && shieldState(base, now) === 'shielded' && base.shieldEnd !== null && (
+          <ShieldAlarm
+            busy={busy}
+            late={outlasts(base, dayEndsAt)}
+            name={name}
+            on={alarm}
+            onAlarm={onAlarm}
+          />
+        )}
       </td>
       <td>
         <button className="linklike" onClick={onCopy} type="button">
@@ -449,5 +723,87 @@ function Shield({ base, now, t }: { base: EnemyBase; now: Date; t: Translate }) 
       </span>
     );
   }
-  return <span>🛡 {t('{time} left', { time: shieldLeft(end, now) ?? '<1m' })}</span>;
+  return (
+    <span>
+      🛡 <strong>{t('{time} left', { time: shieldLeft(end, now) ?? '<1m' })}</strong>
+      <span className="subtle">
+        {' · '}
+        {end.toLocaleTimeString([], {
+          timeZone: readZone(),
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        })}
+      </span>
+    </span>
+  );
+}
+
+/** Its shield is still up when the kill day is over. */
+const outlasts = (base: EnemyBase, dayEndsAt: Date) =>
+  base.shieldEnd !== null && base.shieldEnd >= dayEndsAt;
+
+/** The alarm of one shielded base; what it says is in AlarmPopup. */
+function ShieldAlarm({
+  on,
+  late,
+  name,
+  busy,
+  onAlarm,
+}: { on: boolean; late: boolean; name: string; busy: boolean; onAlarm: () => void }) {
+  const t = useT();
+  return (
+    <button
+      aria-label={t('Alarm for the end of the shield of {name}', { name })}
+      aria-pressed={on}
+      className="filter-chip kill-day__alarm"
+      disabled={busy}
+      onClick={onAlarm}
+      type="button"
+    >
+      ⏰ {!on ? t('Set alarm') : late ? t('Alarm if it is lost') : t('Alarm on')}
+    </button>
+  );
+}
+
+/** What pressing an alarm button came to, or, with `onYes`, a question first. */
+function AlarmPopup({
+  name,
+  text,
+  onYes,
+  onClose,
+}: { name: string; text: string; onYes: (() => void) | null; onClose: () => void }) {
+  const t = useT();
+  const dialog = useRef<HTMLDialogElement>(null);
+  // As PushIntroCard: in the page it is open from the start.
+  useLayoutEffect(() => {
+    const node = dialog.current;
+    if (node === null || node.open) return;
+    if (typeof node.showModal === 'function') node.showModal();
+    else node.setAttribute('open', '');
+  }, []);
+  return (
+    <dialog
+      aria-labelledby="kill-day-alarm-heading"
+      className="notice-dialog"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      ref={dialog}
+    >
+      <h3 id="kill-day-alarm-heading">⏰ {name}</h3>
+      <p>{text}</p>
+      <div className="kill-day__answers">
+        {onYes !== null && (
+          <button onClick={onYes} type="button">
+            {t('Yes, tell me')}
+          </button>
+        )}
+        <button onClick={onClose} type="button">
+          {onYes === null ? t('Close') : t('No')}
+        </button>
+      </div>
+    </dialog>
+  );
 }
