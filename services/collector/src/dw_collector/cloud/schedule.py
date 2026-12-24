@@ -24,6 +24,10 @@ class Schedule:
             " failures integer not null default 0, disabled integer not null default 0,"
             " detail text not null default '')"
         )
+        self._db.execute(
+            "create table if not exists last_run("
+            "name text primary key, at real not null, ok integer not null, detail text not null)"
+        )
         self._db.commit()
 
     def close(self) -> None:
@@ -69,8 +73,24 @@ class Schedule:
         self._put(name, now + BACKOFF_SECONDS * 2 ** (failures - 1), failures, int(disable), detail)
         return disable
 
+    def make_due(self, name: str) -> None:
+        """Due from now on. One that failures switched off stays off."""
+        self._db.execute("update routine_state set ready_at = 0 where name = ?", (name,))
+        self._db.commit()
+
     def enable(self, name: str) -> None:
         self._put(name, 0.0, 0, 0, "")
+
+    def record(self, name: str, now: float, *, ok: bool, detail: str) -> None:
+        """What the last run did, for a person to read; nothing is decided by it."""
+        self._db.execute(
+            "insert or replace into last_run values (?, ?, ?, ?)", (name, now, int(ok), detail)
+        )
+        self._db.commit()
+
+    def last_runs(self) -> dict[str, tuple[float, bool, str]]:
+        rows = self._db.execute("select name, at, ok, detail from last_run").fetchall()
+        return {name: (at, bool(ok), detail) for name, at, ok, detail in rows}
 
     def snapshot(self) -> dict[str, dict[str, object]]:
         rows = self._db.execute(

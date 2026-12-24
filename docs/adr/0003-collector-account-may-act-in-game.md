@@ -78,6 +78,24 @@ and no routine. On the kill day the run ends with a read of the maps of
 580's and 579's duel opponents, and now and then of 580 and 579 (`duel_scan`),
 which presses nothing in the game.
 
+Since 2026-12-24 the owner chooses what runs in a program of their own
+(`dw-control`), and may choose any BlueStacks window of the PC, not only the
+collector's. This changes who may act, not what may be done:
+
+- The list of actions stays code (`ui_worker/jobs.py`). The program switches
+  them, gives them a timetable and starts them; it cannot add one.
+- A window does nothing until the owner has scanned its account, saved the
+  entry and ticked "allowed" for it, on that PC. The choice is a file beside the
+  journal (`automation.json`), never in the repository. The queue from the cloud
+  does not read it and reaches the windows in `instances.COLLECTOR_WINDOWS` only.
+- **The main account stays out.** Its window (`instances.NEVER`) is refused by
+  the guard whatever the file says, and `FR-COL-010` stands unchanged.
+- Pagoda keeps its map scan and does no more until it is allowed the same way.
+- Two accounts of one server are not automated on one PC: most answers name only
+  the server, so the state of one would be taken for the other's.
+- A file that cannot be read stops everything. "Pause all" stops the buttons and
+  the reserved runs too; the kill switch file works as before.
+
 Emergency Project (also in Survivor's Act) is not on the list until the owner
 asks for it.
 
@@ -87,8 +105,9 @@ The screens, coordinates and the responses that verify each step are in
 Kept from ADR-0002 as defaults, because they protect the account and cost
 nothing to keep. Each is a number or a switch in code that the owner can change:
 
-1. **Collector account only**, bar the map scan on Pagoda. UID allowlist and the adb target guard. The main
-   account is never acted on, and `FR-COL-010` stands unchanged.
+1. **The collector account, and the windows the owner allowed in `dw-control`**
+   (2026-12-24, above), bar the map scan on Pagoda. The adb target guard. The
+   main account is never acted on, and `FR-COL-010` stands unchanged.
 2. **Named actions.** A trigger names an allowlist key; it never carries a
    payload.
 3. **Human pace.** A random delay before acting, an hourly cap, backoff on

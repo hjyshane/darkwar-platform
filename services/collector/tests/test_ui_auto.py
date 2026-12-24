@@ -376,8 +376,10 @@ def test_an_account_runs_only_what_its_entry_names(tmp_path: Path) -> None:
     turn = _turn(Game(), WEDNESDAY)
     turn.account = Account("collector", "1", 580)
     assert auto.run_due(turn, Schedule(tmp_path / "a.db"), lambda: 0.0) == []
-    # Asking for one by name does not allow it either.
-    assert auto.run_due(turn, Schedule(tmp_path / "a.db"), lambda: 0.0, "mail_claim") == []
+    # A person may ask for one that is off; whether at all, profiles.refusal says.
+    assert [
+        o.name for o in auto.run_due(turn, Schedule(tmp_path / "a.db"), lambda: 0.0, "mail_claim")
+    ] == ["mail_claim"]
 
 
 def test_every_account_is_an_allowlisted_window_with_known_routines() -> None:

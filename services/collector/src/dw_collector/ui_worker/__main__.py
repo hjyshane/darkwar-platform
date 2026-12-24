@@ -15,20 +15,23 @@ import os
 import random
 import sqlite3
 import subprocess
+import sys
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
 from dw_collector import normalize as _normalize  # noqa: F401  (registers normalizers)
+from dw_collector.cloud.schedule import Schedule
 from dw_collector.envfile import load_env_file
 from dw_collector.storage.journal import Journal
 from dw_collector.ui_worker import gaps as gaps_mod
 from dw_collector.ui_worker import probe as probe_mod
+from dw_collector.ui_worker import profiles
 from dw_collector.ui_worker import sweep as sweep_mod
 from dw_collector.ui_worker import zoom as zoom_mod
 from dw_collector.ui_worker.account_state import AccountState
@@ -39,8 +42,12 @@ from dw_collector.ui_worker.idle import IdlePolicy
 from dw_collector.ui_worker.instances import (
     COLLECTOR_WINDOW,
     SCAN_ONLY_COMMANDS,
+    installed,
     is_scan_only,
 )
+from dw_collector.ui_worker.jobs import JOBS, ROUTINE_JOBS, Job, has_task, offered
+from dw_collector.ui_worker.jobs import missing as lacking
+from dw_collector.ui_worker.profiles import Profile, Rule, Settings
 from dw_collector.ui_worker.routine import Routine
 from dw_collector.ui_worker.runner import RoutineRunner
 
@@ -52,6 +59,7 @@ _SERIAL = typer.Option("--serial", help="target serial; must equal DW_ADB_COLLEC
 # landed; without this the variable was accepted and ignored, and every
 # scheduled invocation had to repeat --adb or fail on a missing binary.
 _ADB = typer.Option("--adb", envvar="DW_ADB_EXECUTABLE", help="path to adb executable")
+_NOW = typer.Option("--now", help="asked for now: whatever its switch and timetable say")
 
 
 #: Which scanning window this invocation drives, when one was named.
@@ -84,10 +92,29 @@ def _bootstrap(
         _instance is not None
         and is_scan_only(_instance)
         and ctx.invoked_subcommand not in SCAN_ONLY_COMMANDS
+        and not _settings().profile(_instance).allowed
     ):
         allowed = ", ".join(sorted(SCAN_ONLY_COMMANDS))
         typer.echo(f"{_instance!r} is played by hand; only {allowed} run there", err=True)
         raise typer.Exit(code=2)
+
+
+def _settings() -> Settings:
+    """What the control program was told. Unreadable means nothing runs."""
+    try:
+        return profiles.load(profiles.state_dir())
+    except profiles.ProfileError as exc:
+        typer.echo(f"STOPPED: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+
+
+def _entered() -> frozenset[str]:
+    """The windows entered in the control program; see instances.automatable."""
+    return frozenset(_settings().profiles)
+
+
+def _window() -> str:
+    return (_instance or COLLECTOR_WINDOW).strip().lower()
 
 
 def _policy_for_serial_commands(adb: str) -> AdbPolicy:
@@ -95,7 +122,7 @@ def _policy_for_serial_commands(adb: str) -> AdbPolicy:
     if _instance is None:
         return AdbPolicy.from_env()
     try:
-        return AdbPolicy.resolved(adb, collector_title=_instance)
+        return AdbPolicy.resolved(adb, collector_title=_instance, also=_entered())
     except AdbGuardError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(code=2) from exc
@@ -213,7 +240,9 @@ def run(
 
 def _resolve(adb: str) -> tuple[AdbPolicy, str]:
     try:
-        policy = AdbPolicy.resolved(adb, collector_title=_instance or "collector")
+        policy = AdbPolicy.resolved(
+            adb, collector_title=_instance or COLLECTOR_WINDOW, also=_entered()
+        )
         target = policy.check_target(policy.collector_serial)
     except AdbGuardError as exc:
         typer.echo(str(exc), err=True)
@@ -1092,7 +1121,7 @@ def _one_chore_at_a_time(path: Path, wait: float) -> Iterator[None]:
 
 def _screen_lock(state_dir: Path) -> Path:
     """The lock for the window this run drives: each window is a screen of its own."""
-    window = (_instance or COLLECTOR_WINDOW).lower()
+    window = _window()
     return state_dir / (
         "chores.lock.db" if window == COLLECTOR_WINDOW else f"chores-{window}.lock.db"
     )
@@ -1108,6 +1137,47 @@ def _seconds_to_scan(now: datetime) -> float:
     if 2 <= now.minute < 13:
         return 0.0
     return float(((62 - now.minute) % 60) * 60 - now.second)
+
+
+def _free_seconds(now: datetime) -> float:
+    """The same for this window: only the collector's screen has that hourly scan,
+    and only while its switch is on and it has no timetable of its own."""
+    profile = _settings().profile(_window())
+    rule = profile.rule("map-scan")
+    if _window() != COLLECTOR_WINDOW or not rule.on or rule.own_timetable:
+        return 3600.0
+    return _seconds_to_scan(now)
+
+
+def _switched_on(name: str, now: bool) -> bool:
+    """Whether this scan may run. `now`: asked for by a person or by the runner,
+    else it is a Windows task on its own clock, which the switch holds back."""
+    settings, window = _settings(), _window()
+    if (why := profiles.refusal(settings, window, JOBS[name])) is not None:
+        typer.echo(f"{name}: {why}", err=True)
+        if now:
+            raise typer.Exit(code=2)
+        return False
+    rule = settings.profile(window).rule(name)
+    if now or (rule.on and not rule.own_timetable):
+        return True
+    typer.echo(f"{name}: {'has its own timetable' if rule.on else 'switched off'}")
+    return False
+
+
+@contextmanager
+def _recorded(name: str) -> Iterator[None]:
+    """Keep how a scan ended, for the control program to show."""
+    ok = False
+    try:
+        yield
+        ok = True
+    finally:
+        history = Schedule(profiles.state_dir() / f"auto-{_window()}.db")
+        try:
+            history.record(f"scan:{name}", time.time(), ok=ok, detail="")
+        finally:
+            history.close()
 
 
 @app.command()
@@ -1127,6 +1197,7 @@ def chore(
     enable: Annotated[
         bool, typer.Option("--enable", help="switch steps back on that failures switched off")
     ] = False,
+    now: Annotated[bool, _NOW] = False,
 ) -> None:
     """Do one in-game chore by looking at the screen before every tap.
 
@@ -1141,16 +1212,18 @@ def chore(
     if name not in COMMANDS:
         typer.echo(f"unknown chore {name!r}; one of: {', '.join(COMMANDS)}", err=True)
         raise typer.Exit(code=2)
-    if (_instance or COLLECTOR_WINDOW).lower() != COLLECTOR_WINDOW:
-        typer.echo(f"chores run on the collector only, not {_instance!r} (ADR-0003)", err=True)
+    if JOBS[name].collector_only and _window() != COLLECTOR_WINDOW:
+        typer.echo(f"{name} runs on the collector only, not {_instance!r} (ADR-0003)", err=True)
         raise typer.Exit(code=2)
+    if not _switched_on(name, now):
+        return
     policy, target = _resolve(adb)
     client = AdbClient(policy=policy, serial=target, executable=adb)
     time.sleep(random.uniform(0.0, jitter))
     state_dir = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db")).parent
     state_dir.mkdir(parents=True, exist_ok=True)
     try:
-        with _one_chore_at_a_time(_screen_lock(state_dir), CHORE_LOCK_SECONDS):
+        with _recorded(name), _one_chore_at_a_time(_screen_lock(state_dir), CHORE_LOCK_SECONDS):
             _wait_for_idle(wait_for_idle_seconds)
             _do_chore(client, name, state_dir, shots or state_dir / "ui-shots", enable)
     except sqlite3.OperationalError as exc:
@@ -1176,7 +1249,10 @@ def _map_scan_budget(now: datetime) -> float:
 
 @app.command("map-scan")
 def map_scan(
-    servers: Annotated[str, typer.Option(help="which servers, e.g. 579,580")] = "579,580",
+    servers: Annotated[
+        str | None,
+        typer.Option(help="which servers, e.g. 579,580; default: as in the control program"),
+    ] = None,
     adb: Annotated[str, _ADB] = "adb",
     db: Annotated[Path | None, typer.Option("--db")] = None,
     wait_for_idle_seconds: Annotated[
@@ -1191,6 +1267,7 @@ def map_scan(
     skip_fresh_minutes: Annotated[
         float, typer.Option(help="leave out a server read whole within this many minutes")
     ] = 0.0,
+    now: Annotated[bool, _NOW] = False,
 ) -> None:
     """Read whole server maps by tapping the minimap; see map_scan.py.
 
@@ -1205,13 +1282,20 @@ def map_scan(
     switch-off after repeated failures, unlike `chore`: this only looks, and a
     stopped capture would otherwise turn it off for good.
     """
-    try:
-        wanted = _parse_servers(servers)
-    except ValueError as exc:
-        typer.echo(f"--servers: {exc}", err=True)
-        raise typer.Exit(code=2) from exc
+    if not _switched_on("map-scan", now):
+        return
+    if servers is None:
+        profile = _settings().profile(_window())
+        own = (profile.account.server,) if profile.account.server else ()
+        wanted = list(profile.scan_servers or own)
+    else:
+        try:
+            wanted = _parse_servers(servers)
+        except ValueError as exc:
+            typer.echo(f"--servers: {exc}", err=True)
+            raise typer.Exit(code=2) from exc
     if not wanted:
-        typer.echo("--servers names no server", err=True)
+        typer.echo("no server is named to scan", err=True)
         raise typer.Exit(code=2)
     policy, target = _resolve(adb)
     client = AdbClient(policy=policy, serial=target, executable=adb)
@@ -1219,7 +1303,10 @@ def map_scan(
     state_dir = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db")).parent
     journal = _open_journal(db)
     try:
-        with _one_chore_at_a_time(_screen_lock(state_dir), CHORE_LOCK_SECONDS):
+        with (
+            _recorded("map-scan"),
+            _one_chore_at_a_time(_screen_lock(state_dir), CHORE_LOCK_SECONDS),
+        ):
             fresh = _fresh_servers(journal, wanted, skip_fresh_minutes)
             for server in fresh:
                 typer.echo(f"  --   {server}: read whole within {skip_fresh_minutes:.0f} min")
@@ -1369,18 +1456,20 @@ def _unread(journal: Journal, done: list[str], mark: int, since: datetime) -> li
 
 
 def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable: bool) -> None:
-    from dw_collector.cloud.schedule import Schedule
     from dw_collector.ui_worker.chores import ChoreScreen, run_chore
     from dw_collector.ui_worker.reads import ARRIVALS, COMMANDS, with_siege_check
 
-    free = _seconds_to_scan(datetime.now())
+    free = _free_seconds(datetime.now())
     if free < CHORE_MIN_SECONDS:
         typer.echo("too close to the hourly scan macro (:03 to :13); not starting", err=True)
         raise typer.Exit(code=1)
 
     screen = ChoreScreen(client, shots=shots, budget=min(CHORE_BUDGET_SECONDS, free))
     steps = [step for step, _ in COMMANDS[name]]
-    history = Schedule(state_dir / "chores.db")
+    window = _window()
+    history = Schedule(
+        state_dir / ("chores.db" if window == COLLECTOR_WINDOW else f"chores-{window}.db")
+    )
     journal = _open_journal(None) if any(step in ARRIVALS for step in steps) else None
     mark = journal.watermark() if journal else 0
     since = datetime.now(UTC)
@@ -1425,6 +1514,10 @@ def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable
         raise typer.Exit(code=1)
 
 
+#: This program again, for another window or a scan.
+_SELF = (sys.executable, "-m", "dw_collector.ui_worker")
+#: A scan that failed is tried again after this long.
+SCAN_AGAIN_SECONDS = 600.0
 #: One run of `auto`. Shorter than CHORE_LOCK_SECONDS, so a chore that starts
 #: meanwhile waits for it instead of losing its slot.
 AUTO_BUDGET_SECONDS = 150.0
@@ -1447,44 +1540,74 @@ def auto(
     jitter: Annotated[
         float, typer.Option(help="wait a random time up to this many seconds first")
     ] = 0.0,
+    wait: Annotated[
+        float, typer.Option(help="wait this long for another run to let go of the screen")
+    ] = 5.0,
 ) -> None:
-    """Do whatever this account's routines have due; see auto.py and accounts.py.
+    """Do whatever the accounts' routines have due; see auto.py and profiles.py.
 
     Meant to be started every few minutes. When nothing is due it does not
-    touch the emulator beyond asking whether the game is running.
+    touch the emulator beyond asking whether the game is running. Without
+    --instance it looks after every window that was allowed in the control
+    program, each in a process of its own: they are separate screens.
     """
-    from dw_collector.ui_worker.accounts import ACCOUNTS
     from dw_collector.ui_worker.auto import DUEL_SCAN, ROUTINES
     from dw_collector.ui_worker.planner import is_kill_day
 
-    window = (_instance or COLLECTOR_WINDOW).lower()
-    account = ACCOUNTS.get(window)
-    if account is None or not account.routines:
-        typer.echo(f"no routine is allowed on {window!r} (accounts.py, ADR-0003)", err=True)
-        raise typer.Exit(code=2)
-    allowed = [name for name in ROUTINES if name in account.routines]
+    settings = _settings()
+    if _instance is None and only is None and enable is None:
+        if settings.paused:
+            typer.echo("everything is paused in the control program")
+            return
+        windows = profiles.windows_to_run(settings, installed())
+        if windows != [COLLECTOR_WINDOW]:
+            _every_window(windows, adb, jitter)
+            return
+    window = _window()
+    profile = settings.profile(window)
     for name in (only, enable):
-        if name is not None and name not in allowed:
-            typer.echo(f"{name!r} is not one of: {', '.join(allowed)}", err=True)
+        if name is None:
+            continue
+        if name not in ROUTINES:
+            typer.echo(f"{name!r} is not one of: {', '.join(ROUTINES)}", err=True)
             raise typer.Exit(code=2)
+        if (why := profiles.refusal(settings, window, JOBS[name])) is not None:
+            typer.echo(f"{name}: {why}", err=True)
+            raise typer.Exit(code=2)
+    if settings.paused or not profile.allowed:
+        typer.echo(f"no routine is allowed on {window!r} (profiles.py, ADR-0003)", err=True)
+        raise typer.Exit(code=2)
+    if not profile.account.uid:
+        typer.echo(f"window {window!r} has no account yet: scan it first", err=True)
+        raise typer.Exit(code=2)
+    if (why := profiles.shared_server(settings, window)) is not None:
+        typer.echo(why, err=True)
+        raise typer.Exit(code=2)
+    account = profile.account
     # On the kill day this scans the maps itself, so the hourly scan's minutes
     # are not left to it.
     scanning = only is None and DUEL_SCAN in account.routines and is_kill_day(datetime.now(UTC))
-    if not scanning and _seconds_to_scan(datetime.now()) < CHORE_MIN_SECONDS:
+    if not scanning and _free_seconds(datetime.now()) < CHORE_MIN_SECONDS:
         typer.echo("the hourly map scan has the screen; next time")
+        if only is not None:
+            raise typer.Exit(code=1)
         return
     time.sleep(random.uniform(0.0, jitter))
     policy, target = _resolve(adb)
     client = AdbClient(policy=policy, serial=target, executable=adb)
     state_dir = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db")).parent
     try:
-        with _one_chore_at_a_time(_screen_lock(state_dir), 5.0):
+        with _one_chore_at_a_time(_screen_lock(state_dir), wait):
             _wait_for_idle(20.0)
-            state, ok = _do_auto(client, account, state_dir, only, enable, scanning)
+            state, ok = _do_auto(client, profile, state_dir, only, enable, scanning)
+        if state is not None and only is None:
+            _due_scan(settings, window, adb, state_dir)
         if scanning and state is not None:
             _duel_scan(client, account, state, state_dir)
     except sqlite3.OperationalError as exc:
         typer.echo(f"a chore has the screen, or the state files: {exc}")
+        if only is not None:
+            raise typer.Exit(code=1) from exc
         return
     except (AdbGuardError, AdbError, OSError, subprocess.TimeoutExpired) as exc:
         typer.echo(f"STOPPED: {exc}", err=True)
@@ -1493,9 +1616,73 @@ def auto(
         raise typer.Exit(code=1)
 
 
+def _every_window(windows: list[str], adb: str, jitter: float) -> None:
+    """One `auto` for each window, side by side; the worst of their endings."""
+    running = [
+        subprocess.Popen(
+            [*_SELF, "--instance", window, "auto", "--adb", adb, "--jitter", str(jitter)]
+        )
+        for window in windows
+    ]
+    if any([child.wait() for child in running]):
+        raise typer.Exit(code=1)
+
+
+def _due_scan(settings: Settings, window: str, adb: str, state_dir: Path) -> None:
+    """Start the scan whose own timetable has come, if one has; one in a run."""
+    profile = settings.profile(window)
+    history = Schedule(state_dir / f"auto-{window}.db")
+    try:
+        found = next_scan(profile, history, datetime.now())
+        if found is None:
+            return
+        job, opened = found
+        if profiles.refusal(settings, window, job) is not None:
+            return
+        typer.echo(f"  scan {job.name}: its time has come")
+        ended = subprocess.run(
+            [*_SELF, "--instance", window, *job.command, "--adb", adb, "--now"], check=False
+        )
+        now = time.time()
+        if ended.returncode != 0:
+            history.succeeded(f"scan:{job.name}", now, SCAN_AGAIN_SECONDS)
+            return
+        rule = profile.rule(job.name)
+        history.succeeded(f"scan:{job.name}", now, 60.0 * (rule.every or job.every))
+        if opened is not None:
+            history.succeeded(f"_opened_scan:{job.name}", opened.timestamp(), 0.0)
+    finally:
+        history.close()
+
+
+def next_scan(
+    profile: Profile, history: Schedule, now: datetime
+) -> tuple[Job, datetime | None] | None:
+    """The scan to run now, and the reserved time it is for.
+
+    One a Windows task starts is left to it, but for a time reserved here or a
+    timetable of its own.
+    """
+    for job in offered(profile.window):
+        if not job.is_scan:
+            continue
+        rule, name = profile.rule(job.name), f"scan:{job.name}"
+        opened = rule.opened(now)
+        if opened is not None and history.ready_at(f"_opened_{name}") < opened.timestamp():
+            # After a failure the hour is not over: again, in a while.
+            if history.ready_at(f"_tried_{name}") <= now.timestamp():
+                history.succeeded(f"_tried_{name}", now.timestamp(), SCAN_AGAIN_SECONDS)
+                return job, opened
+            continue
+        by_clock = bool(rule.at) or (has_task(profile.window, job) and rule.every is None)
+        if rule.on and not by_clock and history.is_due(name, now.timestamp()):
+            return job, None
+    return None
+
+
 def _do_auto(
     client: AdbClient,
-    account: Account,
+    profile: Profile,
     state_dir: Path,
     only: str | None,
     enable: str | None,
@@ -1503,12 +1690,14 @@ def _do_auto(
 ) -> tuple[AccountState | None, bool]:
     """Run what is due: the account's state, or None if the screen is not ours
     to go on with, and whether every routine went well."""
-    from dw_collector.cloud.schedule import Schedule
     from dw_collector.ui_worker import account_state, game_client
     from dw_collector.ui_worker.auto import Turn, event_windows, lost_since, run_due
     from dw_collector.ui_worker.chores import GRACE, ChoreScreen, InUseError, OutOfTimeError
     from dw_collector.ui_worker.goto_screen import ScreenError
 
+    account = profile.account
+    # Several windows share one log.
+    whose = "" if account.window == COLLECTOR_WINDOW else f"{account.window}: "
     history = Schedule(state_dir / f"auto-{account.window}.db")
     journal = _open_journal(None)
     try:
@@ -1537,9 +1726,13 @@ def _do_auto(
             return None, True
         budget = AUTO_BUDGET_SECONDS
         if not scanning:
-            budget = min(budget, _seconds_to_scan(datetime.now()))
+            budget = min(budget, _free_seconds(datetime.now()))
         screen = ChoreScreen(client, shots=state_dir / "ui-shots", budget=budget, in_use=_in_use)
-        turn = Turn(screen, account, state, now, event_windows(state), history)
+        rules = {
+            job.name: Rule() if lacking(job, account) else profile.rule(job.name)
+            for job in ROUTINE_JOBS
+        }
+        turn = Turn(screen, account, state, now, event_windows(state), history, rules)
         try:
             outcomes = run_due(turn, history, time.time, only)
         except InUseError as exc:
@@ -1549,7 +1742,8 @@ def _do_auto(
             if turn.state.energy is not None and turn.state.energy != state.energy:
                 account_state.remember_energy(kept, turn.state.energy, datetime.now(UTC))
         for item in outcomes:
-            typer.echo(f"  {'ok  ' if item.ok else 'FAIL'} {item.name}: {item.detail}")
+            typer.echo(f"  {'ok  ' if item.ok else 'FAIL'} {whose}{item.name}: {item.detail}")
+            history.record(item.name, time.time(), ok=item.ok, detail=item.detail)
         if outcomes:
             # The chores and the scan expect the map, also after a run cut short.
             screen.grant(GRACE)
@@ -1569,7 +1763,6 @@ def _duel_scan(client: AdbClient, account: Account, state: AccountState, state_d
     The other chores wait four minutes for the screen, and two maps in one hold
     were 254 s (2026-12-23): every chore of a Saturday would have given up.
     """
-    from dw_collector.cloud.schedule import Schedule
     from dw_collector.ui_worker.auto import KILL_DAY_SERVERS, duel_opponents, next_duel_map
     from dw_collector.ui_worker.planner import is_kill_day
 
@@ -1628,6 +1821,89 @@ def _duel_map(client: AdbClient, server: int, shots: Path) -> bool:
         f"{time.monotonic() - started:.0f}s"
     )
     return True
+
+
+#: The game takes a minute or two to a login, and capture half a minute more.
+LOGIN_PATIENCE_SECONDS = 300.0
+
+
+@app.command("account-scan")
+def account_scan(
+    adb: Annotated[str, _ADB] = "adb",
+    restart: Annotated[
+        bool, typer.Option("--restart", help="log in anew even if the account is known")
+    ] = False,
+    wait: Annotated[
+        float, typer.Option(help="wait this long for another run to let go of the screen")
+    ] = CHORE_LOCK_SECONDS,
+) -> None:
+    """Read what the routines need to know of the account in this window.
+
+    From its last login in the journal. A window whose account is not known yet
+    gets its game restarted once: the login that follows says whose it is. What
+    was read goes to a file beside the journal, for the owner to look over in
+    the control program; nothing is switched on by it.
+    """
+    from dw_collector.ui_worker import account_scan as scan_mod
+    from dw_collector.ui_worker import game_client
+
+    settings, window = _settings(), _window()
+    uid = settings.profile(window).account.uid
+    state_dir = profiles.state_dir()
+    journal = _open_journal(None)
+    try:
+        floor = max(0, journal.watermark() - AUTO_LOOKBACK_ROWS)
+        login = scan_mod.newest_login(journal.conn, floor, uid) if uid and not restart else None
+        if login is None:
+            policy, target = _resolve(adb)
+            client = AdbClient(policy=policy, serial=target, executable=adb)
+            mark, since = journal.watermark(), datetime.now(UTC)
+            with _one_chore_at_a_time(_screen_lock(state_dir), wait):
+                _wait_for_idle(20.0)
+                game_client.restart(client)
+                typer.echo("restarted the game; waiting for its login")
+                others = frozenset(
+                    p.account.uid
+                    for name in {COLLECTOR_WINDOW, *settings.profiles} - {window}
+                    if (p := settings.profile(name)).account.uid
+                )
+                login = _login_after(journal, mark, since, uid, others)
+        at, payload = login
+        user = payload["user"]
+        marks, radar = scan_mod.surroundings(
+            journal.conn, floor, str(user["uid"]), int(user["serverId"])
+        )
+    except sqlite3.OperationalError as exc:
+        typer.echo(f"STOPPED: another run has the screen, or the journal: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    except (AdbGuardError, AdbError, OSError, subprocess.TimeoutExpired) as exc:
+        typer.echo(f"STOPPED: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    finally:
+        journal.close()
+    path = scan_mod.write(state_dir, scan_mod.read_login(window, payload, at, marks, radar))
+    typer.echo(f"read the login of {at:%Y-%m-%d %H:%M} UTC into {path.name}")
+
+
+def _login_after(
+    journal: Journal, mark: int, since: datetime, uid: str, others: frozenset[str]
+) -> tuple[datetime, dict[str, Any]]:
+    """The login the restart brought. Two that it could be are none."""
+    from dw_collector.ui_worker.account_scan import logins_since
+
+    deadline = time.monotonic() + LOGIN_PATIENCE_SECONDS
+    while time.monotonic() < deadline:
+        time.sleep(5.0)
+        found = logins_since(journal.conn, mark, since, others)
+        if uid:
+            found = {uid: found[uid]} if uid in found else {}
+        if len(found) == 1:
+            return next(iter(found.values()))
+        if found:
+            typer.echo("two accounts logged in at once: scan again in a while", err=True)
+            raise typer.Exit(code=1)
+    typer.echo("no login arrived: is capture running, and did the game open?", err=True)
+    raise typer.Exit(code=1)
 
 
 @app.command()

@@ -15,6 +15,7 @@ switch is off.
 from __future__ import annotations
 
 import os
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -73,6 +74,7 @@ class AdbPolicy:
         env: dict[str, str] | None = None,
         *,
         collector_title: str = "collector",
+        also: Collection[str] = (),
     ) -> AdbPolicy:
         """Like `from_env`, but the serials are read off the machine.
 
@@ -96,11 +98,12 @@ class AdbPolicy:
         first. A title off that list — the main account's, a typo — raises
         here, before the machine is even examined. Every OTHER instance,
         the other scanner included, is still on the denylist for this run.
+        `also` are the windows the owner entered on this PC (profiles.py).
         """
         from dw_collector.ui_worker import instances
 
         try:
-            collector_title = instances.automatable(collector_title)
+            collector_title = instances.automatable(collector_title, also)
         except ValueError as exc:
             raise AdbGuardError(str(exc)) from exc
 
