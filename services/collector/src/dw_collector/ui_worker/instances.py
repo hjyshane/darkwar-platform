@@ -29,6 +29,7 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
+import time
 from dataclasses import dataclass
 
 #: The window title BlueStacks puts on the collector's instance. Unlike a
@@ -142,15 +143,20 @@ def _answers(adb: str, endpoint: str) -> bool:
     command does.
 
     An emulator can hang for a while and then answer: on 2026-12-23 at 16:03 one
-    15 s hang ended a map scan before it began. So it is asked twice.
+    15 s hang ended a map scan before it began, and at 21:03 one that took the
+    connection and gave no shell did. So a port that is adb's is asked again.
     """
-    for _ in range(2):
+    for wait in (0.0, 3.0):
+        time.sleep(wait)
         try:
-            _run([adb, "connect", endpoint], timeout=15.0)
+            met = _run([adb, "connect", endpoint], timeout=15.0)
             probe = _run([adb, "-s", endpoint, "shell", "echo", "ok"], timeout=15.0)
         except subprocess.TimeoutExpired:
             continue
-        return probe.returncode == 0 and "ok" in probe.stdout
+        if probe.returncode == 0 and "ok" in probe.stdout:
+            return True
+        if "connected to" not in met.stdout:
+            return False  # some other port of the emulator's
     return False
 
 

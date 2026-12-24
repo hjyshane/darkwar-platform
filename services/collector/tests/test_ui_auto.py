@@ -6,8 +6,10 @@ that is not on something the current screen shows is a stray, and fails.
 
 from __future__ import annotations
 
+import sqlite3
 import subprocess
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -37,24 +39,22 @@ INSET = 8
 TITLE = (540, 392)
 
 SCREENS: dict[str, tuple[Look, ...]] = {
-    "map": (ch.ON_MAP, auto.MAGNIFIER, auto.PAW, auto.MAIL, auto.RADAR),
+    "map": (ch.ON_MAP, auto.MAGNIFIER, auto.PAW, auto.MAIL),
     "shelter": (ch.IN_SHELTER,),
     "mail": (auto.MAIL_ALL, BACK_ARROW),
     "pets": (auto.PETS_UP, auto.PET_USE, ch.CLOSE_BUTTONS[0]),
-    "radar": (auto.RADAR_UP, auto.RADAR_CLAIM, BACK_ARROW),
     "search": (auto.RALLY_TAB_ON, auto.BRUTE, auto.SEARCH, auto.PLUS),
     "zombie": (ch.ON_MAP, auto.RALLY),
     "march": (auto.MARCH, auto.ONE_MINUTE),
+    "broke": (auto.GET_ENERGY, auto.ONE_MINUTE),
 }
 MOVES: dict[tuple[str, Look], str] = {
     ("map", ch.ON_MAP): "shelter",
     ("map", auto.MAIL): "mail",
     ("map", auto.PAW): "pets",
-    ("map", auto.RADAR): "radar",
     ("map", auto.MAGNIFIER): "search",
     ("shelter", ch.IN_SHELTER): "map",
     ("mail", BACK_ARROW): "shelter",
-    ("radar", BACK_ARROW): "shelter",
     ("pets", ch.CLOSE_BUTTONS[0]): "shelter",
     ("search", auto.SEARCH): "zombie",
     ("zombie", auto.RALLY): "march",
@@ -63,7 +63,10 @@ MOVES: dict[tuple[str, Look], str] = {
 
 def _box(look: Look) -> tuple[int, int, int, int]:
     width, height = Image.open(TEMPLATES / f"{look.template}.png").size
+    # The search button stands in two places, and beside another in one.
     x, y = look.region[0] + INSET, look.region[1] + INSET
+    if look is auto.SEARCH:
+        x, y = 862, 1778
     return x, y, x + width, y + height
 
 
@@ -87,6 +90,7 @@ class Game(AdbClient):
         super().__init__(policy=policy, serial="127.0.0.1:5555", dry_run=True)
         self.screen, self.now, self.level = "map", 0.0, level
         self.asking = False
+        self.broke = False
         self.out: set[int] = set()
         self.picked = 1
         self.pets = set(ready_pets)
@@ -142,15 +146,14 @@ class Game(AdbClient):
             if on(look) and (self.screen, look) in MOVES:
                 self.pressed.append(look.template)
                 self.screen = MOVES[self.screen, look]
+                if self.screen == "march" and self.broke:
+                    self.screen = "broke"
                 return
         if self.screen == "map" and self.asking and on(auto.HELP):
             self.asking = False
             return
         if self.screen == "mail" and on(auto.MAIL_ALL):
             self.pressed.append("mail_all")
-            return
-        if self.screen == "radar" and on(auto.RADAR_CLAIM):
-            self.pressed.append("radar_claim")
             return
         if self.screen == "search" and (x, y) == auto.LESS:
             self.level -= 1
@@ -209,15 +212,6 @@ def test_mail_is_claimed_all_at_once() -> None:
     assert game.pressed == ["auto_mail", "mail_all"]
 
 
-def test_radar_is_left_alone_on_a_saving_day_until_the_next() -> None:
-    game = Game()
-    done = auto.radar_claim(_turn(game, WEDNESDAY))
-    assert game.pressed == []
-    assert done.next_in == pytest.approx(14 * 3600 + 600)
-    assert auto.radar_claim(_turn(game, THURSDAY)).detail == "claimed"
-    assert game.pressed == ["auto_radar", "radar_claim"]
-
-
 def test_rallies_go_out_at_each_squads_level() -> None:
     game = Game(level=29)
     done = auto.rally(_turn(game, WEDNESDAY, 70))
@@ -231,6 +225,17 @@ def test_rallies_stop_when_the_energy_does() -> None:
     done = auto.rally(_turn(game, WEDNESDAY, 31))
     assert [squad for squad, _ in game.marches] == [1, 2]
     assert done.next_in == pytest.approx(14 * 273)
+
+
+def test_a_rally_the_game_wants_energy_for_is_no_failure() -> None:
+    # 2026-12-24: the journal had stood still for hours and still said 15.
+    game = Game()
+    game.broke = True
+    turn = _turn(game, WEDNESDAY, 40)
+    done = auto.rally(turn)
+    assert game.marches == [] and game.strays == []
+    assert "energy is short" in done.detail and done.next_in == pytest.approx(15 * 273)
+    assert turn.state.energy is not None and turn.state.energy.now(WEDNESDAY) == 0
 
 
 def test_a_squad_that_is_out_is_not_sent_again() -> None:
@@ -386,3 +391,80 @@ def test_when_the_game_is_started_again(
     assert (
         why_restart(now, running=running, login_at=login, stopped_at=stopped, tried_at=tried) == why
     )
+
+
+def test_a_taken_screen_ends_the_run_quietly(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from typer.testing import CliRunner
+
+    from dw_collector.ui_worker import __main__ as main
+
+    def taken(path: Path, wait: float) -> None:
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setenv("DW_SQLITE_PATH", str(tmp_path / "live.db"))
+    monkeypatch.setattr(main, "_resolve", lambda adb: (None, "serial"))
+    monkeypatch.setattr(main, "_seconds_to_scan", lambda now: 3600.0)
+    monkeypatch.setattr(main, "AdbClient", lambda **_: None)
+    monkeypatch.setattr(main, "_one_chore_at_a_time", taken)
+    result = CliRunner().invoke(main.app, ["auto"])
+    assert result.exit_code == 0, result.output
+    assert "a chore has the screen" in result.output
+
+
+def test_a_game_that_is_down_switches_nothing_off(tmp_path: Path) -> None:
+    game = Game()
+    game.screen = "march"  # no way back to the map from there
+    history = Schedule(tmp_path / "history.db")
+
+    def run(at: float) -> list[str]:
+        turn = replace(_turn(game, WEDNESDAY), account=Account("collector", "7", 580, ALL))
+        return [o.name for o in auto.run_due(turn, history, lambda: at, "mail_claim")]
+
+    for minute in range(4):
+        assert run(60.0 * minute + 1) == ["getting to the map"]
+    assert not any(history.failures(name) for name in ALL)
+    assert history.ready_at(auto.LOST) == 1.0
+    game.screen = "map"
+    assert run(700.0) == ["mail_claim"]
+    assert history.ready_at(auto.LOST) == 0
+    history.close()
+
+
+def test_a_map_out_of_reach_for_long_restarts_the_game() -> None:
+    def why(minutes: int) -> str | None:
+        return why_restart(
+            WEDNESDAY,
+            running=True,
+            login_at=WEDNESDAY - timedelta(hours=1),
+            stopped_at=None,
+            tried_at=None,
+            lost_since=WEDNESDAY - timedelta(minutes=minutes),
+        )
+
+    assert why(10) is None
+    assert why(21) == "the map has been out of reach"
+
+
+def test_a_search_panel_left_open_on_another_tab_is_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """2026-12-23: opened on the Jungle tab, the search button stands further
+    left. The rally did not know the panel, and it stayed open over every icon."""
+    game = Game()
+    game.screen = "jungle"
+    monkeypatch.setitem(SCREENS, "jungle", (ch.SEARCH_UP,))
+    elsewhere = game.tap
+    tapped: list[tuple[int, int]] = []
+
+    def tap(x: int, y: int) -> None:
+        if game.screen != "jungle":
+            return elsewhere(x, y)
+        tapped.append((x, y))
+        game.screen = "map"
+
+    monkeypatch.setattr(game, "tap", tap)
+    auto.to_map(_turn(game, THURSDAY).screen)
+    assert tapped == [ch.ABOVE_SEARCH]
+    assert game.screen == "map" and game.strays == []

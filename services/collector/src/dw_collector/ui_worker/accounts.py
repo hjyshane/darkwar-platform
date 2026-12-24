@@ -36,6 +36,8 @@ class Account:
     energy_seconds: float = 273.0
     #: How long the first pet skill rests, measured on this account.
     first_pet_rest: timedelta | None = None
+    #: How many events the radar can store; it grows with the radar's level.
+    radar_store: int = 40
 
 
 COLLECTOR = Account(
@@ -45,16 +47,22 @@ COLLECTOR = Account(
     routines=frozenset(
         {
             "alliance_help",
+            "auto_rally_join",
             "duel_scan",
             "duel_score",
             "energy_claim",
             "mail_claim",
             "pet_skill_use",
-            "radar_claim",
+            "radar_events",
             "radio_recruit",
             "red_dot_claim",
+            "season_dailies",
+            "shadow_calls_dispatch",
             "survivor_act_use",
+            "treasure_scout",
+            "vip_claim",
             "warehouse_gift_claim",
+            "wounded_heal",
             "zombie_rally",
         }
     ),

@@ -24,26 +24,28 @@ import structlog
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.cloud.vision import Frame, score_map
 from dw_collector.resetweek import reset_week_start
-from dw_collector.ui_worker import dots, shelter
+from dw_collector.ui_worker import dots, errands, radar, season, shelter
 from dw_collector.ui_worker.account_state import AccountState
 from dw_collector.ui_worker.accounts import Account, Squad
 from dw_collector.ui_worker.adb import AdbError
 from dw_collector.ui_worker.chores import (
     CLOSE_BUTTONS,
-    GLIMPSE,
     ON_MAP,
     ChoreScreen,
     Outcome,
     OutOfTimeError,
 )
-from dw_collector.ui_worker.goto_screen import Look, ScreenError
+from dw_collector.ui_worker.goto_screen import BACK_ARROW, Look, ScreenError
 from dw_collector.ui_worker.planner import (
     DUEL_GOAL,
     ENERGY_MAX,
     RALLY_ENERGY,
+    Energy,
     Window,
     day_start,
+    dog_time,
     first_pet_may_be_used,
+    grades_wanted,
     rally_blocked,
     saving_radar,
     top_up_starts,
@@ -59,6 +61,10 @@ MAIL_TABS = {
     name: (94 + 178 * i, 172)
     for i, name in enumerate(("Report", "Jungle", "Alliance", "System", "Recharge", "Favorite"))
 }
+#: The eight mails in view, and where to tap one.
+MAIL_ROWS = tuple(322 + round(178.5 * n) for n in range(8))
+MAIL_ROW_X = 540
+MAIL_SINGLY = 5
 MAIL_ALL = Look("auto_mail_all", (600, 1820, 1040, 1920))
 
 PAW = Look("auto_paw", (940, 1380, 1070, 1500))
@@ -71,12 +77,17 @@ PET_SLOTS = {1: (-266, 170), 2: (-90, 170), 3: (86, 170), 4: (262, 170)}
 PET_PATCH = (-4, -62, 60, -24)
 PET_READY = 0.2
 
-RADAR = Look("auto_radar", (0, 1380, 100, 1490))
-RADAR_UP = Look("auto_radar_title", (340, 150, 600, 220))
-RADAR_CLAIM = Look("auto_radar_claim", (360, 1770, 720, 1890))
+#: Events in one turn, about 25 seconds each.
+RADAR_A_TURN = 4
+#: Until when rallies leave the energy to the radar.
+RADAR_WAITS = "_radar_waits"
+#: How long the news of an ill resident counts, and rests after a potion.
+ILL_FOR = timedelta(hours=2)
+#: Since when the map could not be reached; 0 while it can.
+LOST = "_lost"
 
 MAGNIFIER = Look("auto_magnifier", (0, 1490, 110, 1600))
-SEARCH = Look("auto_search", (820, 1750, 1070, 1860))
+SEARCH = Look("auto_search", (640, 1750, 1070, 1860))
 RALLY_TAB_ON = Look("auto_rally_tab_on", (670, 1160, 1000, 1270))
 RALLY_TAB = (832, 1215)
 BRUTE = Look("auto_brute", (200, 1420, 440, 1500))
@@ -84,6 +95,8 @@ PLUS = Look("auto_plus", (730, 1760, 830, 1860))
 LESS = (65, 1808)
 RALLY = Look("auto_rally", (440, 1040, 640, 1220))
 MARCH = Look("auto_march", (480, 1390, 690, 1530))
+#: In March's place when the squad's energy is short.
+GET_ENERGY = Look("auto_get_energy", (400, 1390, 800, 1530))
 ONE_MINUTE = Look("auto_one_minute", (270, 1170, 450, 1260))
 #: The squads' portraits, first to fourth, on the map and in the rally window.
 PORTRAITS = {1: (1004, 909), 2: (1004, 1009), 3: (1004, 1108), 4: (1004, 1208)}
@@ -99,6 +112,8 @@ SCORE_KEEPS = timedelta(minutes=20)
 #: Whose duel opponents are read on the kill day (the owner, 2026-12-23).
 KILL_DAY_SERVERS = (580, 579)
 BAG_ENERGY = 10
+#: Auto-rally is begun anew this long before it would end.
+LAST_HOUR = timedelta(hours=1)
 BAGS_A_RALLY = 2
 
 
@@ -119,6 +134,7 @@ class Turn:
     now: datetime
     #: Squads that must stay home, and when.
     windows: Sequence[Window] = field(default_factory=tuple)
+    history: Schedule | None = None
 
 
 Routine = Callable[[Turn], Done]
@@ -203,17 +219,46 @@ def alliance_help(turn: Turn) -> Done:
 def mail(turn: Turn) -> Done:
     screen = turn.screen
     screen.press(MAIL, MAIL_ALL)
-    screen.client.tap(*screen.need(MAIL_ALL).center)
-    screen.pause(3.0)
-    # The button may do only the tab it is pressed on.
+    _read_all(screen)
+    # The button does only the tab it is pressed on.
     for name in _unread_tabs(screen.frame()):
         screen.client.tap(*MAIL_TABS[name])
         screen.pause(1.5)
-        screen.client.tap(*screen.need(MAIL_ALL).center)
-        screen.pause(3.0)
+        _read_all(screen)
+        if name in _unread_tabs(screen.frame()):
+            _read_singly(screen)
     left = _unread_tabs(screen.frame())
     detail = f"still unread: {', '.join(left)}" if left else "read and claimed all"
     return Done(detail, 3 * 3600)
+
+
+def _read_all(screen: ChoreScreen) -> None:
+    screen.client.tap(*screen.need(MAIL_ALL).center)
+    # What was claimed is shown in a window. It dims the other tabs' badges and
+    # swallows the next tap, so until 2026-12-23 those tabs were left unread.
+    dots.dismiss(screen)
+    screen.need(MAIL_ALL)
+
+
+def _read_singly(screen: ChoreScreen) -> None:
+    """Open what "Read & Claim All" left unread. Nothing inside is pressed."""
+    for _ in range(MAIL_SINGLY):
+        frame = screen.frame()
+        row = next((y for y in MAIL_ROWS if _is_unread(frame, y)), None)
+        if row is None:
+            return
+        screen.client.tap(MAIL_ROW_X, row)
+        screen.pause(2.0)
+        # Delete is where "Read & Claim All" was: only the arrow leads back.
+        screen.press(BACK_ARROW, MAIL_ALL, retap=False)
+        dots.dismiss(screen)
+
+
+def _is_unread(frame: Frame, row: int) -> bool:
+    """An unread mail is white paper, a read one is tan."""
+    assert frame.rgb is not None
+    paper = frame.rgb[row + 50 : row + 65, 860:900].astype(int)
+    return bool(paper[..., 2].mean() > 195 and paper[..., 0].mean() > 235)
 
 
 def red_dots(turn: Turn) -> Done:
@@ -272,22 +317,54 @@ def _saturation(frame: Frame, x: int, y: int, patch: tuple[int, int, int, int]) 
     return float(((top - part.min(axis=2)) / np.maximum(top, 1.0)).mean())
 
 
-def radar_claim(turn: Turn) -> Done:
-    """Collect finished events; on Monday and Wednesday they are saved instead.
+def radar_events(turn: Turn) -> Done:
+    """Finish what is on the radar; collect it, unless today saves for tomorrow.
 
-    A finished event does not expire, and collecting is what scores in the duel.
+    Refills come at 02:00, 10:00 and 18:00 UTC, and the look after one is due
+    then. While events wait for energy, rallies wait for them (`rally`).
     """
-    if saving_radar(turn.now):
-        tomorrow = day_start(turn.now) + timedelta(days=1)
-        return Done("saving them for tomorrow", (tomorrow - turn.now).total_seconds() + 600)
-    screen = turn.screen
-    screen.press(RADAR, RADAR_UP)
-    hit = screen.wait_for(RADAR_CLAIM, GLIMPSE)
-    if hit is None or not screen.enabled(RADAR_CLAIM):
-        return Done("nothing finished", 3600)
-    screen.client.tap(*hit.center)
-    screen.pause(3.0)
-    return Done("claimed", 3600)
+    screen, now, state = turn.screen, turn.now, turn.state
+    frame = screen.frame()
+    squad_free = rally_blocked(now, turn.windows) is None and not all(
+        squad_is_out(frame, squad.number) for squad in turn.account.squads
+    )
+    radar.open_radar(screen)
+    did = []
+    if dog_time(now) and radar.call_dog(screen):
+        did.append("called the dog")
+    # A store with no room for the next refill loses it, so then it is made.
+    full = state.radar is not None and (
+        state.radar.stored + radar.REFILL > turn.account.radar_store
+        and state.radar.seen_at >= now - timedelta(hours=8)
+    )
+    if (full or not saving_radar(now)) and radar.claim(screen):
+        did.append("collected")
+    energy = state.energy.now(now) if state.energy is not None else 0.0
+    tally = radar.do_events(
+        screen,
+        energy=energy,
+        squad_free=squad_free,
+        go_back=lambda: to_map(screen),
+        most=RADAR_A_TURN,
+    )
+    did += tally.done
+    if tally.done and state.energy is not None:
+        turn.state = replace(turn.state, energy=state.energy.spend(tally.spent, now))
+    if turn.history is not None:
+        hold = 1800.0 if tally.why == radar.OUT_OF_ENERGY else 0.0
+        turn.history.succeeded(RADAR_WAITS, now.timestamp(), hold)
+    refill = day_start(now)
+    while refill <= now:
+        refill += timedelta(hours=8)
+    wait = (refill - now).total_seconds() + 60
+    if tally.why is not None:
+        wait = min(wait, 3 * 3600.0 if tally.why == radar.LOST else 900.0)
+        did.append(tally.why)
+    elif did:
+        # Finished ones are to be collected, and then there may be new ones.
+        wait = 120.0
+    detail = ", ".join(did) or "nothing to do"
+    return Done(f"{detail}; {tally.left} unfinished", wait)
 
 
 def _short_of_goal(turn: Turn) -> bool:
@@ -321,8 +398,10 @@ def rally(turn: Turn) -> Done:
         return Done(f"no rallies: {why}", 600)
     if turn.state.energy is None:
         return Done("this account's energy is not known yet", 600)
+    if turn.history is not None and turn.history.ready_at(RADAR_WAITS) > turn.now.timestamp():
+        return Done("the energy goes to the radar first", 600)
     energy = turn.state.energy
-    sent = []
+    sent: list[str] = []
     bags = _short_of_goal(turn)
     for squad in turn.account.squads:
         if energy.now(turn.now) < RALLY_ENERGY and not bags:
@@ -334,8 +413,13 @@ def rally(turn: Turn) -> Done:
             shelter.use_energy_bags(turn.screen, BAGS_A_RALLY)
             energy = energy.add(BAGS_A_RALLY * BAG_ENERGY, turn.now)
             to_map(turn.screen)
-        _send(turn.screen, squad)
+        if not _send(turn.screen, squad):
+            # The journal was behind: what we took for energy had been spent.
+            turn.state = replace(turn.state, energy=Energy(0, turn.now, energy.seconds_each))
+            did = f"sent {', '.join(sent) or 'none'}; the game says the energy is short"
+            return Done(did, RALLY_ENERGY * energy.seconds_each)
         energy = energy.spend(RALLY_ENERGY, turn.now)
+        turn.state = replace(turn.state, energy=energy)
         sent.append(f"{squad.number} at Lv.{squad.level}")
     left = energy.now(turn.now)
     # A rally gathers for a minute, and its squad is home about two later.
@@ -343,7 +427,8 @@ def rally(turn: Turn) -> Done:
     return Done(f"sent {', '.join(sent) or 'none'}; energy about {left:.0f}", wait)
 
 
-def _send(screen: ChoreScreen, squad: Squad) -> None:
+def _send(screen: ChoreScreen, squad: Squad) -> bool:
+    """False, with nothing sent, where the game asks for more energy instead."""
     screen.press(MAGNIFIER, SEARCH)
     if screen.locate(RALLY_TAB_ON) is None:
         screen.client.tap(*RALLY_TAB)
@@ -352,7 +437,11 @@ def _send(screen: ChoreScreen, squad: Squad) -> None:
     _set_level(screen, squad.level)
     # Once found, the search panel is gone and the map lies under the button.
     screen.press(SEARCH, RALLY, retap=False)
-    screen.press(RALLY, MARCH, retap=False)
+    screen.client.tap(*screen.need(RALLY).center)
+    if screen.wait_for(MARCH) is None:
+        if screen.locate(GET_ENERGY) is not None:
+            return False
+        raise screen.fail("pressed Rally and neither March nor Get Energy came")
     screen.client.tap(*PORTRAITS[squad.number])
     screen.pause(1.0)
     frame = screen.frame()
@@ -368,6 +457,7 @@ def _send(screen: ChoreScreen, squad: Squad) -> None:
     screen.need(ON_MAP)
     if screen.locate(MARCH) is not None:
         raise screen.fail("pressed March and the window stayed")
+    return True
 
 
 def _set_level(screen: ChoreScreen, wanted: int) -> None:
@@ -387,7 +477,29 @@ def _set_level(screen: ChoreScreen, wanted: int) -> None:
 
 
 def survivor_acts(turn: Turn) -> Done:
-    return Done(*shelter.use_acts(turn.screen))
+    """The journal knows an act used by hand too, but runs behind the game, so
+    what this presses is also written down here."""
+    running = {number for number, until, _ in turn.state.acts if until and until > turn.now}
+    ill_at = turn.state.ill_at
+    heal = ill_at is not None and turn.now - ill_at <= ILL_FOR
+    history, now = turn.history, turn.now.timestamp()
+    if history is None:
+        return Done(*shelter.use_acts(turn.screen, running, heal=heal))
+    running |= {n for n in shelter.ACT_CARDS if history.ready_at(f"_act_{n}") > now}
+    # Healed already, though the journal has not heard of it.
+    heal = heal and history.ready_at(f"_act_{shelter.HEAL}") <= now
+    return Done(
+        *shelter.use_acts(
+            turn.screen,
+            running,
+            lambda n: history.succeeded(
+                f"_act_{n}",
+                now,
+                ILL_FOR.total_seconds() if n == shelter.HEAL else shelter.ACT_RUNS,
+            ),
+            heal=heal,
+        )
+    )
 
 
 def warehouse_gift(turn: Turn) -> Done:
@@ -401,26 +513,114 @@ def radio_recruit(turn: Turn) -> Done:
     return Done(*shelter.recruit_free(turn.screen))
 
 
-#: The free energy, and the most that may be left for it to fit under the cap.
-FREE_ENERGY = 125.0
-
-
 def energy_claim(turn: Turn) -> Done:
-    """Half of it would be lost on a full account, so it waits for room."""
+    """What would go over the cap is lost, so each waits until it fits."""
     if turn.state.energy is None:
         return Done("this account's energy is not known yet", 600)
     left = turn.state.energy.now(turn.now)
-    if left > ENERGY_MAX - FREE_ENERGY:
+    room = ENERGY_MAX - left
+    if room < min(gives for _, gives in shelter.FREE_ROWS):
         return Done(f"energy about {left:.0f}: no room for it yet", 1800)
-    detail = shelter.claim_energy(turn.screen)
-    if detail == shelter.TOOK_ENERGY:
+    taken, waiting = shelter.claim_energy(turn.screen, room)
+    if taken:
         # The journal will say so in half a minute; the rally after this is now.
-        energy = turn.state.energy.add(FREE_ENERGY, turn.now)
-        turn.state = replace(turn.state, energy=energy)
-    # One for each half of the game day.
+        turn.state = replace(turn.state, energy=turn.state.energy.add(taken, turn.now))
+    detail = f"took {taken} energy" if taken else "nothing taken"
+    if waiting:
+        return Done(f"{detail}, more when there is room", 1800)
+    # The station's comes once in each half of the game day.
     half = day_start(turn.now) + timedelta(hours=12)
     ahead = half if turn.now < half else half + timedelta(hours=12)
     return Done(detail, (ahead - turn.now).total_seconds() + 120)
+
+
+def vip_claim(turn: Turn) -> Done:
+    return Done(dots.vip(turn.screen), _tomorrow(turn.now))
+
+
+def season_dailies(turn: Turn) -> Done:
+    return Done(*season.dailies(turn.screen))
+
+
+def wounded_heal(turn: Turn) -> Done:
+    return Done(*errands.heal(turn.screen))
+
+
+def auto_rally_join(turn: Turn) -> Done:
+    """Not begun while squads must stay home. It is not switched off for that:
+    the owner's word covers rallies we start."""
+    if (why := rally_blocked(turn.now, turn.windows)) is not None:
+        return Done(f"not now: {why}", 900)
+    until = turn.state.auto_join_until
+    if until is not None and until - turn.now > LAST_HOUR:
+        return Done("it is on", (until - turn.now - LAST_HOUR).total_seconds() + 60)
+    return Done(*errands.auto_rally(turn.screen))
+
+
+def shadow_calls(turn: Turn) -> Done:
+    return Done(*errands.calls(turn.screen, grades_wanted(turn.now)))
+
+
+def _tomorrow(now: datetime) -> float:
+    """Seconds to a little after the next reset."""
+    return (day_start(now) + timedelta(days=1, minutes=5) - now).total_seconds()
+
+
+def treasure_scout(turn: Turn) -> Done:
+    """Today's three large treasures: what allies shared, else what the maps found."""
+    now, history, energy = turn.now, turn.history, turn.state.energy
+    if history is None or energy is None or energy.now(now) < season.SCOUT_ENERGY:
+        return Done("no energy for a scout", 900)
+    at = now.timestamp()
+    slots = [f"_treasure_{n}" for n in range(1, season.LARGE_A_DAY + 1)]
+    free = [slot for slot in slots if history.ready_at(slot) <= at]
+    by_hand = sum(turn.account.uid in s.people for s in turn.state.treasures)
+    if not free or by_hand >= season.LARGE_A_DAY:
+        return Done("today's treasures are done", _tomorrow(now))
+
+    def scouted(where: str) -> Done:
+        history.succeeded(free[0], at, _tomorrow(now))
+        turn.state = replace(turn.state, energy=energy.spend(season.SCOUT_ENERGY, now))
+        return Done(f"scouted {where}", 60)
+
+    tried: set[int] = set()
+    while (offer := season.shared(turn.screen, tried)) is not None:
+        card, came = offer
+        if came == season.SCOUTED:
+            return scouted("one an ally shared")
+        if came == season.NO_ENERGY:
+            return Done(came, 900)
+        tried.add(card)
+        to_map(turn.screen)
+    return _from_the_maps(turn, history, scouted)
+
+
+def _from_the_maps(turn: Turn, history: Schedule, scouted: Callable[[str], Done]) -> Done:
+    now, home, spots = turn.now, turn.state.home, turn.state.treasures
+    if home is None:
+        return Done("none shared, and the map has not shown our shelter yet", 1800)
+    at = now.timestamp()
+    resting = {s.uuid for s in spots if history.ready_at(f"_spot_{s.uuid}") > at}
+    if rally_blocked(now, turn.windows) is not None:
+        spots = tuple(s for s in spots if not s.unlit)  # squads stay home
+    spot = season.next_spot(spots, home, turn.account.uid, now, resting)
+    if spot is None:
+        return Done("none shared and none within reach", 1800)
+    where = f"({spot.x}, {spot.y})"
+    lit = history.ready_at(f"_lit_{spot.uuid}") > at
+    came = season.explore(turn.screen, turn.account.server, spot, may_light=not lit)
+    if came == season.LIGHTING:
+        there = season.distance(home, spot) / season.SQUAD_SPEED
+        history.succeeded(f"_lit_{spot.uuid}", at, 6 * 3600.0)
+        return Done(f"sent a squad to light {where}", there + 20)
+    if came == season.NO_ENERGY:
+        return Done(came, 900)
+    # Whatever came of it, this spot has had its turn.
+    history.succeeded(f"_spot_{spot.uuid}", at, 12 * 3600.0)
+    if lit:
+        to_map(turn.screen)
+        season.call_home(turn.screen)
+    return scouted(where) if came == season.SCOUTED else Done(f"{came} {where}", 60)
 
 
 #: Every routine there is, in the order they get their turn. Which of them an
@@ -428,12 +628,18 @@ def energy_claim(turn: Turn) -> Done:
 ROUTINES: dict[str, Routine] = {
     "alliance_help": alliance_help,
     "energy_claim": energy_claim,
+    "radar_events": radar_events,
     "zombie_rally": rally,
     "pet_skill_use": pet_skills,
     "mail_claim": mail,
     "red_dot_claim": red_dots,
-    "radar_claim": radar_claim,
+    "vip_claim": vip_claim,
+    "season_dailies": season_dailies,
+    "treasure_scout": treasure_scout,
     "duel_score": duel_score,
+    "wounded_heal": wounded_heal,
+    "auto_rally_join": auto_rally_join,
+    "shadow_calls_dispatch": shadow_calls,
     # These drive the shelter's camera, about a minute each, so they come last.
     "warehouse_gift_claim": warehouse_gift,
     "radio_recruit": radio_recruit,
@@ -501,6 +707,19 @@ def run_due(
             continue
         try:
             to_map(turn.screen)
+        except ScreenError as exc:
+            # No routine's fault either: the servers are down, or the game has
+            # hung. Counted, one maintenance would switch every routine off.
+            if history.ready_at(LOST) == 0:
+                history.succeeded(LOST, clock(), 0.0)
+            outcomes.append(Outcome("getting to the map", False, str(exc), exc.shot))
+            break
+        except (OutOfTimeError, AdbError, subprocess.TimeoutExpired) as exc:
+            outcomes.append(Outcome(name, False, f"never got to the map: {exc}"))
+            break
+        if history.ready_at(LOST) != 0:
+            history.succeeded(LOST, 0.0, 0.0)
+        try:
             done = routine(turn)
         except OutOfTimeError as exc:
             # Not the routine's fault: it stays due and goes first next time.
@@ -523,6 +742,7 @@ def run_due(
 
 __all__ = [
     "DUEL_SCAN",
+    "LOST",
     "NAMES",
     "ROUTINES",
     "Done",

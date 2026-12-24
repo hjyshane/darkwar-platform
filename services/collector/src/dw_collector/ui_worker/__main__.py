@@ -1485,6 +1485,7 @@ def auto(
             _duel_scan(client, account, state, state_dir)
     except sqlite3.OperationalError as exc:
         typer.echo(f"a chore has the screen, or the state files: {exc}")
+        return
     except (AdbGuardError, AdbError, OSError, subprocess.TimeoutExpired) as exc:
         typer.echo(f"STOPPED: {exc}", err=True)
         raise typer.Exit(code=1) from exc
@@ -1504,7 +1505,7 @@ def _do_auto(
     to go on with, and whether every routine went well."""
     from dw_collector.cloud.schedule import Schedule
     from dw_collector.ui_worker import account_state, game_client
-    from dw_collector.ui_worker.auto import Turn, event_windows, run_due
+    from dw_collector.ui_worker.auto import LOST, Turn, event_windows, run_due
     from dw_collector.ui_worker.chores import GRACE, ChoreScreen, InUseError, OutOfTimeError
     from dw_collector.ui_worker.goto_screen import ScreenError
 
@@ -1520,12 +1521,14 @@ def _do_auto(
             journal.conn, kept, account.uid, account.server, account.energy_seconds, floor
         )
         tried = history.ready_at("_restart")
+        lost = history.ready_at(LOST)
         why = game_client.why_restart(
             now,
             running=client.is_running(game_client.PACKAGE),
             login_at=state.login_at,
             stopped_at=game_client.last_server_stop(journal.conn, account.server, floor),
             tried_at=datetime.fromtimestamp(tried, tz=UTC) if tried else None,
+            lost_since=datetime.fromtimestamp(lost, tz=UTC) if lost else None,
         )
         if why is not None:
             game_client.restart(client)
@@ -1536,12 +1539,15 @@ def _do_auto(
         if not scanning:
             budget = min(budget, _seconds_to_scan(datetime.now()))
         screen = ChoreScreen(client, shots=state_dir / "ui-shots", budget=budget, in_use=_in_use)
-        turn = Turn(screen, account, state, now, event_windows(state))
+        turn = Turn(screen, account, state, now, event_windows(state), history)
         try:
             outcomes = run_due(turn, history, time.time, only)
         except InUseError as exc:
             typer.echo(f"STOPPED: {exc}")
             return None, True
+        finally:
+            if turn.state.energy is not None and turn.state.energy != state.energy:
+                account_state.remember_energy(kept, turn.state.energy, datetime.now(UTC))
         for item in outcomes:
             typer.echo(f"  {'ok  ' if item.ok else 'FAIL'} {item.name}: {item.detail}")
         if outcomes:

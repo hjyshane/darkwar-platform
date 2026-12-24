@@ -7,6 +7,8 @@ failed, or a way a resolver could fail open.
 
 from __future__ import annotations
 
+import subprocess
+
 import pytest
 
 from dw_collector.ui_worker import instances
@@ -154,3 +156,29 @@ def test_a_title_off_the_list_is_refused_before_the_machine_is_read(
     monkeypatch.setattr(instances, "resolve", must_not_run)
     with pytest.raises(AdbGuardError, match="not a scanning instance"):
         AdbPolicy.resolved("adb", collector_title="wonderedoffduck")
+
+
+def test_an_emulator_that_connects_but_gives_no_shell_is_asked_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    said: list[str] = []
+    shells = [(1, "error: device offline"), (0, "ok")]
+
+    def run(argv: list[str], timeout: float = 20.0) -> subprocess.CompletedProcess[str]:
+        said.append(argv[1])
+        if argv[1] == "connect":
+            answer = "connected to" if argv[2].endswith("5555") else "cannot connect to"
+            return subprocess.CompletedProcess(argv, 0, f"{answer} {argv[2]}", "")
+        if not argv[2].endswith("5555"):
+            return subprocess.CompletedProcess(argv, 1, "", "device not found")
+        code, out = shells.pop(0)
+        return subprocess.CompletedProcess(argv, code, out, "")
+
+    monkeypatch.setattr(instances, "_run", run)
+    monkeypatch.setattr(instances.time, "sleep", lambda _seconds: None)
+    assert instances._answers("adb", "127.0.0.1:5555")
+    assert said == ["connect", "-s", "connect", "-s"]
+    # A port that is not adb's is asked once: every emulator has several.
+    said.clear()
+    assert not instances._answers("adb", "127.0.0.1:5560")
+    assert said == ["connect", "-s"]
