@@ -152,7 +152,12 @@ def _profile(window: str, node: Mapping[str, Any]) -> Profile:
             if "squads" in given
             else account.squads,
             energy_seconds=float(given.get("energy_seconds", account.energy_seconds)),
-            first_pet_rest=account.first_pet_rest if rest is None else timedelta(hours=float(rest)),
+            # Null is the owner's "do not use it"; only a missing one is the code's.
+            first_pet_rest=account.first_pet_rest
+            if "first_pet_rest_hours" not in given
+            else None
+            if rest is None
+            else timedelta(hours=float(rest)),
             radar_store=int(given.get("radar_store", account.radar_store)),
         )
     known = {name: _rule(rule) for name, rule in (node.get("jobs") or {}).items() if name in JOBS}
@@ -179,9 +184,10 @@ def _profile_out(profile: Profile) -> dict[str, Any]:
         "squads": [[s.number, s.level] for s in account.squads],
         "energy_seconds": account.energy_seconds,
         "radar_store": account.radar_store,
+        "first_pet_rest_hours": None
+        if account.first_pet_rest is None
+        else account.first_pet_rest.total_seconds() / 3600,
     }
-    if account.first_pet_rest is not None:
-        given["first_pet_rest_hours"] = account.first_pet_rest.total_seconds() / 3600
     return {
         "allowed": profile.allowed,
         "account": given,

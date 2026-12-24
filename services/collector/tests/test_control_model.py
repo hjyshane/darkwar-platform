@@ -11,7 +11,7 @@ import pytest
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.control import model
 from dw_collector.control.model import InputError
-from dw_collector.ui_worker import account_scan, idle, profiles
+from dw_collector.ui_worker import account_scan, auto, idle, profiles
 from dw_collector.ui_worker.accounts import Account, Squad
 from dw_collector.ui_worker.jobs import JOBS
 from dw_collector.ui_worker.profiles import Profile, Rule, Settings
@@ -122,8 +122,8 @@ def test_the_reading_fills_the_form_but_not_over_a_level_typed() -> None:
     form = model.form_of(Profile("farm", account=Account("farm", "", 0, squads=(Squad(2, 25),))))
     filled = model.filled(form, FOUND)
     assert (filled.uid, filled.server, filled.energy_seconds) == ("77", "601", "272.7")
-    assert filled.levels == ("31", "25", "", "", "")
-    assert model.filled(replace(form, levels=("28", "", "", "", "")), FOUND).levels[0] == "28"
+    assert filled.levels == ("31", "25", "", "")
+    assert model.filled(replace(form, levels=("28", "", "", "")), FOUND).levels[0] == "28"
     profile = model.with_form(Profile("farm"), replace(filled, scan_servers="601 602"))
     assert profile.account.squads == (Squad(1, 31), Squad(2, 25))
     assert profile.account.first_pet_rest is None
@@ -139,7 +139,7 @@ def test_the_reading_fills_the_form_but_not_over_a_level_typed() -> None:
         {"energy_seconds": "nan"},
         {"energy_seconds": "5"},
         {"pet_rest_hours": "-1"},
-        {"levels": ("x", "", "", "", "")},
+        {"levels": ("x", "", "", "")},
         {"scan_servers": "580;x"},
     ],
 )
@@ -161,6 +161,22 @@ def test_a_window_is_allowed_only_once_its_account_is_known(tmp_path: Path) -> N
     saved = model.change(tmp_path, lambda _: model.allow(good, "farm", True))
     assert saved.profile("farm").allowed
     assert profiles.load(tmp_path) == saved
+
+
+def test_only_squads_the_routines_can_tell_are_asked_for() -> None:
+    assert set(model.SQUAD_NUMBERS) == set(auto.PORTRAITS)
+
+
+def test_without_windows_tasks_the_scans_say_when_they_come_round(tmp_path: Path) -> None:
+    history = model.History(tmp_path, "collector")
+
+    def when(tasks: bool) -> tuple[str, str]:
+        rows = model.rows(Settings(), "collector", history, None, NOW, tasks=tasks)
+        row = next(r for r in rows if r.job.name == "camp")
+        return row.timetable, row.upcoming
+
+    assert when(True) == ("기본 (Windows 작업)", "")
+    assert when(False) == ("기본 (480분마다)", "곧")
 
 
 def test_the_buttons_start_the_same_commands_as_the_tasks() -> None:

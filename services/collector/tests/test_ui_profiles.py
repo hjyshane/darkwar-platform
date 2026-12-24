@@ -83,6 +83,19 @@ def test_the_file_gives_back_what_was_saved(tmp_path: Path) -> None:
     assert [p.name for p in tmp_path.iterdir()] == [profiles.FILE]
 
 
+def test_a_cleared_cooldown_stays_cleared(tmp_path: Path) -> None:
+    collector = Settings().profile("collector")
+    assert collector.account.first_pet_rest is not None
+    cleared = replace(collector, account=replace(collector.account, first_pet_rest=None))
+    profiles.save(tmp_path, _with(cleared))
+    assert profiles.load(tmp_path).profile("collector").account.first_pet_rest is None
+    # Not mentioned at all is another thing: then the code's holds.
+    path = tmp_path / profiles.FILE
+    path.write_text('{"windows": {"collector": {"account": {"server": 580}}}}', encoding="utf-8")
+    kept = profiles.load(tmp_path).profile("collector").account.first_pet_rest
+    assert kept == collector.account.first_pet_rest
+
+
 def test_a_routine_switched_off_stays_off_and_a_new_one_comes_on(tmp_path: Path) -> None:
     settings = profiles.set_rule(profiles.load(tmp_path), "collector", "mail_claim", Rule())
     profiles.save(tmp_path, settings)
@@ -168,6 +181,16 @@ def test_the_collectors_scans_are_left_to_windows(tmp_path: Path) -> None:
     assert _next(replace(collector, rules=own), history, NOON) == "camp"
     booked = {**collector.rules, "trucks": Rule(once=(NOON,))}
     assert _next(replace(collector, rules=booked), history, NOON) == "trucks"
+
+
+def test_without_windows_tasks_the_collectors_scans_come_round(tmp_path: Path) -> None:
+    history = Schedule(tmp_path / "h.db")
+    collector = Settings().profile("collector")
+    found = cli.next_scan(collector, history, NOON, tasks=False)
+    assert found is not None and found[0].name == "map-scan"
+    history.succeeded("scan:map-scan", NOON.timestamp(), 3600)
+    found = cli.next_scan(collector, history, NOON, tasks=False)
+    assert found is not None and found[0].name == "alliance"
 
 
 def test_another_windows_scan_comes_round_by_itself(tmp_path: Path) -> None:
@@ -314,5 +337,6 @@ def test_every_allowed_window_gets_a_run_of_its_own(
 
     monkeypatch.setattr(cli.subprocess, "Popen", Child)
     profiles.save(state, _with(FARM))
-    assert CliRunner().invoke(cli.app, ["auto"]).exit_code == 0
+    assert CliRunner().invoke(cli.app, ["auto", "--without-tasks"]).exit_code == 0
+    assert all("--without-tasks" in argv for argv in started)
     assert [argv[argv.index("--instance") + 1] for argv in started] == ["collector", "farm"]

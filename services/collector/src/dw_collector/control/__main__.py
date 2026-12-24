@@ -192,8 +192,8 @@ class Control:
             ("energy_seconds", "에너지 1 회복 (초)", "랠리, 레이더, 보스"),
             ("pet_rest_hours", "1번 펫 스킬 쿨타임 (시간)", "펫 스킬. 비우면 1번은 안 씀"),
             ("radar_store", "레이더 저장 한도", "레이더. 게임의 레이더 화면에서 확인"),
-            *((f"level{n}", f"{n}부대 좀비 레벨", "랠리, 레이더, 보스") for n in (1,)),
-            *((f"level{n}", f"{n}부대 좀비 레벨", "비우면 안 보냄") for n in (2, 3, 4, 5)),
+            ("level1", "1부대 좀비 레벨", "랠리, 레이더, 보스"),
+            *((f"level{n}", f"{n}부대 좀비 레벨", "비우면 안 보냄") for n in (2, 3, 4)),
             ("scan_servers", "지도 스캔할 서버", "비우면 자기 서버"),
         )
         for i, text in enumerate(("항목", "사용할 값", "스캔으로 읽은 값", "쓰는 곳")):
@@ -269,7 +269,14 @@ class Control:
             return
         found = account_scan.read(self.folder, self.key)
         history = model.History(self.folder, self.key)
-        rows = model.rows(self.settings, self.key, history, found, datetime.now())
+        rows = model.rows(
+            self.settings,
+            self.key,
+            history,
+            found,
+            datetime.now(),
+            tasks=self.auto_task is not False,
+        )
         names = [row.job.name for row in rows]
         for gone in set(self.table.get_children()) - set(names):
             self.table.delete(gone)
@@ -545,7 +552,7 @@ class Control:
             return
         if profiles.windows_to_run(self.settings, instances.installed()):
             self.auto_at = now
-            self._start("auto", "자동 실행", model.worker("auto"))
+            self._start("auto", "자동 실행", model.worker("auto", "--without-tasks"))
 
     def _start(
         self, key: str, label: str, argv: list[str], done: Callable[[bool], None] | None = None

@@ -1543,6 +1543,10 @@ def auto(
     wait: Annotated[
         float, typer.Option(help="wait this long for another run to let go of the screen")
     ] = 5.0,
+    without_tasks: Annotated[
+        bool,
+        typer.Option("--without-tasks", help="no Windows task starts the scans on this PC"),
+    ] = False,
 ) -> None:
     """Do whatever the accounts' routines have due; see auto.py and profiles.py.
 
@@ -1561,7 +1565,7 @@ def auto(
             return
         windows = profiles.windows_to_run(settings, installed())
         if windows != [COLLECTOR_WINDOW]:
-            _every_window(windows, adb, jitter)
+            _every_window(windows, adb, jitter, without_tasks)
             return
     window = _window()
     profile = settings.profile(window)
@@ -1601,7 +1605,7 @@ def auto(
             _wait_for_idle(20.0)
             state, ok = _do_auto(client, profile, state_dir, only, enable, scanning)
         if state is not None and only is None:
-            _due_scan(settings, window, adb, state_dir)
+            _due_scan(settings, window, adb, state_dir, tasks=not without_tasks)
         if scanning and state is not None:
             _duel_scan(client, account, state, state_dir)
     except sqlite3.OperationalError as exc:
@@ -1616,24 +1620,20 @@ def auto(
         raise typer.Exit(code=1)
 
 
-def _every_window(windows: list[str], adb: str, jitter: float) -> None:
+def _every_window(windows: list[str], adb: str, jitter: float, without_tasks: bool) -> None:
     """One `auto` for each window, side by side; the worst of their endings."""
-    running = [
-        subprocess.Popen(
-            [*_SELF, "--instance", window, "auto", "--adb", adb, "--jitter", str(jitter)]
-        )
-        for window in windows
-    ]
+    how = ["--adb", adb, "--jitter", str(jitter), *(["--without-tasks"] if without_tasks else [])]
+    running = [subprocess.Popen([*_SELF, "--instance", window, "auto", *how]) for window in windows]
     if any([child.wait() for child in running]):
         raise typer.Exit(code=1)
 
 
-def _due_scan(settings: Settings, window: str, adb: str, state_dir: Path) -> None:
+def _due_scan(settings: Settings, window: str, adb: str, state_dir: Path, *, tasks: bool) -> None:
     """Start the scan whose own timetable has come, if one has; one in a run."""
     profile = settings.profile(window)
     history = Schedule(state_dir / f"auto-{window}.db")
     try:
-        found = next_scan(profile, history, datetime.now())
+        found = next_scan(profile, history, datetime.now(), tasks=tasks)
         if found is None:
             return
         job, opened = found
@@ -1656,12 +1656,12 @@ def _due_scan(settings: Settings, window: str, adb: str, state_dir: Path) -> Non
 
 
 def next_scan(
-    profile: Profile, history: Schedule, now: datetime
+    profile: Profile, history: Schedule, now: datetime, *, tasks: bool = True
 ) -> tuple[Job, datetime | None] | None:
     """The scan to run now, and the reserved time it is for.
 
     One a Windows task starts is left to it, but for a time reserved here or a
-    timetable of its own.
+    timetable of its own. Without `tasks` on this PC it comes round by itself.
     """
     for job in offered(profile.window):
         if not job.is_scan:
@@ -1674,7 +1674,8 @@ def next_scan(
                 history.succeeded(f"_tried_{name}", now.timestamp(), SCAN_AGAIN_SECONDS)
                 return job, opened
             continue
-        by_clock = bool(rule.at) or (has_task(profile.window, job) and rule.every is None)
+        by_task = tasks and has_task(profile.window, job) and rule.every is None
+        by_clock = bool(rule.at) or by_task
         if rule.on and not by_clock and history.is_due(name, now.timestamp()):
             return job, None
     return None
@@ -1706,6 +1707,9 @@ def _do_auto(
         now = datetime.now(UTC)
         floor = max(0, journal.watermark() - AUTO_LOOKBACK_ROWS)
         kept = state_dir / f"auto-{account.window}-seen.db"
+        if account_state.changed_hands(kept, account.uid, account.server):
+            history.forget()
+            typer.echo("  note another account than before: its state is read anew")
         state = account_state.follow(
             journal.conn, kept, account.uid, account.server, account.energy_seconds, floor
         )

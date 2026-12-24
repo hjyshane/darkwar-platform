@@ -78,6 +78,12 @@ class Schedule:
         self._db.execute("update routine_state set ready_at = 0 where name = ?", (name,))
         self._db.commit()
 
+    def forget(self) -> None:
+        """Everything is due and nothing has failed, as on the first run."""
+        self._db.execute("delete from routine_state")
+        self._db.execute("delete from last_run")
+        self._db.commit()
+
     def enable(self, name: str) -> None:
         self._put(name, 0.0, 0, 0, "")
 

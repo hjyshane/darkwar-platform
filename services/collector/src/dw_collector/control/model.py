@@ -29,7 +29,8 @@ AUTO_TASK = "DarkWar-Auto"
 AUTO_EVERY = timedelta(minutes=2)
 #: How long a button waits for a run that has the screen.
 WAIT_SECONDS = 240
-SQUAD_NUMBERS = (1, 2, 3, 4, 5)
+#: Those the routines can tell on the map (auto.PORTRAITS).
+SQUAD_NUMBERS = (1, 2, 3, 4)
 MAX_LEVEL = 200
 
 LABELS = {
@@ -92,13 +93,31 @@ class Row:
 
 
 def rows(
-    settings: Settings, window: str, history: History, found: Found | None, now: datetime
+    settings: Settings,
+    window: str,
+    history: History,
+    found: Found | None,
+    now: datetime,
+    *,
+    tasks: bool = True,
 ) -> list[Row]:
+    """`tasks`: whether this PC has the Windows tasks that start scans."""
     profile = settings.profile(window)
-    return [_row(profile, job, history, found, now) for job in offered(profile.window)]
+    return [
+        _row(profile, job, history, found, now, by_task=tasks and has_task(profile.window, job))
+        for job in offered(profile.window)
+    ]
 
 
-def _row(profile: Profile, job: Job, history: History, found: Found | None, now: datetime) -> Row:
+def _row(
+    profile: Profile,
+    job: Job,
+    history: History,
+    found: Found | None,
+    now: datetime,
+    *,
+    by_task: bool,
+) -> Row:
     rule = profile.rule(job.name)
     broken = history.broken(job)
     notes = []
@@ -113,22 +132,22 @@ def _row(profile: Profile, job: Job, history: History, found: Found | None, now:
     return Row(
         job=job,
         on=rule.on,
-        timetable=timetable(profile.window, job, rule),
-        upcoming=_upcoming(profile, job, rule, history, now) if not broken else "",
+        timetable=timetable(job, rule, by_task=by_task),
+        upcoming="" if broken else _upcoming(job, rule, history, now, by_task=by_task),
         last=history.last(job),
         note=" · ".join(notes),
         broken=bool(broken),
     )
 
 
-def timetable(window: str, job: Job, rule: Rule) -> str:
+def timetable(job: Job, rule: Rule, *, by_task: bool) -> str:
     if rule.at:
         text = "매일 " + ", ".join(rule.at)
     elif rule.every is not None:
         text = f"{rule.every}분마다"
     elif job.switch_only:
         text = "킬데이"
-    elif has_task(window, job):
+    elif by_task:
         text = "기본 (Windows 작업)"
     elif job.is_scan:
         text = f"기본 ({job.every}분마다)"
@@ -139,7 +158,7 @@ def timetable(window: str, job: Job, rule: Rule) -> str:
     return text
 
 
-def _upcoming(profile: Profile, job: Job, rule: Rule, history: History, now: datetime) -> str:
+def _upcoming(job: Job, rule: Rule, history: History, now: datetime, *, by_task: bool) -> str:
     if rule.opened(now) is not None:
         return "지금"
     times = [t for t in rule.once if t > now]
@@ -148,8 +167,8 @@ def _upcoming(profile: Profile, job: Job, rule: Rule, history: History, now: dat
             hour, minute = (int(part) for part in text.split(":"))
             at = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
             times.append(at if at > now else at + timedelta(days=1))
-        by_task = has_task(profile.window, job) and rule.every is None
-        if not rule.at and not by_task and not job.switch_only:
+        elsewhere = by_task and rule.every is None
+        if not rule.at and not elsewhere and not job.switch_only:
             times.append(max(now, history.due(job)))
     if not times:
         return ""
