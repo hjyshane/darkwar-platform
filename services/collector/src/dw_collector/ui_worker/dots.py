@@ -18,7 +18,14 @@ from collections.abc import Callable
 import numpy as np
 
 from dw_collector.cloud.vision import Frame, Match
-from dw_collector.ui_worker.chores import CONGRATS, GLIMPSE, ON_MAP, TAP_AWAY, ChoreScreen
+from dw_collector.ui_worker.chores import (
+    CONGRATS,
+    GLIMPSE,
+    IN_SHELTER,
+    ON_MAP,
+    TAP_AWAY,
+    ChoreScreen,
+)
 from dw_collector.ui_worker.goto_screen import Look
 
 #: Presses the open tab's free button, if it is one, and says what that gave.
@@ -71,7 +78,10 @@ ISLAND_UP = Look("auto_dot_island_title", (330, 10, 750, 100))
 ONI_CARD = Look("auto_dot_oni_card", (60, 1200, 1040, 1735))
 ONI_UP = Look("auto_dot_oni_title", (60, 140, 600, 240))
 
-VIP = Look("auto_vip_flag", (0, 120, 140, 260))
+#: The badge's word, not its number: that is the account's level. It stands in
+#: the shelter only; the map has the season's influence flag in that place,
+#: and a press on that opened the season page (2026-12-24).
+VIP = Look("auto_vip_badge", (0, 190, 140, 270))
 VIP_UP = Look("auto_vip_shop", (880, 150, 1040, 280))
 #: Under the chest until it is taken; then a countdown stands there.
 VIP_CLAIM = Look("auto_vip_claim", (880, 320, 1040, 430))
@@ -280,6 +290,7 @@ def _center(screen: ChoreScreen, claim: Claim = _premium) -> list[str]:
 
 def vip(screen: ChoreScreen) -> str:
     """The day's chest. Activate and the 4,999 under it are never touched."""
+    screen.reach(IN_SHELTER)
     screen.press(VIP, VIP_UP)
     screen.pause(1.0)
     if screen.locate(VIP_CLAIM) is None:

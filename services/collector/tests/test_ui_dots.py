@@ -196,23 +196,25 @@ def test_a_map_zoomed_far_out_is_left_before_anything_is_looked_for() -> None:
 def test_the_vip_chest_is_taken_once_a_day_and_nothing_is_activated() -> None:
     page = [BACK_ARROW, dots.VIP_UP]
     views = {
-        "map": View([*ICONS, dots.VIP]),
+        "map": View(ICONS),
+        "shelter": View([ch.IN_SHELTER, dots.VIP]),
         "vip": View([*page, dots.VIP_CLAIM]),
         "points": View([dots.VIP_X]),
         "taken": View(page),
     }
     chest = f"{dots.VIP_CHEST[0]},{dots.VIP_CHEST[1]}"
     go = {
-        ("map", dots.VIP.template): "vip",
+        ("map", ch.ON_MAP.template): "shelter",
+        ("shelter", dots.VIP.template): "vip",
         ("vip", chest): "points",
         ("points", dots.VIP_X.template): "taken",
     }
     game = Game(views, go)
     assert dots.vip(game.screen()) == "took the day's chest"
-    assert len(game.taps) == 3
-    game = Game(views, {("map", dots.VIP.template): "taken"})
+    assert len(game.taps) == 4
+    game = Game(views, {**go, ("shelter", dots.VIP.template): "taken"})
     assert dots.vip(game.screen()) == "already taken"
-    assert len(game.taps) == 1
+    assert len(game.taps) == 2
 
 
 def test_the_shop_gives_its_daily_freebies_and_sells_nothing() -> None:
