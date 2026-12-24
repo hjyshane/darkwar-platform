@@ -9,6 +9,7 @@ import pytest
 import dw_collector.normalize  # noqa: F401  (registers normalizers)
 from dw_collector.models import Observation
 from dw_collector.storage.journal import Journal
+from dw_collector.ui_worker import scan_requests
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = REPO_ROOT / "protocol-fixtures"
@@ -21,6 +22,12 @@ FIXTURES = REPO_ROOT / "protocol-fixtures"
 def load_observation(relative: str) -> Observation:
     path = FIXTURES / "decoded" / relative
     return Observation.model_validate(json.loads(path.read_text(encoding="utf-8")))
+
+
+@pytest.fixture(autouse=True)
+def _ask_no_real_database(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`auto` loads the machine's own .env, and asking says that we are listening."""
+    monkeypatch.setattr(scan_requests, "open_client", lambda: None)
 
 
 @pytest.fixture

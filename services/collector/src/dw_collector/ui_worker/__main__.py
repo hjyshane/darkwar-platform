@@ -23,6 +23,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any
 
+import httpx
 import typer
 
 from dw_collector import normalize as _normalize  # noqa: F401  (registers normalizers)
@@ -31,7 +32,7 @@ from dw_collector.envfile import load_env_file
 from dw_collector.storage.journal import Journal
 from dw_collector.ui_worker import gaps as gaps_mod
 from dw_collector.ui_worker import probe as probe_mod
-from dw_collector.ui_worker import profiles
+from dw_collector.ui_worker import profiles, scan_requests
 from dw_collector.ui_worker import sweep as sweep_mod
 from dw_collector.ui_worker import zoom as zoom_mod
 from dw_collector.ui_worker.account_state import AccountState
@@ -50,6 +51,7 @@ from dw_collector.ui_worker.jobs import missing as lacking
 from dw_collector.ui_worker.profiles import Profile, Rule, Settings
 from dw_collector.ui_worker.routine import Routine
 from dw_collector.ui_worker.runner import RoutineRunner
+from dw_collector.ui_worker.scan_requests import ScanRequest
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -1100,8 +1102,8 @@ HOME_SERVER = 580
 #: time comes with every login.
 SIEGE_LOOKBACK_ROWS = 1_000_000
 #: How long a chore waits for the one before it to let go of the screen. A map of
-#: the kill day may hold it for DUEL_MAP_BUDGET and the way home, 190 s.
-CHORE_LOCK_SECONDS = 240.0
+#: the kill day may hold it for DUEL_MAP_BUDGET and the way home, 250 s.
+CHORE_LOCK_SECONDS = 300.0
 
 
 @contextmanager
@@ -1231,7 +1233,7 @@ def chore(
         raise typer.Exit(code=1) from exc
 
 
-#: Two servers take about 4 minutes.
+#: Two servers take about 7 minutes.
 MAP_SCAN_BUDGET_SECONDS = 540.0
 FRESH_LOOKBACK_ROWS = 100_000
 
@@ -1328,6 +1330,7 @@ def map_scan(
 def _fresh_servers(journal: Journal, servers: list[int], minutes: float) -> list[int]:
     """The servers whose every place was read in the last `minutes`, by any window."""
     from dw_collector.ui_worker import goto as goto_mod
+    from dw_collector.ui_worker import map_scan as scan_mod
 
     if minutes <= 0:
         return []
@@ -1335,7 +1338,7 @@ def _fresh_servers(journal: Journal, servers: list[int], minutes: float) -> list
     # 18,000 rows an hour on 2026-12-23; the floor only keeps the read short.
     mark = max(0, journal.watermark() - FRESH_LOOKBACK_ROWS)
     seen = goto_mod.parse_landings(journal.payloads_after(mark, goto_mod.MAP_COMMAND, since))
-    return [s for s in servers if not goto_mod.unreached(goto_mod.plan_server(s), seen)]
+    return [s for s in servers if not scan_mod.unread(scan_mod.places(s), seen)]
 
 
 def _do_map_scan(
@@ -1348,7 +1351,8 @@ def _do_map_scan(
     from dw_collector.ui_worker import goto as goto_mod
     from dw_collector.ui_worker.chores import GRACE, ChoreScreen, InUseError, OutOfTimeError
     from dw_collector.ui_worker.goto_screen import ScreenError
-    from dw_collector.ui_worker.map_scan import go_home, scan
+    from dw_collector.ui_worker.map_scan import go_home, places, scan
+    from dw_collector.ui_worker.map_scan import unread as unseen
 
     mark, since = journal.watermark(), datetime.now(UTC)
     behind = False
@@ -1357,7 +1361,7 @@ def _do_map_scan(
         nonlocal behind
         behind = not _journal_caught_up(journal, datetime.now(UTC), verify_seconds)
         seen = goto_mod.parse_landings(journal.payloads_after(mark, goto_mod.MAP_COMMAND, since))
-        return goto_mod.unreached(targets, seen)
+        return unseen(targets, seen)
 
     started = time.monotonic()
     screen = ChoreScreen(
@@ -1390,7 +1394,7 @@ def _do_map_scan(
             typer.echo(f"  FAIL return to the map: {exc}", err=True)
 
     for server in servers:
-        total = len(goto_mod.plan_server(server))
+        total = len(places(server))
         lost = sum(1 for spot in missing if spot.server == server)
         typer.echo(f"  {'FAIL' if lost else 'ok  '} {server}: {total - lost}/{total} places read")
     for problem in problems:
@@ -1522,8 +1526,8 @@ SCAN_AGAIN_SECONDS = 600.0
 #: meanwhile waits for it instead of losing its slot.
 AUTO_BUDGET_SECONDS = 150.0
 #: On the kill day each run ends with a round over two maps, so runs started
-#: every few minutes read them back to back. A map takes about 90 s.
-DUEL_MAP_BUDGET = 150.0
+#: every few minutes read them back to back. A map takes about 150 s.
+DUEL_MAP_BUDGET = 210.0
 #: A new map is begun within this long; the task is stopped at 15 minutes.
 DUEL_SCAN_SECONDS = 420.0
 #: How far back the account's newest login is looked for: about two days.
@@ -1588,9 +1592,16 @@ def auto(
         typer.echo(why, err=True)
         raise typer.Exit(code=2)
     account = profile.account
+    state_dir = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db")).parent
     # On the kill day this scans the maps itself, so the hourly scan's minutes
     # are not left to it.
     scanning = only is None and DUEL_SCAN in account.routines and is_kill_day(datetime.now(UTC))
+    # Then its own round looks for requests between two maps. Otherwise they come
+    # before the routines, which are left to the next run: the task is stopped at
+    # 15 minutes.
+    asked = only is None and not scanning and window == COLLECTOR_WINDOW
+    if asked and profile.rule("map-scan").on and _requested_scans(adb, state_dir):
+        return
     if not scanning and _free_seconds(datetime.now()) < CHORE_MIN_SECONDS:
         typer.echo("the hourly map scan has the screen; next time")
         if only is not None:
@@ -1599,7 +1610,6 @@ def auto(
     time.sleep(random.uniform(0.0, jitter))
     policy, target = _resolve(adb)
     client = AdbClient(policy=policy, serial=target, executable=adb)
-    state_dir = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db")).parent
     try:
         with _one_chore_at_a_time(_screen_lock(state_dir), wait):
             _wait_for_idle(20.0)
@@ -1607,7 +1617,7 @@ def auto(
         if state is not None and only is None:
             _due_scan(settings, window, adb, state_dir, tasks=not without_tasks)
         if scanning and state is not None:
-            _duel_scan(client, account, state, state_dir)
+            _duel_scan(client, account, state, state_dir, listening=profile.rule("map-scan").on)
     except sqlite3.OperationalError as exc:
         typer.echo(f"a chore has the screen, or the state files: {exc}")
         if only is not None:
@@ -1761,11 +1771,69 @@ def _do_auto(
     return state, all(item.ok for item in outcomes)
 
 
-def _duel_scan(client: AdbClient, account: Account, state: AccountState, state_dir: Path) -> None:
+def _scan_requests() -> list[ScanRequest]:
+    """What members want scanned now; nothing when the database cannot be asked."""
+    client = scan_requests.open_client()
+    if client is None:
+        return []
+    try:
+        with client:
+            return scan_requests.take(client)
+    except (httpx.HTTPError, ValueError) as exc:
+        typer.echo(f"  note scan requests: {exc}")
+        return []
+
+
+def _wanted_map(history: Schedule) -> int | None:
+    """The map a member is waiting for, if there is one to scan now."""
+    return scan_requests.next_request(
+        _scan_requests(),
+        lambda s: history.ready_at(f"_scan_began_{s}"),
+        lambda s: history.ready_at(f"_scan_{s}"),
+        time.time(),
+    )
+
+
+def _requested_scans(adb: str, state_dir: Path) -> bool:
+    """Read the maps members asked for, each once; whether any was read.
+
+    The hourly scan's minutes are no matter: that scan waits for the lock like
+    any other. When the screen is taken, the request is there on the next run.
+    """
+    history = Schedule(state_dir / f"auto-{COLLECTOR_WINDOW}.db")
+    client: AdbClient | None = None
+    done: set[int] = set()
+    try:
+        while (server := _wanted_map(history)) is not None and server not in done:
+            typer.echo(f"  scan {server}: a member asked for it")
+            if client is None:
+                policy, target = _resolve(adb)
+                client = AdbClient(policy=policy, serial=target, executable=adb)
+            if not _duel_map(client, server, history, state_dir):
+                break
+            done.add(server)
+    except sqlite3.OperationalError as exc:
+        typer.echo(f"  note the requested scan waits: {exc}")
+    except (AdbGuardError, AdbError, OSError, subprocess.TimeoutExpired) as exc:
+        typer.echo(f"  note the requested scan failed: {exc}", err=True)
+    finally:
+        history.close()
+    return bool(done)
+
+
+def _duel_scan(
+    client: AdbClient,
+    account: Account,
+    state: AccountState,
+    state_dir: Path,
+    *,
+    listening: bool,
+) -> None:
     """Read maps back to back for some minutes, letting go of the screen after each.
 
-    The other chores wait four minutes for the screen, and two maps in one hold
-    were 254 s (2026-12-23): every chore of a Saturday would have given up.
+    The other chores wait five minutes for the screen, and two maps in one hold
+    are as long: every chore of a Saturday would give up.
+    A map somebody asked for goes first, if we are `listening` for that.
     """
     from dw_collector.ui_worker.auto import KILL_DAY_SERVERS, duel_opponents, next_duel_map
     from dw_collector.ui_worker.planner import is_kill_day
@@ -1779,25 +1847,29 @@ def _duel_scan(client: AdbClient, account: Account, state: AccountState, state_d
             )
     history = Schedule(state_dir / f"auto-{account.window}.db")
     ends = time.monotonic() + DUEL_SCAN_SECONDS
+
+    def last_read(server: int) -> float:
+        return history.ready_at(f"_scan_{server}")
+
     try:
         while time.monotonic() < ends and is_kill_day(datetime.now(UTC)):
-            server = next_duel_map(
-                opponents.values(), lambda s: history.ready_at(f"_scan_{s}") or 0.0, time.time()
-            )
-            with _one_chore_at_a_time(_screen_lock(state_dir), 5.0):
-                _wait_for_idle(20.0)
-                if not _duel_map(client, server, state_dir / "ui-shots"):
-                    return
-            # Also after a failure, or one bad map would keep the other from its turn.
-            history.succeeded(f"_scan_{server}", time.time(), 0.0)
-            # A chore that waits asks for the lock ten times a second.
-            time.sleep(1.0)
+            wanted = _wanted_map(history) if listening else None
+            if wanted is not None:
+                server = wanted
+            else:
+                server = next_duel_map(opponents.values(), last_read, time.time())
+                # The same map twice in a row would be one endless scan (0424).
+                apart = last_read(server) + scan_requests.APART_SECONDS - time.time()
+                time.sleep(min(max(apart, 0.0), scan_requests.APART_SECONDS))
+            if not _duel_map(client, server, history, state_dir):
+                return
     finally:
         history.close()
 
 
-def _duel_map(client: AdbClient, server: int, shots: Path) -> bool:
-    """One look at one map; False if somebody is using the screen.
+def _duel_map(client: AdbClient, server: int, history: Schedule, state_dir: Path) -> bool:
+    """One look at one map, in a hold of the screen of its own; False if somebody
+    is using it. Raises sqlite3.OperationalError when another run has it.
 
     It does not wait to see in the journal what was missed: that was two minutes
     of a 403 s round (2026-12-23), and the next round reads the few missed
@@ -1807,17 +1879,29 @@ def _duel_map(client: AdbClient, server: int, shots: Path) -> bool:
     from dw_collector.ui_worker.goto_screen import ScreenError
     from dw_collector.ui_worker.map_scan import go_home, scan
 
-    started = time.monotonic()
-    screen = ChoreScreen(client, shots=shots, budget=DUEL_MAP_BUDGET, in_use=_in_use)
-    try:
-        _, problems = scan(screen, [server], lambda _: [])
-        screen.grant(GRACE)
-        go_home(screen)
-    except InUseError as exc:
-        typer.echo(f"STOPPED: {exc}")
-        return False
-    except (ScreenError, OutOfTimeError) as exc:
-        problems = [str(exc)]
+    problems: list[str] = []
+    with _one_chore_at_a_time(_screen_lock(state_dir), 5.0):
+        _wait_for_idle(20.0)
+        started, began = time.monotonic(), time.time()
+        screen = ChoreScreen(
+            client, shots=state_dir / "ui-shots", budget=DUEL_MAP_BUDGET, in_use=_in_use
+        )
+        try:
+            _, problems = scan(screen, [server], lambda _: [])
+            if not problems:
+                history.succeeded(f"_scan_began_{server}", began, 0.0)
+            screen.grant(GRACE)
+            go_home(screen)
+        except InUseError as exc:
+            typer.echo(f"STOPPED: {exc}")
+            return False
+        except (ScreenError, OutOfTimeError) as exc:
+            problems = [*problems, str(exc)]
+        finally:
+            # Also after a failure, or one bad map would keep the other from its turn.
+            history.succeeded(f"_scan_{server}", time.time(), 0.0)
+    # A chore that waits asks for the lock ten times a second.
+    time.sleep(1.0)
     for problem in problems:
         typer.echo(f"  note duel_scan: {problem}")
     typer.echo(

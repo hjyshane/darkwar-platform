@@ -7,12 +7,18 @@ checked the zoom: when the zoom-out was lost the whole run read nothing usable
 server's 400 cells.
 
 Zoomed out to viewLvl 1, the map has a minimap top-right. One tap on it moves
-the camera there, and the client asks for exactly that spot 0.2 s later. So a
-server is goto.py's 70 targets, one tap each, instead of 70 trips through the
-position window (11 s each). Measured on 580, 2026-12-23: 70 taps in 42 s, 66
-of them exactly where the formula below says.
+the camera there, and the client asks for exactly that spot 0.2 s later: one tap
+a place, instead of a trip through the position window (11 s). Measured on 580,
+2026-12-23: 70 taps in 42 s, 66 of them exactly where the formula below says.
 
-The other four hit an ALLIANCE MARK. A mark whose place is off screen is drawn
+EVERY TILE, NOT EVERY CELL. Until 2026-12-24 this tapped goto.py's 70 places,
+which are 100 x 150 tiles apart because they only have to show the CENTRE of
+each 50-tile cell. A view is 71 x 141 tiles, all of them and nothing beyond, so
+"70/70 places read" was 68% of the ground: a base in the strips between was not
+seen by any scan. The places here overlap, and one is read when views that came
+back hold all the ground it stands for.
+
+Some taps hit an ALLIANCE MARK. A mark whose place is off screen is drawn
 at the screen edge in its direction, so one to the north-east of the camera
 lies over the minimap, and tapping it goes to the mark. Nothing on screen says
 so afterwards; the journal does. Missed targets are therefore tapped again,
@@ -27,12 +33,15 @@ before every few of them.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
+from itertools import pairwise
 
+import numpy as np
 import structlog
 
 from dw_collector.ui_worker.chores import IN_SHELTER, ON_MAP, ChoreScreen, OutOfTimeError
-from dw_collector.ui_worker.goto import Target, plan_server
+from dw_collector.ui_worker.gaps import HALF_X, HALF_Y
+from dw_collector.ui_worker.goto import VIEW_LEVEL, Landing, Target
 from dw_collector.ui_worker.goto_screen import BAR, ScreenError
 
 log = structlog.get_logger()
@@ -42,11 +51,20 @@ log = structlog.get_logger()
 _ORIGIN = (880, 60)
 _ORIGIN_TILE = (48, 944)
 _TILES_PER_PIXEL = 6.04
+#: The map's width and height in tiles.
+_MAP = 1000
+#: The minimap pixels to tap: 66 tiles apart where a view is 71 wide, and at most
+#: 127 where it is 141 high. The camera lands up to 3 tiles off.
+COLUMNS = tuple(range(878, 1033, 11))
+ROWS = (205, 185, 164, 144, 123, 103, 82, 62)
+#: Tiles along the map's rim nobody has to have seen: the outer views end there.
+_RIM = 4
 #: The corner no alliance mark can cover the minimap from.
 NORTH_EAST = (950, 950)
 
-#: Seconds between taps, about the macros' own pace. 0.6 lost none either.
-PACE = 0.8
+#: Seconds between taps, to which adb adds some 0.4. At this pace 119 of 120
+#: places were seen in one pass, the other under a mark (583, 2026-12-24).
+PACE = 0.55
 #: Taps between looks at the screen.
 LOOK_EVERY = 5
 #: Passes over what is still missing, the first included.
@@ -59,6 +77,55 @@ def minimap_point(x: int, y: int) -> tuple[int, int]:
         round(_ORIGIN[0] + (x - _ORIGIN_TILE[0]) / _TILES_PER_PIXEL),
         round(_ORIGIN[1] + (_ORIGIN_TILE[1] - y) / _TILES_PER_PIXEL),
     )
+
+
+def _tile(px: int, py: int) -> tuple[int, int]:
+    """The tile the camera goes to for a tap on this minimap pixel."""
+    return (
+        round(_ORIGIN_TILE[0] + (px - _ORIGIN[0]) * _TILES_PER_PIXEL),
+        round(_ORIGIN_TILE[1] - (py - _ORIGIN[1]) * _TILES_PER_PIXEL),
+    )
+
+
+def places(server: int) -> list[Target]:
+    """Every place one server's scan taps, row by row."""
+    return [Target(server, *_tile(px, py)) for py in ROWS for px in COLUMNS]
+
+
+def _shares(centres: Iterable[int]) -> dict[int, slice]:
+    """The tiles on one axis each centre stands for: up to half way to the next."""
+    line = sorted(centres)
+    middles = [(a + b) // 2 + 1 for a, b in pairwise(line)]
+    edges = [_RIM, *middles, _MAP - _RIM]
+    return {centre: slice(*edges[i : i + 2]) for i, centre in enumerate(line)}
+
+
+_ACROSS = _shares(_tile(px, ROWS[0])[0] for px in COLUMNS)
+_UP = _shares(_tile(COLUMNS[0], py)[1] for py in ROWS)
+
+
+def unread(targets: Iterable[Target], landings: Iterable[Landing]) -> list[Target]:
+    """The targets with ground that no view holds, in their order.
+
+    By the ground and not by the landing: a view a little off is made good by
+    its neighbours or it is not, and only that matters. One that came back empty
+    or at another zoom showed nothing.
+    """
+    seen: dict[int, np.ndarray] = {}
+    for view in landings:
+        if view.view_lvl != VIEW_LEVEL or view.objects == 0:
+            continue
+        ground = seen.setdefault(view.server, np.zeros((_MAP, _MAP), dtype=bool))
+        ground[
+            max(0, view.y - HALF_Y) : max(0, view.y + HALF_Y + 1),
+            max(0, view.x - HALF_X) : max(0, view.x + HALF_X + 1),
+        ] = True
+    return [
+        target
+        for target in targets
+        if target.server not in seen
+        or not seen[target.server][_UP[target.y], _ACROSS[target.x]].all()
+    ]
 
 
 def go_home(screen: ChoreScreen) -> None:
@@ -98,15 +165,15 @@ def _sweep(screen: ChoreScreen, targets: Sequence[Target], *, from_corner: bool)
 def scan(
     screen: ChoreScreen,
     servers: Sequence[int],
-    unread: Callable[[list[Target]], list[Target]],
+    still_unread: Callable[[list[Target]], list[Target]],
 ) -> tuple[list[Target], list[str]]:
     """Read each server's map; return what is still unread, and what went wrong.
 
-    `unread` says which targets the journal has no landing for. Asking it takes
+    `still_unread` says which places the journal has not seen all of. Asking takes
     about half a minute, because capture writes that far behind the game, so it
     is asked once a pass and not once a server.
     """
-    missing = [target for server in servers for target in plan_server(server)]
+    missing = [target for server in servers for target in places(server)]
     problems: list[str] = []
     for attempt in range(PASSES):
         for server in servers:
@@ -121,8 +188,8 @@ def scan(
                 problems.append(f"{server}: {exc}")
             except OutOfTimeError as exc:
                 problems.append(f"{server}: {exc}")
-                return unread(missing), problems
-        missing = unread(missing)
+                return still_unread(missing), problems
+        missing = still_unread(missing)
         log.info("map_scan.pass", attempt=attempt + 1, missing=len(missing))
         if not missing:
             break

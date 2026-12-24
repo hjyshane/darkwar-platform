@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from functools import lru_cache
 
 import numpy as np
@@ -15,7 +15,7 @@ from dw_collector.ui_worker import goto_screen as gs
 from dw_collector.ui_worker import map_scan as ms
 from dw_collector.ui_worker.__main__ import _map_scan_budget
 from dw_collector.ui_worker.adb import AdbClient
-from dw_collector.ui_worker.goto import TOLERANCE_X, TOLERANCE_Y, Target, plan_server
+from dw_collector.ui_worker.goto import Landing, Target, plan_server
 from dw_collector.ui_worker.guard import AdbPolicy
 
 _BACKGROUND = np.random.default_rng(7).integers(40, 90, size=(1920, 1080, 3), dtype=np.uint8)
@@ -137,26 +137,57 @@ def test_minimap_point_matches_the_taps_it_was_measured_from(
     assert ms.minimap_point(*tile) == point
 
 
-def test_every_target_is_a_minimap_pixel_close_enough_to_count() -> None:
-    for target in plan_server(580):
-        x, y = _tile(ms.minimap_point(target.x, target.y))
-        assert abs(x - target.x) <= TOLERANCE_X / 2
-        assert abs(y - target.y) <= TOLERANCE_Y / 2
+def _views(targets: list[Target], dx: int = 0, dy: int = 0, **kwargs: int) -> list[Landing]:
+    given = {"view_lvl": 1, "objects": 5} | kwargs
+    at = datetime(2026, 12, 24, tzinfo=UTC)
+    return [Landing(at, t.server, t.x + dx, t.y + dy, **given) for t in targets]
+
+
+def test_every_place_is_a_minimap_pixel() -> None:
+    for spot in ms.places(580):
+        x, y = _tile(ms.minimap_point(spot.x, spot.y))
+        assert (round(x), round(y)) == (spot.x, spot.y)
+
+
+@pytest.mark.parametrize("off", [(0, 0), (3, 1), (-3, -1), (-1, -6)])
+def test_the_places_show_the_whole_map_also_when_the_camera_lands_a_little_off(
+    off: tuple[int, int],
+) -> None:
+    spots = ms.places(580)
+    ground = np.zeros((1000, 1000), dtype=bool)
+    for view in _views(spots, *off):
+        ground[max(0, view.y - 70) : view.y + 71, max(0, view.x - 35) : view.x + 36] = True
+    assert ground[4:996, 4:996].all()
+    assert ms.unread(spots, _views(spots, *off)) == []
+
+
+def test_the_grid_that_reads_every_cell_leaves_ground_unseen() -> None:
+    """The scan of before 2026-12-24: "70/70 places read", and 68% of the map."""
+    assert ms.unread(ms.places(580), _views(plan_server(580))) != []
+
+
+def test_a_place_not_seen_and_nobody_elses_is_unread() -> None:
+    spots = ms.places(580)
+    assert ms.unread(spots, _views(spots[:50] + spots[51:])) == [spots[50]]
+    assert ms.unread(spots, []) == spots
+    assert ms.unread(spots, _views(spots, view_lvl=0)) == spots
+    assert ms.unread(spots, _views(spots, objects=0)) == spots
+    assert ms.unread(spots, _views(ms.places(579))) == spots
 
 
 def test_two_servers_are_read_with_one_tap_a_place() -> None:
     game = MapGame()
     assert _scan(game, 579, 580) == ([], [])
-    assert game.minimap_taps == 140
+    assert game.minimap_taps == 240
     assert {server for server, _ in game.landed} == {579, 580}
     assert game.strays == []
 
 
 def test_places_under_an_alliance_mark_are_read_from_the_corner() -> None:
-    marked = frozenset(ms.minimap_point(t.x, t.y) for t in plan_server(580)[25:29])
+    marked = frozenset(ms.minimap_point(t.x, t.y) for t in ms.places(580)[25:29])
     game = MapGame(marked)
     assert _scan(game, 580) == ([], [])
-    assert game.minimap_taps == 70 + 4 * 2
+    assert game.minimap_taps == 120 + 4 * 2
 
 
 def test_a_lost_zoom_out_is_noticed_and_repeated() -> None:
@@ -164,7 +195,7 @@ def test_a_lost_zoom_out_is_noticed_and_repeated() -> None:
     game.lost_wheel = 2  # the one right after the jump, while the map loads
     missing, _ = _scan(game, 580)
     assert missing == []
-    assert game.minimap_taps == 70, "read in the first pass, not rescued by a second"
+    assert game.minimap_taps == 120, "read in the first pass, not rescued by a second"
     assert game.strays == []
 
 
@@ -181,14 +212,14 @@ def test_a_server_the_game_refuses_is_reported_and_the_other_is_read() -> None:
     game.refuses = 579
     missing, problems = _scan(game, 579, 580)
     assert {t.server for t in missing} == {579}
-    assert len(missing) == 70
+    assert len(missing) == 120
     assert "would not go to server 579" in problems[0]
 
 
 def test_out_of_time_stops_tapping_and_says_what_is_unread() -> None:
     game = MapGame()
     missing, problems = _scan(game, 579, 580, budget=40.0)
-    assert 0 < len(missing) < 140
+    assert 0 < len(missing) < 240
     assert "out of time" in problems[-1]
     assert game.now < 50.0
 

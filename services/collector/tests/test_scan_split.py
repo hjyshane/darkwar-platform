@@ -16,8 +16,9 @@ from dw_collector.models import Observation
 from dw_collector.storage.journal import Journal
 from dw_collector.ui_worker import __main__ as cli
 from dw_collector.ui_worker import chores as ch
-from dw_collector.ui_worker.goto import MAP_COMMAND, plan_server
+from dw_collector.ui_worker.goto import MAP_COMMAND
 from dw_collector.ui_worker.guard import AdbGuardError, AdbPolicy
+from dw_collector.ui_worker.map_scan import places
 from tests.test_map_scan import MapGame
 
 
@@ -35,7 +36,7 @@ def _no_window_named(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _read(book: Journal, server: int, minutes_ago: float, *, leave_out: int = 0) -> None:
-    for spot in plan_server(server)[leave_out:]:
+    for spot in places(server)[leave_out:]:
         payload = {"serverId": server, "x": spot.x, "y": spot.y, "viewLvl": 1, "points": ["a"]}
         book.record(
             Observation(
