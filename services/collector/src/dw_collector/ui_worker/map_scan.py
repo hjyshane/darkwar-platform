@@ -146,13 +146,14 @@ def _open(screen: ChoreScreen, server: int) -> None:
     screen.ready()
 
 
-def _sweep(screen: ChoreScreen, targets: Sequence[Target], *, from_corner: bool) -> None:
+def _sweep(screen: ChoreScreen, targets: Sequence[Target], *, from_corner: bool) -> str | None:
+    """Tap every target; what cut it short, if something did."""
     corner = minimap_point(*NORTH_EAST)
     for index, target in enumerate(targets):
         if index % LOOK_EVERY == 0 and not screen.sees(screen.frame(), BAR):
             # Not worth a verdict here: what was not read is still missing.
             log.warning("map_scan.interrupted", server=target.server, done=index)
-            return
+            return f"{target.server}: the map was covered after {index} of {len(targets)} places"
         if from_corner:
             screen.client.tap(*corner)
             screen.pause(PACE)
@@ -160,6 +161,7 @@ def _sweep(screen: ChoreScreen, targets: Sequence[Target], *, from_corner: bool)
         screen.yield_to_operator()
         screen.client.tap(*minimap_point(target.x, target.y))
         screen.pause(PACE)
+    return None
 
 
 def scan(
@@ -182,7 +184,9 @@ def scan(
                 continue
             try:
                 _open(screen, server)
-                _sweep(screen, mine, from_corner=attempt > 0)
+                cut_short = _sweep(screen, mine, from_corner=attempt > 0)
+                if cut_short is not None:
+                    problems.append(cut_short)
             except ScreenError as exc:
                 log.warning("map_scan.failed", server=server, attempt=attempt + 1, detail=str(exc))
                 problems.append(f"{server}: {exc}")

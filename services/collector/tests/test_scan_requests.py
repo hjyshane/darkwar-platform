@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 
 import httpx
@@ -13,9 +13,11 @@ from typer.testing import CliRunner
 
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.ui_worker import __main__ as cli
+from dw_collector.ui_worker import chores as ch
 from dw_collector.ui_worker import planner, profiles, scan_requests
 from dw_collector.ui_worker.profiles import Rule, Settings
 from dw_collector.ui_worker.scan_requests import ScanRequest, next_request, take
+from tests.test_map_scan import MapGame
 
 ASKED = "2026-12-26T03:00:00.5+00:00"
 
@@ -76,9 +78,6 @@ def test_one_that_waits_does_not_hold_up_the_next() -> None:
     assert next_request(requests, lambda s: began.get(s, 0.0), lambda _: 0.0, 1200.0) == 566
 
 
-Mapper = Callable[..., bool]
-
-
 @pytest.fixture
 def scanned(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[int]:
     """`auto` on the collector with no window behind it: the maps it goes to read."""
@@ -89,11 +88,11 @@ def scanned(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[int]:
     monkeypatch.setattr(planner, "is_kill_day", lambda _now: False)
     maps: list[int] = []
 
-    def read(_client: object, server: int, history: Schedule, _dir: Path) -> bool:
+    def read(_client: object, server: int, history: Schedule, _dir: Path) -> str:
         maps.append(server)
         history.succeeded(f"_scan_began_{server}", time.time(), 0.0)
         history.succeeded(f"_scan_{server}", time.time(), 0.0)
-        return True
+        return "read"
 
     def no_routines(*_args: object) -> None:
         raise AssertionError("went on to the routines")
@@ -110,6 +109,43 @@ def test_requested_maps_are_read_once_and_the_routines_left_to_the_next_run(
 ) -> None:
     assert CliRunner().invoke(cli.app, ["auto"]).exit_code == 0
     assert scanned == [583, 566]
+
+
+def test_a_failed_request_leaves_the_run_to_the_routines(
+    monkeypatch: pytest.MonkeyPatch, scanned: list[int]
+) -> None:
+    """The game may be down, and it is they who start it again."""
+    ran: list[str] = []
+
+    def routines(*_args: object) -> tuple[None, bool]:
+        ran.append("routines")
+        return None, True
+
+    monkeypatch.setattr(cli, "_duel_map", lambda *_args: "failed")
+    monkeypatch.setattr(cli, "_do_auto", routines)
+    monkeypatch.setattr(cli, "_wait_for_idle", lambda _seconds: None)
+    monkeypatch.setattr(cli, "_free_seconds", lambda _now: 3600.0)
+    assert CliRunner().invoke(cli.app, ["auto"]).exit_code == 0
+    assert ran == ["routines"]
+
+
+def test_a_map_covered_by_a_popup_was_not_read(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    game = MapGame()
+    game.popup_after = 6
+    monkeypatch.setattr(ch.time, "sleep", game.sleep)
+    screen = partial(ch.ChoreScreen, sleep=game.sleep, clock=lambda: game.now, capture=game.look)
+    monkeypatch.setattr(ch, "ChoreScreen", screen)
+    monkeypatch.setattr(cli, "_wait_for_idle", lambda _seconds: None)
+    monkeypatch.setattr(cli, "_in_use", lambda: None)
+    monkeypatch.setattr(cli, "_instance", None)
+    history = Schedule(tmp_path / "h.db")
+    assert cli._duel_map(game, 583, history, tmp_path) == "failed"
+    assert history.ready_at("_scan_began_583") == 0.0
+    assert history.ready_at("_scan_583") > 0.0
+    assert cli._duel_map(game, 583, history, tmp_path) == "read"
+    assert history.ready_at("_scan_began_583") > 0.0
 
 
 def test_nobody_listens_while_the_map_scan_is_off(

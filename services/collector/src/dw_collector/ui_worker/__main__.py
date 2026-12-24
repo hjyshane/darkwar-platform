@@ -21,7 +21,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import httpx
 import typer
@@ -1809,8 +1809,8 @@ def _requested_scans(adb: str, state_dir: Path) -> bool:
             if client is None:
                 policy, target = _resolve(adb)
                 client = AdbClient(policy=policy, serial=target, executable=adb)
-            if not _duel_map(client, server, history, state_dir):
-                break
+            if _duel_map(client, server, history, state_dir) != "read":
+                break  # the routines come next, and with them a restart of the game
             done.add(server)
     except sqlite3.OperationalError as exc:
         typer.echo(f"  note the requested scan waits: {exc}")
@@ -1861,15 +1861,17 @@ def _duel_scan(
                 # The same map twice in a row would be one endless scan (0424).
                 apart = last_read(server) + scan_requests.APART_SECONDS - time.time()
                 time.sleep(min(max(apart, 0.0), scan_requests.APART_SECONDS))
-            if not _duel_map(client, server, history, state_dir):
+            if _duel_map(client, server, history, state_dir) == "in use":
                 return
     finally:
         history.close()
 
 
-def _duel_map(client: AdbClient, server: int, history: Schedule, state_dir: Path) -> bool:
-    """One look at one map, in a hold of the screen of its own; False if somebody
-    is using it. Raises sqlite3.OperationalError when another run has it.
+def _duel_map(
+    client: AdbClient, server: int, history: Schedule, state_dir: Path
+) -> Literal["read", "failed", "in use"]:
+    """One look at one map, in a hold of the screen of its own. "in use" is by a
+    person; raises sqlite3.OperationalError when another run has it.
 
     It does not wait to see in the journal what was missed: that was two minutes
     of a 403 s round (2026-12-23), and the next round reads the few missed
@@ -1894,7 +1896,7 @@ def _duel_map(client: AdbClient, server: int, history: Schedule, state_dir: Path
             go_home(screen)
         except InUseError as exc:
             typer.echo(f"STOPPED: {exc}")
-            return False
+            return "in use"
         except (ScreenError, OutOfTimeError) as exc:
             problems = [*problems, str(exc)]
         finally:
@@ -1908,7 +1910,7 @@ def _duel_map(client: AdbClient, server: int, history: Schedule, state_dir: Path
         f"  {'FAIL' if problems else 'ok  '} duel_scan: {server} in "
         f"{time.monotonic() - started:.0f}s"
     )
-    return True
+    return "failed" if problems else "read"
 
 
 #: The game takes a minute or two to a login, and capture half a minute more.

@@ -202,7 +202,9 @@ def test_a_lost_zoom_out_is_noticed_and_repeated() -> None:
 def test_a_popup_halfway_stops_the_taps_and_the_rest_is_read_after() -> None:
     game = MapGame()
     game.popup_after = 31
-    assert _scan(game, 580) == ([], [])
+    missing, problems = _scan(game, 580)
+    assert missing == []
+    assert "covered after" in problems[0]
     assert 0 < game.taps_on_popup < 5
     assert game.strays == []
 
