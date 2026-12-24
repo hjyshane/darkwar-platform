@@ -282,6 +282,25 @@ describe('KillDayPage', () => {
     ]);
   });
 
+  it('keeps an alarm within reach once its base has left the list', async () => {
+    mock.answers.kill_day_alarms = { data: [`${UID}12`], error: null };
+    mock.answers.set_kill_day_alarm = { data: 'off', error: null };
+    const gone = row(12, 'Bob', null);
+    gone[17] = false;
+    mock.answers.kill_day_radar = { data: [row(11, 'Alice', null), gone], error: null };
+    draw();
+    await screen.findByText('Alice');
+    expect(screen.queryByText('Bob')).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Alarm on (1)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Alarm for the end of the shield of Bob' }));
+    await waitFor(() =>
+      expect(mock.calls).toContainEqual([
+        'set_kill_day_alarm',
+        { p_game_uid: `${UID}12`, p_on: false, p_late: false },
+      ]),
+    );
+  });
+
   it('draws the filtered bases on the map, and the one tapped below it', async () => {
     draw();
     await screen.findByText('Alice');
