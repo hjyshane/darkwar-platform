@@ -17,6 +17,7 @@ import subprocess
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
+from functools import partial
 
 import numpy as np
 import structlog
@@ -24,7 +25,7 @@ import structlog
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.cloud.vision import Frame, score_map
 from dw_collector.resetweek import reset_week_start
-from dw_collector.ui_worker import dots, errands, radar, season, shelter
+from dw_collector.ui_worker import boss, dots, errands, radar, season, shelter
 from dw_collector.ui_worker.account_state import AccountState
 from dw_collector.ui_worker.accounts import Account, Squad
 from dw_collector.ui_worker.adb import AdbError
@@ -37,6 +38,8 @@ from dw_collector.ui_worker.chores import (
 )
 from dw_collector.ui_worker.goto_screen import BACK_ARROW, Look, ScreenError
 from dw_collector.ui_worker.planner import (
+    BOSS_ATTACKS_A_DAY,
+    BOSS_STANDS,
     DUEL_GOAL,
     ENERGY_MAX,
     RALLY_ENERGY,
@@ -82,6 +85,14 @@ PET_READY = 0.2
 RADAR_A_TURN = 4
 #: Until when rallies leave the energy to the radar.
 RADAR_WAITS = "_radar_waits"
+#: Until when radar and rallies leave the energy to the season's boss.
+BOSS_WAITS = "_boss_waits"
+BOSS_ENERGY = 10
+#: A squad sent later may arrive after the boss has gone, and then does not
+#: count: on 2026-12-24 one was 14 seconds late.
+BOSS_LAST_CALL = timedelta(minutes=5)
+#: By then the squads sent have hit it, and the page counts them.
+BOSS_COUNTS = 150.0
 #: How long the news of an ill resident counts, and rests after a potion.
 ILL_FOR = timedelta(hours=2)
 #: Since when the map could not be reached; 0 while it can.
@@ -151,7 +162,8 @@ Routine = Callable[[Turn], Done]
 
 
 def squad_is_out(frame: Frame, squad: int) -> bool:
-    """A squad on its way has a bright green arc along its portrait's right side."""
+    """A squad away has an arc along its portrait's right side: what is left of
+    its soldiers, green and then orange (seen in a fight, 2026-12-24)."""
     assert frame.rgb is not None
     cx, cy = PORTRAITS[squad]
     part = frame.rgb[cy - 40 : cy + 40, cx + 30 : cx + 60]
@@ -159,7 +171,8 @@ def squad_is_out(frame: Frame, squad: int) -> bool:
     radius = np.hypot(xs, ys)
     arc = part[(radius >= 46) & (radius <= 56)]
     green = (arc[:, 1] > 150) & (arc[:, 0] < 140) & (arc[:, 2] < 120)
-    return bool(green.mean() > 0.15)
+    orange = (arc[:, 0] > 215) & (arc[:, 1] > 115) & (arc[:, 1] < 175) & (arc[:, 2] < 70)
+    return bool(green.mean() > 0.15 or orange.mean() > 0.15)
 
 
 def squad_is_picked(frame: Frame, squad: int) -> bool:
@@ -324,6 +337,68 @@ def _saturation(frame: Frame, x: int, y: int, patch: tuple[int, int, int, int]) 
     return float(((top - part.min(axis=2)) / np.maximum(top, 1.0)).mean())
 
 
+def season_boss(turn: Turn) -> Done:
+    """The day's four attacks on the season's boss, in its hours after the reset.
+
+    The page's count decides, not the squads sent: one that came too late is not
+    on it. It is read before anything a squad needs is asked for, or the fourth
+    attack could leave no energy to come back with for the rewards. This goes
+    before the radar and rallies, which have the rest of the day.
+    """
+    now, energy, history = turn.now, turn.state.energy, turn.history
+    leaves = day_start(now) + BOSS_STANDS
+    if now >= leaves:
+        return Done("its hours after the reset are over", _tomorrow(now))
+    if (why := rally_blocked(now, turn.windows)) is not None:
+        return Done(f"not now: {why}", 900)
+    if energy is None or history is None:
+        return Done("this account's energy is not known yet", 600)
+
+    def wait(detail: str, seconds: float) -> Done:
+        until = min(seconds + 300, (leaves - now).total_seconds())
+        history.succeeded(BOSS_WAITS, now.timestamp(), until)
+        return Done(detail, seconds)
+
+    frame = turn.screen.frame()
+    home = [s.number for s in turn.account.squads if not squad_is_out(frame, s.number)]
+    count = boss.open_card(turn.screen)
+    if count is not None and count >= BOSS_ATTACKS_A_DAY:
+        history.succeeded(BOSS_WAITS, now.timestamp(), 0.0)
+        took = ", took the rewards" if boss.claim(turn.screen) else ""
+        return Done(f"all {BOSS_ATTACKS_A_DAY} are done{took}", _tomorrow(now))
+    if now >= leaves - BOSS_LAST_CALL:
+        history.succeeded(BOSS_WAITS, now.timestamp(), 0.0)
+        # One on its way may still make it four.
+        return Done("too late to send another", 60)
+    if (left := energy.now(now)) < BOSS_ENERGY:
+        return wait(f"energy about {left:.0f}", (BOSS_ENERGY - left) * energy.seconds_each)
+    if not home:
+        return wait("every squad is out", 120)
+    boss.go(turn.screen)
+    # Not read, so one at a time: a fifth would cost energy for nothing.
+    most = BOSS_ATTACKS_A_DAY - count if count is not None else 1
+    sent = []
+    for number in home[:most]:
+        if energy.now(now) < BOSS_ENERGY:
+            break
+        picked = partial(squad_is_picked, squad=number)
+        went = boss.attack(turn.screen, PORTRAITS[number], picked)
+        # Refused, the journal was behind: what we took for energy had been spent.
+        energy = energy.spend(BOSS_ENERGY, now) if went else Energy(0, now, energy.seconds_each)
+        # At once: the next squad may fail, and this one's energy is gone.
+        turn.state = replace(turn.state, energy=energy)
+        if not went:
+            break
+        sent.append(str(number))
+    was = "?" if count is None else count
+    return wait(f"was {was}/{BOSS_ATTACKS_A_DAY}; sent {', '.join(sent) or 'none'}", BOSS_COUNTS)
+
+
+def _boss_first(turn: Turn) -> bool:
+    history = turn.history
+    return history is not None and history.ready_at(BOSS_WAITS) > turn.now.timestamp()
+
+
 def radar_events(turn: Turn) -> Done:
     """Finish what is on the radar; collect it, unless today saves for tomorrow.
 
@@ -332,8 +407,11 @@ def radar_events(turn: Turn) -> Done:
     """
     screen, now, state = turn.screen, turn.now, turn.state
     frame = screen.frame()
-    squad_free = rally_blocked(now, turn.windows) is None and not all(
-        squad_is_out(frame, squad.number) for squad in turn.account.squads
+    boss_first = _boss_first(turn)
+    squad_free = (
+        not boss_first
+        and rally_blocked(now, turn.windows) is None
+        and not all(squad_is_out(frame, squad.number) for squad in turn.account.squads)
     )
     radar.open_radar(screen)
     did = []
@@ -346,7 +424,7 @@ def radar_events(turn: Turn) -> Done:
     )
     if (full or not saving_radar(now)) and radar.claim(screen):
         did.append("collected")
-    energy = state.energy.now(now) if state.energy is not None else 0.0
+    energy = state.energy.now(now) if state.energy is not None and not boss_first else 0.0
     tally = radar.do_events(
         screen,
         energy=energy,
@@ -411,6 +489,8 @@ def rally(turn: Turn) -> Done:
         return Done("this account's energy is not known yet", 600)
     if turn.history is not None and turn.history.ready_at(RADAR_WAITS) > turn.now.timestamp():
         return Done("the energy goes to the radar first", 600)
+    if _boss_first(turn):
+        return Done("the energy goes to the season's boss first", 300)
     energy = turn.state.energy
     sent: list[str] = []
     bags = _short_of_goal(turn)
@@ -662,6 +742,7 @@ def _from_the_maps(turn: Turn, history: Schedule, scouted: Callable[[str], Done]
 ROUTINES: dict[str, Routine] = {
     "alliance_help": alliance_help,
     "energy_claim": energy_claim,
+    "season_boss": season_boss,
     "radar_events": radar_events,
     "zombie_rally": rally,
     "pet_skill_use": pet_skills,
@@ -735,12 +816,41 @@ def lost_since(history: Schedule, now: float) -> float | None:
     return since if since and now - history.ready_at(LOST_AGAIN) <= SAME_LOSS else None
 
 
+#: These use or save energy and keep their order: what is claimed before a
+#: rally, and what the radar holds back from one.
+ENERGY_FIRST = (
+    "alliance_help",
+    "energy_claim",
+    "season_boss",
+    "radar_events",
+    "zombie_rally",
+)
+#: Due for this long, a routine goes before the others. Without it the last ones
+#: of the table waited for good behind those that filled every run (2026-12-24).
+LONG_DUE = 1800.0
+#: One that a whole run was not enough for lets the others go first for so long.
+TOO_LONG = 1800.0
+A_WHOLE_RUN = 120.0
+
+
+def _in_turn(history: Schedule, now: float) -> list[str]:
+    """The routines in the order to do them: the longest due first, then the table's."""
+    late = [
+        name
+        for name in ROUTINES
+        if name not in ENERGY_FIRST and now - history.ready_at(name) >= LONG_DUE
+    ]
+    late.sort(key=history.ready_at)
+    return late + [name for name in ROUTINES if name not in late]
+
+
 def run_due(
     turn: Turn, history: Schedule, clock: Callable[[], float], only: str | None = None
 ) -> list[Outcome]:
     """Do each allowed routine that is due, from the map and back to it."""
     outcomes: list[Outcome] = []
-    for name, routine in ROUTINES.items():
+    for name in _in_turn(history, clock()):
+        routine = ROUTINES[name]
         if name not in turn.account.routines or only not in (None, name):
             continue
         if only is None and not history.is_due(name, clock()):
@@ -760,10 +870,14 @@ def run_due(
             break
         if history.ready_at(LOST) != 0:
             history.succeeded(LOST, 0.0, 0.0)
+        whole = turn.screen.time_left() >= A_WHOLE_RUN
         try:
             done = routine(turn)
         except OutOfTimeError as exc:
-            # Not the routine's fault: it stays due and goes first next time.
+            # Not its fault if it began late: it stays due. With a run to itself
+            # it would do the same again, in front of everything else.
+            if whole:
+                history.succeeded(name, clock(), TOO_LONG)
             outcomes.append(Outcome(name, False, str(exc)))
             break
         except (AdbError, subprocess.TimeoutExpired) as exc:

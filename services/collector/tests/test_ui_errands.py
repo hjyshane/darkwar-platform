@@ -176,6 +176,13 @@ def test_a_mission_whose_heroes_are_away_does_not_hold_up_the_next() -> None:
     assert "heroes" in came
 
 
+def test_a_round_that_never_began_stays_due(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Put off for a minute each time, it was never the one that waited longest."""
+    monkeypatch.setattr(ch.ChoreScreen, "time_left", lambda _: errands.A_SEND - 1)
+    with pytest.raises(ch.OutOfTimeError):
+        Game(offers="S").run(lambda s: errands.calls(s, SA))
+
+
 def test_a_letter_of_no_known_colour_is_not_sent() -> None:
     game = Game(offers="C")
     game.run(lambda s: errands.calls(s, SA))
