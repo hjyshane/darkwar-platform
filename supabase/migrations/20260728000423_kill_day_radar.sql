@@ -135,6 +135,8 @@ create table internal.kill_day_bases (
   says_over boolean not null,
   -- First seen without that shield; null while it has it, or never had one here.
   open_since timestamptz,
+  -- The sighting that settled it: later than open_since when it took two.
+  open_confirmed_at timestamptz,
   -- Seen once with no shield field while the shield should be running.
   doubt_at timestamptz,
   primary key (server_id, game_uid)
@@ -271,6 +273,12 @@ begin
       -- The second in a row: open since the first. Null while it is the first.
       else k.doubt_at
     end,
+    open_confirmed_at = case
+      when excluded.shield_end_at is not null or k.shield_end_at is null then null
+      when k.open_since is not null then k.open_confirmed_at
+      when excluded.says_over or k.shield_end_at <= excluded.seen_at or k.doubt_at is not null
+      then excluded.seen_at
+    end,
     doubt_at = case
       when excluded.shield_end_at is not null or k.shield_end_at is null then null
       else coalesce(k.doubt_at, excluded.seen_at)
@@ -325,7 +333,8 @@ begin
     -- A uid can have a row under each opponent; the newer says where it is.
     select distinct on (w.user_id, w.game_uid)
            w.user_id, w.game_uid, k.fight_starts_at, w.told_ending_at, w.told_down_at, w.told_moved_at,
-           k.seen_at, k.shield_end_at, k.open_since, k.doubt_at, k.moved_at,
+           k.seen_at, k.shield_end_at, k.open_since, k.open_confirmed_at, k.doubt_at,
+           k.moved_at,
            k.map_server_id, k.x, k.y,
            coalesce('[' || nullif(btrim(n.alliance_code), '') || '] ', '')
              || coalesce(nullif(btrim(n.name), ''), 'UID ' || w.game_uid) as name
@@ -357,7 +366,8 @@ begin
     union all
     select m.*, 'enemy_down', m.open_since, p_now + interval '15 minutes'
       from marked m
-     where m.open_since > p_now - interval '15 minutes'
+     -- Fresh by the sighting that settled it: two scans can be further apart than this.
+     where m.open_confirmed_at > p_now - interval '15 minutes'
        and m.fight_starts_at <= p_now
        and (m.told_down_at is null
             or abs(extract(epoch from m.told_down_at - m.shield_end_at)) > 120)
@@ -456,7 +466,8 @@ as $$
      group by t.server_id
   )
   select coalesce(jsonb_agg(jsonb_build_array(
-           s.game_uid, s.map_server_id, s.x, s.y, s.name, s.hq_level, s.alliance_code, p.power,
+           -- Text: these uids are past what a JavaScript number holds exactly.
+           s.game_uid::text, s.map_server_id, s.x, s.y, s.name, s.hq_level, s.alliance_code, p.power,
            extract(epoch from s.captured_at)::bigint,
            -- One tile without the field is not yet a shield gone.
            extract(epoch from case
@@ -484,8 +495,8 @@ as $$
 $$;
 
 -- Mark or unmark a base. Fifty at a time: more is a list nobody acts on, and each
--- is up to three pushes.
-create function public.set_kill_day_watch(p_game_uid bigint, p_on boolean)
+-- is up to three pushes. The uid is text here as in kill_day_radar.
+create function public.set_kill_day_watch(p_game_uid text, p_on boolean)
 returns text
 language plpgsql
 security definer
@@ -493,27 +504,28 @@ set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
+  v_base bigint := p_game_uid::bigint;
 begin
   if v_uid is null or public.current_app_role() not in ('member', 'officer', 'admin') then
     raise exception 'members only' using errcode = '42501';
   end if;
   if not p_on then
-    delete from public.kill_day_watches w where w.user_id = v_uid and w.game_uid = p_game_uid;
+    delete from public.kill_day_watches w where w.user_id = v_uid and w.game_uid = v_base;
     return 'off';
   end if;
   if not exists (
     select 1 from public.world_city_newest n
       join internal.kill_day_targets() t on t.server_id = n.map_server_id
-     where n.game_uid = p_game_uid) then
+     where n.game_uid = v_base) then
     return 'not_there';
   end if;
   -- Two taps at once must not both find room.
   perform pg_advisory_xact_lock(hashtextextended('kill_day_watch:' || v_uid, 0));
   if (select count(*) from public.kill_day_watches w
-       where w.user_id = v_uid and w.game_uid <> p_game_uid) >= 50 then
+       where w.user_id = v_uid and w.game_uid <> v_base) >= 50 then
     return 'full';
   end if;
-  insert into public.kill_day_watches (user_id, game_uid) values (v_uid, p_game_uid)
+  insert into public.kill_day_watches (user_id, game_uid) values (v_uid, v_base)
   on conflict do nothing;
   return 'on';
 end;
@@ -523,7 +535,7 @@ comment on function public.kill_day_status() is
   'Whom 579 and 580 face in the duel, when the kill day is, and how fresh each map is (0423).';
 comment on function public.kill_day_radar(int) is
   'A duel opponent''s bases with shield, last move and the caller''s marks, as one jsonb (0423).';
-comment on function public.set_kill_day_watch(bigint, boolean) is
+comment on function public.set_kill_day_watch(text, boolean) is
   'Marks or unmarks an enemy base for the caller: on, off, full or not_there (0423).';
 
 -- ------------------------------------------------------------------ grants
@@ -539,10 +551,10 @@ revoke execute on function internal.kill_day_tick() from public, anon, authentic
 
 revoke all on function public.kill_day_status() from public, anon, authenticated;
 revoke all on function public.kill_day_radar(int) from public, anon, authenticated;
-revoke all on function public.set_kill_day_watch(bigint, boolean) from public, anon, authenticated;
+revoke all on function public.set_kill_day_watch(text, boolean) from public, anon, authenticated;
 grant execute on function public.kill_day_status() to authenticated, service_role;
 grant execute on function public.kill_day_radar(int) to authenticated, service_role;
-grant execute on function public.set_kill_day_watch(bigint, boolean) to authenticated, service_role;
+grant execute on function public.set_kill_day_watch(text, boolean) to authenticated, service_role;
 
 -- ------------------------------------------------------------------- clock
 -- Its own job, as 0418's: an error here must not hold back the alerts for our own.

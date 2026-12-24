@@ -4,7 +4,7 @@
 -- their own marks. Community, viewers and the signed-out see none of it.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(62);
+select plan(65);
 
 insert into auth.users (id, instance_id, aud, role, email)
 select ('00000000-0000-4000-8000-000000423d0' || n)::uuid,
@@ -105,7 +105,7 @@ select pg_temp.city(9, 575, interval '-12 min', 900);
 
 select ok(not has_function_privilege('anon', f, 'execute'), 'signed out: no ' || f)
 from unnest(array['public.kill_day_status()', 'public.kill_day_radar(integer)',
-                  'public.set_kill_day_watch(bigint, boolean)']) f;
+                  'public.set_kill_day_watch(text, boolean)']) f;
 select ok(not has_function_privilege('authenticated', f, 'execute'), 'a browser cannot run ' || f)
 from unnest(array['internal.kill_day_track(timestamptz)', 'internal.kill_day_tick()',
                   'internal.detect_kill_day_pushes(timestamptz)']) f;
@@ -124,13 +124,13 @@ select pg_temp.act_as(4);
 select is_empty('select 1 from public.duel_matchups', 'a viewer reads no matchup');
 select is(public.kill_day_status(), null, 'nor whom we face');
 select is(public.kill_day_radar(566), '[]'::jsonb, 'nor a base');
-select throws_ok('select public.set_kill_day_watch(pg_temp.uid(1), true)', '42501', null,
+select throws_ok('select public.set_kill_day_watch(pg_temp.uid(1)::text, true)', '42501', null,
   'nor marks one');
 select pg_temp.act_as(5);
 select is_empty('select 1 from public.duel_matchups', 'community reads no matchup');
 select is(public.kill_day_status(), null, 'community: not whom we face');
 select is(public.kill_day_radar(566), '[]'::jsonb, 'community: not a base');
-select throws_ok('select public.set_kill_day_watch(pg_temp.uid(1), true)', '42501', null,
+select throws_ok('select public.set_kill_day_watch(pg_temp.uid(1)::text, true)', '42501', null,
   'community: no mark');
 
 -- ------------------------------------------------------------- whom, and what
@@ -158,18 +158,23 @@ select is(pg_temp.base(1),
   '{"map": 566, "x": 100, "tag": "THR", "shield": true, "open": false, "moved": false,
     "from_map": null, "from_x": null, "mine": false}'::jsonb, 'a base as it was scanned');
 
+select is(
+  (select string_agg(distinct jsonb_typeof(b -> 0), ',')
+     from jsonb_array_elements(public.kill_day_radar(566)) b),
+  'string', 'the uid is text: as a number a browser would round it');
+
 -- -------------------------------------------------------------------- marking
 
-select is(public.set_kill_day_watch(pg_temp.uid(n), true), 'on', 'marked ' || n)
+select is(public.set_kill_day_watch(pg_temp.uid(n)::text, true), 'on', 'marked ' || n)
 from unnest(array[1, 2, 3, 4, 5, 7]) n;
-select is(public.set_kill_day_watch(pg_temp.uid(9), true), 'not_there',
+select is(public.set_kill_day_watch(pg_temp.uid(9)::text, true), 'not_there',
   'a base on a server we do not face cannot be marked');
 select is(pg_temp.base(1) -> 'mine', 'true'::jsonb, 'the mark is on the radar');
-select is(public.set_kill_day_watch(pg_temp.uid(4), false), 'off', 'and comes off');
+select is(public.set_kill_day_watch(pg_temp.uid(4)::text, false), 'off', 'and comes off');
 select pg_temp.act_as(2);
 select is_empty('select 1 from public.kill_day_watches', 'another member''s marks are not read');
 select is(pg_temp.base(1) -> 'mine', 'false'::jsonb, 'nor shown as theirs');
-select is(public.set_kill_day_watch(pg_temp.uid(2), true), 'on', 'they mark their own');
+select is(public.set_kill_day_watch(pg_temp.uid(2)::text, true), 'on', 'they mark their own');
 select is((select count(*) from public.kill_day_watches), 1::bigint, 'and read that one');
 reset role;
 
@@ -179,9 +184,9 @@ insert into public.kill_day_watches (user_id, game_uid)
 select '00000000-0000-4000-8000-000000423d03', n from generate_series(1, 49) n;
 set local role authenticated;
 select pg_temp.act_as(3);
-select is(public.set_kill_day_watch(pg_temp.uid(1), true), 'on', 'the fiftieth fits');
-select is(public.set_kill_day_watch(pg_temp.uid(2), true), 'full', 'the next does not');
-select is(public.set_kill_day_watch(pg_temp.uid(1), true), 'on', 'one marked already is still on');
+select is(public.set_kill_day_watch(pg_temp.uid(1)::text, true), 'on', 'the fiftieth fits');
+select is(public.set_kill_day_watch(pg_temp.uid(2)::text, true), 'full', 'the next does not');
+select is(public.set_kill_day_watch(pg_temp.uid(1)::text, true), 'on', 'one marked already is still on');
 reset role;
 
 -- ------------------------------------------------------------- second sighting
@@ -248,6 +253,18 @@ select is((select open_since from internal.kill_day_bases where game_uid = pg_te
 select pg_temp.city(2, 566, interval '2 min', 200, interval '1 min');
 select internal.kill_day_track(now() + interval '2 min');
 select is(internal.detect_kill_day_pushes(now() + interval '2 min'), 1, 'and losing it is told anew');
+
+-- Two sightings without the field, further apart than an alert stays fresh.
+select pg_temp.city(2, 566, interval '3 min', 200, interval '5 hours');
+select internal.kill_day_track(now() + interval '3 min');
+select pg_temp.city(2, 566, interval '4 min', 200);
+select internal.kill_day_track(now() + interval '4 min');
+select pg_temp.city(2, 566, interval '30 min', 200);
+select internal.kill_day_track(now() + interval '30 min');
+select is(internal.detect_kill_day_pushes(now() + interval '30 min'), 1,
+  'a loss settled by a late second sighting is still told');
+select is((select open_since from internal.kill_day_bases where game_uid = pg_temp.uid(2)),
+  now() + interval '4 min', 'and dated from the first');
 
 -- --------------------------------------------------------------------- after
 

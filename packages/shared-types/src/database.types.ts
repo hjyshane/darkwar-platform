@@ -14845,7 +14845,7 @@ export type Database = {
         Returns: undefined
       }
       set_kill_day_watch: {
-        Args: { p_game_uid: number; p_on: boolean }
+        Args: { p_game_uid: string; p_on: boolean }
         Returns: string
       }
       set_membership: {

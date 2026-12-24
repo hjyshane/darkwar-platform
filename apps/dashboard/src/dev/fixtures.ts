@@ -815,7 +815,7 @@ function killDayFixture() {
     const jumped = i === 44;
     const shielded = i % 40 === 0;
     return {
-      gameUid: 1_000_000_000_000_566 + i * 1_000,
+      gameUid: `${1_000_000_000_000_566 + i * 1_000}`,
       serverId: jumped ? 580 : 566,
       at: { x: (i * 37) % 1_000, y: (i * 91) % 1_000 },
       name: i % 211 === 3 ? null : `${names[i % names.length]}${i > 4 ? ` ${i}` : ''}`,

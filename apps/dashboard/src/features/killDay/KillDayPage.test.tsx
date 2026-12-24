@@ -33,9 +33,11 @@ import { KillDayPage } from './KillDayPage';
 
 const minutes = (n: number) => Math.floor(Date.now() / 1000) + n * 60;
 const iso = (n: number) => new Date(minutes(n) * 1000).toISOString();
+// Odd uids of this size are the ones a number would round.
+const UID = '9423000000000';
 // biome-ignore format: one line per half of the array
 const row = (uid: number, name: string, shield: number | null, moved: number | null = null) => [
-  uid, 566, uid, 7, name, 25, 'THR', uid * 1e6, minutes(-2), shield, null, moved,
+  `${UID}${uid}`, 566, uid, 7, name, 25, 'THR', uid * 1e6, minutes(-2), shield, null, moved,
   ...(moved === null ? [null, null, null] : [566, 900, 901]), false,
 ];
 
@@ -130,7 +132,10 @@ describe('KillDayPage', () => {
         screen.getByRole('button', { name: 'Alert me about Alice' }).getAttribute('aria-pressed'),
       ).toBe('true'),
     );
-    expect(mock.calls).toContainEqual(['set_kill_day_watch', { p_game_uid: 11, p_on: true }]);
+    expect(mock.calls).toContainEqual([
+      'set_kill_day_watch',
+      { p_game_uid: `${UID}11`, p_on: true },
+    ]);
     mock.answers.set_kill_day_watch = { data: 'full', error: null };
     fireEvent.click(screen.getByRole('button', { name: 'Alert me about Bob' }));
     await screen.findByText('50 bases are marked already. Unmark one first.');

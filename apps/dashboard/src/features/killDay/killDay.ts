@@ -25,7 +25,8 @@ export interface KillDay {
 }
 
 export interface EnemyBase {
-  gameUid: number;
+  /** Text all the way: past MAX_SAFE_INTEGER, where a number is rounded. */
+  gameUid: string;
   /** The map it stands on, which is ours once it has jumped to us. */
   serverId: number;
   at: Coordinate;
@@ -100,7 +101,7 @@ export function parseRadar(json: unknown): EnemyBase[] {
     if (!Array.isArray(raw)) return [];
     const [uid, server, x, y, name, level, code, power, seen, shield, open, moved] = raw;
     const [fromServer, fromX, fromY, marked] = raw.slice(12);
-    const gameUid = num(uid);
+    const gameUid = text(uid);
     const serverId = num(server);
     const at = { x: num(x), y: num(y) };
     const seenAt = epoch(seen);
@@ -158,7 +159,7 @@ export function inView(base: EnemyBase, view: RadarView, now: Date): boolean {
 
 /** A base as the table sorts and searches it. */
 export interface RadarRow {
-  gameUid: number;
+  gameUid: string;
   name: string | null;
   code: string | null;
   /** `[TAG] Name`, so a tag typed with its brackets is found too. */
@@ -266,7 +267,7 @@ export function useRadar(serverId: number) {
 
 export type MarkAnswer = 'on' | 'off' | 'full' | 'not_there';
 
-export async function setMark(gameUid: number, on: boolean): Promise<MarkAnswer> {
+export async function setMark(gameUid: string, on: boolean): Promise<MarkAnswer> {
   const { data, error } = await supabase.rpc('set_kill_day_watch', {
     p_game_uid: gameUid,
     p_on: on,

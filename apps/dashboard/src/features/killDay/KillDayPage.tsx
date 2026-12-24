@@ -128,7 +128,7 @@ function Radar({ target }: { target: Target }) {
   const [view, setView] = useState<RadarView>('all');
   const [minLevel, setMinLevel] = useState(0);
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
-  const [saving, setSaving] = useState<number | null>(null);
+  const [saving, setSaving] = useState<string | null>(null);
 
   // The map has been read since: ask for the bases again.
   const seen = target.seenAt?.getTime() ?? null;
