@@ -422,6 +422,7 @@ function Radar({
               picked={picked}
               rows={table.view}
               serverId={target.serverId}
+              shieldMode={view === 'open' || view === 'soon' || view === 'shielded'}
             />
           )}
           {drawn.length > 0 && (
