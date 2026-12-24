@@ -181,7 +181,7 @@ class ChoreScreen(GotoScreen):
     # -- looking and pressing ---------------------------------------------
 
     def locate(self, look: Look, frame: Frame | None = None) -> Match | None:
-        return find(frame or self.frame(), self._template(look.template), region=look.region)
+        return find(frame or self.frame(), self.template(look.template), region=look.region)
 
     def wait_for(self, look: Look, seconds: float = PATIENCE) -> Match | None:
         deadline = self._clock() + seconds
@@ -194,7 +194,7 @@ class ChoreScreen(GotoScreen):
     def need(self, look: Look) -> Match:
         hit = self.wait_for(look)
         if hit is None:
-            raise self._fail(f"{look.template} did not appear in {PATIENCE:.0f}s")
+            raise self.fail(f"{look.template} did not appear in {PATIENCE:.0f}s")
         return hit
 
     def press(
@@ -223,7 +223,7 @@ class ChoreScreen(GotoScreen):
             if arrived is not None:
                 return arrived
             if self._clock() >= deadline:
-                raise self._fail(f"pressed {button.template}, {until.template} never came")
+                raise self.fail(f"pressed {button.template}, {until.template} never came")
             hit = self.locate(button) if retap else None
 
     def enabled(self, look: Look) -> bool:
@@ -245,7 +245,7 @@ class ChoreScreen(GotoScreen):
             away = next((spot for popup, spot in TAP_AWAY_POPUPS if self.sees(frame, popup)), None)
             if away is not None:
                 if popup_taps >= MAX_POPUP_TAPS:
-                    raise self._fail(f"a popup stayed open after {popup_taps} taps")
+                    raise self.fail(f"a popup stayed open after {popup_taps} taps")
                 self.client.tap(*away)
                 popup_taps += 1
             else:
@@ -267,13 +267,17 @@ class ChoreScreen(GotoScreen):
             # Something was closed, so the clock on being stuck starts again.
             deadline = self._clock() + PATIENCE
             self._sleep(1.5)
-        raise self._fail(f"could not get to {goal.template}")
+        raise self.fail(f"could not get to {goal.template}")
 
     def rest(self) -> None:
         """Leave the game on the map, where the remaining macros expect it."""
         if self.locate(ON_MAP) is None:
-            self.reach(IN_SHELTER)
-            self.press(IN_SHELTER, ON_MAP)
+            self.rest_from_anywhere()
+
+    def rest_from_anywhere(self) -> None:
+        """By way of the shelter, which closes whatever lies over the map."""
+        self.reach(IN_SHELTER)
+        self.press(IN_SHELTER, ON_MAP)
 
     # -- the chores --------------------------------------------------------
 
@@ -287,7 +291,7 @@ class ChoreScreen(GotoScreen):
         holds = 0
         while self.enabled(DONATE):
             if holds >= MAX_HOLDS:
-                raise self._fail(f"donate button still lit after {holds} holds")
+                raise self.fail(f"donate button still lit after {holds} holds")
             x, y = self.need(DONATE).center
             self.client.swipe(x, y, x, y, DONATE_HOLD_MS)
             holds += 1
@@ -333,7 +337,7 @@ class ChoreScreen(GotoScreen):
                 hit = again
             self.client.swipe(*SCROLL)
             self._sleep(1.0)
-        raise self._fail(f"{card.template} is not in the event list")
+        raise self.fail(f"{card.template} is not in the event list")
 
     def trucks(self) -> str:
         self.press(EVENTS, EVENTS_TITLE)
@@ -355,7 +359,7 @@ class ChoreScreen(GotoScreen):
                 self._refreshes += 1
                 answered = self._clock()
             elif self._clock() - answered >= PATIENCE:
-                raise self._fail(f"the refresh button stopped answering after {self._refreshes}")
+                raise self.fail(f"the refresh button stopped answering after {self._refreshes}")
             else:
                 self._sleep(1.0)
         self.need(REFRESH)

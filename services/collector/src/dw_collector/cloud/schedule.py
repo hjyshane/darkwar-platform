@@ -39,6 +39,10 @@ class Schedule:
         ready_at, _, disabled = self._row(name)
         return not disabled and now >= ready_at
 
+    def ready_at(self, name: str) -> float:
+        """Epoch seconds; 0 for a name never recorded."""
+        return self._row(name)[0]
+
     def is_disabled(self, name: str) -> bool:
         return bool(self._row(name)[2])
 
