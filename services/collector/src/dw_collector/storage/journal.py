@@ -815,15 +815,19 @@ class Journal:
         cur = self.conn.execute("select status, count(*) from sync_outbox group by status")
         return dict(cur.fetchall())
 
-    def outbox_detail(self, *, top: int = 8) -> dict[str, Any]:
+    def outbox_detail(
+        self, *, counts: dict[str, int] | None = None, top: int = 8
+    ) -> dict[str, Any]:
         """What is waiting to be sent, for the dashboard's upload-queue panel.
 
         Counts by status, the age of the oldest row still pending, which kinds of row make
-        up the queue and why the dead letters died. Every query reads the pending or
-        dead-letter slice through the `(status, next_attempt_at)` index, so it stays cheap
-        beside a table of a quarter of a million sent rows.
+        up the queue and why the dead letters died. The queries here read only the pending
+        or dead-letter slice through the `(status, next_attempt_at)` index. The counts are
+        the exception: `outbox_counts` walks that whole index, sent rows included, so a
+        caller that repeats passes its own (`OutboxTally`).
         """
-        counts = self.outbox_counts()
+        if counts is None:
+            counts = self.outbox_counts()
         oldest = self.conn.execute(
             "select min(created_at) from sync_outbox where status = 'pending'"
         ).fetchone()[0]
@@ -987,3 +991,56 @@ class Journal:
         outside a transaction; SQLite refuses it inside one.
         """
         self.conn.execute("vacuum")
+
+
+# One statement, so the four numbers describe the same instant.
+_TALLY_SQL = (
+    "select (select count(*) from sync_outbox where id > :top),"
+    " (select coalesce(max(id), 0) from sync_outbox),"
+    " (select count(*) from sync_outbox where status = 'pending'),"
+    " (select count(*) from sync_outbox where status = 'dead_letter')"
+)
+
+
+class OutboxTally:
+    """`Journal.outbox_counts` for a caller that asks every few seconds.
+
+    Counting by status walks the whole index, and nearly all of it is rows
+    already sent: with 6.2 million of them one count read 295 MB, and the
+    heartbeat did two per beat. This counts everything once, then adds only
+    the rows written since (ids only grow) and looks up the few not sent yet.
+
+    `sent` is what is left over, so a retry or a requeue is always right.
+    Rows that `archive-journal` deletes meanwhile stay in it: it is the number
+    sent, not the number still stored, and the admin panel's rate is the
+    difference between two beats, which a deletion must not turn negative.
+    """
+
+    def __init__(self, journal: Journal) -> None:
+        self._journal = journal
+        self._total = 0
+        self._top: int | None = None
+
+    def counts(self) -> dict[str, int]:
+        if self._top is None:
+            self._start()
+        added, newest, pending, dead = self._read()
+        if newest < (self._top or 0):
+            # The newest rows are gone, so this is not the journal we counted.
+            self._start()
+            added, newest, pending, dead = self._read()
+        self._total += added
+        self._top = newest
+        found = {"pending": pending, "dead_letter": dead, "sent": self._total - pending - dead}
+        return {status: count for status, count in found.items() if count}
+
+    def _start(self) -> None:
+        # Without a condition on `id`, SQLite counts through an index. `id > 0`
+        # reads the table itself, payloads and all: 47 seconds against 6 on a cold cache.
+        self._total, self._top = self._journal.conn.execute(
+            "select count(*), coalesce(max(id), 0) from sync_outbox"
+        ).fetchone()
+
+    def _read(self) -> tuple[int, int, int, int]:
+        row = self._journal.conn.execute(_TALLY_SQL, {"top": self._top}).fetchone()
+        return row[0], row[1], row[2], row[3]
