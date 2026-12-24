@@ -54,7 +54,7 @@ class RadarGame(Game):
             ("map", ch.ON_MAP.template): "shelter",
             ("shelter", ch.IN_SHELTER.template): "map",
             ("radar", BACK_ARROW.template): "map",
-            **{(name, "170,1250"): "map" for name in ACTION},
+            **{(name, "drag"): "map" for name in ACTION},
             ("congrats", "else"): "radar",
             ("short", ch.CLOSE_BUTTONS[0].template): "map",
             ("heroes", radar.FIGHT.template): "fight over",

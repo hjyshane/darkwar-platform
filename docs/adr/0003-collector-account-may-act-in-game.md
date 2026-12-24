@@ -48,6 +48,8 @@ a reviewed change to the list and to the table below, with no new ADR needed.
 | `wounded_heal` | 2026-12-24 | Screen automation; Heal and Alliance Help in the hospital's window, with resources. Never Finish Now or Complete, which cost rubies | When the hospital's icon is on the map |
 | `auto_rally_join` | 2026-12-24 | Screen automation; Enable in the game's own auto-rally, which joins the alliance's rallies with the kinds ticked last. Not begun in the hours `zombie_rally` is closed. Never Off | Every 11 h; it lasts 12 |
 | `shadow_calls_dispatch` | 2026-12-24 | Screen automation; sends missions of grade S and A, on Wednesday and Saturday only S, claims the finished and refreshes the others with Operation Orders. Never Plunder | While missions, heroes and orders last |
+| `unit_training_chests` | 2026-12-24 | Screen automation; finishes each camp's training once with the speedups the account has, starts T10 again, the shooters once more if the third chest is still shut, and takes the three chests and the box beside them. Never Complete or Finish Now, which cost rubies | While Survival Preparedness is Unit Training, four hours in twenty |
+| `camp_training` | 2026-12-24 | Screen automation; Train, with T10 and the number the window offers, for resources. Never Finish Now | When a camp has finished; looked at every 3 h |
 | `game_restart` | 2026-12-23 | adb: stop and start the game | It is not running, after the daily reset, after maintenance |
 
 Since 2026-12-23 `alliance_tech_donate`, `alliance_gift_claim` and

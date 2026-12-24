@@ -85,9 +85,13 @@ TAP_AWAY = (540, 1050)
 BELOW_MIASMA = (540, 1520)
 #: What a tap on the map opens has no button to close it: the card of a place
 #: (its Share button) and the squad window (its gear). Bare ground left of both.
-MAP_TARGET = Look("chore_map_target", (700, 200, 860, 720))
+MAP_TARGET = Look("chore_map_target", (180, 200, 1080, 1100))
 SQUADS_UP = Look("chore_squad_gear", (780, 1240, 910, 1560))
 BARE_GROUND = (170, 1250)
+#: In a hive that ground may be a neighbour's, and a tap on it opens the next
+#: card: from 13:33 to 13:43 on 2026-12-24 nothing could run for it. A drag
+#: closes a card wherever it begins, and hardly moves the map.
+CARD_AWAY = (800, 1500, 800, 1250, 500)
 #: The radar's card of one event (its Go), and a spot above it with no pin.
 RADAR_CARD = Look("auto_radar_go", (480, 1770, 680, 1890))
 OFF_THE_PINS = (700, 1250)
@@ -101,13 +105,13 @@ ABOVE_SEARCH = (700, 1060)
 QUICK_DEPLOY = Look("auto_quick_deploy", (160, 1760, 520, 1890))
 HEAL = Look("auto_heal", (540, 1360, 800, 1480))
 ABOVE_MISSION = (540, 440)
-TAP_AWAY_POPUPS = (
+TAP_AWAY_POPUPS: tuple[tuple[Look, tuple[int, int] | tuple[int, int, int, int, int]], ...] = (
     (QUICK_DEPLOY, ABOVE_MISSION),
     (HEAL, ABOVE_MISSION),
     (CONGRATS, TAP_AWAY),
     (MIASMA, BELOW_MIASMA),
     (SQUADS_UP, BARE_GROUND),
-    (MAP_TARGET, BARE_GROUND),
+    (MAP_TARGET, CARD_AWAY),
     (RADAR_CARD, OFF_THE_PINS),
     (SEARCH_UP, ABOVE_SEARCH),
     (FIGHT_BACK, (540, 1650)),
@@ -277,7 +281,10 @@ class ChoreScreen(GotoScreen):
             if away is not None:
                 if popup_taps >= MAX_POPUP_TAPS:
                     raise self.fail(f"a popup stayed open after {popup_taps} taps")
-                self.client.tap(*away)
+                if len(away) == 2:
+                    self.client.tap(*away)
+                else:
+                    self.client.swipe(*away)
                 popup_taps += 1
             else:
                 popup_taps = 0

@@ -88,6 +88,12 @@ ROUTINE_JOBS = (
     Job("wounded_heal", "부상병 치료", "자원으로만. 루비 완료는 안 함"),
     Job("auto_rally_join", "랠리 자동 참가", "끝나기 전에 다시 켬"),
     Job("shadow_calls_dispatch", "파견", "S·A 등급, 수·토는 S만. 새로고침 종이 사용"),
+    Job(
+        "unit_training_chests",
+        "유닛 트레이닝 상자",
+        "병종마다 가속으로 훈련 1회, 모자라면 궁수 1회 더. 상자 3개와 왼쪽 위 상자 수령",
+    ),
+    Job("camp_training", "캠프 훈련", "훈련이 끝난 캠프는 T10 최대로 다시 시작"),
     Job("warehouse_gift_claim", "창고 선물", "상자가 뜨면 수령", by_layout=True),
     Job("radio_recruit", "라디오 뽑기", "무료일 때만", by_layout=True),
     Job("survivor_act_use", "act", "1·3·4·6번, 아픈 주민이 있으면 2번", by_layout=True),

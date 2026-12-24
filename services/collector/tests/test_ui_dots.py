@@ -72,6 +72,9 @@ class Game(AdbClient):
         self.at = self.go.get((self.at, f"{x},{y}"), self.go.get((self.at, other), self.at))
 
     def swipe(self, x1: int, y1: int, x2: int, y2: int, duration_ms: int = 300) -> None:
+        if (x1, y1, x2, y2, duration_ms) == ch.CARD_AWAY:
+            self.at = self.go.get((self.at, "drag"), self.at)
+            return
         assert y1 == y2 == dots.STRIP_Y or (x1, y1, x2, y2, duration_ms) == season.LIST_UP
         self.at = self.go.get((self.at, "swipe"), self.at)
 

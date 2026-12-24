@@ -296,17 +296,6 @@ ROOF_ALIKE = 0.7
 MOD_VEHICLE = Look("auto_mod_vehicle", (300, 1000, 800, 1240))
 WORKSHOP_UP = Look("auto_workshop_up", (40, 10, 600, 90))
 
-#: The drawer at the left edge, and its arrow to the fighters' camp. The camp's
-#: ring opens by itself, and its window has all three camps as tabs.
-DRAWER = (14, 816)
-TO_CAMP = (498, 947)
-CAMP_TRAIN = Look("auto_camp_train", (560, 980, 820, 1160))
-CAMP_TABS = {"fighter": (292, 1818), "shooter": (616, 1818), "rider": (924, 1818)}
-#: Stands where a camp trains. Beside it is Complete, for rubies.
-SPEED_UP = Look("auto_train_speed_up", (560, 1580, 940, 1720))
-#: The X of T10, last in the row and chosen when the window opens.
-TEN = Look("auto_train_ten", (780, 1360, 980, 1560))
-
 
 def open_workshop(screen: ChoreScreen) -> None:
     go_to(screen, TO_WORKSHOP)
@@ -321,27 +310,6 @@ def open_workshop(screen: ChoreScreen) -> None:
     screen.client.tap(*roof.center)
     screen.need(MOD_VEHICLE)
     screen.press(MOD_VEHICLE, WORKSHOP_UP)
-
-
-def open_training(screen: ChoreScreen) -> None:
-    screen.reach(IN_SHELTER)
-    screen.client.tap(*DRAWER)
-    screen.pause(1.5)
-    screen.client.tap(*TO_CAMP)
-    screen.client.tap(*screen.need(CAMP_TRAIN).center)
-    screen.need(TEN)
-
-
-def idle_camps(screen: ChoreScreen) -> list[str]:
-    """The camps that train nobody, looked up tab by tab."""
-    idle = []
-    for camp, tab in CAMP_TABS.items():
-        screen.client.tap(*tab)
-        screen.pause(1.5)
-        screen.need(TEN)
-        if screen.locate(SPEED_UP) is None:
-            idle.append(camp)
-    return idle
 
 
 def _open_energy(screen: ChoreScreen) -> Frame:
