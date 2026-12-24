@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from dw_collector.request_log import REQUEST_PAIR_WINDOW
 from dw_collector.storage.journal import _SCHEMA, BUSY_TIMEOUT_SECONDS
 
 BATCH_ROWS = 500
@@ -172,7 +173,7 @@ def _move_observations(m: _Mover, day: str, ids: list[str], report: ArchiveRepor
     report.days.add(day)
 
 
-def _move_requests(m: _Mover, day: str, ids: list[str], report: ArchiveReport) -> None:
+def _copy_requests(m: _Mover, day: str, ids: list[str]) -> None:
     m.attach(day)
     m.fill_batch(ids)
 
@@ -183,17 +184,21 @@ def _move_requests(m: _Mover, day: str, ids: list[str], report: ArchiveReport) -
         )
 
     m.in_transaction("begin", copy)
+    # Checked outside the delete's transaction, unlike rows: a request is
+    # never rewritten once recorded.
+    missing = m.count(
+        f"select count(*) from main.request_observations s where s.{_IN_BATCH}"
+        " and not exists (select 1 from arc.request_observations a"
+        " where a.observation_id = s.observation_id and a.payload_json = s.payload_json)"
+    )
+    if missing:
+        raise ArchiveMismatchError(f"{missing} requests of {day} are not in the archive as written")
+
+
+def _move_requests(m: _Mover, day: str, ids: list[str], report: ArchiveReport) -> None:
+    _copy_requests(m, day, ids)
 
     def delete() -> None:
-        missing = m.count(
-            f"select count(*) from main.request_observations s where s.{_IN_BATCH}"
-            " and not exists (select 1 from arc.request_observations a"
-            " where a.observation_id = s.observation_id and a.payload_json = s.payload_json)"
-        )
-        if missing:
-            raise ArchiveMismatchError(
-                f"{missing} requests of {day} are not in the archive as written"
-            )
         report.requests += m.conn.execute(
             f"delete from main.request_observations where {_IN_BATCH}"
         ).rowcount
@@ -224,6 +229,8 @@ def archive_journal(
     if not archive_dir.is_dir():
         raise FileNotFoundError(f"archive directory {archive_dir} is not there (drive unplugged?)")
     cutoff = older_than.astimezone(UTC).isoformat()
+    # A response that stays must still find the request before it.
+    request_cutoff = (older_than.astimezone(UTC) - REQUEST_PAIR_WINDOW).isoformat()
     started = time.monotonic()
     report = ArchiveReport()
 
@@ -235,9 +242,9 @@ def archive_journal(
 
     m = _Mover(db, archive_dir)
     try:
-        for table, move in (
-            ("raw_observations", _move_observations),
-            ("request_observations", _move_requests),
+        for table, move, before in (
+            ("raw_observations", _move_observations, cutoff),
+            ("request_observations", _move_requests, request_cutoff),
         ):
             last = -1
             while not out_of_time():
@@ -246,7 +253,7 @@ def archive_journal(
                     " where rowid > ? order by rowid limit ?",
                     (last, batch_rows),
                 ).fetchall()
-                old = [(oid, at) for _, oid, at in batch if at < cutoff]
+                old = [(oid, at) for _, oid, at in batch if at < before]
                 if not old:
                     break
                 last = batch[-1][0]
@@ -262,6 +269,17 @@ def archive_journal(
                     }
                     report.held_back += len(held)
                     old = [(oid, at) for oid, at in old if oid not in held]
+                else:
+                    # Asked just before midnight, answered after: `renormalize`
+                    # pairs the two inside one file, so the response's day gets
+                    # a copy of the request as well.
+                    late: dict[str, list[str]] = {}
+                    for oid, at in old:
+                        answered_by = (datetime.fromisoformat(at) + REQUEST_PAIR_WINDOW).isoformat()
+                        if answered_by[:10] != at[:10]:
+                            late.setdefault(answered_by[:10], []).append(oid)
+                    for day in sorted(late):
+                        _copy_requests(m, day, late[day])
                 by_day: dict[str, list[str]] = {}
                 for oid, at in old:
                     by_day.setdefault(at[:10], []).append(oid)

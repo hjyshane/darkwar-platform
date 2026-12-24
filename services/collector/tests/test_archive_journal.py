@@ -133,6 +133,37 @@ def test_requests_move_and_the_time_limit_is_reported(journal: Journal, drive: P
     assert left == [("new",)]
 
 
+def _insert_request(journal: Journal, oid: str, at: datetime) -> None:
+    journal.conn.execute(
+        "insert into request_observations values (?, 'c', 'x', ?, 577, 1, '{}', '')",
+        (oid, at.isoformat()),
+    )
+    journal.conn.commit()
+
+
+def test_a_request_stays_with_the_response_after_midnight(journal: Journal, drive: Path) -> None:
+    midnight = datetime(2026, 12, 9, tzinfo=UTC)
+    _insert_request(journal, "noon", midnight - timedelta(hours=12))
+    _insert_request(journal, "late", midnight - timedelta(seconds=5))
+    _insert_bare(journal, "answer", midnight + timedelta(seconds=5))
+
+    assert archive_journal(journal.path, drive, older_than=CUTOFF).requests == 2
+
+    for day, expected in (("2026-12-08", ["late", "noon"]), ("2026-12-09", ["late"])):
+        with JournalReader(archive_file(drive, day)) as kept:
+            found = kept.execute("select observation_id from request_observations order by 1")
+            assert [r[0] for r in found] == expected
+
+
+def test_a_request_waits_for_a_response_that_stays(journal: Journal, drive: Path) -> None:
+    _insert_request(journal, "asked", CUTOFF - timedelta(seconds=5))
+    _insert_bare(journal, "answer", CUTOFF + timedelta(seconds=5))
+
+    assert archive_journal(journal.path, drive, older_than=CUTOFF).requests == 0
+    later = CUTOFF + timedelta(days=1)
+    assert archive_journal(journal.path, drive, older_than=later).requests == 1
+
+
 def test_small_batches_walk_every_day(journal: Journal, drive: Path) -> None:
     for days in range(5):
         _insert_bare(journal, f"o{days}", OLD - timedelta(days=days))
