@@ -12,9 +12,11 @@ rubies or money. The acts cost survivor coins, which is the owner's choice.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Collection
+
 import numpy as np
 
-from dw_collector.cloud.vision import Frame, Match
+from dw_collector.cloud.vision import Frame, Match, find
 from dw_collector.ui_worker.chores import GLIMPSE, IN_SHELTER, ChoreScreen
 from dw_collector.ui_worker.goto_screen import Look
 
@@ -29,6 +31,8 @@ _WEST = (250, 1100, 850, 1100, 1500)
 TO_ACTS = (_UP, _UP, _UP, _WEST, _UP, _UP, _WEST)
 TO_RADIO = (*TO_ACTS, _DOWN)
 TO_WAREHOUSE = (*TO_RADIO, _WEST, (250, 1300, 800, 900, 1500))
+
+TO_WORKSHOP = (_UP, _UP, _UP, _WEST)
 
 ACTS_BUBBLE = Look("auto_bubble_act", (100, 640, 620, 1300))
 RADIO_BUBBLE = Look("auto_bubble_recruit", (0, 640, 480, 1300))
@@ -48,6 +52,9 @@ ACT_USE = Look("auto_act_use", (440, 1230, 640, 1340))
 #: Efficiency, 4 Resource Allocation, 5 Emergency Project, 6 Celebration.
 #: 2 is for ill residents and 5 is the owner's, so neither is pressed.
 ACT_CARDS = {1: (350, 470), 3: (350, 1268), 4: (715, 470), 6: (715, 1268)}
+#: Healing Potion, for when a resident is ill and not else.
+HEAL = 2
+HEAL_CARD = (350, 869)
 #: 1 may run beside neither 4 (the owner, 2026-12-23) nor 6 (ADR-0003). It runs
 #: for 24 minutes and 6 for 12, so once one is used the others wait this long.
 NOT_WITH = {1: {4, 6}, 4: {1}, 6: {1}}
@@ -64,12 +71,18 @@ FREE_AGAIN = 48 * 3600.0 + 60
 AVATAR = (60, 70)
 ENERGY_PLUS = Look("auto_energy_plus", (400, 590, 490, 680))
 ENERGY_UP = Look("auto_energy_panel", (280, 440, 480, 530))
-#: The row's words, which say what the button beside them gives.
-ENERGY_FREE = Look("auto_energy_free", (290, 620, 500, 710))
-FREE_BUTTON = (797, 706)
-TOOK_ENERGY = "took 125 energy"
-ENERGY_BAG = Look("auto_energy_bag", (290, 800, 500, 880))
-BAG_BUTTON = (797, 878)
+#: The rows' words, which say what the button beside them gives. A row that has
+#: nothing left goes away and the ones under it move up (2026-12-23), so a row
+#: is found by its words and never by its place.
+_ROWS = (280, 620, 720, 1260)
+ENERGY_HERO = Look("auto_energy_hero", _ROWS)
+ENERGY_FREE = Look("auto_energy_free", _ROWS)
+ENERGY_BAG = Look("auto_energy_bag", _ROWS)
+#: "125 Energy" and "10 Energy" are 0.79 and 0.91 alike.
+ROW_SURE = 0.97
+ROW_BUTTON_X, ROW_BUTTON_DOWN = 797, 38
+#: What each free row gives. A hero's once a day, the station's twice.
+FREE_ROWS = ((ENERGY_HERO, 100), (ENERGY_FREE, 125))
 
 
 def go_to(screen: ChoreScreen, drags: tuple[tuple[int, int, int, int, int], ...]) -> None:
@@ -140,23 +153,31 @@ def _open_acts(screen: ChoreScreen) -> bool:
     return True
 
 
-def use_acts(screen: ChoreScreen) -> tuple[str, float]:
+def use_acts(
+    screen: ChoreScreen,
+    running: Collection[int] = (),
+    using: Callable[[int], None] = lambda _: None,
+    *,
+    heal: bool = False,
+) -> tuple[str, float]:
+    """`running` are the acts still active from before. `using` hears of each one
+    just before it is pressed: a run may be cut short right after."""
+    cards = {**ACT_CARDS, HEAL: HEAL_CARD} if heal else ACT_CARDS
     used: list[int] = []
     refused: list[int] = []
     while _open_acts(screen):
         frame = screen.frame()
-        done = {*used, *refused}.union(*(NOT_WITH.get(n, set()) for n in used))
-        ready = [
-            n for n, card in ACT_CARDS.items() if n not in done and not is_cooling(frame, card)
-        ]
+        done = {*used, *refused}.union(*(NOT_WITH.get(n, set()) for n in (*running, *used)))
+        ready = [n for n, card in cards.items() if n not in done and not is_cooling(frame, card)]
         if not ready:
             break
         number = ready[0]
-        screen.client.tap(*ACT_CARDS[number])
+        screen.client.tap(*cards[number])
         hit: Match | None = screen.wait_for(ACT_USE, GLIMPSE)
         if hit is None or not screen.enabled(ACT_USE):
             refused.append(number)
         else:
+            using(number)
             screen.client.tap(*hit.center)
             used.append(number)
         # Using one can move the camera, so the board is looked for afresh.
@@ -164,7 +185,7 @@ def use_acts(screen: ChoreScreen) -> tuple[str, float]:
     detail = f"used {used}" if used else "all resting"
     if refused:
         detail += f", could not use {refused}"
-    return detail, ACT_RUNS if NOT_WITH.keys() & used else 3600.0
+    return detail, ACT_RUNS if NOT_WITH.keys() & {*running, *used} else 3600.0
 
 
 def recruit_free(screen: ChoreScreen) -> tuple[str, float]:
@@ -202,6 +223,61 @@ def warehouse_gift(screen: ChoreScreen) -> tuple[str, float]:
     return "took the gift", 3600.0
 
 
+#: The gear on the workshop's roof, and the button of the ring under it.
+WORKSHOP = Look("auto_workshop", (150, 640, 850, 1300))
+#: By night it scored 0.88 against the day's cut, other views 0.33 (2026-12-24).
+ROOF_ALIKE = 0.7
+MOD_VEHICLE = Look("auto_mod_vehicle", (300, 1000, 800, 1240))
+WORKSHOP_UP = Look("auto_workshop_up", (40, 10, 600, 90))
+
+#: The drawer at the left edge, and its arrow to the fighters' camp. The camp's
+#: ring opens by itself, and its window has all three camps as tabs.
+DRAWER = (14, 816)
+TO_CAMP = (498, 947)
+CAMP_TRAIN = Look("auto_camp_train", (560, 980, 820, 1160))
+CAMP_TABS = {"fighter": (292, 1818), "shooter": (616, 1818), "rider": (924, 1818)}
+#: Stands where a camp trains. Beside it is Complete, for rubies.
+SPEED_UP = Look("auto_train_speed_up", (560, 1580, 940, 1720))
+#: The X of T10, last in the row and chosen when the window opens.
+TEN = Look("auto_train_ten", (780, 1360, 980, 1560))
+
+
+def open_workshop(screen: ChoreScreen) -> None:
+    go_to(screen, TO_WORKSHOP)
+    roof = find(
+        screen.frame(),
+        screen.template(WORKSHOP.template),
+        region=WORKSHOP.region,
+        threshold=ROOF_ALIKE,
+    )
+    if roof is None:
+        raise screen.fail("the Modding Workshop is not where the drags lead")
+    screen.client.tap(*roof.center)
+    screen.need(MOD_VEHICLE)
+    screen.press(MOD_VEHICLE, WORKSHOP_UP)
+
+
+def open_training(screen: ChoreScreen) -> None:
+    screen.reach(IN_SHELTER)
+    screen.client.tap(*DRAWER)
+    screen.pause(1.5)
+    screen.client.tap(*TO_CAMP)
+    screen.client.tap(*screen.need(CAMP_TRAIN).center)
+    screen.need(TEN)
+
+
+def idle_camps(screen: ChoreScreen) -> list[str]:
+    """The camps that train nobody, looked up tab by tab."""
+    idle = []
+    for camp, tab in CAMP_TABS.items():
+        screen.client.tap(*tab)
+        screen.pause(1.5)
+        screen.need(TEN)
+        if screen.locate(SPEED_UP) is None:
+            idle.append(camp)
+    return idle
+
+
 def _open_energy(screen: ChoreScreen) -> Frame:
     screen.client.tap(*AVATAR)
     screen.need(ENERGY_PLUS)
@@ -209,20 +285,38 @@ def _open_energy(screen: ChoreScreen) -> Frame:
     return screen.frame()
 
 
-def claim_energy(screen: ChoreScreen) -> str:
-    """Take the supply station's 125. The panel also sells energy, so only the
-    row that says "125 Energy" is touched, and only while its button is cool."""
+def _row_button(screen: ChoreScreen, frame: Frame, row: Look) -> tuple[int, int] | None:
+    hit = find(frame, screen.template(row.template), region=row.region, threshold=ROW_SURE)
+    return None if hit is None else (ROW_BUTTON_X, hit.center[1] + ROW_BUTTON_DOWN)
+
+
+def claim_energy(screen: ChoreScreen, room: float) -> tuple[int, bool]:
+    """Take what is free and fits in `room`: how much, and whether more is waiting.
+
+    The panel also sells energy, so only the rows named in FREE_ROWS are
+    touched, and only while their button is cool."""
+    taken, waiting, seen = 0, False, False
     frame = _open_energy(screen)
-    if not screen.sees(frame, ENERGY_FREE):
-        raise screen.fail("the free energy row is not first")
-    color = button_color(frame, FREE_BUTTON)
-    if color == "grey":
-        return "already taken"
-    if color == "warm":
-        raise screen.fail("the free energy button has the colour of a price")
-    screen.client.tap(*FREE_BUTTON)
-    screen.pause(2.0)
-    return TOOK_ENERGY
+    for row, gives in FREE_ROWS:
+        button = _row_button(screen, frame, row)
+        if button is None:
+            continue
+        seen = True
+        color = button_color(frame, button)
+        if color == "grey":
+            continue
+        if color == "warm":
+            raise screen.fail("the free energy button has the colour of a price")
+        if gives > room - taken:
+            waiting = True
+            continue
+        screen.client.tap(*button)
+        screen.pause(2.0)
+        taken += gives
+        frame = screen.frame()
+    if not seen:
+        raise screen.fail("no free energy row in the energy window")
+    return taken, waiting
 
 
 def use_energy_bags(screen: ChoreScreen, count: int) -> None:
@@ -230,9 +324,10 @@ def use_energy_bags(screen: ChoreScreen, count: int) -> None:
     bag for rubies, so the words and the button's colour are read every time."""
     frame = _open_energy(screen)
     for _ in range(count):
-        if not screen.sees(frame, ENERGY_BAG) or button_color(frame, BAG_BUTTON) != "cool":
-            raise screen.fail("the energy bag is not in the second row")
-        screen.client.tap(*BAG_BUTTON)
+        button = _row_button(screen, frame, ENERGY_BAG)
+        if button is None or button_color(frame, button) != "cool":
+            raise screen.fail("no row with an energy bag to use")
+        screen.client.tap(*button)
         screen.pause(1.0)
         frame = screen.frame()
 

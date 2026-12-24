@@ -83,7 +83,35 @@ TAP_AWAY = (540, 1050)
 #: spot, below View Details, closes it (2026-12-23). The "empty click" macro
 #: closes it for the scan macros, which cannot see it.
 BELOW_MIASMA = (540, 1520)
-TAP_AWAY_POPUPS = ((CONGRATS, TAP_AWAY), (MIASMA, BELOW_MIASMA))
+#: What a tap on the map opens has no button to close it: the card of a place
+#: (its Share button) and the squad window (its gear). Bare ground left of both.
+MAP_TARGET = Look("chore_map_target", (700, 200, 860, 720))
+SQUADS_UP = Look("chore_squad_gear", (780, 1240, 910, 1560))
+BARE_GROUND = (170, 1250)
+#: The radar's card of one event (its Go), and a spot above it with no pin.
+RADAR_CARD = Look("auto_radar_go", (480, 1770, 680, 1890))
+OFF_THE_PINS = (700, 1250)
+#: Under a fight's result, where a run cut short may have stopped.
+FIGHT_BACK = Look("auto_radar_fight_back", (400, 1580, 680, 1720))
+#: The zombie search, a panel over the map's lower half. A rally cut short left
+#: it open on 2026-12-23, and the hourly scan after it read nothing.
+SEARCH_UP = Look("auto_search", (640, 1750, 1070, 1860))
+ABOVE_SEARCH = (700, 1060)
+#: Windows without a cross: a mission's heroes and the hospital.
+QUICK_DEPLOY = Look("auto_quick_deploy", (160, 1760, 520, 1890))
+HEAL = Look("auto_heal", (540, 1360, 800, 1480))
+ABOVE_MISSION = (540, 440)
+TAP_AWAY_POPUPS = (
+    (QUICK_DEPLOY, ABOVE_MISSION),
+    (HEAL, ABOVE_MISSION),
+    (CONGRATS, TAP_AWAY),
+    (MIASMA, BELOW_MIASMA),
+    (SQUADS_UP, BARE_GROUND),
+    (MAP_TARGET, BARE_GROUND),
+    (RADAR_CARD, OFF_THE_PINS),
+    (SEARCH_UP, ABOVE_SEARCH),
+    (FIGHT_BACK, (540, 1650)),
+)
 #: Tries at one popup before it counts as one that cannot be closed.
 MAX_POPUP_TAPS = 5
 #: From the thumbs-up badge to the middle of the tech it sits on.
@@ -226,6 +254,9 @@ class ChoreScreen(GotoScreen):
                 raise self.fail(f"pressed {button.template}, {until.template} never came")
             hit = self.locate(button) if retap else None
 
+    def time_left(self) -> float:
+        return self._stop_at - self._clock()
+
     def enabled(self, look: Look) -> bool:
         """Whether the button is coloured. A button that is gone is a failure."""
         hit = self.need(look)
@@ -277,7 +308,13 @@ class ChoreScreen(GotoScreen):
     def rest_from_anywhere(self) -> None:
         """By way of the shelter, which closes whatever lies over the map."""
         self.reach(IN_SHELTER)
-        self.press(IN_SHELTER, ON_MAP)
+        try:
+            self.press(IN_SHELTER, ON_MAP)
+        except ScreenError:
+            # A slow load takes a second tap on the way in, and that one lands
+            # on World: the map is up before the shelter was ever pressed.
+            if self.locate(ON_MAP) is None:
+                raise
 
     # -- the chores --------------------------------------------------------
 

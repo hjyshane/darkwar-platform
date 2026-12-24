@@ -23,6 +23,8 @@ RETRY = timedelta(minutes=30)
 #: ...and no longer than this. A login is only seen while capture runs; without
 #: it the game would be restarted all day for nothing.
 GIVE_UP = timedelta(hours=8)
+#: The map out of reach for this long: the servers are down, or the game hangs.
+LOST_FOR = timedelta(minutes=20)
 
 
 def why_restart(
@@ -32,12 +34,15 @@ def why_restart(
     login_at: datetime | None,
     stopped_at: datetime | None,
     tried_at: datetime | None,
+    lost_since: datetime | None = None,
 ) -> str | None:
     """Why the game should be started (again) now, or None to leave it be."""
     if tried_at is not None and now - tried_at < RETRY:
         return None
     if not running:
         return "the game is not running"
+    if lost_since is not None and now - lost_since >= LOST_FOR:
+        return "the map has been out of reach"
     if (
         stopped_at is not None
         and RETRY <= now - stopped_at <= GIVE_UP

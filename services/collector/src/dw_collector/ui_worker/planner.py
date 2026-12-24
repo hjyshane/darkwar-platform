@@ -38,6 +38,21 @@ def saving_radar(now: datetime) -> bool:
     return game_weekday(now) in (MONDAY, WEDNESDAY)
 
 
+#: On a day that saves, the dog is called this long before it ends: what it
+#: brings is finished by then and collected on the duel day.
+DOG_BEFORE_RESET = timedelta(hours=2)
+
+
+def dog_time(now: datetime) -> bool:
+    """Whether the radar's dog may be called now; once a day it brings ten events."""
+    return not saving_radar(now) or now >= dog_opens(now)
+
+
+def dog_opens(now: datetime) -> datetime:
+    """When a day that saves lets the dog be called."""
+    return day_start(now) + timedelta(days=1) - DOG_BEFORE_RESET
+
+
 #: The day's top duel chest. The owner calls it 2M; the event gives the figure.
 DUEL_GOAL = 2_028_000
 TOP_UP = timedelta(hours=4)
@@ -70,6 +85,28 @@ def unit_training(now: datetime) -> tuple[datetime, datetime]:
     if now >= start + THEME:
         start += THEME * THEMES
     return start, start + THEME
+
+
+#: The season's boss stands on the map for three hours, four times a day: 374 of
+#: `user.get.act.boss.march` all began at 02, 08, 14 or 20 UTC (2026-12-22).
+BOSS_EVERY = timedelta(hours=6)
+BOSS_STANDS = timedelta(hours=3)
+#: What the game lets one account do a day (`push.act.boss.trans.update`).
+BOSS_ATTACKS_A_DAY = 4
+
+
+def boss_hours(now: datetime) -> tuple[datetime, datetime]:
+    """When the boss stands: the hours that are on now, or else the next."""
+    start = day_start(now)
+    while now >= start + BOSS_STANDS:
+        start += BOSS_EVERY
+    return start, start + BOSS_STANDS
+
+
+def grades_wanted(now: datetime) -> frozenset[str]:
+    """Which Shadow Calls missions and trucks go: S and A, and on Wednesday and
+    Saturday only S (the owner, 2026-12-24)."""
+    return frozenset("S") if game_weekday(now) in (WEDNESDAY, SATURDAY) else frozenset("SA")
 
 
 def first_pet_may_be_used(now: datetime, rest: timedelta, margin: timedelta) -> bool:

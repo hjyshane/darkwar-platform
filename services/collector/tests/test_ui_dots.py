@@ -5,14 +5,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
+import pytest
 from PIL import Image, ImageDraw
 
 from dw_collector.cloud.vision import Frame
 from dw_collector.ui_worker import chores as ch
-from dw_collector.ui_worker import dots
+from dw_collector.ui_worker import dots, season
 from dw_collector.ui_worker.adb import AdbClient
 from dw_collector.ui_worker.auto import MAGNIFIER, to_map
-from dw_collector.ui_worker.goto_screen import BACK_ARROW, TEMPLATES, Look
+from dw_collector.ui_worker.goto_screen import BACK_ARROW, TEMPLATES, Look, ScreenError
 from dw_collector.ui_worker.guard import AdbPolicy
 
 _NOISE = np.random.default_rng(7).integers(40, 90, size=(1920, 1080, 3), dtype=np.uint8)
@@ -24,7 +25,9 @@ AT = {
     dots.SEASON: (985, 505),
     dots.COLLECT: (875, 1592),
     dots.PASS_CLAIM: (900, 1605),
-    dots.ONI_CARD: (106, 1676),
+    dots.VIP_CLAIM: (918, 360),
+    dots.DUEL: (985, 390),
+    dots.SHOP: (905, 15),
 }
 RED = (230, 10, 10)
 
@@ -65,10 +68,12 @@ class Game(AdbClient):
             if left <= x < left + width and top <= y < top + height:
                 self.at = self.go.get((self.at, look.template), self.at)
                 return
-        self.at = self.go.get((self.at, "strip" if y == dots.STRIP_Y else "else"), self.at)
+        other = "strip" if y == dots.STRIP_Y else "else"
+        self.at = self.go.get((self.at, f"{x},{y}"), self.go.get((self.at, other), self.at))
 
     def swipe(self, x1: int, y1: int, x2: int, y2: int, duration_ms: int = 300) -> None:
-        assert y1 == y2 == dots.STRIP_Y
+        assert y1 == y2 == dots.STRIP_Y or (x1, y1, x2, y2, duration_ms) == season.LIST_UP
+        self.at = self.go.get((self.at, "swipe"), self.at)
 
     def look(self) -> Frame:
         self.now += 0.5
@@ -82,9 +87,11 @@ class Game(AdbClient):
             draw.rectangle(box, fill=RED)
         return Frame.from_image(image)
 
+    def screen(self) -> ch.ChoreScreen:
+        return ch.ChoreScreen(self, sleep=self.sleep, clock=lambda: self.now, capture=self.look)
+
     def run(self) -> tuple[str, float]:
-        screen = ch.ChoreScreen(self, sleep=self.sleep, clock=lambda: self.now, capture=self.look)
-        return dots.claim_all(screen, to_map)
+        return dots.claim_all(self.screen(), to_map)
 
 
 ICONS = [ch.ON_MAP, MAGNIFIER, dots.GRID, dots.PREMIUM, dots.EVENTS, dots.SEASON]
@@ -170,31 +177,6 @@ def test_battle_rewards_without_a_window_leave_the_map_alone() -> None:
     assert [t for t in game.taps if t[0] == "clean"] == []
 
 
-def test_the_donation_chests_open_only_where_the_badge_is() -> None:
-    card = _corner(dots.ONI_CARD)
-    card_badge = (card[0] + 395, card[1] - 310, card[0] + 424, card[1] - 282)
-    game = Game(
-        {
-            "map": View(ICONS, [_dot(dots.SEASON)]),
-            "island": View([BACK_ARROW, dots.ISLAND_UP, dots.ONI_CARD], [card_badge]),
-            "oni": View([BACK_ARROW, dots.ONI_UP], [(793, 1300, 822, 1328)]),
-            "congrats": View([ch.CONGRATS]),
-            "opened": View([BACK_ARROW, dots.ONI_UP]),
-            "clean": View(ICONS),
-        },
-        {
-            ("map", dots.SEASON.template): "island",
-            ("island", dots.ONI_CARD.template): "oni",
-            ("oni", "else"): "congrats",
-            ("congrats", "else"): "opened",
-            ("opened", BACK_ARROW.template): "clean",
-        },
-    )
-    assert game.run() == ("took donation chests", 1800.0)
-    assert ("oni", 750, 1370) in game.taps
-    assert ("oni", 320, 1370) not in game.taps
-
-
 def test_a_map_zoomed_far_out_is_left_before_anything_is_looked_for() -> None:
     game = Game(
         {
@@ -207,6 +189,156 @@ def test_a_map_zoomed_far_out_is_left_before_anything_is_looked_for() -> None:
             ("shelter", ch.IN_SHELTER.template): "near",
         },
     )
-    screen = ch.ChoreScreen(game, sleep=game.sleep, clock=lambda: game.now, capture=game.look)
-    to_map(screen)
+    to_map(game.screen())
     assert game.at == "near"
+
+
+def test_the_vip_chest_is_taken_once_a_day_and_nothing_is_activated() -> None:
+    page = [BACK_ARROW, dots.VIP_UP]
+    views = {
+        "map": View([*ICONS, dots.VIP]),
+        "vip": View([*page, dots.VIP_CLAIM]),
+        "points": View([dots.VIP_X]),
+        "taken": View(page),
+    }
+    chest = f"{dots.VIP_CHEST[0]},{dots.VIP_CHEST[1]}"
+    go = {
+        ("map", dots.VIP.template): "vip",
+        ("vip", chest): "points",
+        ("points", dots.VIP_X.template): "taken",
+    }
+    game = Game(views, go)
+    assert dots.vip(game.screen()) == "took the day's chest"
+    assert len(game.taps) == 3
+    game = Game(views, {("map", dots.VIP.template): "taken"})
+    assert dots.vip(game.screen()) == "already taken"
+    assert len(game.taps) == 1
+
+
+def test_the_shop_gives_its_daily_freebies_and_sells_nothing() -> None:
+    chest = f"{8 + 820 + 47},{8 + 200 + 31 + dots.FREEBIES_CHEST}"
+    game = Game(
+        {
+            "map": View([*ICONS, dots.SHOP], [(887, 12, 906, 31)]),
+            "shop": View([BACK_ARROW, dots.FREEBIES[0]], [BADGE]),
+            "congrats": View([ch.CONGRATS]),
+            "claimed": View([BACK_ARROW]),
+            "clean": View([*ICONS, dots.SHOP]),
+        },
+        {
+            ("map", dots.SHOP.template): "shop",
+            ("shop", chest): "congrats",
+            ("congrats", "else"): "claimed",
+            ("claimed", BACK_ARROW.template): "clean",
+        },
+    )
+    assert game.run() == ("took daily freebies", 1800.0)
+    # Prices start below the chest.
+    assert [y for at, _, y in game.taps if at == "shop" and 500 < y < 1700] == []
+
+
+def test_the_duel_chests_are_tried_until_the_badge_is_gone() -> None:
+    icons = [*ICONS, dots.DUEL]
+    duel = [BACK_ARROW, dots.DUEL_UP]
+    badge = (328, 1752, 356, 1780)
+    game = Game(
+        {
+            "map": View(icons, [_dot(dots.DUEL)]),
+            "duel": View(duel, [badge]),
+            "congrats": View([ch.CONGRATS]),
+            "taken": View(duel),
+            "clean": View(icons),
+        },
+        {
+            ("map", dots.DUEL.template): "duel",
+            # The first is taken already; the second gives the rest at once.
+            ("duel", "540,745"): "congrats",
+            ("congrats", "else"): "taken",
+            ("taken", BACK_ARROW.template): "clean",
+        },
+    )
+    assert game.run() == ("took duel chests", 1800.0)
+    assert [t[1:] for t in game.taps if t[0] == "duel"] == [
+        (285, 745),
+        dots.DUEL_BLANK,
+        (540, 745),
+    ]
+
+
+def test_the_influence_chest_is_claimed_behind_the_season_tab() -> None:
+    page = [BACK_ARROW, dots.GRID_UP]
+    window = [dots.INFLUENCE_UP, dots.INFLUENCE_CLAIM]
+    game = Game(
+        {
+            "map": View(ICONS, [_dot(dots.GRID)]),
+            "season": View(page, [BADGE]),
+            "influence": View([*page, dots.INFLUENCE], [BADGE]),
+            "window": View(window),
+            "congrats": View([ch.CONGRATS]),
+            "after": View(window),
+            "done": View([*page, dots.INFLUENCE]),
+            "clean": View(ICONS),
+        },
+        {
+            ("map", dots.GRID.template): "season",
+            ("season", "strip"): "influence",
+            ("influence", dots.INFLUENCE.template): "window",
+            ("window", dots.INFLUENCE_CLAIM.template): "congrats",
+            ("congrats", "else"): "after",
+            ("after", f"{dots.INFLUENCE_X[0]},{dots.INFLUENCE_X[1]}"): "done",
+            ("done", BACK_ARROW.template): "clean",
+        },
+    )
+    assert game.run() == ("took influence chest", 1800.0)
+
+
+def _bazaar(button: Look) -> Game:
+    plus, _ = dots.PACKS[0]
+    x, y = _corner(plus)
+    dot = (x + 48, y - 10, x + 67, y + 9)
+    return Game(
+        {
+            "map": View(ICONS, [_dot(dots.PREMIUM)]),
+            "center": View([BACK_ARROW], [BADGE]),
+            "bazaar": View([BACK_ARROW, plus], [BADGE, dot]),
+            "pack": View([button]),
+            "congrats": View([ch.CONGRATS]),
+            # The same button now costs 100 rubies.
+            "sold": View([]),
+            "done": View([BACK_ARROW, plus]),
+            "clean": View(ICONS),
+        },
+        {
+            ("map", dots.PREMIUM.template): "center",
+            ("center", "strip"): "bazaar",
+            ("bazaar", plus.template): "pack",
+            ("pack", button.template): "congrats",
+            ("congrats", "else"): "sold",
+            ("sold", f"{dots.PACK_BACK[0]},{dots.PACK_BACK[1]}"): "done",
+            ("done", BACK_ARROW.template): "clean",
+        },
+    )
+
+
+def test_a_free_pack_is_taken_once_and_the_price_under_it_is_never_pressed() -> None:
+    for button in dots.PACK_FREE:
+        game = _bazaar(button)
+        assert game.run() == ("took free pack", 1800.0)
+        assert [t[1:] for t in game.taps if t[0] == "sold"] == [dots.PACK_BACK]
+
+
+def test_a_marked_pack_with_only_a_price_is_a_failure_and_not_a_purchase() -> None:
+    game = _bazaar(dots.PACK_FREE[0])
+    game.views["pack"] = View([])
+    with pytest.raises(ScreenError, match="nothing free"):
+        game.run()
+    assert [t for t in game.taps if t[0] == "pack"] == []
+
+
+def test_places_there_is_no_time_for_come_next() -> None:
+    game = Game({"map": View(ICONS, [_dot(dots.PREMIUM)])}, {})
+    screen = ch.ChoreScreen(
+        game, sleep=game.sleep, clock=lambda: game.now, capture=game.look, budget=40.0
+    )
+    assert dots.claim_all(screen, to_map) == ("took nothing; still marked: premium center", 60.0)
+    assert game.taps == []

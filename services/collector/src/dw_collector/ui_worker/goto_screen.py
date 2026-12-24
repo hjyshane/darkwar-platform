@@ -271,8 +271,9 @@ class GotoScreen:
         self.client.tap(*ENTRY_OK)
         self._sleep(self.timing.after_ok)
 
-    def jump(self, target: Target, *, current_server: int | None) -> bool:
-        """Move the camera to `target` and zoom back out.
+    def jump(self, target: Target, *, current_server: int | None, stay_close: bool = False) -> bool:
+        """Move the camera to `target` and zoom back out, unless told to `stay_close`,
+        where what stands there can be tapped.
 
         Returns False when the client would not go - Go pressed and the window
         still up, which is what a server outside the cluster looks like - and
@@ -299,5 +300,6 @@ class GotoScreen:
             self.client.tap(*CLOSE)
             self._sleep(self.timing.after_ok)
             return False
-        self.zoom_out()
+        if not stay_close:
+            self.zoom_out()
         return True
