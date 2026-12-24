@@ -24,6 +24,7 @@ from dw_collector.ui_worker.chores import (
     HEAL,
     QUICK_DEPLOY,
     ChoreScreen,
+    OutOfTimeError,
 )
 from dw_collector.ui_worker.dots import dismiss
 from dw_collector.ui_worker.goto_screen import Look
@@ -182,6 +183,9 @@ def calls(screen: ChoreScreen, wanted: Collection[str]) -> Came:
             screen.client.tap(*CALL_REFRESH)
             papers += 1
             screen.pause(2.0)
+    if not (sent or papers or claims):
+        # Nothing begun: it stays due since when it was, and so gets its turn.
+        raise OutOfTimeError("no time left for the missions")
     return came("out of time", 60.0)
 
 

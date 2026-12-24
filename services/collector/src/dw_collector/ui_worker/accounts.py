@@ -56,6 +56,7 @@ COLLECTOR = Account(
             "radar_events",
             "radio_recruit",
             "red_dot_claim",
+            "season_boss",
             "season_dailies",
             "shadow_calls_dispatch",
             "survivor_act_use",
