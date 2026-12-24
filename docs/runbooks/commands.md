@@ -92,6 +92,7 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy src && uv run
 | `backfill` | `--command`, `--table`, `--limit` | 명령 **하나**의 과거 원본을 지금 파서로 다시 처리. 파서가 있는 명령만 |
 | `renormalize` | `--source` | 저널 전체를 지금 파서로 **새 파일에** 다시 만든다 |
 | `prune-journal` | `--keep-days`, `--confirm`, `--vacuum` | 오래된 기록 정리. `--confirm` 없이는 세기만 한다. **`survey`를 먼저** — 지운 기간은 다시 못 본다. §5-2 |
+| `archive-journal` | `--archive-dir`, `--keep-days`, `--max-minutes` | 오래된 기록을 다른 드라이브로 복사·확인한 뒤 저널에서 지운다. 수집 중에 돌려도 된다. §5-2 |
 
 ### 개발용
 
