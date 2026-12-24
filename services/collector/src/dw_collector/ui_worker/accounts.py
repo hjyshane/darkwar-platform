@@ -48,6 +48,7 @@ COLLECTOR = Account(
         {
             "alliance_help",
             "auto_rally_join",
+            "camp_training",
             "chat_packet_open",
             "duel_scan",
             "duel_score",
@@ -62,6 +63,7 @@ COLLECTOR = Account(
             "shadow_calls_dispatch",
             "survivor_act_use",
             "treasure_scout",
+            "unit_training_chests",
             "vip_claim",
             "warehouse_gift_claim",
             "wounded_heal",

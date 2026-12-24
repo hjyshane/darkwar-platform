@@ -25,8 +25,8 @@ import structlog
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.cloud.vision import Frame, score_map
 from dw_collector.resetweek import reset_week_start
-from dw_collector.ui_worker import boss, dots, errands, packets, radar, season, shelter
-from dw_collector.ui_worker.account_state import AccountState
+from dw_collector.ui_worker import boss, dots, errands, packets, radar, season, shelter, training
+from dw_collector.ui_worker.account_state import CAMPS, AccountState
 from dw_collector.ui_worker.accounts import Account, Squad
 from dw_collector.ui_worker.adb import AdbError
 from dw_collector.ui_worker.chores import (
@@ -54,6 +54,7 @@ from dw_collector.ui_worker.planner import (
     saving_radar,
     top_up_starts,
     topping_up,
+    unit_training,
 )
 from dw_collector.ui_worker.profiles import Rule
 
@@ -134,6 +135,10 @@ BAG_ENERGY = 10
 #: Auto-rally is begun anew this long before it would end.
 LAST_HOUR = timedelta(hours=1)
 BAGS_A_RALLY = 2
+#: Seconds one camp's speedups take, or the way to the chests: 37 the longest.
+A_CAMP = 50.0
+ONCE_MORE = "shooter_again"
+CAMPS_AGAIN = 3 * 3600.0
 
 
 @dataclass(frozen=True)
@@ -667,6 +672,78 @@ def shadow_calls(turn: Turn) -> Done:
     return Done(*errands.calls(turn.screen, grades_wanted(turn.now)))
 
 
+def unit_training_chests(turn: Turn) -> Done:
+    """While Unit Training is on: finish each kind's training once by speedups,
+    the shooters' once more if the third chest needs it, and take the chests."""
+    start, end = unit_training(turn.now)
+    if turn.now < start:
+        return Done("not on now", (start - turn.now).total_seconds() + 120)
+    after = (end - turn.now).total_seconds()
+    later = (unit_training(end)[0] - turn.now).total_seconds() + 120
+    history, at = turn.history, turn.now.timestamp()
+    trained: set[str] = set()
+
+    def is_done(what: str) -> bool:
+        return what in trained or (history is not None and history.ready_at(f"_ut_{what}") > at)
+
+    def mark(what: str) -> None:
+        trained.add(what)
+        if history is not None:
+            history.succeeded(f"_ut_{what}", at, after)
+
+    def train_through(camp: str, what: str) -> None:
+        """Stopped between the speedups and Train, the next run only presses
+        Train: the soldiers of that training are waiting to be taken in."""
+        training.go_to_camp(turn.screen, camp)
+        if not is_done(f"{what}_sped"):
+            if training.is_idle(turn.screen):
+                training.train(turn.screen)
+            training.finish(turn.screen)
+            mark(f"{what}_sped")
+        # This takes them in, which is what the event counts most.
+        if training.is_idle(turn.screen):
+            training.train(turn.screen)
+        mark(what)
+
+    if left := [camp for camp in training.CAMP_TABS if not is_done(camp)]:
+        training.open_training(turn.screen)
+        for camp in left:
+            if turn.screen.time_left() < A_CAMP:
+                return Done(f"{len(left)} camps were left, not all are done", 60)
+            train_through(camp, camp)
+        if turn.screen.time_left() < A_CAMP:
+            return Done("trained all three, the chests are next", 60)
+        to_map(turn.screen)
+    training.open_event(turn.screen)
+    chests, box = training.take_chests(turn.screen)
+    detail = f"{chests} chests are taken" + (", and the box" if box else "")
+    if chests == len(training.CHEST_X):
+        return Done(detail, later)
+    if is_done(ONCE_MORE):
+        return Done(f"{detail}; the shooters were trained twice", later)
+    if turn.screen.time_left() < A_CAMP:
+        return Done(f"{detail}; the shooters train once more", 60)
+    to_map(turn.screen)
+    training.open_training(turn.screen)
+    train_through("shooter", ONCE_MORE)
+    return Done(f"{detail}; trained the shooters once more", 60)
+
+
+def camp_training(turn: Turn) -> Done:
+    """Start T10 again in every camp that trains nobody."""
+    training.open_training(turn.screen)
+    started = []
+    for camp in training.CAMP_TABS:
+        training.go_to_camp(turn.screen, camp)
+        if training.is_idle(turn.screen):
+            training.train(turn.screen)
+            started.append(camp)
+    # The login says when a queue ends; one begun since then it does not know.
+    ends = [q.ends for q in turn.state.queues if q.kind in CAMPS and q.ends > turn.now]
+    wait = min(((e - turn.now).total_seconds() + 60 for e in ends), default=CAMPS_AGAIN)
+    return Done(f"started {', '.join(started) or 'none, all train'}", min(wait, CAMPS_AGAIN))
+
+
 def _tomorrow(now: datetime) -> float:
     """Seconds to a little after the next reset."""
     return (day_start(now) + timedelta(days=1, minutes=5) - now).total_seconds()
@@ -770,6 +847,8 @@ ROUTINES: dict[str, Routine] = {
     "wounded_heal": wounded_heal,
     "auto_rally_join": auto_rally_join,
     "shadow_calls_dispatch": shadow_calls,
+    "unit_training_chests": unit_training_chests,
+    "camp_training": camp_training,
     # These drive the shelter's camera, about a minute each, so they come last.
     "warehouse_gift_claim": warehouse_gift,
     "radio_recruit": radio_recruit,
