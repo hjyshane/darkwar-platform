@@ -175,13 +175,13 @@ class GotoScreen:
         self.last_frame = frame
         return frame
 
-    def _template(self, name: str) -> Template:
+    def template(self, name: str) -> Template:
         if name not in self._templates:
             self._templates[name] = Template.from_file(TEMPLATES / f"{name}.png", THRESHOLD)
         return self._templates[name]
 
     def sees(self, frame: Frame, look: Look) -> bool:
-        return find(frame, self._template(look.template), region=look.region) is not None
+        return find(frame, self.template(look.template), region=look.region) is not None
 
     def expect(self, *looks: Look) -> Frame | None:
         """Look until every one of `looks` is on screen; None if they never are."""
@@ -193,7 +193,7 @@ class GotoScreen:
                 return frame
         return None
 
-    def _fail(self, message: str) -> ScreenError:
+    def fail(self, message: str) -> ScreenError:
         shot = None
         if self.shots is not None and self.last_frame is not None:
             from PIL import Image
@@ -227,9 +227,9 @@ class GotoScreen:
             frame = self.frame()
             if self.sees(frame, BAR):
                 return
-            closer = find(frame, self._template(CLOSE_X.template), region=CLOSE_X.region)
+            closer = find(frame, self.template(CLOSE_X.template), region=CLOSE_X.region)
             if closer is None:
-                closer = find(frame, self._template(BACK_ARROW.template), region=BACK_ARROW.region)
+                closer = find(frame, self.template(BACK_ARROW.template), region=BACK_ARROW.region)
             if closer is not None:
                 self.client.tap(*closer.center)
                 self._sleep(self.timing.settle)
@@ -249,7 +249,7 @@ class GotoScreen:
                 self._sleep(self.timing.settle)
                 continue
             break
-        raise self._fail("no magnifier bar, and nothing on screen this knows how to close")
+        raise self.fail("no magnifier bar, and nothing on screen this knows how to close")
 
     def _text_bar(self, frame: Frame) -> bool:
         return self.sees(frame, ENTRY) or self.sees(frame, ENTRY_KO)
@@ -265,7 +265,7 @@ class GotoScreen:
     def _type(self, field: tuple[int, int], value: int) -> None:
         self.client.tap(*field)
         if not self._wait_for_text_bar():
-            raise self._fail(f"tapped a field at {field} and no text bar opened")
+            raise self.fail(f"tapped a field at {field} and no text bar opened")
         self.client.text(str(value))
         self._sleep(self.timing.after_type)
         self.client.tap(*ENTRY_OK)
@@ -288,7 +288,7 @@ class GotoScreen:
         self.ready()
         self.client.tap(*MAGNIFIER)
         if self.expect(WINDOW, GO_BUTTON) is None:
-            raise self._fail("tapped the magnifier and the World window did not open")
+            raise self.fail("tapped the magnifier and the World window did not open")
         if target.server != current_server:
             self._type(STATE_FIELD, target.server)
         self._type(X_FIELD, target.x)

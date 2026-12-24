@@ -125,3 +125,12 @@ uv run dw-ui-worker chore rankings   # 듀얼, 아레나, 기여·멤버, 시즈
 - 시즈는 우리 시즈가 끝난 그 게임 날에만 읽는다(`siege_ended_today`). 시각은 저널의 가장 새 `monster.siege.activity.info`에서 온다. 아니면 `--` 줄을 남기고 건너뛴다.
 - 센터 화면의 회색 Recall은 센터를 철거한다. 좌표 링크(x<400)만 누른다.
 - 예약: 센터 02:24부터 4시간, 랭킹 매일 20:45(EST에서 리셋 15분 전). 서머타임에는 리셋이 22:00이 되니 랭킹 시각을 21:45로 옮긴다.
+
+## Windows의 `dw-ui-worker auto` (2026-12-23)
+
+`DarkWar-Auto`가 2분마다 부른다. 할 때가 된 루틴만 하고 맵으로 돌아온다. 로그 `C:\DW_data\logs\auto.log`, 상태 `C:\DW_data\auto-collector.db`.
+
+- **하나만 지금:** `dw-ui-worker auto --only mail_claim`. 허용 목록(`ui_worker/accounts.py`)에 없는 이름은 거절한다.
+- **3번 연속 실패하면 그 루틴만 꺼진다.** `C:\DW_data\ui-shots`의 화면을 보고 고친 뒤 `dw-ui-worker auto --enable mail_claim`.
+- **다른 계정에 쓰기:** `accounts.py`에 항목을 더한다. 창 이름, uid, 부대별 좀비 레벨, 에너지 1이 차는 초(10% 스킬이면 다르다), 첫 펫 스킬의 쿨타임, 허용 루틴. 창은 `instances.py`의 목록에도 있어야 한다.
+- **쉘터 버튼 자리**는 1080x1920에서, 카메라를 오른쪽 아래 구석에 붙인 뒤의 끌기 순서(`shelter.py`의 `TO_*`)로 찾는다. 건물 배치가 다른 계정이면 이 순서를 다시 잰다.

@@ -153,6 +153,11 @@ class AdbClient:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(png)
 
+    def is_running(self, package: str) -> bool:
+        """Whether the app has a process at all; says nothing of being logged in."""
+        out = self._run(["shell", f"pidof {package} || true"], capture=True)
+        return bool(out.strip())
+
     def force_stop(self, package: str) -> None:
         """End the app's process so the next `launch` is a cold start."""
         self._run(["shell", "am", "force-stop", package])

@@ -31,7 +31,16 @@ a reviewed change to the list and to the table below, with no new ADR needed.
 | `alliance_gift_claim` | 2026-11-11 | Screen automation; claim only, never delete | Once a day (rewards expire after 24 h) |
 | `warehouse_gift_claim` | 2026-11-11 | Screen automation; only when the treasure-chest icon is on the warehouse | Whenever the chest is showing |
 | `adventure_camp_claim` | 2026-11-11 | Screen automation; Claim only, never Combat | When the camp's chest shows (8 h cap) |
-| `survivor_act_use` | 2026-11-11 | Screen automation; Total Mobilization, Resource Allocation, Double Efficiency, Survivor Celebration. These cost currency and Total Mobilization lowers survivor mood by 10; the owner accepted that. Survivor Celebration and Total Mobilization are never active together. | When a card is off cooldown |
+| `survivor_act_use` | 2026-11-11 | Screen automation; Total Mobilization, Resource Allocation, Double Efficiency, Survivor Celebration. These cost currency and Total Mobilization lowers survivor mood by 10; the owner accepted that. Survivor Celebration and Total Mobilization are never active together; nor, since 2026-12-23, are Resource Allocation and Total Mobilization. | When a card is off cooldown |
+| `mail_claim` | 2026-12-23 | Screen automation; "Read & Claim All" on each mail tab, never delete | Every 3 h |
+| `red_dot_claim` | 2026-12-23 | Screen automation; opens what a red dot marks (Battle Rewards, season buildings, Premium Center, Events, the season screen) and presses only the free buttons named in `ui_worker/dots.py`. Never Go Unlock, Claim Again, a price or a building's bin. Heroes is ignored | Every 30 min; every 3 h while a dot stays |
+| `pet_skill_use` | 2026-12-23 | Screen automation; the four skills of the first row (items, troops), never a combat skill. The first is held back when using it would leave it resting on Monday | When a skill is off cooldown |
+| `radar_claim` | 2026-12-23 | Screen automation; collects finished radar events only | Hourly, except Monday and Wednesday, which save them for the duel day after |
+| `radio_station_recruit` (`radio_recruit`) | 2026-12-23 | Screen automation; only while the button says "Free", never one that shows a ticket | When the free recruit is ready |
+| `energy_claim` | 2026-12-23 | Screen automation; the supply station's free 125, never the ruby row | Twice a day, once there is room for it |
+| `energy_bag_use` (part of `zombie_rally`) | 2026-12-23 | Screen automation; bags of 10 the account already has, one press each | Thursday's last 4 h, while the duel score is under the last chest |
+| `zombie_rally` | 2026-12-23 | Screen automation; each squad at the level its entry names, one-minute gather. Closed on the kill day and during Frankie, the siege, Capital Clash, the season war and our city wars | While energy lasts |
+| `game_restart` | 2026-12-23 | adb: stop and start the game | It is not running, after the daily reset, after maintenance |
 
 Since 2026-12-23 `alliance_tech_donate`, `alliance_gift_claim` and
 `adventure_camp_claim` also run on the collector's BlueStacks instance
@@ -53,8 +62,15 @@ account is also played by hand. A scan stops at once, and leaves the screen as i
 is, when somebody uses the emulator. The actions in the
 table above stay the collector account's.
 
-Planned, not yet allowed: `radio_station_recruit` (only when the button says
-Free, never the ticket or gem button) and the radio station dispatch mission.
+Since 2026-12-23 the owner's list runs as `dw-ui-worker auto`, every two minutes
+(`DarkWar-Auto`). What an account may run is its entry in
+`ui_worker/accounts.py`; another account gets the same routines by getting an
+entry, which is a reviewed change to that file. Pagoda's entry holds its squads
+and no routine. On the kill day the run ends with a read of the maps of
+580's and 579's duel opponents, and now and then of 580 and 579 (`duel_scan`),
+which presses nothing in the game.
+
+Planned, not yet allowed: the radio station dispatch mission.
 Healing Potion and Emergency Project (also in Survivor's Act) are not on the
 list until the owner asks for them.
 

@@ -140,10 +140,18 @@ def _answers(adb: str, endpoint: str) -> bool:
     `adb connect` reports "connected" to a port that then says the device is
     offline forever, so connecting proves nothing. Only a completed shell
     command does.
+
+    An emulator can hang for a while and then answer: on 2026-12-23 at 16:03 one
+    15 s hang ended a map scan before it began. So it is asked twice.
     """
-    _run([adb, "connect", endpoint], timeout=15.0)
-    probe = _run([adb, "-s", endpoint, "shell", "echo", "ok"], timeout=15.0)
-    return probe.returncode == 0 and "ok" in probe.stdout
+    for _ in range(2):
+        try:
+            _run([adb, "connect", endpoint], timeout=15.0)
+            probe = _run([adb, "-s", endpoint, "shell", "echo", "ok"], timeout=15.0)
+        except subprocess.TimeoutExpired:
+            continue
+        return probe.returncode == 0 and "ok" in probe.stdout
+    return False
 
 
 def resolve(adb: str, *, collector_title: str = COLLECTOR_WINDOW) -> list[Instance]:

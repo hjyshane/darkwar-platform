@@ -7,6 +7,9 @@
 #   DarkWar-ChoreCamp      adventure camp        01:14 and every 8 h
 #   DarkWar-ChoreTrucks    Dark Syndicate list   00:14 and every 4 h
 #   DarkWar-MapScan        maps of 579 and 580   every hour at :03
+#   DarkWar-Auto           whatever is due       every 2 minutes
+#                          (help, mail, pets, radar, rallies...: auto.py; on the
+#                          kill day also the maps, back to back)
 #
 # TAKE THE MACROS OFF THE BLUESTACKS SCHEDULE FIRST ("alliance donation and
 # collect", "adventure camp collect", "syndicate_truck_scan", "579_580_scan" and
@@ -49,10 +52,15 @@ $chores = @(
     @{ Name = 'DarkWar-ChoreCenters';  Log = 'chore-centers';  Command = 'chore centers';  Start = '02:24'; Hours = 4 }
     # The boards as they stand at the end of the game day (21:00 Eastern in
     # winter). Waits longer for a free screen: the day has no second chance. Even
-    # with every wait used up it is done by 20:58, inside the 15-minute limit.
+    # with every wait used up it is done by 20:59, inside the 15-minute limit.
     @{ Name = 'DarkWar-ChoreRankings'; Log = 'chore-rankings'; Command = 'chore rankings --wait-for-idle-seconds 240'; Start = '20:45'; Hours = 24 }
+    # Which routines it may run is accounts.py. A run that finds the screen taken
+    # or nothing due ends at once, so the short interval costs little.
+    @{ Name = 'DarkWar-Auto';          Log = 'auto';           Command = 'auto'; Start = '00:01'; Minutes = 2; Jitter = 20 }
 )
 foreach ($c in $chores) {
+    $every  = if ($c.Minutes) { New-TimeSpan -Minutes $c.Minutes } else { New-TimeSpan -Hours $c.Hours }
+    $jitter = if ($c.Jitter) { $c.Jitter } else { 60 }
     $log    = Join-Path $LogDir ($c.Log + '.log')
     $script = Join-Path $ScriptDir ('run-' + $c.Log + '.cmd')
     # --no-sync for the reason register-tasks.ps1 documents: `uv run` re-syncs
@@ -63,19 +71,19 @@ foreach ($c in $chores) {
         'set PYTHONIOENCODING=utf-8'
         ('echo [%date% %time%] ' + $c.Command + ' >> "' + $log + '"')
         ('cd /d "' + $Collector + '"')
-        ('"' + $uv + '" run --no-sync dw-ui-worker ' + $c.Command + ' --jitter 60 >> "' + $log + '" 2>&1')
+        ('"' + $uv + '" run --no-sync dw-ui-worker ' + $c.Command + ' --jitter ' + $jitter + ' >> "' + $log + '" 2>&1')
     )
     [IO.File]::WriteAllLines($script, $body, [Text.UTF8Encoding]::new($false))
 
     # The next slot of the grid, not tomorrow's first one.
     $first = [datetime]::ParseExact($c.Start, 'HH:mm', $null)
-    while ($first -lt (Get-Date)) { $first = $first.AddHours($c.Hours) }
+    while ($first -lt (Get-Date)) { $first = $first.Add($every) }
     # Repetition assigned as an object: PowerShell 5.1 silently drops
     # -RepetitionInterval when no duration is given (register-tasks.ps1).
     $trigger = New-ScheduledTaskTrigger -Once -At $first
     $trigger.Repetition = (
         New-ScheduledTaskTrigger -Once -At $first `
-            -RepetitionInterval (New-TimeSpan -Hours $c.Hours) `
+            -RepetitionInterval $every `
             -RepetitionDuration (New-TimeSpan -Days 3650)
     ).Repetition
     # No StartWhenAvailable: a slot missed while the PC slept must not fire at
@@ -97,10 +105,10 @@ foreach ($c in $chores) {
     }
     $repeat = (Get-ScheduledTask -TaskName $c.Name).Triggers[0].Repetition.Interval
     # 24 hours comes back as P1D, so compare durations, not text.
-    if (-not $repeat -or [Xml.XmlConvert]::ToTimeSpan($repeat).TotalHours -ne $c.Hours) {
+    if (-not $repeat -or [Xml.XmlConvert]::ToTimeSpan($repeat) -ne $every) {
         Write-Output ('FAIL ' + $c.Name + ' : repetition is "' + $repeat + '"')
         exit 1
     }
     Write-Output ('OK   ' + $c.Name + ' : from ' + $first.ToString('yyyy-MM-dd HH:mm') +
-        ' every ' + $c.Hours + 'h, log ' + $log)
+        ' every ' + $every.TotalMinutes + ' min, log ' + $log)
 }
