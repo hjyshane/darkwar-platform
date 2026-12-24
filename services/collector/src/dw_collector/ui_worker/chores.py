@@ -72,6 +72,8 @@ SYNDICATE = Look("chore_syndicate_card", (60, 100, 760, 1740))
 LOOT_TAB = Look("chore_loot_tab", (260, 1770, 560, 1880))
 REFRESH = Look("chore_truck_refresh", (870, 30, 1000, 150))
 MIASMA = Look("chore_miasma", (100, 880, 980, 1150))
+#: The same window once the event runs: no "Alert", a countdown and a Go.
+MIASMA_ON = Look("auto_miasma_on", (100, 960, 980, 1150))
 _POPUP_X = (700, 100, 1080, 900)
 CLOSE_BUTTONS = (Look("chore_popup_x_white", _POPUP_X), Look("chore_popup_x_gold", _POPUP_X))
 
@@ -80,7 +82,7 @@ CLOSE_BUTTONS = (Look("chore_popup_x_white", _POPUP_X), Look("chore_popup_x_gold
 TAP_AWAY = (540, 1050)
 #: The Miasma alert opens 2-3 min after the event starts (06:15, 14:15, 21:15
 #: Eastern) and can open with the game. It ignores taps on its picture; this
-#: spot, below View Details, closes it (2026-12-23). The "empty click" macro
+#: spot, below View Details and Go, closes it (2026-12-23). The "empty click" macro
 #: closes it for the scan macros, which cannot see it.
 BELOW_MIASMA = (540, 1520)
 #: What a tap on the map opens has no button to close it: the card of a place
@@ -100,7 +102,9 @@ FIGHT_BACK = Look("auto_radar_fight_back", (400, 1580, 680, 1720))
 #: The zombie search, a panel over the map's lower half. A rally cut short left
 #: it open on 2026-12-23, and the hourly scan after it read nothing.
 SEARCH_UP = Look("auto_search", (640, 1750, 1070, 1860))
-ABOVE_SEARCH = (700, 1060)
+#: During Miasma Bursts the panel has a purple header down to 1125: a tap at 1060
+#: hit it, and from 14:16 to 14:48 on 2026-12-24 nothing could run.
+ABOVE_SEARCH = (700, 900)
 #: Windows without a cross: a mission's heroes and the hospital.
 QUICK_DEPLOY = Look("auto_quick_deploy", (160, 1760, 520, 1890))
 HEAL = Look("auto_heal", (540, 1360, 800, 1480))
@@ -110,6 +114,7 @@ TAP_AWAY_POPUPS: tuple[tuple[Look, tuple[int, int] | tuple[int, int, int, int, i
     (HEAL, ABOVE_MISSION),
     (CONGRATS, TAP_AWAY),
     (MIASMA, BELOW_MIASMA),
+    (MIASMA_ON, BELOW_MIASMA),
     (SQUADS_UP, BARE_GROUND),
     (MAP_TARGET, CARD_AWAY),
     (RADAR_CARD, OFF_THE_PINS),

@@ -18,7 +18,7 @@ import pytest
 from PIL import Image, ImageDraw
 
 from dw_collector.cloud.schedule import Schedule
-from dw_collector.cloud.vision import Frame
+from dw_collector.cloud.vision import Frame, Template, find
 from dw_collector.ui_worker import auto
 from dw_collector.ui_worker import chores as ch
 from dw_collector.ui_worker.account_state import AccountState
@@ -154,6 +154,9 @@ class Game(AdbClient):
             return
         if self.screen == "mail" and on(auto.MAIL_ALL):
             self.pressed.append("mail_all")
+            return
+        if self.screen == "search" and on(auto.BRUTE):
+            self.pressed.append("brute")
             return
         if self.screen == "search" and (x, y) == auto.LESS:
             self.level -= 1
@@ -500,3 +503,27 @@ def test_a_search_panel_left_open_on_another_tab_is_closed(
     auto.to_map(_turn(game, THURSDAY).screen)
     assert tapped == [ch.ABOVE_SEARCH]
     assert game.screen == "map" and game.strays == []
+    # Its header during Miasma Bursts begins at 1056: 1060 closed nothing (2026-12-24).
+    assert ch.ABOVE_SEARCH[1] < 1050
+
+
+def test_the_brute_is_chosen_where_miasma_has_moved_it() -> None:
+    """2026-12-24: with a miasmified one first, the plain one stands at 442 and
+    the rally waited for it on the left until its time was up."""
+    label = Image.open(TEMPLATES / f"{auto.BRUTE.template}.png").convert("RGB")
+    image = Image.fromarray(_BACKGROUND)
+    image.paste(label, (103, 1463))
+    image.paste(label, (349, 1444))
+    hit = find(
+        Frame.from_image(image),
+        Template.from_file(TEMPLATES / "auto_brute.png"),
+        region=auto.BRUTE.region,
+    )
+    assert hit is not None and hit.center == (442, 1459)
+
+
+def test_a_rally_picks_the_brute_before_it_sets_the_level() -> None:
+    game = Game()
+    auto.rally(_turn(game, WEDNESDAY, 70))
+    assert len(game.marches) == 3
+    assert game.pressed.count("brute") == 3

@@ -48,6 +48,7 @@ SCREENS: dict[str, tuple[Look, ...]] = {
     "loot": (ch.LOOT_TAB, ch.REFRESH, BACK_ARROW),
     "sale": (WHITE_X,),
     "miasma": (ch.MIASMA,),
+    "miasma_on": (ch.MIASMA_ON,),
     "unknown": (),
 }
 MOVES: dict[tuple[str, Look], str] = {
@@ -151,7 +152,7 @@ class Game(AdbClient):
     def tap(self, x: int, y: int) -> None:
         if self.pending is not None:
             return  # a stalled game ignores input
-        if self.screen == "miasma":
+        if self.screen in ("miasma", "miasma_on"):
             # As in the game: the picture ignores taps, View Details ends at 1440.
             if y > 1440 and not self.miasma_stuck:
                 self._go("shelter")
@@ -301,8 +302,9 @@ def test_a_sale_popup_is_closed_by_its_x() -> None:
     assert game.strays == []
 
 
-def test_the_alert_that_opens_with_the_game_is_closed() -> None:
-    game = Game(screen="miasma")
+@pytest.mark.parametrize("alert", ["miasma", "miasma_on"])
+def test_the_alert_that_opens_with_the_game_is_closed(alert: str) -> None:
+    game = Game(screen=alert)
     assert all(o.ok for o in _run(game, "camp"))
     assert game.strays == []
 
