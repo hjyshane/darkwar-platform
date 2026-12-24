@@ -18,6 +18,7 @@ const FALLBACK = {
   enemy_ended: ['Enemy shield down: {name}', 'It should have just run out. {by}'],
   enemy_down: ['Enemy shield down: {name}', 'Seen without its shield. {by}'],
   enemy_moved: ['Enemy base moved: {name}', 'It is now at {by}'],
+  enemy_scan: ['Scan done: {name}', 'Marked bases seen: {count}\n{by}'],
   gift_key: [
     'Gift Center key expired: {name}',
     'Your gift codes are waiting. Tap to link it again.',
@@ -65,7 +66,7 @@ async function draw(data) {
   };
   const fill = (text) => text.replace(/\{(\w+)\}/g, (whole, key) => String(values[key] ?? whole));
   await self.registration.showNotification(fill(title), {
-    body: fill(body),
+    body: fill(body).trim(),
     icon: '/icon-192.png',
     // One line per character and kind, the newest, sounding again each time.
     tag: `${data.kind}:${data.name ?? ''}`,

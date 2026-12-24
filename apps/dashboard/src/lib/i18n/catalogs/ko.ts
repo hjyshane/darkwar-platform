@@ -3708,6 +3708,49 @@ export const ko: Catalog = {
   'Search by name, tag or UID': '이름, 연맹 태그, UID로 검색',
   bases: '기지',
   'Any tower level': '모든 타워 레벨',
+  'Duel opponent': '듀얼 상대 연맹',
+  'Not in the latest scan': '최근 스캔에서 안 보임',
+  'Tap a base to see it below the map.': '기지를 누르면 맵 아래에 자세히 나와요.',
+  '{count} have jumped to another map and are only in the list.':
+    '{count}개는 다른 맵으로 이동해서 목록에만 있어요.',
+  'Only bases in an alliance that the latest scan of the map saw are listed.':
+    '최근 맵 스캔에서 보인, 연맹에 속한 기지만 나와요.',
+  'Scan #{server} now': '#{server} 지금 스캔 요청',
+  'Scan asked for {age}. The list updates as the map is read.':
+    '{age} 스캔을 요청했어요. 맵을 읽는 대로 목록이 바뀌어요.',
+  'The scan asked for {age} did not happen. Ask again.':
+    '{age} 요청한 스캔이 되지 않았어요. 다시 요청해 주세요.',
+  'The collector is not taking scan requests right now.':
+    '지금은 수집기가 스캔 요청을 받지 않아요.',
+  'The map was scanned less than 5 minutes ago.': '5분 안에 이미 스캔한 맵이에요.',
+  '#{server} is no longer a duel opponent.': '#{server}는 이제 듀얼 상대가 아니에요.',
+  'Could not ask for a scan. Try again.': '스캔을 요청하지 못했어요. 다시 시도해 주세요.',
+  'Scan done: {name}': '스캔 완료: {name}',
+  'Marked bases seen: {count}': '보인 표시 기지: {count}개',
+  'A scan was asked for {age}. Ask too to get an alert when it is done.':
+    '{age} 다른 멤버가 스캔을 요청했어요. 같이 요청하면 끝났을 때 알려 드려요.',
+  'You get an alert when it is done.': '끝나면 알림을 보내 드려요.',
+  'Turn on alerts on this device?': '이 기기에서 알림을 켤까요?',
+  'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.':
+    '요청한 스캔이 끝났을 때, 알람을 켠 쉴드가 끝날 때, 킬데이에 표시한 기지가 이동했을 때 폰으로 알려 드려요.',
+  'That base has no shield left to wait for.': '그 기지는 남은 쉴드가 없어요.',
+  'That shield ends after the kill day, so no alarm was set.':
+    '쉴드가 킬데이가 지난 뒤에 끝나서 알람을 켜지 않았어요.',
+  'You have 50 shield alarms already. Clear one first.':
+    '쉴드 알람이 이미 50개예요. 먼저 하나를 꺼 주세요.',
+  'Alarm set: 10 minutes before the shield of {name} ends, and when it has.':
+    '알람을 켰어요. {name}의 쉴드가 끝나기 10분 전과 끝났을 때 알려 드려요.',
+  'Could not set the alarm. Try again.': '알람을 저장하지 못했어요. 다시 시도해 주세요.',
+  'Alarm for the end of the shield of {name}': '{name} 쉴드 만료 알람',
+  'Alarm on': '알람 켜짐',
+  'Set alarm': '알람 받기',
+  'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?':
+    '이 쉴드는 킬데이가 지난 뒤에 끝나서 만료 알람은 보내지 않아요. 나중 스캔에서 쉴드가 풀린 게 보이면 알려 드릴까요?',
+  'Yes, tell me': '알려 주세요',
+  No: '아니요',
+  'Alarm if it is lost': '풀리면 알람',
+  'Alarm set: when a later scan sees {name} without its shield.':
+    '알람을 켰어요. 나중 스캔에서 {name}의 쉴드가 풀린 게 보이면 알려 드려요.',
   'Tap a coordinate to copy it for the game chat.': '좌표를 누르면 게임 채팅용으로 복사돼요.',
   Position: '위치',
   Tower: '타워',

@@ -92,9 +92,14 @@ type Phone = 'android' | 'iphone';
 export function PushIntroCard({
   userId,
   onClose,
+  lead,
+  neverTicked = true,
 }: {
   userId: string;
   onClose: (never: boolean) => void;
+  /** What the alerts are for, where it is not the member's own base. */
+  lead?: { title: string; text: string };
+  neverTicked?: boolean;
 }) {
   const t = useT();
   const client = useQueryClient();
@@ -104,7 +109,7 @@ export function PushIntroCard({
   const onPhone = apple || /Android/.test(window.navigator.userAgent);
   const [phone, setPhone] = useState<Phone>(apple ? 'iphone' : 'android');
   // Ticked to begin with: the owner wants it seen once (2026-12-22).
-  const [never, setNever] = useState(true);
+  const [never, setNever] = useState(neverTicked);
 
   // A layout effect, so the card is never in the page with its dialog still
   // closed: a plain effect may run a moment after the text is there.
@@ -143,11 +148,12 @@ export function PushIntroCard({
       }}
       ref={dialog}
     >
-      <h3 id="push-intro-heading">{t('Get base alerts on your phone')}</h3>
+      <h3 id="push-intro-heading">{lead?.title ?? t('Get base alerts on your phone')}</h3>
       <p>
-        {t(
-          'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.',
-        )}
+        {lead?.text ??
+          t(
+            'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.',
+          )}
       </p>
       {!onPhone && (
         <>

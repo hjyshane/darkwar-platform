@@ -3727,6 +3727,49 @@ export const vi: Catalog = {
   'Search by name, tag or UID': 'Tìm theo tên, thẻ hoặc UID',
   bases: 'căn cứ',
   'Any tower level': 'Mọi cấp tháp',
+  'Duel opponent': 'Đối thủ đấu',
+  'Not in the latest scan': 'Không có trong lần quét mới nhất',
+  'Tap a base to see it below the map.': 'Chạm vào một căn cứ để xem bên dưới bản đồ.',
+  '{count} have jumped to another map and are only in the list.':
+    '{count} căn cứ đã nhảy sang bản đồ khác, chỉ có trong danh sách.',
+  'Only bases in an alliance that the latest scan of the map saw are listed.':
+    'Chỉ liệt kê căn cứ có liên minh mà lần quét bản đồ mới nhất thấy.',
+  'Scan #{server} now': 'Quét #{server} ngay',
+  'Scan asked for {age}. The list updates as the map is read.':
+    'Đã yêu cầu quét {age}. Danh sách cập nhật dần khi bản đồ được đọc.',
+  'The scan asked for {age} did not happen. Ask again.':
+    'Lần quét yêu cầu {age} đã không diễn ra. Hãy yêu cầu lại.',
+  'The collector is not taking scan requests right now.':
+    'Hiện bộ thu thập không nhận yêu cầu quét.',
+  'The map was scanned less than 5 minutes ago.': 'Bản đồ đã được quét cách đây chưa tới 5 phút.',
+  '#{server} is no longer a duel opponent.': '#{server} không còn là đối thủ đấu.',
+  'Could not ask for a scan. Try again.': 'Không thể yêu cầu quét. Hãy thử lại.',
+  'Scan done: {name}': 'Quét xong: {name}',
+  'Marked bases seen: {count}': 'Căn cứ đã đánh dấu được thấy: {count}',
+  'A scan was asked for {age}. Ask too to get an alert when it is done.':
+    'Đã có người yêu cầu quét {age}. Hãy cùng yêu cầu để được báo khi xong.',
+  'You get an alert when it is done.': 'Bạn sẽ được báo khi xong.',
+  'Turn on alerts on this device?': 'Bật thông báo trên thiết bị này?',
+  'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.':
+    'Điện thoại báo khi lần quét bạn yêu cầu xong, khi khiên bạn đặt báo thức hết hạn, và trong Kill Day khi căn cứ đã đánh dấu di chuyển.',
+  'That base has no shield left to wait for.': 'Căn cứ đó không còn khiên.',
+  'That shield ends after the kill day, so no alarm was set.':
+    'Khiên đó hết hạn sau Kill Day nên không đặt báo thức.',
+  'You have 50 shield alarms already. Clear one first.':
+    'Bạn đã có 50 báo thức khiên. Hãy bỏ bớt một cái trước.',
+  'Alarm set: 10 minutes before the shield of {name} ends, and when it has.':
+    'Đã đặt báo thức: 10 phút trước khi khiên của {name} hết và khi đã hết.',
+  'Could not set the alarm. Try again.': 'Không thể đặt báo thức. Hãy thử lại.',
+  'Alarm for the end of the shield of {name}': 'Báo thức khi khiên của {name} hết',
+  'Alarm on': 'Đã bật báo thức',
+  'Set alarm': 'Đặt báo thức',
+  'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?':
+    'Khiên này hết hạn sau Kill Day nên sẽ không báo lúc hết. Có báo cho bạn nếu lần quét sau thấy khiên đã mất không?',
+  'Yes, tell me': 'Có, báo cho tôi',
+  No: 'Không',
+  'Alarm if it is lost': 'Báo nếu mất khiên',
+  'Alarm set: when a later scan sees {name} without its shield.':
+    'Đã đặt báo thức: khi lần quét sau thấy {name} không còn khiên.',
   'Tap a coordinate to copy it for the game chat.': 'Chạm vào tọa độ để chép cho chat trong game.',
   Position: 'Vị trí',
   Tower: 'Tháp',

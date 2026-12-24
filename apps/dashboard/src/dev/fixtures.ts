@@ -803,29 +803,42 @@ function huntMissionsFixture() {
 /** The alliance-coloured map (0260): eight made-up alliances, each a loose clump
  * of bases around its own centre. A seeded generator, so the picture is the same
  * on every reload and a change in how it looks is a change in the code. */
-/** As full as a real server: 2,647 bases, a quarter at tower 25 or more, few of
- * them shielded (566 on 2026-12-23), some without a name, power or alliance. */
+/** As full as the real list: 480 bases in 34 alliances, 68 of them the one we face,
+ * most at tower 25 or more and few shielded (566 on 2026-12-24), in clumps as an
+ * alliance builds. Some lack a name, a power or a player on file, and two marked
+ * ones are only there for the mark: one left its alliance, one the scan missed. */
 function killDayFixture() {
   const names = ['Nâdïnê', 'NGốc Yêu Em 97', '달미Dalmi', '我不会玩ghost', 'WonderingDuck'];
-  const tags = ['IRWF', 'ES_1', 'GAR7', 'LovE', 'SiNS', null];
+  const others = ['ES_1', 'GAR7', 'LovE', 'SiNS', 'FUCT', 'GNSQ', 'F4T2'];
+  const tagOf = (i: number) => {
+    if (i % 7 === 0) return 'IRWF';
+    const n = i % 33;
+    return others[n] ?? `T${n}X`;
+  };
   const minutes = (n: number) => new Date(Date.now() + n * 60_000);
-  return Array.from({ length: 2_647 }, (_, i) => {
-    const level = i % 4 === 0 ? 25 + (i % 11) : 8 + (i % 17);
+  return Array.from({ length: 480 }, (_, i) => {
+    const level = i % 6 === 0 ? 14 + (i % 11) : 25 + (i % 11);
+    const code = i === 102 ? null : tagOf(i);
+    const clump = code === 'IRWF' ? 33 : i % 33;
     const moved = i % 97 === 5;
     const jumped = i === 44;
     const shielded = i % 40 === 0;
     return {
       gameUid: `${1_000_000_000_000_566 + i * 1_000}`,
       serverId: jumped ? 580 : 566,
-      at: { x: (i * 37) % 1_000, y: (i * 91) % 1_000 },
+      at: {
+        x: 60 + ((clump * 271) % 880) + (i % 5) * 3,
+        y: 60 + ((clump * 137) % 880) + (Math.floor(i / 35) % 14) * 3,
+      },
       name: i % 211 === 3 ? null : `${names[i % names.length]}${i > 4 ? ` ${i}` : ''}`,
       level,
-      code: tags[i % tags.length] ?? null,
+      code,
       power: i % 53 === 7 ? null : level ** 4 * 900 + i * 1_000,
       seenAt: minutes(i % 300 === 9 ? -190 : -3 - (i % 4)),
-      // One in 40 is up, one of those about to end; a few ran out unseen.
+      // One in 40 is up, one of those about to end and one past the kill day; a few
+      // ran out unseen.
       shieldEnd: shielded
-        ? minutes(i % 80 === 0 ? 7 + i / 10 : 300 + i)
+        ? minutes(i === 280 ? 30 * 60 : i % 80 === 0 ? 7 + i / 10 : 300 + i)
         : i % 300 === 9
           ? minutes(-20)
           : null,
@@ -833,6 +846,8 @@ function killDayFixture() {
       movedAt: moved || jumped ? minutes(-(i % 50) - 1) : null,
       from: moved || jumped ? { serverId: 566, at: { x: 512, y: 300 + (i % 90) } } : null,
       marked: [40, 44, 80, 102, 4].includes(i),
+      playerId: i % 29 === 2 ? null : PLAYER.dex,
+      inScan: i !== 4,
     };
   });
 }
@@ -3389,10 +3404,12 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
 
   // The Kill day radar (0423), an hour in: 580 faces 566, and nobody on 579 has
   // opened the duel screen yet.
+  [['killDay', 'alarms'], ['1000000000080566']],
   [
     ['killDay', 'status'],
     {
       homeServers: [579, 580],
+      scanOnRequest: true,
       targets: [
         {
           homeServerId: 580,
@@ -3402,6 +3419,9 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
           startsAt: new Date(Date.now() - 60 * 60_000),
           endsAt: new Date(Date.now() + 23 * 60 * 60_000),
           seenAt: new Date(Date.now() - 3 * 60_000),
+          scanAskedAt: null,
+          scanMine: false,
+          scanMissed: false,
         },
       ],
     },
