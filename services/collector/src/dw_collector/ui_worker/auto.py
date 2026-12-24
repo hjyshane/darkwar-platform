@@ -110,7 +110,8 @@ MAGNIFIER = Look("auto_magnifier", (0, 1490, 110, 1600))
 SEARCH = Look("auto_search", (640, 1750, 1070, 1860))
 RALLY_TAB_ON = Look("auto_rally_tab_on", (670, 1160, 1000, 1270))
 RALLY_TAB = (832, 1215)
-BRUTE = Look("auto_brute", (200, 1420, 440, 1500))
+#: During Miasma Bursts a miasmified one stands first and this one in the middle.
+BRUTE = Look("auto_brute", (200, 1420, 560, 1500))
 PLUS = Look("auto_plus", (730, 1760, 830, 1860))
 LESS = (65, 1808)
 RALLY = Look("auto_rally", (440, 1040, 640, 1220))
@@ -544,7 +545,8 @@ def _send(screen: ChoreScreen, squad: Squad) -> bool:
     if screen.locate(RALLY_TAB_ON) is None:
         screen.client.tap(*RALLY_TAB)
         screen.need(RALLY_TAB_ON)
-    screen.need(BRUTE)
+    screen.client.tap(*screen.need(BRUTE).center)
+    screen.pause(0.5)
     _set_level(screen, squad.level)
     # Once found, the search panel is gone and the map lies under the button.
     screen.press(SEARCH, RALLY, retap=False)
