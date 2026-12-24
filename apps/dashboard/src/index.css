@@ -9337,6 +9337,35 @@ button.server-link {
   opacity: 1;
 }
 
+/* The dome the game draws over a shielded base (owner, 2026-12-24): see-through, so
+ * the tower's level is still read under it, and brightest along its edge. As wide as a
+ * base has room for in a hive, and a little more. Not in Plan mode, which is not
+ * about who a base is. */
+.atlas-dot--sprite.atlas-dot--shield:not(.atlas-dot--plan)::before {
+  --dome: color-mix(in srgb, var(--map-shield) 65%, white);
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -12%;
+  z-index: 1;
+  width: 165%;
+  aspect-ratio: 1 / 1.45;
+  transform: translateX(-50%);
+  border: 1.5px solid color-mix(in srgb, var(--dome) 85%, transparent);
+  border-radius: 50% 50% 46% 46% / 62% 62% 22% 22%;
+  background: radial-gradient(
+      ellipse 42% 26% at 50% 10%,
+      color-mix(in srgb, white 32%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse at 50% 62%,
+      color-mix(in srgb, var(--dome) 12%, transparent) 30%,
+      color-mix(in srgb, var(--dome) 46%, transparent) 100%
+    );
+  pointer-events: none;
+}
+
 /* The card over a hovered base, and the shield timer in a name tag. */
 .atlas-hover-host {
   display: contents;
