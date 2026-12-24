@@ -61,7 +61,9 @@ class Control:
         self.events: queue.Queue[tuple[str, str | int]] = queue.Queue()
         self.found_windows: queue.Queue[list[model.WindowRow]] = queue.Queue()
         self.shown: list[model.WindowRow] = []
+        self.open_mark = profiles.ProgramOpen(self.folder)
         self.auto_task: bool | None = None
+        self.scan_task: bool | None = None
         self.auto_at = datetime.min
         self.ticks = 0
         self.form_for: str | None = None
@@ -77,6 +79,7 @@ class Control:
         self.window = tk.StringVar()
         self.allowed = tk.BooleanVar()
         self.paused = tk.BooleanVar()
+        self.background = tk.BooleanVar()
         self.kind = tk.StringVar(value="auto")
         self.every = tk.StringVar()
         self.at = tk.StringVar()
@@ -116,6 +119,12 @@ class Control:
         ttk.Checkbutton(
             second, text="전체 일시 정지", variable=self.paused, command=self._pause
         ).pack(side="left")
+        ttk.Checkbutton(
+            second,
+            text="프로그램을 닫아도 계속 돌기",
+            variable=self.background,
+            command=self._background,
+        ).pack(side="left", padx=12)
         self.banner = ttk.Label(second, foreground=BAD)
         self.banner.pack(side="left", padx=12)
 
@@ -239,6 +248,7 @@ class Control:
         if self.ticks % WINDOWS_EVERY == 0:
             threading.Thread(target=self._ask_windows, daemon=True).start()
         self.ticks += 1
+        self.open_mark.hold()
         self._show()
         self._run_auto()
         self.root.after(REFRESH_MS, self._refresh)
@@ -252,7 +262,8 @@ class Control:
         self.found_windows.put(model.windows(instances.installed(), running, entered))
 
     def _ask_task(self) -> None:
-        self.auto_task = model.has_auto_task()
+        self.scan_task = model.has_task_named(model.SCAN_TASK)
+        self.auto_task = model.has_task_named(model.AUTO_TASK)
 
     def _show(self) -> None:
         try:
@@ -261,6 +272,7 @@ class Control:
             self.banner.configure(text=f"설정 파일을 읽지 못해 자동화가 멈춰 있습니다: {exc}")
             return
         self.paused.set(self.settings.paused)
+        self.background.set(self.auto_task is not False and self.settings.background)
         self.allowed.set(self.profile.allowed)
         here = next((w for w in self.shown if w.key == self.key), None)
         self.state.configure(text="" if here is None else "실행 중" if here.running else "꺼짐")
@@ -275,7 +287,7 @@ class Control:
             history,
             found,
             datetime.now(),
-            tasks=self.auto_task is not False,
+            tasks=self.scan_task is not False,
         )
         names = [row.job.name for row in rows]
         for gone in set(self.table.get_children()) - set(names):
@@ -310,6 +322,8 @@ class Control:
             return "이 창에서는 자동화가 허용되지 않았습니다."
         if self.auto_task is False:
             return "이 PC에는 Windows 작업이 없어, 이 프로그램이 켜져 있는 동안만 자동으로 돕니다."
+        if not self.settings.background:
+            return "이 프로그램이 켜져 있는 동안만 자동으로 돕니다."
         return ""
 
     def _show_job(self) -> None:
@@ -357,6 +371,32 @@ class Control:
     def _pause(self) -> None:
         paused = self.paused.get()
         self._change(lambda s: replace(s, paused=paused))
+
+    def _background(self) -> None:
+        wanted = self.background.get()
+        if not wanted or self.auto_task is not False:
+            self._change(lambda s: replace(s, background=wanted))
+            return
+        self.background.set(False)
+        if not messagebox.askokcancel(
+            TITLE,
+            "Windows에 2분마다 도는 예약 작업을 만듭니다. 관리자 승인 창이 뜹니다.\n"
+            "그 뒤로는 이 프로그램을 닫아도 자동화가 계속 돕니다.",
+        ):
+            return
+
+        def done(ok: bool) -> None:
+            self._ask_task()
+            if ok and self.auto_task:
+                self._change(lambda s: replace(s, background=True))
+                return
+            self._show()
+            messagebox.showwarning(
+                TITLE, "예약 작업을 만들지 못했습니다. '실행 기록'에서 이유를 확인하세요."
+            )
+
+        argv = model.register_task(model.COLLECTOR_DIR, self.scan_task)
+        self._start("task", "예약 작업 만들기", argv, done, "관리자 승인을 기다립니다.")
 
     def _allow(self) -> None:
         window, allowed = self.key, self.allowed.get()
@@ -552,10 +592,15 @@ class Control:
             return
         if profiles.windows_to_run(self.settings, instances.installed()):
             self.auto_at = now
-            self._start("auto", "자동 실행", model.worker("auto", "--without-tasks"))
+            self._start("auto", "자동 실행", model.clock(self.scan_task))
 
     def _start(
-        self, key: str, label: str, argv: list[str], done: Callable[[bool], None] | None = None
+        self,
+        key: str,
+        label: str,
+        argv: list[str],
+        done: Callable[[bool], None] | None = None,
+        note: str = "다른 실행이 화면을 쓰고 있으면 끝날 때까지 기다립니다.",
     ) -> None:
         if key in self.running:
             self._say(f"{label}: 이미 실행 중입니다.")
@@ -566,7 +611,7 @@ class Control:
             messagebox.showerror(TITLE, str(exc))
             return
         self.running[key] = Running(label, process, done)
-        self._say(f"{label}: 시작했습니다. 다른 실행이 화면을 쓰고 있으면 끝날 때까지 기다립니다.")
+        self._say(f"{label}: 시작했습니다. {note}")
         threading.Thread(target=self._read, args=(key, process), daemon=True).start()
         self._show()
 
@@ -621,8 +666,9 @@ def main() -> None:
         messagebox.showerror(TITLE, ".env의 DW_SQLITE_PATH를 찾지 못했습니다.")
         return
     root = tk.Tk()
-    Control(root)
+    control = Control(root)
     root.mainloop()
+    control.open_mark.release()
 
 
 if __name__ == "__main__":

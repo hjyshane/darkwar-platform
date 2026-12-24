@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import subprocess
 from dataclasses import replace
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -195,3 +197,57 @@ def test_the_buttons_start_the_same_commands_as_the_tasks() -> None:
         "mail_claim",
     ]
     assert "--restart" not in model.scan_account("farm", restart=False)
+
+
+# -- the Windows task ----------------------------------------------------------------
+
+TASK = """<?xml version="1.0" encoding="UTF-16"?>
+<Task><Settings>{whole}<Hidden>false</Hidden></Settings>
+<Triggers><TimeTrigger><Enabled>false</Enabled></TimeTrigger></Triggers></Task>"""
+
+
+@pytest.mark.parametrize(
+    ("code", "out", "there"),
+    [
+        (0, TASK.format(whole="").encode(), True),
+        (0, TASK.format(whole="<Enabled>true</Enabled>").encode("utf-16"), True),
+        (0, TASK.format(whole="<Enabled>false</Enabled>").encode(), False),
+        (0, TASK.format(whole="<Enabled>false</Enabled>").encode("utf-16"), False),
+        (1, b"", False),
+    ],
+)
+def test_a_task_that_is_switched_off_is_no_task(
+    monkeypatch: pytest.MonkeyPatch, code: int, out: bytes, there: bool
+) -> None:
+    def answer(argv: list[str], **_: object) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess(argv, code, out, b"")
+
+    monkeypatch.setattr(model.subprocess, "run", answer)
+    assert model.has_task_named(model.AUTO_TASK) is there
+
+
+def test_the_open_program_starts_scans_only_where_no_task_does() -> None:
+    assert model.clock(True)[-1] == "auto"
+    assert model.clock(False)[-1] == model.clock(None)[-1] == "--without-tasks"
+
+
+def _said(argv: list[str]) -> str:
+    return base64.b64decode(argv[-1]).decode("utf-16-le")
+
+
+def test_only_the_runner_is_registered_and_told_who_starts_the_scans() -> None:
+    script = model.COLLECTOR_DIR.parents[1] / "scripts" / "windows" / "register-chores.ps1"
+    assert script.exists()
+    alone = _said(model.register_task(model.COLLECTOR_DIR, False))
+    assert f"& '{script}' -Only DarkWar-Auto -Collector '{model.COLLECTOR_DIR}'" in alone
+    assert " -WithoutTasks *>" in alone
+    assert "-Verb RunAs" in alone
+    assert "-WithoutTasks" not in _said(model.register_task(model.COLLECTOR_DIR, True))
+    text = script.read_text(encoding="utf-8")
+    assert "[string]$Only" in text and "[switch]$WithoutTasks" in text
+    assert "Name = 'DarkWar-Auto'" in text
+
+
+def test_a_quote_in_the_path_stays_inside_the_quotes() -> None:
+    folder = Path("C:/it's/services/collector")
+    assert "it''s" in _said(model.register_task(folder, True))

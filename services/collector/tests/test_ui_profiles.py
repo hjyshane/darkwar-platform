@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 from dataclasses import replace
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -313,6 +314,57 @@ def test_paused_holds_back_the_buttons_too(state: Path) -> None:
     for argv in (["chore", "camp", "--now"], ["map-scan", "--now"], ["auto"]):
         assert not _reaches(*argv)
     assert not _reaches("auto", "--only", "mail_claim")
+
+
+def test_with_the_program_closed_the_tasks_rest_when_told_to(
+    state: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli, "_free_seconds", lambda now: 3600.0)
+    monkeypatch.setattr(cli, "_requested_scans", lambda *_: False)
+    mark = profiles.ProgramOpen(state)
+    runs = (["chore", "camp"], ["map-scan"], ["auto"])
+    assert all(_reaches(*argv) for argv in runs)
+    profiles.save(state, Settings(background=False))
+    assert not any(_reaches(*argv) for argv in runs)
+    # A button is somebody asking.
+    assert _reaches("chore", "camp", "--now")
+    assert _reaches("auto", "--only", "mail_claim")
+    assert mark.hold()
+    assert all(_reaches(*argv) for argv in runs)
+    mark.release()
+    assert not any(_reaches(*argv) for argv in runs)
+
+
+def test_a_second_program_takes_over_the_mark(tmp_path: Path) -> None:
+    first, second = profiles.ProgramOpen(tmp_path), profiles.ProgramOpen(tmp_path)
+    assert not profiles.program_open(tmp_path)
+    assert first.hold() and first.hold()
+    assert not second.hold()
+    first.release()
+    assert not profiles.program_open(tmp_path)
+    assert second.hold()
+    assert profiles.program_open(tmp_path)
+    second.release()
+
+
+def test_two_runs_that_look_at_once_do_not_see_a_program(tmp_path: Path) -> None:
+    mark = profiles.ProgramOpen(tmp_path)
+    assert mark.hold()
+    mark.release()
+    look = sqlite3.connect(tmp_path / profiles.OPEN_LOCK, isolation_level=None)
+    look.execute("begin")
+    look.execute("select count(*) from sqlite_master").fetchone()
+    try:
+        assert not profiles.program_open(tmp_path)
+    finally:
+        look.close()
+
+
+def test_the_background_switch_is_kept_and_on_in_an_older_file(tmp_path: Path) -> None:
+    profiles.save(tmp_path, Settings(background=False))
+    assert not profiles.load(tmp_path).background
+    (tmp_path / profiles.FILE).write_text('{"paused": false, "windows": {}}', encoding="utf-8")
+    assert profiles.load(tmp_path).background
 
 
 def test_pagoda_is_scanned_as_before_and_acts_only_once_allowed(state: Path) -> None:
