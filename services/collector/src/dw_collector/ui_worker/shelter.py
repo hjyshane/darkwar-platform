@@ -20,11 +20,19 @@ from dw_collector.cloud.vision import Frame, Match, find
 from dw_collector.ui_worker.chores import GLIMPSE, IN_SHELTER, ChoreScreen
 from dw_collector.ui_worker.goto_screen import Look
 
-#: Into the corner, and the drags from there. Slow drags, which do not fling.
-CORNER = (850, 1300, 250, 700, 400)
+#: Into the corner, by turns from two places: a drag that begins on a building's
+#: bubble does not move the camera. Where the shelter opens, one stood at the
+#: first place on 2026-12-24, and every way failed until it was switched off.
+CORNER = ((850, 1300, 250, 700, 400), (700, 1150, 100, 550, 400))
 MAX_CORNER_DRAGS = 8
+#: So a drag that moved nothing is made once more from this far beside it.
+ASIDE = (110, 90)
 #: Shelter with no button over it.
 OPEN_VIEW = (150, 400, 820, 1200)
+_STEP = 4
+#: In steps: a camera that glides out its last pixels counts as still.
+_STILL = 2
+STILL_PEAK = 0.12
 #: The camera keeps whatever zoom it was left at: on 2026-12-24 the owner's was
 #: 0.75 of the one these ways were measured at, and every one of them led astray.
 #: So it is zoomed all the way out, which always ends at the same place, and in
@@ -101,8 +109,8 @@ def go_to(screen: ChoreScreen, drags: tuple[tuple[int, int, int, int, int], ...]
     before = screen.frame()
     still = 0
     for _ in range(MAX_CORNER_DRAGS):
-        screen.client.swipe(*CORNER)
-        screen.client.swipe(*CORNER)
+        for drag in CORNER:
+            screen.client.swipe(*drag)
         screen.pause(1.5)
         after = screen.frame()
         if not screen.sees(after, IN_SHELTER):
@@ -123,8 +131,23 @@ def go_to(screen: ChoreScreen, drags: tuple[tuple[int, int, int, int, int], ...]
     else:
         raise screen.fail("the shelter's camera never came to rest in its corner")
     for drag in drags:
-        screen.client.swipe(*drag)
-        screen.pause(1.0)
+        _pan(screen, drag)
+
+
+def _pan(screen: ChoreScreen, drag: tuple[int, int, int, int, int]) -> None:
+    before = screen.last_frame or screen.frame()
+    screen.client.swipe(*drag)
+    # The second look is for a busy PC that has not drawn the drag yet: made
+    # twice, it would lead as far astray as not at all.
+    for wait in (0.3, 1.5):
+        screen.pause(wait)
+        if not _same_view(before, screen.frame()):
+            return
+    x0, y0, x1, y1, ms = drag
+    dx, dy = ASIDE
+    screen.client.swipe(x0 + dx, y0 + dy, x1 + dx, y1 + dy, ms)
+    screen.pause(1.0)
+    screen.frame()
 
 
 def _set_zoom(screen: ChoreScreen) -> None:
@@ -144,12 +167,21 @@ def _set_zoom(screen: ChoreScreen) -> None:
 
 
 def _same_view(one: Frame, two: Frame) -> bool:
-    """Whether the camera stood still: how alike the open middle of both is."""
+    """Whether the camera stood still, by how far one view is shifted from the other.
+
+    People, smoke and the evening's light change a still view so much that how
+    alike two are says little: 0.63 to 0.99 on 2026-12-24. The shift was 0 to 4 px
+    with a peak of 0.21 or more then, and a moved camera's peak 0.06 at most.
+    """
     x0, y0, x1, y1 = OPEN_VIEW
-    a, b = one.gray[y0:y1:4, x0:x1:4].ravel(), two.gray[y0:y1:4, x0:x1:4].ravel()
+    a, b = (f.gray[y0:y1:_STEP, x0:x1:_STEP] for f in (one, two))
     if min(a.std(), b.std()) < 1.0:
         return False
-    return bool(np.corrcoef(a, b)[0, 1] > 0.97)
+    fade = np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1]))
+    cross = np.fft.fft2((a - a.mean()) * fade) * np.conj(np.fft.fft2((b - b.mean()) * fade))
+    peaks = np.fft.ifft2(cross / (np.abs(cross) + 1e-9)).real
+    near = np.r_[-_STILL : _STILL + 1]
+    return bool(peaks[np.ix_(near, near)].max() > STILL_PEAK)
 
 
 def is_cooling(frame: Frame, card: tuple[int, int]) -> bool:

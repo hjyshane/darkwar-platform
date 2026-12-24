@@ -25,7 +25,7 @@ import structlog
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.cloud.vision import Frame, score_map
 from dw_collector.resetweek import reset_week_start
-from dw_collector.ui_worker import boss, dots, errands, radar, season, shelter
+from dw_collector.ui_worker import boss, dots, errands, packets, radar, season, shelter
 from dw_collector.ui_worker.account_state import AccountState
 from dw_collector.ui_worker.accounts import Account, Squad
 from dw_collector.ui_worker.adb import AdbError
@@ -234,6 +234,17 @@ def alliance_help(turn: Turn) -> Done:
     screen.client.tap(*hit.center)
     screen.pause(1.5)
     return Done("helped", 60)
+
+
+def chat_packets(turn: Turn) -> Done:
+    """The red envelope over the chat's line, which costs a look when it is not there."""
+    opened = packets.open_packets(turn.screen)
+    if opened is None:
+        return Done("no envelope", 120)
+    if opened == 0:
+        # It would be there again at once, and hold up the others every run.
+        return Done("an envelope, and nothing with a number in the chat", 1800)
+    return Done(f"opened {opened}", 120)
 
 
 def mail(turn: Turn) -> Done:
@@ -748,6 +759,7 @@ ROUTINES: dict[str, Routine] = {
     "pet_skill_use": pet_skills,
     "mail_claim": mail,
     "red_dot_claim": red_dots,
+    "chat_packet_open": chat_packets,
     "vip_claim": vip_claim,
     "season_dailies": season_dailies,
     "treasure_scout": treasure_scout,

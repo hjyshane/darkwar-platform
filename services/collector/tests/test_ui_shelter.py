@@ -325,3 +325,52 @@ def test_the_zoom_is_set_only_once_the_camera_has_stopped_gliding(
     monkeypatch.setattr(shelter, "_same_view", same)
     shelter._set_zoom(game.screen())
     assert turned == [(shelter.OUT, 0), (shelter.IN, 3)]
+
+
+class Shelter(Still):
+    """A view that follows the drags to its corner, unless one begins on a bubble."""
+
+    def __init__(self, bubbles: tuple[tuple[int, int], ...]) -> None:
+        super().__init__(ch.IN_SHELTER, paint={})
+        self.bubbles, self.x, self.y = bubbles, 0, 0
+        self.land = np.random.default_rng(9).integers(0, 255, size=(300, 180), dtype=np.uint8)
+        self.light = np.random.default_rng(1)
+
+    def swipe(self, x1: int, y1: int, x2: int, y2: int, duration_ms: int = 300) -> None:
+        if all(abs(x1 - x) > 50 or abs(y1 - y) > 50 for x, y in self.bubbles):
+            self.x = min(max(self.x + x1 - x2, 0), 1000)
+            self.y = min(max(self.y + y1 - y2, 0), 1600)
+
+    def look(self) -> Frame:
+        big = Image.fromarray(self.land).resize((2160, 3600), Image.Resampling.NEAREST)
+        view = np.asarray(big.crop((self.x, self.y, self.x + 1080, self.y + 1920)), dtype=float)
+        # People and the light: never twice the same picture of a still camera.
+        view = view * self.light.uniform(0.5, 0.9)
+        for _ in range(25):
+            x, y = self.light.integers(150, 780), self.light.integers(400, 1160)
+            view[y : y + 60, x : x + 40] = self.light.integers(0, 255)
+        image = Image.fromarray(view.astype(np.uint8)).convert("RGB")
+        self.now += 0.5
+        world = Image.open(TEMPLATES / f"{ch.IN_SHELTER.template}.png").convert("RGB")
+        image.paste(world, _spot(ch.IN_SHELTER))
+        return Frame.from_image(image)
+
+
+def test_a_bubble_under_the_drags_start_does_not_hold_the_camera(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Where the shelter opened on 2026-12-24 a bubble stood at (802, 1291)."""
+    monkeypatch.setattr(shelter, "_set_zoom", lambda screen: None)
+    ways = []
+    for bubbles in ((), ((802, 1291), (540, 700))):
+        game = Shelter(bubbles)
+        shelter.go_to(game.screen(), (shelter._UP, shelter._WEST))
+        ways.append((game.x, game.y))
+    assert ways == [(400, 1000)] * 2
+
+
+def test_a_corner_nothing_leads_to_is_a_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(shelter, "_set_zoom", lambda screen: None)
+    monkeypatch.setattr(shelter, "_same_view", lambda one, two: False)
+    with pytest.raises(ScreenError, match="never came to rest"):
+        shelter.go_to(Shelter(()).screen(), ())
