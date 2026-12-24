@@ -6,6 +6,7 @@ emulator itself, so every guard of a scheduled run also holds for a button.
 
 from __future__ import annotations
 
+import base64
 import os
 import re
 import sqlite3
@@ -25,8 +26,12 @@ from dw_collector.ui_worker.profiles import Profile, Rule, Settings
 
 NO_WINDOW = 0x08000000  # CREATE_NO_WINDOW
 AUTO_TASK = "DarkWar-Auto"
+#: Stands for all the tasks that start scans: they are registered together.
+SCAN_TASK = "DarkWar-MapScan"
 #: As often as the Windows task, for a PC that has none.
 AUTO_EVERY = timedelta(minutes=2)
+#: services/collector of this checkout.
+COLLECTOR_DIR = Path(__file__).resolve().parents[3]
 #: How long a button waits for a run that has the screen.
 WAIT_SECONDS = 240
 #: Those the routines can tell on the map (auto.PORTRAITS).
@@ -432,11 +437,11 @@ def start(argv: list[str]) -> subprocess.Popen[str]:
     )
 
 
-def has_auto_task() -> bool | None:
-    """Whether Windows starts the runner here; None where it cannot be asked."""
+def has_task_named(name: str) -> bool | None:
+    """Whether Windows has this task and starts it; None where it cannot be asked."""
     try:
         asked = subprocess.run(
-            ["schtasks", "/query", "/tn", AUTO_TASK],
+            ["schtasks", "/query", "/tn", name, "/xml"],
             capture_output=True,
             timeout=20.0,
             check=False,
@@ -444,7 +449,58 @@ def has_auto_task() -> bool | None:
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
-    return asked.returncode == 0
+    return asked.returncode == 0 and not _disabled(asked.stdout)
+
+
+def _disabled(xml: bytes) -> bool:
+    """Of the task itself: a trigger has an <Enabled> of its own."""
+    text = xml.replace(b"\0", b"").decode("utf-8", "replace")
+    whole = re.search(r"<Settings>.*?</Settings>", text, re.DOTALL)
+    return whole is not None and "<Enabled>false</Enabled>" in whole.group()
+
+
+def clock(scan_task: bool | None) -> list[str]:
+    """The run the open program starts where Windows has no task for it."""
+    return worker("auto", *([] if scan_task else ["--without-tasks"]))
+
+
+#: What the elevated PowerShell runs. It has a window of its own that closes, so
+#: what it said goes through a file.
+_ELEVATED = """
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$log = [IO.Path]::GetTempFileName()
+$inner = "& '{script}' -Only {task} -Collector '{collector}'{scans} *> '$log'; exit `$LASTEXITCODE"
+$coded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($inner))
+try {{
+    $run = Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -PassThru `
+        -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $coded
+    Get-Content $log
+    exit $run.ExitCode
+}} catch {{
+    Write-Output $_.Exception.Message
+    exit 1
+}} finally {{
+    Remove-Item $log -ErrorAction SilentlyContinue
+}}
+"""
+
+
+def register_task(collector: Path, scan_task: bool | None) -> list[str]:
+    """Have Windows start the runner every two minutes. It asks for an administrator."""
+
+    def quoted(path: Path) -> str:
+        return str(path).replace("'", "''")
+
+    script = _ELEVATED.format(
+        script=quoted(collector.parents[1] / "scripts" / "windows" / "register-chores.ps1"),
+        task=AUTO_TASK,
+        collector=quoted(collector),
+        scans="" if scan_task else " -WithoutTasks",
+    )
+    coded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+    return ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", coded]
 
 
 def open_window(title: str) -> bool:

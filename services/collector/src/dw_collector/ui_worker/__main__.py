@@ -1161,7 +1161,12 @@ def _switched_on(name: str, now: bool) -> bool:
             raise typer.Exit(code=2)
         return False
     rule = settings.profile(window).rule(name)
-    if now or (rule.on and not rule.own_timetable):
+    if now:
+        return True
+    if (why := profiles.resting(settings, profiles.state_dir())) is not None:
+        typer.echo(f"{name}: {why}")
+        return False
+    if rule.on and not rule.own_timetable:
         return True
     typer.echo(f"{name}: {'has its own timetable' if rule.on else 'switched off'}")
     return False
@@ -1564,8 +1569,8 @@ def auto(
 
     settings = _settings()
     if _instance is None and only is None and enable is None:
-        if settings.paused:
-            typer.echo("everything is paused in the control program")
+        if (why := profiles.resting(settings, profiles.state_dir())) is not None:
+            typer.echo(why)
             return
         windows = profiles.windows_to_run(settings, installed())
         if windows != [COLLECTOR_WINDOW]:

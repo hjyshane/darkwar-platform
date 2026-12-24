@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import tempfile
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
@@ -26,6 +27,8 @@ from dw_collector.ui_worker.instances import is_scan_only
 from dw_collector.ui_worker.jobs import JOBS, ROUTINE_JOBS, Job, has_task, missing
 
 FILE = "automation.json"
+#: Held by the control program for as long as it is open.
+OPEN_LOCK = "control.lock.db"
 #: A job with a clock time is begun then, and tried again for this long.
 OPEN_FOR = timedelta(minutes=60)
 MIN_EVERY = 2
@@ -84,6 +87,8 @@ class Profile:
 class Settings:
     #: Everything stands still, in every window.
     paused: bool = False
+    #: The Windows tasks also work while the control program is closed.
+    background: bool = True
     profiles: Mapping[str, Profile] = field(default_factory=dict)
 
     def profile(self, window: str) -> Profile:
@@ -207,6 +212,7 @@ def load(folder: Path) -> Settings:
         node = json.loads(path.read_text(encoding="utf-8"))
         return Settings(
             paused=bool(node.get("paused")),
+            background=bool(node.get("background", True)),
             profiles={
                 window.lower(): _profile(window.lower(), entry)
                 for window, entry in (node.get("windows") or {}).items()
@@ -223,6 +229,7 @@ def save(folder: Path, settings: Settings) -> None:
     """Whole or not at all: a run may be reading it."""
     node = {
         "paused": settings.paused,
+        "background": settings.background,
         "windows": {name: _profile_out(p) for name, p in sorted(settings.profiles.items())},
     }
     folder.mkdir(parents=True, exist_ok=True)
@@ -234,6 +241,65 @@ def save(folder: Path, settings: Settings) -> None:
     except BaseException:
         Path(name).unlink(missing_ok=True)
         raise
+
+
+class ProgramOpen:
+    """The mark of an open control program: a lock its end always takes away.
+
+    An SQLite lock for the reason the screen's is one: the operating system
+    drops it when the holder dies, so a killed program leaves nothing stale.
+    """
+
+    def __init__(self, folder: Path) -> None:
+        self.path = folder / OPEN_LOCK
+        self.lock: sqlite3.Connection | None = None
+
+    def hold(self) -> bool:
+        """Take it, or keep it. False while a second program has it, or a run
+        is just looking: ask again."""
+        if self.lock is not None:
+            return True
+        lock = None
+        try:
+            lock = sqlite3.connect(self.path, timeout=0.0, isolation_level=None)
+            lock.execute("BEGIN EXCLUSIVE")
+        except sqlite3.Error:
+            if lock is not None:
+                lock.close()
+            return False
+        self.lock = lock
+        return True
+
+    def release(self) -> None:
+        if self.lock is not None:
+            self.lock.close()
+            self.lock = None
+
+
+def program_open(folder: Path) -> bool:
+    """Whether a control program is open. Looking is shared, so two runs that
+    look at once do not take each other for it."""
+    path = folder / OPEN_LOCK
+    if not path.exists():
+        return False
+    try:
+        conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=0.0)
+        try:
+            conn.execute("select count(*) from sqlite_master").fetchone()
+        finally:
+            conn.close()
+    except sqlite3.OperationalError:
+        return True
+    return False
+
+
+def resting(settings: Settings, folder: Path) -> str | None:
+    """Why a run that a Windows task started has nothing to do, or None."""
+    if settings.paused:
+        return "everything is paused in the control program"
+    if not settings.background and not program_open(folder):
+        return "the control program is closed, and runs only while it is open"
+    return None
 
 
 def put(settings: Settings, profile: Profile) -> Settings:

@@ -17,12 +17,21 @@
 # else on the BlueStacks schedule needs to move.
 #
 #   .\scripts\windows\register-chores.ps1
+#
+# ANOTHER PC (the main one) needs DarkWar-Auto alone. The control program
+# registers it there, and then the runner starts the scans too:
+#
+#   .\scripts\windows\register-chores.ps1 -Only DarkWar-Auto -WithoutTasks
 
 [CmdletBinding()]
 param(
     [string]$LogDir    = 'C:\DW_data\logs',
     [string]$ScriptDir = 'C:\DW_data',
-    [string]$Collector = 'C:\darkwar-platform\services\collector'
+    [string]$Collector = 'C:\darkwar-platform\services\collector',
+    # Register this task and leave the others as they are.
+    [string]$Only      = '',
+    # No other task starts the scans here, so DarkWar-Auto does.
+    [switch]$WithoutTasks
 )
 
 $ErrorActionPreference = 'Stop'
@@ -58,7 +67,15 @@ $chores = @(
     # or nothing due ends at once, so the short interval costs little.
     @{ Name = 'DarkWar-Auto';          Log = 'auto';           Command = 'auto'; Start = '00:01'; Minutes = 2; Jitter = 20 }
 )
+if ($Only) {
+    $chores = @($chores | Where-Object { $_.Name -eq $Only })
+    if (-not $chores) {
+        Write-Output ('FAIL: no task is called ' + $Only)
+        exit 1
+    }
+}
 foreach ($c in $chores) {
+    if ($WithoutTasks -and $c.Name -eq 'DarkWar-Auto') { $c.Command += ' --without-tasks' }
     $every  = if ($c.Minutes) { New-TimeSpan -Minutes $c.Minutes } else { New-TimeSpan -Hours $c.Hours }
     $jitter = if ($c.Jitter) { $c.Jitter } else { 60 }
     $log    = Join-Path $LogDir ($c.Log + '.log')
