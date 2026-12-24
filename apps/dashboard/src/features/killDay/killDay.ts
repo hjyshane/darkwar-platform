@@ -163,13 +163,19 @@ export function shieldState(base: Pick<EnemyBase, 'shieldEnd' | 'seenAt'>, now: 
   return end <= now.getTime() ? 'due' : 'shielded';
 }
 
-export type RadarView = 'all' | 'marked' | 'open' | 'soon' | 'shielded' | 'moved';
+export type RadarView = 'all' | 'marked' | 'alarm' | 'open' | 'soon' | 'shielded' | 'moved';
 
 /** Is it one the page lists? A base in no alliance is not (the owner, 2026-12-24). */
 const isListed = (base: EnemyBase) => base.code !== null && base.inScan;
 
-export function inView(base: EnemyBase, view: RadarView, now: Date): boolean {
+export function inView(
+  base: EnemyBase,
+  view: RadarView,
+  now: Date,
+  alarms: readonly string[] = [],
+): boolean {
   if (view === 'marked') return base.marked;
+  if (view === 'alarm') return alarms.includes(base.gameUid);
   if (!isListed(base)) return false;
   const state = shieldState(base, now);
   switch (view) {
@@ -214,6 +220,7 @@ export function radarRows(
     now,
     alliance = null,
     rivals = [],
+    alarms = [],
   }: {
     view: RadarView;
     minLevel: number;
@@ -221,6 +228,8 @@ export function radarRows(
     /** One tag, or null for all of them. */
     alliance?: string | null;
     rivals?: readonly string[];
+    /** The uids an alarm is set on. */
+    alarms?: readonly string[];
   },
 ): RadarRow[] {
   return bases
@@ -228,7 +237,7 @@ export function radarRows(
       (base) =>
         (base.level ?? 0) >= minLevel &&
         (alliance === null || base.code === alliance) &&
-        inView(base, view, now),
+        inView(base, view, now, alarms),
     )
     .sort((a, b) => (b.power ?? -1) - (a.power ?? -1))
     .map((base) => ({

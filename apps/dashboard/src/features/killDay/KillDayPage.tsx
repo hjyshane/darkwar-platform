@@ -164,21 +164,22 @@ function Radar({
   }, [client, seen, target.serverId]);
 
   const rows = useMemo(
-    () => radarRows(bases ?? [], { view, minLevel, now, alliance, rivals }),
-    [bases, view, minLevel, now, alliance, rivals],
+    () => radarRows(bases ?? [], { view, minLevel, now, alliance, rivals, alarms: alarms ?? [] }),
+    [bases, view, minLevel, now, alliance, rivals, alarms],
   );
   const counts = useMemo(() => {
     const count = (id: RadarView) =>
-      radarRows(bases ?? [], { view: id, minLevel, now, alliance }).length;
+      radarRows(bases ?? [], { view: id, minLevel, now, alliance, alarms: alarms ?? [] }).length;
     return {
       all: count('all'),
       marked: count('marked'),
+      alarm: count('alarm'),
       open: count('open'),
       soon: count('soon'),
       shielded: count('shielded'),
       moved: count('moved'),
     };
-  }, [bases, minLevel, now, alliance]);
+  }, [bases, minLevel, now, alliance, alarms]);
   const options = useMemo(() => allianceOptions(bases ?? [], rivals), [bases, rivals]);
   const listed = options.reduce((sum, option) => sum + option.count, 0);
   const table = useTableView(rows, SEARCH_FIELDS, { key: 'level', direction: 'desc' }, PAGE_SIZE);
@@ -288,6 +289,7 @@ function Radar({
   const chips: [RadarView, string][] = [
     ['all', t('All')],
     ['marked', t('Marked')],
+    ...(alarms == null ? [] : [['alarm', t('Alarm on')] as [RadarView, string]]),
     ['open', t('No shield')],
     ['soon', t('Shield ends within 1 h')],
     ['shielded', t('Shielded')],
@@ -342,7 +344,7 @@ function Radar({
             label={t('Search by name, tag or UID')}
             onChange={table.setQuery}
             shown={table.shown}
-            total={view === 'marked' ? Math.max(listed, table.shown) : listed}
+            total={view === 'marked' || view === 'alarm' ? Math.max(listed, table.shown) : listed}
             unit={t('bases')}
             value={table.query}
           >
@@ -662,7 +664,8 @@ function BaseRow({
       </td>
       <td>
         <Shield base={base} now={now} t={t} />
-        {alarm !== null && shieldState(base, now) === 'shielded' && base.shieldEnd !== null && (
+        {/* One that is set can always be cleared, whatever the last scan made of it. */}
+        {(alarm === true || (alarm === false && shieldState(base, now) === 'shielded')) && (
           <ShieldAlarm
             busy={busy}
             late={outlasts(base, dayEndsAt)}
