@@ -222,6 +222,11 @@
       "verdict": "승격 — 도시 선전포고 시각 (2026-12-22 · 파서 1.0.0, 0421)"
     },
     {
+      "command": "hero.event.info.get",
+      "status": "promoted",
+      "verdict": "승격 — 활동 70005(연맹 듀얼)만: 상대 연맹·서버와 킬데이 시각 (2026-12-23 · 파서 1.0.0, 0423)"
+    },
+    {
       "command": "push.new.alliance.declare.war",
       "status": "hold",
       "verdict": "보류 — 새 선전포고 알림 (2026-12-22)"

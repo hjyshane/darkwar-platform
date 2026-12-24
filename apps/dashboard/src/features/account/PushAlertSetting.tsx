@@ -144,6 +144,7 @@ function Topics({ muted }: { muted: readonly PushTopic[] }) {
   });
   const topics: [PushTopic, string][] = [
     ['base', t('Attacks, rallies and shields')],
+    ['enemy', t('Enemy bases I marked on the Kill day radar')],
     ['gift_key', t('My Gift Center key expired')],
     ['posts', t('New notices and guides')],
     ['messages', t('Messages')],

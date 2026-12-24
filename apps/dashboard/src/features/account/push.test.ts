@@ -103,6 +103,19 @@ describe('push-sw.js', () => {
     expect(drawn?.title).toBe('Shield down: Ann');
   });
 
+  it('names an enemy base, where it stands, and how long its shield has', async () => {
+    const enemy = { name: '[THR] Bo', by: '#566 X:1 Y:2', at };
+    expect(await push({ kind: 'enemy_ending', ...enemy })).toEqual({
+      title: 'Enemy shield ending: [THR] Bo',
+      body: 'It ends in 3 min. #566 X:1 Y:2',
+    });
+    // Delivered late: the end has passed.
+    expect((await push({ kind: 'enemy_ending', ...enemy, at: at - 600 }))?.title).toBe(
+      'Enemy shield down: [THR] Bo',
+    );
+    expect((await push({ kind: 'enemy_moved', ...enemy }))?.body).toBe('It is now at #566 X:1 Y:2');
+  });
+
   it('speaks the language the page left', async () => {
     kept = JSON.stringify(pushWords((text) => `KO ${text}`));
     const drawn = await push({ kind: 'attack', name: 'Ann', by: 'Bo', count: 4, at });

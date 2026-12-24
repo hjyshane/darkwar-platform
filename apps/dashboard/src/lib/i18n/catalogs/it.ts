@@ -3735,4 +3735,58 @@ export const it: Catalog = {
     'Nessuna base con quel nome o UID sulle mappe scansionate.',
   'Looking on every map…': 'Ricerca su tutte le mappe…',
   'Could not search the other maps.': 'Impossibile cercare sulle altre mappe.',
+  // The Kill day radar (0423).
+  'Kill day radar': 'Radar del kill day',
+  'the kill day radar': 'il radar del kill day',
+  'the opponent’s bases': 'le basi avversarie',
+  'This page is not switched on yet.': 'Questa pagina non è ancora attiva.',
+  'This page is for members of the alliance.': 'Questa pagina è per i membri dell’alleanza.',
+  'Duel opponents': 'Avversari del duello',
+  'Not known yet whom #{server} faces. It appears once a collecting account on #{server} has opened the Alliance Duel screen in the game this week.':
+    'Non si sa ancora chi affronta #{server}. Compare quando un account di raccolta su #{server} apre la schermata del duello tra alleanze nel gioco questa settimana.',
+  'You have switched off alerts about enemy bases, so marks alert nobody.':
+    'Hai disattivato gli avvisi sulle basi nemiche: i segni non avvisano nessuno.',
+  'Alerts are off on this device, so your marks will not reach it.':
+    'Gli avvisi sono spenti su questo dispositivo: i tuoi segni non arriveranno qui.',
+  'Alert settings': 'Impostazioni avvisi',
+  '{count} bases are marked already. Unmark one first.':
+    '{count} basi sono già segnate. Togline prima una.',
+  'That base is no longer on the opponent’s map.': 'Quella base non è più sulla mappa avversaria.',
+  'Could not save the mark. Try again.': 'Impossibile salvare il segno. Riprova.',
+  Marked: 'Segnate',
+  Mark: 'Segno',
+  'Shield ends within 1 h': 'Scudo finisce entro 1 h',
+  Moved: 'Spostate',
+  'Moved {age}': 'Spostata {age}',
+  'from {place}': 'da {place}',
+  'Ends in {time}': 'Finisce tra {time}',
+  'Map never scanned': 'Mappa mai scansionata',
+  'Map scanned {age}': 'Mappa scansionata {age}',
+  'Open the map': 'Apri la mappa',
+  'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
+    'Segna una base con ☆ per ricevere un avviso 10 minuti prima che finisca lo scudo, quando viene vista senza scudo e quando si sposta. Spostamenti e scudi persi sono seguiti da un’ora prima del kill day. Una base scacciata da un attacco e una teletrasportata sembrano uguali: per entrambe si legge “spostata”.',
+  'Nobody has scanned #{server} yet, so there are no bases to show.':
+    'Nessuno ha ancora scansionato #{server}: non ci sono basi da mostrare.',
+  'Search by name, tag or UID': 'Cerca per nome, tag o UID',
+  bases: 'basi',
+  'Any tower level': 'Qualsiasi livello torre',
+  'Tap a coordinate to copy it for the game chat.':
+    'Tocca una coordinata per copiarla per la chat del gioco.',
+  Position: 'Posizione',
+  Tower: 'Torre',
+  'No base marked yet. Tap ☆ on a row to mark one.':
+    'Nessuna base segnata. Tocca ☆ su una riga per segnarne una.',
+  'No base matches.': 'Nessuna base corrisponde.',
+  'Alert me about {name}': 'Avvisami per {name}',
+  'lost {age}': 'perso {age}',
+  'Ran out {age}': 'Scaduto {age}',
+  'not seen since': 'non più vista da allora',
+  'Enemy shield ending: {name}': 'Scudo nemico in scadenza: {name}',
+  'Enemy shield down: {name}': 'Scudo nemico caduto: {name}',
+  'Enemy base moved: {name}': 'Base nemica spostata: {name}',
+  'It ends in {minutes} min. {by}': 'Finisce tra {minutes} min. {by}',
+  'It should have just run out. {by}': 'Dovrebbe essere appena scaduto. {by}',
+  'Seen without its shield. {by}': 'Vista senza scudo. {by}',
+  'It is now at {by}': 'Ora si trova a {by}',
+  'Enemy bases I marked on the Kill day radar': 'Basi nemiche segnate sul radar del kill day',
 };

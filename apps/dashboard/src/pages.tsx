@@ -105,6 +105,9 @@ const PrivacyPage = lazyPage(() =>
   import('./features/legal/PrivacyPage').then((m) => m.PrivacyPage),
 );
 const TermsPage = lazyPage(() => import('./features/legal/TermsPage').then((m) => m.TermsPage));
+const KillDayPage = lazyPage(() =>
+  import('./features/killDay/KillDayPage').then((m) => m.KillDayPage),
+);
 const MapPage = lazyPage(() => import('./features/map/MapPage').then((m) => m.MapPage));
 const MigrationPage = lazyPage(() =>
   import('./features/migration/MigrationPage').then((m) => m.MigrationPage),
@@ -421,6 +424,7 @@ export const PAGES = {
   // Officers and admins (0402), filed under Tools.
   sheets: screen(() => <SheetsScreen />),
   textStudio: screen(() => <TextStudioPage />),
+  killDay: screen(() => <KillDayPage />),
   // Member-only (0215); editing values is gated by RLS to officers and admins.
   shopValue: screen(() => <ShopValuePage />),
   // Member-only (0248).
