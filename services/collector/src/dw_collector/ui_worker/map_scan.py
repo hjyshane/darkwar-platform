@@ -29,6 +29,9 @@ and are not this scan's business.
 
 It only reads: the taps move the camera, and the map screen is looked at
 before every few of them.
+
+Somebody who plays in between is waited for, and then the scan goes on from where
+it was. They may have left any screen and any zoom, so it goes to the server anew.
 """
 
 from __future__ import annotations
@@ -39,10 +42,17 @@ from itertools import pairwise
 import numpy as np
 import structlog
 
-from dw_collector.ui_worker.chores import IN_SHELTER, ON_MAP, ChoreScreen, OutOfTimeError
+from dw_collector.ui_worker.chores import (
+    IN_SHELTER,
+    ON_MAP,
+    ChoreScreen,
+    InUseError,
+    OutOfTimeError,
+)
 from dw_collector.ui_worker.gaps import HALF_X, HALF_Y
 from dw_collector.ui_worker.goto import VIEW_LEVEL, Landing, Target
 from dw_collector.ui_worker.goto_screen import BAR, ScreenError
+from dw_collector.ui_worker.touch import PATIENCE_SECONDS
 
 log = structlog.get_logger()
 
@@ -67,6 +77,9 @@ NORTH_EAST = (950, 950)
 PACE = 0.55
 #: Taps between looks at the screen.
 LOOK_EVERY = 5
+#: Places tapped again after somebody played: the last taps may have come after
+#: theirs, on another screen.
+STEP_BACK = LOOK_EVERY
 #: Passes over what is still missing, the first included.
 PASSES = 3
 
@@ -146,11 +159,30 @@ def _open(screen: ChoreScreen, server: int) -> None:
     screen.ready()
 
 
-def _sweep(screen: ChoreScreen, targets: Sequence[Target], *, from_corner: bool) -> str | None:
-    """Tap every target; what cut it short, if something did."""
+def _read(
+    screen: ChoreScreen, server: int, targets: Sequence[Target], *, from_corner: bool
+) -> str | None:
+    """Tap every target on `server`, around whoever plays meanwhile; what cut it
+    short, if something did."""
+    done = [0]
+    while True:
+        try:
+            _open(screen, server)
+            return _sweep(screen, targets, done, from_corner=from_corner)
+        except InUseError as exc:
+            log.info("map_scan.waiting", server=server, done=done[0], detail=str(exc))
+            screen.wait_for_operator(PATIENCE_SECONDS)
+            done[0] = max(0, done[0] - STEP_BACK)
+
+
+def _sweep(
+    screen: ChoreScreen, targets: Sequence[Target], done: list[int], *, from_corner: bool
+) -> str | None:
+    """Tap the targets from `done` on, and count there how far it got."""
     corner = minimap_point(*NORTH_EAST)
-    for index, target in enumerate(targets):
-        if index % LOOK_EVERY == 0 and not screen.sees(screen.frame(), BAR):
+    begin = done[0]
+    for index, target in enumerate(targets[begin:], start=begin):
+        if (index - begin) % LOOK_EVERY == 0 and not screen.sees(screen.frame(), BAR):
             # Not worth a verdict here: what was not read is still missing.
             log.warning("map_scan.interrupted", server=target.server, done=index)
             return f"{target.server}: the map was covered after {index} of {len(targets)} places"
@@ -160,6 +192,7 @@ def _sweep(screen: ChoreScreen, targets: Sequence[Target], *, from_corner: bool)
         # Several taps go by between looks; somebody may sit down in between.
         screen.yield_to_operator()
         screen.client.tap(*minimap_point(target.x, target.y))
+        done[0] = index + 1
         screen.pause(PACE)
     return None
 
@@ -183,8 +216,7 @@ def scan(
             if not mine:
                 continue
             try:
-                _open(screen, server)
-                cut_short = _sweep(screen, mine, from_corner=attempt > 0)
+                cut_short = _read(screen, server, mine, from_corner=attempt > 0)
                 if cut_short is not None:
                     problems.append(cut_short)
             except ScreenError as exc:

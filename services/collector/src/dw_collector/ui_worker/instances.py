@@ -139,6 +139,13 @@ def running_titles() -> list[str]:
     return [title for _, title in _players()]
 
 
+def player_pid(title: str) -> int | None:
+    """The process of the window `title` names, or None unless there is just one."""
+    windows = [Instance(title=name, pid=pid, endpoint="") for pid, name in _players()]
+    mine = _named(windows, title)
+    return mine[0].pid if len(mine) == 1 else None
+
+
 #: Where BlueStacks 5 keeps its instances and the names they were given.
 CONF = Path(r"C:\ProgramData\BlueStacks_nxt\bluestacks.conf")
 

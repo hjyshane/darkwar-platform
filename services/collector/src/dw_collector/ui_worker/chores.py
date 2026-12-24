@@ -184,6 +184,7 @@ class ChoreScreen(GotoScreen):
         self._stop_at = clock() + budget
         self._in_use = in_use
         self.hands_off = False
+        self._waited = 0.0
         #: Kept across attempts, so a second one finishes the run, not restarts it.
         self._refreshes = 0
 
@@ -195,6 +196,20 @@ class ChoreScreen(GotoScreen):
     def yield_to_operator(self) -> None:
         if (reason := self._in_use()) is not None:
             raise InUseError(reason)
+
+    def wait_for_operator(self, patience: float) -> None:
+        """Until nobody plays any more, or InUseError once this run has waited
+        `patience` seconds in all.
+
+        The time is given back: a run must not end for having waited politely.
+        """
+        while (reason := self._in_use()) is not None:
+            if self._waited >= patience:
+                raise InUseError(reason)
+            began = self._clock()
+            self._sleep(1.0)
+            self._waited += self._clock() - began
+            self._stop_at += self._clock() - began
 
     def frame(self) -> Frame:
         # Every tap follows a look, so stopping here stops all of them.

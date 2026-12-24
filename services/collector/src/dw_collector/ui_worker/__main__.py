@@ -17,7 +17,7 @@ import sqlite3
 import subprocess
 import sys
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -32,7 +32,7 @@ from dw_collector.envfile import load_env_file
 from dw_collector.storage.journal import Journal
 from dw_collector.ui_worker import gaps as gaps_mod
 from dw_collector.ui_worker import probe as probe_mod
-from dw_collector.ui_worker import profiles, scan_requests
+from dw_collector.ui_worker import profiles, scan_requests, touch
 from dw_collector.ui_worker import sweep as sweep_mod
 from dw_collector.ui_worker import zoom as zoom_mod
 from dw_collector.ui_worker.account_state import AccountState
@@ -1320,8 +1320,10 @@ def map_scan(
             wanted = [server for server in wanted if server not in fresh]
             if not wanted:
                 return
-            _wait_for_idle(wait_for_idle_seconds)
-            _do_map_scan(client, wanted, journal, state_dir / "ui-shots", verify_seconds)
+            with _scan_watch(wait_for_idle_seconds) as in_use:
+                _do_map_scan(
+                    client, wanted, journal, state_dir / "ui-shots", verify_seconds, in_use
+                )
     except sqlite3.OperationalError as exc:
         typer.echo(f"STOPPED: a chore has the screen, or the state files: {exc}", err=True)
         raise typer.Exit(code=1) from exc
@@ -1352,6 +1354,7 @@ def _do_map_scan(
     journal: Journal,
     shots: Path,
     verify_seconds: float,
+    in_use: Callable[[], str | None],
 ) -> None:
     from dw_collector.ui_worker import goto as goto_mod
     from dw_collector.ui_worker.chores import GRACE, ChoreScreen, InUseError, OutOfTimeError
@@ -1370,7 +1373,7 @@ def _do_map_scan(
 
     started = time.monotonic()
     screen = ChoreScreen(
-        client, shots=shots, budget=_map_scan_budget(datetime.now()), in_use=_in_use
+        client, shots=shots, budget=_map_scan_budget(datetime.now()), in_use=in_use
     )
     home = False
     try:
@@ -1418,6 +1421,33 @@ def _in_use() -> str | None:
         return None
     state = idle.contends()
     return None if state.is_idle else state.reason
+
+
+@contextmanager
+def _scan_watch(patience: float) -> Iterator[Callable[[], str | None]]:
+    """Why a scan has to leave the screen alone, for as long as this is open.
+
+    Only somebody playing on this very window counts (touch.py); a scan just
+    moves the camera, so whoever merely looks loses nothing. Where that window
+    cannot be watched, the routines' wider rule is kept.
+    """
+    watch = touch.watch(_window())
+    if watch is None:
+        _wait_for_idle(patience)
+        yield _in_use
+        return
+    with watch:
+        watch.begin()
+        yield watch.playing
+
+
+def _left_alone(seconds: float) -> bool:
+    """Whether the operator leaves the emulator within this long."""
+    try:
+        _wait_for_idle(seconds)
+    except typer.Exit:
+        return False
+    return True
 
 
 def _wait_for_idle(seconds: float) -> None:
@@ -1617,8 +1647,11 @@ def auto(
     client = AdbClient(policy=policy, serial=target, executable=adb)
     try:
         with _one_chore_at_a_time(_screen_lock(state_dir), wait):
-            _wait_for_idle(20.0)
-            state, ok = _do_auto(client, profile, state_dir, only, enable, scanning)
+            # The scans go on beside somebody using the PC; the routines do not.
+            left = _left_alone(20.0)
+            if not left and only is not None:
+                raise typer.Exit(code=1)
+            state, ok = _do_auto(client, profile, state_dir, only, enable, scanning, left)
         if state is not None and only is None:
             _due_scan(settings, window, adb, state_dir, tasks=not without_tasks)
         if scanning and state is not None:
@@ -1703,9 +1736,13 @@ def _do_auto(
     only: str | None,
     enable: str | None,
     scanning: bool,
+    left_alone: bool = True,
 ) -> tuple[AccountState | None, bool]:
     """Run what is due: the account's state, or None if the screen is not ours
-    to go on with, and whether every routine went well."""
+    to go on with, and whether every routine went well.
+
+    Not `left_alone`, nothing is run: the state is what the scans need.
+    """
     from dw_collector.ui_worker import account_state, game_client
     from dw_collector.ui_worker.auto import Turn, event_windows, lost_since, run_due
     from dw_collector.ui_worker.chores import GRACE, ChoreScreen, InUseError, OutOfTimeError
@@ -1738,6 +1775,8 @@ def _do_auto(
             tried_at=datetime.fromtimestamp(tried, tz=UTC) if tried else None,
             lost_since=datetime.fromtimestamp(lost, tz=UTC) if lost else None,
         )
+        if not left_alone:
+            return (state if why is None else None), True
         if why is not None:
             game_client.restart(client)
             history.succeeded("_restart", now.timestamp(), 0.0)
@@ -1887,11 +1926,13 @@ def _duel_map(
     from dw_collector.ui_worker.map_scan import go_home, scan
 
     problems: list[str] = []
-    with _one_chore_at_a_time(_screen_lock(state_dir), 5.0):
-        _wait_for_idle(20.0)
+    with (
+        _one_chore_at_a_time(_screen_lock(state_dir), 5.0),
+        _scan_watch(20.0) as in_use,
+    ):
         started, began = time.monotonic(), time.time()
         screen = ChoreScreen(
-            client, shots=state_dir / "ui-shots", budget=DUEL_MAP_BUDGET, in_use=_in_use
+            client, shots=state_dir / "ui-shots", budget=DUEL_MAP_BUDGET, in_use=in_use
         )
         try:
             _, problems = scan(screen, [server], lambda _: [])

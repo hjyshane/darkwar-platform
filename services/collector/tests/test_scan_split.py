@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ from dw_collector.ui_worker import chores as ch
 from dw_collector.ui_worker.goto import MAP_COMMAND
 from dw_collector.ui_worker.guard import AdbGuardError, AdbPolicy
 from dw_collector.ui_worker.map_scan import places
+from dw_collector.ui_worker.touch import PATIENCE_SECONDS
 from tests.test_map_scan import MapGame
 
 
@@ -102,11 +104,13 @@ def test_a_queued_routine_cannot_name_pagoda() -> None:
         executor.policy_for("Pagoda ")
 
 
-def test_a_scan_stops_the_moment_somebody_plays_and_leaves_the_screen(
+def test_a_scan_leaves_the_screen_to_somebody_who_plays_on(
     monkeypatch: pytest.MonkeyPatch, journal: Journal, tmp_path: Path
 ) -> None:
     game = MapGame()
-    monkeypatch.setattr(ch.time, "sleep", game.sleep)
+    monkeypatch.setattr(
+        ch, "ChoreScreen", partial(ch.ChoreScreen, sleep=game.sleep, clock=lambda: game.now)
+    )
     looks = {"n": 0}
     taps_when_taken: list[int] = []
     taps: list[tuple[int, int]] = []
@@ -121,11 +125,11 @@ def test_a_scan_stops_the_moment_somebody_plays_and_leaves_the_screen(
             taps_when_taken.append(len(taps))
         return "the emulator is in use"
 
-    monkeypatch.setattr(cli, "_in_use", in_use)
     monkeypatch.setattr(cli, "_map_scan_budget", lambda _now: 540.0)
     monkeypatch.setattr(ch.GotoScreen, "frame", lambda _self: game.look())
     with pytest.raises(typer.Exit):
-        cli._do_map_scan(game, [580], journal, tmp_path, 0.0)
+        cli._do_map_scan(game, [580], journal, tmp_path, 0.0, in_use)
+    assert game.now > PATIENCE_SECONDS
     assert taps_when_taken == [len(taps)]
     assert len(taps) > 5
 
