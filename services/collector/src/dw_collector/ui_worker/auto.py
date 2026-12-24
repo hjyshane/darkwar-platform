@@ -735,12 +735,35 @@ def lost_since(history: Schedule, now: float) -> float | None:
     return since if since and now - history.ready_at(LOST_AGAIN) <= SAME_LOSS else None
 
 
+#: These use or save energy and keep their order: what is claimed before a
+#: rally, and what the radar holds back from one.
+ENERGY_FIRST = ("alliance_help", "energy_claim", "radar_events", "zombie_rally")
+#: Due for this long, a routine goes before the others. Without it the last ones
+#: of the table waited for good behind those that filled every run (2026-12-24).
+LONG_DUE = 1800.0
+#: One that a whole run was not enough for lets the others go first for so long.
+TOO_LONG = 1800.0
+A_WHOLE_RUN = 120.0
+
+
+def _in_turn(history: Schedule, now: float) -> list[str]:
+    """The routines in the order to do them: the longest due first, then the table's."""
+    late = [
+        name
+        for name in ROUTINES
+        if name not in ENERGY_FIRST and now - history.ready_at(name) >= LONG_DUE
+    ]
+    late.sort(key=history.ready_at)
+    return late + [name for name in ROUTINES if name not in late]
+
+
 def run_due(
     turn: Turn, history: Schedule, clock: Callable[[], float], only: str | None = None
 ) -> list[Outcome]:
     """Do each allowed routine that is due, from the map and back to it."""
     outcomes: list[Outcome] = []
-    for name, routine in ROUTINES.items():
+    for name in _in_turn(history, clock()):
+        routine = ROUTINES[name]
         if name not in turn.account.routines or only not in (None, name):
             continue
         if only is None and not history.is_due(name, clock()):
@@ -760,10 +783,14 @@ def run_due(
             break
         if history.ready_at(LOST) != 0:
             history.succeeded(LOST, 0.0, 0.0)
+        whole = turn.screen.time_left() >= A_WHOLE_RUN
         try:
             done = routine(turn)
         except OutOfTimeError as exc:
-            # Not the routine's fault: it stays due and goes first next time.
+            # Not its fault if it began late: it stays due. With a run to itself
+            # it would do the same again, in front of everything else.
+            if whole:
+                history.succeeded(name, clock(), TOO_LONG)
             outcomes.append(Outcome(name, False, str(exc)))
             break
         except (AdbError, subprocess.TimeoutExpired) as exc:

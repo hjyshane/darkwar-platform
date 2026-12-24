@@ -316,7 +316,7 @@ def test_a_failing_routine_is_switched_off_and_the_next_still_runs(
 
     history, run = _due(tmp_path, monkeypatch, bad=broken, good=lambda _: auto.Done("", 0))
     for hour in range(3):
-        assert [o.ok for o in run(3600.0 * hour + 1)] == [False, True]
+        assert {o.name: o.ok for o in run(3600.0 * hour + 1)} == {"bad": False, "good": True}
     assert history.is_disabled("bad")
     assert [o.name for o in run(99_999)] == ["good"]
 
@@ -330,6 +330,34 @@ def test_running_out_of_time_is_not_held_against_a_routine(
     history, run = _due(tmp_path, monkeypatch, slow=slow, after=lambda _: auto.Done("", 0))
     assert [o.name for o in run(1)] == ["slow"]
     assert history.failures("slow") == 0
+
+
+def test_what_waited_long_goes_before_the_others(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """2026-12-24: the shelter's three came last in every run and never began."""
+    done = {name: lambda _: auto.Done("", 60) for name in ("zombie_rally", "mail", "acts", "gift")}
+    history, run = _due(tmp_path, monkeypatch, **done)
+    now = 100_000.0
+    for name, due in (("zombie_rally", 9000), ("mail", 60), ("acts", 2000), ("gift", 3000)):
+        history.succeeded(name, now, -due)
+    assert [o.name for o in run(now)] == ["gift", "acts", "zombie_rally", "mail"]
+
+
+def test_a_routine_that_a_whole_run_is_too_short_for_lets_the_others_go(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def slow(_: auto.Turn) -> auto.Done:
+        raise ch.OutOfTimeError("out of time")
+
+    history, run = _due(tmp_path, monkeypatch, slow=slow, after=lambda _: auto.Done("", 0))
+    assert [o.name for o in run(1)] == ["slow"]
+    assert [o.name for o in run(200)] == ["after"]
+    # Begun late, it only stays due.
+    monkeypatch.setattr(ch.ChoreScreen, "time_left", lambda _: auto.A_WHOLE_RUN - 1)
+    history.succeeded("slow", 300, 0)
+    assert [o.name for o in run(300)] == ["slow"]
+    assert history.is_due("slow", 300)
 
 
 def test_a_silent_emulator_ends_the_run_and_switches_nothing_off(
