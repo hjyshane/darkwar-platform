@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -160,6 +161,36 @@ def test_the_rewards_are_taken_once(monkeypatch: pytest.MonkeyPatch, history: Sc
     assert game.sent == [] and game.strays == []
 
 
+@pytest.mark.parametrize("late", [timedelta(minutes=20), timedelta(hours=2, minutes=57)])
+def test_the_rewards_need_neither_energy_nor_a_squad(
+    late: timedelta, monkeypatch: pytest.MonkeyPatch, history: Schedule
+) -> None:
+    """The fourth attack may take the last energy, minutes before the boss goes."""
+    game = Game(4)
+    game.out = dict.fromkeys((1, 2, 3), (120, 225, 50))
+    turn = _turn(game, monkeypatch, history, now=RESET + late, energy=0)
+    assert "took the rewards" in auto.season_boss(turn).detail
+
+
+def test_what_a_squad_cost_is_kept_when_the_next_one_fails(
+    monkeypatch: pytest.MonkeyPatch, history: Schedule
+) -> None:
+    turn = _turn(Game(0), monkeypatch, history, energy=100)
+    send = boss.attack
+
+    def once(screen: ch.ChoreScreen, *rest: Any) -> bool:
+        monkeypatch.setattr(boss, "attack", fails)
+        return send(screen, *rest)
+
+    def fails(*_: Any) -> bool:
+        raise ch.OutOfTimeError("out of time")
+
+    monkeypatch.setattr(boss, "attack", once)
+    with pytest.raises(ch.OutOfTimeError):
+        auto.season_boss(turn)
+    assert turn.state.energy is not None and turn.state.energy.now(NOW) == 90
+
+
 def test_the_boss_is_found_again_when_the_map_moved_on(
     monkeypatch: pytest.MonkeyPatch, history: Schedule
 ) -> None:
@@ -198,9 +229,9 @@ def test_no_squad_goes_that_would_come_too_late(
     late: timedelta, monkeypatch: pytest.MonkeyPatch, history: Schedule
 ) -> None:
     game = Game(0)
-    done = auto.season_boss(_turn(game, monkeypatch, history, now=RESET + late))
-    assert game.sent == [] and game.at == "map"
-    assert RESET + late + timedelta(seconds=done.next_in) > RESET + timedelta(days=1)
+    auto.season_boss(_turn(game, monkeypatch, history, now=RESET + late))
+    assert game.sent == []
+    assert history.ready_at(auto.BOSS_WAITS) <= (RESET + late).timestamp()
 
 
 def test_no_squad_leaves_on_the_kill_day(

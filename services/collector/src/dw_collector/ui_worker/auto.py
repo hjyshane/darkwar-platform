@@ -341,11 +341,13 @@ def season_boss(turn: Turn) -> Done:
     """The day's four attacks on the season's boss, in its hours after the reset.
 
     The page's count decides, not the squads sent: one that came too late is not
-    on it. It goes before the radar and rallies, which have the rest of the day.
+    on it. It is read before anything a squad needs is asked for, or the fourth
+    attack could leave no energy to come back with for the rewards. This goes
+    before the radar and rallies, which have the rest of the day.
     """
     now, energy, history = turn.now, turn.state.energy, turn.history
     leaves = day_start(now) + BOSS_STANDS
-    if now >= leaves - BOSS_LAST_CALL:
+    if now >= leaves:
         return Done("its hours after the reset are over", _tomorrow(now))
     if (why := rally_blocked(now, turn.windows)) is not None:
         return Done(f"not now: {why}", 900)
@@ -357,17 +359,21 @@ def season_boss(turn: Turn) -> Done:
         history.succeeded(BOSS_WAITS, now.timestamp(), until)
         return Done(detail, seconds)
 
-    if (left := energy.now(now)) < BOSS_ENERGY:
-        return wait(f"energy about {left:.0f}", (BOSS_ENERGY - left) * energy.seconds_each)
     frame = turn.screen.frame()
     home = [s.number for s in turn.account.squads if not squad_is_out(frame, s.number)]
-    if not home:
-        return wait("every squad is out", 120)
     count = boss.open_card(turn.screen)
     if count is not None and count >= BOSS_ATTACKS_A_DAY:
         history.succeeded(BOSS_WAITS, now.timestamp(), 0.0)
         took = ", took the rewards" if boss.claim(turn.screen) else ""
         return Done(f"all {BOSS_ATTACKS_A_DAY} are done{took}", _tomorrow(now))
+    if now >= leaves - BOSS_LAST_CALL:
+        history.succeeded(BOSS_WAITS, now.timestamp(), 0.0)
+        # One on its way may still make it four.
+        return Done("too late to send another", 60)
+    if (left := energy.now(now)) < BOSS_ENERGY:
+        return wait(f"energy about {left:.0f}", (BOSS_ENERGY - left) * energy.seconds_each)
+    if not home:
+        return wait("every squad is out", 120)
     boss.go(turn.screen)
     # Not read, so one at a time: a fifth would cost energy for nothing.
     most = BOSS_ATTACKS_A_DAY - count if count is not None else 1
@@ -376,13 +382,14 @@ def season_boss(turn: Turn) -> Done:
         if energy.now(now) < BOSS_ENERGY:
             break
         picked = partial(squad_is_picked, squad=number)
-        if not boss.attack(turn.screen, PORTRAITS[number], picked):
-            # The journal was behind: what we took for energy had been spent.
-            energy = Energy(0, now, energy.seconds_each)
+        went = boss.attack(turn.screen, PORTRAITS[number], picked)
+        # Refused, the journal was behind: what we took for energy had been spent.
+        energy = energy.spend(BOSS_ENERGY, now) if went else Energy(0, now, energy.seconds_each)
+        # At once: the next squad may fail, and this one's energy is gone.
+        turn.state = replace(turn.state, energy=energy)
+        if not went:
             break
-        energy = energy.spend(BOSS_ENERGY, now)
         sent.append(str(number))
-    turn.state = replace(turn.state, energy=energy)
     was = "?" if count is None else count
     return wait(f"was {was}/{BOSS_ATTACKS_A_DAY}; sent {', '.join(sent) or 'none'}", BOSS_COUNTS)
 
