@@ -45,9 +45,12 @@ DOG_BEFORE_RESET = timedelta(hours=2)
 
 def dog_time(now: datetime) -> bool:
     """Whether the radar's dog may be called now; once a day it brings ten events."""
-    if not saving_radar(now):
-        return True
-    return day_start(now) + timedelta(days=1) - now <= DOG_BEFORE_RESET
+    return not saving_radar(now) or now >= dog_opens(now)
+
+
+def dog_opens(now: datetime) -> datetime:
+    """When a day that saves lets the dog be called."""
+    return day_start(now) + timedelta(days=1) - DOG_BEFORE_RESET
 
 
 #: The day's top duel chest. The owner calls it 2M; the event gives the figure.

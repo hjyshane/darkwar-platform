@@ -65,6 +65,8 @@ CAMPS = {1: "fighter", 8: "shooter", 9: "rider"}
 RESEARCH = 6
 #: These name no alliance; every login brings them, its own alliance's.
 ALLIANCE_TIMES = (SIEGE, FRANKIE, SEASON_WAR)
+#: These name no account, and are the one's that is logged in.
+PERSONAL = (ILL, *AUTO_JOIN, BOSS_ATTACKS, HERO_USED, CAR)
 COMMANDS = (
     *LOGINS,
     ENERGY,
@@ -338,14 +340,15 @@ def fold(
     #: Our alliance, and that of the account which logged in last.
     alliance: object = None
     speaking: object = None
+    speaker: str | None = None
     for command, at, text in rows:
         payload = json.loads(text)
         if not isinstance(payload, dict):
             continue
         if command in LOGINS:
             user = payload.get("user") or {}
-            speaking = user.get("allianceId")
-            if str(user.get("uid")) == uid:
+            speaking, speaker = user.get("allianceId"), str(user.get("uid"))
+            if speaker == uid:
                 alliance = speaking
                 state = _login(state, at, payload, seconds_each)
         elif command == ENERGY:
@@ -363,12 +366,12 @@ def fold(
             if loose is not None and at - loose[0] <= TOGETHER:
                 state = replace(state, energy=loose[1], energy_seen_at=at)
                 loose = None
-        elif (
-            command in (*ALLIANCE_TIMES, ILL, *AUTO_JOIN, BOSS_ATTACKS, HERO_USED, CAR)
-            and speaking != alliance
+        elif (command in ALLIANCE_TIMES and speaking != alliance) or (
+            command in PERSONAL and speaker not in (None, uid)
         ):
-            # Another alliance's account was the last to log in: its times, not
-            # ours. Ours stay as they were, and our next login brings them anew.
+            # Another alliance's account, or for what is personal any other one,
+            # was the last to log in: its news, not ours. Ours stay as they were,
+            # and our next login brings them anew.
             continue
         elif command == ACT_USED:
             # Names nobody. Another account's only holds ours back for a while.

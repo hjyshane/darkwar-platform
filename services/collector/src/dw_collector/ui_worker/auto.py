@@ -43,6 +43,7 @@ from dw_collector.ui_worker.planner import (
     Energy,
     Window,
     day_start,
+    dog_opens,
     dog_time,
     first_pet_may_be_used,
     grades_wanted,
@@ -357,12 +358,16 @@ def radar_events(turn: Turn) -> Done:
     if tally.done and state.energy is not None:
         turn.state = replace(turn.state, energy=state.energy.spend(tally.spent, now))
     if turn.history is not None:
-        hold = 1800.0 if tally.why == radar.OUT_OF_ENERGY else 0.0
+        # Cut off at a turn's most, the rest still needs its energy too.
+        more = tally.left > 0 and len(tally.done) >= RADAR_A_TURN
+        hold = 1800.0 if more or tally.why == radar.OUT_OF_ENERGY else 0.0
         turn.history.succeeded(RADAR_WAITS, now.timestamp(), hold)
     refill = day_start(now)
     while refill <= now:
         refill += timedelta(hours=8)
-    wait = (refill - now).total_seconds() + 60
+    # The dog's hours on a saving day end with the refill at the reset.
+    due = refill if dog_time(now) else min(refill, dog_opens(now))
+    wait = (due - now).total_seconds() + 60
     if tally.why is not None:
         wait = min(wait, 3 * 3600.0 if tally.why == radar.LOST else 900.0)
         did.append(tally.why)

@@ -185,6 +185,29 @@ def test_the_dog_waits_for_the_end_of_a_saving_day() -> None:
     assert dog_time(WEDNESDAY.replace(hour=0) + timedelta(days=1, minutes=30))
 
 
+def test_a_saving_day_looks_again_when_the_dog_may_be_called(tmp_path: Path) -> None:
+    # After the last refill, 18:00 UTC; the next one is the reset's, too late.
+    evening = WEDNESDAY.replace(hour=20, minute=0)
+    done = auto.radar_events(_turn(RadarGame([], dog=True), evening, tmp_path))
+    assert dog_time(evening + timedelta(seconds=done.next_in))
+    assert done.next_in == 4 * 3600 + 60
+
+
+def test_rallies_wait_while_more_events_are_left_than_one_turn_does(tmp_path: Path) -> None:
+    pins: list[list[object]] = [
+        ["blue", (150 + 150 * n, 700), "help", False] for n in range(auto.RADAR_A_TURN + 2)
+    ]
+    game = RadarGame(pins)
+    turn = _turn(game, THURSDAY, tmp_path)
+    auto.radar_events(turn)
+    assert len(game.did) == auto.RADAR_A_TURN
+    assert auto.rally(turn).detail == "the energy goes to the radar first"
+    game.at = "map"
+    auto.radar_events(turn)
+    assert turn.history is not None
+    assert turn.history.ready_at(auto.RADAR_WAITS) <= THURSDAY.timestamp()
+
+
 def test_without_energy_rallies_wait_for_the_radar(tmp_path: Path) -> None:
     game = RadarGame(_pins())
     turn = _turn(game, WEDNESDAY, tmp_path)

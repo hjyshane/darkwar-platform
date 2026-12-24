@@ -317,6 +317,24 @@ def test_event_times_are_taken_only_after_a_login_of_our_alliance() -> None:
     assert fold(rows, ME, 273.0).siege_start == NOON + timedelta(hours=2)
 
 
+def test_what_is_personal_is_taken_only_from_our_own_login() -> None:
+    def joins(hours: int) -> dict[str, Any]:
+        return {"endTime": int((NOON + timedelta(hours=hours)).timestamp() * 1000)}
+
+    command = "user.create.auto.join.team"
+    rows = [
+        _row("init", 0, {"user": {"uid": ME, "allianceId": "ours"}}),
+        _row(command, 1, joins(3)),
+        # An ally's account, reached by the same journal.
+        _row("init", 60, {"user": {"uid": OTHER, "allianceId": "ours"}}),
+        _row(command, 61, joins(12)),
+        _row("zombie.ill.resident", 62, {"residentArr": [{"status": 1}]}),
+    ]
+    state = fold(rows, ME, 273.0)
+    assert state.auto_join_until == NOON + timedelta(hours=3)
+    assert state.ill_at is None
+
+
 def test_an_act_used_by_hand_is_known_from_the_journal() -> None:
     def ms(minutes: int) -> int:
         return int((NOON + timedelta(minutes=minutes)).timestamp() * 1000)
