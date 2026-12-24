@@ -14,7 +14,7 @@ Boomer (a different fight), the combat pet skills, any price.
 from __future__ import annotations
 
 import subprocess
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from functools import partial
@@ -55,6 +55,7 @@ from dw_collector.ui_worker.planner import (
     top_up_starts,
     topping_up,
 )
+from dw_collector.ui_worker.profiles import Rule
 
 log = structlog.get_logger()
 
@@ -153,6 +154,8 @@ class Turn:
     #: Squads that must stay home, and when.
     windows: Sequence[Window] = field(default_factory=tuple)
     history: Schedule | None = None
+    #: When each may run, as chosen in the control program (profiles.py).
+    rules: Mapping[str, Rule] = field(default_factory=dict)
 
 
 Routine = Callable[[Turn], Done]
@@ -856,6 +859,20 @@ def _in_turn(history: Schedule, now: float) -> list[str]:
     return late + [name for name in ROUTINES if name not in late]
 
 
+def may_run(history: Schedule, name: str, rule: Rule, now: float) -> bool:
+    """Whether `rule` lets the job run now; its own timing decides after that.
+
+    A time that was reserved makes it due, whatever it said of itself before.
+    """
+    local = datetime.fromtimestamp(now)
+    if (opened := rule.opened(local)) is not None:
+        mark = f"_opened_{name}"
+        if history.ready_at(mark) < opened.timestamp():
+            history.make_due(name)
+            history.succeeded(mark, opened.timestamp(), 0.0)
+    return rule.may_run(local)
+
+
 def run_due(
     turn: Turn, history: Schedule, clock: Callable[[], float], only: str | None = None
 ) -> list[Outcome]:
@@ -863,7 +880,10 @@ def run_due(
     outcomes: list[Outcome] = []
     for name in _in_turn(history, clock()):
         routine = ROUTINES[name]
-        if name not in turn.account.routines or only not in (None, name):
+        rule = turn.rules.get(name) or Rule(on=name in turn.account.routines)
+        if only not in (None, name):
+            continue
+        if only is None and not may_run(history, name, rule, clock()):
             continue
         if only is None and not history.is_due(name, clock()):
             continue
@@ -902,7 +922,8 @@ def run_due(
             if history.failed(name, clock(), str(exc)):
                 log.warning("auto.switched_off", name=name)
             continue
-        history.succeeded(name, clock(), done.next_in)
+        next_in = done.next_in if rule.every is None else rule.every * 60.0
+        history.succeeded(name, clock(), next_in)
         outcomes.append(Outcome(name, True, done.detail))
     return outcomes
 
@@ -917,6 +938,7 @@ __all__ = [
     "duel_opponents",
     "event_windows",
     "lost_since",
+    "may_run",
     "next_duel_map",
     "run_due",
 ]

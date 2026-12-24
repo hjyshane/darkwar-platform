@@ -30,7 +30,9 @@ import re
 import shutil
 import subprocess
 import time
+from collections.abc import Collection
 from dataclasses import dataclass
+from pathlib import Path
 
 #: The window title BlueStacks puts on the collector's instance. Unlike a
 #: port, this is chosen by the operator and does not move.
@@ -57,21 +59,33 @@ COLLECTOR_WINDOWS: dict[str, str] = {
 #: Moving the map camera is all automation does there (ADR-0003).
 SCAN_ONLY = frozenset({"pagoda"})
 #: The `dw-ui-worker` commands such a window accepts.
-SCAN_ONLY_COMMANDS = frozenset({"devices", "screenshot", "map-scan"})
+SCAN_ONLY_COMMANDS = frozenset({"devices", "screenshot", "map-scan", "account-scan"})
+
+#: The main account's window. It cannot be entered in the control program
+#: either: ADR-0003 and FR-COL-010 keep automation off it.
+NEVER = ("wonderedoffduck",)
+
+
+def is_main(title: str) -> bool:
+    return any(name in title.strip().lower() for name in NEVER)
 
 
 def is_scan_only(title: str) -> bool:
     return title.strip().lower() in SCAN_ONLY
 
 
-def automatable(title: str) -> str:
+def automatable(title: str, also: Collection[str] = ()) -> str:
     """The allowlisted window title for `title`, or ValueError.
+
+    `also` are the windows the owner entered in the control program on this PC
+    (profiles.py). Only the commands run on this PC pass them; the queue from
+    the cloud does not, so a row there still reaches the listed windows alone.
 
     Normalised the way `_is_collector` compares, so "LostIdas " and
     "lostidas" name the same window.
     """
     key = title.strip().lower()
-    if key not in COLLECTOR_WINDOWS:
+    if not key or is_main(key) or (key not in COLLECTOR_WINDOWS and key not in also):
         allowed = ", ".join(sorted(COLLECTOR_WINDOWS))
         msg = f"window {title!r} is not a scanning instance (allowed: {allowed})"
         raise ValueError(msg)
@@ -118,6 +132,26 @@ def _players() -> list[tuple[int, str]]:
         # "Image Name","PID",...,"Window Title" — the title is last.
         found.append((int(parts[1]), parts[-1].strip('"')))
     return found
+
+
+def running_titles() -> list[str]:
+    """The windows open now, as the operator sees them."""
+    return [title for _, title in _players()]
+
+
+#: Where BlueStacks 5 keeps its instances and the names they were given.
+CONF = Path(r"C:\ProgramData\BlueStacks_nxt\bluestacks.conf")
+
+
+def installed(conf: Path = CONF) -> dict[str, str]:
+    """The window titles of this PC's instances, open or not, and what BlueStacks
+    calls each. Empty where that cannot be read."""
+    try:
+        text = conf.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {}
+    found = re.findall(r'^bst\.instance\.(\w+)\.display_name="(.*)"\s*$', text, re.MULTILINE)
+    return {title.strip(): name for name, title in found if title.strip()}
 
 
 def _listening_ports(pid: int) -> list[int]:
@@ -176,6 +210,15 @@ def _is_collector(title: str, collector_title: str) -> bool:
     return collector_title.strip().lower() in title.strip().lower()
 
 
+def _named(instances: list[Instance], title: str) -> list[Instance]:
+    """The windows `title` names: the one called just that, else any that has it.
+
+    With windows of the owner's own naming, "farm" and "farm 2" may both run.
+    """
+    exact = [i for i in instances if i.title.strip().lower() == title.strip().lower()]
+    return exact or [i for i in instances if _is_collector(i.title, title)]
+
+
 def collector_and_others(
     instances: list[Instance], *, collector_title: str = COLLECTOR_WINDOW
 ) -> tuple[str | None, frozenset[str]]:
@@ -189,8 +232,8 @@ def collector_and_others(
     Everything not the collector is denied, so the denylist needs no file and
     cannot go stale: a new instance is on it the moment it is running.
     """
-    mine = [i for i in instances if _is_collector(i.title, collector_title)]
-    others = frozenset(i.endpoint for i in instances if not _is_collector(i.title, collector_title))
+    mine = _named(instances, collector_title)
+    others = frozenset(i.endpoint for i in instances if i not in mine)
     if len(mine) != 1:
         return None, others
     return mine[0].endpoint, others
@@ -199,8 +242,9 @@ def collector_and_others(
 def describe(instances: list[Instance], *, collector_title: str = COLLECTOR_WINDOW) -> list[str]:
     """One line per instance, for a human deciding whether to trust this."""
     lines: list[str] = []
+    mine = _named(instances, collector_title)
     for item in sorted(instances, key=lambda i: i.endpoint):
-        role = "COLLECTOR" if _is_collector(item.title, collector_title) else "denied"
+        role = "COLLECTOR" if item in mine else "denied"
         lines.append(f"  {item.endpoint:20} pid {item.pid:<7} {role:10} {item.title!r}")
     return lines
 
