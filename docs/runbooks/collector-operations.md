@@ -493,6 +493,29 @@ foreach ($n in 'DarkWar-Ingest','DarkWar-Sync') { Start-ScheduledTask -TaskName 
 **스케줄에 걸지 않았다.** 0070이 클라우드 쪽에서 같은 판단을 했다 — 켜기 전에
 숫자를 먼저 본다.
 
+### 지우지 않고 다른 드라이브로 옮기기 (`archive-journal`)
+
+`prune-journal`은 지우기만 한다. `archive-journal`은 기간이 지난 기록을 다른
+드라이브로 **복사하고, 다시 읽어 맞는지 보고, 그다음에 저널에서 지운다.**
+작게 나눠 처리하므로 수집을 멈추지 않고 돌린다.
+
+```powershell
+uv run --no-sync dw-collector archive-journal --archive-dir "D:/DW_archive" --db "C:/DW_data/live.db"
+```
+
+매일 05:30에 돌게 등록하려면 관리자 PowerShell에서:
+
+```powershell
+.\scripts\windows\register-archive-journal.ps1 -ArchiveDir D:\DW_archive
+```
+
+- 캡처 날짜(UTC)마다 `journal-YYYY-MM-DD.db` 하나. 저널과 같은 스키마다.
+- 기본 14일을 남긴다. 아직 클라우드에 안 간 관측은 `held back`으로 남는다.
+- **드라이브가 빠져 있으면 아무것도 안 지우고 실패한다**(종료 코드 1). 다음 날 이어서 한다.
+- 저널 파일은 줄지 않는다. 빈 자리를 다시 쓰므로 더 커지지 않을 뿐이다.
+- 옮긴 뒤 원본 기록은 **그 드라이브 한 곳에만** 있다.
+- 로그: `C:\DW_data\logs\archive-journal.log`
+
 ---
 
 ## 5-3. 이미 모은 것으로 무엇을 채울 수 있나 (`survey`)
@@ -552,7 +575,7 @@ uv run --no-sync dw-collector survey `
 | `docker: command not found` | Docker Desktop이 안 떠 있다 | Docker Desktop을 켜고 다시 |
 | `outbox={'dead_letter': N}` | 여러 번 실패해 포기한 항목 | 원인 고친 뒤 `retry-outbox --dead-letters` |
 | `held back: N` (prune) | 그 관측의 행이 아직 클라우드에 안 갔다 | `sync` 먼저. N이 계속 크면 outbox가 막힌 것 |
-| 저널이 계속 커짐 | 자동으로 줄이는 장치가 없다 | 5-2 `prune-journal` |
+| 저널이 계속 커짐 | `DarkWar-ArchiveJournal`이 없거나 실패 중 | 5-2 `archive-journal`, 그 로그 |
 | `ingest.log`에 `LOCKED ... retrying` | 다른 프로세스(dw-sync·prune)가 저널에 쓰는 중 | 정상, 기다리면 풀린다. 몇 분 넘게 이어지면 4-3 |
 | 작업이 `Ready`, `LastTaskResult` 1, 로그 끝이 traceback | 워커가 죽었는데 되살리는 트리거가 무장 안 됨 | 4-3 `NextRunTime` 확인 |
 | `sync.log`에 `sync.journal_locked` | ingest가 저널에 쓰는 중이라 그 드레인을 건너뜀 | 정상. 다음 드레인이 같은 행을 다시 보낸다(중복은 클라우드가 무시) |

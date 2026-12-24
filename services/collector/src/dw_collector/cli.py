@@ -32,6 +32,7 @@ from dw_collector.protocol.pcapng import (
     snapshot_streams,
 )
 from dw_collector.request_log import with_request
+from dw_collector.storage.archive import archive_journal
 from dw_collector.storage.journal import Journal, is_locked
 from dw_collector.sync.worker import DrainStats, SyncConfig, SyncWorker
 
@@ -477,6 +478,46 @@ def prune_journal(
         # vacuuming without deleting first had reclaimed nothing, and deleting
         # without vacuuming afterwards reclaims nothing either.
         typer.echo("the file is the same size until --vacuum; the pages are on the free list")
+
+
+@app.command("archive-journal")
+def archive_journal_command(
+    archive_dir: Annotated[
+        Path, typer.Option(help="existing directory on another drive; one file per capture day")
+    ],
+    db: Annotated[Path | None, _DB_OPTION] = None,
+    keep_days: Annotated[
+        int, typer.Option(min=1, help="keep observations captured within this many days")
+    ] = 14,
+    max_minutes: Annotated[
+        float, typer.Option(help="stop after this long; the next run carries on")
+    ] = 60,
+) -> None:
+    """Move old journal history to another drive, day by day.
+
+    Copies, reads the copy back, then deletes, in short batches, so it runs
+    beside the collector. The journal file does not shrink; the freed pages are
+    reused, so run daily it stops growing. Exits 1 without deleting anything
+    when the drive is missing or the copy does not match.
+    """
+    cutoff = datetime.now(tz=UTC) - timedelta(days=keep_days)
+    path = _db_path(db)
+    typer.echo(f"journal={path} archive={archive_dir} cutoff={cutoff.isoformat()}")
+    try:
+        report = archive_journal(path, archive_dir, older_than=cutoff, max_seconds=max_minutes * 60)
+    except (OSError, RuntimeError, sqlite3.Error) as exc:
+        # Batches already moved are safe in both places' terms: each was
+        # copied before it was deleted. The next run starts where this ended.
+        typer.echo(f"FAILED: {type(exc).__name__}: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(
+        f"moved: {report.observations} observations, {report.normalized_rows} rows,"
+        f" {report.requests} requests, to {len(report.days)} day files"
+    )
+    typer.echo(f"removed: {report.delivered_outbox} delivered outbox entries")
+    if report.held_back:
+        typer.echo(f"held back: {report.held_back} observations still have undelivered rows")
+    typer.echo("finished" if report.finished else "stopped at --max-minutes; more is left")
 
 
 @app.command("journal-summary")
