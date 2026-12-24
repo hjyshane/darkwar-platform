@@ -13,7 +13,7 @@ from dw_collector.ui_worker import auto, dots, season
 from dw_collector.ui_worker import chores as ch
 from dw_collector.ui_worker.account_state import AccountState, Treasure
 from dw_collector.ui_worker.accounts import Account
-from dw_collector.ui_worker.goto_screen import BACK_ARROW, Look, ScreenError
+from dw_collector.ui_worker.goto_screen import BACK_ARROW, Look
 from dw_collector.ui_worker.planner import Energy
 from dw_collector.ui_worker.shelter import ENERGY_UP
 from tests.test_ui_dots import AT, ICONS, Game, View, _corner
@@ -142,7 +142,7 @@ def test_a_treasure_is_scouted_and_a_refusal_is_not_taken_for_one(
         return season.explore(game.screen(), 580, _spot(1, 410), may_light=True)
 
     assert explore("map") == season.SCOUTED
-    assert explore("site") == season.REFUSED
+    assert explore("site") == season.NOBODY_FREE
     assert explore("energy") == season.NO_ENERGY
 
 
@@ -163,8 +163,7 @@ def test_a_lantern_gets_a_squad_beside_it_and_never_the_shelter(
     assert len(game.taps) == 1
     # The ground beside it taken: no March to press, so nothing is.
     game = _site(monkeypatch, season.LANTERN, go={("site", _tap(season.AWAY)): "map"})
-    with pytest.raises(ScreenError, match="march_here"):
-        season.explore(game.screen(), 580, _spot(1, 410), may_light=True)
+    assert season.explore(game.screen(), 580, _spot(1, 410), may_light=True) == season.BLOCKED
 
 
 def test_three_treasures_a_day_and_a_lantern_is_lit_before_it_is_scouted(
@@ -182,7 +181,7 @@ def test_three_treasures_a_day_and_a_lantern_is_lit_before_it_is_scouted(
     offers = iter([None, None, (1, season.REFUSED), None, (0, season.SCOUTED)])
     monkeypatch.setattr(season, "shared", lambda _screen, _tried: next(offers, None))
     monkeypatch.setattr(season, "explore", explore)
-    monkeypatch.setattr(season, "call_home", lambda _screen: home.append("called"))
+    monkeypatch.setattr(season, "call_home", lambda _screen: home.append("called") or True)
     history = Schedule(tmp_path / "history.db")
     turn = auto.Turn(
         Game({"map": View(ICONS)}, {}).screen(),
@@ -208,6 +207,65 @@ def test_three_treasures_a_day_and_a_lantern_is_lit_before_it_is_scouted(
     assert home == ["called"]
     assert turn.state.energy is not None
     assert turn.state.energy.now(NOW) == 85
+    history.close()
+
+
+def _scouting(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, came: str) -> auto.Turn:
+    monkeypatch.setattr(season, "shared", lambda *_: None)
+    monkeypatch.setattr(season, "explore", lambda *_a, **_k: came)
+    return auto.Turn(
+        Game({"map": View(ICONS)}, {}).screen(),
+        Account("collector", ME, 580),
+        AccountState(energy=Energy(100, NOW), home=(400, 400), treasures=(_spot(1, 410),)),
+        NOW,
+        history=Schedule(tmp_path / "history.db"),
+    )
+
+
+@pytest.mark.parametrize(
+    ("came", "rests"),
+    [(season.NOBODY_FREE, False), (season.BLOCKED, True), (season.REFUSED, True)],
+)
+def test_a_spot_is_given_up_for_its_own_fault_only(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, came: str, rests: bool
+) -> None:
+    turn = _scouting(monkeypatch, tmp_path, came)
+    auto.treasure_scout(turn)
+    assert turn.history is not None
+    assert (turn.history.ready_at("_spot_1") > 0) is rests
+    turn.history.close()
+
+
+def test_treasures_that_ended_do_not_count_for_today(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    turn = _scouting(monkeypatch, tmp_path, season.SCOUTED)
+    old = tuple(
+        replace(_spot(n, 420, people=(ME,)), ends=NOW - timedelta(hours=2)) for n in (2, 3, 4)
+    )
+    turn.state = replace(turn.state, treasures=(*turn.state.treasures, *old))
+    assert auto.treasure_scout(turn).detail == "scouted (410, 400)"
+    assert turn.history is not None
+    turn.history.close()
+
+
+def test_a_squad_at_a_lantern_is_called_home_when_the_day_is_done(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    turn = _scouting(monkeypatch, tmp_path, season.LIGHTING)
+    history = turn.history
+    assert history is not None
+    called: list[int] = []
+    monkeypatch.setattr(season, "call_home", lambda _screen: called.append(1) or True)
+    assert "sent a squad" in auto.treasure_scout(turn).detail
+    for n in range(1, 4):
+        history.succeeded(f"_treasure_{n}", NOW.timestamp(), 86400)
+    assert "still out" in auto.treasure_scout(turn).detail
+    assert called == []
+    turn.now = NOW + timedelta(minutes=5)
+    assert auto.treasure_scout(turn).detail == "today's treasures are done"
+    auto.treasure_scout(turn)
+    assert called == [1]
     history.close()
 
 

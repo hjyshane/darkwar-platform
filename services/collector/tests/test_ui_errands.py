@@ -32,12 +32,14 @@ class Game:
         refreshes: tuple[str, ...] = (),
         finished: int = 0,
         heroes: int = 9,
+        away: int | None = None,
         looks: dict[str, list[Look]] | None = None,
         grey: frozenset[Look] = frozenset(),
         steps: dict[tuple[str, Look], str] | None = None,
     ) -> None:
         self.offers, self.refreshes = list(offers), list(refreshes)
         self.finished, self.heroes = finished, heroes
+        self.away, self.picked = away, 0  # the row whose heroes are out
         self.extra, self.grey, self.steps = looks or {}, grey, steps or {}
         self.at, self.now = "map", 0.0
         self.sent: list[str] = []
@@ -69,7 +71,7 @@ class Game:
 
     def is_grey(self, look: Look) -> bool:
         if look is errands.QUICK_DEPLOY:
-            return self.heroes == 0
+            return self.heroes == 0 or self.picked == self.away
         return look in self.grey or (look is errands.DISPATCH and self.at == "mission")
 
     def _box(self, look: Look, corner: tuple[int, int]) -> tuple[int, int, int, int]:
@@ -114,6 +116,8 @@ class Game:
         elif on is errands.CALL_GO:
             row = min(range(len(ROWS)), key=lambda n: abs(ROWS[n] - y))
             self.picked, self.at = row - self.finished, "mission"
+        elif self.at == "mission" and (x, y) == ch.ABOVE_MISSION:
+            self.at = "map"
         elif on is errands.QUICK_DEPLOY and self.heroes:
             self.at = "ready"
         elif on is errands.DISPATCH and self.at == "ready":
@@ -163,6 +167,13 @@ def test_a_mission_waits_for_its_heroes_and_no_order_is_spent() -> None:
     detail, wait = game.run(lambda s: errands.calls(s, SA))
     assert "heroes" in detail and wait == 1200
     assert game.sent == [] and len(game.refreshes) == 1
+
+
+def test_a_mission_whose_heroes_are_away_does_not_hold_up_the_next() -> None:
+    game = Game(offers="AS", away=0)
+    came, _ = game.run(lambda screen: errands.calls(screen, SA))
+    assert game.sent == ["S"] and game.strays == []
+    assert "heroes" in came
 
 
 def test_a_letter_of_no_known_colour_is_not_sent() -> None:

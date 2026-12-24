@@ -85,6 +85,12 @@ RADAR_WAITS = "_radar_waits"
 ILL_FOR = timedelta(hours=2)
 #: Since when the map could not be reached; 0 while it can.
 LOST = "_lost"
+#: When it was last missed. Runs that never looked say nothing about the map, so
+#: misses farther apart than this are not one loss.
+LOST_AGAIN = "_lost_again"
+SAME_LOSS = 600.0
+#: When the squad that lights a lantern gets there; 0 while there is none.
+SQUAD_OUT = "_squad_out"
 
 MAGNIFIER = Look("auto_magnifier", (0, 1490, 110, 1600))
 SEARCH = Look("auto_search", (640, 1750, 1070, 1860))
@@ -417,7 +423,8 @@ def rally(turn: Turn) -> Done:
             # The journal was behind: what we took for energy had been spent.
             turn.state = replace(turn.state, energy=Energy(0, turn.now, energy.seconds_each))
             did = f"sent {', '.join(sent) or 'none'}; the game says the energy is short"
-            return Done(did, RALLY_ENERGY * energy.seconds_each)
+            # At nothing, the next run opens bags, where they may be used.
+            return Done(did, 60 if bags else RALLY_ENERGY * energy.seconds_each)
         energy = energy.spend(RALLY_ENERGY, turn.now)
         turn.state = replace(turn.state, energy=energy)
         sent.append(f"{squad.number} at Lv.{squad.level}")
@@ -574,9 +581,12 @@ def treasure_scout(turn: Turn) -> Done:
     at = now.timestamp()
     slots = [f"_treasure_{n}" for n in range(1, season.LARGE_A_DAY + 1)]
     free = [slot for slot in slots if history.ready_at(slot) <= at]
-    by_hand = sum(turn.account.uid in s.people for s in turn.state.treasures)
+    # Ended ones are kept for a day, and may be yesterday's.
+    by_hand = sum(turn.account.uid in s.people and s.ends > now for s in turn.state.treasures)
     if not free or by_hand >= season.LARGE_A_DAY:
-        return Done("today's treasures are done", _tomorrow(now))
+        if (wait := _squad_home(turn, history)) > 0:
+            return Done("today's treasures are done, a squad is still out", wait)
+        return Done("today's treasures are done", 2 * 3600 if free else _tomorrow(now))
 
     def scouted(where: str) -> Done:
         history.succeeded(free[0], at, _tomorrow(now))
@@ -588,11 +598,26 @@ def treasure_scout(turn: Turn) -> Done:
         card, came = offer
         if came == season.SCOUTED:
             return scouted("one an ally shared")
-        if came == season.NO_ENERGY:
+        if came in (season.NO_ENERGY, season.NOBODY_FREE):
             return Done(came, 900)
         tried.add(card)
         to_map(turn.screen)
     return _from_the_maps(turn, history, scouted)
+
+
+def _squad_home(turn: Turn, history: Schedule) -> float:
+    """Call the squad at a lantern home once it is there: 0, or when to look again."""
+    at, there = turn.now.timestamp(), history.ready_at(SQUAD_OUT)
+    if there == 0:
+        return 0.0
+    if at < there:
+        return there - at + 20
+    to_map(turn.screen)
+    # Not seen for long: somebody called it, or it was beaten home.
+    if not season.call_home(turn.screen) and at - there < 900:
+        return 120.0
+    history.succeeded(SQUAD_OUT, 0.0, 0.0)
+    return 0.0
 
 
 def _from_the_maps(turn: Turn, history: Schedule, scouted: Callable[[str], Done]) -> Done:
@@ -604,22 +629,26 @@ def _from_the_maps(turn: Turn, history: Schedule, scouted: Callable[[str], Done]
     if rally_blocked(now, turn.windows) is not None:
         spots = tuple(s for s in spots if not s.unlit)  # squads stay home
     spot = season.next_spot(spots, home, turn.account.uid, now, resting)
+    lit = spot is not None and history.ready_at(f"_lit_{spot.uuid}") > at
+    # Its lantern is no longer the one to go to.
+    if not lit and (wait := _squad_home(turn, history)) > 0:
+        return Done("a squad is still out at a lantern", wait)
     if spot is None:
         return Done("none shared and none within reach", 1800)
     where = f"({spot.x}, {spot.y})"
-    lit = history.ready_at(f"_lit_{spot.uuid}") > at
     came = season.explore(turn.screen, turn.account.server, spot, may_light=not lit)
     if came == season.LIGHTING:
         there = season.distance(home, spot) / season.SQUAD_SPEED
         history.succeeded(f"_lit_{spot.uuid}", at, 6 * 3600.0)
+        history.succeeded(SQUAD_OUT, at, there)
         return Done(f"sent a squad to light {where}", there + 20)
-    if came == season.NO_ENERGY:
+    if came in (season.NO_ENERGY, season.NOBODY_FREE):
         return Done(came, 900)
-    # Whatever came of it, this spot has had its turn.
+    # Whatever else came of it, this spot has had its turn.
     history.succeeded(f"_spot_{spot.uuid}", at, 12 * 3600.0)
     if lit:
-        to_map(turn.screen)
-        season.call_home(turn.screen)
+        history.succeeded(SQUAD_OUT, at, 0.0)
+        _squad_home(turn, history)
     return scouted(where) if came == season.SCOUTED else Done(f"{came} {where}", 60)
 
 
@@ -695,6 +724,12 @@ def next_duel_map(opponents: Iterable[int], last_read: Callable[[int], float], n
     return min(theirs, key=last_read)
 
 
+def lost_since(history: Schedule, now: float) -> float | None:
+    """Since when runs have been missing the map, if the last of them just did."""
+    since = history.ready_at(LOST)
+    return since if since and now - history.ready_at(LOST_AGAIN) <= SAME_LOSS else None
+
+
 def run_due(
     turn: Turn, history: Schedule, clock: Callable[[], float], only: str | None = None
 ) -> list[Outcome]:
@@ -710,8 +745,9 @@ def run_due(
         except ScreenError as exc:
             # No routine's fault either: the servers are down, or the game has
             # hung. Counted, one maintenance would switch every routine off.
-            if history.ready_at(LOST) == 0:
+            if lost_since(history, clock()) is None:
                 history.succeeded(LOST, clock(), 0.0)
+            history.succeeded(LOST_AGAIN, clock(), 0.0)
             outcomes.append(Outcome("getting to the map", False, str(exc), exc.shot))
             break
         except (OutOfTimeError, AdbError, subprocess.TimeoutExpired) as exc:
@@ -749,6 +785,7 @@ __all__ = [
     "Turn",
     "duel_opponents",
     "event_windows",
+    "lost_since",
     "next_duel_map",
     "run_due",
 ]

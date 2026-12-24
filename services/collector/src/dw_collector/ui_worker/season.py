@@ -83,6 +83,10 @@ MARCH_NOW = Look("auto_season_march", (440, 1260, 730, 1420))
 #: What came of going to a spot.
 SCOUTED, LIGHTING, NO_ENERGY = "scouted", "lighting", "no energy"
 REFUSED, DARK, GONE = "refused", "still dark", "gone"
+#: No scout or squad is home (or today's three are done): not the spot's fault.
+NOBODY_FREE = "nobody free"
+#: Something stands on the ground a squad would go to.
+BLOCKED = "no room beside"
 
 #: A squad standing somewhere has a tent on its portrait, and left of that the
 #: arrow that calls it home.
@@ -253,14 +257,11 @@ def _scout(screen: ChoreScreen) -> str | None:
     frame = screen.frame()
     if screen.sees(frame, ENERGY_UP):
         return NO_ENERGY
-    return REFUSED if screen.sees(frame, SCOUT) else SCOUTED
+    return NOBODY_FREE if screen.sees(frame, SCOUT) else SCOUTED
 
 
 def explore(screen: ChoreScreen, server: int, spot: Treasure, *, may_light: bool) -> str:
-    """Scout an open spot, or send a squad beside a lantern to light it.
-
-    REFUSED is no scout free, or today's three already done.
-    """
+    """Scout an open spot, or send a squad beside a lantern to light it."""
     screen.ready()
     screen.jump(Target(server, spot.x, spot.y), current_server=server, stay_close=True)
     screen.pause(2.0)
@@ -275,10 +276,12 @@ def explore(screen: ChoreScreen, server: int, spot: Treasure, *, may_light: bool
     screen.pause(1.5)
     screen.client.tap(*BESIDE)
     # Teleport is in this menu as well, so March is pressed by its picture.
+    if screen.wait_for(MARCH_HERE) is None:
+        return BLOCKED
     screen.press(MARCH_HERE, EMPTY_LAND, retap=False)
     button = screen.need(MARCH_NOW)
     if not screen.enabled(MARCH_NOW):
-        return REFUSED
+        return NOBODY_FREE
     screen.client.tap(*button.center)
     screen.pause(2.0)
     if screen.locate(EMPTY_LAND) is not None:

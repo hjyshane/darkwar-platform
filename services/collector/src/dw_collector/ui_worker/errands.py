@@ -17,6 +17,7 @@ import numpy as np
 
 from dw_collector.cloud.vision import Frame, Match, score_map
 from dw_collector.ui_worker.chores import (
+    ABOVE_MISSION,
     EVENTS,
     EVENTS_TITLE,
     GLIMPSE,
@@ -142,6 +143,8 @@ def calls(screen: ChoreScreen, wanted: Collection[str]) -> Came:
     """Send every mission of a grade in `wanted`; refresh the others while there
     are Operation Orders."""
     sent = papers = claims = 0
+    #: Rows whose heroes are away. The list keeps its order until one is sent.
+    away: set[int] = set()
 
     def came(why: str, wait: float) -> Came:
         took = "took the finished ones, " if claims else ""
@@ -156,14 +159,21 @@ def calls(screen: ChoreScreen, wanted: Collection[str]) -> Came:
             claims += 1
             continue
         offers = every(screen, CALL_GO, frame)
-        good = next((o for o in offers if _letter_beside(frame, o) in wanted), None)
-        if good is not None:
-            screen.client.tap(*good.center)
-            if not screen.enabled(QUICK_DEPLOY):
-                return came("the heroes for the next are away", 1200.0)
-            _dispatch(screen)
-            sent += 1
+        good = [o for o in offers if _letter_beside(frame, o) in wanted]
+        ready = next((o for o in good if o.center[1] // 30 not in away), None)
+        if ready is not None:
+            screen.client.tap(*ready.center)
+            if screen.enabled(QUICK_DEPLOY):
+                _dispatch(screen)
+                sent += 1
+                away.clear()
+            else:
+                away.add(ready.center[1] // 30)
+                screen.client.tap(*ABOVE_MISSION)
+                screen.pause(1.5)
             _open_card(screen, CALLS_CARD, CALLS_UP)
+        elif good:
+            return came("the heroes for the rest are away", 1200.0)
         elif not offers:
             return came("none is left", 3600.0)
         elif screen.locate(CALL_PAPER, frame) is None or papers >= MAX_REFRESHES:

@@ -511,9 +511,16 @@ def follow(
                 " y integer, unlit integer, ends integer, people text)"
             )
             last = store.execute("select row from mark where id = 1").fetchone()
-            floor = max(since_rowid, last[0] if last else 0)
             # The end first: a row written meanwhile is the next run's.
             top = conn.execute("select max(rowid) from raw_observations").fetchone()[0] or 0
+            if last and top < last[0]:
+                # The journal was written anew with rows left out, and counts from
+                # lower down. What we have goes before all of it, in its order.
+                last = None
+                first, end = store.execute("select min(row), max(row) from seen").fetchone()
+                if end is not None:
+                    store.execute("update seen set row = row - ?", (end - min(first, 0) + 1,))
+            floor = max(since_rowid, last[0] if last else 0)
             for row, whose, command, at, payload in conn.execute(
                 "select rowid, collected_from_server_id, source_command, captured_at, payload_json"
                 " from raw_observations where rowid > ? and rowid <= ?"

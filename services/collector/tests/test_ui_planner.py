@@ -245,6 +245,13 @@ def test_the_journal_is_read_once_and_followed(tmp_path: Path) -> None:
     assert energy() == 80
     journal.execute("delete from raw_observations where rowid < 3")
     assert energy() == 80
+    # Written anew, it counts from the beginning: nothing known is lost, and
+    # what comes after is read.
+    journal.execute("delete from raw_observations")
+    write(580, _row(push, 60, _energy(30)))
+    assert energy() == 80
+    write(580, _row("world.march.formation.new", 60.2, {"ownerUid": ME}))
+    assert energy() == 30
 
 
 @pytest.mark.parametrize(

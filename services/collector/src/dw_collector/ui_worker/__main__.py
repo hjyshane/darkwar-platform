@@ -1505,7 +1505,7 @@ def _do_auto(
     to go on with, and whether every routine went well."""
     from dw_collector.cloud.schedule import Schedule
     from dw_collector.ui_worker import account_state, game_client
-    from dw_collector.ui_worker.auto import LOST, Turn, event_windows, run_due
+    from dw_collector.ui_worker.auto import Turn, event_windows, lost_since, run_due
     from dw_collector.ui_worker.chores import GRACE, ChoreScreen, InUseError, OutOfTimeError
     from dw_collector.ui_worker.goto_screen import ScreenError
 
@@ -1521,7 +1521,7 @@ def _do_auto(
             journal.conn, kept, account.uid, account.server, account.energy_seconds, floor
         )
         tried = history.ready_at("_restart")
-        lost = history.ready_at(LOST)
+        lost = lost_since(history, now.timestamp())
         why = game_client.why_restart(
             now,
             running=client.is_running(game_client.PACKAGE),

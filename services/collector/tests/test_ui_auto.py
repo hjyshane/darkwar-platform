@@ -425,7 +425,9 @@ def test_a_game_that_is_down_switches_nothing_off(tmp_path: Path) -> None:
     for minute in range(4):
         assert run(60.0 * minute + 1) == ["getting to the map"]
     assert not any(history.failures(name) for name in ALL)
-    assert history.ready_at(auto.LOST) == 1.0
+    assert auto.lost_since(history, 200.0) == 1.0
+    # Half an hour in which nobody looked is not half an hour of being lost.
+    assert auto.lost_since(history, 2000.0) is None
     game.screen = "map"
     assert run(700.0) == ["mail_claim"]
     assert history.ready_at(auto.LOST) == 0
