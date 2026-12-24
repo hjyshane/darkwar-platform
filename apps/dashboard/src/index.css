@@ -8480,19 +8480,30 @@ button.server-link {
 
 .pan-map__tools {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
+  right: var(--space-4);
+  bottom: var(--space-4);
   z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-2);
 }
 
 .pan-map__tools button {
-  width: 2rem;
-  height: 2rem;
   padding: 0;
   line-height: 1;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--radius-md);
+  background: rgb(11 16 32 / 0.82);
+  color: var(--map-fg);
+  font-size: 1.1rem;
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+
+.pan-map__tools button:hover {
+  background: rgb(30 41 75 / 0.9);
 }
 
 .pan-map__window {
@@ -8524,6 +8535,9 @@ button.server-link {
   object-fit: fill;
   transform: scale(var(--sheet-zoom, 1));
   transform-origin: 0 0;
+  /* The game's picture is a bright daytime terrain; coloured dots disappear on it.
+   * Darkened, so the alliances are what the eye lands on. */
+  filter: brightness(0.32) saturate(0.55);
 }
 
 /* A tile is 4 wide and 3 tall in the game (lib/tileShape.ts), and the picture's
@@ -8537,6 +8551,7 @@ button.server-link {
  * while its width zoomed, and the dots left the ground they stand on. */
 .pan-map__sheet .map-frame {
   max-width: none;
+  background: var(--map-bg);
   aspect-ratio: 32323424 / 24407568;
 }
 
@@ -8640,16 +8655,6 @@ button.server-link {
   bottom: 0;
   height: 2px;
   opacity: 0.8;
-}
-
-/* The game's picture is a bright daytime terrain; coloured dots disappear on it.
- * Darkened here, for the atlas only, so the alliances are what the eye lands on. */
-.atlas .map-frame__image {
-  filter: brightness(0.32) saturate(0.55);
-}
-
-.atlas .map-frame {
-  background: var(--map-bg);
 }
 
 .atlas .map-range label:has(input[type="checkbox"]) {
@@ -8967,29 +8972,6 @@ button.server-link {
 .atlas .pan-map__window {
   width: min(100cqw, calc(100cqh * 32323424 / 24407568));
   border-radius: 0;
-}
-
-.atlas .pan-map__tools {
-  top: auto;
-  right: var(--space-4);
-  bottom: var(--space-4);
-  gap: var(--space-2);
-}
-
-.atlas .pan-map__tools button {
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: var(--radius-md);
-  background: rgb(11 16 32 / 0.82);
-  color: var(--map-fg);
-  font-size: 1.1rem;
-  backdrop-filter: blur(6px);
-  cursor: pointer;
-}
-
-.atlas .pan-map__tools button:hover {
-  background: rgb(30 41 75 / 0.9);
 }
 
 .atlas-bar {

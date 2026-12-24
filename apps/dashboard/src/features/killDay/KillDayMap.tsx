@@ -10,11 +10,14 @@ export function KillDayMap({
   rows,
   serverId,
   picked,
+  shieldMode,
   onPick,
 }: {
   rows: readonly RadarRow[];
   serverId: number;
   picked: string | null;
+  /** A shield filter is on: the time each has left shows from further out, as there. */
+  shieldMode: boolean;
   onPick: (gameUid: string) => void;
 }) {
   const t = useT();
@@ -38,6 +41,7 @@ export function KillDayMap({
           }}
           oursIndex={rival}
           selectedUid={at < 0 ? null : at}
+          shieldMode={shieldMode}
         />
       </PannableMap>
       <p className="subtle">
