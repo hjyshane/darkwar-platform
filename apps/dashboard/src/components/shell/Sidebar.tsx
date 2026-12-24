@@ -15,19 +15,37 @@ function showOpened(button: HTMLElement) {
   });
 }
 
-/** A line that folds onto a third level: a Settings group and its settings. */
-function Fold({ child, list }: { child: NavChild; list: readonly NavChild[] }) {
-  const [manual, setManual] = useState<boolean | null>(null);
+/** Which one list of a level is open: opening one closes the others. It starts
+ * on `current`, the list holding the screen shown, and returns there whenever
+ * that changes. */
+function useOneOpen(current: string | null): [string | null, (key: string) => void] {
+  // undefined: nothing clicked yet. null: the open list was clicked shut.
+  const [manual, setManual] = useState<string | null | undefined>(undefined);
   // biome-ignore lint/correctness/useExhaustiveDependencies: `current` is the trigger
-  useEffect(() => setManual(null), [child.current]);
-  const open = manual ?? child.current;
+  useEffect(() => setManual(undefined), [current]);
+  const open = manual === undefined ? current : manual;
+  return [open, (key) => setManual(open === key ? null : key)];
+}
+
+/** A line that folds onto a third level: a Settings group and its settings. */
+function Fold({
+  child,
+  list,
+  open,
+  onToggle,
+}: {
+  child: NavChild;
+  list: readonly NavChild[];
+  open: boolean;
+  onToggle: () => void;
+}) {
   return (
     <>
       <button
         aria-expanded={open}
         className="shell-sublink"
         onClick={(event) => {
-          setManual(!open);
+          onToggle();
           if (!open) showOpened(event.currentTarget);
         }}
         type="button"
@@ -61,22 +79,27 @@ function Entry({
   collapsed,
   editing = false,
   siblings,
+  unfolded,
+  onToggle,
 }: {
   item: NavItem;
   collapsed: boolean;
+  /** Whether this is the menu's one open list. */
+  unfolded: boolean;
+  onToggle: () => void;
   /** An admin in edit mode: the controls beside each entry it can change. */
   editing?: boolean;
   siblings?: readonly string[];
 }) {
   // A screen with subpages is a folder, not a destination: clicking it unfolds
-  // or folds its list, and only a subpage in the list navigates. It starts open
-  // while it is the screen shown. The collapsed rail has no room for a second
-  // level, so there the entry is a plain link to the screen's main page.
-  const [manual, setManual] = useState<boolean | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `current` is the trigger
-  useEffect(() => setManual(null), [item.current]);
+  // or folds its list, and only a subpage in the list navigates. The collapsed
+  // rail has no room for a second level, so there the entry is a plain link to
+  // the screen's main page.
   const folder = item.children !== undefined && !collapsed;
-  const open = folder && (manual ?? item.current);
+  const open = folder && unfolded;
+  const [openFold, toggleFold] = useOneOpen(
+    item.children?.find((child) => child.current)?.key ?? null,
+  );
   const inner = (
     <>
       <Icon name={item.icon} />
@@ -97,7 +120,7 @@ function Entry({
           aria-expanded={open}
           className="shell-link"
           onClick={(event) => {
-            setManual(!open);
+            onToggle();
             if (!open) showOpened(event.currentTarget);
           }}
           type="button"
@@ -129,7 +152,12 @@ function Entry({
           {item.children.map((child) => (
             <li className={child.hidden === true ? 'menu-hidden' : undefined} key={child.key}>
               {child.fold !== undefined && child.fold.length > 0 ? (
-                <Fold child={child} list={child.fold} />
+                <Fold
+                  child={child}
+                  list={child.fold}
+                  onToggle={() => toggleFold(child.key)}
+                  open={openFold === child.key}
+                />
               ) : (
                 <a
                   aria-current={child.current ? 'page' : undefined}
@@ -192,7 +220,11 @@ export function Sidebar({
   const editable = editing && (!collapsed || narrow);
   const sidebar = useRef<HTMLElement>(null);
   const t = useT();
-  const here = [...groups.flatMap((group) => group.items), ...footer]
+  const items = [...groups.flatMap((group) => group.items), ...footer];
+  const [openKey, toggleOpen] = useOneOpen(
+    items.find((item) => item.current && item.children !== undefined)?.key ?? null,
+  );
+  const here = items
     .map((item) => {
       const child = item.children?.find((entry) => entry.current);
       return `${item.key}:${item.current}:${child?.key}:${child?.fold?.find((entry) => entry.current)?.key}`;
@@ -237,7 +269,9 @@ export function Sidebar({
                 editing={editable}
                 item={item}
                 key={item.key}
+                onToggle={() => toggleOpen(item.key)}
                 siblings={editKeys(group.items)}
+                unfolded={openKey === item.key}
               />
             ))}
           </section>
@@ -251,7 +285,13 @@ export function Sidebar({
       </nav>
       <div className="shell-foot" data-tour="settings-groups">
         {footer.map((item) => (
-          <Entry collapsed={collapsed && !narrow} item={item} key={item.key} />
+          <Entry
+            collapsed={collapsed && !narrow}
+            item={item}
+            key={item.key}
+            onToggle={() => toggleOpen(item.key)}
+            unfolded={openKey === item.key}
+          />
         ))}
         <button
           aria-label={collapsed ? t('Expand the sidebar') : t('Collapse the sidebar')}
