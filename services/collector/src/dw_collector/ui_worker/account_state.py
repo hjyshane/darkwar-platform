@@ -474,6 +474,33 @@ def remember_energy(kept: Path, energy: Energy, at: datetime) -> None:
         store.close()
 
 
+def changed_hands(kept: Path, uid: str, server: int) -> bool:
+    """Whether `kept` was another account's until now. It is emptied then.
+
+    The window's entry can be given another account in the control program, and
+    what was copied for the last one - home, treasures, energy, timers - is not
+    this one's. A file from before this was asked keeps what it has.
+    """
+    store = sqlite3.connect(kept)
+    try:
+        with store:
+            store.execute(
+                "create table if not exists whose"
+                " (id integer primary key, uid text not null, server integer not null)"
+            )
+            before = store.execute("select uid, server from whose where id = 1").fetchone()
+            store.execute("insert or replace into whose values (1, ?, ?)", (uid, server))
+            if before is None or before == (uid, server):
+                return False
+            tables = store.execute("select name from sqlite_master where type = 'table'").fetchall()
+            for (name,) in tables:
+                if name != "whose":
+                    store.execute(f'delete from "{name}"')
+            return True
+    finally:
+        store.close()
+
+
 def follow(
     conn: sqlite3.Connection,
     kept: Path,

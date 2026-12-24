@@ -5,16 +5,19 @@ from __future__ import annotations
 import base64
 import json
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from dw_collector.cloud.schedule import Schedule
 from dw_collector.ui_worker import account_state
 from dw_collector.ui_worker.account_state import (
     AccountState,
     Treasure,
+    changed_hands,
     fold,
     follow,
     remember_energy,
@@ -500,3 +503,32 @@ def test_an_ill_resident_is_news_until_the_potion_was_used() -> None:
     # Its second is Resource Allocation, seen on 2026-12-24, and heals nobody.
     other = (account_state.ACT_USED, at, json.dumps({"skill": {"id": 2, "cdTime": 1}}))
     assert account_state.fold([ill, other], "7", 273.0).ill_at == at
+
+
+def test_another_account_in_the_window_starts_from_nothing(tmp_path: Path) -> None:
+    kept = tmp_path / "seen.db"
+    # From before the file said whose it is: it keeps what it has.
+    remember_energy(kept, Energy(50, NOON, 273.0), NOON)
+    assert not changed_hands(kept, "1", 580)
+    assert not changed_hands(kept, "1", 580)
+
+    def energies() -> int:
+        with closing(sqlite3.connect(kept)) as conn:
+            return int(conn.execute("select count(*) from own_energy").fetchone()[0])
+
+    assert energies() == 1
+    for uid, server in (("1", 579), ("2", 579)):
+        remember_energy(kept, Energy(50, NOON, 273.0), NOON)
+        assert changed_hands(kept, uid, server)
+        assert energies() == 0
+        assert not changed_hands(kept, uid, server)
+
+
+def test_a_schedule_can_forget(tmp_path: Path) -> None:
+    schedule = Schedule(tmp_path / "s.db")
+    for _ in range(3):
+        schedule.failed("a", 0.0, "lost")
+    schedule.record("a", 0.0, ok=False, detail="lost")
+    schedule.forget()
+    assert schedule.is_due("a", 0.0)
+    assert schedule.last_runs() == {}

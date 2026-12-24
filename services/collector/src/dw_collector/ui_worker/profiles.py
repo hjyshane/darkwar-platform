@@ -1,0 +1,310 @@
+"""What the owner chose in the control program, for each BlueStacks window.
+
+One file beside the journal, outside the repository: it names accounts by uid.
+It chooses among the jobs in jobs.py and fills in what an account differs in; it
+cannot name an action that is not there (ADR-0003). The collector's reviewed
+entry in accounts.py is what holds where the file says nothing, so a PC without
+the file does what it did before there was a program.
+
+Only the program writes it. A run only reads it, and keeps what it did in its
+own schedule, so the two never write over each other.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from dw_collector.ui_worker.accounts import ACCOUNTS, COLLECTOR, Account, Squad
+from dw_collector.ui_worker.instances import is_scan_only
+from dw_collector.ui_worker.jobs import JOBS, ROUTINE_JOBS, Job, has_task, missing
+
+FILE = "automation.json"
+#: A job with a clock time is begun then, and tried again for this long.
+OPEN_FOR = timedelta(minutes=60)
+MIN_EVERY = 2
+
+
+class ProfileError(ValueError):
+    """The file cannot be read. Nothing runs on a guess of what it said."""
+
+
+@dataclass(frozen=True)
+class Rule:
+    """When one job may run. With neither `every` nor `at` it decides itself."""
+
+    on: bool = False
+    #: Minutes from one good run to the next.
+    every: int | None = None
+    #: Clock times of this PC, "HH:MM".
+    at: tuple[str, ...] = ()
+    #: One-time runs, also of a job that is off. This PC's time.
+    once: tuple[datetime, ...] = ()
+
+    @property
+    def own_timetable(self) -> bool:
+        return self.every is not None or bool(self.at)
+
+    def opened(self, now: datetime) -> datetime | None:
+        """The newest reserved time that `now` still belongs to."""
+        times = [t for t in self.once if t <= now < t + OPEN_FOR]
+        if self.on:
+            for text in self.at:
+                hour, minute = (int(part) for part in text.split(":"))
+                today = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+                times += [t for t in (today, today - timedelta(days=1)) if t <= now < t + OPEN_FOR]
+        return max(times, default=None)
+
+    def may_run(self, now: datetime) -> bool:
+        return self.opened(now) is not None or (self.on and not self.at)
+
+
+@dataclass(frozen=True)
+class Profile:
+    window: str
+    #: Until the owner says so here, nothing runs in the window.
+    allowed: bool = False
+    account: Account = field(default_factory=lambda: Account("", "", 0))
+    #: By job name; a job that is not here is off.
+    rules: Mapping[str, Rule] = field(default_factory=dict)
+    #: The servers `map-scan` reads; empty for the account's own.
+    scan_servers: tuple[int, ...] = ()
+
+    def rule(self, name: str) -> Rule:
+        return self.rules.get(name, Rule())
+
+
+@dataclass(frozen=True)
+class Settings:
+    #: Everything stands still, in every window.
+    paused: bool = False
+    profiles: Mapping[str, Profile] = field(default_factory=dict)
+
+    def profile(self, window: str) -> Profile:
+        """The window's own, or what the code says of it."""
+        key = window.strip().lower()
+        return self.profiles.get(key) or by_code(key)
+
+
+def by_code(window: str) -> Profile:
+    """The reviewed entry in accounts.py; an unknown window may do nothing."""
+    account = ACCOUNTS.get(window)
+    if account is None:
+        return Profile(window, account=Account(window, "", 0))
+    rules = {name: Rule(on=True) for name in account.routines}
+    # What a Windows task starts was on before there was a switch for it.
+    rules |= {job.name: Rule(on=True) for job in JOBS.values() if has_task(window, job)}
+    return Profile(
+        window,
+        allowed=bool(account.routines),
+        account=account,
+        rules=rules,
+        scan_servers=(579, 580) if window == COLLECTOR.window else (),
+    )
+
+
+# -- the file ------------------------------------------------------------------
+
+
+def _rule(node: Mapping[str, Any]) -> Rule:
+    every = node.get("every")
+    at = tuple(sorted({_clock(text) for text in node.get("at") or ()}))
+    return Rule(
+        on=bool(node.get("on")),
+        every=None if every is None else max(MIN_EVERY, int(every)),
+        at=at,
+        once=tuple(sorted(datetime.fromisoformat(text) for text in node.get("once") or ())),
+    )
+
+
+def _clock(text: str) -> str:
+    return datetime.strptime(text.strip(), "%H:%M").strftime("%H:%M")
+
+
+def _rule_out(rule: Rule) -> dict[str, Any]:
+    out: dict[str, Any] = {"on": rule.on}
+    if rule.every is not None:
+        out["every"] = rule.every
+    if rule.at:
+        out["at"] = list(rule.at)
+    if rule.once:
+        out["once"] = [t.isoformat(timespec="minutes") for t in rule.once]
+    return out
+
+
+def _profile(window: str, node: Mapping[str, Any]) -> Profile:
+    base = by_code(window)
+    given = node.get("account") or {}
+    account = base.account
+    rest = given.get("first_pet_rest_hours")
+    if given:
+        account = replace(
+            account,
+            uid=str(given.get("uid", account.uid)),
+            server=int(given.get("server", account.server)),
+            squads=tuple(Squad(int(n), int(level)) for n, level in given["squads"])
+            if "squads" in given
+            else account.squads,
+            energy_seconds=float(given.get("energy_seconds", account.energy_seconds)),
+            # Null is the owner's "do not use it"; only a missing one is the code's.
+            first_pet_rest=account.first_pet_rest
+            if "first_pet_rest_hours" not in given
+            else None
+            if rest is None
+            else timedelta(hours=float(rest)),
+            radar_store=int(given.get("radar_store", account.radar_store)),
+        )
+    known = {name: _rule(rule) for name, rule in (node.get("jobs") or {}).items() if name in JOBS}
+    # A routine reviewed into the code since the file was written is still on.
+    rules = {**base.rules, **known}
+    servers = node.get("scan_servers")
+    return Profile(
+        window,
+        allowed=bool(node.get("allowed", base.allowed)),
+        account=replace(
+            account,
+            routines=frozenset(j.name for j in ROUTINE_JOBS if rules.get(j.name, Rule()).on),
+        ),
+        rules=rules,
+        scan_servers=base.scan_servers if servers is None else tuple(int(s) for s in servers),
+    )
+
+
+def _profile_out(profile: Profile) -> dict[str, Any]:
+    account = profile.account
+    given: dict[str, Any] = {
+        "uid": account.uid,
+        "server": account.server,
+        "squads": [[s.number, s.level] for s in account.squads],
+        "energy_seconds": account.energy_seconds,
+        "radar_store": account.radar_store,
+        "first_pet_rest_hours": None
+        if account.first_pet_rest is None
+        else account.first_pet_rest.total_seconds() / 3600,
+    }
+    return {
+        "allowed": profile.allowed,
+        "account": given,
+        "scan_servers": list(profile.scan_servers),
+        "jobs": {name: _rule_out(rule) for name, rule in sorted(profile.rules.items())},
+    }
+
+
+def state_dir() -> Path:
+    """Beside the journal, where a run keeps its schedule and its locks."""
+    return Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db")).parent
+
+
+def load(folder: Path) -> Settings:
+    path = folder / FILE
+    try:
+        node = json.loads(path.read_text(encoding="utf-8"))
+        return Settings(
+            paused=bool(node.get("paused")),
+            profiles={
+                window.lower(): _profile(window.lower(), entry)
+                for window, entry in (node.get("windows") or {}).items()
+            },
+        )
+    except FileNotFoundError:
+        return Settings()
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        msg = f"{path} cannot be read: {exc}"
+        raise ProfileError(msg) from exc
+
+
+def save(folder: Path, settings: Settings) -> None:
+    """Whole or not at all: a run may be reading it."""
+    node = {
+        "paused": settings.paused,
+        "windows": {name: _profile_out(p) for name, p in sorted(settings.profiles.items())},
+    }
+    folder.mkdir(parents=True, exist_ok=True)
+    handle, name = tempfile.mkstemp(dir=folder, prefix=FILE, suffix=".new")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as out:
+            json.dump(node, out, ensure_ascii=False, indent=1)
+        Path(name).replace(folder / FILE)
+    except BaseException:
+        Path(name).unlink(missing_ok=True)
+        raise
+
+
+def put(settings: Settings, profile: Profile) -> Settings:
+    routines = frozenset(j.name for j in ROUTINE_JOBS if profile.rule(j.name).on)
+    kept = replace(profile, account=replace(profile.account, routines=routines))
+    return replace(settings, profiles={**settings.profiles, profile.window: kept})
+
+
+def set_rule(settings: Settings, window: str, name: str, rule: Rule) -> Settings:
+    profile = settings.profile(window)
+    return put(settings, replace(profile, rules={**profile.rules, name: rule}))
+
+
+def prune(settings: Settings, now: datetime) -> Settings:
+    """Without the one-time runs whose hour is over."""
+
+    def left(times: Iterable[datetime]) -> tuple[datetime, ...]:
+        return tuple(t for t in times if now < t + OPEN_FOR)
+
+    return replace(
+        settings,
+        profiles={
+            window: replace(p, rules={n: replace(r, once=left(r.once)) for n, r in p.rules.items()})
+            for window, p in settings.profiles.items()
+        },
+    )
+
+
+def refusal(settings: Settings, window: str, job: Job) -> str | None:
+    """Why the job may not be run in this window even when asked for, or None."""
+    profile = settings.profile(window)
+    if settings.paused:
+        return "everything is paused in the control program"
+    # The map scan of a window played by hand was there before, by itself.
+    scan_only = is_scan_only(window) and has_task(window, job) and profile.rule(job.name).on
+    if not profile.allowed and not scan_only:
+        return f"automation is not allowed in window {window!r}; allow it in the control program"
+    if not job.is_scan and not profile.account.uid:
+        return f"window {window!r} has no account yet: scan it in the control program"
+    if lacks := missing(job, profile.account):
+        return f"{job.name} needs {', '.join(lacks)} in the account's entry"
+    return None if job.is_scan else shared_server(settings, window)
+
+
+def shared_server(settings: Settings, window: str) -> str | None:
+    """Most of what the game sends does not say whose it is, only which server's.
+
+    With two accounts of one server the state of one would be taken for the
+    other's: energy, squads, what was already claimed.
+    """
+    mine = settings.profile(window)
+    if window == COLLECTOR.window or not mine.account.server:
+        return None
+    for name in {COLLECTOR.window, *settings.profiles} - {window}:
+        other = settings.profile(name)
+        if other.allowed and other.account.server == mine.account.server:
+            return f"windows {window!r} and {name!r} are both on server {mine.account.server}"
+    return None
+
+
+def windows_to_run(settings: Settings, installed: Iterable[str] = ()) -> list[str]:
+    """Every window with something allowed, the collector first.
+
+    The collector is there without being entered, but not on another PC, whose
+    BlueStacks (`installed`) has no such window.
+    """
+    if settings.paused:
+        return []
+    here = {title.strip().lower() for title in installed}
+    names = set(settings.profiles)
+    if not here or COLLECTOR.window in here:
+        names.add(COLLECTOR.window)
+    running = [w for w in names if settings.profile(w).allowed]
+    return sorted(running, key=lambda w: (w != COLLECTOR.window, w))

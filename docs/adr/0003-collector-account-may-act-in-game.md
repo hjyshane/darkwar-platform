@@ -34,6 +34,7 @@ a reviewed change to the list and to the table below, with no new ADR needed.
 | `survivor_act_use` | 2026-11-11 | Screen automation; Total Mobilization, Resource Allocation, Double Efficiency, Survivor Celebration. Healing Potion since 2026-12-23, only within 2 h of a resident falling ill. These cost currency and Total Mobilization lowers survivor mood by 10; the owner accepted that. Survivor Celebration and Total Mobilization are never active together; nor, since 2026-12-23, are Resource Allocation and Total Mobilization. | When a card is off cooldown |
 | `mail_claim` | 2026-12-23 | Screen automation; "Read & Claim All" on each mail tab, then opening what stays unread, never delete | Every 3 h |
 | `red_dot_claim` | 2026-12-23 | Screen automation; opens what a red dot marks (Battle Rewards, season buildings and their 8-hourly influence chest, Premium Center and the free packs in it, Events, the ruby shop's "Daily Freebies", the Duel's chests) and presses only the free buttons named in `ui_worker/dots.py`. Never Go Unlock, Claim Again, a price or a building's bin. Heroes is ignored | Every 30 min; every 3 h while a dot stays |
+| `chat_packet_open` | 2026-12-24 | Screen automation; presses the red envelope over the chat's line, then the icon with a number at the chat's top, and claims and opens each packet the alliance shared. Never an icon without a number (a packet may be sent there), never a word written | When the envelope shows, looked for every 2 min |
 | `pet_skill_use` | 2026-12-23 | Screen automation; the four skills of the first row (items, troops), never a combat skill. The first is held back when using it would leave it resting on Monday | When a skill is off cooldown |
 | `radar_events` | 2026-12-23 | Screen automation; does the radar's events (help an ally, rescue, sample, attack a zombie, gather, an adventure's fight), about 10 energy each, collects the finished ones and calls the dog that adds ten. Only the six buttons named in `ui_worker/radar.py` | After each refill, every 8 h, while energy lasts and before rallies get any. Monday and Wednesday finish them without collecting, for the duel day after, unless the store has no room for the next refill |
 | `radio_station_recruit` (`radio_recruit`) | 2026-12-23 | Screen automation; only while the button says "Free", never one that shows a ticket | When the free recruit is ready |
@@ -77,6 +78,24 @@ and no routine. On the kill day the run ends with a read of the maps of
 580's and 579's duel opponents, and now and then of 580 and 579 (`duel_scan`),
 which presses nothing in the game.
 
+Since 2026-12-24 the owner chooses what runs in a program of their own
+(`dw-control`), and may choose any BlueStacks window of the PC, not only the
+collector's. This changes who may act, not what may be done:
+
+- The list of actions stays code (`ui_worker/jobs.py`). The program switches
+  them, gives them a timetable and starts them; it cannot add one.
+- A window does nothing until the owner has scanned its account, saved the
+  entry and ticked "allowed" for it, on that PC. The choice is a file beside the
+  journal (`automation.json`), never in the repository. The queue from the cloud
+  does not read it and reaches the windows in `instances.COLLECTOR_WINDOWS` only.
+- **The main account stays out.** Its window (`instances.NEVER`) is refused by
+  the guard whatever the file says, and `FR-COL-010` stands unchanged.
+- Pagoda keeps its map scan and does no more until it is allowed the same way.
+- Two accounts of one server are not automated on one PC: most answers name only
+  the server, so the state of one would be taken for the other's.
+- A file that cannot be read stops everything. "Pause all" stops the buttons and
+  the reserved runs too; the kill switch file works as before.
+
 Emergency Project (also in Survivor's Act) is not on the list until the owner
 asks for it.
 
@@ -86,8 +105,9 @@ The screens, coordinates and the responses that verify each step are in
 Kept from ADR-0002 as defaults, because they protect the account and cost
 nothing to keep. Each is a number or a switch in code that the owner can change:
 
-1. **Collector account only**, bar the map scan on Pagoda. UID allowlist and the adb target guard. The main
-   account is never acted on, and `FR-COL-010` stands unchanged.
+1. **The collector account, and the windows the owner allowed in `dw-control`**
+   (2026-12-24, above), bar the map scan on Pagoda. The adb target guard. The
+   main account is never acted on, and `FR-COL-010` stands unchanged.
 2. **Named actions.** A trigger names an allowlist key; it never carries a
    payload.
 3. **Human pace.** A random delay before acting, an hourly cap, backoff on

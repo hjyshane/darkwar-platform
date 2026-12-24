@@ -14,7 +14,7 @@ Boomer (a different fight), the combat pet skills, any price.
 from __future__ import annotations
 
 import subprocess
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from functools import partial
@@ -25,7 +25,7 @@ import structlog
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.cloud.vision import Frame, score_map
 from dw_collector.resetweek import reset_week_start
-from dw_collector.ui_worker import boss, dots, errands, radar, season, shelter
+from dw_collector.ui_worker import boss, dots, errands, packets, radar, season, shelter
 from dw_collector.ui_worker.account_state import AccountState
 from dw_collector.ui_worker.accounts import Account, Squad
 from dw_collector.ui_worker.adb import AdbError
@@ -55,6 +55,7 @@ from dw_collector.ui_worker.planner import (
     top_up_starts,
     topping_up,
 )
+from dw_collector.ui_worker.profiles import Rule
 
 log = structlog.get_logger()
 
@@ -153,6 +154,8 @@ class Turn:
     #: Squads that must stay home, and when.
     windows: Sequence[Window] = field(default_factory=tuple)
     history: Schedule | None = None
+    #: When each may run, as chosen in the control program (profiles.py).
+    rules: Mapping[str, Rule] = field(default_factory=dict)
 
 
 Routine = Callable[[Turn], Done]
@@ -234,6 +237,17 @@ def alliance_help(turn: Turn) -> Done:
     screen.client.tap(*hit.center)
     screen.pause(1.5)
     return Done("helped", 60)
+
+
+def chat_packets(turn: Turn) -> Done:
+    """The red envelope over the chat's line, which costs a look when it is not there."""
+    opened = packets.open_packets(turn.screen)
+    if opened is None:
+        return Done("no envelope", 120)
+    if opened == 0:
+        # It would be there again at once, and hold up the others every run.
+        return Done("an envelope, and nothing with a number in the chat", 1800)
+    return Done(f"opened {opened}", 120)
 
 
 def mail(turn: Turn) -> Done:
@@ -748,6 +762,7 @@ ROUTINES: dict[str, Routine] = {
     "pet_skill_use": pet_skills,
     "mail_claim": mail,
     "red_dot_claim": red_dots,
+    "chat_packet_open": chat_packets,
     "vip_claim": vip_claim,
     "season_dailies": season_dailies,
     "treasure_scout": treasure_scout,
@@ -844,6 +859,20 @@ def _in_turn(history: Schedule, now: float) -> list[str]:
     return late + [name for name in ROUTINES if name not in late]
 
 
+def may_run(history: Schedule, name: str, rule: Rule, now: float) -> bool:
+    """Whether `rule` lets the job run now; its own timing decides after that.
+
+    A time that was reserved makes it due, whatever it said of itself before.
+    """
+    local = datetime.fromtimestamp(now)
+    if (opened := rule.opened(local)) is not None:
+        mark = f"_opened_{name}"
+        if history.ready_at(mark) < opened.timestamp():
+            history.make_due(name)
+            history.succeeded(mark, opened.timestamp(), 0.0)
+    return rule.may_run(local)
+
+
 def run_due(
     turn: Turn, history: Schedule, clock: Callable[[], float], only: str | None = None
 ) -> list[Outcome]:
@@ -851,7 +880,10 @@ def run_due(
     outcomes: list[Outcome] = []
     for name in _in_turn(history, clock()):
         routine = ROUTINES[name]
-        if name not in turn.account.routines or only not in (None, name):
+        rule = turn.rules.get(name) or Rule(on=name in turn.account.routines)
+        if only not in (None, name):
+            continue
+        if only is None and not may_run(history, name, rule, clock()):
             continue
         if only is None and not history.is_due(name, clock()):
             continue
@@ -890,7 +922,8 @@ def run_due(
             if history.failed(name, clock(), str(exc)):
                 log.warning("auto.switched_off", name=name)
             continue
-        history.succeeded(name, clock(), done.next_in)
+        next_in = done.next_in if rule.every is None else rule.every * 60.0
+        history.succeeded(name, clock(), next_in)
         outcomes.append(Outcome(name, True, done.detail))
     return outcomes
 
@@ -905,6 +938,7 @@ __all__ = [
     "duel_opponents",
     "event_windows",
     "lost_since",
+    "may_run",
     "next_duel_map",
     "run_due",
 ]

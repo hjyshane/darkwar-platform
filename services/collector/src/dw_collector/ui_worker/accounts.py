@@ -48,6 +48,7 @@ COLLECTOR = Account(
         {
             "alliance_help",
             "auto_rally_join",
+            "chat_packet_open",
             "duel_scan",
             "duel_score",
             "energy_claim",
