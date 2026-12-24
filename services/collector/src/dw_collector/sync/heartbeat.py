@@ -18,7 +18,7 @@ from typing import Any
 
 import httpx
 
-from dw_collector.storage.journal import Journal
+from dw_collector.storage.journal import Journal, OutboxTally
 
 # §18.4 alert thresholds live with the rule that computes the status.
 SILENT_AFTER = timedelta(minutes=15)
@@ -36,10 +36,15 @@ class Health:
 
 
 def assess(
-    journal: Journal, *, last_packet_at: datetime | None, now: datetime | None = None
+    journal: Journal,
+    *,
+    last_packet_at: datetime | None,
+    now: datetime | None = None,
+    tally: OutboxTally | None = None,
 ) -> Health:
+    """`tally` is for the heartbeat loop: without one, every call counts the whole outbox."""
     current = now or datetime.now(tz=UTC)
-    counts = journal.outbox_counts()
+    counts = journal.outbox_counts() if tally is None else tally.counts()
     pending = counts.get("pending", 0)
     dead = counts.get("dead_letter", 0)
 
@@ -61,7 +66,7 @@ def assess(
         outbox_depth=pending,
         dead_letters=dead,
         last_packet_at=last_packet_at,
-        queue=journal.outbox_detail(),
+        queue=journal.outbox_detail(counts=counts),
     )
 
 

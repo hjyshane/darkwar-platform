@@ -14,7 +14,7 @@ import structlog
 
 from dw_collector import __version__
 from dw_collector.envfile import load_env_file
-from dw_collector.storage.journal import Journal, is_locked
+from dw_collector.storage.journal import Journal, OutboxTally, is_locked
 from dw_collector.sync.heartbeat import assess, report
 from dw_collector.sync.worker import SyncConfig, SyncWorker
 
@@ -106,9 +106,10 @@ def heartbeat_loop(
     sqlite3 connections are bound to their thread, so this opens its own.
     """
     journal = Journal(db_path)
+    tally = OutboxTally(journal)
     while not stop.is_set():
         try:
-            health = assess(journal, last_packet_at=_last_packet_at(journal))
+            health = assess(journal, last_packet_at=_last_packet_at(journal), tally=tally)
             report(client, collector_id, health, version=__version__)
         except httpx.HTTPError as exc:
             log.warning("sync.heartbeat_failed", error=str(exc))

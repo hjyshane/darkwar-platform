@@ -10,7 +10,7 @@ from typing import Any
 import httpx
 
 from dw_collector.normalize import al_rank
-from dw_collector.storage.journal import Journal
+from dw_collector.storage.journal import _TALLY_SQL, Journal, OutboxTally
 from dw_collector.sync.heartbeat import assess, report
 from tests.conftest import load_observation
 
@@ -131,6 +131,81 @@ def test_the_beat_carries_the_queue_detail(journal: Journal) -> None:
     health = assess(journal, last_packet_at=NOW - timedelta(minutes=1), now=NOW)
 
     assert health.outbox_depth == sum(health.queue["pending_by_event"].values()) > 0
+
+
+def _queue(journal: Journal, name: str, status: str = "pending") -> None:
+    journal.conn.execute(
+        "insert into sync_outbox (event_type, entity_key, payload_json, idempotency_key,"
+        " created_at, next_attempt_at, status) values ('snapshot.x', ?, '{}', ?, ?, ?, ?)",
+        (name, name, NOW.isoformat(), NOW.isoformat(), status),
+    )
+    journal.conn.commit()
+
+
+def test_the_tally_follows_the_outbox(journal: Journal) -> None:
+    tally = OutboxTally(journal)
+    assert tally.counts() == journal.outbox_counts() == {}
+
+    for name, status in (("a", "sent"), ("b", "pending"), ("c", "dead_letter")):
+        _queue(journal, name, status)
+    assert tally.counts() == journal.outbox_counts()
+
+    # Nothing new, new rows, a delivery, and a sent row put back in the queue.
+    assert tally.counts() == journal.outbox_counts()
+    _queue(journal, "d")
+    _queue(journal, "e")
+    assert tally.counts() == journal.outbox_counts() == {"pending": 3, "dead_letter": 1, "sent": 1}
+    journal.conn.execute("update sync_outbox set status = 'sent' where idempotency_key <> 'c'")
+    assert tally.counts() == journal.outbox_counts() == {"dead_letter": 1, "sent": 4}
+    journal.conn.execute("update sync_outbox set status = 'pending' where idempotency_key = 'a'")
+    assert tally.counts() == journal.outbox_counts()
+
+
+def test_archived_rows_stay_in_the_sent_total(journal: Journal) -> None:
+    for name in ("a", "b", "c"):
+        _queue(journal, name, "sent")
+    tally = OutboxTally(journal)
+    assert tally.counts() == {"sent": 3}
+
+    journal.conn.execute("delete from sync_outbox where idempotency_key in ('a', 'b')")
+    _queue(journal, "d", "sent")
+
+    assert tally.counts() == {"sent": 4}
+
+
+def test_the_tally_starts_over_when_the_newest_rows_are_gone(journal: Journal) -> None:
+    for name in ("a", "b", "c"):
+        _queue(journal, name, "sent")
+    tally = OutboxTally(journal)
+    tally.counts()
+
+    journal.conn.execute("delete from sync_outbox where idempotency_key in ('b', 'c')")
+
+    assert tally.counts() == {"sent": 1}
+
+
+def test_a_beat_never_scans_the_outbox(journal: Journal) -> None:
+    """Six million sent rows made two scans per beat 590 MB of reads."""
+    _queue(journal, "a", "sent")
+    tally = OutboxTally(journal)
+    statements: list[str] = []
+    journal.conn.set_trace_callback(statements.append)
+    assess(journal, last_packet_at=NOW, now=NOW, tally=tally)
+
+    # The first count goes through an index, not the table with its payloads.
+    plan = [row[3] for row in journal.conn.execute("explain query plan " + statements[0])]
+    assert "COVERING INDEX" in plan[0], plan
+
+    statements.clear()
+    health = assess(journal, last_packet_at=NOW, now=NOW, tally=tally)
+    journal.conn.set_trace_callback(None)
+
+    assert health.queue["sent"] == 1
+    assert len(statements) == 4
+    for statement in statements:
+        sql, args = (_TALLY_SQL, {"top": 1}) if "max(id)" in statement else (statement, {})
+        plan = [row[3] for row in journal.conn.execute("explain query plan " + sql, args)]
+        assert not [step for step in plan if step.startswith("SCAN sync_outbox")], plan
 
 
 def test_heartbeat_loop_beats_on_its_own_and_survives_failures(tmp_path: Path) -> None:
