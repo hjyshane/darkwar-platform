@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import sqlite3
 import subprocess
+from contextlib import nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -19,6 +20,7 @@ from dw_collector.ui_worker import account_scan, auto, idle, profiles
 from dw_collector.ui_worker.accounts import Account, Squad
 from dw_collector.ui_worker.jobs import JOBS
 from dw_collector.ui_worker.profiles import Profile, Rule, Settings
+from dw_collector.ui_worker.scan_requests import ScanRequest
 
 NOW = datetime(2026, 12, 24, 12, 0)
 FOUND = account_scan.Found(
@@ -235,6 +237,42 @@ def test_the_kill_day_scan_shows_its_day(tmp_path: Path) -> None:
     assert due(during) == during
 
 
+def test_a_jobs_own_numbers_are_kept_shown_and_checked(tmp_path: Path) -> None:
+    job = JOBS["zombie_rally"]
+    rule = model.set_options(Rule(on=True), job, {"start_at": "90", "keep": "", "bags": "12"})
+    assert rule.options == {"start_at": 90, "bags": 12}
+    settings = profiles.set_rule(Settings(), "farm", job.name, rule)
+    profiles.save(tmp_path, settings)
+    assert profiles.load(tmp_path).profile("farm").rule(job.name) == rule
+    assert _rows(settings, tmp_path)[job.name].timetable == "에너지가 90 차면 · 가방 하루 12개"
+    assert model.timetable(job, Rule(on=True), by_task=False) == "에너지가 15 차면"
+    timed = replace(rule, at=("09:30",))
+    said = "매일 09:30 · 에너지 90부터 · 가방 하루 12개"
+    assert model.timetable(job, timed, by_task=False) == said
+    assert model.set_options(rule, job, {"start_at": "15", "bags": "0"}).options == {}
+    for wrong in ("14", "201", "많이"):
+        with pytest.raises(InputError, match="시작할 에너지"):
+            model.set_options(rule, job, {"start_at": wrong})
+
+
+def test_a_file_cannot_ask_for_more_than_the_program_allows() -> None:
+    node = {"on": True, "options": {"bags": 100000, "start_at": 1, "rubies": 5000}}
+    assert profiles._rule("zombie_rally", node).options == {"bags": 200, "start_at": 15}
+    assert profiles._rule("mail_claim", node).options == {}
+
+
+def test_new_settings_do_not_wait_for_the_old_time(tmp_path: Path) -> None:
+    model.look_again(tmp_path, "farm", JOBS["mail_claim"])
+    assert not (tmp_path / "auto-farm.db").exists()
+    schedule = Schedule(tmp_path / "auto-farm.db")
+    schedule.succeeded("mail_claim", NOW.timestamp(), 9999)
+    schedule.succeeded("scan:camp", NOW.timestamp(), 9999)
+    for name in ("mail_claim", "camp"):
+        model.look_again(tmp_path, "farm", JOBS[name])
+    assert schedule.is_due("mail_claim", NOW.timestamp())
+    assert not schedule.is_due("scan:camp", NOW.timestamp())
+
+
 # -- the queue and the log ---------------------------------------------------------------
 
 
@@ -264,6 +302,39 @@ def test_the_queue_has_what_runs_then_what_is_due_then_what_comes(tmp_path: Path
         ("예정", "VIP 상자", "12:10"),
         ("예정", "우편", "13:00"),
     ]
+
+
+def test_maps_asked_for_on_the_website_stand_before_the_routines(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    at = NOW.timestamp()
+    schedule = Schedule(tmp_path / "auto-collector.db")
+    schedule.succeeded("_scan_began_566", at - 60, 0.0)
+    asks: list[int] = []
+
+    def take(_client: object) -> list[ScanRequest]:
+        asks.append(1)
+        return [ScanRequest(566, at - 90), ScanRequest(583, at - 120)]
+
+    monkeypatch.setattr(model.scan_requests, "open_client", lambda: nullcontext(None))
+    monkeypatch.setattr(model.scan_requests, "take", take)
+    history = model.History(tmp_path, "collector")
+    # 566 was read after it was asked for, and is on its way to the database.
+    found = model.requests(Settings(), "collector", history, NOW)
+    assert [r.server for r in found] == [583]
+    lines = model.queue([], {}, NOW, found)
+    assert [(w.state, w.label, w.when) for w in lines] == [
+        ("차례 대기", "지도 스캔 583 (웹 요청)", "11:58 요청")
+    ]
+    assert [w.state for w in model.queue([], {"web:583": NOW}, NOW, found)] == ["실행 중"]
+    earlier = {"map:583": NOW - timedelta(minutes=3)}
+    assert len(model.queue([], earlier, NOW, found)) == 2
+    # Where nobody would do the scan, the website is not told that we listen.
+    off = profiles.set_rule(Settings(), "collector", "map-scan", Rule())
+    for settings, window in ((Settings(paused=True), "collector"), (off, "collector")):
+        assert model.requests(settings, window, history, NOW) == []
+    assert model.requests(Settings(), "farm", history, NOW) == []
+    assert len(asks) == 1
 
 
 def test_the_log_folds_the_same_ending_and_names_it(tmp_path: Path) -> None:

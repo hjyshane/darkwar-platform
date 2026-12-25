@@ -137,11 +137,10 @@ def test_claimed_energy_is_there_for_the_rally_after_it() -> None:
 
 def test_bags_are_opened_one_by_one_and_not_when_the_button_sells() -> None:
     game = _panel((FREE, GREY), (BAG, TEAL))
-    shelter.use_energy_bags(game.screen(), 2)
+    assert shelter.use_energy_bags(game.screen(), 2) == 2
     assert game.taps.count(_button(1)) == 2
     game = _panel((FREE, GREY), (BAG, GOLD))
-    with pytest.raises(ScreenError, match="no row with an energy bag"):
-        shelter.use_energy_bags(game.screen(), 2)
+    assert shelter.use_energy_bags(game.screen(), 2) == 0
     assert _button(1) not in game.taps
 
 

@@ -29,6 +29,7 @@ from dw_collector.ui_worker.goto_screen import BACK_ARROW, TEMPLATES, Look
 from dw_collector.ui_worker.guard import AdbPolicy
 from dw_collector.ui_worker.instances import COLLECTOR_WINDOWS
 from dw_collector.ui_worker.planner import Energy, Window
+from dw_collector.ui_worker.profiles import Rule
 
 ALL = frozenset(auto.ROUTINES)
 WEDNESDAY = datetime(2026, 12, 23, 12, tzinfo=UTC)
@@ -239,6 +240,102 @@ def test_a_rally_the_game_wants_energy_for_is_no_failure() -> None:
     assert game.marches == [] and game.strays == []
     assert "energy is short" in done.detail and done.next_in == pytest.approx(15 * 273)
     assert turn.state.energy is not None and turn.state.energy.now(WEDNESDAY) == 0
+
+
+def _chosen(
+    game: Game, energy: float, tmp_path: Path, now: datetime = WEDNESDAY, **options: int
+) -> auto.Turn:
+    """A turn of an account whose owner set these for rallies."""
+    return replace(
+        _turn(game, now, energy),
+        history=Schedule(tmp_path / "history.db"),
+        rules={"zombie_rally": Rule(on=True, options=options)},
+    )
+
+
+@pytest.fixture
+def store(monkeypatch: pytest.MonkeyPatch) -> dict[str, int]:
+    """The account's energy bags: how many it has, and how many were opened."""
+    bags = {"has": 1000, "opened": 0}
+
+    def use(_screen: ch.ChoreScreen, count: int) -> int:
+        opened = min(count, bags["has"] - bags["opened"])
+        bags["opened"] += opened
+        return opened
+
+    monkeypatch.setattr(auto.shelter, "use_energy_bags", use)
+    return bags
+
+
+def test_rallies_wait_for_the_energy_the_owner_chose_and_then_spend_it(tmp_path: Path) -> None:
+    game = Game()
+    done = auto.rally(_chosen(game, 59, tmp_path, start_at=60))
+    assert (done.detail, done.next_in) == ("energy about 59 of 60", 273)
+    assert game.marches == [] and game.pressed == []
+    done = auto.rally(_chosen(game, 80, tmp_path, start_at=60))
+    assert len(game.marches) == 3 and done.next_in == 240
+    # 35 are left: begun once, it goes on until no rally can be paid for.
+    game.out = set()
+    done = auto.rally(_chosen(game, 35, tmp_path, start_at=60))
+    assert len(game.marches) == 5
+    # Free energy may be claimed long before 60 have grown: it looks again.
+    assert done.next_in == pytest.approx(15 * 273)
+    game.out = set()
+    auto.rally(_chosen(game, 35, tmp_path, start_at=60))
+    assert len(game.marches) == 5
+
+
+def test_rallies_leave_the_energy_the_owner_keeps(tmp_path: Path) -> None:
+    game = Game()
+    done = auto.rally(_chosen(game, 70, tmp_path, keep=40))
+    assert [squad for squad, _ in game.marches] == [1, 2]
+    assert done.detail.endswith("energy about 40")
+    assert done.next_in == pytest.approx(15 * 273)
+
+
+def test_bags_pay_for_rallies_up_to_the_days_number(tmp_path: Path, store: dict[str, int]) -> None:
+    game = Game()
+    done = auto.rally(_chosen(game, 6, tmp_path, bags=3))
+    # One makes 16, two more make 21, and none is left for the third squad.
+    assert ([squad for squad, _ in game.marches], store["opened"]) == ([1, 2], 3)
+    assert done.next_in == pytest.approx(9 * 273)
+    game.out = set()
+    auto.rally(_chosen(game, 6, tmp_path, bags=3))
+    assert (len(game.marches), store["opened"]) == (2, 3)
+    # The next day has its own.
+    auto.rally(_chosen(game, 6, tmp_path, now=THURSDAY, bags=3))
+    assert store["opened"] == 6
+
+
+def test_bags_wait_for_the_energy_to_begin_with_too(tmp_path: Path, store: dict[str, int]) -> None:
+    game = Game()
+    auto.rally(_chosen(game, 20, tmp_path, start_at=45, bags=10))
+    assert game.marches == [] and store["opened"] == 0
+    done = auto.rally(_chosen(game, 45, tmp_path, start_at=45, bags=10))
+    assert len(game.marches) == 3 and store["opened"] == 0
+    # Begun, it goes on with bags until the day's are used up.
+    assert done.next_in == 240
+    game.out = set()
+    auto.rally(_chosen(game, 0, tmp_path, start_at=45, bags=10))
+    assert len(game.marches) == 6 and store["opened"] == 5
+
+
+def test_an_empty_store_of_bags_is_no_failure(tmp_path: Path, store: dict[str, int]) -> None:
+    store["has"] = 0
+    game = Game()
+    done = auto.rally(_chosen(game, 6, tmp_path, bags=50))
+    assert game.marches == [] and done.next_in == pytest.approx(9 * 273)
+    # Not looked for again today.
+    store["has"] = 1000
+    auto.rally(_chosen(game, 6, tmp_path, bags=50))
+    assert store["opened"] == 0
+
+
+def test_no_bag_is_opened_while_every_squad_is_out(tmp_path: Path, store: dict[str, int]) -> None:
+    game = Game()
+    game.out = {1, 2, 3}
+    auto.rally(_chosen(game, 6, tmp_path, bags=50))
+    assert store["opened"] == 0
 
 
 def test_a_squad_that_is_out_is_not_sent_again() -> None:

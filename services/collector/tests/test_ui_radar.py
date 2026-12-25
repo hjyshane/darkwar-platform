@@ -18,6 +18,7 @@ from dw_collector.ui_worker.account_state import AccountState, Radar
 from dw_collector.ui_worker.accounts import Account, Squad
 from dw_collector.ui_worker.goto_screen import BACK_ARROW, TEMPLATES, Look, ScreenError
 from dw_collector.ui_worker.planner import Energy, dog_time
+from dw_collector.ui_worker.profiles import Rule
 from dw_collector.ui_worker.shelter import ENERGY_UP
 from tests.test_ui_dots import ICONS, Game, View
 
@@ -220,6 +221,28 @@ def test_without_energy_rallies_wait_for_the_radar(tmp_path: Path) -> None:
     game.energy = 0
     game.at = "map"
     assert "no energy" in auto.radar_events(turn).detail
+
+
+def test_bags_the_owner_allows_let_the_radar_go_on(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    opened: list[int] = []
+
+    def use(_screen: object, count: int) -> int:
+        opened.append(count)
+        return count
+
+    monkeypatch.setattr(auto.shelter, "use_energy_bags", use)
+    turn = _turn(RadarGame(_pins()), WEDNESDAY, tmp_path)
+    turn.rules = {"radar_events": Rule(on=True, options={"bags": 5})}
+    turn.state = replace(turn.state, energy=Energy(4, WEDNESDAY))
+    done = auto.radar_events(turn)
+    assert "opened 4 energy bags" in done.detail and done.next_in == 60
+    assert turn.state.energy is not None and turn.state.energy.now(WEDNESDAY) == 44
+    for left in (1, None):
+        turn.state = replace(turn.state, energy=Energy(4, WEDNESDAY))
+        assert ("opened" in auto.radar_events(turn).detail) is (left is not None)
+    assert opened == [4, 1]
 
 
 def test_an_adventure_is_fought_and_a_lost_one_is_not_tried_again_soon(tmp_path: Path) -> None:

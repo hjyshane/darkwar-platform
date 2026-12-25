@@ -67,6 +67,11 @@ def take(client: httpx.Client) -> list[ScanRequest]:
         raise ValueError(msg) from exc
 
 
+def answered(request: ScanRequest, began: float, now: float) -> bool:
+    """Whether a good scan that `began` after it is on its way to the database."""
+    return began > request.asked_at and now - began < ANSWER_SECONDS
+
+
 def next_request(
     requests: Iterable[ScanRequest],
     began: Callable[[int], float],
@@ -78,9 +83,8 @@ def next_request(
     `began` and `ended` are of our last good scan of a server, 0 without one.
     """
     for request in requests:
-        last = began(request.server)
-        if last > request.asked_at and now - last < ANSWER_SECONDS:
-            continue  # on its way to the database
+        if answered(request, began(request.server), now):
+            continue
         if now - ended(request.server) < APART_SECONDS:
             continue  # next time round
         return request.server
