@@ -2610,6 +2610,8 @@ export const de: Catalog = {
     'Mit dem Spiel erstellt: meldet sich immer mit dem Spiel an.',
   'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
     'Der Hauptcharakter ist an, bis er ausgeschaltet wird: Ein Scan mit ihm im Spiel meldet hier an.',
+  'For officers and admins every character is off, the main one too, until you turn it on here.':
+    'Bei Offizieren und Admins ist jeder Charakter aus, auch der Hauptcharakter, bis er hier eingeschaltet wird.',
   'This account was made with the game: sign in with the game to open it.':
     'Dieses Konto wurde mit dem Spiel erstellt: Melde dich mit dem Spiel an, um es zu öffnen.',
   'Stay signed in': 'Angemeldet bleiben',
