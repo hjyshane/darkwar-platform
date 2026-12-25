@@ -6066,3 +6066,48 @@ FIXTURES.push([
     creates: [],
   },
 ]);
+
+// Settings › Access › Discord tags (0437): one account linked by an admin, one
+// that connected its own Discord, one still to do.
+FIXTURES.push([
+  ['discord-tags', null],
+  {
+    accounts: [
+      {
+        user_id: '33333333-3333-4333-8333-333333333301',
+        name: 'Shane',
+        email: 'you@example.com',
+        characters: ['Shane'],
+        discord_id: '436000000000000001',
+        discord_name: 'shane',
+        source: 'own',
+      },
+      {
+        user_id: '33333333-3333-4333-8333-333333333302',
+        name: 'Mira',
+        email: 'mira@example.com',
+        characters: ['Mira', 'Mira farm'],
+        discord_id: '436000000000000002',
+        discord_name: 'Mira | CBFW',
+        source: 'admin',
+      },
+      {
+        user_id: '33333333-3333-4333-8333-333333333303',
+        name: null,
+        email: 'newcomer@example.com',
+        characters: [],
+        discord_id: null,
+        discord_name: null,
+        source: null,
+      },
+    ],
+    members: [
+      { id: '436000000000000002', name: 'Mira | CBFW', username: 'mira.dw' },
+      { id: '436000000000000003', name: 'Newcomer', username: 'newcomer' },
+      { id: '436000000000000001', name: 'shane', username: 'shane' },
+    ],
+    read_at: ago(5),
+    error: null,
+    pending: false,
+  },
+]);
