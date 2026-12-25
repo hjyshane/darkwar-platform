@@ -170,13 +170,17 @@ vacuum (full, analyze) public.arena_entries;
 2026-11-10이고, 2026-12-25에 본 DB는 39 GB, 지도 기지는 1,820만 행이었다. 이제 한 걸음이 읽는
 양은 만료된 행 수와 무관하게 일정하고, 걸음마다 진행이 남는다.
 
+**규칙을 더하거나 바꿀 때 (0432).** 걸음 안에서는 해시·머지 조인이 꺼져 있으니 "더 새로운 행이 있나"의
+등호 열 전부와 `captured_at`을 담은 인덱스가 있어야 한다. 타임아웃이 나면 그 테이블만 `last_error`에
+`57014`가 남고 `step_pages`가 1/4로 줄며, 한 바퀴를 끝내면 원래 크기로 돌아온다.
+
 ```sql
 -- 하루 기록. behind = 사흘 동안 한 바퀴를 못 끝낸 테이블이 있다.
 select ran_at, pg_size_pretty(db_bytes) size, deleted, behind, over_limit
 from internal.retention_runs order by ran_at desc limit 14;
 
 -- 지금 어디까지 왔나. last_error가 있으면 그 테이블만 멈춘 것이다.
-select relation, next_page, pass_started_at, pass_finished_at, deleted, last_error
+select relation, next_page, pass_started_at, pass_finished_at, deleted, step_pages, last_error
 from internal.retention_state order by relation;
 
 -- 잡 자체가 실패했나 (기록은 3일치만 남는다).
@@ -191,7 +195,7 @@ order by d.start_time desc limit 10;
 않는다. 비운 뒤에는 autovacuum이 빈 페이지를 새 삽입에 재사용한다. `VACUUM FULL`은 자동화하지
 않는다(독점 잠금).
 
-#### 0431을 넣은 뒤 한 번 — 밀린 것 비우고 디스크 돌려받기
+#### 0431·0432를 넣은 뒤 한 번 — 밀린 것 비우고 디스크 돌려받기
 
 1. `db push`. 손으로 지울 것은 없다. 잡이 밀린 행을 나눠 지운다.
 2. 위의 `retention_state`에서 **모든 테이블의 `pass_finished_at`이 채워질 때까지** 기다린다.
