@@ -129,7 +129,7 @@ select is((select schedule_event_id from public.schedule_events where source_key
 select pg_temp.put('et:siege:nobody', 'zombie_siege', 1, pg_temp.d(9), null, null,
                    now() + interval '1 day');
 select is((select alliance_id from public.alliance_event_times where idempotency_key = 'et:siege:nobody'),
-  null::uuid, 'with no login in the last ten minutes the alliance stays unknown');
+  null::uuid, 'with no login in the last day (0429) the alliance stays unknown');
 
 select * from finish();
 rollback;

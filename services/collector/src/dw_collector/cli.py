@@ -43,7 +43,8 @@ app = typer.Typer(no_args_is_help=True)
 # decode; given, it narrows to that one server's.
 _PORT_OPTION = typer.Option(
     "--port",
-    help="one server's game port (8100 + server id); default every game port, 8600-8899",
+    help="one server's game port (8100 + server id); default every game port, 8600-8899, "
+    "but the ignored servers'",
 )
 
 

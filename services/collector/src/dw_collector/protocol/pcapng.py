@@ -443,10 +443,18 @@ class TCPDirectionReassembler:
 # ingested 0, like any quiet minute (2026-11-24, three instances, one read).
 GAME_PORT_BASE = 8100
 
-# Servers 500-799. Covers the group (565-588) and the sub-accounts seen on 629
-# and 661, stays clear of the ports local tooling likes (8080, 8443, 9000+).
-# The dumpcap filter in register-tasks.ps1 is this same range; change both.
-GAME_PORTS = range(GAME_PORT_BASE + 500, GAME_PORT_BASE + 800)
+# Servers 500-799. Covers the group (565-588) and stays clear of the ports
+# local tooling likes (8080, 8443, 9000+). The dumpcap filter in
+# register-tasks.ps1 is this same range; change both.
+ALL_GAME_PORTS = range(GAME_PORT_BASE + 500, GAME_PORT_BASE + 800)
+
+# Servers whose traffic is dropped unread. 629 is a hand-played account on the
+# capture PC that nothing here uses (owner, 2026-12-24). dumpcap still writes
+# its packets, so adding a server here needs no task to be registered again.
+IGNORED_SERVERS = frozenset({629})
+
+# What a reader takes when it is not told a port.
+GAME_PORTS = frozenset(ALL_GAME_PORTS) - {GAME_PORT_BASE + server for server in IGNORED_SERVERS}
 
 # What a reader accepts as the game's side: one port, or any container of
 # them (`GAME_PORTS` by default).

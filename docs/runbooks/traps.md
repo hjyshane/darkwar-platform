@@ -343,14 +343,18 @@ dumpcap 필터와 리더(`protocol/pcapng.py`, `capture/session.py`)가 둘 다 
 
 - **확인법**: `Get-NetTCPConnection -State Established`에서 HD-Player PID의 원격 포트를 본다.
   8680이 아니면 그 인스턴스는 수집되지 않는다(필터 설계, 파이프라인 고장이 아니다).
-- **고침**: dumpcap `tcp portrange 8600-8899`(서버 500–799)와 리더 기본값 `GAME_PORTS`. 둘은
+- **고침**: dumpcap `tcp portrange 8600-8899`(서버 500–799)와 리더 기본값 `GAME_PORTS`(전체 범위는 `ALL_GAME_PORTS`). 둘은
   같은 범위여야 한다 — 하나만 바꾸면 아무 일도 안 일어난다. 데스크톱 앱은 한 계정이라 단일 포트
   그대로.
 - `--follow-login-server`가 연결마다 `init.user.serverId`로 라벨하므로 포트만 열리면 계정별
   `collected_from_server_id`는 따라온다. sync의 `ensure_servers()`가 모르는 서버(629)를 등록해
-  FK도 통과.
+  FK도 통과. 재시작 뒤 `init`을 못 본 연결은 포트가 서버를 말해 준다(12-24, 로그인 199건 모두 일치).
+- **629는 일부러 안 읽는다 (12-24, 주인).** `pcapng.py`의 `IGNORED_SERVERS`. dumpcap 파일에는 여전히
+  들어 있고 리더가 버린다 — 629가 안 보이는 것은 고장이 아니다.
+- **"이 수집기에 마지막으로 로그인한 계정"은 한 계정이 아니다.** 수집기 하나가 여러 서버를 읽으므로
+  SQL에서 응답과 로그인을 이을 때는 `collected_from_server_id`도 같아야 한다(0429 — 남의 시즈가 우리 보드에 갔다).
 
-*출처: log/2026-11.md, 2026-11-24 (게임 포트 범위)*
+*출처: log/2026-11.md, 2026-11-24 (게임 포트 범위); log/2026-12.md, 2026-12-24 (시즈 알림)*
 
 ---
 

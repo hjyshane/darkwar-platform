@@ -281,8 +281,8 @@ $tasks = @(
         # id (580 → 8680, 579 → 8679), and this machine runs several
         # BlueStacks instances on several servers; with `tcp port 8680` only
         # the 580 account was ever captured and the others' files ingested 0
-        # without a word (2026-11-24). The range is `GAME_PORTS` in
-        # protocol/pcapng.py (servers 500–799); change both together.
+        # without a word (2026-11-24). The range is `ALL_GAME_PORTS`
+        # in protocol/pcapng.py (servers 500–799); change both together.
         Args = "-i `"$Interface`" -f `"tcp portrange 8600-8899`" -w `"$CaptureDir\cap.pcapng`" -b duration:$($timings.Rotation) -b files:$($timings.Files) -B 64"
         Dir  = $CaptureDir
         Log  = "$LogDir\capture.log"

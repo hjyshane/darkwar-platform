@@ -192,6 +192,22 @@ def test_the_same_pick_is_one_key_however_often_it_is_seen() -> None:
     assert c.idempotency_key != a.idempotency_key
 
 
+def test_two_servers_that_picked_the_same_hour_are_two_rows() -> None:
+    """One collector reads accounts on several servers. With one key for both,
+    whichever came second was dropped and that alliance got no entry."""
+    for fixture, normalize in (
+        (SIEGE, alliance_event_times.normalize_siege),
+        (BOSS, alliance_event_times.normalize_boss),
+    ):
+        observation = load_observation(fixture)
+        other = observation.model_copy(
+            update={"collected_from_server_id": observation.collected_from_server_id + 1}
+        )
+        ours = {r.idempotency_key for r in normalize(observation)}
+        theirs = {r.idempotency_key for r in normalize(other)}
+        assert ours and not ours & theirs
+
+
 def test_black_gold_teams_come_with_the_alliance_that_fields_them() -> None:
     rows = [
         r

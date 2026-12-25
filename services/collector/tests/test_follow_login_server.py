@@ -130,8 +130,8 @@ def test_a_connection_with_no_login_yet_gets_the_start_value(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """After an ingest restart the account's login is in a file already read;
-    its connection is unknown until the client reconnects. The configured
-    server is the fallback, as before, and only for that connection."""
+    its connection is unknown until the client reconnects. Here the port and the
+    configured server agree, and only that connection gets the fallback."""
     journal = _Journal()
     follower = ServerFollower(580)
     events = [
@@ -143,6 +143,28 @@ def test_a_connection_with_no_login_yet_gets_the_start_value(
     _run(monkeypatch, journal, events, follower=follower)
 
     assert journal.responses == [("init", 579), ("get.al.info", 580), ("get.al.info", 579)]
+
+
+def test_a_connection_with_no_login_yet_is_named_by_its_port(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A restarted ingest called every open connection 580, so a 579 account's
+    siege could be filed as ours. The game's port names the server."""
+    journal = _Journal()
+    on_579 = ("10.0.0.1", 50009, "203.0.113.9", 8679)
+
+    _run(
+        monkeypatch,
+        journal,
+        [
+            _event("monster.siege.activity.info", {}, connection=on_579),
+            _event("get.al.info", {}, connection=("10.0.0.1", 50010, "203.0.113.9", 9933)),
+        ],
+        follower=ServerFollower(580),
+    )
+
+    # A port that is no game server's says nothing: the start value stands.
+    assert journal.responses == [("monster.siege.activity.info", 579), ("get.al.info", 580)]
 
 
 def test_a_reconnect_on_a_new_port_relabels_from_its_own_login(
