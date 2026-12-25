@@ -484,7 +484,8 @@ def test_the_database_owned_events_are_not_delivered_from_here() -> None:
     assert "event" in str(seen[0])
     owned = (
         "sync_stalled,player_claim,new_signup,schedule_reminder,disk_high,shield_alert,"
-        "gift_key_expired,gift_key_expired_officers,member_attacked,message_test"
+        "gift_key_expired,gift_key_expired_officers,member_attacked,message_test,"
+        "job_failed,sync_rejected"
     )
     assert f"not.in.({owned})" in str(seen[0])
 

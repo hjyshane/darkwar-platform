@@ -3369,6 +3369,12 @@ export const vi: Catalog = {
   'Collector offline': 'Bộ thu thập ngoại tuyến',
   'Phone tunnel address': 'Địa chỉ đường hầm điện thoại',
   'Database disk': 'Ổ đĩa cơ sở dữ liệu',
+  'Database job failed': 'Tác vụ cơ sở dữ liệu thất bại',
+  'Refused rows': 'Dòng bị từ chối',
+  'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
+    'Một tác vụ định kỳ trong cơ sở dữ liệu, hoặc một bộ phát hiện cảnh báo, đã thất bại ở lần chạy gần nhất. Kiểm tra mười phút một lần, mỗi tác vụ một tin nhắn mỗi ngày. Không có cảnh báo này, một tác vụ có thể thất bại hàng tuần mà trang web không cho thấy gì.',
+  'Rows a collector sent that the database refused after every retry. They stay on the collector’s PC and are not sent again by themselves. One message a day for each collector while any are held.':
+    'Các dòng do bộ thu thập gửi mà cơ sở dữ liệu từ chối sau mọi lần thử lại. Chúng nằm lại trên PC của bộ thu thập và không tự gửi lại. Mỗi bộ thu thập một tin nhắn mỗi ngày khi vẫn còn dòng bị giữ.',
   'The wording of this message is fixed.': 'Nội dung của tin nhắn này là cố định.',
   'The game server moved to an address the phone’s WireGuard tunnel does not carry. The game keeps working, but nothing is collected from the phone until the new address is added; the message says what to enter. Checked every few minutes, one message per new address.':
     'Máy chủ trò chơi đã chuyển sang một địa chỉ mà đường hầm WireGuard của điện thoại không bao gồm. Trò chơi vẫn chạy, nhưng không thu thập được gì từ điện thoại cho đến khi thêm địa chỉ mới; tin nhắn cho biết cần nhập gì. Kiểm tra vài phút một lần, mỗi địa chỉ mới một tin nhắn.',
