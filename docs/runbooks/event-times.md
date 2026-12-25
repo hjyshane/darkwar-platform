@@ -19,7 +19,9 @@ All times are stored in UTC. **Server time is UTC-2**, the clock the members rea
 
 Black Gold's response names both sides and the parser takes ours (the one in every matchup). The
 siege and Frankie responses name nobody, so the database uses the alliance of the account that
-logged in within the ten minutes before (its roster row). **The collector has to be logged in as a
+last logged in **on the same server**, within the day before (its roster row; 0429). One collector
+reads several accounts on several servers, and until 0429 the last login of any of them answered:
+readings from 579 and 629 went on our board. **The collector has to be logged in as a
 member of the alliance whose board should get the entry**; after the move to ACE, log the
 collector's account in as ACE. If no login is found the row is stored and no entry is made, because
 a siege on the wrong alliance's board is worse than none.

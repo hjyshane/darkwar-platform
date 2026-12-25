@@ -37,10 +37,12 @@ from dw_collector import normalize as _normalize  # noqa: F401  (registers norma
 from dw_collector import pipeline, registry
 from dw_collector.models import Observation
 from dw_collector.protocol.pcapng import (
+    ALL_GAME_PORTS,
     Connection,
     GamePorts,
     StreamTable,
     iter_extension_events,
+    server_of_port,
 )
 from dw_collector.request_log import request_observation, with_request
 from dw_collector.storage.journal import Journal
@@ -83,11 +85,12 @@ class ServerFollower:
     reassembler — share one slot, which is the one-account behaviour the iPhone
     chain had before.
 
-    Starts every connection at the configured server and keeps each login's
-    across files, since the file boundary is dumpcap's rotation, not the
-    connection's. A restart forgets the map: a connection that logged in
-    before it keeps the configured server until the client reconnects, which
-    sends `init` again.
+    Each login's label is kept across files, since the file boundary is
+    dumpcap's rotation, not the connection's. A restart forgets the map, and a
+    connection that logged in before it sends no `init` until the client
+    reconnects. The game's port names the server then (199 of 199 logins agreed
+    with it, 2026-12-24); the configured server is left for events whose
+    connection or port says nothing.
     """
 
     def __init__(self, default: int) -> None:
@@ -105,7 +108,12 @@ class ServerFollower:
             self._servers[connection] = server
 
     def server_for(self, connection: Connection | None) -> int:
-        return self._servers.get(connection, self.default)
+        known = self._servers.get(connection)
+        if known is not None:
+            return known
+        if connection is not None and connection[3] in ALL_GAME_PORTS:
+            return server_of_port(connection[3])
+        return self.default
 
 
 def _ingest_capture(

@@ -25,7 +25,9 @@ read: the teams in `teamArr` are the alliance's choice.
 
 The siege, Frankie and war payloads say nothing about WHICH alliance; the
 collector's account is the only link, so the database resolves it from the
-account that was logged in (0249). A war also carries `avoidWarInfo`, the hours
+account that was logged in on the same server (0249, 0429). One collector reads
+several servers, so the siege's and Frankie's key takes the server too: two
+alliances that picked the same hour are two rows. A war also carries `avoidWarInfo`, the hours
 the alliance refuses to fight, stamped to the millisecond when it set them. That
 stamp tells alliances apart, so 0420 falls back on it when the login response
 itself was not captured. Black Gold's payload names both alliances,
@@ -49,7 +51,7 @@ from typing import Any
 from dw_collector.models import NormalizedRow, Observation, entry_idempotency_key, stable_uuid
 from dw_collector.registry import register
 
-PARSER_VERSION = "1.0.0"
+PARSER_VERSION = "1.1.0"
 KEY_COMMAND = "alliance.event.time"
 
 # An event further from the capture than this is not one the response meant to
@@ -126,7 +128,12 @@ def time_row(
 def normalize_siege(observation: Observation) -> list[NormalizedRow]:
     payload = observation.payload
     return time_row(
-        observation, "zombie_siege", 1, _ms(payload.get("siegeST")), _ms(payload.get("siegeET"))
+        observation,
+        "zombie_siege",
+        1,
+        _ms(payload.get("siegeST")),
+        _ms(payload.get("siegeET")),
+        extra={"server": observation.collected_from_server_id},
     )
 
 
@@ -135,18 +142,21 @@ def normalize_boss(observation: Observation) -> list[NormalizedRow]:
     info = observation.payload.get("bossInfo")
     if not isinstance(info, dict):
         return []
+    server = {"server": observation.collected_from_server_id}
     return time_row(
         observation,
         "bio_mutant",
         1,
         _ms(info.get("battleStartTime")),
         _ms(info.get("battleEndTime")),
+        extra=server,
     ) + time_row(
         observation,
         "bio_mutant",
         2,
         _ms(info.get("battle2StartTime")),
         _ms(info.get("battle2EndTime")),
+        extra=server,
     )
 
 
