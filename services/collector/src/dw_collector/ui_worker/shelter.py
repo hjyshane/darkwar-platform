@@ -353,17 +353,19 @@ def claim_energy(screen: ChoreScreen, room: float) -> tuple[int, bool]:
     return taken, waiting
 
 
-def use_energy_bags(screen: ChoreScreen, count: int) -> None:
-    """Open `count` bags of 10, one press each. The row under it sells the same
-    bag for rubies, so the words and the button's colour are read every time."""
+def use_energy_bags(screen: ChoreScreen, count: int) -> int:
+    """Open up to `count` bags of 10, one press each; how many there were. The
+    row under it sells the same bag for rubies, so the words and the button's
+    colour are read every time."""
     frame = _open_energy(screen)
-    for _ in range(count):
+    for opened in range(count):
         button = _row_button(screen, frame, ENERGY_BAG)
         if button is None or button_color(frame, button) != "cool":
-            raise screen.fail("no row with an energy bag to use")
+            return opened
         screen.client.tap(*button)
         screen.pause(1.0)
         frame = screen.frame()
+    return count
 
 
 __all__ = ["claim_energy", "recruit_free", "use_acts", "use_energy_bags", "warehouse_gift"]

@@ -88,7 +88,8 @@ def scanned(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[int]:
     monkeypatch.setattr(planner, "is_kill_day", lambda _now: False)
     maps: list[int] = []
 
-    def read(_client: object, server: int, history: Schedule, _dir: Path) -> str:
+    def read(_client: object, server: int, history: Schedule, _dir: Path, *, asked: bool) -> str:
+        assert asked
         maps.append(server)
         history.succeeded(f"_scan_began_{server}", time.time(), 0.0)
         history.succeeded(f"_scan_{server}", time.time(), 0.0)
@@ -121,7 +122,7 @@ def test_a_failed_request_leaves_the_run_to_the_routines(
         ran.append("routines")
         return None, True
 
-    monkeypatch.setattr(cli, "_duel_map", lambda *_args: "failed")
+    monkeypatch.setattr(cli, "_duel_map", lambda *_args, **_asked: "failed")
     monkeypatch.setattr(cli, "_do_auto", routines)
     monkeypatch.setattr(cli, "_wait_for_idle", lambda _seconds: None)
     monkeypatch.setattr(cli, "_free_seconds", lambda _now: 3600.0)
@@ -141,10 +142,11 @@ def test_a_map_covered_by_a_popup_was_not_read(
     monkeypatch.setattr(cli, "_in_use", lambda: None)
     monkeypatch.setattr(cli, "_instance", None)
     history = Schedule(tmp_path / "h.db")
-    assert cli._duel_map(game, 583, history, tmp_path) == "failed"
+    assert cli._duel_map(game, 583, history, tmp_path, asked=False) == "failed"
     assert history.ready_at("_scan_began_583") == 0.0
     assert history.ready_at("_scan_583") > 0.0
-    assert cli._duel_map(game, 583, history, tmp_path) == "read"
+    assert cli._duel_map(game, 583, history, tmp_path, asked=True) == "read"
+    assert {"map:583", "web:583"} <= history.last_runs().keys()
     assert history.ready_at("_scan_began_583") > 0.0
 
 

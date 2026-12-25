@@ -19,12 +19,13 @@ from pathlib import Path
 from typing import Any
 
 from dw_collector.cloud.schedule import Schedule
-from dw_collector.ui_worker import instances, profiles
+from dw_collector.ui_worker import instances, profiles, scan_requests
 from dw_collector.ui_worker.account_scan import Found
 from dw_collector.ui_worker.accounts import Squad
 from dw_collector.ui_worker.jobs import JOBS, PET_REST, SQUADS, Job, has_task, missing, offered
 from dw_collector.ui_worker.planner import day_start, is_kill_day
 from dw_collector.ui_worker.profiles import Profile, Rule, Settings
+from dw_collector.ui_worker.scan_requests import ScanRequest
 
 NO_WINDOW = 0x08000000  # CREATE_NO_WINDOW
 AUTO_TASK = "DarkWar-Auto"
@@ -203,6 +204,11 @@ def timetable(job: Job, rule: Rule, *, by_task: bool, slot: Slot | None = None) 
         text = f"{job.every // 60}시간마다"
     else:
         text = job.when
+    values = {o.key: profiles.option(job.name, rule, o.key) for o in job.options}
+    for o in job.options:
+        if f"{{{o.key}}}" not in text and values[o.key] != o.default:
+            text += f" · {o.shown.format(values[o.key])}"
+    text = text.format(**values)
     if rule.once:
         text += " + 예약 " + ", ".join(f"{t:%m/%d %H:%M}" for t in rule.once)
     return text
@@ -264,12 +270,25 @@ class Waiting:
 RUNNING, NEXT, LATER = "실행 중", "차례 대기", "예정"
 
 
-def queue(table: Iterable[Row], running: Mapping[str, datetime], now: datetime) -> list[Waiting]:
-    """What runs, then what is due, then what comes, soonest first."""
+def queue(
+    table: Iterable[Row],
+    running: Mapping[str, datetime],
+    now: datetime,
+    asked: Iterable[ScanRequest] = (),
+) -> list[Waiting]:
+    """What runs, then the maps asked for on the website, which go before the
+    routines, then what is due, then what comes, soonest first."""
     lines = [
         Waiting(RUNNING, label_of(name), f"{since:%H:%M}부터", _about(name), f"run:{name}")
         for name, since in running.items()
     ]
+    for request in asked:
+        name = f"web:{request.server}"
+        scans = [running[n] for n in (name, f"map:{request.server}") if n in running]
+        if any(since.timestamp() > request.asked_at for since in scans):
+            continue
+        at = datetime.fromtimestamp(request.asked_at)
+        lines.append(Waiting(NEXT, label_of(name), f"{at:%H:%M} 요청", _about(name), name))
     coming = [r for r in table if r.due is not None and _key(r.job) not in running]
     for row in sorted(coming, key=lambda r: max(r.due or now, now)):
         assert row.due is not None
@@ -286,7 +305,29 @@ def queue(table: Iterable[Row], running: Mapping[str, datetime], now: datetime) 
     return lines
 
 
+def requests(settings: Settings, window: str, history: History, now: datetime) -> list[ScanRequest]:
+    """The maps members wait for on the website, oldest first.
+
+    Asking also tells the website that a collector is listening (0425), so it is
+    asked only where the runs would do such a scan. Raises httpx.HTTPError or
+    ValueError when there is no answer.
+    """
+    profile = settings.profile(window)
+    listens = profile.window == instances.COLLECTOR_WINDOW and profile.rule("map-scan").on
+    if settings.paused or not profile.allowed or not listens:
+        return []
+    client = scan_requests.open_client()
+    if client is None:
+        return []
+    with client:
+        found = scan_requests.take(client)
+    at = now.timestamp()
+    return [r for r in found if not scan_requests.answered(r, history.map_began(r.server), at)]
+
+
 def _about(name: str) -> str:
+    if name.startswith("web:"):
+        return "웹사이트에서 요청한 스캔입니다. 루틴보다 먼저 합니다."
     job = JOBS.get(name.removeprefix("scan:"))
     return job.about if job is not None else ""
 
@@ -296,6 +337,8 @@ def label_of(name: str) -> str:
     kind, _, rest = name.partition(":")
     if kind == "map":
         return f"지도 스캔 {rest}"
+    if kind == "web":
+        return f"지도 스캔 {rest} (웹 요청)"
     if name in OTHERS:
         return OTHERS[name]
     job = JOBS.get(name.removeprefix("scan:"))
@@ -389,6 +432,11 @@ class History:
         state = self._states.get(_key(job))
         return datetime.fromtimestamp(state[0]) if state is not None else datetime.min
 
+    def map_began(self, server: int) -> float:
+        """When our last good scan of one map began; 0 without one."""
+        state = self._states.get(f"_scan_began_{server}")
+        return float(state[0]) if state is not None else 0.0
+
     def last_run(self, job: Job) -> Run | None:
         run = self._last.get(_key(job))
         if run is None:
@@ -442,6 +490,19 @@ def mend(folder: Path, window: str, job: Job) -> None:
         schedule.close()
 
 
+def look_again(folder: Path, window: str, job: Job) -> None:
+    """Let a routine go by its new settings now, not once the time that the old
+    ones gave it has come. A scan is not begun by a change of its timetable."""
+    path = History(folder, window).auto
+    if job.is_scan or not path.exists():
+        return
+    schedule = Schedule(path)
+    try:
+        schedule.make_due(job.name)
+    finally:
+        schedule.close()
+
+
 # -- what the owner changes ----------------------------------------------------------
 
 
@@ -473,6 +534,17 @@ def set_timetable(rule: Rule, kind: str, text: str) -> Rule:
             raise InputError(f"간격은 {profiles.MIN_EVERY}분 이상의 숫자로 적으세요.")
         return replace(rule, every=int(text), at=())
     return replace(rule, every=None, at=clocks(text))
+
+
+def set_options(rule: Rule, job: Job, typed: Mapping[str, str]) -> Rule:
+    """An empty field, like the default itself, goes back to the default."""
+    chosen = {}
+    for option in job.options:
+        text = typed.get(option.key, "").strip()
+        value = option.default if not text else _whole(text, option.label, option.low, option.high)
+        if value != option.default:
+            chosen[option.key] = value
+    return replace(rule, options=chosen)
 
 
 def clocks(text: str) -> tuple[str, ...]:

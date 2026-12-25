@@ -17,6 +17,37 @@ SQUADS = "squads"
 PET_REST = "first_pet_rest"
 
 
+#: What an account may be told about a job, beyond when it runs.
+START_AT = "start_at"
+KEEP = "keep"
+BAGS = "bags"
+
+
+@dataclass(frozen=True)
+class Option:
+    """A number the owner may set for one job."""
+
+    key: str
+    label: str
+    default: int
+    low: int
+    high: int
+    about: str
+    #: How the timetable says it once it is not the default.
+    shown: str = ""
+
+
+BAGS_A_DAY = Option(
+    BAGS,
+    "에너지 가방 (하루 최대 개수)",
+    0,
+    0,
+    200,
+    "에너지가 모자라면 가진 가방(1개에 10)을 열어 이어서 합니다. 0이면 열지 않습니다.",
+    "가방 하루 {}개",
+)
+
+
 @dataclass(frozen=True)
 class Job:
     name: str
@@ -41,6 +72,7 @@ class Job:
     switch_only: bool = False
     #: Finds a building by where it stands in the collector's shelter.
     by_layout: bool = False
+    options: tuple[Option, ...] = ()
 
     @property
     def is_scan(self) -> bool:
@@ -78,15 +110,37 @@ ROUTINE_JOBS = (
         "새 이벤트가 오는 때마다 (8시간)",
         needs=(SQUADS,),
         uses=("energy_seconds", "radar_store"),
+        options=(BAGS_A_DAY,),
     ),
     Job(
         "zombie_rally",
         "좀비 랠리",
         "집에 있는 부대로 계정 정보에 적은 레벨의 좀비 랠리를 엽니다(한 번에 에너지 15)."
         " 킬데이, 시즈, 수도전 같은 시간에는 쉽니다.",
-        "에너지 15가 찰 때마다",
+        "에너지가 {start_at} 차면",
         needs=(SQUADS,),
         uses=("energy_seconds",),
+        options=(
+            Option(
+                START_AT,
+                "시작할 에너지",
+                15,
+                15,
+                200,
+                "이만큼 모이면 시작해 랠리를 못 열 때까지 씁니다.",
+                "에너지 {}부터",
+            ),
+            Option(
+                KEEP,
+                "남겨 둘 에너지",
+                0,
+                0,
+                185,
+                "이 아래로는 쓰지 않습니다.",
+                "{} 남김",
+            ),
+            BAGS_A_DAY,
+        ),
     ),
     Job(
         "pet_skill_use",

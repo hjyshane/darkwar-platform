@@ -49,6 +49,8 @@ class Rule:
     at: tuple[str, ...] = ()
     #: One-time runs, also of a job that is off. This PC's time.
     once: tuple[datetime, ...] = ()
+    #: The job's own numbers that were set, by the option's key (jobs.py).
+    options: Mapping[str, int] = field(default_factory=dict)
 
     @property
     def own_timetable(self) -> bool:
@@ -117,14 +119,26 @@ def by_code(window: str) -> Profile:
 # -- the file ------------------------------------------------------------------
 
 
-def _rule(node: Mapping[str, Any]) -> Rule:
+def option(name: str, rule: Rule | None, key: str) -> int:
+    """What the owner set for a job, or the option's default."""
+    given = rule.options if rule is not None else {}
+    return given.get(key, next(o.default for o in JOBS[name].options if o.key == key))
+
+
+def _rule(name: str, node: Mapping[str, Any]) -> Rule:
     every = node.get("every")
     at = tuple(sorted({_clock(text) for text in node.get("at") or ()}))
+    given = node.get("options") or {}
     return Rule(
         on=bool(node.get("on")),
         every=None if every is None else max(MIN_EVERY, int(every)),
         at=at,
         once=tuple(sorted(datetime.fromisoformat(text) for text in node.get("once") or ())),
+        options={
+            o.key: min(o.high, max(o.low, int(given[o.key])))
+            for o in JOBS[name].options
+            if o.key in given
+        },
     )
 
 
@@ -140,6 +154,8 @@ def _rule_out(rule: Rule) -> dict[str, Any]:
         out["at"] = list(rule.at)
     if rule.once:
         out["once"] = [t.isoformat(timespec="minutes") for t in rule.once]
+    if rule.options:
+        out["options"] = dict(sorted(rule.options.items()))
     return out
 
 
@@ -165,7 +181,9 @@ def _profile(window: str, node: Mapping[str, Any]) -> Profile:
             else timedelta(hours=float(rest)),
             radar_store=int(given.get("radar_store", account.radar_store)),
         )
-    known = {name: _rule(rule) for name, rule in (node.get("jobs") or {}).items() if name in JOBS}
+    known = {
+        name: _rule(name, rule) for name, rule in (node.get("jobs") or {}).items() if name in JOBS
+    }
     # A routine reviewed into the code since the file was written is still on.
     rules = {**base.rules, **known}
     servers = node.get("scan_servers")

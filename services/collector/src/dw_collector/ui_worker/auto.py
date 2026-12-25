@@ -13,6 +13,7 @@ Boomer (a different fight), the combat pet skills, any price.
 
 from __future__ import annotations
 
+import math
 import subprocess
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -37,6 +38,7 @@ from dw_collector.ui_worker.chores import (
     OutOfTimeError,
 )
 from dw_collector.ui_worker.goto_screen import BACK_ARROW, Look, ScreenError
+from dw_collector.ui_worker.jobs import BAGS, KEEP, START_AT
 from dw_collector.ui_worker.planner import (
     BOSS_ATTACKS_A_DAY,
     BOSS_STANDS,
@@ -56,7 +58,7 @@ from dw_collector.ui_worker.planner import (
     topping_up,
     unit_training,
 )
-from dw_collector.ui_worker.profiles import Rule
+from dw_collector.ui_worker.profiles import Rule, option
 
 log = structlog.get_logger()
 
@@ -87,6 +89,12 @@ PET_READY = 0.2
 RADAR_A_TURN = 4
 #: Until when rallies leave the energy to the radar.
 RADAR_WAITS = "_radar_waits"
+#: While rallies spend a store that waited to fill up.
+RALLY_SPENDS = "_rally_spends"
+RALLY_JOB = "zombie_rally"
+RADAR_JOB = "radar_events"
+#: What a turn of the radar takes, in bags.
+BAGS_FOR_RADAR = 4
 #: Until when radar and rallies leave the energy to the season's boss.
 BOSS_WAITS = "_boss_waits"
 BOSS_ENERGY = 10
@@ -472,6 +480,11 @@ def radar_events(turn: Turn) -> Done:
     elif did:
         # Finished ones are to be collected, and then there may be new ones.
         wait = 120.0
+    bags = _bags_left(turn, RADAR_JOB)
+    if bags and tally.why == radar.OUT_OF_ENERGY and state.energy is not None and not boss_first:
+        to_map(screen)
+        did.append(f"opened {_open_bags(turn, RADAR_JOB, min(bags, BAGS_FOR_RADAR))} energy bags")
+        wait = 60.0
     detail = ", ".join(did) or "nothing to do"
     return Done(f"{detail}; {tally.left} unfinished", wait)
 
@@ -501,8 +514,52 @@ def duel_score(turn: Turn) -> Done:
     return Done("asked for today's score", (min(coming) - turn.now).total_seconds())
 
 
+def _option(turn: Turn, name: str, key: str) -> int:
+    return option(name, turn.rules.get(name), key)
+
+
+def _bags_left(turn: Turn, name: str) -> int:
+    """How many energy bags the owner still lets this job open today."""
+    most, history = _option(turn, name, BAGS), turn.history
+    if not most or history is None:
+        return 0
+    today = history.ready_at(f"_bags_day_{name}") == day_start(turn.now).timestamp()
+    return max(0, most - int(history.ready_at(f"_bags_{name}"))) if today else most
+
+
+def _open_bags(turn: Turn, name: str, count: int) -> int:
+    """Open some of today's bags, and add them to what we take for energy.
+
+    They are written down before the first press: a run cut off in between must
+    not open them again. With fewer in the store than asked for, there are none
+    left, and the day's are over."""
+    history = turn.history
+    assert history is not None
+    most = _option(turn, name, BAGS)
+    used = most - _bags_left(turn, name) + count
+    history.succeeded(f"_bags_day_{name}", day_start(turn.now).timestamp(), 0.0)
+    history.succeeded(f"_bags_{name}", float(used), 0.0)
+    opened = shelter.use_energy_bags(turn.screen, count)
+    if opened < count:
+        history.succeeded(f"_bags_{name}", float(most), 0.0)
+    if turn.state.energy is not None:
+        energy = turn.state.energy.add(opened * BAG_ENERGY, turn.now)
+        turn.state = replace(turn.state, energy=energy)
+    return opened
+
+
+def _spending(turn: Turn) -> bool:
+    """Whether a store that had filled up is still being spent."""
+    history = turn.history
+    return history is not None and history.ready_at(RALLY_SPENDS) > turn.now.timestamp()
+
+
 def rally(turn: Turn) -> Done:
-    """Send every squad that is home at the level it can beat, while energy lasts."""
+    """Send every squad that is home at the level it can beat, while energy lasts.
+
+    The owner may have it wait for more energy than one rally takes, leave some,
+    or open bags of ours. Thursday's end, short of the goal, asks for none of that.
+    """
     if (why := rally_blocked(turn.now, turn.windows)) is not None:
         return Done(f"no rallies: {why}", 600)
     if turn.state.energy is None:
@@ -511,31 +568,53 @@ def rally(turn: Turn) -> Done:
         return Done("the energy goes to the radar first", 600)
     if _boss_first(turn):
         return Done("the energy goes to the season's boss first", 300)
-    energy = turn.state.energy
+    now, energy = turn.now, turn.state.energy
+    goal = _short_of_goal(turn)
+    #: A rally is begun with this much, and a store that waited with `start`.
+    enough = RALLY_ENERGY + (0 if goal else _option(turn, RALLY_JOB, KEEP))
+    start = enough if goal else max(enough, _option(turn, RALLY_JOB, START_AT))
+    bags = 0 if goal else _bags_left(turn, RALLY_JOB)
+    have = energy.now(now)
+    # A claim may fill it at once, so a long wait is looked at again in between.
+    most_wait = RALLY_ENERGY * energy.seconds_each
+    if start > enough and have < start and not _spending(turn):
+        wait = min(most_wait, (start - have) * energy.seconds_each)
+        return Done(f"energy about {have:.0f} of {start}", wait)
     sent: list[str] = []
-    bags = _short_of_goal(turn)
     for squad in turn.account.squads:
-        if energy.now(turn.now) < RALLY_ENERGY and not bags:
+        short = math.ceil((enough - energy.now(now)) / BAG_ENERGY)
+        if short > bags and short > 0 and not goal:
             break
         to_map(turn.screen)
         if squad_is_out(turn.screen.frame(), squad.number):
             continue
-        if energy.now(turn.now) < RALLY_ENERGY:
-            shelter.use_energy_bags(turn.screen, BAGS_A_RALLY)
-            energy = energy.add(BAGS_A_RALLY * BAG_ENERGY, turn.now)
+        if short > 0:
+            if goal:
+                if shelter.use_energy_bags(turn.screen, BAGS_A_RALLY) < BAGS_A_RALLY:
+                    raise turn.screen.fail("no row with an energy bag to use")
+                energy = energy.add(BAGS_A_RALLY * BAG_ENERGY, now)
+            else:
+                opened = _open_bags(turn, RALLY_JOB, short)
+                energy, bags = turn.state.energy, _bags_left(turn, RALLY_JOB)
+                if opened < short:
+                    break
             to_map(turn.screen)
         if not _send(turn.screen, squad):
             # The journal was behind: what we took for energy had been spent.
-            turn.state = replace(turn.state, energy=Energy(0, turn.now, energy.seconds_each))
+            turn.state = replace(turn.state, energy=Energy(0, now, energy.seconds_each))
             did = f"sent {', '.join(sent) or 'none'}; the game says the energy is short"
             # At nothing, the next run opens bags, where they may be used.
-            return Done(did, 60 if bags else RALLY_ENERGY * energy.seconds_each)
-        energy = energy.spend(RALLY_ENERGY, turn.now)
+            return Done(did, 60 if goal or bags else RALLY_ENERGY * energy.seconds_each)
+        energy = energy.spend(RALLY_ENERGY, now)
         turn.state = replace(turn.state, energy=energy)
         sent.append(f"{squad.number} at Lv.{squad.level}")
-    left = energy.now(turn.now)
+    left = energy.now(now)
+    more = left >= enough or bags * BAG_ENERGY >= enough - left
+    if turn.history is not None:
+        # Squads come home in some minutes; an event may keep them for hours.
+        turn.history.succeeded(RALLY_SPENDS, now.timestamp(), 3 * 3600.0 if more else 0.0)
     # A rally gathers for a minute, and its squad is home about two later.
-    wait = 240.0 if bags or left >= RALLY_ENERGY else (RALLY_ENERGY - left) * energy.seconds_each
+    wait = 240.0 if goal or more else min(most_wait, (start - left) * energy.seconds_each)
     return Done(f"sent {', '.join(sent) or 'none'}; energy about {left:.0f}", wait)
 
 
