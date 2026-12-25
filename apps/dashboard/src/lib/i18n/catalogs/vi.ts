@@ -1509,6 +1509,7 @@ export const vi: Catalog = {
   'Size of the picture the caret is on — normal, wide, small':
     'Kích thước hình ảnh tại con trỏ — bình thường, rộng, nhỏ',
   'Size {size}': 'Kích thước {size}',
+  Skin: 'Ngoại hình',
   Slot: 'Ô',
   'Somebody else saved a newer version of this plan. Your changes here cannot be saved over it. {load} (your unsaved changes here will be lost).':
     'Người khác đã lưu phiên bản mới hơn của kế hoạch này. Không thể lưu thay đổi của bạn đè lên. {load} (các thay đổi chưa lưu ở đây sẽ mất).',

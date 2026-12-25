@@ -4,6 +4,7 @@ import {
   NO_BASE_FILTER,
   OURS_COLOR,
   TOWER_TILE_PX,
+  activeSkin,
   allianceColor,
   allianceSummary,
   byPower,
@@ -40,6 +41,18 @@ const json = {
   ],
 };
 
+describe('activeSkin', () => {
+  const now = new Date('2026-12-26T00:00:00Z');
+  const later = new Date(now.getTime() + 1);
+
+  it('is the skin until it runs out, and for good when it never does', () => {
+    expect(activeSkin({ skin: 10016, skinEnd: null }, now)).toBe(10016);
+    expect(activeSkin({ skin: 10029, skinEnd: later }, now)).toBe(10029);
+    expect(activeSkin({ skin: 10029, skinEnd: now }, now)).toBeNull();
+    expect(activeSkin({ skin: null, skinEnd: null }, now)).toBeNull();
+  });
+});
+
 describe('parseAtlas', () => {
   it('reads alliances and bases, with the alliance as an index', () => {
     const atlas = parseAtlas(json);
@@ -54,6 +67,24 @@ describe('parseAtlas', () => {
     });
     expect(atlas.bases[3]?.alliance).toBe(-1);
     expect(atlas.bases[3]?.power).toBeNull();
+  });
+
+  it('reads the skin a base wears, and none from a server without 0428', () => {
+    const atlas = parseAtlas({
+      ...json,
+      bases: [
+        [1, 10, 20, 30, 100, 0, 1_790_000_000, 'Alpha', null, 10016, null],
+        [2, 11, 21, 31, 300, 0, 1_790_000_000, 'Bravo', null, 10029, 1_790_000_600],
+        [3, 12, 22, 29, 50, 1, 1_790_000_000, 'Charlie'],
+      ],
+    });
+
+    expect(atlas.bases.map((b) => b.skin)).toEqual([10016, 10029, null]);
+    expect(atlas.bases.map((b) => b.skinEnd?.getTime() ?? null)).toEqual([
+      null,
+      1_790_000_600_000,
+      null,
+    ]);
   });
 
   it('drops a base it cannot place instead of drawing it at the corner', () => {

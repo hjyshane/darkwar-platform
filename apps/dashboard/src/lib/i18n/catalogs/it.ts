@@ -1532,6 +1532,7 @@ export const it: Catalog = {
   'Size of the picture the caret is on — normal, wide, small':
     "Dimensione dell'immagine su cui è il cursore: normale, larga, piccola",
   'Size {size}': 'Dimensione {size}',
+  Skin: 'Aspetto',
   Slot: 'Fascia',
   'Somebody else saved a newer version of this plan. Your changes here cannot be saved over it. {load} (your unsaved changes here will be lost).':
     'Qualcun altro ha salvato una versione più recente di questo piano. Le tue modifiche qui non possono sovrascriverla. {load} (le modifiche non salvate qui andranno perse).',

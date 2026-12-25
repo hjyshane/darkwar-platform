@@ -41,6 +41,8 @@ const base = (over: Partial<EnemyBase> = {}): EnemyBase => ({
   marked: false,
   playerId: null,
   inScan: true,
+  skin: null,
+  skinEnd: null,
   ...over,
 });
 
@@ -102,9 +104,11 @@ describe('parseRadar', () => {
     true,
     '11111111-1111-4111-8111-111111111101',
     false,
+    10016,
+    sec(90),
   ];
 
-  it('reads a base, its last move and the mark', () => {
+  it('reads a base, its last move, the mark and its skin', () => {
     expect(parseRadar([row])).toEqual([
       {
         gameUid: '9423000000000583',
@@ -122,12 +126,18 @@ describe('parseRadar', () => {
         marked: true,
         playerId: '11111111-1111-4111-8111-111111111101',
         inScan: false,
+        skin: 10016,
+        skinEnd: at(90),
       },
     ]);
   });
 
   it('reads 0423’s shorter row as in the scan, with nobody to open', () => {
     expect(parseRadar([row.slice(0, 16)])).toMatchObject([{ playerId: null, inScan: true }]);
+  });
+
+  it('reads 0427’s row, which ends before the skin, as wearing none', () => {
+    expect(parseRadar([row.slice(0, 18)])).toMatchObject([{ skin: null, skinEnd: null }]);
   });
 
   it('keeps a base with nulls, and drops one that has no place', () => {
@@ -218,5 +228,14 @@ describe('the list', () => {
     expect(rival).toBe(1);
     expect(atlas.alliances[1]?.power).toBeGreaterThan(atlas.alliances[0]?.power ?? 0);
     expect(radarAtlas(radarRows(mixed, all)).rival).toBe(-1);
+  });
+
+  it('draws each base in the skin it wears', () => {
+    const rows = radarRows([base({ skin: 10029, skinEnd: at(90) })], {
+      view: 'all',
+      minLevel: 0,
+      now: NOW,
+    });
+    expect(radarAtlas(rows).atlas.bases[0]).toMatchObject({ skin: 10029, skinEnd: at(90) });
   });
 });

@@ -4632,6 +4632,27 @@ export type Database = {
           },
         ]
       }
+      game_base_skins: {
+        Row: {
+          name: string | null
+          name_ko: string | null
+          skin_id: number
+          updated_at: string
+        }
+        Insert: {
+          name?: string | null
+          name_ko?: string | null
+          skin_id: number
+          updated_at?: string
+        }
+        Update: {
+          name?: string | null
+          name_ko?: string | null
+          skin_id?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       game_datatable_names: {
         Row: {
           name_en: string | null
@@ -11424,6 +11445,8 @@ export type Database = {
           name: string | null
           player_id: string | null
           shield_end_at: string | null
+          skin_end_at: string | null
+          skin_id: number | null
           x: number
           y: number
         }
@@ -11439,6 +11462,8 @@ export type Database = {
           name?: string | null
           player_id?: string | null
           shield_end_at?: string | null
+          skin_end_at?: string | null
+          skin_id?: number | null
           x: number
           y: number
         }
@@ -11454,6 +11479,8 @@ export type Database = {
           name?: string | null
           player_id?: string | null
           shield_end_at?: string | null
+          skin_end_at?: string | null
+          skin_id?: number | null
           x?: number
           y?: number
         }
@@ -11480,6 +11507,8 @@ export type Database = {
           raw: Json
           server_id: number
           shield_end_at: string | null
+          skin_end_at: string | null
+          skin_id: number | null
           snapshot_id: string
           source_command: string
           x: number
@@ -11505,6 +11534,8 @@ export type Database = {
           raw?: Json
           server_id: number
           shield_end_at?: string | null
+          skin_end_at?: string | null
+          skin_id?: number | null
           snapshot_id?: string
           source_command: string
           x: number
@@ -11530,6 +11561,8 @@ export type Database = {
           raw?: Json
           server_id?: number
           shield_end_at?: string | null
+          skin_end_at?: string | null
+          skin_id?: number | null
           snapshot_id?: string
           source_command?: string
           x?: number

@@ -26,7 +26,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from dw_collector.gamedata.bundles import iter_bundles, strip_prefix
+from dw_collector.gamedata.bundles import BundleFilter, iter_bundles, strip_prefix
 
 # Long side in pixels. The dashboard draws icons at 24-64 px; 96 keeps them
 # sharp on a high-density screen and a hero portrait near 6 KB.
@@ -53,17 +53,24 @@ def to_webp(image: Any, size: int = ICON_SIZE) -> tuple[str, int, int]:
     return base64.b64encode(buf.getvalue()).decode("ascii"), img.width, img.height
 
 
-def extract(packs: Sequence[Path], wanted: Iterable[str]) -> dict[str, dict[str, Any]]:
+def extract(
+    packs: Sequence[Path],
+    wanted: Iterable[str],
+    *,
+    keep: BundleFilter = is_image_bundle,
+    size: int = ICON_SIZE,
+) -> dict[str, dict[str, Any]]:
     """{sprite name: {icon_key, image, width, height}} for every wanted
     sprite found in the asset packs. A name in more than one bundle takes the
-    first, packs in the order given; reading stops once everything is found."""
+    first, packs in the order given; reading stops once everything is found.
+    `keep` narrows the bundles opened when the caller knows which hold them."""
     import UnityPy
 
     remaining = set(wanted)
     found: dict[str, dict[str, Any]] = {}
     if not remaining:
         return found
-    with closing(iter_bundles(packs, is_image_bundle)) as entries:
+    with closing(iter_bundles(packs, keep)) as entries:
         for _, data in entries:
             env = UnityPy.load(strip_prefix(data))
             for obj in env.objects:
@@ -73,7 +80,7 @@ def extract(packs: Sequence[Path], wanted: Iterable[str]) -> dict[str, dict[str,
                 key = sprite.m_Name
                 if key not in remaining:
                     continue
-                image, width, height = to_webp(sprite.image)
+                image, width, height = to_webp(sprite.image, size)
                 found[key] = {"icon_key": key, "image": image, "width": width, "height": height}
                 remaining.discard(key)
             if not remaining:

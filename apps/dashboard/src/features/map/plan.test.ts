@@ -15,6 +15,8 @@ const base = (uid: number, x: number, y: number): AtlasBase => ({
   seenAt: new Date(0),
   name: `p${uid}`,
   shieldEnd: null,
+  skin: null,
+  skinEnd: null,
 });
 
 describe('matchPlan', () => {

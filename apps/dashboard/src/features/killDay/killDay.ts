@@ -57,6 +57,9 @@ export interface EnemyBase {
   playerId: string | null;
   /** The latest scan of the map it stands on saw it. */
   inScan: boolean;
+  /** As on the server map (0428). */
+  skin: number | null;
+  skinEnd: Date | null;
 }
 
 /** `open`: seen without a shield. `due`: its shield has run out since it was
@@ -119,12 +122,12 @@ export function parseKillDay(json: unknown): KillDay | null {
   };
 }
 
-/** 0424's array per base; 0423's, which lacks the last two, reads as in the scan. One that cannot be placed is dropped, not guessed at. */
+/** 0428's array per base; 0424's, without the last two, reads as no skin. One that cannot be placed is dropped, not guessed at. */
 export function parseRadar(json: unknown): EnemyBase[] {
   return (Array.isArray(json) ? json : []).flatMap((raw) => {
     if (!Array.isArray(raw)) return [];
     const [uid, server, x, y, name, level, code, power, seen, shield, open, moved] = raw;
-    const [fromServer, fromX, fromY, marked, playerId, inScan] = raw.slice(12);
+    const [fromServer, fromX, fromY, marked, playerId, inScan, skin, skinEnd] = raw.slice(12);
     const gameUid = text(uid);
     const serverId = num(server);
     const at = { x: num(x), y: num(y) };
@@ -152,6 +155,8 @@ export function parseRadar(json: unknown): EnemyBase[] {
         marked: marked === true,
         playerId: text(playerId),
         inScan: inScan !== false,
+        skin: num(skin),
+        skinEnd: epoch(skinEnd),
       },
     ];
   });
@@ -306,6 +311,8 @@ export function radarAtlas(rows: readonly RadarRow[]): { atlas: Atlas; rival: nu
         seenAt: row.base.seenAt,
         name: row.name,
         shieldEnd: row.base.shieldEnd,
+        skin: row.base.skin,
+        skinEnd: row.base.skinEnd,
       })),
     },
     rival: codes.findIndex((code) => rows.some((row) => row.code === code && row.rival)),

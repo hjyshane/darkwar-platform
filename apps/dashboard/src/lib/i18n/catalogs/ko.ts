@@ -1498,6 +1498,7 @@ export const ko: Catalog = {
   'Size of the picture the caret is on — normal, wide, small':
     '커서가 있는 그림의 크기 — 보통, 넓게, 작게',
   'Size {size}': '크기 {size}',
+  Skin: '스킨',
   Slot: '슬롯',
   'Somebody else saved a newer version of this plan. Your changes here cannot be saved over it. {load} (your unsaved changes here will be lost).':
     '다른 사람이 이 계획의 새 버전을 저장했어요. 여기서 바꾼 내용으로 덮어쓸 수 없어요. {load} (여기서 저장하지 않은 변경 사항은 사라져요).',

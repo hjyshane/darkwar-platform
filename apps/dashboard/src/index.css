@@ -9332,6 +9332,12 @@ button.server-link {
   pointer-events: none;
 }
 
+/* A skin's picture is square where a tower's is twice as tall as it is wide. Wider, it
+ * stands nearly as tall, so the name tag over its foot leaves it readable. */
+.atlas-dot__tower--skin {
+  width: 160%;
+}
+
 .atlas-dot--sprite:hover .atlas-dot__tower,
 .atlas-dot--sprite.atlas-dot--on .atlas-dot__tower {
   opacity: 1;

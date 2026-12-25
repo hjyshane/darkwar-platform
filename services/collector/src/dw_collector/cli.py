@@ -1302,6 +1302,68 @@ def game_towers(
     typer.echo("written")
 
 
+@app.command("game-skins")
+def game_skins(
+    packs: Annotated[
+        list[Path],
+        typer.Option("--pack", exists=True, dir_okay=False, help=PACK_HELP),
+    ],
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="count, write nothing")] = False,
+    url: Annotated[str | None, typer.Option(envvar="SUPABASE_URL")] = None,
+    secret_key: Annotated[str | None, typer.Option(envvar="SUPABASE_SECRET_KEY")] = None,
+) -> None:
+    """The skins a base wears on the world map: names, and pictures as
+    members-only icon rows (0428). Needs the `gamedata` extra."""
+    from dw_collector.gamedata import skins, upload
+    from dw_collector.gamedata.icons import extract
+
+    _echo_pack_counts(packs, skins.is_table_bundle, "data-table bundles")
+    _echo_pack_counts(packs, skins.is_skin_icon_bundle, "item-icon bundles")
+    try:
+        catalogue = skins.base_skins(skins.read_tables(packs))
+    except KeyError as exc:
+        typer.echo(f"{exc.args[0]}; pass every split (docs/runbooks/game-data.md)", err=True)
+        raise typer.Exit(code=2) from exc
+    sprites = extract(
+        packs,
+        {skin["sprite"] for skin in catalogue},
+        keep=skins.is_skin_icon_bundle,
+        size=skins.SKIN_SIZE,
+    )
+    drawn = [skin for skin in catalogue if skin["sprite"] in sprites]
+    typer.echo(f"skins={len(catalogue)} drawn={len(drawn)}")
+    missing = [str(skin["skin_id"]) for skin in catalogue if skin["sprite"] not in sprites]
+    if missing:
+        typer.echo(f"no picture for {', '.join(missing)}", err=True)
+    if not drawn:
+        typer.echo("no skin pictures; pass every split (docs/runbooks/game-data.md)", err=True)
+        raise typer.Exit(code=2)
+    if dry_run:
+        return
+    if not url or not secret_key:
+        typer.echo("SUPABASE_URL and SUPABASE_SECRET_KEY are required", err=True)
+        raise typer.Exit(code=2)
+    icons = [
+        {**sprites[skin["sprite"]], "icon_key": skins.skin_icon_key(skin["skin_id"])}
+        for skin in drawn
+    ]
+    refs = [
+        {
+            "kind": "skin",
+            "ref_id": str(skin["skin_id"]),
+            "icon_key": skins.skin_icon_key(skin["skin_id"]),
+        }
+        for skin in drawn
+    ]
+    names = [{k: skin[k] for k in ("skin_id", "name", "name_ko")} for skin in catalogue]
+    headers = {"apikey": secret_key, "Authorization": f"Bearer {secret_key}"}
+    with httpx.Client(base_url=url.rstrip("/"), headers=headers, timeout=120.0) as client:
+        upload.upsert_rows(client, "game_base_skins", names, "skin_id")
+        upload.upsert_rows(client, "game_icons", icons, "icon_key")
+        upload.upsert_rows(client, "game_icon_refs", refs, "kind,ref_id")
+    typer.echo("written")
+
+
 @app.command("game-trucks")
 def game_trucks(
     packs: Annotated[

@@ -848,8 +848,21 @@ function killDayFixture() {
       marked: [40, 44, 80, 102, 4].includes(i),
       playerId: i % 29 === 2 ? null : PLAYER.dex,
       inScan: i !== 4,
+      ...fixtureSkin(i),
     };
   });
+}
+
+/** One base in eight wears a skin, as on the real maps: most for good, some on loan, one
+ * that has run out and one with no picture yet (both drawn as their tower). */
+function fixtureSkin(i: number): { skin: number | null; skinEnd: Date | null } {
+  if (i % 8 !== 3) return { skin: null, skinEnd: null };
+  const nth = (i - 3) / 8;
+  const hours = nth % 9 === 4 ? -1 : nth % 3 === 1 ? 72 : null;
+  return {
+    skin: nth % 11 === 7 ? 10053 : ([10016, 10020, 10025, 10029][nth % 4] ?? null),
+    skinEnd: hours === null ? null : new Date(Date.now() + hours * 3_600_000),
+  };
 }
 
 function atlasFixture() {
@@ -912,7 +925,8 @@ function atlasFixture() {
       `wanderer ${n + 1}`,
     ]);
   }
-  return parseAtlas({ alliances, bases });
+  const atlas = parseAtlas({ alliances, bases });
+  return { ...atlas, bases: atlas.bases.map((base, i) => ({ ...base, ...fixtureSkin(i) })) };
 }
 
 /** The Alarms tab (spec 2026-11-14 §8): one entry of each source, both board
@@ -2354,6 +2368,11 @@ const CALC_RESOURCE_NAMES = new Map([
 const PLACEHOLDER_TOWER = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 78"><path d="M4 74V30h32v44z" fill="#8a4b32"/><path d="M2 30 20 6l18 24z" fill="#4f6b52"/><path d="M4 48h32M4 60h32" stroke="#5b2f20" stroke-width="3"/><circle cx="20" cy="5" r="4" fill="#d9a441"/></svg>',
 )}`;
+/** A base skin's shape: square, low and wide. By hand, like the tower. */
+const PLACEHOLDER_SKIN = (colour: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M4 44 32 58l28-14-28-14z" fill="#4b5563"/><path d="M12 42V24l20-14 20 14v18L32 52z" fill="${colour}"/><circle cx="32" cy="26" r="8" fill="#f8fafc"/></svg>`,
+  )}`;
 const PLACEHOLDER_ICON = (colour: string) =>
   `data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="${colour}"/></svg>`,
@@ -3434,6 +3453,24 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   [
     ['game-icons', 'tower'],
     new Map(Array.from({ length: 16 }, (_, i) => [String(20 + i), PLACEHOLDER_TOWER])),
+  ],
+  [
+    ['game-icons', 'skin'],
+    new Map([
+      ['10016', PLACEHOLDER_SKIN('#d97706')],
+      ['10020', PLACEHOLDER_SKIN('#0ea5e9')],
+      ['10025', PLACEHOLDER_SKIN('#a16207')],
+      ['10029', PLACEHOLDER_SKIN('#be185d')],
+    ]),
+  ],
+  [
+    ['map', 'skin-names'],
+    new Map([
+      [10016, { name: 'Hankster', nameKo: '햄스터 탱크' }],
+      [10020, { name: 'Sample Ark', nameKo: null }],
+      [10025, { name: 'Desert Dominator', nameKo: '사막 정복자' }],
+      [10029, { name: 'Sample Castle', nameKo: null }],
+    ]),
   ],
   // 0422: a scan 4 minutes old that read the lower left of the map, and one
   // search ("CBFW 1") whose player also stands on another server's map.
