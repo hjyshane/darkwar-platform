@@ -959,6 +959,11 @@ def run_due(
 ) -> list[Outcome]:
     """Do each allowed routine that is due, from the map and back to it."""
     outcomes: list[Outcome] = []
+
+    def over(outcome: Outcome) -> None:
+        outcomes.append(outcome)
+        history.record(outcome.name, clock(), ok=outcome.ok, detail=outcome.detail)
+
     for name in _in_turn(history, clock()):
         routine = ROUTINES[name]
         rule = turn.rules.get(name) or Rule(on=name in turn.account.routines)
@@ -976,14 +981,15 @@ def run_due(
             if lost_since(history, clock()) is None:
                 history.succeeded(LOST, clock(), 0.0)
             history.succeeded(LOST_AGAIN, clock(), 0.0)
-            outcomes.append(Outcome("getting to the map", False, str(exc), exc.shot))
+            over(Outcome("getting to the map", False, str(exc), exc.shot))
             break
         except (OutOfTimeError, AdbError, subprocess.TimeoutExpired) as exc:
-            outcomes.append(Outcome(name, False, f"never got to the map: {exc}"))
+            over(Outcome(name, False, f"never got to the map: {exc}"))
             break
         if history.ready_at(LOST) != 0:
             history.succeeded(LOST, 0.0, 0.0)
         whole = turn.screen.time_left() >= A_WHOLE_RUN
+        history.started(name, clock())
         try:
             done = routine(turn)
         except OutOfTimeError as exc:
@@ -991,21 +997,21 @@ def run_due(
             # it would do the same again, in front of everything else.
             if whole:
                 history.succeeded(name, clock(), TOO_LONG)
-            outcomes.append(Outcome(name, False, str(exc)))
+            over(Outcome(name, False, str(exc)))
             break
         except (AdbError, subprocess.TimeoutExpired) as exc:
             # Nor is an emulator that does not answer, on a PC with its hands
             # full. Counted, one busy half hour would switch everything off.
-            outcomes.append(Outcome(name, False, f"the emulator did not answer: {exc}"))
+            over(Outcome(name, False, f"the emulator did not answer: {exc}"))
             break
         except ScreenError as exc:
-            outcomes.append(Outcome(name, False, str(exc), exc.shot))
+            over(Outcome(name, False, str(exc), exc.shot))
             if history.failed(name, clock(), str(exc)):
                 log.warning("auto.switched_off", name=name)
             continue
         next_in = done.next_in if rule.every is None else rule.every * 60.0
         history.succeeded(name, clock(), next_in)
-        outcomes.append(Outcome(name, True, done.detail))
+        over(Outcome(name, True, done.detail))
     return outcomes
 
 

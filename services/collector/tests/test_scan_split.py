@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Iterator
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 
 import pytest
 import typer
 from typer.testing import CliRunner
 
+from dw_collector.cloud.schedule import Schedule
 from dw_collector.jobs.executor import RoutineExecutor
 from dw_collector.models import Observation
 from dw_collector.storage.journal import Journal
@@ -19,6 +22,7 @@ from dw_collector.ui_worker import chores as ch
 from dw_collector.ui_worker.goto import MAP_COMMAND
 from dw_collector.ui_worker.guard import AdbGuardError, AdbPolicy
 from dw_collector.ui_worker.map_scan import places
+from dw_collector.ui_worker.touch import PATIENCE_SECONDS
 from tests.test_map_scan import MapGame
 
 
@@ -102,11 +106,13 @@ def test_a_queued_routine_cannot_name_pagoda() -> None:
         executor.policy_for("Pagoda ")
 
 
-def test_a_scan_stops_the_moment_somebody_plays_and_leaves_the_screen(
+def test_a_scan_leaves_the_screen_to_somebody_who_plays_on(
     monkeypatch: pytest.MonkeyPatch, journal: Journal, tmp_path: Path
 ) -> None:
     game = MapGame()
-    monkeypatch.setattr(ch.time, "sleep", game.sleep)
+    monkeypatch.setattr(
+        ch, "ChoreScreen", partial(ch.ChoreScreen, sleep=game.sleep, clock=lambda: game.now)
+    )
     looks = {"n": 0}
     taps_when_taken: list[int] = []
     taps: list[tuple[int, int]] = []
@@ -121,11 +127,11 @@ def test_a_scan_stops_the_moment_somebody_plays_and_leaves_the_screen(
             taps_when_taken.append(len(taps))
         return "the emulator is in use"
 
-    monkeypatch.setattr(cli, "_in_use", in_use)
     monkeypatch.setattr(cli, "_map_scan_budget", lambda _now: 540.0)
     monkeypatch.setattr(ch.GotoScreen, "frame", lambda _self: game.look())
     with pytest.raises(typer.Exit):
-        cli._do_map_scan(game, [580], journal, tmp_path, 0.0)
+        cli._do_map_scan(game, [580], journal, tmp_path, 0.0, in_use)
+    assert game.now > PATIENCE_SECONDS
     assert taps_when_taken == [len(taps)]
     assert len(taps) > 5
 
@@ -150,3 +156,25 @@ def test_a_scan_with_nothing_stale_touches_no_screen(
     result = CliRunner().invoke(cli.app, argv)
     assert result.exit_code == 0, result.output
     assert "579: read whole" in result.output
+    with closing(Schedule(tmp_path / "auto-collector.db")) as kept:
+        assert kept.last_runs()["scan:map-scan"][1:] == (True, "read a short while ago")
+
+
+@pytest.mark.parametrize(
+    ("error", "said"),
+    [
+        (cli._StoppedError("580 3/120"), "580 3/120"),
+        (AdbGuardError("no device"), "no device"),
+        (typer.Exit(code=1), ""),
+    ],
+)
+def test_the_control_program_is_told_why_a_scan_failed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, error: Exception, said: str
+) -> None:
+    monkeypatch.setenv("DW_SQLITE_PATH", str(tmp_path / "live.db"))
+    with pytest.raises(type(error)), cli._recorded("camp") as run:
+        run.began()
+        raise error
+    with closing(Schedule(tmp_path / "auto-collector.db")) as kept:
+        assert kept.last_runs()["scan:camp"][1:] == (False, said)
+        assert kept._db.execute("select count(*) from running").fetchone() == (0,)

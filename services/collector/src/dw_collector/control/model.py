@@ -12,16 +12,18 @@ import re
 import sqlite3
 import subprocess
 import sys
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.ui_worker import instances, profiles
 from dw_collector.ui_worker.account_scan import Found
 from dw_collector.ui_worker.accounts import Squad
-from dw_collector.ui_worker.jobs import PET_REST, SQUADS, Job, has_task, missing, offered
+from dw_collector.ui_worker.jobs import JOBS, PET_REST, SQUADS, Job, has_task, missing, offered
+from dw_collector.ui_worker.planner import day_start, is_kill_day
 from dw_collector.ui_worker.profiles import Profile, Rule, Settings
 
 NO_WINDOW = 0x08000000  # CREATE_NO_WINDOW
@@ -85,6 +87,33 @@ def windows(
 
 
 @dataclass(frozen=True)
+class Slot:
+    """When a Windows task starts its scan."""
+
+    first: datetime
+    every: timedelta
+
+    def after(self, now: datetime) -> datetime:
+        if now < self.first:
+            return self.first
+        return self.first + ((now - self.first) // self.every + 1) * self.every
+
+    def __str__(self) -> str:
+        hour = timedelta(hours=1)
+        if self.every == hour:
+            return f"매시 {self.first:%M}분"
+        if self.every == 24 * hour:
+            return f"매일 {self.first:%H:%M}"
+        midnight = self.first.replace(hour=0, minute=0)
+        first = midnight + (self.first - midnight) % self.every
+        return f"{first:%H:%M}부터 {self.every // hour}시간마다"
+
+
+#: The task of each scan job here, by the job's name.
+Slots = Mapping[str, Slot]
+
+
+@dataclass(frozen=True)
 class Row:
     job: Job
     on: bool
@@ -95,6 +124,9 @@ class Row:
     note: str
     #: Switched off by failures, until somebody says otherwise.
     broken: bool
+    #: Behind `upcoming` and `last`, for sorting.
+    due: datetime | None = None
+    ended: datetime | None = None
 
 
 def rows(
@@ -105,11 +137,21 @@ def rows(
     now: datetime,
     *,
     tasks: bool = True,
+    slots: Slots | None = None,
 ) -> list[Row]:
-    """`tasks`: whether this PC has the Windows tasks that start scans."""
+    """`tasks`: whether this PC has the Windows tasks that start scans; `slots`
+    is when they do."""
     profile = settings.profile(window)
     return [
-        _row(profile, job, history, found, now, by_task=tasks and has_task(profile.window, job))
+        _row(
+            profile,
+            job,
+            history,
+            found,
+            now,
+            by_task=tasks and has_task(profile.window, job),
+            slot=(slots or {}).get(job.name),
+        )
         for job in offered(profile.window)
     ]
 
@@ -122,6 +164,7 @@ def _row(
     now: datetime,
     *,
     by_task: bool,
+    slot: Slot | None,
 ) -> Row:
     rule = profile.rule(job.name)
     broken = history.broken(job)
@@ -134,53 +177,188 @@ def _row(
         notes.append(found.unfit[job.name])
     if job.by_layout and profile.window != instances.COLLECTOR_WINDOW:
         notes.append("쉘터 건물 배치가 콜렉터와 같아야 함")
+    due = None if broken else _due(job, rule, history, now, by_task=by_task, slot=slot)
+    run = history.last_run(job)
     return Row(
         job=job,
         on=rule.on,
-        timetable=timetable(job, rule, by_task=by_task),
-        upcoming="" if broken else _upcoming(job, rule, history, now, by_task=by_task),
-        last=history.last(job),
+        timetable=timetable(job, rule, by_task=by_task, slot=slot),
+        upcoming=_soon(due, now),
+        last="" if run is None else f"{run.at:%m/%d %H:%M} {run.ending}",
         note=" · ".join(notes),
         broken=bool(broken),
+        due=due,
+        ended=None if run is None else run.at,
     )
 
 
-def timetable(job: Job, rule: Rule, *, by_task: bool) -> str:
+def timetable(job: Job, rule: Rule, *, by_task: bool, slot: Slot | None = None) -> str:
     if rule.at:
         text = "매일 " + ", ".join(rule.at)
     elif rule.every is not None:
         text = f"{rule.every}분마다"
-    elif job.switch_only:
-        text = "킬데이"
     elif by_task:
-        text = "기본 (Windows 작업)"
+        text = str(slot) if slot is not None else "Windows 작업의 시각"
     elif job.is_scan:
-        text = f"기본 ({job.every}분마다)"
+        text = f"{job.every // 60}시간마다"
     else:
-        text = "기본 (알아서)"
+        text = job.when
     if rule.once:
         text += " + 예약 " + ", ".join(f"{t:%m/%d %H:%M}" for t in rule.once)
     return text
 
 
-def _upcoming(job: Job, rule: Rule, history: History, now: datetime, *, by_task: bool) -> str:
+def _due(
+    job: Job, rule: Rule, history: History, now: datetime, *, by_task: bool, slot: Slot | None
+) -> datetime | None:
+    """When it runs next; `now` when it only waits for its turn, None if never or
+    not known."""
     if rule.opened(now) is not None:
-        return "지금"
+        return now
     times = [t for t in rule.once if t > now]
     if rule.on:
         for text in rule.at:
             hour, minute = (int(part) for part in text.split(":"))
             at = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
             times.append(at if at > now else at + timedelta(days=1))
-        elsewhere = by_task and rule.every is None
-        if not rule.at and not elsewhere and not job.switch_only:
+        if job.switch_only:
+            times.append(max(now, kill_day(now)))
+        elif not rule.at and by_task and rule.every is None:
+            if slot is not None:
+                times.append(slot.after(now))
+        elif not rule.at:
             times.append(max(now, history.due(job)))
-    if not times:
+    return min(times, default=None)
+
+
+def kill_day(now: datetime) -> datetime:
+    """The start of the kill day that is on or comes next, by this PC's clock."""
+    day = day_start(now.astimezone(UTC))
+    while not is_kill_day(day):
+        day += timedelta(days=1)
+    return day.astimezone().replace(tzinfo=None)
+
+
+def _soon(at: datetime | None, now: datetime) -> str:
+    if at is None:
         return ""
-    first = min(times)
-    if first <= now:
+    if at <= now:
         return "곧"
-    return f"{first:%H:%M}" if first.date() == now.date() else f"{first:%m/%d %H:%M}"
+    return f"{at:%H:%M}" if at.date() == now.date() else f"{at:%m/%d %H:%M}"
+
+
+# -- what waits, runs and is done ------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Waiting:
+    """One line of the queue."""
+
+    state: str
+    label: str
+    when: str
+    about: str
+    key: str
+
+
+RUNNING, NEXT, LATER = "실행 중", "차례 대기", "예정"
+
+
+def queue(table: Iterable[Row], running: Mapping[str, datetime], now: datetime) -> list[Waiting]:
+    """What runs, then what is due, then what comes, soonest first."""
+    lines = [
+        Waiting(RUNNING, label_of(name), f"{since:%H:%M}부터", _about(name), f"run:{name}")
+        for name, since in running.items()
+    ]
+    coming = [r for r in table if r.due is not None and _key(r.job) not in running]
+    for row in sorted(coming, key=lambda r: max(r.due or now, now)):
+        assert row.due is not None
+        waits = row.due <= now
+        lines.append(
+            Waiting(
+                NEXT if waits else LATER,
+                row.job.label,
+                "" if waits else row.upcoming,
+                row.timetable,
+                row.job.name,
+            )
+        )
+    return lines
+
+
+def _about(name: str) -> str:
+    job = JOBS.get(name.removeprefix("scan:"))
+    return job.about if job is not None else ""
+
+
+def label_of(name: str) -> str:
+    """The Korean name of what a run wrote down."""
+    kind, _, rest = name.partition(":")
+    if kind == "map":
+        return f"지도 스캔 {rest}"
+    if name in OTHERS:
+        return OTHERS[name]
+    job = JOBS.get(name.removeprefix("scan:"))
+    return job.label if job is not None else name
+
+
+OTHERS = {"restart": "게임 다시 시작", "getting to the map": "지도 화면으로 가기"}
+
+#: The endings that say nothing needed doing, which is most of them.
+SAID = {
+    "nobody is asking": "도움 요청 없음",
+    "helped": "도움을 누름",
+    "no envelope": "봉투 없음",
+    "nobody is wounded": "부상병 없음",
+    "healing, and asked for help": "치료를 걸고 도움을 청함",
+    "nothing waiting": "받을 것 없음",
+    "nothing taken": "받을 것 없음",
+    "not free yet": "아직 무료가 아님",
+    "recruited once for free": "무료로 1회 뽑음",
+    "no chest yet": "아직 상자 없음",
+    "took the gift": "선물을 받음",
+    "not ready yet": "아직 시간이 안 됨",
+    "not on now": "지금은 이벤트가 아님",
+    "it is on": "이미 켜져 있음",
+    "no dots": "빨간 점 없음",
+    "read and claimed all": "모두 읽고 받음",
+    "asked for today's score": "오늘 점수를 읽음",
+    "today's treasures are done": "오늘 3개를 마침",
+    "none shared and none within reach": "공유된 것도 가까운 등불도 없음",
+    "the energy goes to the radar first": "에너지를 레이더에 먼저 씀",
+    "the energy goes to the season's boss first": "에너지를 시즌 보스에 먼저 씀",
+    "its hours after the reset are over": "오늘 보스 시간이 끝남",
+    "every squad is out": "부대가 모두 나가 있음",
+    "all resting": "모두 쿨타임",
+    "stopped": "멈춤",
+    "read a short while ago": "조금 전에 다 읽어 건너뜀",
+    "too close to the hourly map scan": "매시 지도 스캔과 겹쳐 시작하지 않음",
+    "database is locked": "다른 작업이 화면을 쓰고 있어 시작하지 못함",
+}
+
+
+@dataclass(frozen=True)
+class Run:
+    """What one run, or several with the same ending, left in the log."""
+
+    name: str
+    at: datetime
+    ok: bool
+    detail: str
+    times: int = 1
+
+    @property
+    def ending(self) -> str:
+        said = SAID.get(self.detail, self.detail)
+        return f"{'완료' if self.ok else '실패'} {said}".strip()
+
+
+def _key(job: Job) -> str:
+    return f"scan:{job.name}" if job.is_scan else job.name
+
+
+#: A run is stopped after 15 minutes, so an older mark is of one that was killed.
+RUN_LASTS = timedelta(minutes=16)
 
 
 class History:
@@ -189,6 +367,8 @@ class History:
     def __init__(self, folder: Path, window: str) -> None:
         chores = "chores.db" if window == instances.COLLECTOR_WINDOW else f"chores-{window}.db"
         self.auto, self.chores = folder / f"auto-{window}.db", folder / chores
+        # The name of _screen_lock in dw-ui-worker.
+        self._lock = folder / chores.replace(".db", ".lock.db")
         self._states = _table(
             self.auto, "select name, ready_at, failures, disabled, detail from routine_state"
         )
@@ -196,10 +376,6 @@ class History:
             self.chores, "select name, ready_at, failures, disabled, detail from routine_state"
         )
         self._last = _table(self.auto, "select name, at, ok, detail from last_run")
-
-    @staticmethod
-    def _key(job: Job) -> str:
-        return f"scan:{job.name}" if job.is_scan else job.name
 
     def broken(self, job: Job) -> str | bool:
         """Why failures switched it off; for a chore, which of its steps they did."""
@@ -210,20 +386,33 @@ class History:
         return (state[3] or True) if state is not None and state[2] else False
 
     def due(self, job: Job) -> datetime:
-        state = self._states.get(self._key(job))
+        state = self._states.get(_key(job))
         return datetime.fromtimestamp(state[0]) if state is not None else datetime.min
 
-    def last(self, job: Job) -> str:
-        run = self._last.get(self._key(job))
+    def last_run(self, job: Job) -> Run | None:
+        run = self._last.get(_key(job))
         if run is None:
-            return ""
-        at, ok, detail = run
-        return (
-            f"{datetime.fromtimestamp(at):%m/%d %H:%M} {'완료' if ok else '실패'} {detail}".strip()
-        )
+            return None
+        return Run(_key(job), datetime.fromtimestamp(run[0]), bool(run[1]), run[2])
+
+    def log(self) -> list[Run]:
+        """What ended, the newest first."""
+        found = _table(self.auto, "select id, name, at, ok, detail, times from run_log")
+        return [
+            Run(name, datetime.fromtimestamp(at), bool(ok), detail, times)
+            for _, (name, at, ok, detail, times) in sorted(found.items(), reverse=True)
+        ]
+
+    def running(self, now: datetime) -> dict[str, datetime]:
+        """What has the screen now, or waits for it to begin."""
+        if not profiles.held(self._lock):
+            return {}
+        found = _table(self.auto, "select name, since from running")
+        since = {name: datetime.fromtimestamp(row[0]) for name, row in found.items()}
+        return {name: at for name, at in since.items() if now - at < RUN_LASTS}
 
 
-def _table(path: Path, query: str) -> dict[str, tuple]:  # type: ignore[type-arg]
+def _table(path: Path, query: str) -> dict[Any, tuple]:  # type: ignore[type-arg]
     if not path.exists():
         return {}
     try:
@@ -439,6 +628,38 @@ def start(argv: list[str]) -> subprocess.Popen[str]:
 
 def has_task_named(name: str) -> bool | None:
     """Whether Windows has this task and starts it; None where it cannot be asked."""
+    xml = _task(name)
+    return None if xml is None else bool(xml) and not _disabled(xml)
+
+
+def slots() -> dict[str, Slot]:
+    """When the Windows tasks start the collector's scans, as they are registered."""
+    found = {}
+    for job in JOBS.values():
+        xml = _task(job.task) if job.task else None
+        if xml and not _disabled(xml) and (slot := _slot(xml)) is not None:
+            found[job.name] = slot
+    return found
+
+
+def _slot(xml: str) -> Slot | None:
+    start = re.search(r"<StartBoundary>([^<]+)</StartBoundary>", xml)
+    every = re.search(r"<Interval>P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?</Interval>", xml)
+    if start is None or every is None:
+        return None
+    days, hours, minutes = (int(part or 0) for part in every.groups())
+    apart = timedelta(days=days, hours=hours, minutes=minutes)
+    try:
+        first = datetime.fromisoformat(start.group(1))
+    except ValueError:
+        return None
+    if first.tzinfo is not None:
+        first = first.astimezone().replace(tzinfo=None)
+    return Slot(first, apart) if apart > timedelta(0) else None
+
+
+def _task(name: str) -> str | None:
+    """How Windows describes a task; empty without it, None where it cannot be asked."""
     try:
         asked = subprocess.run(
             ["schtasks", "/query", "/tn", name, "/xml"],
@@ -449,13 +670,14 @@ def has_task_named(name: str) -> bool | None:
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
-    return asked.returncode == 0 and not _disabled(asked.stdout)
+    return (
+        asked.stdout.replace(b"\0", b"").decode("utf-8", "replace") if not asked.returncode else ""
+    )
 
 
-def _disabled(xml: bytes) -> bool:
+def _disabled(xml: str) -> bool:
     """Of the task itself: a trigger has an <Enabled> of its own."""
-    text = xml.replace(b"\0", b"").decode("utf-8", "replace")
-    whole = re.search(r"<Settings>.*?</Settings>", text, re.DOTALL)
+    whole = re.search(r"<Settings>.*?</Settings>", xml, re.DOTALL)
     return whole is not None and "<Enabled>false</Enabled>" in whole.group()
 
 

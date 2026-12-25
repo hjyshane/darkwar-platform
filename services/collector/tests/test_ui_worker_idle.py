@@ -126,6 +126,7 @@ def test_default_probe_matches_the_platform() -> None:
         ("darkwar-platform and 2 more tabs - File Explorer", "explorer.exe"),
         ("goto.py - darkwar-platform - Visual Studio Code", "Code.exe"),
         (r"C:\darkwar-platform\services\collector", "WindowsTerminal.exe"),
+        ("Dark War dashboard - Google Chrome", "chrome.exe"),
     ],
 )
 def test_the_repository_open_in_another_app_is_not_the_emulator(title: str, process: str) -> None:

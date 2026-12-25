@@ -12,6 +12,8 @@ import sqlite3
 from pathlib import Path
 
 MAX_FAILURES = 3
+#: Entries of the log that are kept.
+LOG_KEEPS = 1000
 BACKOFF_SECONDS = 300.0
 
 
@@ -27,6 +29,15 @@ class Schedule:
         self._db.execute(
             "create table if not exists last_run("
             "name text primary key, at real not null, ok integer not null, detail text not null)"
+        )
+        # The same again and again is one entry: `times` of it, the last `at`.
+        self._db.execute(
+            "create table if not exists run_log("
+            "id integer primary key, name text not null, at real not null, ok integer not null,"
+            " detail text not null, times integer not null default 1)"
+        )
+        self._db.execute(
+            "create table if not exists running(name text primary key, since real not null)"
         )
         self._db.commit()
 
@@ -82,6 +93,7 @@ class Schedule:
         """Everything is due and nothing has failed, as on the first run."""
         self._db.execute("delete from routine_state")
         self._db.execute("delete from last_run")
+        self._db.execute("delete from run_log")
         self._db.commit()
 
     def enable(self, name: str) -> None:
@@ -92,6 +104,35 @@ class Schedule:
         self._db.execute(
             "insert or replace into last_run values (?, ?, ?, ?)", (name, now, int(ok), detail)
         )
+        before = self._db.execute(
+            "select id, ok, detail, times from run_log where name=? order by id desc limit 1",
+            (name,),
+        ).fetchone()
+        times = 1
+        if before is not None and before[1:3] == (int(ok), detail):
+            times += before[3]
+            self._db.execute("delete from run_log where id=?", (before[0],))
+        self._db.execute(
+            "insert into run_log(id, name, at, ok, detail, times)"
+            " values((select coalesce(max(id), 0) + 1 from run_log), ?, ?, ?, ?, ?)",
+            (name, now, int(ok), detail, times),
+        )
+        self._db.execute(
+            # By count: folding leaves gaps between the numbers.
+            "delete from run_log where id not in (select id from run_log order by id desc limit ?)",
+            (LOG_KEEPS,),
+        )
+        self._db.execute("delete from running where name=?", (name,))
+        self._db.commit()
+
+    def started(self, name: str, now: float) -> None:
+        """Also only for a person to read. `record` or `nothing_runs` ends it; after
+        a killed run it stays, so it is to be believed only while the screen is taken."""
+        self._db.execute("insert or replace into running values (?, ?)", (name, now))
+        self._db.commit()
+
+    def nothing_runs(self) -> None:
+        self._db.execute("delete from running")
         self._db.commit()
 
     def last_runs(self) -> dict[str, tuple[float, bool, str]]:

@@ -15,11 +15,13 @@ import queue
 import subprocess
 import threading
 import tkinter as tk
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from datetime import datetime
+from functools import partial
 from tkinter import font as tkfont
 from tkinter import messagebox, scrolledtext, ttk
+from typing import Any
 
 from dw_collector.control import model
 from dw_collector.control.model import Form, InputError
@@ -33,16 +35,109 @@ REFRESH_MS = 5000
 POLL_MS = 200
 #: Asking Windows which windows are open takes a second or two.
 WINDOWS_EVERY = 6
-MUTED, BAD = "#6b6b6b", "#b3261e"
+MUTED, BAD, GOOD = "#6b6b6b", "#b3261e", "#1b6e3c"
 KINDS = (("auto", "기본"), ("every", "간격(분)"), ("at", "매일 시각"))
 COLUMNS = (
     ("on", "켬", 40),
     ("name", "이름", 150),
-    ("when", "시간표", 190),
-    ("next", "다음", 80),
-    ("last", "마지막 실행", 260),
-    ("note", "확인할 것", 220),
+    ("about", "하는 일", 330),
+    ("when", "시간표", 220),
+    ("next", "다음", 90),
+    ("last", "마지막 실행", 230),
+    ("note", "확인할 것", 160),
 )
+QUEUE = (
+    ("state", "상태", 90),
+    ("name", "작업", 170),
+    ("when", "시각", 110),
+    ("about", "내용", 500),
+)
+DONE = (
+    ("at", "끝난 시각", 120),
+    ("name", "작업", 170),
+    ("ok", "결과", 60),
+    ("times", "연속", 60),
+    ("detail", "내용", 460),
+)
+
+
+@dataclass
+class Line:
+    key: str
+    values: tuple[object, ...]
+    #: What each column is sorted by.
+    sort: tuple[Any, ...]
+    tags: tuple[str, ...] = ()
+
+
+def in_order(lines: list[Line], column: int, down: bool) -> list[Line]:
+    """Sorted by one column; an empty cell comes last either way."""
+    empty = [line for line in lines if line.sort[column] in (None, "")]
+    rest = [line for line in lines if line.sort[column] not in (None, "")]
+    return sorted(rest, key=lambda line: line.sort[column], reverse=down) + empty
+
+
+class Table:
+    """Rows under headings that sort them; a click on the third time puts them back."""
+
+    def __init__(self, parent: tk.Misc, columns: Iterable[tuple[str, str, int]], **kwargs: Any):
+        self.columns = list(columns)
+        self.by: str | None = None
+        self.down = False
+        self.lines: list[Line] = []
+        frame = ttk.Frame(parent)
+        frame.pack(fill="both", expand=True)
+        self.tree = ttk.Treeview(
+            frame,
+            columns=[c[0] for c in self.columns],
+            show="headings",
+            selectmode="browse",
+            **kwargs,
+        )
+        for key, _, width in self.columns:
+            self.tree.heading(key, command=partial(self._sort, key))
+            self.tree.column(key, width=width, anchor="w", stretch=False)
+        self.tree.column(self.columns[-1][0], stretch=True)
+        bar = ttk.Scrollbar(frame, command=self.tree.yview)
+        across = ttk.Scrollbar(frame, orient="horizontal", command=self.tree.xview)
+        self.tree.configure(yscrollcommand=bar.set, xscrollcommand=across.set)
+        across.pack(side="bottom", fill="x")
+        self.tree.pack(side="left", fill="both", expand=True)
+        bar.pack(side="right", fill="y")
+        self.tree.tag_configure("off", foreground=MUTED)
+        self.tree.tag_configure("bad", foreground=BAD)
+        self.tree.tag_configure("now", foreground=GOOD)
+        self._head()
+
+    def _head(self) -> None:
+        for key, text, _ in self.columns:
+            mark = "" if key != self.by else " ▼" if self.down else " ▲"
+            self.tree.heading(key, text=text + mark)
+
+    def _sort(self, key: str) -> None:
+        if self.by != key:
+            self.by, self.down = key, False
+        elif not self.down:
+            self.down = True
+        else:
+            self.by, self.down = None, False
+        self._head()
+        self.show(self.lines)
+
+    def show(self, lines: list[Line]) -> None:
+        """Change what is there instead of filling it anew, which would lose the
+        selection and the place scrolled to."""
+        self.lines = lines
+        if self.by is not None:
+            lines = in_order(lines, [c[0] for c in self.columns].index(self.by), self.down)
+        for gone in set(self.tree.get_children()) - {line.key for line in lines}:
+            self.tree.delete(gone)
+        for i, line in enumerate(lines):
+            if self.tree.exists(line.key):
+                self.tree.item(line.key, values=line.values, tags=line.tags)
+                self.tree.move(line.key, "", i)
+            else:
+                self.tree.insert("", i, iid=line.key, values=line.values, tags=line.tags)
 
 
 @dataclass
@@ -64,6 +159,7 @@ class Control:
         self.open_mark = profiles.ProgramOpen(self.folder)
         self.auto_task: bool | None = None
         self.scan_task: bool | None = None
+        self.slots: model.Slots = {}
         self.auto_at = datetime.min
         self.ticks = 0
         self.form_for: str | None = None
@@ -71,7 +167,7 @@ class Control:
         root.title(TITLE)
         # Fonts follow the display's scale by themselves; pixels do not.
         self.scale = root.winfo_fpixels("1i") / 96
-        width = min(self._px(1040), root.winfo_screenwidth() - 40)
+        width = min(self._px(1260), root.winfo_screenwidth() - 40)
         height = min(self._px(760), root.winfo_screenheight() - 90)
         root.geometry(f"{width}x{height}")
         line = tkfont.nametofont("TkDefaultFont").metrics("linespace")
@@ -88,6 +184,7 @@ class Control:
         self.tabs = ttk.Notebook(root)
         self.tabs.pack(fill="both", expand=True, padx=10, pady=(4, 10))
         self._build_jobs()
+        self._build_queue()
         self._build_account()
         self._build_log()
 
@@ -131,32 +228,25 @@ class Control:
     def _build_jobs(self) -> None:
         tab = ttk.Frame(self.tabs)
         self.tabs.add(tab, text="루틴 · 스캔")
-        frame = ttk.Frame(tab)
-        frame.pack(fill="both", expand=True)
-        self.table = ttk.Treeview(
-            frame, columns=[c[0] for c in COLUMNS], show="headings", selectmode="browse"
-        )
-        for key, text, width in COLUMNS:
-            self.table.heading(key, text=text)
-            self.table.column(
-                key,
-                width=self._px(width),
-                anchor="center" if key == "on" else "w",
-                stretch=key in ("last", "note"),
-            )
-        bar = ttk.Scrollbar(frame, command=self.table.yview)
-        self.table.configure(yscrollcommand=bar.set)
-        self.table.pack(side="left", fill="both", expand=True)
-        bar.pack(side="right", fill="y")
-        self.table.tag_configure("off", foreground=MUTED)
-        self.table.tag_configure("bad", foreground=BAD)
+        self.jobs = Table(tab, self._wide(COLUMNS))
+        self.table = self.jobs.tree
+        self.table.column("on", anchor="center")
+        self.table.column("last", stretch=True)
         self.table.bind("<<TreeviewSelect>>", lambda _: self._show_job())
         self.table.bind("<ButtonRelease-1>", self._clicked)
         self.table.bind("<space>", lambda _: self._toggle())
 
         box = ttk.LabelFrame(tab, text="선택한 항목")
         box.pack(fill="x", pady=(8, 0))
-        self.about = ttk.Label(box, text="표에서 항목을 고르세요. '켬' 칸을 누르면 바뀝니다.")
+        # Two lines are kept free, or the table would jump with every choice.
+        self.about = tk.Label(
+            box,
+            text="표에서 항목을 고르면 하는 일을 설명합니다. '켬' 칸을 누르면 켜고 끕니다.",
+            height=2,
+            justify="left",
+            anchor="nw",
+            wraplength=self._px(1180),
+        )
         self.about.grid(row=0, column=0, columnspan=9, sticky="w", padx=6, pady=(4, 2))
         ttk.Label(box, text="시간표").grid(row=1, column=0, sticky="w", padx=6)
         self.radios: list[ttk.Radiobutton] = []
@@ -184,7 +274,7 @@ class Control:
         ttk.Label(
             box,
             foreground=MUTED,
-            wraplength=self._px(980),
+            wraplength=self._px(1180),
             justify="left",
             text="시각은 이 PC의 시간. 예: 21:10 또는 12-25 21:10."
             " 루틴은 정한 시각부터 1시간 안에 할 일을 하고, 꺼진 항목도 예약한 때에는 합니다.",
@@ -221,12 +311,32 @@ class Control:
         ttk.Button(buttons, text="읽은 값 채우기", command=self._fill).pack(side="left")
         ttk.Button(buttons, text="저장", command=self._save_account).pack(side="left", padx=8)
         ttk.Button(buttons, text="되돌리기", command=self._load_form).pack(side="left")
-        self.report = ttk.Label(tab, justify="left", wraplength=self._px(980))
+        self.report = ttk.Label(tab, justify="left", wraplength=self._px(1180))
         self.report.grid(row=len(entries) + 2, column=0, columnspan=4, sticky="w", padx=8)
+
+    def _wide(self, columns: tuple[tuple[str, str, int], ...]) -> list[tuple[str, str, int]]:
+        return [(key, text, self._px(width)) for key, text, width in columns]
+
+    def _build_queue(self) -> None:
+        tab = ttk.PanedWindow(self.tabs, orient="vertical")
+        self.tabs.add(tab, text="작업 현황")
+        coming = ttk.LabelFrame(tab, text="실행 중 · 대기 · 예정")
+        tab.add(coming, weight=1)
+        self.queue = Table(coming, self._wide(QUEUE), height=8)
+        done = ttk.LabelFrame(tab, text="끝난 작업 (최신이 위, 같은 결과가 이어지면 한 줄)")
+        tab.add(done, weight=1)
+        self.done = Table(done, self._wide(DONE), height=8)
+        self.done.tree.column("times", anchor="center")
 
     def _build_log(self) -> None:
         tab = ttk.Frame(self.tabs)
-        self.tabs.add(tab, text="실행 기록")
+        self.tabs.add(tab, text="직접 실행한 기록")
+        ttk.Label(
+            tab,
+            foreground=MUTED,
+            text="이 프로그램에서 시작한 실행의 출력입니다."
+            " 예약 작업이 스스로 한 것은 '작업 현황'에 나옵니다.",
+        ).pack(anchor="w", padx=6, pady=4)
         self.log = scrolledtext.ScrolledText(tab, state="disabled", wrap="word")
         self.log.pack(fill="both", expand=True)
 
@@ -264,6 +374,7 @@ class Control:
     def _ask_task(self) -> None:
         self.scan_task = model.has_task_named(model.SCAN_TASK)
         self.auto_task = model.has_task_named(model.AUTO_TASK)
+        self.slots = model.slots() if self.scan_task else {}
 
     def _show(self) -> None:
         try:
@@ -280,36 +391,67 @@ class Control:
         if not self.key:
             return
         found = account_scan.read(self.folder, self.key)
-        history = model.History(self.folder, self.key)
+        history, now = model.History(self.folder, self.key), datetime.now()
         rows = model.rows(
             self.settings,
             self.key,
             history,
             found,
-            datetime.now(),
+            now,
             tasks=self.scan_task is not False,
+            slots=self.slots,
         )
-        names = [row.job.name for row in rows]
-        for gone in set(self.table.get_children()) - set(names):
-            self.table.delete(gone)
-        for i, row in enumerate(rows):
-            busy = f"{self.key}:{row.job.name}" in self.running
-            values = (
-                "☑" if row.on else "☐",
-                row.job.label,
-                row.timetable,
-                "실행 중" if busy else row.upcoming,
-                row.last,
-                row.note,
-            )
-            tags = ("bad",) if row.broken else () if row.on else ("off",)
-            if self.table.exists(row.job.name):
-                self.table.item(row.job.name, values=values, tags=tags)
-                self.table.move(row.job.name, "", i)
-            else:
-                self.table.insert("", "end", iid=row.job.name, values=values, tags=tags)
+        running = history.running(now)
+        self.jobs.show([self._job_line(row, running) for row in rows])
+        off = self.settings.paused or not self.profile.allowed
+        self.queue.show(
+            [
+                Line(
+                    line.key,
+                    (line.state, line.label, line.when, line.about),
+                    (at, line.label, at, line.about),
+                    ("now",) if line.state == model.RUNNING else (),
+                )
+                for at, line in enumerate(model.queue([] if off else rows, running, now))
+            ]
+        )
+        self.done.show([self._done_line(run) for run in history.log()])
         if self.form_for != self.key:
             self._load_form()
+
+    def _job_line(self, row: model.Row, running: dict[str, datetime]) -> Line:
+        name = row.job.name
+        busy = f"{self.key}:{name}" in self.running or {name, f"scan:{name}"} & running.keys()
+        values = (
+            "☑" if row.on else "☐",
+            row.job.label,
+            row.job.about,
+            row.timetable,
+            "실행 중" if busy else row.upcoming,
+            row.last,
+            row.note,
+        )
+        return Line(
+            name,
+            values,
+            (not row.on, *values[1:4], row.due, row.ended, row.note),
+            ("bad",) if row.broken else () if row.on else ("off",),
+        )
+
+    def _done_line(self, run: model.Run) -> Line:
+        ending = run.ending.partition(" ")
+        return Line(
+            f"{run.name}@{run.at.timestamp()}",
+            (
+                f"{run.at:%m/%d %H:%M:%S}",
+                model.label_of(run.name),
+                ending[0],
+                run.times if run.times > 1 else "",
+                ending[2],
+            ),
+            (run.at, model.label_of(run.name), run.ok, run.times, ending[2]),
+            () if run.ok else ("bad",),
+        )
 
     def _banner(self, here: model.WindowRow | None) -> str:
         if self.settings.paused:
@@ -320,6 +462,8 @@ class Control:
             return "아직 모르는 계정입니다. 계정 스캔 → 계정 정보 저장 → 자동화 허용 순서로 하세요."
         if self.key and not self.profile.allowed:
             return "이 창에서는 자동화가 허용되지 않았습니다."
+        if here is not None and not here.running:
+            return "BlueStacks 창이 꺼져 있어, 대기 중인 작업은 창을 열어야 시작합니다."
         if self.auto_task is False:
             return "이 PC에는 Windows 작업이 없어, 이 프로그램이 켜져 있는 동안만 자동으로 돕니다."
         if not self.settings.background:
@@ -337,7 +481,7 @@ class Control:
         self.at.set(", ".join(rule.at))
         needs = ", ".join(model.LABELS[n] for n in (*job.needs, *job.uses))
         self.about.configure(
-            text=f"{job.label}: {job.about}" + (f"  (쓰는 정보: {needs})" if needs else "")
+            text=f"{job.label}: {job.about}" + (f" (쓰는 정보: {needs})" if needs else "")
         )
         ready = "disabled" if job.switch_only else "normal"
         self.go.configure(state=ready)
@@ -392,7 +536,7 @@ class Control:
                 return
             self._show()
             messagebox.showwarning(
-                TITLE, "예약 작업을 만들지 못했습니다. '실행 기록'에서 이유를 확인하세요."
+                TITLE, "예약 작업을 만들지 못했습니다. '직접 실행한 기록'에서 이유를 확인하세요."
             )
 
         argv = model.register_task(model.COLLECTOR_DIR, self.scan_task)

@@ -39,8 +39,9 @@ DEFAULT_PROTECTED_TERMS: tuple[str, ...] = (
 #: is called darkwar-platform, so a File Explorer, editor or terminal open on it
 #: read as "the emulator is in use": a map sweep spent most of its first full
 #: run (2026-11-18) pausing for an Explorer window while the emulator sat idle.
-#: Removed before matching rather than special-cased per term.
-NOT_THE_GAME: tuple[str, ...] = ("darkwar-platform",)
+#: Removed before matching rather than special-cased per term. "Dark War
+#: dashboard" is the title of our own site's tab (apps/dashboard/index.html).
+NOT_THE_GAME: tuple[str, ...] = ("darkwar-platform", "dark war dashboard")
 
 # How much quieter it has to be when the game or emulator is in front.
 PROTECTED_IDLE_MULTIPLIER = 2.0
