@@ -1,8 +1,12 @@
 <#
-  Put a shortcut to the automation control program (dw-control) on the desktop.
+  Put a shortcut to the control program (dw-control: the automation and the
+  collection in one window) on the desktop.
 
   It runs the checkout's own Python without a console window, so a `git pull`
   is all an update takes. Run again after moving the checkout.
+
+  Also takes away the shortcut to dw-console.exe, the older program that is now
+  the "Collection" tab. The .exe itself is left where it is.
 #>
 $ErrorActionPreference = "Stop"
 
@@ -20,3 +24,13 @@ $link.Arguments = "-m dw_collector.control"
 $link.WorkingDirectory = $collector
 $link.Save()
 Write-Output "made $($link.FullName)"
+
+# The old build script put it in the profile's Desktop, which is another folder
+# where OneDrive has moved the desktop.
+foreach ($folder in @($desktop, (Join-Path $env:USERPROFILE "Desktop")) | Select-Object -Unique) {
+    $old = Join-Path $folder "Dark War Collector.lnk"
+    if ((Test-Path $old) -and $shell.CreateShortcut($old).TargetPath -like "*\dw-console.exe") {
+        Remove-Item $old
+        Write-Output "removed $old"
+    }
+}

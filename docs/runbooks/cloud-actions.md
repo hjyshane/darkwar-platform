@@ -140,7 +140,10 @@ uv run dw-ui-worker chore rankings   # 듀얼, 아레나, 기여·멤버, 시즈
 ## 제어 프로그램 `dw-control` (2026-12-24)
 
 켜기: `services/collector`에서 `uv run --no-sync python -m dw_collector.control`. 바탕화면 바로가기는 `scripts/windows/make-control-shortcut.ps1`로 만든다.
+업데이트는 `git pull` 뒤 창을 다시 여는 것이 전부다(exe 없음). 의존성이 바뀐 PR 뒤에만 `uv sync`가 필요하다.
 
+- **탭 둘:** "자동화"는 아래에 적은 것, "수집"은 예전 `dw-console`(상태, 세션, 찾기, 로그, 저널 정리)이다. 수집 탭은 보고 있을 때만 상태를 읽는다.
+- **언어:** 창 오른쪽 위에서 한국어/English를 고른다. 저널 옆 `control.json`에 남는다. 이미 적힌 로그 줄은 그대로다.
 - **설정은 `automation.json`(저널 옆)** 하나다. 없으면 `accounts.py`의 콜렉터 항목 그대로 돈다. 읽을 수 없으면 아무것도 안 돈다. uid가 들어 있으니 커밋하지 않는다.
 - **시간표:** "기본"은 루틴이 스스로 정한다(스캔은 Windows 작업, 다른 창의 스캔은 정해진 간격). "간격", "매일 시각", "한 번 예약"은 `DarkWar-Auto`가 2분마다 보고 시작한다.
   루틴은 정한 시각부터 1시간 동안 할 일을 하고, 스캔은 한 번 한다(실패하면 10분 뒤 다시). 시각은 PC의 시간이다.

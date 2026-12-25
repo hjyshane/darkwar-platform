@@ -1,7 +1,4 @@
-"""dw-console: one window to start collection and see whether it is working.
-
-Tkinter because it ships with Python — an operator tool that needs its own
-install is one more thing to be broken at 2am.
+"""The collection tab: start collection and see whether it is working.
 
 The layout follows the order things fail in: the emulator has to be up
 before the game, the game before capture means anything, and capture before
@@ -12,18 +9,21 @@ from __future__ import annotations
 
 import os
 import queue
-import sys
 import threading
 import tkinter as tk
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tkinter import filedialog, messagebox, scrolledtext, ttk
+from typing import Any
 
 from dw_collector.console import find, logs, session, state
-from dw_collector.envfile import load_env_file
+from dw_collector.control.lang import TITLE, t
+from dw_collector.control.words import Words
 from dw_collector.storage.journal import Journal, PruneReport
 
 REFRESH_MS = 3000
+POLL_MS = 200
 LOG_TAIL_BYTES = 8192
 
 GOOD = "#1a7f37"
@@ -31,46 +31,84 @@ BAD = "#b3261e"
 IDLE = "#6b6b6b"
 
 
-class Console:
-    def __init__(self, root: tk.Tk, env_file: Path | None = None) -> None:
+#: What a row says until it has been read.
+UNREAD = "…"
+
+ACTIONS = {
+    "start": "BlueStacks 시작",
+    "game": "Dark War 시작",
+    "collect": "수집 시작",
+    "stop": "수집 중지",
+    "web": "대시보드 열기",
+    "docker": "Docker 시작 (로컬 스택)",
+    "prune": "저널 정리…",
+}
+#: The rows of the status tab that have a Korean name; the others are names.
+ROWS = {
+    "Config": "설정 파일",
+    "Journal": "저널",
+    "Last observation": "마지막 관측",
+    "Outbox": "업로드 대기열",
+    "Capture files": "캡처 파일",
+    "Latency": "지연",
+}
+#: What Task Scheduler answers.
+TASK_STATUS = {
+    "Running": "실행 중",
+    "Ready": "대기 (안 돌고 있음)",
+    "Disabled": "사용 안 함",
+    "Missing": "등록 안 됨",
+    "Unknown": "알 수 없음",
+}
+
+
+class Collection:
+    def __init__(
+        self, root: tk.Tk, parent: tk.Misc, words: Words, env_file: Path | None = None
+    ) -> None:
         self.root = root
+        self.parent = parent
+        self.words = words
         self.env_file = env_file
         self.messages: queue.Queue[str] = queue.Queue()
-        # English throughout, like the rest of the repo. Mixing scripts here
-        # also invited the encoding problems that cost a build and a log tab
-        # today — Windows consoles and .ps1 files are unforgiving about it.
-        root.title("Dark War Collector")
-        root.geometry("760x560")
-
+        #: What a thread wants done to the widgets, which are only this one's.
+        self.calls: queue.Queue[Callable[[], object]] = queue.Queue()
         self.journal_path = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db"))
         self.capture_dir = Path(os.environ.get("DW_CAPTURE_DIR", r"C:\DW_data\live"))
         self.session: session.Session | None = None
         # The refresh in flight, if any — see _spawn_refresh.
         self._refreshing: threading.Thread | None = None
 
-        self._build_actions(root)
+        self._build_actions(parent)
         self.tails = logs.tails()
-        self._build_tabs(root)
+        self._build_tabs(parent)
+        # Coming to the tab should not mean three seconds of old answers.
+        parent.bind("<Map>", lambda _: self._look())
         self._tick()
+        self._poll()
+
+    def again(self) -> None:
+        """The status rows are sentences made of readings: read them again."""
+        self._look()
 
     # --- layout ---------------------------------------------------------
 
-    def _build_actions(self, root: tk.Tk) -> None:
-        frame = ttk.LabelFrame(root, text="Actions")
+    def _build_actions(self, root: tk.Misc) -> None:
+        frame = self.words.on(ttk.LabelFrame(root), "동작")
         frame.pack(fill="x", padx=10, pady=(10, 6))
 
-        buttons = [
-            ("start", "Start BlueStacks", self._start_emulator),
-            ("game", "Start Dark War", self._start_game),
-            ("collect", "Start collection", self._start_tasks),
-            ("stop", "Stop collection", self._stop_tasks),
-            ("web", "Open dashboard", self._open_dashboard),
-            ("docker", "Start Docker (local stack)", self._start_docker),
-            ("prune", "Prune journal…", self._prune_journal),
-        ]
+        commands = {
+            "start": self._start_emulator,
+            "game": self._start_game,
+            "collect": self._start_tasks,
+            "stop": self._stop_tasks,
+            "web": self._open_dashboard,
+            "docker": self._start_docker,
+            "prune": self._prune_journal,
+        }
         self.buttons: dict[str, ttk.Button] = {}
-        for index, (key, label, command) in enumerate(buttons):
-            button = ttk.Button(frame, text=label, command=command, width=22)
+        for index, (key, label) in enumerate(ACTIONS.items()):
+            button = self.words.on(ttk.Button(frame, command=commands[key], width=26), label)
             button.grid(row=index // 3, column=index % 3, padx=5, pady=5)
             self.buttons[key] = button
         # Next to its button, because the window is the retention policy's
@@ -78,13 +116,13 @@ class Console:
         # the operator runs it at 14.
         keep = ttk.Frame(frame)
         keep.grid(row=2, column=1, padx=5, pady=5, sticky="w")
-        ttk.Label(keep, text="keep days").grid(row=0, column=0, padx=(0, 4))
+        self.words.on(ttk.Label(keep), "남길 날수").grid(row=0, column=0, padx=(0, 4))
         self.prune_days = ttk.Entry(keep, width=5)
         self.prune_days.insert(0, "14")
         self.prune_days.grid(row=0, column=1)
 
-    def _build_tabs(self, root: tk.Tk) -> None:
-        """One window, tabs instead of three console windows.
+    def _build_tabs(self, root: tk.Misc) -> None:
+        """Tabs instead of three console windows.
 
         The three processes stay as scheduled tasks — owning them here would
         stop collection every time this window is closed, which is the
@@ -95,15 +133,15 @@ class Console:
         notebook.pack(fill="both", expand=True, padx=10, pady=6)
 
         status_tab = ttk.Frame(notebook)
-        notebook.add(status_tab, text="Status")
+        self.words.tab(notebook, status_tab, "상태")
         self._build_status(status_tab)
 
         session_tab = ttk.Frame(notebook)
-        notebook.add(session_tab, text="Session")
+        self.words.tab(notebook, session_tab, "세션")
         self._build_session(session_tab)
 
         find_tab = ttk.Frame(notebook)
-        notebook.add(find_tab, text="Find")
+        self.words.tab(notebook, find_tab, "찾기")
         self._build_find(find_tab)
 
         self.log_views: dict[str, scrolledtext.ScrolledText] = {}
@@ -115,7 +153,7 @@ class Console:
             self.log_views[name] = view
 
         message_tab = ttk.Frame(notebook)
-        notebook.add(message_tab, text="Activity")
+        self.words.tab(notebook, message_tab, "활동")
         self.log = scrolledtext.ScrolledText(message_tab, wrap="none", height=20)
         self.log.pack(fill="both", expand=True)
 
@@ -130,22 +168,23 @@ class Console:
         """
         bar = ttk.Frame(root)
         bar.pack(fill="x", padx=10, pady=(8, 4))
-        self.session_start = ttk.Button(bar, text="Start session", command=self._session_start)
+        self.session_start = self.words.on(
+            ttk.Button(bar, command=self._session_start), "세션 시작"
+        )
         self.session_start.grid(row=0, column=0, padx=(0, 6))
-        self.session_stop = ttk.Button(bar, text="Stop and sync", command=self._session_stop)
+        self.session_stop = self.words.on(
+            ttk.Button(bar, command=self._session_stop), "끝내고 올리기"
+        )
         self.session_stop.grid(row=0, column=1)
         self.session_stop.state(["disabled"])
-        self.session_label = tk.Label(bar, text="not recording", anchor="w", fg=IDLE)
+        self.session_label = self.words.on(tk.Label(bar, anchor="w", fg=IDLE), "세션 없음")
         self.session_label.grid(row=0, column=2, padx=10, sticky="w")
 
-        ttk.Label(
-            root,
-            text=(
-                "Collection runs whether or not a session is open. This counts what arrives\n"
-                "while it is, and on Stop it flushes the capture ring and waits for the\n"
-                "upload so the figures are what reached the dashboard."
-            ),
-            justify="left",
+        self.words.on(
+            ttk.Label(root, justify="left"),
+            "수집은 세션과 상관없이 돕니다. 세션은 열려 있는 동안 들어온 것을 세고,\n"
+            "끝낼 때 캡처 파일을 마저 읽어 업로드까지 기다립니다.\n"
+            "그래서 여기 나온 숫자는 대시보드에 실제로 올라간 것입니다.",
         ).pack(anchor="w", padx=10, pady=(0, 6))
 
         self.session_view = scrolledtext.ScrolledText(root, wrap="none", height=16)
@@ -154,50 +193,63 @@ class Console:
     def _session_start(self) -> None:
         started = session.start(self.journal_path)
         if started is None:
-            self._append(f"error: no journal at {self.journal_path}")
+            self._append(t("오류: 저널이 없습니다: {path}", path=self.journal_path))
             return
         self.session = started
         self.session_start.state(["disabled"])
         self.session_stop.state(["!disabled"])
         self.session_view.delete("1.0", "end")
-        self._append("session started")
+        self._append(t("세션을 시작했습니다"))
 
     def _session_stop(self) -> None:
         current = self.session
         if current is None:
             return
         self.session_stop.state(["disabled"])
-        self.session_label.config(text="finishing…", fg=IDLE)
+        self._tell(self.session_label, IDLE, "마무리하는 중…")
 
         def work() -> str:
-            report = session.finish(
-                current,
-                capture_dir=self.capture_dir,
-                collector_dir=Path(__file__).resolve().parents[3],
-                progress=lambda message: self.messages.put(message),
-            )
+            try:
+                report = session.finish(
+                    current,
+                    capture_dir=self.capture_dir,
+                    collector_dir=Path(__file__).resolve().parents[3],
+                    progress=lambda message: self.messages.put(message),
+                )
+            except Exception:
+                # The session is still open: let it be stopped once more.
+                self.calls.put(lambda: self.session_stop.state(["!disabled"]))
+                raise
             lines = [
-                f"session of {current.elapsed / 60:.1f} min",
-                f"  {report.observations:,} observations in {len(report.commands)} commands",
-                f"  {report.files_ingested} capture file(s) read on stop",
-                f"  outbox: {report.outbox_pending:,} pending · {report.sent:,} sent",
+                t("세션 {n:.1f}분", n=current.elapsed / 60),
+                t(
+                    "  관측 {n:,}개, 명령 {commands}종",
+                    n=report.observations,
+                    commands=len(report.commands),
+                ),
+                t("  끝낼 때 읽은 캡처 파일 {n}개", n=report.files_ingested),
+                t(
+                    "  업로드: 대기 {pending:,} · 보냄 {sent:,}",
+                    pending=report.outbox_pending,
+                    sent=report.sent,
+                ),
                 "",
             ]
             lines += [f"  {command:34} {n:5}" for command, n in report.commands.items()]
             lines += [""] + [f"  ! {note}" for note in report.notes]
             receipt = "\n".join(lines)
-            self.root.after(0, lambda: self._session_done(report.delivered, receipt))
-            return "session finished"
+            self.calls.put(lambda: self._session_done(report.delivered, receipt))
+            return t("세션을 마쳤습니다")
 
         self._spawn(work)
 
     def _session_done(self, delivered: bool, receipt: str) -> None:
         self.session = None
         self.session_start.state(["!disabled"])
-        self.session_label.config(
-            text="delivered" if delivered else "queued, not yet in the cloud",
-            fg=GOOD if delivered else BAD,
-        )
+        if delivered:
+            self._tell(self.session_label, GOOD, "모두 올라감")
+        else:
+            self._tell(self.session_label, BAD, "대기 중, 아직 클라우드에 없음")
         self.session_view.delete("1.0", "end")
         self.session_view.insert("end", receipt + "\n")
 
@@ -213,15 +265,20 @@ class Console:
             return
         rows = session.counts(current)
         total = sum(rows.values())
-        self.session_label.config(
-            text=f"recording {current.elapsed / 60:.1f} min · {total:,} observations",
-            fg=GOOD if total else IDLE,
+        self._tell(
+            self.session_label,
+            GOOD if total else IDLE,
+            "세션 {n:.1f}분째 · 관측 {total:,}개",
+            n=current.elapsed / 60,
+            total=total,
         )
         self.session_view.delete("1.0", "end")
         if not rows:
             # Not an error. Between ring rotations nothing arrives however
             # long you look, which is the delay the Stop button exists to end.
-            self.session_view.insert("end", "nothing has arrived yet (the ring closes every 60s)\n")
+            self.session_view.insert(
+                "end", t("아직 들어온 것이 없습니다 (캡처 파일은 60초마다 닫힙니다)") + "\n"
+            )
             return
         self.session_view.insert(
             "end", "\n".join(f"  {command:34} {n:5}" for command, n in rows.items()) + "\n"
@@ -238,27 +295,26 @@ class Console:
         """
         bar = ttk.Frame(root)
         bar.pack(fill="x", padx=10, pady=(8, 4))
-        ttk.Button(bar, text="Choose capture…", command=self._find_pick).grid(row=0, column=0)
-        self.find_file = tk.Label(bar, text="no file chosen", anchor="w", fg=IDLE)
+        self.words.on(ttk.Button(bar, command=self._find_pick), "캡처 파일 선택…").grid(
+            row=0, column=0
+        )
+        self.find_file = self.words.on(tk.Label(bar, anchor="w", fg=IDLE), "선택한 파일 없음")
         self.find_file.grid(row=0, column=1, padx=10, sticky="w")
 
         entry_row = ttk.Frame(root)
         entry_row.pack(fill="x", padx=10, pady=(0, 4))
-        ttk.Label(entry_row, text="UID or name").grid(row=0, column=0)
+        self.words.on(ttk.Label(entry_row), "UID 또는 이름").grid(row=0, column=0)
         self.find_entry = ttk.Entry(entry_row, width=28)
         self.find_entry.grid(row=0, column=1, padx=6)
         self.find_entry.bind("<Return>", lambda _event: self._find_run())
-        self.find_button = ttk.Button(entry_row, text="Find", command=self._find_run)
+        self.find_button = self.words.on(ttk.Button(entry_row, command=self._find_run), "찾기")
         self.find_button.grid(row=0, column=2)
 
-        ttk.Label(
-            root,
-            text=(
-                "A UID is the handle: sixteen digits that do not change. Names carry emoji\n"
-                "and lookalike characters, and the player worth hunting is the one whose\n"
-                "name will not paste cleanly. Nothing here is written to the journal."
-            ),
-            justify="left",
+        self.words.on(
+            ttk.Label(root, justify="left"),
+            "UID는 바뀌지 않는 16자리 숫자라 가장 확실합니다. 이름에는 이모지나 비슷하게\n"
+            "생긴 글자가 섞여 붙여넣기가 잘 안 될 수 있습니다.\n"
+            "여기서 찾은 것은 저널에 쓰지 않습니다.",
         ).pack(anchor="w", padx=10, pady=(0, 6))
 
         self.find_view = scrolledtext.ScrolledText(root, wrap="word", height=16)
@@ -267,42 +323,54 @@ class Console:
 
     def _find_pick(self) -> None:
         chosen = filedialog.askopenfilename(
-            title="Capture to search",
-            filetypes=[("Captures", "*.pcapng *.pcap"), ("All files", "*.*")],
+            title=t("찾아볼 캡처 파일"),
+            filetypes=[(t("캡처 파일"), "*.pcapng *.pcap"), (t("모든 파일"), "*.*")],
         )
         if not chosen:
             return
         self.find_path = Path(chosen)
-        self.find_file.config(text=self.find_path.name, fg=GOOD)
+        self._tell(self.find_file, GOOD, "{name}", name=self.find_path.name)
 
     def _find_run(self) -> None:
         needle = self.find_entry.get().strip()
         path = self.find_path
         if path is None:
-            self._find_say("Choose a capture first.")
+            self._find_say(t("먼저 캡처 파일을 고르세요."))
             return
         if not needle:
-            self._find_say("Type a UID, or a piece of a name.")
+            self._find_say(t("UID나 이름의 일부를 적으세요."))
             return
         self.find_button.state(["disabled"])
-        self._find_say(f"reading {path.name}…")
+        self._find_say(t("{name} 읽는 중…", name=path.name))
 
         def work() -> str:
-            scan = find.search(path, needle)
-            self.root.after(0, lambda: self._find_done(scan, needle))
-            return f"searched {path.name}"
+            try:
+                scan = find.search(path, needle)
+            except Exception:
+                # _spawn prints the failure; the button must not stay dead.
+                self.calls.put(lambda: self.find_button.state(["!disabled"]))
+                raise
+            self.calls.put(lambda: self._find_done(scan, needle))
+            return t("{name}에서 찾기를 마쳤습니다", name=path.name)
 
         self._spawn(work)
 
     def _find_done(self, scan: find.Scan, needle: str) -> None:
         self.find_button.state(["!disabled"])
-        lines = [f"{scan.tiles} tile(s) in this capture, covering {scan.covers}.", ""]
+        covers = t("타일이 하나도 없음") if scan.covered is None else scan.covers
+        lines = [t("이 캡처의 타일 {n}개, 범위: {covers}.", n=scan.tiles, covers=covers), ""]
         if scan.matches:
             for hit in scan.matches:
-                where = f"{hit.x}, {hit.y}"
                 level = f" - HQ {hit.hq_level}" if hit.hq_level is not None else ""
                 lines.append(
-                    f"  {hit.name or 'unnamed'}  at {where}  server {hit.server_id}{level}"
+                    t(
+                        "  {name}  위치 {x}, {y}  서버 {server}",
+                        name=hit.name or t("이름 없음"),
+                        x=hit.x,
+                        y=hit.y,
+                        server=hit.server_id,
+                    )
+                    + level
                 )
                 lines.append(f"    uid {hit.game_uid}")
         else:
@@ -310,11 +378,14 @@ class Console:
             # capture that never passed over the ground cannot report who is
             # standing on it, and silence there reads as "they moved" when it
             # only means "we did not look".
-            lines.append(f"  nothing matching {needle!r} in this capture.")
+            lines.append(t("  이 캡처에는 {needle!r}에 맞는 것이 없습니다.", needle=needle))
             lines.append("")
-            lines.append("  This capture only read the box above. If the base you want was")
-            lines.append("  outside it, the capture cannot say anything about it either way -")
-            lines.append("  pan over that ground and capture again.")
+            lines.append(
+                t(
+                    "  이 캡처는 위에 적힌 범위만 읽었습니다. 찾는 기지가 그 밖에 있었다면\n"
+                    "  있는지 없는지 알 수 없습니다. 그 땅을 지나가며 다시 캡처하세요."
+                )
+            )
         self._find_say("\n".join(lines))
 
     def _find_say(self, text: str) -> None:
@@ -322,23 +393,20 @@ class Console:
         self.find_view.insert("end", text + "\n")
 
     def _build_status(self, root: tk.Misc) -> None:
-        frame = ttk.LabelFrame(root, text="Status")
+        frame = self.words.on(ttk.LabelFrame(root), "상태")
         frame.pack(fill="x", padx=10, pady=6)
         self.status_labels: dict[str, tk.Label] = {}
         rows = [
             "BlueStacks",
             "Dark War",
             *state.TASKS,
-            "Config",
-            "Journal",
-            "Last observation",
-            "Outbox",
-            "Capture files",
-            "Latency",
+            *ROWS,
         ]
         for index, name in enumerate(rows):
-            ttk.Label(frame, text=name, width=18).grid(row=index, column=0, sticky="w", padx=6)
-            value = tk.Label(frame, text="…", anchor="w", fg=IDLE)
+            self.words.on(ttk.Label(frame, width=18), ROWS.get(name, name)).grid(
+                row=index, column=0, sticky="w", padx=6
+            )
+            value = tk.Label(frame, text=UNREAD, anchor="w", fg=IDLE)
             value.grid(row=index, column=1, sticky="w")
             self.status_labels[name] = value
 
@@ -355,7 +423,7 @@ class Console:
             # Broad on purpose: this is the window you open when something
             # is already wrong, so it shows the failure rather than dying.
             except Exception as exc:
-                self.messages.put(f"error: {type(exc).__name__}: {exc}")
+                self.messages.put(t("오류: {kind}: {why}", kind=type(exc).__name__, why=exc))
 
         threading.Thread(target=run, daemon=True).start()
 
@@ -366,10 +434,14 @@ class Console:
         self._spawn(state.start_game)
 
     def _start_tasks(self) -> None:
-        self._spawn(lambda: "start: " + ", ".join(state.TASKS) + f"  {state.start_tasks()}")
+        self._spawn(
+            lambda: t("시작: {tasks}", tasks=", ".join(state.TASKS)) + f"  {state.start_tasks()}"
+        )
 
     def _stop_tasks(self) -> None:
-        self._spawn(lambda: "stop: " + ", ".join(state.TASKS) + f"  {state.stop_tasks()}")
+        self._spawn(
+            lambda: t("중지: {tasks}", tasks=", ".join(state.TASKS)) + f"  {state.stop_tasks()}"
+        )
 
     def _start_docker(self) -> None:
         self._spawn(state.start_docker)
@@ -388,10 +460,10 @@ class Console:
         try:
             days = int(self.prune_days.get().strip())
         except ValueError:
-            self._append("prune: keep days must be a number")
+            self._append(t("저널 정리: 남길 날수는 숫자로 적으세요"))
             return
         if days < 1:
-            self._append("prune: keep at least one day")
+            self._append(t("저널 정리: 적어도 하루는 남겨야 합니다"))
             return
         self.buttons["prune"].state(["disabled"])
         cutoff = datetime.now(tz=UTC) - timedelta(days=days)
@@ -400,7 +472,9 @@ class Console:
             try:
                 # init_db so a journal predating an index gets it built here,
                 # under a progress line, rather than as a silent stall later.
-                self.messages.put("prune: reading the journal (a first run may build an index)")
+                self.messages.put(
+                    t("저널 정리: 저널을 읽는 중 (처음에는 인덱스를 만드느라 오래 걸릴 수 있음)")
+                )
                 journal = Journal(self.journal_path)
                 journal.init_db()
                 try:
@@ -409,36 +483,48 @@ class Console:
                     journal.close()
             except Exception:
                 # _spawn prints the failure; the button must not stay dead.
-                self.root.after(0, lambda: self.buttons["prune"].state(["!disabled"]))
+                self.calls.put(lambda: self.buttons["prune"].state(["!disabled"]))
                 raise
-            self.root.after(0, lambda: self._prune_confirm(cutoff, days, report))
-            return (
-                f"prune would remove {report.observations:,} observations,"
-                f" {report.normalized_rows:,} rows,"
-                f" {report.delivered_outbox:,} delivered outbox entries"
+            self.calls.put(lambda: self._prune_confirm(cutoff, days, report))
+            return t(
+                "저널 정리로 지울 것: 관측 {observations:,}개, 행 {rows:,}개,"
+                " 보낸 업로드 {sent:,}개",
+                observations=report.observations,
+                rows=report.normalized_rows,
+                sent=report.delivered_outbox,
             )
 
         self._spawn(count_work)
 
     def _prune_confirm(self, cutoff: datetime, days: int, report: PruneReport) -> None:
         held = (
-            f"\n\n{report.held_back:,} old observations stay: their rows have not"
-            " reached the cloud yet. Run sync first if that number looks wrong."
+            "\n\n"
+            + t(
+                "오래된 관측 {n:,}개는 남깁니다. 그 행이 아직 클라우드에 올라가지 않았습니다."
+                " 숫자가 이상하면 먼저 업로드를 확인하세요.",
+                n=report.held_back,
+            )
             if report.held_back
             else ""
         )
         agreed = messagebox.askyesno(
-            "Prune journal",
-            f"Delete everything captured more than {days} days ago?\n\n"
-            f"  {report.observations:,} observations\n"
-            f"  {report.normalized_rows:,} normalized rows\n"
-            f"  {report.delivered_outbox:,} delivered outbox entries\n\n"
-            "Collection stops while the space is reclaimed and restarts"
-            f" by itself afterwards.{held}",
+            t(TITLE),
+            t(
+                "{days}일보다 오래된 캡처 기록을 모두 지울까요?\n\n"
+                "  관측 {observations:,}개\n"
+                "  정리된 행 {rows:,}개\n"
+                "  이미 보낸 업로드 {sent:,}개\n\n"
+                "공간을 정리하는 동안 수집이 멈추고, 끝나면 저절로 다시 시작합니다.",
+                days=days,
+                observations=report.observations,
+                rows=report.normalized_rows,
+                sent=report.delivered_outbox,
+            )
+            + held,
         )
         if not agreed:
             self.buttons["prune"].state(["!disabled"])
-            self._append("prune: cancelled")
+            self._append(t("저널 정리: 취소했습니다"))
             return
 
         def work() -> str:
@@ -447,9 +533,9 @@ class Console:
                 journal = Journal(self.journal_path)
                 journal.init_db()
                 try:
-                    self.messages.put("prune: deleting")
+                    self.messages.put(t("저널 정리: 지우는 중"))
                     journal.prune(older_than=cutoff, confirm=True)
-                    self.messages.put("prune: vacuum — rewriting the file, this is the slow part")
+                    self.messages.put(t("저널 정리: 파일을 다시 쓰는 중 (여기가 오래 걸립니다)"))
                     journal.vacuum()
                 finally:
                     journal.close()
@@ -459,26 +545,49 @@ class Console:
                 # stopped collecting is an outage — and a dead button hides
                 # the retry.
                 self.messages.put(state.start_journal_writers())
-                self.root.after(0, lambda: self.buttons["prune"].state(["!disabled"]))
+                self.calls.put(lambda: self.buttons["prune"].state(["!disabled"]))
             size = self.journal_path.stat().st_size / 1024**3
-            return f"prune: done — the journal is {size:.2f} GB"
+            return t("저널 정리: 끝났습니다. 저널은 {size:.2f} GB입니다", size=size)
 
         self._spawn(work)
 
     # --- refresh --------------------------------------------------------
 
-    def _set(self, name: str, text: str, colour: str) -> None:
+    def _tell(self, label: tk.Label, colour: str, text: str, **values: Any) -> None:
+        self.words.on(label, text, **values).config(fg=colour)
+
+    def _set(self, name: str, colour: str, text: str, **values: Any) -> None:
         label = self.status_labels.get(name)
         if label is not None:
-            label.config(text=text, fg=colour)
+            self._tell(label, colour, text, **values)
 
     def _tick(self) -> None:
-        while not self.messages.empty():
-            self._append(self.messages.get())
+        # What raises is reported by Tk; it must not end the refresh for good.
+        try:
+            self._look()
+        finally:
+            self.root.after(REFRESH_MS, self._tick)
+
+    def _poll(self) -> None:
+        try:
+            while not self.calls.empty():
+                self.calls.get()()
+            while not self.messages.empty():
+                self._append(self.messages.get())
+        finally:
+            self.root.after(POLL_MS, self._poll)
+
+    def _look(self) -> None:
+        """Read the machine, but only for somebody who is looking.
+
+        This window stays open all day for the automation, and adb, schtasks
+        and the journal need not be asked every three seconds behind it.
+        """
+        if not self.parent.winfo_viewable():
+            return
         self._drain_logs()
         self._refresh_session()
         self._spawn_refresh()
-        self.root.after(REFRESH_MS, self._tick)
 
     def _drain_logs(self) -> None:
         """Cheap enough to do on the UI thread: a seek and a short read per
@@ -488,7 +597,8 @@ class Console:
             if not fresh:
                 continue
             view = self.log_views[name]
-            view.insert("end", "\n".join(fresh) + "\n")
+            # A first look reads the whole file, and only its end is kept.
+            view.insert("end", "\n".join(fresh[-logs.MAX_LINES :]) + "\n")
             # Trim, or a day of health lines makes the widget the slowest
             # thing in the window.
             if int(view.index("end-1c").split(".")[0]) > logs.MAX_LINES:
@@ -513,7 +623,7 @@ class Console:
             tasks = state.all_task_states()
             journal = state.journal_state(self.journal_path)
             files = len(list(self.capture_dir.glob("*.pcapng"))) if self.capture_dir.exists() else 0
-            self.root.after(0, lambda: self._apply(emulator, game, tasks, journal, files))
+            self.calls.put(lambda: self._apply(emulator, game, tasks, journal, files))
 
         self._refreshing = threading.Thread(target=work, daemon=True)
         self._refreshing.start()
@@ -526,17 +636,18 @@ class Console:
         journal: state.JournalState,
         files: int,
     ) -> None:
-        self._set("BlueStacks", "running" if emulator else "stopped", GOOD if emulator else BAD)
+        self._set("BlueStacks", GOOD if emulator else BAD, "실행 중" if emulator else "멈춤")
         # "unreachable" is not "stopped". The window said stopped for as long
         # as a moved adb port lasted, while the game was up and being captured;
         # naming the third state is the fix, showing it is the point.
         self._set(
             "Dark War",
-            {"running": "running", "stopped": "stopped"}.get(game, "cannot reach the emulator"),
             GOOD if game == "running" else BAD,
+            {"running": "실행 중", "stopped": "멈춤"}.get(game, "BlueStacks에 연결할 수 없음"),
         )
         for task in tasks:
-            self._set(task.name, task.status, GOOD if task.healthy else BAD)
+            status = TASK_STATUS.get(task.status, task.status)
+            self._set(task.name, GOOD if task.healthy else BAD, status)
 
         # A button that does nothing is worse than a missing one: pressing
         # "start" on a running collector looks like it did something, and the
@@ -558,31 +669,36 @@ class Console:
         # file. Naming the config file makes that five seconds of diagnosis
         # instead of an hour - it already cost one.
         if self.env_file is None:
-            self._set("Config", "no .env found - paths are defaults", BAD)
+            self._set("Config", BAD, ".env를 찾지 못함 - 경로는 기본값")
         else:
-            self._set("Config", str(self.env_file), GOOD)
+            self._set("Config", GOOD, "{path}", path=self.env_file)
 
         if not journal.exists:
-            self._set("Journal", f"missing ({journal.path})", IDLE)
+            self._set("Journal", IDLE, "없음 ({path})", path=journal.path)
         else:
             self._set(
                 "Journal",
-                f"{journal.observations:,} observations · {journal.commands} commands",
                 GOOD,
+                "관측 {n:,}개 · 명령 {commands}종",
+                n=journal.observations,
+                commands=journal.commands,
             )
         age = journal.seconds_since_last
         if age is None:
-            self._set("Last observation", "none yet", IDLE)
+            self._set("Last observation", IDLE, "아직 없음")
         else:
             # Five minutes is the ingest lag plus slack; below that, quiet
             # means the game is quiet rather than the collector being dead.
-            self._set("Last observation", state.age_label(age), GOOD if age < 400 else BAD)
+            colour = GOOD if age < 400 else BAD
+            self._set("Last observation", colour, "{age}", age=state.age_label(age))
         self._set(
             "Outbox",
-            f"{journal.pending_outbox:,} pending · {journal.sent_outbox:,} sent",
             BAD if journal.pending_outbox > 5000 else GOOD,
+            "대기 {pending:,} · 보냄 {sent:,}",
+            pending=journal.pending_outbox,
+            sent=journal.sent_outbox,
         )
-        self._set("Capture files", str(files), GOOD if files else IDLE)
+        self._set("Capture files", GOOD if files else IDLE, "{n}", n=files)
 
         # WORST CASE, not typical: this is the number somebody uses to decide
         # whether the dashboard has caught up with what they just did, and a
@@ -593,41 +709,10 @@ class Console:
         # hung while diagnosing a stopped collector.
         timings = state.pipeline_timings(registered=any(task.status != "Missing" for task in tasks))
         if not timings.known:
-            self._set("Latency", "unknown - no registered tasks found", IDLE)
+            self._set("Latency", IDLE, "알 수 없음 - 등록된 작업이 없음")
         else:
-            self._set(
-                "Latency",
-                f"~{timings.worst_case}s worst case",
-                GOOD,
-            )
+            self._set("Latency", GOOD, "길어야 약 {n}초", n=timings.worst_case)
 
     def _append(self, text: str) -> None:
         self.log.insert("end", text.rstrip() + "\n")
         self.log.see("end")
-
-
-def _load_env() -> Path | None:
-    """The working directory first, then next to the executable.
-
-    A shortcut can set a working directory but not an environment, and the
-    frozen exe can be launched from anywhere, so cwd alone is not a reliable
-    anchor. Falling back to the binary's own location finds `.env` for a
-    normal install; when neither works the window says so rather than
-    quietly using defaults.
-    """
-    found = load_env_file()
-    if found is not None:
-        return found
-    base = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-    return load_env_file(start=base)
-
-
-def main() -> None:
-    env_file = _load_env()
-    root = tk.Tk()
-    Console(root, env_file=env_file)
-    root.mainloop()
-
-
-if __name__ == "__main__":
-    main()

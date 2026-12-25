@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from dw_collector.control.lang import t
+
 # The capture ring's period plus slack. Stop has to wait for dumpcap to close
 # the file it is writing, because a file still being written is the one thing
 # the reader deliberately skips.
@@ -160,20 +162,20 @@ def _wait_for_roll(directory: Path, progress: Callable[[str], None]) -> bool:
     bad trade for a 24-hour collector.
     """
     if not directory.exists():
-        progress(f"no capture directory at {directory}")
+        progress(t("캡처 폴더가 없습니다: {path}", path=directory))
         return False
     before = _newest_capture(directory)
     if before is None:
-        progress("no capture files yet")
+        progress(t("아직 캡처 파일이 없습니다"))
         return False
     deadline = time.monotonic() + ROLL_TIMEOUT_SECONDS
     while time.monotonic() < deadline:
         if _newest_capture(directory) != before:
             return True
         remaining = int(deadline - time.monotonic())
-        progress(f"waiting for the capture file to close ({remaining}s left)")
+        progress(t("캡처 파일이 닫히기를 기다리는 중 ({n}초 남음)", n=remaining))
         time.sleep(POLL_SECONDS)
-    progress("the capture file did not roll — is dumpcap running?")
+    progress(t("캡처 파일이 넘어가지 않았습니다. dumpcap이 돌고 있나요?"))
     return False
 
 
@@ -193,7 +195,7 @@ def finish(
     report = FinishReport()
 
     if _wait_for_roll(capture_dir, progress):
-        progress("reading the new capture files")
+        progress(t("새 캡처 파일을 읽는 중"))
         # A subprocess, not an in-process ingest: the journal has one writer
         # and it is the ingest task. min-age 0 because the roll already proved
         # the file is closed, and interval 0 so this returns instead of
@@ -220,15 +222,21 @@ def finish(
         )
         report.files_ingested = sum(1 for line in result.stdout.splitlines() if "ingested=" in line)
         if result.returncode != 0:
-            report.notes.append(f"ingest exited {result.returncode}: {result.stderr.strip()[:200]}")
+            report.notes.append(
+                t(
+                    "ingest가 {code}로 끝났습니다: {why}",
+                    code=result.returncode,
+                    why=result.stderr.strip()[:200],
+                )
+            )
 
-    progress("waiting for sync to drain the outbox")
+    progress(t("업로드가 끝나기를 기다리는 중"))
     deadline = time.monotonic() + DRAIN_TIMEOUT_SECONDS
     pending = _outbox_status(session, "pending")
     while pending > 0 and time.monotonic() < deadline:
         time.sleep(POLL_SECONDS)
         pending = _outbox_status(session, "pending")
-        progress(f"{pending:,} rows still to send")
+        progress(t("보낼 행 {n:,}개 남음", n=pending))
     # Once, for the receipt — see _outbox_status for why not per poll.
     sent = _outbox_status(session, "sent")
 
@@ -241,6 +249,9 @@ def finish(
         # disk and will go when sync next runs, but they are not in the
         # dashboard yet and the receipt must not imply they are.
         report.notes.append(
-            f"{pending:,} rows are still queued — they will sync, but are not in the cloud yet"
+            t(
+                "행 {n:,}개가 아직 대기 중입니다. 곧 올라가지만 지금은 클라우드에 없습니다",
+                n=pending,
+            )
         )
     return report
