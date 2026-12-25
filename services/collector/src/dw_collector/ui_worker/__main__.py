@@ -1901,7 +1901,7 @@ def _requested_scans(adb: str, state_dir: Path) -> bool:
             if client is None:
                 policy, target = _resolve(adb)
                 client = AdbClient(policy=policy, serial=target, executable=adb)
-            if _duel_map(client, server, history, state_dir) != "read":
+            if _duel_map(client, server, history, state_dir, asked=True) != "read":
                 break  # the routines come next, and with them a restart of the game
             done.add(server)
     except sqlite3.OperationalError as exc:
@@ -1953,18 +1953,20 @@ def _duel_scan(
                 # The same map twice in a row would be one endless scan (0424).
                 apart = last_read(server) + scan_requests.APART_SECONDS - time.time()
                 time.sleep(min(max(apart, 0.0), scan_requests.APART_SECONDS))
-            if _duel_map(client, server, history, state_dir) == "in use":
+            asked = wanted is not None
+            if _duel_map(client, server, history, state_dir, asked=asked) == "in use":
                 return
     finally:
         history.close()
 
 
 def _duel_map(
-    client: AdbClient, server: int, history: Schedule, state_dir: Path
+    client: AdbClient, server: int, history: Schedule, state_dir: Path, *, asked: bool
 ) -> Literal["read", "failed", "in use"]:
     """One look at one map, in a hold of the screen of its own. "in use" is by a
     person; raises sqlite3.OperationalError when another run has it.
 
+    `asked`: a member's request, which the log tells from the kill day's rounds.
     It does not wait to see in the journal what was missed: that was two minutes
     of a 403 s round (2026-12-23), and the next round reads the few missed
     places sooner than a second pass would.
@@ -1974,13 +1976,13 @@ def _duel_map(
     from dw_collector.ui_worker.map_scan import go_home, scan
 
     problems: list[str] = []
-    ended = "stopped"
+    name, ended = f"{'web' if asked else 'map'}:{server}", "stopped"
     with (
         _one_chore_at_a_time(_screen_lock(state_dir), 5.0),
         _scan_watch(20.0) as in_use,
     ):
         started, began = time.monotonic(), time.time()
-        history.started(f"map:{server}", began)
+        history.started(name, began)
         screen = ChoreScreen(
             client, shots=state_dir / "ui-shots", budget=DUEL_MAP_BUDGET, in_use=in_use
         )
@@ -1999,7 +2001,7 @@ def _duel_map(
             problems = [*problems, str(exc)]
             ended = "; ".join(problems)
         finally:
-            history.record(f"map:{server}", time.time(), ok=not ended, detail=ended)
+            history.record(name, time.time(), ok=not ended, detail=ended)
             # Also after a failure, or one bad map would keep the other from its turn.
             history.succeeded(f"_scan_{server}", time.time(), 0.0)
     # A chore that waits asks for the lock ten times a second.

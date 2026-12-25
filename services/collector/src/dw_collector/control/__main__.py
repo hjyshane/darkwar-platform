@@ -23,20 +23,25 @@ from tkinter import font as tkfont
 from tkinter import messagebox, scrolledtext, ttk
 from typing import Any
 
+import httpx
+
 from dw_collector.control import model
 from dw_collector.control.model import Form, InputError
 from dw_collector.envfile import load_env_file
 from dw_collector.ui_worker import account_scan, instances, profiles
 from dw_collector.ui_worker.jobs import JOBS, Job, missing
 from dw_collector.ui_worker.profiles import Profile, Rule, Settings
+from dw_collector.ui_worker.scan_requests import ScanRequest
 
 TITLE = "콜렉터 자동화 제어"
 REFRESH_MS = 5000
 POLL_MS = 200
 #: Asking Windows which windows are open takes a second or two.
 WINDOWS_EVERY = 6
+#: Refreshes between two looks at what the website asks for.
+REQUESTS_EVERY = 4
 MUTED, BAD, GOOD = "#6b6b6b", "#b3261e", "#1b6e3c"
-KINDS = (("auto", "기본"), ("every", "간격(분)"), ("at", "매일 시각"))
+KINDS = (("auto", "기본"), ("every", "간격(분)마다"), ("at", "정한 시각마다"))
 COLUMNS = (
     ("on", "켬", 40),
     ("name", "이름", 150),
@@ -160,6 +165,8 @@ class Control:
         self.auto_task: bool | None = None
         self.scan_task: bool | None = None
         self.slots: model.Slots = {}
+        #: What the website asks for, and in which window that was looked up.
+        self.asked: tuple[str, list[ScanRequest]] = ("", [])
         self.auto_at = datetime.min
         self.ticks = 0
         self.form_for: str | None = None
@@ -238,6 +245,7 @@ class Control:
 
         box = ttk.LabelFrame(tab, text="선택한 항목")
         box.pack(fill="x", pady=(8, 0))
+        box.columnconfigure(9, weight=1)
         # Two lines are kept free, or the table would jump with every choice.
         self.about = tk.Label(
             box,
@@ -247,7 +255,7 @@ class Control:
             anchor="nw",
             wraplength=self._px(1180),
         )
-        self.about.grid(row=0, column=0, columnspan=9, sticky="w", padx=6, pady=(4, 2))
+        self.about.grid(row=0, column=0, columnspan=10, sticky="w", padx=6, pady=(4, 2))
         ttk.Label(box, text="시간표").grid(row=1, column=0, sticky="w", padx=6)
         self.radios: list[ttk.Radiobutton] = []
         for i, (kind, text) in enumerate(KINDS):
@@ -256,9 +264,10 @@ class Control:
             self.radios.append(radio)
         ttk.Entry(box, textvariable=self.every, width=6).grid(row=1, column=4, padx=(0, 10))
         ttk.Entry(box, textvariable=self.at, width=18).grid(row=1, column=6)
-        ttk.Button(box, text="시간표 저장", command=self._save_timetable).grid(
-            row=1, column=7, padx=6
-        )
+        ttk.Button(box, text="설정 저장", command=self._save_job).grid(row=1, column=7, padx=6)
+        self.details = ttk.Frame(box)
+        self.details.grid(row=4, column=0, columnspan=10, sticky="w", padx=6, pady=(0, 4))
+        self.options: dict[str, tk.StringVar] = {}
         ttk.Label(box, text="한 번 예약").grid(row=2, column=0, sticky="w", padx=6, pady=4)
         ttk.Entry(box, textvariable=self.once, width=16).grid(
             row=2, column=1, columnspan=3, sticky="w"
@@ -276,9 +285,10 @@ class Control:
             foreground=MUTED,
             wraplength=self._px(1180),
             justify="left",
-            text="시각은 이 PC의 시간. 예: 21:10 또는 12-25 21:10."
-            " 루틴은 정한 시각부터 1시간 안에 할 일을 하고, 꺼진 항목도 예약한 때에는 합니다.",
-        ).grid(row=3, column=0, columnspan=9, sticky="w", padx=6, pady=(0, 4))
+            text="시각은 이 PC의 시간이고, 여러 개면 쉼표로 나눕니다. 예: 09:30, 21:10."
+            " 루틴은 정한 시각부터 1시간 동안 할 일을 합니다."
+            " 한 번 예약은 21:10 또는 12-25 21:10처럼 적고, 꺼진 항목도 그때는 합니다.",
+        ).grid(row=3, column=0, columnspan=10, sticky="w", padx=6, pady=(0, 4))
 
     def _build_account(self) -> None:
         tab = ttk.Frame(self.tabs)
@@ -357,9 +367,12 @@ class Control:
     def _refresh(self) -> None:
         if self.ticks % WINDOWS_EVERY == 0:
             threading.Thread(target=self._ask_windows, daemon=True).start()
-        self.ticks += 1
         self.open_mark.hold()
         self._show()
+        here = next((w for w in self.shown if w.key == self.key), None)
+        if self.ticks % REQUESTS_EVERY == 0 and here is not None and here.running:
+            threading.Thread(target=self._ask_requests, args=(self.key,), daemon=True).start()
+        self.ticks += 1
         self._run_auto()
         self.root.after(REFRESH_MS, self._refresh)
 
@@ -370,6 +383,14 @@ class Control:
         except (OSError, subprocess.TimeoutExpired):
             running = []
         self.found_windows.put(model.windows(instances.installed(), running, entered))
+
+    def _ask_requests(self, window: str) -> None:
+        history = model.History(self.folder, window)
+        try:
+            found = model.requests(self.settings, window, history, datetime.now())
+        except (httpx.HTTPError, ValueError):
+            return  # the last answer stands until the next
+        self.asked = (window, found)
 
     def _ask_task(self) -> None:
         self.scan_task = model.has_task_named(model.SCAN_TASK)
@@ -412,7 +433,14 @@ class Control:
                     (at, line.label, at, line.about),
                     ("now",) if line.state == model.RUNNING else (),
                 )
-                for at, line in enumerate(model.queue([] if off else rows, running, now))
+                for at, line in enumerate(
+                    model.queue(
+                        [] if off else rows,
+                        running,
+                        now,
+                        self.asked[1] if self.asked[0] == self.key and not off else (),
+                    )
+                )
             ]
         )
         self.done.show([self._done_line(run) for run in history.log()])
@@ -487,6 +515,26 @@ class Control:
         self.go.configure(state=ready)
         for radio in self.radios:
             radio.configure(state=ready)
+        self._show_options(job, rule)
+
+    def _show_options(self, job: Job, rule: Rule) -> None:
+        for old in self.details.winfo_children():
+            old.destroy()
+        self.options = {
+            o.key: tk.StringVar(value=str(profiles.option(job.name, rule, o.key)))
+            for o in job.options
+        }
+        for row, option in enumerate(job.options):
+            ttk.Label(self.details, text=option.label).grid(row=row, column=0, sticky="w", pady=2)
+            ttk.Entry(self.details, textvariable=self.options[option.key], width=6).grid(
+                row=row, column=1, padx=8
+            )
+            ttk.Label(
+                self.details, foreground=MUTED, text=f"{option.about} (기본 {option.default})"
+            ).grid(row=row, column=2, sticky="w")
+        # An emptied frame keeps its height unless it is told to give it up.
+        if not job.options:
+            self.details.configure(height=1)
 
     # -- windows and switches --------------------------------------------------------
 
@@ -576,11 +624,19 @@ class Control:
     def _toggle(self) -> None:
         self._rule(lambda rule: replace(rule, on=not rule.on))
 
-    def _save_timetable(self) -> None:
-        kind = self.kind.get()
+    def _save_job(self) -> None:
+        job, kind = self._job(), self.kind.get()
+        if job is None:
+            return
         text = self.every.get() if kind == "every" else self.at.get()
-        self._rule(lambda rule: model.set_timetable(rule, kind, text))
-        self._show_job()
+        typed = {key: field.get() for key, field in self.options.items()}
+        if self._rule(
+            lambda rule: model.set_options(model.set_timetable(rule, kind, text), job, typed)
+        ):
+            model.look_again(self.folder, self.key, job)
+            self._say(f"{job.label}: 설정을 저장했습니다.")
+            self._show()
+            self._show_job()
 
     def _book(self) -> None:
         job = self._job()
