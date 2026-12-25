@@ -81,7 +81,7 @@ def automatable(title: str, also: Collection[str] = ()) -> str:
     (profiles.py). Only the commands run on this PC pass them; the queue from
     the cloud does not, so a row there still reaches the listed windows alone.
 
-    Normalised the way `_is_collector` compares, so "LostIdas " and
+    Normalised the way `_named` compares, so "LostIdas " and
     "lostidas" name the same window.
     """
     key = title.strip().lower()
@@ -213,17 +213,14 @@ def resolve(adb: str, *, collector_title: str = COLLECTOR_WINDOW) -> list[Instan
     return found
 
 
-def _is_collector(title: str, collector_title: str) -> bool:
-    return collector_title.strip().lower() in title.strip().lower()
-
-
 def _named(instances: list[Instance], title: str) -> list[Instance]:
-    """The windows `title` names: the one called just that, else any that has it.
+    """The windows called just `title`, ignoring case and outer spaces.
 
-    With windows of the owner's own naming, "farm" and "farm 2" may both run.
+    NEVER A PART OF A TITLE. "farm" and "farm 2" may both be the owner's, and
+    when "farm" is closed, or its adb does not answer, "farm 2" is a different
+    account. The allowlist compares whole titles (`automatable`), and so does this.
     """
-    exact = [i for i in instances if i.title.strip().lower() == title.strip().lower()]
-    return exact or [i for i in instances if _is_collector(i.title, title)]
+    return [i for i in instances if i.title.strip().lower() == title.strip().lower()]
 
 
 def collector_and_others(

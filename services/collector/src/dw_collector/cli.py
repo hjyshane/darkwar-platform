@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sqlite3
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
@@ -885,6 +886,48 @@ def _discard_capture(pcap: Path, *, wanted: bool) -> None:
         typer.echo(f"{pcap.name}  kept: {exc}", err=True)
 
 
+#: A capture is kept at least this long however the flag is set: a day is what
+#: the ring is meant to hold, and what a repair re-reads from.
+_MIN_KEEP_HOURS = 24.0
+#: How often the directory is swept and the disk looked at.
+_UPKEEP_SECONDS = 3600.0
+_LOW_DISK_BYTES = 20 * 1024**3
+
+
+def _drop_old_captures(directory: Path, done: Collection[str], keep_hours: float) -> int:
+    """Delete `cap_*.pcapng` that were read and are older than `keep_hours`.
+
+    dumpcap's ring only removes files of its own run, so every restart leaves
+    the previous run's behind for good. A file not in `done` is kept however
+    old it is: it holds data nobody has read.
+    """
+    oldest = time.time() - max(keep_hours, _MIN_KEEP_HOURS) * 3600
+    dropped = 0
+    for path in directory.glob("cap_*.pcapng"):
+        if path.name not in done:
+            continue
+        try:
+            if path.stat().st_mtime >= oldest:
+                continue
+            path.unlink()
+        except FileNotFoundError:
+            continue  # dumpcap's own ring got there first
+        except OSError as exc:
+            typer.echo(f"{path.name}  kept: {exc}", err=True)
+            continue
+        dropped += 1
+    return dropped
+
+
+def _warn_low_disk(directory: Path) -> None:
+    try:
+        free = shutil.disk_usage(directory).free
+    except OSError:
+        return
+    if free < _LOW_DISK_BYTES:
+        typer.echo(f"LOW DISK {free / 1024**3:.1f} GB free under {directory}", err=True)
+
+
 @app.command("ingest-dir")
 def ingest_dir(
     directory: Annotated[Path, typer.Option("--dir", exists=True, file_okay=False)],
@@ -913,6 +956,14 @@ def ingest_dir(
             "--collected-from-server is only the start.",
         ),
     ] = False,
+    drop_after_hours: Annotated[
+        float,
+        typer.Option(
+            "--drop-after-hours",
+            help="while polling, delete cap_*.pcapng already read and older than this "
+            "(at least 24); 0 keeps every file",
+        ),
+    ] = 0.0,
 ) -> None:
     """Ingest pcapng files a capture engine leaves in a directory.
 
@@ -1023,6 +1074,7 @@ def ingest_dir(
                 f" rejected={result.rejected} commands={len(result.commands)}"
             )
 
+        upkeep_at = time.monotonic()
         while True:
             pending = [p for p in _ready_captures(directory, min_age_seconds) if p.name not in done]
             for pcap in pending:
@@ -1033,6 +1085,13 @@ def ingest_dir(
             if interval_seconds <= 0:
                 typer.echo(f"done: {len(pending)} file(s)")
                 return
+            if time.monotonic() >= upkeep_at:
+                upkeep_at = time.monotonic() + _UPKEEP_SECONDS
+                _warn_low_disk(directory)
+                if drop_after_hours > 0:
+                    dropped = _drop_old_captures(directory, done, drop_after_hours)
+                    if dropped:
+                        typer.echo(f"dropped {dropped} capture(s) already read")
             time.sleep(interval_seconds)
     finally:
         journal.close()
