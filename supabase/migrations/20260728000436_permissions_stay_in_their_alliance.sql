@@ -15,6 +15,8 @@
 --    for it. Now an index, and the pruner once a day with 0101's 30 days. It also
 --    leaves the realtime publication: nothing subscribes to it, and pruning would
 --    send every deleted row through it.
+-- 4. applied_migration() says which migration this database has reached, so the
+--    deploy job can warn when the dashboard it released is ahead of it.
 
 -- ---------------------------------------------------------------------------
 -- 1. This alliance's players
@@ -330,3 +332,33 @@ select cron.schedule('heartbeats-prune', '51 4 * * *',
 comment on function public.prune_collector_heartbeats(boolean, interval) is
   'Deletes heartbeat history older than p_keep (default 30 days). Counts only '
   'unless p_confirm. Scheduled daily (0436). Service-role only.';
+
+-- ---------------------------------------------------------------------------
+-- 4. Which migration this database has reached
+
+-- The number is in a public repository; whoever asks learns only how far behind
+-- it this database is. Dynamic, because the CLI makes that table and a database
+-- built without the CLI has none: null there.
+create function public.applied_migration()
+returns text
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_version text;
+begin
+  if to_regclass('supabase_migrations.schema_migrations') is null then
+    return null;
+  end if;
+  execute 'select max(version) from supabase_migrations.schema_migrations' into v_version;
+  return v_version;
+end;
+$$;
+
+comment on function public.applied_migration() is
+  'The newest migration applied here. Read by the deploy job, signed out (0436).';
+
+revoke all on function public.applied_migration() from public;
+grant execute on function public.applied_migration() to anon, authenticated, service_role;

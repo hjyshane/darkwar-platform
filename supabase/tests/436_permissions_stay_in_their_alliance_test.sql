@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(21);
 
 update public.alliances set is_own = false where is_own;
 insert into public.alliances (alliance_id, server_id, external_id, current_name, is_own) values
@@ -134,6 +134,13 @@ select lives_ok(
 -- The cron.job row is not asserted: the local stub's schedule() writes none (258).
 select is((select count(*) from pg_publication_tables where tablename = 'collector_heartbeats'),
   0::bigint, 'the pruner''s deletes are not published');
+
+-- The deploy job asks signed out, and learns one number.
+set local role anon;
+select lives_ok('select public.applied_migration()', 'anyone may ask which migration is applied');
+select throws_ok('select count(*) from supabase_migrations.schema_migrations', null, null,
+  'and may not read the list');
+reset role;
 
 select * from finish();
 rollback;

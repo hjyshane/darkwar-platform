@@ -269,6 +269,24 @@ jobs:
           done
           echo "::error::cbfw.us serves '$live', expected '$want'."
           exit 1
+      # A warning, not a failure: migrations are merged first and pushed after, so
+      # being behind for a while is normal. Forgetting the push is what this is for.
+      - name: Say so when production is missing migrations
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          want=$(ls supabase/migrations | sed -E 's/_.*//' | sort | tail -1)
+          have=$(curl -sf -X POST -H "apikey: $VITE_SUPABASE_PUBLISHABLE_KEY" \
+            -H 'content-type: application/json' -d '{}' \
+            "$VITE_SUPABASE_URL/rest/v1/rpc/applied_migration" | tr -d '"' || true)
+          if [[ ! "$have" =~ ^[0-9]+$ ]]; then
+            echo "::warning::Could not read which migration production has reached."
+          elif [[ "$have" < "$want" ]]; then
+            echo "::warning::Production is at migration $have and main at $want. Run supabase db push."
+          else
+            echo "production is at $have"
+          fi
 
   guard:
     runs-on: ubuntu-latest

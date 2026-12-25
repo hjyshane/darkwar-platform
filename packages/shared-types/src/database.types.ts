@@ -13550,6 +13550,7 @@ export type Database = {
         Args: { p_period_start?: string }
         Returns: string
       }
+      applied_migration: { Args: never; Returns: string }
       approve_player_claim: {
         Args: { p_user: string }
         Returns: {
