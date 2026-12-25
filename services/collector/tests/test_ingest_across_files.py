@@ -249,3 +249,35 @@ def test_a_frame_that_cannot_be_read_does_not_end_the_file(
 
     monkeypatch.setattr(pcapng, "extract_extension_event", trips_once)
     assert len(list(iter_extension_events(path))) == 1
+
+
+@pytest.mark.parametrize("where", ["parser", "frame"])
+def test_running_out_of_memory_leaves_the_file_to_be_read_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, where: str
+) -> None:
+    """It says nothing about the event, so the event must not pay for it."""
+    path = tmp_path / "cap_00001.pcapng"
+    path.write_bytes(
+        _pcapng([_tcp_packet(frame(ENVELOPE), sport=8680, dport=50000, seq=1)], ticks=SECOND)
+    )
+    when = time.time() - 600
+    os.utime(path, (when, when))
+
+    def no_memory(*_: object) -> None:
+        raise MemoryError
+
+    if where == "parser":
+        monkeypatch.setattr(pipeline, "observe", no_memory)
+    else:
+        monkeypatch.setattr(pcapng, "extract_extension_event", no_memory)
+    db = tmp_path / "live.db"
+    result = runner.invoke(
+        app, ["ingest-dir", "--dir", str(tmp_path), "--db", str(db), "--interval-seconds", "0"]
+    )
+
+    assert isinstance(result.exception, MemoryError)
+    journal = Journal(db)
+    try:
+        assert journal.ingested_captures() == set()
+    finally:
+        journal.close()

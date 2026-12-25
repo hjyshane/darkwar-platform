@@ -164,7 +164,7 @@ def _ingest_capture(
                         collected_from_server_id=collected_from_server,
                     )
                 )
-            except sqlite3.Error:
+            except (sqlite3.Error, MemoryError):
                 raise
             except Exception as exc:
                 rejected += 1
@@ -197,9 +197,9 @@ def _ingest_capture(
         try:
             rows = pipeline.observe(observation)
             journal.record(observation, rows)
-        except sqlite3.Error:
-            # The journal's trouble, not the event's; the callers sort out a
-            # lock from the rest and leave the file unread.
+        except (sqlite3.Error, MemoryError):
+            # The journal's trouble or the machine's, not the event's; the
+            # callers sort out a lock from the rest and leave the file unread.
             raise
         except Exception as exc:
             # One value a parser did not expect costs this event's rows, never
@@ -233,7 +233,7 @@ def _log_rejected(pcap: Path, command: str, exc: Exception) -> None:
 def _keep_raw(journal: Journal, observation: Observation) -> None:
     try:
         journal.record(observation, [])
-    except sqlite3.Error:
+    except (sqlite3.Error, MemoryError):
         raise
     except Exception as exc:
         # A payload JSON cannot hold. Nothing to keep it in.

@@ -615,6 +615,8 @@ def iter_extension_events(
         for frame in stream.feed(segment.sequence, segment.payload, now=record.captured_at):
             try:
                 event = extract_extension_event(frame.object)
+            except MemoryError:
+                raise
             except Exception as exc:
                 # Raising here would end the generator, and with it every
                 # frame left in the file.
