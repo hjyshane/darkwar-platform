@@ -1,16 +1,25 @@
 import { formatCoordinate, toFraction } from '@dw/ui';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { useT } from '../../lib/i18n';
-import { type Atlas, allianceColor, formatPower, isShielded, shieldLeft } from './atlas';
+import {
+  type Atlas,
+  activeSkin,
+  allianceColor,
+  formatPower,
+  isShielded,
+  shieldLeft,
+} from './atlas';
+import { useSkinName } from './skins';
 
 /** The card that follows the pointer over a base: who, HQ, where, how strong,
- * and how long the shield has left.
+ * how long the shield has left, and the skin it wears.
  *
  * It listens on the plot from the outside, so the two thousand dots are not
  * re-rendered on every move. It sits in the plot at the base's own position.
  */
 export function AtlasHover({ atlas, oursIndex }: { atlas: Atlas; oursIndex: number }) {
   const t = useT();
+  const nameOf = useSkinName();
   const [uid, setUid] = useState<number | null>(null);
   const [host, setHost] = useState<HTMLSpanElement | null>(null);
   const byUid = useMemo(() => new Map(atlas.bases.map((b) => [b.gameUid, b])), [atlas]);
@@ -37,6 +46,7 @@ export function AtlasHover({ atlas, oursIndex }: { atlas: Atlas; oursIndex: numb
   const alliance = base && base.alliance >= 0 ? atlas.alliances[base.alliance] : undefined;
   const left =
     base && isShielded(base, now) && base.shieldEnd ? shieldLeft(base.shieldEnd, now) : null;
+  const skin = base ? nameOf(activeSkin(base, now)) : null;
   const f = base ? toFraction(base.at) : null;
   const color = allianceColor(alliance?.id ?? null, !!base && base.alliance === oursIndex);
 
@@ -63,6 +73,12 @@ export function AtlasHover({ atlas, oursIndex }: { atlas: Atlas; oursIndex: numb
               <span>{t('Shield')}</span>
               <b className={left ? 'atlas-hover__shield' : undefined}>{left ?? t('No shield')}</b>
             </span>
+            {skin !== null && (
+              <span className="atlas-hover__row">
+                <span>{t('Skin')}</span>
+                <b>{skin}</b>
+              </span>
+            )}
           </span>
         </span>
       )}

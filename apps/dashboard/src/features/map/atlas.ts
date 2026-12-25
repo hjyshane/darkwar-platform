@@ -36,6 +36,10 @@ export interface AtlasBase {
   name: string | null;
   /** When the shield ends, as of the sighting; null when never shielded. */
   shieldEnd: Date | null;
+  /** The skin it wore at the sighting (0428); null is the plain HQ tower. */
+  skin: number | null;
+  /** When that skin runs out; null for one that never does. */
+  skinEnd: Date | null;
 }
 
 export interface Atlas {
@@ -71,7 +75,7 @@ export function parseAtlas(json: unknown): Atlas {
   const parsedBases: AtlasBase[] = [];
   for (const raw of Array.isArray(bases) ? bases : []) {
     if (!Array.isArray(raw)) continue;
-    const [uid, x, y, hq, power, alliance, seen, name, shield] = raw;
+    const [uid, x, y, hq, power, alliance, seen, name, shield, skin, skinEnd] = raw;
     if (num(uid) === null || num(x) === null || num(y) === null || num(seen) === null) continue;
     const index = num(alliance) ?? -1;
     parsedBases.push({
@@ -83,6 +87,8 @@ export function parseAtlas(json: unknown): Atlas {
       seenAt: new Date((seen as number) * 1000),
       name: text(name),
       shieldEnd: num(shield) === null ? null : new Date((shield as number) * 1000),
+      skin: num(skin),
+      skinEnd: num(skinEnd) === null ? null : new Date((skinEnd as number) * 1000),
     });
   }
   return { alliances: parsedAlliances, bases: parsedBases };
@@ -126,6 +132,11 @@ export function isStale(base: Pick<AtlasBase, 'seenAt'>, now: Date): boolean {
  * shield that had already ended may be shielded now; nothing here can know. */
 export function isShielded(base: Pick<AtlasBase, 'shieldEnd'>, now: Date): boolean {
   return base.shieldEnd !== null && base.shieldEnd.getTime() > now.getTime();
+}
+
+/** The skin a base is drawn in now: null without one, or once it has run out. */
+export function activeSkin(base: Pick<AtlasBase, 'skin' | 'skinEnd'>, now: Date): number | null {
+  return base.skinEnd !== null && base.skinEnd.getTime() <= now.getTime() ? null : base.skin;
 }
 
 /** Time left on a shield as `23h 5m`, `42m` or `<1m`; null when it has ended. */

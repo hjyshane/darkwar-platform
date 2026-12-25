@@ -1513,6 +1513,7 @@ export const tr: Catalog = {
   'Size of the picture the caret is on — normal, wide, small':
     'İmlecin üzerinde olduğu resmin boyutu — normal, geniş, küçük',
   'Size {size}': 'Boyut {size}',
+  Skin: 'Görünüm',
   Slot: 'Dilim',
   'Somebody else saved a newer version of this plan. Your changes here cannot be saved over it. {load} (your unsaved changes here will be lost).':
     'Başka biri bu planın daha yeni bir sürümünü kaydetti. Buradaki değişikliklerin onun üzerine kaydedilemez. {load} (buradaki kaydedilmemiş değişikliklerin kaybolacak).',

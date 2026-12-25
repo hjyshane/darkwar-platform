@@ -10,6 +10,7 @@ import {
   CLUMP_NAME_HIDE_ZOOM,
   type NameTag,
   TOWER_TILE_PX,
+  activeSkin,
   allianceColor,
   clusters,
   formatPower,
@@ -80,6 +81,8 @@ export function AtlasMap({
   const planning = planTiles !== null;
   // The tower picture per HQ level (0268); nothing for a visitor, who gets rings.
   const towers = useIcons('tower').data;
+  // What a base wears instead of it (0428), by skin id.
+  const skins = useIcons('skin').data;
   // The alliance names give way to the base names once zoomed in. Only the
   // five strongest are tagged; an alliance picked in the ranking is tagged
   // whatever its rank, since it was asked for by name.
@@ -144,8 +147,11 @@ export function AtlasMap({
             else if (isStale(base, now)) classes.push('atlas-dot--stale');
             if (isShielded(base, now)) classes.push('atlas-dot--shield');
             if (base.gameUid === selectedUid) classes.push('atlas-dot--on');
+            const pictured = asTowers && !territory;
+            // A skin with no picture yet is drawn as the tower, like no skin at all.
+            const skin = pictured ? skins?.get(String(activeSkin(base, now))) : undefined;
             const sprite =
-              asTowers && !territory && base.hq !== null ? towers?.get(String(base.hq)) : undefined;
+              skin ?? (pictured && base.hq !== null ? towers?.get(String(base.hq)) : undefined);
             if (asTowers) classes.push('atlas-dot--tower');
             if (sprite) classes.push('atlas-dot--sprite');
             if (planning) classes.push('atlas-dot--plan');
@@ -169,7 +175,14 @@ export function AtlasMap({
                 type="button"
               >
                 {sprite && (
-                  <img alt="" className="atlas-dot__tower" draggable={false} src={sprite} />
+                  <img
+                    alt=""
+                    className={
+                      skin ? 'atlas-dot__tower atlas-dot__tower--skin' : 'atlas-dot__tower'
+                    }
+                    draggable={false}
+                    src={sprite}
+                  />
                 )}
               </button>
             );

@@ -131,6 +131,60 @@ def test_a_shield_end_in_the_past_is_kept_not_dropped() -> None:
     assert tile.city.shield_end == 1791079850
 
 
+FOREVER = 2**63 - 1
+
+
+def _worn(decoration_id: int, kind: int, end_ms: int = FOREVER) -> bytes:
+    return _bfield(23, _vfield(1, decoration_id) + _vfield(2, kind) + _vfield(3, end_ms))
+
+
+def _dressed(*worn: bytes) -> str:
+    city = _city("1000000000000580", "Dressed", 36) + b"".join(worn)
+    return _point(389450, CITY_TYPE, city)
+
+
+def test_a_city_reads_the_skin_it_wears() -> None:
+    """The bytes of a base wearing Hankster for good, seen 2026-12-24."""
+    worn = bytes.fromhex("08a04e100118ffffffffffffffff7f")
+    tile = decode_point(_dressed(_bfield(23, worn)))
+
+    assert tile.city is not None
+    assert (tile.city.skin_id, tile.city.skin_end_ms) == (10016, None)
+
+
+def test_a_skin_on_loan_says_when_it_ends() -> None:
+    tile = decode_point(_dressed(_worn(10029, 1, 1798291272802)))
+
+    assert tile.city is not None
+    assert (tile.city.skin_id, tile.city.skin_end_ms) == (10029, 1798291272802)
+
+
+def test_a_title_is_not_a_skin() -> None:
+    """The same field carries both, in either order."""
+    title_only = decode_point(_dressed(_worn(30040, 3))).city
+    both = decode_point(_dressed(_worn(30040, 3), _worn(10020, 1))).city
+
+    assert title_only is not None and title_only.skin_id is None
+    assert both is not None and both.skin_id == 10020
+
+
+def test_a_city_without_decorations_wears_no_skin() -> None:
+    city = decode_point(_dressed()).city
+
+    assert city is not None
+    assert (city.skin_id, city.skin_end_ms) == (None, None)
+
+
+def test_a_decoration_that_will_not_parse_costs_the_skin_and_not_the_base() -> None:
+    truncated = _bfield(23, b"\x08\xa0")
+    not_a_message = _vfield(23, 7)
+
+    for worn in (truncated, not_a_message):
+        city = decode_point(_dressed(worn)).city
+        assert city is not None
+        assert (city.name, city.skin_id) == ("Dressed", None)
+
+
 def test_a_non_city_type_is_not_given_city_fields() -> None:
     """Type 21 looks like a levelled building and is not one. Interpreting
     its fields here is exactly the guess the decoder must not make."""

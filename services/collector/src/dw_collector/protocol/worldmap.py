@@ -85,6 +85,14 @@ and the roster's own `hq_level`.
              in no alliance - 15,967 of 106,848 city tiles carried one.
     3.15     ALLIANCE TAG, the code the game prints in brackets. Equal to the
              alliance's `code` in 1,076 of 1,076. Present exactly when 3.7 is
+    3.23     WHAT THE BASE WEARS, repeated: one sub-message each, {1: the
+             client's `decoration` id, 2: its type there, 3: when it ends in
+             epoch MILLISECONDS, or the largest int64 for one that never does}.
+             Type 1 is the BASE SKIN, type 3 the title over the name; no other
+             type was seen. Checked 2026-12-24 over 10,139 distinct bases:
+             1,369 carried a skin, never two, each a type-1 id of that table,
+             and four bases read off one screenshot matched, two with a skin
+             and two without. ABSENT means the HQ tower
     3.27     a two-letter COUNTRY code (UN, VN, US…), not an alliance: it
              matched no roster code in 4,168 checks
     102,103  server id, 580 on every tile of the sweep
@@ -176,6 +184,17 @@ _CITY_ALLIANCE_ID = 7
 _CITY_SHIELD_END = 11
 _CITY_NAME = 14
 _CITY_ALLIANCE_TAG = 15
+_CITY_DECORATION = 23
+
+_DECORATION_ID = 1
+_DECORATION_TYPE = 2
+_DECORATION_END_MS = 3
+
+#: `3.23.2` of a base skin, the client's `decoration.type`. 3 is a title.
+BASE_SKIN_TYPE = 1
+
+#: `3.23.3` of a decoration that never ends: the largest int64.
+_NEVER_ENDS = 2**63 - 1
 
 #: `f2` of a player's city tile.
 CITY_TYPE = 3
@@ -246,6 +265,12 @@ class City:
     #: its 32-hex id and its tag. Both None means no alliance, not unknown.
     alliance_id: str | None = None
     alliance_tag: str | None = None
+    #: The base skin it wears, the client's `decoration` id; None is the plain
+    #: HQ tower. Kept after it has ended, as the shield is: compare the end.
+    skin_id: int | None = None
+    #: Epoch milliseconds when the skin ends. None with a `skin_id` is a skin
+    #: that never does.
+    skin_end_ms: int | None = None
 
 
 @dataclass(frozen=True)
@@ -459,12 +484,34 @@ def _site(values: dict[int, list[int | bytes]]) -> SeasonSite | None:
     )
 
 
+def _skin(sub: dict[int, list[int | bytes]]) -> tuple[int | None, int | None]:
+    """The base skin among a city's decorations, and when it ends.
+
+    One that will not parse is passed over: a base without its skin is still a
+    base, and raising here would take the whole tile off the map.
+    """
+    for entry in sub.get(_CITY_DECORATION, []):
+        if not isinstance(entry, bytes):
+            continue
+        try:
+            worn = _fields(entry)
+        except WorldMapDecodeError:
+            continue
+        skin_id = _varint(worn, _DECORATION_ID)
+        if skin_id is None or _varint(worn, _DECORATION_TYPE) != BASE_SKIN_TYPE:
+            continue
+        end = _varint(worn, _DECORATION_END_MS)
+        return skin_id, None if end is None or end >= _NEVER_ENDS else end
+    return None, None
+
+
 def _city(values: dict[int, list[int | bytes]]) -> City | None:
     got = values.get(_CITY)
     if not got or not isinstance(got[0], bytes):
         return None
     sub = _fields(got[0])
     alliance_id = _text(sub, _CITY_ALLIANCE_ID)
+    skin_id, skin_end_ms = _skin(sub)
     return City(
         uid=_text(sub, _CITY_UID),
         name=_text(sub, _CITY_NAME),
@@ -473,6 +520,8 @@ def _city(values: dict[int, list[int | bytes]]) -> City | None:
         # An empty id is no alliance, the same as an absent one.
         alliance_id=alliance_id or None,
         alliance_tag=_text(sub, _CITY_ALLIANCE_TAG) if alliance_id else None,
+        skin_id=skin_id,
+        skin_end_ms=skin_end_ms,
     )
 
 

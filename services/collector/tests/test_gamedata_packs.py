@@ -201,3 +201,82 @@ def test_game_towers_stops_when_the_data_table_split_is_left_out(split_packs: li
     assert result.exit_code == 2
     assert "split_install_time_resources_1.apk: 0 data-table bundles" in result.output
     assert "split_install_time_scripts.apk" in result.output
+
+
+DECORATIONS = {
+    "10001": {"type": 1, "name": 1, "icon": "dress_icon_001", "model_world": ""},
+    "10016": {"type": 1, "name": 2, "icon": "dress_icon_004", "model_world": "squirrel_world"},
+    "10020": {"type": 1, "name": 3, "icon": "dress_icon_007", "model_world": "ark_world"},
+    "30040": {"type": 3, "name": 2, "icon": "title_40", "model_world": "x"},
+}
+
+
+def _skin_assets(monkeypatch: pytest.MonkeyPatch) -> dict[str, bytes]:
+    from dw_collector.gamedata import skins
+
+    table = types.SimpleNamespace(rows=DECORATIONS)
+    monkeypatch.setattr(skins, "decode", lambda data, key: table)
+    return {
+        "assets/main/datatable/luatxt_55/luadatatable/decoration.bytes": b"table",
+        "x/localization/english/dictionaries/dialog_1.txt": b"1=Shelter\n2=Hankster\n",
+        "x/localization/korean/dictionaries/dialog_1.txt": "2=햄스터 탱크\n".encode(),
+    }
+
+
+def test_base_skins_are_the_type_one_decorations_with_a_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from dw_collector.gamedata import skins
+
+    assert skins.base_skins(_skin_assets(monkeypatch)) == [
+        {
+            "skin_id": 10016,
+            "name": "Hankster",
+            "name_ko": "햄스터 탱크",
+            "sprite": "dress_icon_004",
+        },
+        # A skin the client has not named yet is still worn.
+        {"skin_id": 10020, "name": None, "name_ko": None, "sprite": "dress_icon_007"},
+    ]
+
+
+def test_game_skins_counts_without_writing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from typer.testing import CliRunner
+
+    from dw_collector.cli import app
+    from dw_collector.gamedata import icons, skins
+
+    pack = _pack(
+        tmp_path / "all.apk",
+        {
+            "a/gameres_main_file_atlas__itemicons_1.bundle": b"icons",
+            "a/ui_sprite_other.bundle": b"other",
+            "a/datatable_config_d.bundle": b"tables",
+        },
+    )
+    assets = _skin_assets(monkeypatch)
+    monkeypatch.setattr(skins, "text_assets", lambda data: assets)
+    opened = _fake_unitypy(monkeypatch, {b"icons": ["dress_icon_004"]})
+    sizes: list[int] = []
+    monkeypatch.setattr(
+        icons, "to_webp", lambda image, size=96: (sizes.append(size), ("webp", 1, 1))[1]
+    )
+
+    result = CliRunner().invoke(app, ["game-skins", "--dry-run", "--pack", str(pack)])
+
+    assert result.exit_code == 0
+    assert "skins=2 drawn=1" in result.output
+    assert "no picture for 10020" in result.output
+    # Only the item-icon atlas is opened, and the picture keeps its own size.
+    assert (opened, sizes) == ([b"icons"], [128])
+
+
+def test_game_skins_stops_when_the_data_table_split_is_left_out(split_packs: list[Path]) -> None:
+    from typer.testing import CliRunner
+
+    from dw_collector.cli import app
+
+    result = CliRunner().invoke(app, ["game-skins", "--dry-run", "--pack", str(split_packs[0])])
+
+    assert result.exit_code == 2
+    assert "decoration" in result.output

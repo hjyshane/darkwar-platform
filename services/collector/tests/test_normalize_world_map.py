@@ -280,6 +280,30 @@ def test_key_survives_a_parser_version_bump() -> None:
     assert before == after
 
 
+def test_a_city_row_says_what_skin_it_wears() -> None:
+    """The fixture's own bases: some wear one for good, some on loan, most none."""
+    cities = [
+        r.row
+        for r in world_map.normalize(load_observation(VIEWPORT))
+        if r.target_table == "world_city_snapshots"
+    ]
+    worn = {(c["skin_id"], c["skin_end_at"]) for c in cities}
+
+    assert (None, None) in worn
+    assert (10016, None) in worn, "one that never ends has no end"
+    assert (10025, "2026-08-24T17:08:32.767000+00:00") in worn
+    # Titles share the field and are never read as a skin.
+    assert all(c["skin_id"] is None or 10001 <= c["skin_id"] < 20000 for c in cities)
+    assert all(c["skin_end_at"] is None for c in cities if c["skin_id"] is None)
+
+
+def test_a_skin_end_no_clock_can_hold_is_null() -> None:
+    assert world_map._skin_end(None) is None
+    assert world_map._skin_end(0) is None
+    assert world_map._skin_end(2**62) is None
+    assert world_map._skin_end(1_798_291_272_802) == "2026-12-26T13:21:12.802000+00:00"
+
+
 def test_a_city_row_says_when_its_shield_ends() -> None:
     """Epoch seconds on the wire; a timestamp in the row. Never shielded is null,
     not 1970."""

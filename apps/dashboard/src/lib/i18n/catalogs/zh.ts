@@ -1466,6 +1466,7 @@ export const zh: Catalog = {
     '每天六个四小时时段；每个时段进行下列主题之一。',
   'Size of the picture the caret is on — normal, wide, small': '光标所在图片的大小——普通、宽、小',
   'Size {size}': '大小 {size}',
+  Skin: '皮肤',
   Slot: '槽位',
   'Somebody else saved a newer version of this plan. Your changes here cannot be saved over it. {load} (your unsaved changes here will be lost).':
     '其他人保存了此规划的更新版本。你在这里的更改无法覆盖它。{load}（你在这里未保存的更改将会丢失）。',

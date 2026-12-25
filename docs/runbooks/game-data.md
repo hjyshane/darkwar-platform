@@ -239,6 +239,16 @@ lupa 2.8의 `lua55`는 lua.org 5.5.0과 번호가 같다(MOVE 0 … VARARGPREP 8
    것이다. `game-trucks`도 같은 `--pack`들을 받는다. `game-towers`는 `building.bytes`를 scripts
    split에서, 모델을 resources_1에서 읽으므로 **넷 다** 준다(모델 번들이 어느 팩에도 없으면 팩 이름을
    대며 종료 코드 2로 멈춘다).
+   **기지 스킨**(지도의 스킨 그림과 이름, 0428)은 따로, 10초쯤 걸린다. 테이블·이름은 scripts, 그림은
+   resources_3에 있으니(1.250.675) **넷 다** 준다. 게임에 새 스킨이 나오면 다시 돌린다 — 그때까지 그
+   기지는 타워로 보인다. 2026-12-24 `--dry-run`: `skins=34 drawn=34`.
+   ```
+   uv run --no-sync --with "UnityPy>=1.25" --with "lupa>=2.8" dw-collector game-skins `
+     --pack C:/DW_data/gamedata/apk/1.250.675/split_install_time_resources_1.apk `
+     --pack C:/DW_data/gamedata/apk/1.250.675/split_install_time_resources_2.apk `
+     --pack C:/DW_data/gamedata/apk/1.250.675/split_install_time_resources_3.apk `
+     --pack C:/DW_data/gamedata/apk/1.250.675/split_install_time_scripts.apk
+   ```
    (`--extra gamedata`는 쓰지 않는다: 수집기 환경을 다시 설치하려다 실행 중인 `dw-collector.exe`에
    막혀 os error 32로 실패한다. Pillow는 UnityPy에 딸려 온다. `game-towers`는 numpy도 `--with`로.)
    먼저 `--dry-run`으로 개수를 본다(첫 배치: 102개, 259 KB — 무기 18/18, 장비 60/60, 영웅 40/47,

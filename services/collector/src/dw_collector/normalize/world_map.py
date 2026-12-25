@@ -66,7 +66,8 @@ from dw_collector.registry import register
 # often it is seen, so nothing said a mission was still there at a later pan, or
 # that it was not; 0340 reads this list to drop one that a later pan over its
 # tile no longer shows.
-PARSER_VERSION = "1.8.0"
+# 1.9.0: a city row carries the base skin it wears and when that ends (0428).
+PARSER_VERSION = "1.9.0"
 
 _UID_SERVER_SUFFIX = 6
 
@@ -96,6 +97,16 @@ def _shield_end(seconds: int | None) -> str | None:
     if seconds is None or seconds <= 0:
         return None
     return datetime.fromtimestamp(seconds, UTC).isoformat()
+
+
+def _skin_end(milliseconds: int | None) -> str | None:
+    """Null for a skin that never ends, and for an end no clock can hold."""
+    if milliseconds is None or milliseconds <= 0:
+        return None
+    try:
+        return datetime.fromtimestamp(milliseconds / 1000, UTC).isoformat()
+    except (OverflowError, OSError, ValueError):
+        return None
 
 
 def _usable_uid(uid: str | None) -> bool:
@@ -366,6 +377,10 @@ def normalize(observation: Observation) -> list[NormalizedRow]:
                     # the base was never shielded. 144 of 8,345 tiles in a day's
                     # captures were in the future, 2-2.5 hours ahead.
                     "shield_end_at": _shield_end(city.shield_end),
+                    # The client's `decoration` id; null is the plain HQ tower. Its
+                    # end is null for a skin that never does.
+                    "skin_id": city.skin_id,
+                    "skin_end_at": _skin_end(city.skin_end_ms),
                     # True / false: the map drew it in an alliance / in none.
                     # NULL only on rows from before 1.7.0, which never looked.
                     "in_alliance": in_alliance,
