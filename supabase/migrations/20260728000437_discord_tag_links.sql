@@ -484,7 +484,8 @@ $$;
 
 -- Say which Discord user an account is; null or blank takes it back.
 -- 'linked', 'cleared', 'own' (it has its own Discord identity, which wins) or
--- 'taken' (that Discord user is another account).
+-- 'taken' (that Discord user is another account). A link made for an account
+-- that has since connected its own Discord is not in use, and gives way.
 create function public.set_discord_tag(p_user uuid, p_discord_user_id text)
 returns text
 language plpgsql
@@ -519,11 +520,23 @@ begin
                 where i.provider = 'discord' and i.provider_id = v_id)
        or exists (select 1 from internal.discord_links l
                     join public.app_users u on u.user_id = l.user_id
-                   where l.discord_user_id = v_id and l.user_id <> p_user) then
+                   where l.discord_user_id = v_id and l.user_id <> p_user
+                     and not exists (select 1 from auth.identities i
+                                      where i.user_id = l.user_id and i.provider = 'discord'
+                                        and i.provider_id ~ '^[0-9]{17,20}$')) then
       return 'taken';
     end if;
-    -- A link left by an account that has since been removed gives way.
-    delete from internal.discord_links where discord_user_id = v_id and user_id <> p_user;
+    -- What is left is not in use: its account was removed, or connected its own
+    -- Discord. Recorded, since the second would count again if they disconnected.
+    with released as (
+      delete from internal.discord_links
+       where discord_user_id = v_id and user_id <> p_user
+      returning user_id)
+    insert into public.audit_logs (actor_user_id, action, entity_type, entity_id, before, after)
+    select auth.uid(), 'app_users.discord_tag', 'app_users', r.user_id::text,
+           jsonb_build_object('discord_user_id', v_id),
+           jsonb_build_object('discord_user_id', null)
+      from released r;
     insert into internal.discord_links as l (user_id, discord_user_id, linked_by)
     values (p_user, v_id, auth.uid())
     on conflict (user_id) do update

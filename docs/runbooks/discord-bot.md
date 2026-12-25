@@ -141,12 +141,15 @@ Google. It is a tag only: no sign-in, no access. Needs `members.manage`.
 
 - **Whose word wins.** `internal.discord_user_id` decides for every mention: the
   account's own Discord identity first (signed in with Discord, or connected it),
-  then the link made here. One Discord user is one account.
+  then the link made here. One Discord user is one account. A link made for
+  somebody who later connects their own Discord stops counting, and its ID can
+  be given to another account.
 - **By name.** "Read members from Discord" has the bot read the member list of
   the alliance's server. Discord only answers with **Server Members Intent** on:
   Developer Portal, the darkwar app, Bot, Privileged Gateway Intents. Without it
   the screen says so, and each row takes a pasted user ID instead (Discord:
-  Developer Mode on, right-click the person, Copy User ID).
+  Developer Mode on, right-click the person, Copy User ID). "Paste user IDs
+  instead" does the same beside a list that is out of date.
 - **A mention reaches somebody only if** they are in the server and can see the
   channel. "Not in the server" beside a linked ID means the last read did not
   list them.

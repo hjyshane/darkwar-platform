@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(41);
+select plan(44);
 
 -- ---------------------------------------------------------------------------
 -- Two alliances of ours. An admin; an officer and three members of the first
@@ -209,8 +209,31 @@ select is((select count(*)::int from public.audit_logs
                                 '00000000-0000-4000-8000-0000004370c4')), 2,
   'each change is in the audit log, refusals are not');
 
+-- 28-30. Ann proves another Discord again. Her old link is not in use, so
+-- it does not hold the ID.
+insert into auth.identities (id, user_id, provider, provider_id, identity_data) values
+  (gen_random_uuid(), '00000000-0000-4000-8000-0000004370c3', 'discord', '436000000000000033', '{}');
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-4000-8000-0000004370c1', '00000000-0000-4000-8000-0000004370a1');
+select is(public.set_discord_tag('00000000-0000-4000-8000-0000004370c4', '436000000000000003'),
+  'linked', 'an ID left on an account that connected another Discord can be given away');
+reset role;
+select ok(internal.discord_user_id('00000000-0000-4000-8000-0000004370c4') = '436000000000000003'
+  and internal.discord_user_id('00000000-0000-4000-8000-0000004370c3') = '436000000000000033',
+  'each is mentioned as their own');
+select is((select count(*)::int from public.audit_logs
+            where action = 'app_users.discord_tag'
+              and entity_id = '00000000-0000-4000-8000-0000004370c3'
+              and before ->> 'discord_user_id' = '436000000000000003'
+              and after ->> 'discord_user_id' is null), 1,
+  'and the link that gave way is in the audit log');
+-- As it was, for the tests below.
+delete from auth.identities where provider_id = '436000000000000033';
+update internal.discord_links set user_id = '00000000-0000-4000-8000-0000004370c3'
+ where discord_user_id = '436000000000000003';
+
 -- ---------------------------------------------------------------------------
--- 28-38. The member list.
+-- 31-41. The member list.
 
 update internal.gift_discord_feed set bot_token = null where singleton;
 set local role authenticated;
@@ -286,7 +309,7 @@ select ok(
   'and does not say the bot is out of the server');
 
 -- ---------------------------------------------------------------------------
--- 39-41. Accounts that go away.
+-- 42-44. Accounts that go away.
 
 insert into internal.merged_accounts (user_id, merged_into) values
   ('00000000-0000-4000-8000-0000004370c3', '00000000-0000-4000-8000-0000004370c4');

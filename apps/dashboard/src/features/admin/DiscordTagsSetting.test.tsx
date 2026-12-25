@@ -149,6 +149,24 @@ describe('DiscordTagsSetting', () => {
     );
   });
 
+  it('takes a pasted ID beside a kept list, for somebody it does not have', async () => {
+    const joined = '436000000000000009';
+    mock.board = board({ error: 'Turn on Server Members Intent' });
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Paste user IDs instead' }));
+    const field = screen.getByLabelText('Discord user ID for Ben');
+    fireEvent.change(field, { target: { value: joined } });
+    fireEvent.click(field.parentElement?.querySelector('button') as HTMLButtonElement);
+    await waitFor(() =>
+      expect(mock.rpc).toHaveBeenCalledWith('set_discord_tag', {
+        p_user: 'u-ben',
+        p_discord_user_id: joined,
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Pick from the list' }));
+    expect(screen.getByLabelText('Discord user for Ben')).toBeTruthy();
+  });
+
   it('narrows to the accounts still to do, and finds one by character', async () => {
     show();
     fireEvent.click(await screen.findByRole('button', { name: 'Not linked (1)' }));

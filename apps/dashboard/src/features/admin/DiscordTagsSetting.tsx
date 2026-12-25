@@ -19,13 +19,15 @@ import {
  *  people who sign in with the game, an email or Google.
  *
  *  Picked from the server's member list when the bot could read it. Without
- *  that (Server Members Intent off, no bot) each row takes a pasted ID. */
+ *  that (Server Members Intent off, no bot) each row takes a pasted ID, and
+ *  the list can be set aside for one: a kept list lacks whoever joined since. */
 export function DiscordTagsSetting() {
   const board = useDiscordTags();
   const read = useReadDiscordMembers();
   const link = useSetDiscordTag();
   const [query, setQuery] = useState('');
   const [unlinkedOnly, setUnlinkedOnly] = useState(false);
+  const [pasting, setPasting] = useState(false);
   const [sort, setSort] = useState<readonly SortState[]>([{ key: 'name', direction: 'asc' }]);
   const [status, setStatus] = useState<{ text: string; failed: boolean } | null>(null);
 
@@ -96,6 +98,18 @@ export function DiscordTagsSetting() {
         >
           {data?.read_at ? 'Read again' : 'Read members from Discord'}
         </button>
+        {members.length > 0 && (
+          <>
+            {' '}
+            <button
+              onClick={() => setPasting((on) => !on)}
+              title="For somebody the list does not have"
+              type="button"
+            >
+              {pasting ? 'Pick from the list' : 'Paste user IDs instead'}
+            </button>
+          </>
+        )}
       </p>
       {data?.error && !reading && <p className="error">{data.error}</p>}
       {status !== null && <p className={status.failed ? 'error' : 'empty'}>{status.text}</p>}
@@ -154,7 +168,7 @@ export function DiscordTagsSetting() {
                             connected by them
                           </span>
                         </>
-                      ) : members.length > 0 ? (
+                      ) : members.length > 0 && !pasting ? (
                         <MemberSelect
                           disabled={link.isPending}
                           known={members.some((member) => member.id === row.discordId)}
