@@ -47,7 +47,9 @@ select is(
 --     signed out by design, the invite link's secret is the check. They show
 --     an invite's alliance name and expiry, and the state of a scan made with
 --     that same secret; the one write is a pending scan, saved only once the
---     store confirms the key is that player's.
+--     store confirms the key is that player's;
+--   applied_migration (0436): one migration number, for the deploy job, which
+--     asks signed out. The migrations themselves are in the public repository.
 select is(
   array(
     select p.oid::regprocedure::text
@@ -64,7 +66,8 @@ select is(
          'is_service_request', 'primary_own_alliance', 'tier_rank',
          'notification_channel_alliance', 'joinable_alliances',
          'planner_building_ids',
-         'gift_invite_info', 'submit_gift_invite_scan', 'gift_invite_scan_status')
+         'gift_invite_info', 'submit_gift_invite_scan', 'gift_invite_scan_status',
+         'applied_migration')
      order by 1),
   array[]::text[],
   'every SECURITY DEFINER function anon or authenticated can call checks its caller');

@@ -75,7 +75,7 @@ $$;
 
 -- ------------------------------------------------------- who may call what
 select ok(
-  not has_function_privilege('anon', 'public.game_login_issue(uuid, text)', 'execute')
+  not has_function_privilege('anon', 'public.game_login_issue(uuid, text, text)', 'execute')
   and not has_function_privilege('anon', 'public.game_login_ticket(uuid)', 'execute')
   and not has_function_privilege('anon', 'public.game_login_move(uuid, uuid, text)', 'execute')
   and not has_function_privilege('anon', 'public.game_login_resolve(uuid, bigint, uuid)', 'execute')
@@ -84,7 +84,7 @@ select ok(
 select ok(
   not has_function_privilege('authenticated', 'public.game_login_resolve(uuid, bigint, uuid)', 'execute')
   and not has_function_privilege('authenticated', 'public.game_login_attach(uuid, uuid, uuid, text)', 'execute')
-  and not has_function_privilege('authenticated', 'public.game_login_issue(uuid, text)', 'execute'),
+  and not has_function_privilege('authenticated', 'public.game_login_issue(uuid, text, text)', 'execute'),
   'nor signed in');
 select ok(
   has_function_privilege('service_role', 'public.game_login_resolve(uuid, bigint, uuid)', 'execute')
@@ -285,10 +285,10 @@ reset role;
 
 -- ------------------------------------------------------------- not on a loop
 insert into internal.game_login_tickets (token, store)
-select gen_random_uuid(), 'global' from generate_series(1, 60);
+select gen_random_uuid(), 'global' from generate_series(1, 300);
 select throws_ok(
   $$ select public.game_login_issue('11111111-0000-4000-8000-000000000070', 'global') $$,
-  '54000', null, 'sixty QRs a minute is the most the store is asked for');
+  '54000', null, 'three hundred QRs a minute is the most the store is asked for');
 
 select * from finish();
 rollback;

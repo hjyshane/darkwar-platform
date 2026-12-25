@@ -47,15 +47,13 @@ def test_record_is_atomic(journal: Journal) -> None:
     observation = load_observation("al.rank/cbfw_roster_v1.json")
     rows = al_rank.normalize(observation)
 
-    # Plant an outbox row whose idempotency_key collides with row 10. The
-    # normalized insert will succeed, then the outbox insert raises — the
-    # whole transaction (raw + 10 preceding rows) must roll back.
+    # Refuse the outbox entry of row 10. The normalized insert will succeed,
+    # then the outbox insert raises — the whole transaction (raw + 10
+    # preceding rows) must roll back.
     journal.conn.execute(
-        "insert into sync_outbox"
-        " (event_type, entity_key, payload_json, idempotency_key, created_at, next_attempt_at)"
-        " values ('test', 'test', '{}', ?, '2026-01-01T00:00:00+00:00',"
-        "         '2026-01-01T00:00:00+00:00')",
-        (rows[10].idempotency_key,),
+        "create trigger refuse_one before insert on sync_outbox"
+        f" when new.idempotency_key = '{rows[10].idempotency_key}'"
+        " begin select raise(abort, 'refused'); end"
     )
     journal.conn.commit()
 
@@ -63,8 +61,7 @@ def test_record_is_atomic(journal: Journal) -> None:
         journal.record(observation, rows)
 
     raw, normalized, outbox = _counts(journal)
-    assert (raw, normalized) == (0, 0), "partial write leaked out of the transaction"
-    assert outbox == 1  # only the planted row
+    assert (raw, normalized, outbox) == (0, 0, 0), "partial write leaked out of the transaction"
 
 
 def test_backoff_and_dead_letter(journal: Journal) -> None:

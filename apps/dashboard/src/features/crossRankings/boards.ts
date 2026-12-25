@@ -7,6 +7,7 @@
 // call site, each board declares how to fetch itself and yields the same
 // shape.
 
+import { fetchAllPages } from '../../lib/fetchAllPages';
 import { supabase } from '../../lib/supabase';
 import { TERMS } from '../../lib/terms';
 import { latestPerPlayer } from './latestPerPlayer';
@@ -61,22 +62,29 @@ export interface Board {
 }
 
 async function fetchComponentBoard(metric: string): Promise<BoardRow[]> {
-  const { data, error } = await supabase
-    .from('player_component_power_snapshots')
-    .select('snapshot_id, player_id, rank, name, game_uid, server_id, power, unit_id, captured_at')
-    .eq('metric', metric)
-    .order('captured_at', { ascending: false })
-    .order('rank', { ascending: true, nullsFirst: false })
-    // Wide enough to reach past the profile opens that land between boards. A
-    // board is 150 rows and a profile open is one; at the old limit of 300 a
-    // busy hour of profile opens could push the last whole board out of the
-    // window entirely.
-    .limit(1500);
-  if (error) {
+  // Wide enough to reach past the profile opens that land between boards. A
+  // board is 150 rows and a profile open is one; at the old limit of 300 a
+  // busy hour of profile opens could push the last whole board out of the
+  // window entirely. Two pages, because one request answers at most 1,000 rows:
+  // a `.limit(1500)` here was silently 1,000. `snapshot_id` keeps pages stable.
+  const data = await fetchAllPages(
+    (from, to) =>
+      supabase
+        .from('player_component_power_snapshots')
+        .select(
+          'snapshot_id, player_id, rank, name, game_uid, server_id, power, unit_id, captured_at',
+        )
+        .eq('metric', metric)
+        .order('captured_at', { ascending: false })
+        .order('rank', { ascending: true, nullsFirst: false })
+        .order('snapshot_id')
+        .range(from, to),
+    2,
+  ).catch((error: Error) => {
     throw new Error(`ranking query failed: ${error.message}`);
-  }
+  });
   return (
-    latestPerPlayer(data ?? [])
+    latestPerPlayer(data)
       // The board's own order, recomputed: the two sources that write these
       // metrics do not share a rank column — a profile carries no board position
       // — so ordering by the figure is the only ordering that means the same

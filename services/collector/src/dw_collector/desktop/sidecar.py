@@ -2,9 +2,12 @@
 
 WHO CALLS THIS. Only the Rust side, over loopback, on a port the OS picks and
 this process announces on stdout. The webview never speaks to it directly,
-which is why there is no CORS handling here and no authentication: the
-security property is that the port is never published, not that callers are
-checked.
+which is why there is no CORS handling here. Rust's HTTP client addresses
+`127.0.0.1:<port>` and sends no `Origin`; a browser page cannot do both, so
+`Handler.parse_request` refuses anything else. Callers are otherwise NOT
+authenticated: another program on this machine that finds the port is
+answered, which is why no executable path can be set over it (see
+`_merge_settings_body`).
 
 Stdlib http.server rather than a framework, for the reason the console is
 Tkinter — a shipped tool that needs its own install is one more thing to be
@@ -473,6 +476,10 @@ def _merge_settings_body(current: settings.Settings, body: dict[str, Any]) -> se
     re-key the entire dedup history. See `Handler.do_PUT` for why `current`
     is what supplies it instead.
 
+    `dumpcap_path` IS NOT READ EITHER. It names the program
+    `/capture/start` runs, and the settings screen only displays it. It comes
+    from the settings file or the environment, or is found on the machine.
+
     `journal_path` IS ACCEPTED HERE AND SAVED TO DISK LIKE ANY OTHER FIELD —
     but saving it is not the same as USING it. The one journal path any
     `Supervisor`, `/health`, or `/find` in this process ever touches is
@@ -485,7 +492,6 @@ def _merge_settings_body(current: settings.Settings, body: dict[str, Any]) -> se
         journal_path=_str_field(body, "journalPath", current.journal_path),
         capture_dir=_str_field(body, "captureDir", current.capture_dir),
         interface=_str_field(body, "interface", current.interface),
-        dumpcap_path=_str_field(body, "dumpcapPath", current.dumpcap_path),
         server_id=_int_field(body, "serverId", current.server_id),
         game_port=_int_field(body, "gamePort", current.game_port),
     )
@@ -610,6 +616,24 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         """Silence. A search names a player being hunted, and that belongs in
         no log file — least of all one shipped to somebody else's machine."""
+
+    def parse_request(self) -> bool:
+        """Refuse a request no caller of ours would send, before any routing.
+
+        `Host` must name this server and `Origin` must be absent. A browser
+        always sets the first to the name in the address it opened and sends
+        the second with every cross-site write, and a page can change neither.
+        """
+        if not super().parse_request():
+            return False
+        port = self.server.server_address[1]
+        host = (self.headers.get("Host") or "").strip().lower()
+        if host in {f"{HOST}:{port}", f"localhost:{port}"} and "Origin" not in self.headers:
+            return True
+        # The body, if any, is unread; see `_read_json_object`.
+        self.close_connection = True
+        self._send(403, {"error": "this address only answers the desktop app"})
+        return False
 
     def _send(self, status: int, body: dict[str, Any]) -> None:
         raw = json.dumps(body).encode("utf-8")

@@ -68,7 +68,7 @@ def test_a_policy_that_resolved_nothing_refuses() -> None:
     # rather than fall back to anything.
     policy = AdbPolicy(collector_serial=None, denylist=frozenset(), enumerated=True)
 
-    with pytest.raises(AdbGuardError, match="refuses to pick a device"):
+    with pytest.raises(AdbGuardError, match="no single window"):
         policy.check_target("127.0.0.1:5585")
 
 
@@ -182,3 +182,25 @@ def test_an_emulator_that_connects_but_gives_no_shell_is_asked_again(
     said.clear()
     assert not instances._answers("adb", "127.0.0.1:5560")
     assert said == ["connect", "-s"]
+
+
+def test_a_window_that_only_contains_the_name_is_another_account() -> None:
+    """ "farm" closed or not answering must not hand its work to "farm 2"."""
+    second = instances.Instance(title="collector 2", pid=7, endpoint="127.0.0.1:5605")
+
+    serial, denied = instances.collector_and_others([second, MAIN])
+
+    assert serial is None
+    assert denied == {second.endpoint, MAIN.endpoint}
+
+
+def test_a_window_that_was_not_found_is_what_the_refusal_says(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(instances, "resolve", lambda adb, collector_title: [MAIN])
+
+    policy = AdbPolicy.resolved("adb", env={})
+
+    with pytest.raises(AdbGuardError, match="no single window 'collector'") as refused:
+        policy.check_target(policy.collector_serial)
+    assert "is not set" not in str(refused.value)

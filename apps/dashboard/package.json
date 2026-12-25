@@ -29,6 +29,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "jsdom": "^25.0.1",
     "vite": "^6.0.3",
-    "vitest": "^3.0.0"
+    "vitest": "^3.0.0",
+    "wrangler": "4.147.0"
   }
 }

@@ -89,18 +89,21 @@ describe('store answers', () => {
 describe('start', () => {
   it('asks the store for a token and keeps it as a ticket', async () => {
     const f = fake({ store: () => answer({ token: SAMPLE_QR }) });
-    assert.deepEqual(await start('vn', f.deps), {
+    assert.deepEqual(await start('vn', f.deps, 'caller-hash'), {
       state: 'started',
       token: SAMPLE_QR,
       store: 'vn',
     });
     assert.ok(f.calls[0]?.startsWith('fetch https://store-vn.darkwar-survival.com/getindex.php'));
-    assert.equal(f.calls[1], `rpc game_login_issue {"p_token":"${SAMPLE_QR}","p_store":"vn"}`);
+    assert.equal(
+      f.calls[1],
+      `rpc game_login_issue {"p_token":"${SAMPLE_QR}","p_store":"vn","p_source":"caller-hash"}`,
+    );
   });
 
   it('says so when the store will not', async () => {
     const f = fake({ store: () => answer('', 502) });
-    assert.deepEqual(await start('global', f.deps), {
+    assert.deepEqual(await start('global', f.deps, null), {
       state: 'failed',
       problem: 'the store answered HTTP 502',
     });

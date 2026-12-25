@@ -55,6 +55,8 @@ class AdbPolicy:
     #: and a safe one. Collapsing them would let a resolution that returned
     #: nothing at all pass as "nothing to deny".
     enumerated: bool = False
+    #: The window the resolution looked for, for the message when it is not there.
+    window: str = "collector"
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> AdbPolicy:
@@ -116,6 +118,7 @@ class AdbPolicy:
             denylist=denied,
             kill_switch_file=Path(kill_file) if kill_file else None,
             enumerated=True,
+            window=collector_title,
         )
 
     def kill_switch_engaged(self) -> bool:
@@ -130,6 +133,16 @@ class AdbPolicy:
         """
         if self.kill_switch_engaged():
             msg = f"UI automation kill switch is engaged ({self.kill_switch_file})"
+            raise AdbGuardError(msg)
+
+        if self.collector_serial is None and self.enumerated:
+            # Nothing is missing from the settings here: the machine was looked
+            # at. Naming the variable sent the reader to a value that was set
+            # (2026-12-24, 136 runs).
+            msg = (
+                f"no single window {self.window!r} answering adb was found;"
+                " open it, or wait for BlueStacks to finish starting (FR-COL-001)"
+            )
             raise AdbGuardError(msg)
 
         if self.collector_serial is None:

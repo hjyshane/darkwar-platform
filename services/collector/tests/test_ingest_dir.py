@@ -13,12 +13,14 @@ reassembler's gap timeout plus idle-stream pruning.
 from __future__ import annotations
 
 import os
+import shutil
 import time
 from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
 
+from dw_collector import cli
 from dw_collector.cli import _ready_captures, app
 from dw_collector.storage.journal import Journal
 
@@ -225,3 +227,63 @@ def test_a_real_capture_yields_its_roster(tmp_path: Path) -> None:
     )
     journal.close()
     assert tables.get("alliance_member_snapshots") == 93
+
+
+def _old_captures(tmp_path: Path) -> Path:
+    live = tmp_path / "live"
+    live.mkdir()
+    for name in ("cap_read_old.pcapng", "cap_unread_old.pcapng", "other_read_old.pcapng"):
+        _touch(live / name, age_seconds=30 * 3600)
+    _touch(live / "cap_read_new.pcapng", age_seconds=20 * 3600)
+    return live
+
+
+READ = {"cap_read_old.pcapng", "cap_read_new.pcapng", "other_read_old.pcapng"}
+
+
+def test_only_old_captures_that_were_read_are_dropped(tmp_path: Path) -> None:
+    live = _old_captures(tmp_path)
+
+    # Asked for one hour, it still keeps a day.
+    assert cli._drop_old_captures(live, READ, 1.0) == 1
+
+    assert sorted(p.name for p in live.iterdir()) == [
+        "cap_read_new.pcapng",
+        "cap_unread_old.pcapng",
+        "other_read_old.pcapng",
+    ]
+
+
+@pytest.mark.parametrize(("flag", "left"), [([], 4), (["--drop-after-hours", "24"], 3)])
+def test_captures_are_dropped_only_when_asked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, flag: list[str], left: int
+) -> None:
+    live = _old_captures(tmp_path)
+    db = tmp_path / "journal.db"
+    journal = Journal(db)
+    journal.init_db()
+    for name in [*READ, "cap_unread_old.pcapng"]:
+        journal.mark_capture_ingested(name, 0)
+    journal.conn.execute("delete from ingested_captures where name = 'cap_unread_old.pcapng'")
+    journal.conn.commit()
+    journal.close()
+
+    def stop(_seconds: float) -> None:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli.time, "sleep", stop)
+    monkeypatch.setattr(cli, "_ready_captures", lambda directory, age: [])
+    runner.invoke(
+        app, ["ingest-dir", "--dir", str(live), "--db", str(db), "--interval-seconds", "1", *flag]
+    )
+
+    assert len(list(live.iterdir())) == left
+
+
+def test_a_nearly_full_disk_is_said(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    usage = shutil._ntuple_diskusage(100, 99, 1)
+    monkeypatch.setattr(cli.shutil, "disk_usage", lambda path: usage)
+    cli._warn_low_disk(tmp_path)
+    assert "LOW DISK" in capsys.readouterr().err

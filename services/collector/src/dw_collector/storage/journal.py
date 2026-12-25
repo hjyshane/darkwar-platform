@@ -290,12 +290,17 @@ class Journal:
                     ),
                 )
                 if cur.rowcount == 1:
-                    inserted += 1
-                    self.conn.execute(
+                    # `prune` drops normalized_rows by the packet's age and
+                    # delivered outbox entries by their own, so an old packet
+                    # read again can find its entry still here. It is queued or
+                    # already sent: leave it, and do not send it twice. Only
+                    # that conflict; anything else is still an error.
+                    queued = self.conn.execute(
                         "insert into sync_outbox"
                         " (event_type, entity_key, payload_json, idempotency_key,"
                         "  created_at, next_attempt_at)"
-                        " values (?, ?, ?, ?, ?, ?)",
+                        " values (?, ?, ?, ?, ?, ?)"
+                        " on conflict (idempotency_key) do nothing",
                         (
                             f"snapshot.{row.target_table}",
                             row.idempotency_key,
@@ -305,6 +310,10 @@ class Journal:
                             now,
                         ),
                     )
+                    if queued.rowcount == 1:
+                        inserted += 1
+                    else:
+                        duplicate += 1
                 else:
                     duplicate += 1
             # Only the first sighting: a replay or renormalize of an old
