@@ -21,6 +21,13 @@ concurrency:
   # and a red run look identical from outside, which is how this survived.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Read-only unless a job says otherwise.
+permissions:
+  contents: read
+
+# Actions are pinned to a commit, with the release it is in a comment. A tag can
+# be moved to other code; a commit cannot. To update one, take the new release's
+# commit from its repository (`gh api repos/OWNER/REPO/commits/vX.Y.Z -q .sha`).
 jobs:
   # Which areas this change actually touches, so the jobs below can skip what
   # it cannot have broken. Added when the month's Actions minutes ran out
@@ -35,15 +42,19 @@ jobs:
   # in the matrix.
   changes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # paths-filter asks the API which files a pull request touches.
+      pull-requests: read
     outputs:
       python: ${{ steps.filter.outputs.python }}
       web: ${{ steps.filter.outputs.web }}
       db: ${{ steps.filter.outputs.db }}
       functions: ${{ steps.filter.outputs.functions }}
+      ci: ${{ steps.filter.outputs.ci }}
     steps:
-      - uses: actions/checkout@v7
-      # Exact version, same policy as every action here.
-      - uses: dorny/paths-filter@v3.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36 # v3.0.2
         id: filter
         with:
           filters: |
@@ -64,21 +75,23 @@ jobs:
             db:
               - 'supabase/**'
               - 'packages/shared-types/**'
+            # A change to this file runs every check it describes. It is its own
+            # filter because `web` also decides whether the dashboard is deployed.
+            ci:
+              - '.github/workflows/ci.yml'
 
   # Development is Windows-only, so Linux CI is the only thing catching
   # case-sensitivity, line-ending, and path assumptions before they harden.
   python:
     runs-on: ubuntu-latest
     needs: changes
-    if: needs.changes.outputs.python == 'true'
+    if: needs.changes.outputs.python == 'true' || needs.changes.outputs.ci == 'true'
     defaults:
       run:
         working-directory: services/collector
     steps:
-      - uses: actions/checkout@v7
-      # Exact tag, not @v9: this action publishes no floating major tag past
-      # v6, so @v9 fails to resolve before any step runs.
-      - uses: astral-sh/setup-uv@v9.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           enable-cache: true
           # v9 flipped prune-cache to false, which grows the cache for no
@@ -94,10 +107,10 @@ jobs:
   web:
     runs-on: ubuntu-latest
     needs: changes
-    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.functions == 'true' || github.event_name == 'workflow_dispatch'
+    if: needs.changes.outputs.web == 'true' || needs.changes.outputs.functions == 'true' || needs.changes.outputs.ci == 'true' || github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # From .nvmrc, so CI and the Cloudflare build image read the same
           # file. The alternative is a version pinned here and another typed
@@ -132,16 +145,21 @@ jobs:
   db:
     runs-on: ubuntu-latest
     needs: changes
-    if: needs.changes.outputs.db == 'true'
+    if: needs.changes.outputs.db == 'true' || needs.changes.outputs.ci == 'true'
     steps:
-      - uses: actions/checkout@v7
-      - uses: supabase/setup-cli@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           # Pinned, not `latest`. `latest` re-resolved the release on every
           # run and intermittently died on "rate limit exceeded" — a failure
           # with nothing to do with the code under test. Keep this in step
           # with the CLI used locally so pgTAP runs against the same binary.
           version: 2.110.0
+      # The stack listens on 54320-54329, inside the range Linux hands out to
+      # outgoing connections. Now and then one of those holds 54322 and the
+      # database container fails to start with "address already in use".
+      - name: Keep the stack's ports out of the ephemeral range
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: supabase start
       # Proves migrations apply from an empty database, not just incrementally.
       - run: supabase db reset
@@ -198,8 +216,8 @@ jobs:
       name: production
       url: https://cbfw.us
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -224,16 +242,18 @@ jobs:
             echo "::error::The bundle points at the local Supabase stack; refusing to deploy it."
             exit 1
           fi
-      # npx, not cloudflare/wrangler-action: the action `npm i`s wrangler into
-      # the working directory, and npm cannot read this pnpm workspace's
-      # `workspace:*` dependencies (EUNSUPPORTEDPROTOCOL, first run 2026-10-03).
-      # npx keeps wrangler in its own cache — the manual path in §6 does the same.
+      # wrangler comes from pnpm-lock.yaml, installed above before the token is in
+      # the environment, so this step downloads nothing. `npx wrangler@x` fixed
+      # only wrangler's own version, not its dependencies'. Not
+      # cloudflare/wrangler-action either: it `npm i`s into the working directory,
+      # and npm cannot read this workspace's `workspace:*` dependencies
+      # (EUNSUPPORTEDPROTOCOL, first run 2026-10-03).
       - name: Deploy
         working-directory: apps/dashboard
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@4.147.0 deploy
+        run: pnpm exec wrangler deploy
       # The release is what https://cbfw.us serves, not what wrangler said.
       - name: Confirm the live page serves this build
         working-directory: apps/dashboard
@@ -253,7 +273,7 @@ jobs:
   guard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       # The gitleaks CLI directly (same binary as the lefthook pre-commit
@@ -262,7 +282,10 @@ jobs:
       # integration"), and PR comments are noise on a solo repo anyway.
       - name: Scan for secrets
         run: |
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar xz gitleaks
+          # The sum is the release's own, from gitleaks_8.30.1_checksums.txt.
+          curl -sSfLo /tmp/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar xzf /tmp/gitleaks.tar.gz gitleaks
           ./gitleaks git --no-banner --redact
       # The version is the key of supabase_migrations.schema_migrations. Two
       # files sharing one stop `supabase start` at the second, and against the
@@ -310,3 +333,26 @@ jobs:
             echo "::error::Capture files and databases must never be committed."
             exit 1
           fi
+
+  # The one check to require on `main`. The jobs above are skipped when a change
+  # cannot have broken them, and GitHub counts a skipped required check as passed
+  # - also when it was skipped because `changes` itself failed. This job always
+  # runs, and passes only if nothing it needs failed or was cancelled.
+  ci-ok:
+    runs-on: ubuntu-latest
+    needs: [changes, python, web, db, guard]
+    if: always()
+    permissions: {}
+    steps:
+      - name: Every check passed or did not apply
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          # `changes` and `guard` never skip; the others may.
+          echo "$NEEDS" | jq -e '
+            (.changes.result == "success") and (.guard.result == "success")
+            and all(.[]; .result == "success" or .result == "skipped")' > /dev/null || {
+            echo "::error::A check failed or was cancelled (list above)."
+            exit 1
+          }
