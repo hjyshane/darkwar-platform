@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import json
 import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any, ClassVar
 
 import httpx
+import pytest
 
 from dw_collector.normalize import al_rank, arena
 from dw_collector.storage.journal import Journal
-from dw_collector.sync.worker import SyncConfig, SyncWorker
+from dw_collector.sync.worker import MAX_REQUESTS_PER_BATCH, SyncConfig, SyncWorker
 from tests.conftest import load_observation
 
 
@@ -22,7 +24,11 @@ class FakeSupabase:
         self,
         fail_tables: set[str] | None = None,
         timeout_above: dict[str, int] | None = None,
+        refuse: Callable[[dict[str, Any]], bool] | None = None,
     ) -> None:
+        # One row it answers True for fails the request it is in, whole.
+        self.refuse = refuse or (lambda row: False)
+        self.posts = 0
         self.fail_tables = fail_tables or set()
         # table -> largest request that finishes inside the statement timeout
         self.timeout_above = timeout_above or {}
@@ -46,7 +52,10 @@ class FakeSupabase:
             created = [self._create_entity(table, row) for row in rows]
             return httpx.Response(201, json=created)
         if table in self.fail_tables:
-            return httpx.Response(500, json={"message": "injected failure"})
+            return httpx.Response(400, json={"code": "PGRST204", "message": "no such column"})
+        self.posts += 1
+        if any(self.refuse(row) for row in rows):
+            return httpx.Response(400, json={"code": "23514", "message": "check violated"})
         self.requests.setdefault(table, []).append(len(rows))
         if len(rows) > self.timeout_above.get(table, len(rows)):
             return httpx.Response(
@@ -402,3 +411,77 @@ def test_a_server_rejection_still_dead_letters(journal: Journal) -> None:
     worker.drain_once(now=now)
     worker.drain_once(now=now + timedelta(minutes=5))
     assert journal.outbox_counts() == {"dead_letter": 3}
+
+
+@pytest.mark.parametrize(
+    ("status", "body"),
+    [
+        (503, {"message": "no upstream"}),
+        (429, {"message": "slow down"}),
+        (401, {"message": "Invalid API key"}),
+        (522, None),
+        (500, {"message": "no code at all"}),
+        (500, {"code": "53100", "message": "could not extend file: no space left"}),
+    ],
+)
+def test_a_site_that_refuses_everybody_costs_no_attempts(
+    journal: Journal, status: int, body: dict[str, str] | None
+) -> None:
+    """These say nothing about the rows. Four minutes of them used to
+    dead-letter everything that was due."""
+    fake = FakeSupabase()
+    down = True
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if down and request.url.path.endswith("/alliance_member_snapshots"):
+            return httpx.Response(status, json=body)
+        return fake.handler(request)
+
+    worker = SyncWorker(
+        _loaded_journal(journal),
+        SyncConfig(
+            supabase_url="http://fake.local", secret_key="t", batch_size=1000, max_attempts=2
+        ),
+        client=httpx.Client(base_url="http://fake.local", transport=httpx.MockTransport(handler)),
+    )
+    now = datetime.now(tz=UTC)
+    for hour in range(5):
+        worker.drain_once(now=now + timedelta(hours=hour))
+    assert "dead_letter" not in journal.outbox_counts()
+    assert journal.conn.execute("select max(attempt_count) from sync_outbox").fetchone()[0] == 0
+
+    down = False
+    for hour in range(5, 8):
+        worker.drain_once(now=now + timedelta(hours=hour))
+    assert journal.outbox_counts() == {"sent": 694}
+
+
+def test_one_refused_row_does_not_take_its_batch_with_it(journal: Journal) -> None:
+    seen: list[int] = []
+
+    def refuse(row: dict[str, Any]) -> bool:
+        if "member_rank" not in row:
+            return False
+        if not seen:
+            seen.append(row["game_uid"])
+        return bool(row["game_uid"] == seen[0])
+
+    fake = FakeSupabase(refuse=refuse)
+    worker = _worker(_loaded_journal(journal), fake, max_attempts=1)
+    stats = worker.drain_once()
+
+    assert stats.sent == 693
+    assert stats.failed == 1
+    assert journal.outbox_counts() == {"sent": 693, "dead_letter": 1}
+
+
+def test_a_batch_that_is_all_bad_is_not_taken_apart_row_by_row(journal: Journal) -> None:
+    fake = FakeSupabase(refuse=lambda row: True)
+    worker = _worker(_loaded_journal(journal), fake, max_attempts=1)
+    stats = worker.drain_once()
+
+    assert stats.sent == 0
+    assert stats.failed == 694
+    assert journal.outbox_counts() == {"dead_letter": 694}
+    # Four tables, each within its own allowance.
+    assert fake.posts <= 4 * MAX_REQUESTS_PER_BATCH

@@ -991,7 +991,9 @@ def ingest_dir(
                     follower=follower,
                     streams=streams,
                 )
-            except (PcapError, OSError, ValueError) as exc:
+            except (sqlite3.Error, MemoryError):
+                raise
+            except Exception as exc:
                 # One unreadable file must not stop the loop — a
                 # collector that stops on the first bad capture is the
                 # failure this command exists to escape. Marked done
@@ -999,8 +1001,8 @@ def ingest_dir(
                 # valid, and retrying it every poll would lose
                 # everything after it instead of just that window.
                 #
-                # NOT sqlite3 errors: those are not in this tuple and must
-                # never be. A locked journal says nothing about the file, and
+                # NOT sqlite3 errors: those are raised above and must stay
+                # there. A locked journal says nothing about the file, and
                 # marking the file done over it is how a capture is lost for
                 # good — see `_until_unlocked`.
                 streams.clear()
