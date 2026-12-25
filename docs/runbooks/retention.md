@@ -155,24 +155,58 @@ vacuum (full, analyze) public.arena_entries;
 `season_building_snapshots`(0.56 GB)는 출석 점수가 읽으므로 여기서 판단하지 않았다.
 2026-12-11에 1.7 GB가 되어 0395가 "30일 + 건물별로 그 전 최신 1건"을 정했다(아래 맨 끝 절).
 
-### 매일 자동 (0258)
+### 자동 (0258 → 0431)
 
-`retention-daily`(pg_cron, 04:23 UTC)가 `internal.retention_daily()`를 부른다. 한 번에 최대
-5라운드(테이블당 5 x 20000행)만 지우고, 마지막 허용 라운드까지 일이 남아 있으면
-`behind = true`로 기록한다. **0395부터 50라운드**(테이블당 하루 100만 행) — 5라운드로는 지도가
-쌓이는 속도를 못 따라가 1,160만 행이 됐다(맨 끝 절). 매 실행은 `internal.retention_runs`에 DB 크기와 지운 행 수를 남긴다.
+**0431부터 잡이 셋이다.** 각각 자기 트랜잭션이라 하나가 실패해도 나머지는 돈다.
+
+| 잡 | 언제 (UTC) | 하는 일 |
+|---|---|---|
+| `retention-tick` | 10분마다 | 최대 45초 일하고 커밋. 테이블을 1,000페이지씩 훑어 만료된 행을 지우고, 어디까지 봤는지 `internal.retention_state`에 남긴다. 한 바퀴를 끝낸 테이블은 20시간 쉰다 |
+| `retention-daily` | 04:23 | 하루치 기록 한 줄 (`internal.retention_runs`) |
+| `disk-high` | 04:33 | 7.5 GB를 넘으면 Discord 알림 |
+
+**왜 바뀌었나.** 0395는 한 번의 호출에서 50라운드까지 지웠다. 호출 하나가 문장 하나라 호스티드의
+`statement_timeout` 120초에 전부 취소됐고, 지운 행도 기록도 용량 알림도 함께 롤백됐다. 마지막 기록이
+2026-11-10이고, 2026-12-25에 본 DB는 39 GB, 지도 기지는 1,820만 행이었다. 이제 한 걸음이 읽는
+양은 만료된 행 수와 무관하게 일정하고, 걸음마다 진행이 남는다.
 
 ```sql
+-- 하루 기록. behind = 사흘 동안 한 바퀴를 못 끝낸 테이블이 있다.
 select ran_at, pg_size_pretty(db_bytes) size, deleted, behind, over_limit
 from internal.retention_runs order by ran_at desc limit 14;
+
+-- 지금 어디까지 왔나. last_error가 있으면 그 테이블만 멈춘 것이다.
+select relation, next_page, pass_started_at, pass_finished_at, deleted, last_error
+from internal.retention_state order by relation;
+
+-- 잡 자체가 실패했나 (기록은 3일치만 남는다).
+select j.jobname, d.status, d.start_time, left(d.return_message, 200)
+from cron.job_run_details d join cron.job j using (jobid)
+where j.jobname in ('retention-tick', 'retention-daily', 'disk-high') and d.status = 'failed'
+order by d.start_time desc limit 10;
 ```
 
+규칙은 `internal.retention_rules()` 한 곳에 있고 `retention_purge`(세기·수동)와 잡이 같이 읽는다.
 크기 트리거가 아니라 일정이다. DELETE 뒤에도 `pg_database_size`는 `VACUUM FULL` 전까지 줄지
-않아서 "7.5 GB 초과 시 실행"은 영원히 참이 된다. 비운 뒤에는 autovacuum이 빈 페이지를 새
-삽입에 재사용하므로 크기가 정책의 정상 상태에 머문다. `over_limit`(7.5 GB 초과)은 기록만
-하며 Discord 알림은 아직 없다 — 알림 이벤트는 SQL과 `notify/worker.py` 양쪽 목록과 라우팅
-설정이 함께 바뀌어야 해서 별도 변경이다. `behind`가 며칠 연속이거나 `over_limit`이 계속
-참이면 창을 줄이거나 다른 테이블을 대상에 넣는다. `VACUUM FULL`은 자동화하지 않는다(독점 잠금).
+않는다. 비운 뒤에는 autovacuum이 빈 페이지를 새 삽입에 재사용한다. `VACUUM FULL`은 자동화하지
+않는다(독점 잠금).
+
+#### 0431을 넣은 뒤 한 번 — 밀린 것 비우고 디스크 돌려받기
+
+1. `db push`. 손으로 지울 것은 없다. 잡이 밀린 행을 나눠 지운다.
+2. 위의 `retention_state`에서 **모든 테이블의 `pass_finished_at`이 채워질 때까지** 기다린다.
+   하루 안에 끝날 것으로 보지만 프로덕션에서 재 본 값은 아니다.
+3. 한가한 시간에 디스크를 돌려받는다. 한 줄씩, 끝난 뒤 다음 줄. `VACUUM FULL`은 그 테이블을
+   잠가서 지도·아레나·시즌 화면과 수집기 쓰기가 기다린다. 기본 120초 제한에 걸리므로 psql처럼
+   세션이 유지되는 연결에서 제한부터 푼다. 새 사본만큼의 여유 디스크가 필요하다.
+
+   ```sql
+   set statement_timeout = 0;
+   vacuum (full, analyze) public.world_city_snapshots;
+   vacuum (full, analyze) public.season_building_snapshots;
+   vacuum (full, analyze) public.arena_entry_heroes;
+   vacuum (full, analyze) public.arena_entries;
+   ```
 
 
 ## 8 GB 아래로 줄이기 — 2026-11-02 (0302)
@@ -208,8 +242,7 @@ DB가 다시 허용량(8 GB)을 넘었다. 정책은 이렇다: **랭킹은 전�
    -- 줄여서: select * from public.retention_purge(true, interval '3 months', interval '7 days', 5000);
    ```
 
-   매일 04:23 UTC의 `retention-daily`가 같은 일을 하지만 하루 5라운드(테이블당 10만 행)까지라
-   처음의 큰 빚은 위처럼 직접 갚는 편이 빠르다.
+   0431부터는 `retention-tick`이 밀린 것도 알아서 나눠 지우므로 보통은 이 단계가 필요 없다.
 
 4. **디스크를 돌려받는다.** DELETE는 `pg_database_size`를 줄이지 않는다. 테이블을 다시 쓴다.
    `VACUUM FULL`은 `ACCESS EXCLUSIVE`라 그 테이블에 쓰는 수집기가 기다린다 — 수집기를 멈추거나
