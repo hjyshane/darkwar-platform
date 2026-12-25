@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
+from dw_collector.control.lang import t
+
 TASKS = ("DarkWar-Capture", "DarkWar-Ingest", "DarkWar-Sync")
 
 # The collector's own BlueStacks instance. Named, never guessed — the ADB
@@ -115,12 +117,12 @@ def age_label(seconds: float) -> str:
     but nobody standing at this window should have to do that division.
     """
     if seconds < 60:
-        return f"{seconds:.0f}s ago"
+        return t("{n:.0f}초 전", n=seconds)
     if seconds < 3600:
-        return f"{seconds / 60:.0f}m ago"
+        return t("{n:.0f}분 전", n=seconds / 60)
     if seconds < 86400:
-        return f"{seconds / 3600:.1f}h ago"
-    return f"{seconds / 86400:.1f}d ago"
+        return t("{n:.1f}시간 전", n=seconds / 3600)
+    return t("{n:.1f}일 전", n=seconds / 86400)
 
 
 def journal_state(path: Path, *, slow_ttl_seconds: float = _SLOW_TTL_SECONDS) -> JournalState:
@@ -321,7 +323,7 @@ JOURNAL_WRITERS = ("DarkWar-Ingest", "DarkWar-Sync", "DarkWar-Notify")
 # python, and `schtasks /end` reaches only the first link — measured, not
 # assumed: the whole python chain survived it, still polling, while Task
 # Scheduler reported the tasks stopped. Deliberately NOT matching
-# 'dw-console', which is the process this very function runs in.
+# 'dw-console' or 'dw_collector.control', the process this very function runs in.
 _WRITER_CMDLINE = "dw-sync|ingest-dir|dw-notify|run-(Ingest|Sync|Notify)"
 
 
@@ -346,13 +348,13 @@ def stop_journal_writers() -> str:
             " -ErrorAction SilentlyContinue }",
         ]
     )
-    return "collection stopped for the prune"
+    return t("저널 정리를 위해 수집을 멈췄습니다")
 
 
 def start_journal_writers() -> str:
     for name in JOURNAL_WRITERS:
         _run(["schtasks", "/run", "/tn", name])
-    return "collection restarted"
+    return t("수집을 다시 시작했습니다")
 
 
 DASHBOARD_URL = "https://darkwar-platform.hjyshane.workers.dev"
@@ -367,15 +369,15 @@ def open_dashboard() -> str:
     to it should not require remembering the address.
     """
     webbrowser.open(DASHBOARD_URL)
-    return f"opening {DASHBOARD_URL}"
+    return t("{url} 여는 중", url=DASHBOARD_URL)
 
 
 def start_docker() -> str:
     """Only the local Supabase stack needs this; cloud operation does not."""
     if not DOCKER_DESKTOP.exists():
-        return f"not found: {DOCKER_DESKTOP}"
+        return t("찾지 못함: {path}", path=DOCKER_DESKTOP)
     subprocess.Popen([str(DOCKER_DESKTOP)])
-    return "Docker Desktop launch requested"
+    return t("Docker Desktop을 시작했습니다")
 
 
 def start_emulator() -> str:
@@ -387,20 +389,20 @@ def start_emulator() -> str:
     a button a person clicks at 2am.
     """
     if not HD_PLAYER.exists():
-        return f"not found: {HD_PLAYER}"
+        return t("찾지 못함: {path}", path=HD_PLAYER)
     subprocess.Popen([str(HD_PLAYER), "--instance", COLLECTOR_INSTANCE])
-    return f"BlueStacks {COLLECTOR_INSTANCE} (collector) launch requested"
+    return t("BlueStacks {name} (collector) 창을 시작했습니다", name=COLLECTOR_INSTANCE)
 
 
 def start_game() -> str:
     """Start Dark War inside the collector instance only."""
     if not HD_ADB.exists():
-        return f"not found: {HD_ADB}"
+        return t("찾지 못함: {path}", path=HD_ADB)
     # Resolved, not hardcoded - and refreshed, because this is the button
     # somebody presses when things are already not as expected.
     target = collector_adb_target(refresh=True)
     if target is None:
-        return f"no adb endpoint answering for the '{COLLECTOR_WINDOW}' instance"
+        return t("'{name}' 창의 adb가 응답하지 않습니다", name=COLLECTOR_WINDOW)
     result = _run(
         [
             str(HD_ADB),
@@ -417,8 +419,8 @@ def start_game() -> str:
         timeout=30.0,
     )
     if result.returncode != 0:
-        return f"failed: {result.stderr.strip() or result.stdout.strip()}"
-    return f"{GAME_PACKAGE} launch requested"
+        return t("실패: {why}", why=result.stderr.strip() or result.stdout.strip())
+    return t("{name} 게임을 시작했습니다", name=GAME_PACKAGE)
 
 
 # --- pipeline timings -------------------------------------------------

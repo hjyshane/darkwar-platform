@@ -13,7 +13,10 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import pytest
+
 from dw_collector.console import state
+from dw_collector.control import lang
 from dw_collector.models import Observation
 from dw_collector.storage.journal import Journal
 
@@ -368,12 +371,16 @@ def test_the_writer_kill_pattern_spares_the_console_itself() -> None:
     ):
         assert pattern.search(survivor), survivor
     assert pattern.search(r"C:\x\.venv\Scripts\dw-console.exe") is None
+    assert pattern.search(r"C:\x\.venv\Scripts\pythonw.exe -m dw_collector.control") is None
 
 
-def test_age_reads_like_a_person_says_it() -> None:
+def test_age_reads_like_a_person_says_it(monkeypatch: pytest.MonkeyPatch) -> None:
     # "26,065s ago" is seven hours, and nobody at the status window should
     # have to do that division while deciding how bad things are.
+    monkeypatch.setattr(lang, "_chosen", "en")
     assert state.age_label(42) == "42s ago"
     assert state.age_label(420) == "7m ago"
     assert state.age_label(26_065) == "7.2h ago"
     assert state.age_label(200_000) == "2.3d ago"
+    monkeypatch.setattr(lang, "_chosen", "ko")
+    assert state.age_label(26_065) == "7.2시간 전"

@@ -19,6 +19,8 @@ from pathlib import Path
 from typing import Any
 
 from dw_collector.cloud.schedule import Schedule
+from dw_collector.control import lang
+from dw_collector.control.lang import t
 from dw_collector.ui_worker import instances, profiles, scan_requests
 from dw_collector.ui_worker.account_scan import Found
 from dw_collector.ui_worker.accounts import Squad
@@ -41,6 +43,7 @@ WAIT_SECONDS = 240
 SQUAD_NUMBERS = (1, 2, 3, 4)
 MAX_LEVEL = 200
 
+#: In Korean, as everything here that is only a table: `t` says it when shown.
 LABELS = {
     SQUADS: "부대별 좀비 레벨",
     "energy_seconds": "에너지 회복 시간",
@@ -51,6 +54,22 @@ LABELS = {
 
 class InputError(ValueError):
     """What was typed cannot be used; the message is for the owner."""
+
+
+def named(needs: Iterable[str]) -> str:
+    """What a job needs to know of the account, as the window calls it."""
+    return ", ".join(t(LABELS[need]) for need in needs)
+
+
+def noted(value: str) -> str:
+    """A note of an account scan, which wrote it in Korean, in the chosen language.
+
+    It is one phrase, or a list whose parts end in a number: "에너지 100 (100), ...".
+    """
+    if (whole := t(value)) != value:
+        return whole
+    parts = [part.partition(" (") for part in value.split(", ")]
+    return ", ".join(t(name) + bracket + rest for name, bracket, rest in parts)
 
 
 # -- windows ---------------------------------------------------------------------
@@ -102,12 +121,12 @@ class Slot:
     def __str__(self) -> str:
         hour = timedelta(hours=1)
         if self.every == hour:
-            return f"매시 {self.first:%M}분"
+            return t("매시 {at:%M}분", at=self.first)
         if self.every == 24 * hour:
-            return f"매일 {self.first:%H:%M}"
+            return t("매일 {at:%H:%M}", at=self.first)
         midnight = self.first.replace(hour=0, minute=0)
         first = midnight + (self.first - midnight) % self.every
-        return f"{first:%H:%M}부터 {self.every // hour}시간마다"
+        return t("{at:%H:%M}부터 {hours}시간마다", at=first, hours=self.every // hour)
 
 
 #: The task of each scan job here, by the job's name.
@@ -171,13 +190,15 @@ def _row(
     broken = history.broken(job)
     notes = []
     if broken:
-        notes.append(f"실패로 꺼짐: {broken}" if broken is not True else "실패로 꺼짐")
+        notes.append(
+            t("실패로 꺼짐: {why}", why=broken) if broken is not True else t("실패로 꺼짐")
+        )
     if lacks := missing(job, profile.account):
-        notes.append(f"{', '.join(LABELS[need] for need in lacks)} 입력 필요")
+        notes.append(t("{needs} 입력 필요", needs=named(lacks)))
     if found is not None and job.name in found.unfit:
-        notes.append(found.unfit[job.name])
+        notes.append(t(found.unfit[job.name]))
     if job.by_layout and profile.window != instances.COLLECTOR_WINDOW:
-        notes.append("쉘터 건물 배치가 콜렉터와 같아야 함")
+        notes.append(t("쉘터 건물 배치가 콜렉터와 같아야 함"))
     due = None if broken else _due(job, rule, history, now, by_task=by_task, slot=slot)
     run = history.last_run(job)
     return Row(
@@ -195,22 +216,23 @@ def _row(
 
 def timetable(job: Job, rule: Rule, *, by_task: bool, slot: Slot | None = None) -> str:
     if rule.at:
-        text = "매일 " + ", ".join(rule.at)
+        text = t("매일 {times}", times=", ".join(rule.at))
     elif rule.every is not None:
-        text = f"{rule.every}분마다"
+        text = t("{n}분마다", n=rule.every)
     elif by_task:
-        text = str(slot) if slot is not None else "Windows 작업의 시각"
+        text = str(slot) if slot is not None else t("Windows 작업의 시각")
     elif job.is_scan:
-        text = f"{job.every // 60}시간마다"
+        text = t("{n}시간마다", n=job.every // 60)
     else:
-        text = job.when
+        text = t(job.when)
     values = {o.key: profiles.option(job.name, rule, o.key) for o in job.options}
     for o in job.options:
         if f"{{{o.key}}}" not in text and values[o.key] != o.default:
-            text += f" · {o.shown.format(values[o.key])}"
+            text += f" · {t(o.shown).format(values[o.key])}"
     text = text.format(**values)
     if rule.once:
-        text += " + 예약 " + ", ".join(f"{t:%m/%d %H:%M}" for t in rule.once)
+        booked = ", ".join(f"{at:%m/%d %H:%M}" for at in rule.once)
+        text += t(" + 예약 {times}", times=booked)
     return text
 
 
@@ -221,7 +243,7 @@ def _due(
     not known."""
     if rule.opened(now) is not None:
         return now
-    times = [t for t in rule.once if t > now]
+    times = [at for at in rule.once if at > now]
     if rule.on:
         for text in rule.at:
             hour, minute = (int(part) for part in text.split(":"))
@@ -249,7 +271,7 @@ def _soon(at: datetime | None, now: datetime) -> str:
     if at is None:
         return ""
     if at <= now:
-        return "곧"
+        return t("곧")
     return f"{at:%H:%M}" if at.date() == now.date() else f"{at:%m/%d %H:%M}"
 
 
@@ -267,6 +289,7 @@ class Waiting:
     key: str
 
 
+#: States as they are compared; the window says them with `t`.
 RUNNING, NEXT, LATER = "실행 중", "차례 대기", "예정"
 
 
@@ -279,7 +302,7 @@ def queue(
     """What runs, then the maps asked for on the website, which go before the
     routines, then what is due, then what comes, soonest first."""
     lines = [
-        Waiting(RUNNING, label_of(name), f"{since:%H:%M}부터", _about(name), f"run:{name}")
+        Waiting(RUNNING, label_of(name), t("{at:%H:%M}부터", at=since), _about(name), f"run:{name}")
         for name, since in running.items()
     ]
     for request in asked:
@@ -288,7 +311,7 @@ def queue(
         if any(since.timestamp() > request.asked_at for since in scans):
             continue
         at = datetime.fromtimestamp(request.asked_at)
-        lines.append(Waiting(NEXT, label_of(name), f"{at:%H:%M} 요청", _about(name), name))
+        lines.append(Waiting(NEXT, label_of(name), t("{at:%H:%M} 요청", at=at), _about(name), name))
     coming = [r for r in table if r.due is not None and _key(r.job) not in running]
     for row in sorted(coming, key=lambda r: max(r.due or now, now)):
         assert row.due is not None
@@ -296,7 +319,7 @@ def queue(
         lines.append(
             Waiting(
                 NEXT if waits else LATER,
-                row.job.label,
+                t(row.job.label),
                 "" if waits else row.upcoming,
                 row.timetable,
                 row.job.name,
@@ -327,27 +350,28 @@ def requests(settings: Settings, window: str, history: History, now: datetime) -
 
 def _about(name: str) -> str:
     if name.startswith("web:"):
-        return "웹사이트에서 요청한 스캔입니다. 루틴보다 먼저 합니다."
+        return t("웹사이트에서 요청한 스캔입니다. 루틴보다 먼저 합니다.")
     job = JOBS.get(name.removeprefix("scan:"))
-    return job.about if job is not None else ""
+    return t(job.about) if job is not None else ""
 
 
 def label_of(name: str) -> str:
-    """The Korean name of what a run wrote down."""
+    """The name, in the chosen language, of what a run wrote down."""
     kind, _, rest = name.partition(":")
     if kind == "map":
-        return f"지도 스캔 {rest}"
+        return t("지도 스캔 {server}", server=rest)
     if kind == "web":
-        return f"지도 스캔 {rest} (웹 요청)"
+        return t("지도 스캔 {server} (웹 요청)", server=rest)
     if name in OTHERS:
-        return OTHERS[name]
+        return t(OTHERS[name])
     job = JOBS.get(name.removeprefix("scan:"))
-    return job.label if job is not None else name
+    return t(job.label) if job is not None else name
 
 
 OTHERS = {"restart": "게임 다시 시작", "getting to the map": "지도 화면으로 가기"}
 
-#: The endings that say nothing needed doing, which is most of them.
+#: The endings that say nothing needed doing, which is most of them. The
+#: runs write them in English, so only Korean needs a table.
 SAID = {
     "nobody is asking": "도움 요청 없음",
     "helped": "도움을 누름",
@@ -392,8 +416,8 @@ class Run:
 
     @property
     def ending(self) -> str:
-        said = SAID.get(self.detail, self.detail)
-        return f"{'완료' if self.ok else '실패'} {said}".strip()
+        said = SAID.get(self.detail, self.detail) if lang.chosen() == "ko" else self.detail
+        return f"{t('완료') if self.ok else t('실패')} {said}".strip()
 
 
 def _key(job: Job) -> str:
@@ -517,11 +541,13 @@ def allow(settings: Settings, window: str, allowed: bool) -> Settings:
     profile = settings.profile(window)
     if allowed:
         if instances.is_main(window):
-            raise InputError("본계정 창에서는 자동화를 켤 수 없습니다 (ADR-0003).")
+            raise InputError(t("본계정 창에서는 자동화를 켤 수 없습니다 (ADR-0003)."))
         if not profile.account.uid:
-            raise InputError("먼저 계정 스캔을 하고 계정 정보를 저장하세요.")
+            raise InputError(t("먼저 계정 스캔을 하고 계정 정보를 저장하세요."))
         if (why := profiles.shared_server(settings, profile.window)) is not None:
-            raise InputError(f"같은 서버의 두 계정은 한 PC에서 함께 자동화할 수 없습니다. ({why})")
+            raise InputError(
+                t("같은 서버의 두 계정은 한 PC에서 함께 자동화할 수 없습니다. ({why})", why=why)
+            )
     return profiles.put(settings, replace(profile, allowed=allowed))
 
 
@@ -531,7 +557,7 @@ def set_timetable(rule: Rule, kind: str, text: str) -> Rule:
         return replace(rule, every=None, at=())
     if kind == "every":
         if not text.strip().isdigit() or int(text) < profiles.MIN_EVERY:
-            raise InputError(f"간격은 {profiles.MIN_EVERY}분 이상의 숫자로 적으세요.")
+            raise InputError(t("간격은 {n}분 이상의 숫자로 적으세요.", n=profiles.MIN_EVERY))
         return replace(rule, every=int(text), at=())
     return replace(rule, every=None, at=clocks(text))
 
@@ -541,7 +567,9 @@ def set_options(rule: Rule, job: Job, typed: Mapping[str, str]) -> Rule:
     chosen = {}
     for option in job.options:
         text = typed.get(option.key, "").strip()
-        value = option.default if not text else _whole(text, option.label, option.low, option.high)
+        value = (
+            option.default if not text else _whole(text, t(option.label), option.low, option.high)
+        )
         if value != option.default:
             chosen[option.key] = value
     return replace(rule, options=chosen)
@@ -553,7 +581,7 @@ def clocks(text: str) -> tuple[str, ...]:
         try:
             found.add(datetime.strptime(part, "%H:%M").strftime("%H:%M"))
         except ValueError:
-            raise InputError("시각은 09:30, 21:10 처럼 적으세요.") from None
+            raise InputError(t("시각은 09:30, 21:10 처럼 적으세요.")) from None
     return tuple(sorted(found))
 
 
@@ -570,9 +598,9 @@ def booking(text: str, now: datetime) -> datetime:
             return at if at > now else at.replace(year=now.year + 1)
         at = datetime.strptime(text, "%Y-%m-%d %H:%M")
     except ValueError:
-        raise InputError("예약은 21:10 또는 12-25 21:10 처럼 적으세요.") from None
+        raise InputError(t("예약은 21:10 또는 12-25 21:10 처럼 적으세요.")) from None
     if at <= now:
-        raise InputError("이미 지난 시각입니다.")
+        raise InputError(t("이미 지난 시각입니다."))
     return at
 
 
@@ -622,25 +650,27 @@ def filled(form: Form, found: Found) -> Form:
 
 def with_form(profile: Profile, form: Form) -> Profile:
     squads = tuple(
-        Squad(number, _whole(level, f"{number}부대 레벨", 1, MAX_LEVEL))
+        Squad(number, _whole(level, t("{n}부대 레벨", n=number), 1, MAX_LEVEL))
         for number, level in zip(SQUAD_NUMBERS, form.levels, strict=True)
         if level.strip()
     )
     uid = form.uid.strip()
     if uid and not uid.isdigit():
-        raise InputError("UID는 숫자입니다.")
+        raise InputError(t("UID는 숫자입니다."))
     rest = form.pet_rest_hours.strip()
     account = replace(
         profile.account,
         uid=uid,
-        server=_whole(form.server, "서버", 1, 99999),
-        energy_seconds=_number(form.energy_seconds, "에너지 회복 시간", 60, 600),
-        first_pet_rest=timedelta(hours=_number(rest, "펫 스킬 쿨타임", 1, 200)) if rest else None,
-        radar_store=_whole(form.radar_store, "레이더 저장 한도", 1, 500),
+        server=_whole(form.server, t("서버"), 1, 99999),
+        energy_seconds=_number(form.energy_seconds, t("에너지 회복 시간"), 60, 600),
+        first_pet_rest=timedelta(hours=_number(rest, t("펫 스킬 쿨타임"), 1, 200))
+        if rest
+        else None,
+        radar_store=_whole(form.radar_store, t("레이더 저장 한도"), 1, 500),
         squads=squads,
     )
     servers = tuple(
-        _whole(part, "스캔할 서버", 1, 99999)
+        _whole(part, t("스캔할 서버"), 1, 99999)
         for part in re.split(r"[,\s]+", form.scan_servers.strip())
         if part
     )
@@ -653,13 +683,20 @@ def _number(text: str, what: str, low: float, high: float) -> float:
     except ValueError:
         value = -1.0
     if not low <= value <= high:
-        raise InputError(f"{what}: {low:g}에서 {high:g} 사이의 숫자로 적으세요.")
+        raise InputError(
+            t(
+                "{what}: {low:g}에서 {high:g} 사이의 숫자로 적으세요.",
+                what=what,
+                low=low,
+                high=high,
+            )
+        )
     return value
 
 
 def _whole(text: str, what: str, low: int, high: int) -> int:
     if not text.strip().isdigit():
-        raise InputError(f"{what}: 숫자로 적으세요.")
+        raise InputError(t("{what}: 숫자로 적으세요.", what=what))
     return int(_number(text, what, low, high))
 
 

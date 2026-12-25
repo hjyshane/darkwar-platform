@@ -47,7 +47,7 @@ pnpm check && pnpm typecheck && pnpm test && pnpm build
 | `uv run pytest` | 테스트 |
 | `uv run dw-capture` | 실시간 캡처. Ctrl+C로 중지 **[W]** — `collector-operations.md` §1-4 |
 | `uv run dw-sync` | 서버 전송을 주기적으로 반복 + 상태 보고 |
-| `uv run dw-console` | 운영 콘솔(저널 정리 버튼 포함) **[W]** |
+| `uv run --no-sync python -m dw_collector.control` | 제어 프로그램: 자동화 탭과 수집 탭(저널 정리 버튼 포함) **[W]** — `cloud-actions.md` |
 | `uv run dw-notify` | Discord 알림 워커 |
 
 `uv run --no-sync ...` 는 의존성 동기화를 건너뛴다. 예약 작업이 돌고 있을 때는

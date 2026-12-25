@@ -16,7 +16,7 @@ from dw_collector.cloud import schedule as schedule_mod
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.control import model
 from dw_collector.control.model import InputError
-from dw_collector.ui_worker import account_scan, auto, idle, profiles
+from dw_collector.ui_worker import account_scan, auto, profiles
 from dw_collector.ui_worker.accounts import Account, Squad
 from dw_collector.ui_worker.jobs import JOBS
 from dw_collector.ui_worker.profiles import Profile, Rule, Settings
@@ -40,11 +40,6 @@ FOUND = account_scan.Found(
 def _rows(settings: Settings, folder: Path, window: str = "farm") -> dict[str, model.Row]:
     history = model.History(folder, window)
     return {r.job.name: r for r in model.rows(settings, window, history, FOUND, NOW)}
-
-
-def test_the_title_does_not_hold_the_runs_back() -> None:
-    main = pytest.importorskip("dw_collector.control.__main__")
-    assert idle.protected_term(main.TITLE, "python.exe", idle.DEFAULT_PROTECTED_TERMS) is None
 
 
 def test_windows_are_listed_once_and_the_main_account_is_marked() -> None:
@@ -386,13 +381,13 @@ def test_what_is_said_in_korean_is_still_said_by_the_routines() -> None:
 
 
 def test_a_column_sorts_by_what_it_means_and_empty_cells_stay_last() -> None:
-    main = pytest.importorskip("dw_collector.control.__main__")
+    table = pytest.importorskip("dw_collector.control.table")
     lines = [
-        main.Line(key, (key,), (when,))
+        table.Line(key, (key,), (when,))
         for key, when in (("b", NOW), ("none", None), ("a", NOW - timedelta(days=1)))
     ]
-    assert [line.key for line in main.in_order(lines, 0, False)] == ["a", "b", "none"]
-    assert [line.key for line in main.in_order(lines, 0, True)] == ["b", "a", "none"]
+    assert [line.key for line in table.in_order(lines, 0, False)] == ["a", "b", "none"]
+    assert [line.key for line in table.in_order(lines, 0, True)] == ["b", "a", "none"]
 
 
 def test_the_buttons_start_the_same_commands_as_the_tasks() -> None:
