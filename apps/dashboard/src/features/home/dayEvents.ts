@@ -97,8 +97,8 @@ function warEvents(day: string, sources: DaySources, now: Date): DayEvent[] {
  * at the hours the alliance picked. */
 const TOLD_ELSEWHERE =
   /black gold|alliance duel|frankie|bio.?mutant|zombie siege|miasma|soul.?stone|trade shop|merchant guild|survival preparedness/i;
-/** Not worth a line on Home (owner, 2026-12-22). */
-const NOT_LISTED = /\btyrant[\s-]?[cd]\b/i;
+/** Not worth a line on Home (owner, 2026-12-22 and 2026-12-24). */
+const NOT_LISTED = /\btyrant[\s-]?[cdv]\b|killing spree|good goodies/i;
 /** Something to buy, whatever category it was filed under: the game's own shop,
  * pack and draw types (`SHOP_TYPES`, gamedata/names.py), and the names of those
  * that share a type with an event. */
