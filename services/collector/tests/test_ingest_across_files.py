@@ -27,14 +27,17 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from dw_collector import cli
+from dw_collector import cli, pipeline
 from dw_collector.cli import app
+from dw_collector.models import NormalizedRow, Observation
+from dw_collector.protocol import pcapng
 from dw_collector.protocol.pcapng import (
     StreamTable,
     TCPDirectionReassembler,
     iter_extension_events,
     prune_idle_streams,
 )
+from dw_collector.protocol.sfs import SfsValue
 from dw_collector.storage.journal import Journal
 from tests.test_protocol import ENVELOPE, _pcapng, _tcp_packet, frame
 
@@ -176,3 +179,105 @@ def test_streams_quiet_for_too_long_are_dropped(tmp_path: Path) -> None:
     )
     assert dropped == 1
     assert streams == {}
+
+
+def test_a_parser_that_trips_costs_one_event(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A KeyError from one normalizer used to end the file at best and the
+    process at worst, and the restarted process met the same file again."""
+    wire = frame(ENVELOPE)
+    packets = [
+        _tcp_packet(wire, sport=8680, dport=50000, seq=1),
+        _tcp_packet(wire, sport=8680, dport=50000, seq=1 + len(wire)),
+    ]
+    path = tmp_path / "cap_00001.pcapng"
+    path.write_bytes(_pcapng(packets, ticks=SECOND))
+    when = time.time() - 600
+    os.utime(path, (when, when))
+
+    calls: list[str] = []
+    real = pipeline.observe
+
+    def trips_once(observation: Observation) -> list[NormalizedRow]:
+        calls.append(observation.source_command)
+        if len(calls) == 1:
+            raise KeyError("unexpected")
+        return real(observation)
+
+    monkeypatch.setattr(pipeline, "observe", trips_once)
+    db = tmp_path / "live.db"
+    result = runner.invoke(
+        app, ["ingest-dir", "--dir", str(tmp_path), "--db", str(db), "--interval-seconds", "0"]
+    )
+
+    assert result.exit_code == 0, result.output
+    assert len(calls) == 2
+    assert "rejected=1" in result.output
+    journal = Journal(db)
+    try:
+        # Both payloads are kept: the refused one is there to renormalize.
+        kept = journal.conn.execute("select count(*) from raw_observations").fetchone()[0]
+        assert kept == 2
+        assert journal.ingested_captures() == {path.name}
+    finally:
+        journal.close()
+
+
+def test_a_frame_that_cannot_be_read_does_not_end_the_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    wire = frame(ENVELOPE)
+    path = tmp_path / "cap_00001.pcapng"
+    path.write_bytes(
+        _pcapng(
+            [
+                _tcp_packet(wire, sport=8680, dport=50000, seq=1),
+                _tcp_packet(wire, sport=8680, dport=50000, seq=1 + len(wire)),
+            ],
+            ticks=SECOND,
+        )
+    )
+    real = pcapng.extract_extension_event
+    seen: list[int] = []
+
+    def trips_once(value: SfsValue) -> tuple[str, dict[str, object], int | None] | None:
+        seen.append(1)
+        if len(seen) == 1:
+            raise TypeError("not what was expected")
+        return real(value)
+
+    monkeypatch.setattr(pcapng, "extract_extension_event", trips_once)
+    assert len(list(iter_extension_events(path))) == 1
+
+
+@pytest.mark.parametrize("where", ["parser", "frame"])
+def test_running_out_of_memory_leaves_the_file_to_be_read_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, where: str
+) -> None:
+    """It says nothing about the event, so the event must not pay for it."""
+    path = tmp_path / "cap_00001.pcapng"
+    path.write_bytes(
+        _pcapng([_tcp_packet(frame(ENVELOPE), sport=8680, dport=50000, seq=1)], ticks=SECOND)
+    )
+    when = time.time() - 600
+    os.utime(path, (when, when))
+
+    def no_memory(*_: object) -> None:
+        raise MemoryError
+
+    if where == "parser":
+        monkeypatch.setattr(pipeline, "observe", no_memory)
+    else:
+        monkeypatch.setattr(pcapng, "extract_extension_event", no_memory)
+    db = tmp_path / "live.db"
+    result = runner.invoke(
+        app, ["ingest-dir", "--dir", str(tmp_path), "--db", str(db), "--interval-seconds", "0"]
+    )
+
+    assert isinstance(result.exception, MemoryError)
+    journal = Journal(db)
+    try:
+        assert journal.ingested_captures() == set()
+    finally:
+        journal.close()

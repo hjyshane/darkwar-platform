@@ -16,6 +16,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import structlog
+
 from dw_collector.protocol import aps_zstd
 from dw_collector.protocol.frames import (
     SmartFoxFrame,
@@ -28,6 +30,8 @@ from dw_collector.protocol.linklayer import (
     network_packet,
 )
 from dw_collector.protocol.sfs import SfsValue
+
+log = structlog.get_logger()
 
 
 class PcapError(RuntimeError):
@@ -609,7 +613,15 @@ def iter_extension_events(
         if stream is None:
             stream = table[key] = TCPDirectionReassembler()
         for frame in stream.feed(segment.sequence, segment.payload, now=record.captured_at):
-            event = extract_extension_event(frame.object)
+            try:
+                event = extract_extension_event(frame.object)
+            except MemoryError:
+                raise
+            except Exception as exc:
+                # Raising here would end the generator, and with it every
+                # frame left in the file.
+                log.warning("pcapng.frame_rejected", error=type(exc).__name__)
+                continue
             if event is None:
                 continue
             command, payload, request_id = event

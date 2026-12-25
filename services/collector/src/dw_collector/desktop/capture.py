@@ -56,7 +56,6 @@ from typing import IO
 
 from dw_collector.ingest import ScanResult, _ingest_capture, _ready_captures
 from dw_collector.protocol.pcapng import (
-    PcapError,
     StreamTable,
     prune_idle_streams,
     restore_streams,
@@ -778,7 +777,9 @@ class Supervisor:
                 fallback=fallback,
                 streams=self._ingest_streams,
             )
-        except (PcapError, OSError, ValueError, sqlite3.DatabaseError) as exc:
+        except MemoryError:
+            raise
+        except Exception as exc:
             # `sqlite3.DatabaseError` added for Finding 1:
             # `sqlite3.OperationalError` is a `DatabaseError` subclass, NOT
             # an `OSError`, despite sounding like one — an `except OSError`

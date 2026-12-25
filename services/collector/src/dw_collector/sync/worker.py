@@ -149,12 +149,67 @@ REQUEST_TIMEOUT = httpx.Timeout(connect=10.0, read=30.0, write=30.0, pool=10.0)
 
 # The request never got an answer: nothing was said about the rows, so these
 # do not count against max_attempts. A ReadTimeout is NOT here - the server
-# may be rejecting the size - and neither is any HTTP status.
+# may be rejecting the size. HTTP statuses are judged by `_outage`.
 UNREACHABLE = (httpx.ConnectError, httpx.ConnectTimeout, httpx.NetworkError)
+
+# Answers about the service, not about the rows: a bad key, too many requests,
+# a gateway with nothing behind it (520-530 are Cloudflare's). About four
+# minutes of these used to dead-letter every row that was due.
+_OUTAGE_STATUSES = frozenset({401, 408, 429, 502, 503, 504, *range(520, 531)})
+# A 500 carries PostgreSQL's code when the database answered. These classes
+# mean the server, not the row: connection, resources, operator, system.
+# 57014, the statement timeout, is about the request and is not one of them.
+_OUTAGE_SQLSTATES = ("08", "53", "57P", "58")
+
+# A rejected batch is halved until the bad rows stand alone, at most this many
+# requests for one batch: enough to find several bad rows among a thousand,
+# and an end when every row is bad (a column the site does not have yet).
+MAX_REQUESTS_PER_BATCH = 64
 
 
 class SyncError(Exception):
-    pass
+    def __init__(self, message: str, *, status: int | None = None, code: str = "") -> None:
+        super().__init__(message)
+        self.status = status
+        self.code = code
+
+
+def _rejection(table: str, resp: httpx.Response) -> SyncError:
+    try:
+        body = resp.json()
+    except ValueError:
+        body = None
+    code = body.get("code") if isinstance(body, dict) else None
+    return SyncError(
+        f"{table}: HTTP {resp.status_code}: {resp.text[:300]}",
+        status=resp.status_code,
+        code=code if isinstance(code, str) else "",
+    )
+
+
+def _outage(exc: Exception) -> bool:
+    """Whether a failure says nothing about the rows that met it."""
+    if isinstance(exc, UNREACHABLE):
+        return True
+    if isinstance(exc, httpx.HTTPStatusError):
+        exc = _rejection("lookup", exc.response)
+    if not isinstance(exc, SyncError) or exc.status is None:
+        return False
+    if exc.status in _OUTAGE_STATUSES:
+        return True
+    return exc.status == 500 and (exc.code == "" or exc.code.startswith(_OUTAGE_SQLSTATES))
+
+
+def _splittable(exc: Exception) -> bool:
+    """Whether a smaller batch could fare better: the database refused some
+    row's content. A missing table or column refuses them all alike."""
+    if isinstance(exc, httpx.HTTPStatusError):
+        exc = _rejection("lookup", exc.response)
+    return (
+        isinstance(exc, SyncError)
+        and exc.status in (400, 409, 413, 422)
+        and not exc.code.startswith(("PGRST", "42"))
+    )
 
 
 class SyncWorker:
@@ -299,7 +354,7 @@ class SyncWorker:
             headers={"Prefer": "resolution=ignore-duplicates,return=minimal"},
         )
         if resp.status_code >= 400:
-            raise SyncError(f"players: HTTP {resp.status_code}: {resp.text[:300]}")
+            raise _rejection("players", resp)
 
         resolved: dict[int, str] = {}
         uids = sorted(by_uid)
@@ -421,7 +476,53 @@ class SyncWorker:
             self._post_rows(table, rows[:half], conflict_target, resolution)
             self._post_rows(table, rows[half:], conflict_target, resolution)
             return
-        raise SyncError(f"{table}: HTTP {resp.status_code}: {resp.text[:300]}")
+        raise _rejection(table, resp)
+
+    def _deliver(
+        self,
+        table: str,
+        batch: list[OutboxItem],
+        settled: set[int],
+        stats: DrainStats,
+        now: datetime | None,
+    ) -> None:
+        """Send one table's rows. A row the database refuses costs itself, not
+        the rows beside it. An outage raises; `settled` then holds the ids
+        already sent or counted as failed."""
+        waiting = [batch]
+        requests = 0
+        while waiting:
+            items = waiting.pop()
+            requests += 1
+            try:
+                self._upsert(table, self._resolve_rows(items), items[0].payload.conflict_target)
+            except (httpx.HTTPError, SyncError) as exc:
+                if _outage(exc):
+                    raise
+                if len(items) > 1 and requests < MAX_REQUESTS_PER_BATCH and _splittable(exc):
+                    half = len(items) // 2
+                    waiting += [items[half:], items[:half]]
+                    continue
+                log.warning("sync.batch_failed", table=table, rows=len(items), error=str(exc))
+                self._mark_failed(items, exc, now)
+                settled.update(i.id for i in items)
+                stats.failed += len(items)
+                continue
+            self._unreachable_streak = 0
+            self.journal.mark_sent([i.id for i in items])
+            settled.update(i.id for i in items)
+            stats.sent += len(items)
+            stats.tables[table] = stats.tables.get(table, 0) + len(items)
+
+    def _mark_failed(self, items: list[OutboxItem], exc: Exception, now: datetime | None) -> None:
+        self.journal.mark_failed(
+            [i.id for i in items],
+            str(exc),
+            max_attempts=self.config.max_attempts,
+            base_backoff=self.config.base_backoff_seconds,
+            max_backoff=self.config.max_backoff_seconds,
+            now=now,
+        )
 
     def _defer_unreachable(
         self, items: list[OutboxItem], exc: Exception, now: datetime | None
@@ -454,18 +555,11 @@ class SyncWorker:
                     seen_collectors.add(cid)
         except (httpx.HTTPError, SyncError) as exc:
             log.warning("sync.collector_registration_failed", error=str(exc))
-            if isinstance(exc, UNREACHABLE):
+            if _outage(exc):
                 self._defer_unreachable(items, exc, now)
                 stats.failed = len(items)
                 return stats
-            self.journal.mark_failed(
-                [i.id for i in items],
-                str(exc),
-                max_attempts=self.config.max_attempts,
-                base_backoff=self.config.base_backoff_seconds,
-                max_backoff=self.config.max_backoff_seconds,
-                now=now,
-            )
+            self._mark_failed(items, exc, now)
             stats.failed = len(items)
             return stats
 
@@ -476,31 +570,16 @@ class SyncWorker:
         order = {t: i for i, t in enumerate(_TABLE_ORDER)}
         tables = sorted(by_table, key=lambda t: order.get(t, len(order)))
         for position, table in enumerate(tables):
-            batch = by_table[table]
+            settled: set[int] = set()
             try:
-                rows = self._resolve_rows(batch)
-                self._upsert(table, rows, batch[0].payload.conflict_target)
+                self._deliver(table, by_table[table], settled, stats, now)
             except (httpx.HTTPError, SyncError) as exc:
-                log.warning("sync.batch_failed", table=table, error=str(exc))
-                if isinstance(exc, UNREACHABLE):
-                    # The line is down: the other tables would only wait out
-                    # their own timeouts. Defer everything not yet sent.
-                    rest = [i for t in tables[position:] for i in by_table[t]]
-                    self._defer_unreachable(rest, exc, now)
-                    stats.failed += len(rest)
-                    return stats
-                self.journal.mark_failed(
-                    [i.id for i in batch],
-                    str(exc),
-                    max_attempts=self.config.max_attempts,
-                    base_backoff=self.config.base_backoff_seconds,
-                    max_backoff=self.config.max_backoff_seconds,
-                    now=now,
-                )
-                stats.failed += len(batch)
-                continue
-            self._unreachable_streak = 0
-            self.journal.mark_sent([i.id for i in batch])
-            stats.sent += len(batch)
-            stats.tables[table] = stats.tables.get(table, 0) + len(batch)
+                # The site is down or refusing everybody: the other tables
+                # would only wait out their own timeouts. Defer everything
+                # not yet settled, without spending an attempt.
+                log.warning("sync.site_unavailable", table=table, error=str(exc))
+                rest = [i for t in tables[position:] for i in by_table[t] if i.id not in settled]
+                self._defer_unreachable(rest, exc, now)
+                stats.failed += len(rest)
+                return stats
         return stats

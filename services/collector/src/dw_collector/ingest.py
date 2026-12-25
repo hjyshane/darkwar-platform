@@ -24,14 +24,16 @@ comments explaining its own history) and both `cli.py` (`scan-capture`,
 
 from __future__ import annotations
 
+import sqlite3
 import time
+import traceback
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from pydantic import ValidationError
+import structlog
 
 from dw_collector import normalize as _normalize  # noqa: F401  (registers normalizers)
 from dw_collector import pipeline, registry
@@ -46,6 +48,8 @@ from dw_collector.protocol.pcapng import (
 )
 from dw_collector.request_log import request_observation, with_request
 from dw_collector.storage.journal import Journal
+
+log = structlog.get_logger()
 
 
 @dataclass(frozen=True)
@@ -147,18 +151,26 @@ def _ingest_capture(
         if event.direction != "inbound":
             # Requests are masked and kept apart from responses; see
             # request_log.py. `discover_only` is about unknown RESPONSES.
-            if journal.record_request(
-                request_observation(
-                    observation_id=uuid.uuid5(
-                        uuid.NAMESPACE_URL, f"dw-scan-req:{pcap.name}:{index}:{event.command}"
-                    ),
-                    collector_id=collector_id,
-                    command=event.command,
-                    payload=dict(event.payload),
-                    captured_at=event.captured_at or fallback,
-                    collected_from_server_id=collected_from_server,
+            try:
+                stored = journal.record_request(
+                    request_observation(
+                        observation_id=uuid.uuid5(
+                            uuid.NAMESPACE_URL, f"dw-scan-req:{pcap.name}:{index}:{event.command}"
+                        ),
+                        collector_id=collector_id,
+                        command=event.command,
+                        payload=dict(event.payload),
+                        captured_at=event.captured_at or fallback,
+                        collected_from_server_id=collected_from_server,
+                    )
                 )
-            ):
+            except (sqlite3.Error, MemoryError):
+                raise
+            except Exception as exc:
+                rejected += 1
+                _log_rejected(pcap, event.command, exc)
+                continue
+            if stored:
                 requests += 1
             continue
         known = registry.get(event.command) is not None
@@ -184,16 +196,50 @@ def _ingest_capture(
             observation = with_request(journal.conn, observation)
         try:
             rows = pipeline.observe(observation)
-        except ValidationError:
+            journal.record(observation, rows)
+        except (sqlite3.Error, MemoryError):
+            # The journal's trouble or the machine's, not the event's; the
+            # callers sort out a lock from the rest and leave the file unread.
+            raise
+        except Exception as exc:
+            # One value a parser did not expect costs this event's rows, never
+            # the events after it. The payload is kept, so `renormalize` can
+            # read it once the parser has been taught.
             rejected += 1
+            _log_rejected(pcap, event.command, exc)
+            _keep_raw(journal, observation)
             continue
-        journal.record(observation, rows)
         commands[event.command] = commands.get(event.command, 0) + 1
         if known:
             ingested += 1
         else:
             discovered += 1
     return ScanResult(ingested, discovered, rejected, commands, requests)
+
+
+def _log_rejected(pcap: Path, command: str, exc: Exception) -> None:
+    # The type and place, not the message: pydantic's quotes the payload.
+    frames = traceback.extract_tb(exc.__traceback__)
+    where = f"{Path(frames[-1].filename).name}:{frames[-1].lineno}" if frames else ""
+    log.warning(
+        "ingest.event_rejected",
+        capture=pcap.name,
+        command=command,
+        error=type(exc).__name__,
+        where=where,
+    )
+
+
+def _keep_raw(journal: Journal, observation: Observation) -> None:
+    try:
+        journal.record(observation, [])
+    except (sqlite3.Error, MemoryError):
+        raise
+    except Exception as exc:
+        # A payload JSON cannot hold. Nothing to keep it in.
+        log.warning(
+            "ingest.raw_not_kept", command=observation.source_command, error=type(exc).__name__
+        )
 
 
 def _ready_captures(directory: Path, minimum_age_seconds: float) -> list[Path]:
