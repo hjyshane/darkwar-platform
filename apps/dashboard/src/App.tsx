@@ -18,6 +18,7 @@ import { LoginPage } from './features/auth/LoginPage';
 import { MessagesBanner, MessagesLink } from './features/messages/MessagesLink';
 import { isAlliancePinnedByHost } from './lib/activeAlliance';
 import { useRecordActivity } from './lib/activity';
+import { refetchOnAuthEvent } from './lib/authRefetch';
 import { mustPickCharacter, openWhilePicking } from './lib/characterGate';
 import { communityMayOpen } from './lib/communityAccess';
 import { EditModeProvider } from './lib/editMode';
@@ -54,10 +55,17 @@ function DataChangeSubscriber() {
   );
   // Signing in or out changes which JWT the queries carry, and therefore
   // what RLS lets them see — every cached answer is stale at that moment.
+  // Coming back to the tab also says SIGNED_IN; see authRefetch.ts.
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+    let userId: string | null | undefined;
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      const next = session?.user.id ?? null;
+      const refetch = refetchOnAuthEvent(event, userId, next);
+      userId = next;
+      if (refetch === 'all') {
         void queryClient.invalidateQueries();
+      } else if (refetch === 'stale') {
+        void queryClient.refetchQueries({ type: 'active', stale: true });
       }
     });
     return () => data.subscription.unsubscribe();

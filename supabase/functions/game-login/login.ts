@@ -66,14 +66,20 @@ function problem(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-export async function start(store: Store, deps: Deps): Promise<Answer> {
+/** `source` is who asked, as a hash (index.ts), so one visitor's loop meets its own
+ * limit and not everybody's (0436). Null when nothing says who it is. */
+export async function start(store: Store, deps: Deps, source: string | null): Promise<Answer> {
   let token: string;
   try {
     token = await requestQrToken(deps.fetch, store);
   } catch (e) {
     return { state: 'failed', problem: problem(e) };
   }
-  const issued = await deps.rpc('game_login_issue', { p_token: token, p_store: store });
+  const issued = await deps.rpc('game_login_issue', {
+    p_token: token,
+    p_store: store,
+    p_source: source,
+  });
   if (issued.error) return { state: 'failed', problem: issued.error.message };
   return { state: 'started', token, store };
 }

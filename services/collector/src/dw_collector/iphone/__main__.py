@@ -44,8 +44,16 @@ def _flag(name: str) -> bool:
 
 
 def child_specs(capture_dir: Path, journal: Path) -> list[ChildSpec]:
-    """The existing commands, pointed at the phone chain's own journal."""
+    """The existing commands, pointed at the phone chain's own journal.
+
+    NO HEARTBEAT FROM HERE BY DEFAULT. This chain shares the PC collector's
+    id, and the dashboard and the silence alert keep one last beat per id: a
+    phone chain with no phone in it kept that beat fresh while the PC's own
+    capture was down, and overwrote its last packet with the phone's.
+    `DW_IPHONE_HEARTBEAT=1` is for a machine where this is the only chain.
+    """
     env = {"DW_SQLITE_PATH": str(journal)}
+    beat = "1" if _flag("DW_IPHONE_HEARTBEAT") else "0"
     server = os.environ.get("DW_COLLECTOR_SERVER_ID", "580")
     ingest = [
         sys.executable,
@@ -66,7 +74,9 @@ def child_specs(capture_dir: Path, journal: Path) -> list[ChildSpec]:
     ]
     return [
         ChildSpec("ingest", ingest, env),
-        ChildSpec("sync", [sys.executable, "-m", "dw_collector.sync"], env),
+        ChildSpec(
+            "sync", [sys.executable, "-m", "dw_collector.sync"], {**env, "DW_SYNC_HEARTBEAT": beat}
+        ),
     ]
 
 

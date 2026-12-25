@@ -12,7 +12,7 @@
 // GAME_LOGIN_EMAIL_DOMAIN) that is never written to: no mail is sent for them,
 // and they sign in with the game. Auth checks only its format (login.ts).
 //
-// Deploy (owner's step, after `supabase db push` has applied 0365):
+// Deploy (owner's step, after `supabase db push` has applied 0436):
 //   supabase functions deploy game-login
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { type Deps, placeholderEmail, poll, start } from './login.ts';
@@ -43,6 +43,18 @@ function serviceKey(): string {
   } catch {
     return '';
   }
+}
+
+/** Who is asking, as a hash that means nothing outside this project and changes every
+ * day. Only the address the platform's own proxy wrote: a caller can put anything in
+ * x-forwarded-for. */
+async function callerHash(req: Request, key: string): Promise<string | null> {
+  const address = req.headers.get('cf-connecting-ip');
+  if (!address) return null;
+  const day = new Date().toISOString().slice(0, 10);
+  const bytes = new TextEncoder().encode(`${day}|${address}|${key}`);
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 Deno.serve(async (req) => {
@@ -97,7 +109,8 @@ Deno.serve(async (req) => {
 
   const body = await req.json().catch(() => null);
   if (body?.action === 'start') {
-    return json(200, await start(isStore(body.store) ? body.store : 'global', deps));
+    const store = isStore(body.store) ? body.store : 'global';
+    return json(200, await start(store, deps, await callerHash(req, key)));
   }
   if (body?.action === 'poll' && isUuid(body.token)) {
     return json(200, await poll(body.token.toLowerCase(), deps));

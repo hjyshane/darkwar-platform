@@ -33,7 +33,14 @@ param(
     # Rows per sync drain. 100 kept up with live capture and is eleven hours
     # of catching up after any outage; the cost of a drain is the round trips,
     # not the rows.
-    [int]$SyncBatchSize = 1000
+    [int]$SyncBatchSize = 1000,
+    # Hours to keep a capture file that has been read; 0 keeps every file.
+    # dumpcap's ring only removes files of its own run, so each restart leaves
+    # the previous run's behind (53,441 files on 25 December against the 5,760
+    # of one day). DELETES RAW CAPTURES, so it is off unless asked for. Below 24
+    # counts as 24, and a file never read is always kept. Left out on a
+    # re-registration, it keeps what run-Ingest.cmd has now.
+    [int]$DropCapturesAfterHours = -1
 )
 
 # Rotation, min-age and poll. Worst case is their sum, plus the sync loop:
@@ -108,6 +115,20 @@ if (-not $Interface) {
 if (-not (Test-Path $Dumpcap)) {
     Write-Output ('FAIL: dumpcap not found at ' + $Dumpcap)
     exit 1
+}
+
+if ($DropCapturesAfterHours -lt 0) {
+    $DropCapturesAfterHours = 0
+    $previousIngest = Join-Path $ScriptDir 'run-Ingest.cmd'
+    if ((Test-Path $previousIngest) -and
+        ((Get-Content $previousIngest -Raw) -match '--drop-after-hours (\d+)')) {
+        $DropCapturesAfterHours = [int]$Matches[1]
+    }
+}
+$dropArg = ''
+if ($DropCapturesAfterHours -gt 0) {
+    $dropArg = " --drop-after-hours $DropCapturesAfterHours"
+    Write-Output "captures: files already read are deleted after $DropCapturesAfterHours h"
 }
 
 $uv = (Get-Command uv).Source
@@ -315,7 +336,7 @@ $tasks = @(
         # sub-account on another server is filed under that server rather
         # than under the default. A connection that logged in before the
         # last ingest restart keeps the default until the client reconnects.
-        Args = "$uvRun dw-collector ingest-dir --dir `"$CaptureDir`" --min-age-seconds $($timings.MinAge) --interval-seconds $($timings.Poll) --follow-login-server"
+        Args = "$uvRun dw-collector ingest-dir --dir `"$CaptureDir`" --min-age-seconds $($timings.MinAge) --interval-seconds $($timings.Poll) --follow-login-server$dropArg"
         Dir  = $Collector
         Log  = "$LogDir\ingest.log"
         Match = @('ingest-dir', 'run-Ingest.cmd')

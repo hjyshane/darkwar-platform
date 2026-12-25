@@ -384,3 +384,15 @@ def test_age_reads_like_a_person_says_it(monkeypatch: pytest.MonkeyPatch) -> Non
     assert state.age_label(200_000) == "2.3d ago"
     monkeypatch.setattr(lang, "_chosen", "ko")
     assert state.age_label(26_065) == "7.2시간 전"
+
+
+def test_the_window_title_alone_names_the_emulator() -> None:
+    header = (
+        '"Image Name","PID","Session Name","Session#","Mem","Status","User","CPU","Window Title"'
+    )
+    row = '"HD-Player.exe","{pid}","Console","1","1,1 K","Running","PC\\collector","0:01","{title}"'
+    other = row.format(pid=7, title="collector 2")
+    mine = row.format(pid=8, title="Collector")
+
+    assert state._pid_of_window("\n".join([header, other]), "collector") is None
+    assert state._pid_of_window("\n".join([header, other, mine]), "collector") == 8

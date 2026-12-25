@@ -199,7 +199,21 @@ def emulator_running(title: str = "collector") -> bool:
     if shutil.which("tasklist") is None:  # pragma: no cover - Windows only
         return False
     result = _run(["tasklist", "/fi", "IMAGENAME eq HD-Player.exe", "/v", "/fo", "csv"])
-    return title.lower() in result.stdout.lower()
+    return _pid_of_window(result.stdout, title) is not None
+
+
+def _pid_of_window(csv: str, title: str) -> int | None:
+    """The PID in `tasklist /v` output whose window is called just `title`.
+
+    The title column alone, and all of it: the line also carries the Windows
+    account name, and "collector 2" is another account's window.
+    """
+    for line in csv.splitlines():
+        # "Image Name","PID","Session Name",...,"Window Title"
+        parts = [p.strip('" ') for p in line.split('","')]
+        if len(parts) > 1 and parts[1].isdigit() and parts[-1].lower() == title.strip().lower():
+            return int(parts[1])
+    return None
 
 
 def _hd_player_pid(title: str = COLLECTOR_WINDOW) -> int | None:
@@ -212,14 +226,7 @@ def _hd_player_pid(title: str = COLLECTOR_WINDOW) -> int | None:
     if shutil.which("tasklist") is None:  # pragma: no cover - Windows only
         return None
     result = _run(["tasklist", "/fi", "IMAGENAME eq HD-Player.exe", "/v", "/fo", "csv"])
-    for line in result.stdout.splitlines():
-        if title.lower() not in line.lower():
-            continue
-        # "Image Name","PID","Session Name",...,"Window Title"
-        parts = [p.strip('" ') for p in line.split('","')]
-        if len(parts) > 1 and parts[1].isdigit():
-            return int(parts[1])
-    return None
+    return _pid_of_window(result.stdout, title)
 
 
 def _listening_ports(pid: int) -> list[int]:
