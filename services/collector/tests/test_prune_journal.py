@@ -196,3 +196,21 @@ def test_the_command_warns_that_deleting_is_not_shrinking(journal: Journal) -> N
 
     assert "removed: 1 observations" in result.output
     assert "the file is the same size until --vacuum" in result.output
+
+
+def test_an_old_packet_read_again_after_a_prune_does_not_end_the_ingest(journal: Journal) -> None:
+    """The rows go by the packet's age and the delivered entries by their own,
+    so a late packet's entries outlive its rows. Reading it again used to raise
+    on the entry that was still there."""
+    captured_at = _ancient()
+    _load(journal, captured_at=captured_at)
+    journal.mark_sent([item.id for item in journal.pending_outbox(limit=500)])
+    journal.prune(older_than=datetime.now(tz=UTC) - timedelta(days=30), confirm=True)
+    entries = "select status, count(*) from sync_outbox group by status"
+    before = journal.conn.execute(entries).fetchall()
+    assert before == [("sent", 93)]
+
+    _load(journal, captured_at=captured_at)
+
+    assert journal.conn.execute(entries).fetchall() == before
+    assert journal.conn.execute("select count(*) from normalized_rows").fetchone()[0] == 93

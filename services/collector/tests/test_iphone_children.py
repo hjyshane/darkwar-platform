@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
+import pytest
+
+from dw_collector.iphone.__main__ import child_specs
 from dw_collector.iphone.children import RESTART_PAUSE_SECONDS, ChildGroup, ChildSpec
+from dw_collector.sync.__main__ import heartbeat_wanted
 
 
 class FakeProc:
@@ -90,3 +95,20 @@ def test_stop_terminates_every_running_child() -> None:
     rig.group.stop()
 
     assert all(p.terminated for p in rig.procs)
+
+
+@pytest.mark.parametrize(("setting", "beats"), [(None, False), ("0", False), ("1", True)])
+def test_the_phone_chain_leaves_the_heartbeat_to_the_pc(
+    monkeypatch: pytest.MonkeyPatch, setting: str | None, beats: bool
+) -> None:
+    monkeypatch.delenv("DW_SYNC_HEARTBEAT", raising=False)
+    assert heartbeat_wanted()  # dw-sync itself always reports
+
+    monkeypatch.delenv("DW_IPHONE_HEARTBEAT", raising=False)
+    if setting is not None:
+        monkeypatch.setenv("DW_IPHONE_HEARTBEAT", setting)
+    sync = next(s for s in child_specs(Path("c"), Path("j.db")) if s.name == "sync")
+    monkeypatch.setenv("DW_SYNC_HEARTBEAT", sync.env["DW_SYNC_HEARTBEAT"])
+
+    assert sync.env["DW_SQLITE_PATH"] == "j.db"
+    assert heartbeat_wanted() is beats

@@ -124,6 +124,11 @@ def heartbeat_loop(
         stop.wait(interval)
 
 
+def heartbeat_wanted() -> bool:
+    """Off only for a second chain that shares the id; see iphone/__main__.py."""
+    return os.environ.get("DW_SYNC_HEARTBEAT", "1").strip() != "0"
+
+
 def main() -> None:
     load_env_file()
     url = os.environ.get("SUPABASE_URL")
@@ -144,7 +149,9 @@ def main() -> None:
     # thread, own client, own journal connection - see heartbeat_loop.
     stop = threading.Event()
     collector_id = os.environ.get("DW_COLLECTOR_ID")
-    if collector_id:
+    if not heartbeat_wanted():
+        log.info("sync.heartbeat_off")
+    elif collector_id:
         beat_client = httpx.Client(
             base_url=url,
             headers={"apikey": key, "Authorization": f"Bearer {key}"},

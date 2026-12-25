@@ -15,14 +15,14 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from threading import Thread
 from urllib.parse import urlparse
 
 import pytest
 
-from dw_collector.desktop import capture, sidecar
+from dw_collector.desktop import capture, settings, sidecar
 from dw_collector.storage.journal import Journal
 from tests.test_protocol import ENVELOPE, _pcapng, _tcp_packet, frame
 
@@ -92,6 +92,12 @@ def _put_settings(url: str, payload: dict[str, object]) -> tuple[int, dict[str, 
             return response.status, json.loads(response.read())
     except urllib.error.HTTPError as exc:
         return exc.code, json.loads(exc.read())
+
+
+def _name_dumpcap(settings_path: Path) -> None:
+    """The settings file's own dumpcap, which no request can set."""
+    current = settings.load(settings_path, environ={})
+    settings.save(settings_path, replace(current, dumpcap_path="stub-dumpcap.exe"))
 
 
 def _post(url: str, path: str) -> tuple[int, dict[str, object]]:
@@ -252,6 +258,47 @@ def test_put_settings_saves_and_echoes_back_what_was_saved(
     assert on_disk["server_id"] == 581
 
 
+def test_put_settings_never_names_the_program_to_run(
+    settings_sidecar: _SidecarWithSettings,
+) -> None:
+    _name_dumpcap(settings_sidecar.settings_path)
+
+    status, body = _put_settings(settings_sidecar.url, {"dumpcapPath": "other.exe"})
+
+    assert status == 200
+    assert body["dumpcapPath"] == "stub-dumpcap.exe"
+    on_disk = json.loads(settings_sidecar.settings_path.read_text(encoding="utf-8"))
+    assert on_disk["dumpcap_path"] == "stub-dumpcap.exe"
+
+
+@pytest.mark.parametrize("method", ["GET", "PUT", "POST"])
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {"Host": "example.test"},
+        {"Host": "127.0.0.1:1"},
+        {"Host": ""},
+        {"Origin": "https://example.test"},
+        {"Origin": "null"},
+    ],
+)
+def test_a_request_the_desktop_app_would_not_send_is_refused(
+    settings_sidecar: _SidecarWithSettings, method: str, headers: dict[str, str]
+) -> None:
+    parsed = urlparse(settings_sidecar.url)
+    path = "/capture/start" if method == "POST" else "/settings"
+    conn = http.client.HTTPConnection(str(parsed.hostname), parsed.port, timeout=10)
+    try:
+        conn.request(method, path, body='{"serverId": 599}', headers=headers)
+        response = conn.getresponse()
+        assert response.status == 403
+        assert response.getheader("Connection") == "close"
+        response.read()
+    finally:
+        conn.close()
+    assert not settings_sidecar.settings_path.exists()
+
+
 def test_put_settings_ignores_unknown_fields(settings_sidecar: _SidecarWithSettings) -> None:
     """A newer window must be able to talk to an older sidecar — the same
     reason `settings.load` ignores an unknown key from the file."""
@@ -375,7 +422,7 @@ def test_put_settings_rejects_a_missing_content_length(
     assert parsed.port is not None
     conn = http.client.HTTPConnection(parsed.hostname, parsed.port)
     try:
-        conn.putrequest("PUT", "/settings", skip_host=True)
+        conn.putrequest("PUT", "/settings")
         conn.endheaders()
         response = conn.getresponse()
         body = json.loads(response.read())
@@ -440,7 +487,7 @@ def test_a_refused_put_does_not_poison_the_next_request(base: str) -> None:
     # Case 2: no Content-Length at all — the "unknown length" path.
     conn = http.client.HTTPConnection(parsed.hostname, parsed.port)
     try:
-        conn.putrequest("PUT", "/settings", skip_host=True)
+        conn.putrequest("PUT", "/settings")
         conn.endheaders()
         refusal = conn.getresponse()
         assert refusal.status == 400
@@ -1469,9 +1516,10 @@ def test_capture_start_refuses_when_dumpcap_cannot_be_found(
 def test_capture_start_refuses_an_empty_capture_directory(
     capture_sidecar: _SidecarWithSettings,
 ) -> None:
+    _name_dumpcap(capture_sidecar.settings_path)
     _put_settings(
         capture_sidecar.url,
-        {"interface": r"\Device\NPF_test", "dumpcapPath": "stub-dumpcap.exe"},
+        {"interface": r"\Device\NPF_test"},
     )
     status, body = _post(capture_sidecar.url, "/capture/start")
     assert status == 400
@@ -1495,12 +1543,12 @@ def test_capture_start_never_spawns_on_a_refused_configuration(
 def test_capture_start_status_stop_round_trip(
     capture_sidecar: _SidecarWithSettings, tmp_path: Path
 ) -> None:
+    _name_dumpcap(capture_sidecar.settings_path)
     _put_settings(
         capture_sidecar.url,
         {
             "interface": r"\Device\NPF_test",
             "captureDir": str(tmp_path / "captures"),
-            "dumpcapPath": "stub-dumpcap.exe",
         },
     )
 
@@ -1596,12 +1644,12 @@ def test_closing_stdin_stops_the_capture_supervisor_too(tmp_path: Path) -> None:
         port = int(announced.removeprefix("PORT "))
         base = f"http://127.0.0.1:{port}"
 
+        _name_dumpcap(journal_path.with_name("settings.json"))
         _put_settings(
             base,
             {
                 "interface": r"\Device\NPF_test",
                 "captureDir": str(tmp_path / "captures"),
-                "dumpcapPath": "stub-dumpcap.exe",
             },
         )
         status, body = _post(base, "/capture/start")
@@ -1696,12 +1744,12 @@ def test_capture_start_ingests_a_ready_capture_end_to_end(
     capture_dir.mkdir()
     _write_ready_capture(capture_dir / "cap_00001.pcapng")
 
+    _name_dumpcap(capture_sidecar.settings_path)
     _put_settings(
         capture_sidecar.url,
         {
             "interface": r"\Device\NPF_test",
             "captureDir": str(capture_dir),
-            "dumpcapPath": "stub-dumpcap.exe",
             "gamePort": _END_TO_END_GAME_PORT,
         },
     )
@@ -1750,12 +1798,12 @@ def test_capture_start_creates_the_journal_when_it_does_not_exist_yet(
     Thread(target=httpd.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{httpd.server_address[1]}"
     try:
+        _name_dumpcap(settings_path)
         _put_settings(
             url,
             {
                 "interface": r"\Device\NPF_test",
                 "captureDir": str(capture_dir),
-                "dumpcapPath": "stub-dumpcap.exe",
                 "gamePort": _END_TO_END_GAME_PORT,
             },
         )
@@ -1795,12 +1843,12 @@ def test_put_settings_journal_path_change_does_not_affect_a_running_capture(
     capture_dir.mkdir()
     _write_ready_capture(capture_dir / "cap_00001.pcapng")
 
+    _name_dumpcap(capture_sidecar.settings_path)
     _put_settings(
         capture_sidecar.url,
         {
             "interface": r"\Device\NPF_test",
             "captureDir": str(capture_dir),
-            "dumpcapPath": "stub-dumpcap.exe",
             "gamePort": _END_TO_END_GAME_PORT,
         },
     )
