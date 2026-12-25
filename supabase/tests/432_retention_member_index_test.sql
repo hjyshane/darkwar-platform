@@ -4,6 +4,9 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(9);
 
+-- CI's database runs the real cron: a tick may have finished every table already.
+delete from internal.retention_state;
+
 select has_index('public', 'alliance_member_snapshots', 'alliance_member_snapshots_member_captured_idx',
   array['alliance_id', 'game_uid', 'captured_at'], 'a member''s newer reading has an index');
 

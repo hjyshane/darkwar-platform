@@ -5,6 +5,9 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(12);
 
+-- CI's database runs the real cron: a tick may have finished every table already.
+delete from internal.retention_state;
+
 -- The seed's roster is dated 2026-07-27. It crossed the 3-month line on 2026-10-27 and
 -- began to count as purgeable, so these totals drifted from the rows below with the
 -- calendar. The test is about its own rows; clear the seed's (rolled back with the rest).
