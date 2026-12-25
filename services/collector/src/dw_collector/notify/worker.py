@@ -90,9 +90,6 @@ DATABASE_OWNED = (
     "new_signup",
     "schedule_reminder",
     "disk_high",
-    # A failed cron job or detector, and rows a collector could not deliver (0433).
-    "job_failed",
-    "sync_rejected",
     "shield_alert",
     "gift_key_expired",
     "gift_key_expired_officers",
@@ -100,6 +97,9 @@ DATABASE_OWNED = (
     # A message test (0410) is posted by the database in the call that queues it;
     # dw-notify must leave it alone, or a test could post twice.
     "message_test",
+    # A failed cron job or detector, and rows a collector could not deliver (0433).
+    "job_failed",
+    "sync_rejected",
 )
 # How long a collector may go without checking in before it is announced.
 #
