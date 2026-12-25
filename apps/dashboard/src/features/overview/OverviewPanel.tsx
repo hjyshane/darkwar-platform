@@ -5,6 +5,7 @@ import { getActiveAlliance } from '../../lib/activeAlliance';
 import { fetchAllianceSetting } from '../../lib/allianceSetting';
 import { useIsCommunity } from '../../lib/communityAccess';
 import { compactNumber } from '../../lib/compactNumber';
+import { fetchAllPages } from '../../lib/fetchAllPages';
 import { FormulaError, evaluateFormula, parseFormula } from '../../lib/formula';
 import { rich, useT } from '../../lib/i18n';
 import {
@@ -111,21 +112,30 @@ export async function fetchSummary(): Promise<OverviewSummary> {
   const known = players ?? [];
   const current = inRoster.size === 0 ? known : known.filter((row) => inRoster.has(row.player_id));
 
-  const { data: presence, error: presenceError } = await supabase
-    .from('player_presence')
-    .select('player_id, online_state');
-  if (presenceError) {
-    throw new Error(`presence query failed: ${presenceError.message}`);
-  }
-
-  const { data: contributions, error: contributionError } = await supabase
-    .from('player_contributions')
-    .select(
-      'player_id, daily_donation_score, weekly_donation_score, duel_daily_score, duel_weekly_score, duel_round_score',
-    );
-  if (contributionError) {
-    throw new Error(`contribution query failed: ${contributionError.message}`);
-  }
+  // Both tables can hold more people than today's roster, so
+  // they are read in pages: past 1,000 rows one request would drop people.
+  const [presence, contributions] = await Promise.all([
+    fetchAllPages((from, to) =>
+      supabase
+        .from('player_presence')
+        .select('player_id, online_state')
+        .order('player_id')
+        .range(from, to),
+    ).catch((error: Error) => {
+      throw new Error(`presence query failed: ${error.message}`);
+    }),
+    fetchAllPages((from, to) =>
+      supabase
+        .from('player_contributions')
+        .select(
+          'player_id, daily_donation_score, weekly_donation_score, duel_daily_score, duel_weekly_score, duel_round_score',
+        )
+        .order('player_id')
+        .range(from, to),
+    ).catch((error: Error) => {
+      throw new Error(`contribution query failed: ${error.message}`);
+    }),
+  ]);
 
   const memberIds = new Set(current.map((row) => row.player_id));
   const sum = (values: (number | null)[]) => {

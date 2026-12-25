@@ -1,5 +1,6 @@
 // Reading the participation report (0204) and writing typed attendance.
 
+import { fetchAllPages } from '../../lib/fetchAllPages';
 import { LOW_PARTICIPATION_PERCENT } from '../../lib/settings/registry';
 import { useSiteSetting } from '../../lib/settings/useSiteSetting';
 import { supabase } from '../../lib/supabase';
@@ -220,16 +221,21 @@ export async function fetchEventDays(kind: string): Promise<EventDay[]> {
  * day the event was held whether or not anyone declared it (0204), so the
  * recorder offers it beside the declared ones. */
 export async function fetchTickedDays(kind: string): Promise<string[]> {
-  const { data, error } = await supabase
-    .from('event_attendance')
-    .select('held_on')
-    .eq('kind', kind)
-    .order('held_on', { ascending: false })
-    .limit(1000);
-  if (error) {
+  // One row per member per day: 1,000 rows, all one request answers, is about
+  // ten days of a full alliance. The last two sort keys only keep pages stable.
+  const rows = await fetchAllPages((from, to) =>
+    supabase
+      .from('event_attendance')
+      .select('held_on')
+      .eq('kind', kind)
+      .order('held_on', { ascending: false })
+      .order('alliance_id')
+      .order('player_id')
+      .range(from, to),
+  ).catch((error: Error) => {
     throw new Error(`ticked days query failed: ${error.message}`);
-  }
-  return [...new Set((data ?? []).map((row) => row.held_on))];
+  });
+  return [...new Set(rows.map((row) => row.held_on))];
 }
 
 /** The days to offer for an event: declared and ticked, one entry per day,
