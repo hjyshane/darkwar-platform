@@ -3351,6 +3351,12 @@ export const ko: Catalog = {
   'Collector offline': '수집기 오프라인',
   'Phone tunnel address': '폰 터널 주소',
   'Database disk': '데이터베이스 디스크',
+  'Database job failed': '데이터베이스 작업 실패',
+  'Refused rows': '거부된 행',
+  'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
+    '데이터베이스의 예약 작업이나 알림 탐지기 하나가 가장 최근 실행에서 실패했어요. 10분마다 확인하고, 작업마다 하루에 한 번 보내요. 이 알림이 없으면 작업이 몇 주 동안 실패해도 사이트에서는 알 수 없어요.',
+  'Rows a collector sent that the database refused after every retry. They stay on the collector’s PC and are not sent again by themselves. One message a day for each collector while any are held.':
+    '수집기가 보냈지만 데이터베이스가 재시도 끝까지 거부한 행이에요. 수집기 PC에 남아 있고 저절로 다시 보내지는 않아요. 남아 있는 동안 수집기마다 하루에 한 번 보내요.',
   'The wording of this message is fixed.': '이 메시지의 문구는 바꿀 수 없어요.',
   'The game server moved to an address the phone’s WireGuard tunnel does not carry. The game keeps working, but nothing is collected from the phone until the new address is added; the message says what to enter. Checked every few minutes, one message per new address.':
     '게임 서버가 폰의 WireGuard 터널에 없는 주소로 옮겨 갔어요. 게임은 계속 되지만, 새 주소를 넣을 때까지 폰에서는 아무것도 수집되지 않아요. 무엇을 넣을지는 메시지에 나와요. 몇 분마다 확인하고, 새 주소마다 한 번만 보내요.',

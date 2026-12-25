@@ -79,6 +79,10 @@ create function storage.foldername(name text) returns text[] language sql immuta
 
 create function cron.schedule(job_name text, schedule text, command text)
   returns bigint language sql as $$ select 0::bigint $$;
+-- The columns of pg_cron's own tables that 0433 reads.
+create table cron.job (jobid bigint primary key, schedule text, command text, jobname text);
+create table cron.job_run_details (jobid bigint, runid bigint primary key, status text,
+  return_message text, start_time timestamptz, end_time timestamptz);
 create function cron.unschedule(job_name text) returns boolean language sql as $$ select true $$;
 
 -- What the CLI stack's migration role hands out by default, and the thing

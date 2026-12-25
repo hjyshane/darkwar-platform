@@ -3376,6 +3376,12 @@ export const tr: Catalog = {
   'Collector offline': 'Toplayıcı çevrimdışı',
   'Phone tunnel address': 'Telefon tüneli adresi',
   'Database disk': 'Veritabanı diski',
+  'Database job failed': 'Veritabanı görevi başarısız',
+  'Refused rows': 'Reddedilen satırlar',
+  'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
+    'Veritabanındaki zamanlanmış bir görev ya da bir uyarı algılayıcısı son çalışmasında başarısız oldu. On dakikada bir denetlenir, her biri için günde bir mesaj gönderilir. Bu olmadan bir görev haftalarca başarısız olabilir ve sitede hiçbir şey görünmez.',
+  'Rows a collector sent that the database refused after every retry. They stay on the collector’s PC and are not sent again by themselves. One message a day for each collector while any are held.':
+    'Bir toplayıcının gönderdiği ve veritabanının tüm denemelerden sonra reddettiği satırlar. Toplayıcının bilgisayarında kalır ve kendiliğinden yeniden gönderilmez. Kaldıkları sürece her toplayıcı için günde bir mesaj.',
   'The wording of this message is fixed.': 'Bu mesajın metni sabittir.',
   'The game server moved to an address the phone’s WireGuard tunnel does not carry. The game keeps working, but nothing is collected from the phone until the new address is added; the message says what to enter. Checked every few minutes, one message per new address.':
     'Oyun sunucusu, telefonun WireGuard tünelinin taşımadığı bir adrese taşındı. Oyun çalışmaya devam eder, ama yeni adres eklenene kadar telefondan hiçbir şey toplanmaz; ne girileceği mesajda yazar. Birkaç dakikada bir kontrol edilir, her yeni adres için bir mesaj gönderilir.',
