@@ -38,7 +38,13 @@ param(
 
 # Rotation, min-age and poll. Worst case is their sum, plus the sync loop:
 #
-#   15 + 5 + 10 = 30s
+#   15 + 20 + 10 = 45s
+#
+# MIN-AGE MUST BE LONGER THAN THE ROTATION. dumpcap buffers what it writes, so
+# the open file's mtime can stand still for as long as traffic is light: at
+# min-age 5 a file still being written looked finished, was read, and was
+# marked done without the login that followed. Older than one whole rotation
+# means dumpcap has moved on to the next file.
 #
 # ONE SET OF TIMINGS, NOT TWO. These used to be the "sweep" half of a toggle,
 # with 60/20/30 as the everyday default, on the assumption that running fast
@@ -60,7 +66,7 @@ param(
 # so the rotation period is the floor on staleness. Capture is one socket and
 # commands are inside the stream, so there is no way to make map traffic
 # specifically faster - the floor is shared by everything.
-$timings = @{ Rotation = 15; MinAge = 5; Poll = 10; Files = 5760 }
+$timings = @{ Rotation = 15; MinAge = 20; Poll = 10; Files = 5760 }
 # 5760 files at 15s is a day of history, the same day the old 1440 at 60s
 # held. Losing that is how a fast rotation silently costs the previous day's
 # capture, which is not a trade anybody asked for.
@@ -300,9 +306,8 @@ $tasks = @(
         Name = 'DarkWar-Ingest'
         Exe  = $uv
         # Poll and min-age both cut to match the 60s ring. min-age is what
-        # keeps the file dumpcap is still writing out of the reader; 20s is
-        # comfortably past a rotation without adding a minute of lag.
-        # Worst case: 60 (rotation) + 20 (min-age) + 30 (poll) = 110s.
+        # keeps the file dumpcap is still writing out of the reader, so it
+        # stays above the rotation; see $timings.
         #
         # --follow-login-server: dumpcap takes every BlueStacks instance on
         # the adapter, so one file carries several accounts. Each TCP
