@@ -22,6 +22,8 @@ export function eventLabel(t: Translate, event: string): string {
     sync_stalled: t('Collector offline'),
     phone_relay: t('Phone tunnel address'),
     disk_high: t('Database disk'),
+    job_failed: t('Database job failed'),
+    sync_rejected: t('Refused rows'),
     test: t('Channel test'),
     message_test: t('Message test'),
   };
@@ -93,6 +95,14 @@ export function deliveryNote(t: Translate, event: string): string | null {
     case 'disk_high':
       return t(
         'The database passed 7.5 GB of its 8 GB disk. Checked once a day, after the retention pass, and repeated each day while it stays over. Deleting rows does not lower the size until the tables are rewritten — see the retention runbook.',
+      );
+    case 'job_failed':
+      return t(
+        'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.',
+      );
+    case 'sync_rejected':
+      return t(
+        'Rows a collector sent that the database refused after every retry. They stay on the collector’s PC and are not sent again by themselves. One message a day for each collector while any are held.',
       );
     case 'data_stalled':
       return t(

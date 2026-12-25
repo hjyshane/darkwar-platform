@@ -3273,6 +3273,12 @@ export const zh: Catalog = {
   'Collector offline': '采集器离线',
   'Phone tunnel address': '手机隧道地址',
   'Database disk': '数据库磁盘',
+  'Database job failed': '数据库任务失败',
+  'Refused rows': '被拒绝的行',
+  'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
+    '数据库中的某个定时任务或某个提醒检测器最近一次运行失败。每十分钟检查一次，每个任务每天一条消息。没有这条提醒，任务可能连续失败数周而网站上毫无迹象。',
+  'Rows a collector sent that the database refused after every retry. They stay on the collector’s PC and are not sent again by themselves. One message a day for each collector while any are held.':
+    '采集器发送后，数据库在所有重试之后仍然拒绝的行。它们留在采集器的电脑上，不会自动重新发送。只要还有未处理的行，每个采集器每天一条消息。',
   'The wording of this message is fixed.': '这条消息的文字是固定的。',
   'The game server moved to an address the phone’s WireGuard tunnel does not carry. The game keeps working, but nothing is collected from the phone until the new address is added; the message says what to enter. Checked every few minutes, one message per new address.':
     '游戏服务器换到了手机 WireGuard 隧道未包含的地址。游戏照常运行，但在添加新地址之前，不会从手机采集任何数据；消息会说明要填写什么。每隔几分钟检查一次，每个新地址只发一条消息。',

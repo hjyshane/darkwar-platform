@@ -538,6 +538,14 @@ const DISCORD_CATALOG = [
   ['data_stalled', 'collector', ['title', 'body', 'collector', 'since'], 'Collection stopped', 120],
   ['sync_stalled', 'database', ['title', 'body', 'collector', 'since'], 'Collection stopped', 130],
   ['disk_high', 'database', ['title', 'body', 'size', 'limit'], 'Database is nearly full', 140],
+  ['job_failed', 'database', ['title', 'body', 'job', 'error'], 'Database job failed', 150],
+  [
+    'sync_rejected',
+    'database',
+    ['title', 'body', 'collector', 'count'],
+    'Rows the site refused',
+    160,
+  ],
 ].map(([event, sender, placeholders, sampleTitle, order]) => ({
   event,
   sender,

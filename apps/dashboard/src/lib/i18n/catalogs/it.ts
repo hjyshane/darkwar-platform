@@ -3410,6 +3410,12 @@ export const it: Catalog = {
   'Collector offline': 'Raccoglitore offline',
   'Phone tunnel address': 'Indirizzo del tunnel del telefono',
   'Database disk': 'Disco del database',
+  'Database job failed': 'Operazione del database non riuscita',
+  'Refused rows': 'Righe rifiutate',
+  'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
+    'Un’operazione pianificata del database, o un rilevatore di avvisi, non è riuscita nell’ultima esecuzione. Controllo ogni dieci minuti, un messaggio al giorno per ciascuna. Senza, un’operazione può fallire per settimane senza che il sito lo mostri.',
+  'Rows a collector sent that the database refused after every retry. They stay on the collector’s PC and are not sent again by themselves. One message a day for each collector while any are held.':
+    'Righe inviate da un collettore che il database ha rifiutato dopo tutti i tentativi. Restano sul PC del collettore e non vengono reinviate da sole. Un messaggio al giorno per collettore finché ce ne sono.',
   'The wording of this message is fixed.': 'Il testo di questo messaggio è fisso.',
   'The game server moved to an address the phone’s WireGuard tunnel does not carry. The game keeps working, but nothing is collected from the phone until the new address is added; the message says what to enter. Checked every few minutes, one message per new address.':
     'Il server di gioco si è spostato a un indirizzo che il tunnel WireGuard del telefono non copre. Il gioco continua a funzionare, ma dal telefono non si raccoglie nulla finché non si aggiunge il nuovo indirizzo; il messaggio dice cosa inserire. Controllato ogni pochi minuti, un messaggio per ogni nuovo indirizzo.',

@@ -90,6 +90,9 @@ DATABASE_OWNED = (
     "new_signup",
     "schedule_reminder",
     "disk_high",
+    # A failed cron job or detector, and rows a collector could not deliver (0433).
+    "job_failed",
+    "sync_rejected",
     "shield_alert",
     "gift_key_expired",
     "gift_key_expired_officers",
