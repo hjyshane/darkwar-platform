@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Iterator
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
@@ -12,6 +13,7 @@ import pytest
 import typer
 from typer.testing import CliRunner
 
+from dw_collector.cloud.schedule import Schedule
 from dw_collector.jobs.executor import RoutineExecutor
 from dw_collector.models import Observation
 from dw_collector.storage.journal import Journal
@@ -154,3 +156,25 @@ def test_a_scan_with_nothing_stale_touches_no_screen(
     result = CliRunner().invoke(cli.app, argv)
     assert result.exit_code == 0, result.output
     assert "579: read whole" in result.output
+    with closing(Schedule(tmp_path / "auto-collector.db")) as kept:
+        assert kept.last_runs()["scan:map-scan"][1:] == (True, "read a short while ago")
+
+
+@pytest.mark.parametrize(
+    ("error", "said"),
+    [
+        (cli._StoppedError("580 3/120"), "580 3/120"),
+        (AdbGuardError("no device"), "no device"),
+        (typer.Exit(code=1), ""),
+    ],
+)
+def test_the_control_program_is_told_why_a_scan_failed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, error: Exception, said: str
+) -> None:
+    monkeypatch.setenv("DW_SQLITE_PATH", str(tmp_path / "live.db"))
+    with pytest.raises(type(error)), cli._recorded("camp") as run:
+        run.began()
+        raise error
+    with closing(Schedule(tmp_path / "auto-collector.db")) as kept:
+        assert kept.last_runs()["scan:camp"][1:] == (False, said)
+        assert kept._db.execute("select count(*) from running").fetchone() == (0,)

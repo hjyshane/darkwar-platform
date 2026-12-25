@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import base64
+import sqlite3
 import subprocess
 from dataclasses import replace
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
+from dw_collector.cloud import schedule as schedule_mod
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.control import model
 from dw_collector.control.model import InputError
@@ -177,8 +179,149 @@ def test_without_windows_tasks_the_scans_say_when_they_come_round(tmp_path: Path
         row = next(r for r in rows if r.job.name == "camp")
         return row.timetable, row.upcoming
 
-    assert when(True) == ("기본 (Windows 작업)", "")
-    assert when(False) == ("기본 (480분마다)", "곧")
+    assert when(True) == ("Windows 작업의 시각", "")
+    assert when(False) == ("8시간마다", "곧")
+
+
+def test_a_scan_shows_when_its_windows_task_comes(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    registered = {
+        "DarkWar-MapScan": ("2026-12-23T00:03:00", "PT1H"),
+        "DarkWar-ChoreCamp": ("2026-12-23T01:14:00", "PT8H"),
+        "DarkWar-ChoreRankings": ("2026-12-22T20:45:00", "P1D"),
+        "DarkWar-ChoreTrucks": ("2026-12-22T00:14:00", "PT0S"),
+    }
+
+    def answer(argv: list[str], **_: object) -> subprocess.CompletedProcess[bytes]:
+        start, every = registered.get(argv[3], ("", ""))
+        xml = f"<StartBoundary>{start}</StartBoundary><Interval>{every}</Interval>"
+        return subprocess.CompletedProcess(argv, 0 if start else 1, xml.encode("utf-16"), b"")
+
+    monkeypatch.setattr(model.subprocess, "run", answer)
+    slots = model.slots()
+    assert set(slots) == {"map-scan", "camp", "rankings"}
+    history = model.History(tmp_path, "collector")
+    rows = {
+        r.job.name: r for r in model.rows(Settings(), "collector", history, None, NOW, slots=slots)
+    }
+    assert [(rows[n].timetable, rows[n].upcoming) for n in ("map-scan", "camp", "rankings")] == [
+        ("매시 03분", "12:03"),
+        ("01:14부터 8시간마다", "17:14"),
+        ("매일 20:45", "20:45"),
+    ]
+
+
+def test_every_job_says_what_it_does_and_when() -> None:
+    script = model.COLLECTOR_DIR.parents[1] / "scripts" / "windows" / "register-chores.ps1"
+    registered = script.read_text(encoding="utf-8")
+    for job in JOBS.values():
+        assert len(job.about) > 15, job.name
+        assert job.when or job.is_scan, job.name
+        assert not job.is_scan or f"Name = '{job.task}'" in registered, job.name
+
+
+def test_the_kill_day_scan_shows_its_day(tmp_path: Path) -> None:
+    history = model.History(tmp_path, "collector")
+
+    def due(now: datetime) -> datetime | None:
+        rows = model.rows(Settings(), "collector", history, None, now)
+        return next(r for r in rows if r.job.name == "duel_scan").due
+
+    starts = model.kill_day(NOW)
+    assert starts.astimezone(UTC) == datetime(2026, 12, 26, 2, tzinfo=UTC)
+    assert due(NOW) == starts
+    during = starts + timedelta(hours=3)
+    assert due(during) == during
+
+
+# -- the queue and the log ---------------------------------------------------------------
+
+
+def test_the_queue_has_what_runs_then_what_is_due_then_what_comes(tmp_path: Path) -> None:
+    at = NOW.timestamp()
+    schedule = Schedule(tmp_path / "auto-collector.db")
+    schedule.succeeded("mail_claim", at, 3600)
+    schedule.succeeded("vip_claim", at, 600)
+    schedule.succeeded("alliance_help", at, -60)
+    schedule.started("radar_events", at - 30)
+    history = model.History(tmp_path, "collector")
+    assert history.running(NOW) == {}  # nobody has the screen: it was killed
+    lock = sqlite3.connect(tmp_path / "chores.lock.db", isolation_level=None)
+    lock.execute("BEGIN EXCLUSIVE")
+    running = history.running(NOW)
+    assert history.running(NOW + timedelta(hours=1)) == {}
+    lock.close()
+    rows = [
+        r
+        for r in model.rows(Settings(), "collector", history, None, NOW)
+        if r.job.name in ("mail_claim", "vip_claim", "alliance_help", "radar_events")
+    ]
+    lines = model.queue(rows, running, NOW)
+    assert [(line.state, line.label, line.when) for line in lines] == [
+        ("실행 중", "레이더", "11:59부터"),
+        ("차례 대기", "연맹 도움", ""),
+        ("예정", "VIP 상자", "12:10"),
+        ("예정", "우편", "13:00"),
+    ]
+
+
+def test_the_log_folds_the_same_ending_and_names_it(tmp_path: Path) -> None:
+    schedule = Schedule(tmp_path / "auto-farm.db")
+    at = NOW.timestamp()
+    schedule.record("alliance_help", at, ok=True, detail="helped")
+    for minute in (1, 3, 5):
+        schedule.record("alliance_help", at + 60 * minute, ok=True, detail="nobody is asking")
+        schedule.record("map:566", at + 60 * minute + 1, ok=False, detail=f"lost {minute}")
+    log = model.History(tmp_path, "farm").log()
+    assert [(model.label_of(r.name), r.ending, r.times) for r in log] == [
+        ("지도 스캔 566", "실패 lost 5", 1),
+        ("연맹 도움", "완료 도움 요청 없음", 3),
+        ("지도 스캔 566", "실패 lost 3", 1),
+        ("지도 스캔 566", "실패 lost 1", 1),
+        ("연맹 도움", "완료 도움을 누름", 1),
+    ]
+    assert log[1].at == NOW + timedelta(minutes=5)
+
+
+def test_the_log_does_not_grow_for_ever(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(schedule_mod, "LOG_KEEPS", 10)
+    schedule = Schedule(tmp_path / "auto-farm.db")
+    for n in range(20):
+        schedule.record("a", float(n), ok=True, detail=str(n))
+    log = model.History(tmp_path, "farm").log()
+    assert [run.detail for run in log] == [str(n) for n in range(19, 9, -1)]
+
+
+def test_what_repeats_does_not_push_the_rest_out(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(schedule_mod, "LOG_KEEPS", 10)
+    schedule = Schedule(tmp_path / "auto-farm.db")
+    schedule.record("rare", 0.0, ok=False, detail="once")
+    for n in range(1, 31):
+        schedule.record("a", float(n), ok=True, detail="same")
+        schedule.record("b", float(n), ok=True, detail="same")
+    log = model.History(tmp_path, "farm").log()
+    assert [(run.name, run.times) for run in log] == [("b", 30), ("a", 30), ("rare", 1)]
+
+
+def test_what_is_said_in_korean_is_still_said_by_the_routines() -> None:
+    worker = model.COLLECTOR_DIR / "src" / "dw_collector" / "ui_worker"
+    code = "".join(p.read_text(encoding="utf-8") for p in worker.glob("*.py"))
+    # SQLite's own words, when the screen's lock is taken.
+    unsaid = {said for said in model.SAID if f'"{said}"' not in code}
+    assert unsaid == {"database is locked"}
+
+
+def test_a_column_sorts_by_what_it_means_and_empty_cells_stay_last() -> None:
+    main = pytest.importorskip("dw_collector.control.__main__")
+    lines = [
+        main.Line(key, (key,), (when,))
+        for key, when in (("b", NOW), ("none", None), ("a", NOW - timedelta(days=1)))
+    ]
+    assert [line.key for line in main.in_order(lines, 0, False)] == ["a", "b", "none"]
+    assert [line.key for line in main.in_order(lines, 0, True)] == ["b", "a", "none"]
 
 
 def test_the_buttons_start_the_same_commands_as_the_tasks() -> None:

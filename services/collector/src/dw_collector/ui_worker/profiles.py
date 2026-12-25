@@ -277,9 +277,13 @@ class ProgramOpen:
 
 
 def program_open(folder: Path) -> bool:
-    """Whether a control program is open. Looking is shared, so two runs that
-    look at once do not take each other for it."""
-    path = folder / OPEN_LOCK
+    """Whether a control program is open."""
+    return held(folder / OPEN_LOCK)
+
+
+def held(path: Path) -> bool:
+    """Whether somebody has this lock. Looking is shared, so two that look at
+    once do not take each other for the holder."""
     if not path.exists():
         return False
     try:

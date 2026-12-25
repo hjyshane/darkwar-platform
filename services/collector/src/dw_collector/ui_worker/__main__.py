@@ -18,7 +18,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -1172,19 +1172,49 @@ def _switched_on(name: str, now: bool) -> bool:
     return False
 
 
+class _StoppedError(typer.Exit):
+    """Ends the command as a failure, and says why in the control program."""
+
+    def __init__(self, why: str) -> None:
+        super().__init__(code=1)
+        self.why = why
+
+
+class _Run:
+    """One scan in the schedule file, for the control program to show."""
+
+    def __init__(self, path: Path, name: str) -> None:
+        self.path, self.name = path, name
+        #: What came of it, in a few words.
+        self.detail = ""
+
+    def began(self) -> None:
+        """To be called once the scan has the screen."""
+        with closing(Schedule(self.path)) as history:
+            history.started(self.name, time.time())
+
+    def ended(self, *, ok: bool) -> None:
+        with closing(Schedule(self.path)) as history:
+            history.record(self.name, time.time(), ok=ok, detail=self.detail)
+
+
 @contextmanager
-def _recorded(name: str) -> Iterator[None]:
+def _recorded(name: str) -> Iterator[_Run]:
     """Keep how a scan ended, for the control program to show."""
-    ok = False
+    run, ok = _Run(profiles.state_dir() / f"auto-{_window()}.db", f"scan:{name}"), False
     try:
-        yield
+        yield run
         ok = True
+    except _StoppedError as exc:
+        run.detail = exc.why
+        raise
+    except typer.Exit:
+        raise
+    except Exception as exc:
+        run.detail = str(exc)
+        raise
     finally:
-        history = Schedule(profiles.state_dir() / f"auto-{_window()}.db")
-        try:
-            history.record(f"scan:{name}", time.time(), ok=ok, detail="")
-        finally:
-            history.close()
+        run.ended(ok=ok)
 
 
 @app.command()
@@ -1230,9 +1260,13 @@ def chore(
     state_dir = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db")).parent
     state_dir.mkdir(parents=True, exist_ok=True)
     try:
-        with _recorded(name), _one_chore_at_a_time(_screen_lock(state_dir), CHORE_LOCK_SECONDS):
+        with (
+            _recorded(name) as run,
+            _one_chore_at_a_time(_screen_lock(state_dir), CHORE_LOCK_SECONDS),
+        ):
+            run.began()
             _wait_for_idle(wait_for_idle_seconds)
-            _do_chore(client, name, state_dir, shots or state_dir / "ui-shots", enable)
+            run.detail = _do_chore(client, name, state_dir, shots or state_dir / "ui-shots", enable)
     except sqlite3.OperationalError as exc:
         typer.echo(f"STOPPED: another chore has the screen, or the state files: {exc}", err=True)
         raise typer.Exit(code=1) from exc
@@ -1311,17 +1345,19 @@ def map_scan(
     journal = _open_journal(db)
     try:
         with (
-            _recorded("map-scan"),
+            _recorded("map-scan") as run,
             _one_chore_at_a_time(_screen_lock(state_dir), CHORE_LOCK_SECONDS),
         ):
+            run.began()
             fresh = _fresh_servers(journal, wanted, skip_fresh_minutes)
             for server in fresh:
                 typer.echo(f"  --   {server}: read whole within {skip_fresh_minutes:.0f} min")
             wanted = [server for server in wanted if server not in fresh]
             if not wanted:
+                run.detail = "read a short while ago"
                 return
             with _scan_watch(wait_for_idle_seconds) as in_use:
-                _do_map_scan(
+                run.detail = _do_map_scan(
                     client, wanted, journal, state_dir / "ui-shots", verify_seconds, in_use
                 )
     except sqlite3.OperationalError as exc:
@@ -1355,7 +1391,7 @@ def _do_map_scan(
     shots: Path,
     verify_seconds: float,
     in_use: Callable[[], str | None],
-) -> None:
+) -> str:
     from dw_collector.ui_worker import goto as goto_mod
     from dw_collector.ui_worker.chores import GRACE, ChoreScreen, InUseError, OutOfTimeError
     from dw_collector.ui_worker.goto_screen import ScreenError
@@ -1382,7 +1418,7 @@ def _do_map_scan(
         # Not even the way home: the screen is the player's now.
         screen.hands_off = True
         typer.echo(f"STOPPED: {exc}", err=True)
-        raise typer.Exit(code=1) from exc
+        raise _StoppedError(str(exc)) from exc
     finally:
         # Also after an adb error: the next macro expects the own server's map.
         screen.grant(GRACE)
@@ -1401,17 +1437,25 @@ def _do_map_scan(
         ) as exc:
             typer.echo(f"  FAIL return to the map: {exc}", err=True)
 
+    read = []
     for server in servers:
         total = len(places(server))
         lost = sum(1 for spot in missing if spot.server == server)
         typer.echo(f"  {'FAIL' if lost else 'ok  '} {server}: {total - lost}/{total} places read")
+        read.append(f"{server} {total - lost}/{total}")
     for problem in problems:
         typer.echo(f"  note {problem}")
     if behind:
         typer.echo("  the journal is behind: is capture running?", err=True)
     typer.echo(f"map-scan: {time.monotonic() - started:.0f}s")
     if missing or not home:
-        raise typer.Exit(code=1)
+        why = [*read, *problems]
+        if behind:
+            why.append("the journal is behind")
+        if not home:
+            why.append("not back on the map")
+        raise _StoppedError("; ".join(why))
+    return ", ".join(read)
 
 
 def _in_use() -> str | None:
@@ -1457,7 +1501,7 @@ def _wait_for_idle(seconds: float) -> None:
         while not (state := idle.contends()).is_idle:
             if time.monotonic() >= deadline:
                 typer.echo(f"still in use: {state.reason}", err=True)
-                raise typer.Exit(code=1)
+                raise _StoppedError(f"still in use: {state.reason}")
             time.sleep(5.0)
 
 
@@ -1494,14 +1538,14 @@ def _unread(journal: Journal, done: list[str], mark: int, since: datetime) -> li
     ]
 
 
-def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable: bool) -> None:
+def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable: bool) -> str:
     from dw_collector.ui_worker.chores import ChoreScreen, run_chore
     from dw_collector.ui_worker.reads import ARRIVALS, COMMANDS, with_siege_check
 
     free = _free_seconds(datetime.now())
     if free < CHORE_MIN_SECONDS:
         typer.echo("too close to the hourly scan macro (:03 to :13); not starting", err=True)
-        raise typer.Exit(code=1)
+        raise _StoppedError("too close to the hourly map scan")
 
     screen = ChoreScreen(client, shots=shots, budget=min(CHORE_BUDGET_SECONDS, free))
     steps = [step for step, _ in COMMANDS[name]]
@@ -1549,8 +1593,11 @@ def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable
     for note in unread:
         typer.echo(f"  FAIL {note}", err=True)
     typer.echo(f"{name}: {time.monotonic() - started:.0f}s")
-    if off or unread or not all(item.ok for item in outcomes):
-        raise typer.Exit(code=1)
+    wrong = [f"{step} is switched off" for step in sorted(off)]
+    wrong += [f"{item.name}: {item.detail}" for item in outcomes if not item.ok]
+    if wrong or unread:
+        raise _StoppedError("; ".join([*wrong, *unread]))
+    return "; ".join(item.detail for item in outcomes)
 
 
 #: This program again, for another window or a scan.
@@ -1780,6 +1827,7 @@ def _do_auto(
         if why is not None:
             game_client.restart(client)
             history.succeeded("_restart", now.timestamp(), 0.0)
+            history.record("restart", time.time(), ok=True, detail=why)
             typer.echo(f"  ok   restarted the game: {why}")
             return None, True
         budget = AUTO_BUDGET_SECONDS
@@ -1797,11 +1845,11 @@ def _do_auto(
             typer.echo(f"STOPPED: {exc}")
             return None, True
         finally:
+            history.nothing_runs()
             if turn.state.energy is not None and turn.state.energy != state.energy:
                 account_state.remember_energy(kept, turn.state.energy, datetime.now(UTC))
         for item in outcomes:
             typer.echo(f"  {'ok  ' if item.ok else 'FAIL'} {whose}{item.name}: {item.detail}")
-            history.record(item.name, time.time(), ok=item.ok, detail=item.detail)
         if outcomes:
             # The chores and the scan expect the map, also after a run cut short.
             screen.grant(GRACE)
@@ -1926,11 +1974,13 @@ def _duel_map(
     from dw_collector.ui_worker.map_scan import go_home, scan
 
     problems: list[str] = []
+    ended = "stopped"
     with (
         _one_chore_at_a_time(_screen_lock(state_dir), 5.0),
         _scan_watch(20.0) as in_use,
     ):
         started, began = time.monotonic(), time.time()
+        history.started(f"map:{server}", began)
         screen = ChoreScreen(
             client, shots=state_dir / "ui-shots", budget=DUEL_MAP_BUDGET, in_use=in_use
         )
@@ -1940,12 +1990,16 @@ def _duel_map(
                 history.succeeded(f"_scan_began_{server}", began, 0.0)
             screen.grant(GRACE)
             go_home(screen)
+            ended = "; ".join(problems)
         except InUseError as exc:
             typer.echo(f"STOPPED: {exc}")
+            ended = str(exc)
             return "in use"
         except (ScreenError, OutOfTimeError) as exc:
             problems = [*problems, str(exc)]
+            ended = "; ".join(problems)
         finally:
+            history.record(f"map:{server}", time.time(), ok=not ended, detail=ended)
             # Also after a failure, or one bad map would keep the other from its turn.
             history.succeeded(f"_scan_{server}", time.time(), 0.0)
     # A chore that waits asks for the lock ten times a second.
