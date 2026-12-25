@@ -21,7 +21,8 @@ async function fetchGameSignIns(): Promise<GameSignInRow[]> {
  * Off until you turn it on, except the main character (0403): a character
  * linked here is not proof that whoever plays it is you (a shared farm, an
  * account sitter), and turning it on hands them this whole account. The main
- * character is on unless turned off, and off holds across scans. An account the
+ * character is on unless turned off, and off holds across scans; for officers
+ * and admins it too is off until turned on (0435). An account the
  * game made has no other way in, so its own character cannot be turned off. */
 export function GameSignInSetting() {
   const t = useT();
@@ -60,6 +61,9 @@ export function GameSignInSetting() {
       <p className="muted">
         {t(
           'Your main character is on unless you turn it off: scanning with it in the game signs in here.',
+        )}{' '}
+        {t(
+          'For officers and admins every character is off, the main one too, until you turn it on here.',
         )}
       </p>
       {data.length === 0 ? (

@@ -2586,6 +2586,8 @@ export const vi: Catalog = {
     'Tạo bằng trò chơi: luôn đăng nhập bằng trò chơi.',
   'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
     'Nhân vật chính của bạn được bật trừ khi bạn tắt: quét bằng nhân vật đó trong trò chơi sẽ đăng nhập vào đây.',
+  'For officers and admins every character is off, the main one too, until you turn it on here.':
+    'Với sĩ quan và quản trị viên, mọi nhân vật đều tắt, kể cả nhân vật chính, cho đến khi bạn bật tại đây.',
   'This account was made with the game: sign in with the game to open it.':
     'Tài khoản này được tạo bằng trò chơi: hãy đăng nhập bằng trò chơi để mở.',
   'Stay signed in': 'Duy trì đăng nhập',

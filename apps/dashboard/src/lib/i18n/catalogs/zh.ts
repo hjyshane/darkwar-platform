@@ -2516,6 +2516,8 @@ export const zh: Catalog = {
   'Made with the game: it signs in with the game, always.': '由游戏创建：始终用游戏登录。',
   'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
     '主角色默认开启，除非你关闭：在游戏中用它扫码即可登录这里。',
+  'For officers and admins every character is off, the main one too, until you turn it on here.':
+    '对于官员和管理员，所有角色（包括主角色）默认关闭，需要在这里手动开启。',
   'This account was made with the game: sign in with the game to open it.':
     '此账号由游戏创建：请用游戏登录来打开它。',
   'Stay signed in': '保持登录',

@@ -187,9 +187,14 @@ select throws_ok(
   $$ insert into public.app_users (user_id, role) values
        ('00000000-0000-4000-8000-000000404d01', 'member') $$,
   '42501', null, 'a merged account can never be given access again');
+-- The merge made E an officer, and an officer turns game sign-in on themselves
+-- (0435).
+select set_config('request.jwt.claims',
+  '{"sub": "00000000-0000-4000-8000-000000404d03"}', true);
+select public.set_game_sign_in(9404000000000001, true);
 select is(
   pg_temp.scan('00000000-0000-4000-8000-000000404f01', 9404000000000001),
-  'existing/00000000-0000-4000-8000-000000404d03', 'the next scan of the character opens E');
+  'existing/00000000-0000-4000-8000-000000404d03', 'once E turns it on, the next scan of the character opens E');
 
 set local role authenticated;
 select pg_temp.act_as('00000000-0000-4000-8000-000000404a01');

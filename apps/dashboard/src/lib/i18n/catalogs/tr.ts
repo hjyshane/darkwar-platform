@@ -2597,6 +2597,8 @@ export const tr: Catalog = {
     'Oyunla oluşturuldu: her zaman oyunla giriş yapar.',
   'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
     'Ana karakterin sen kapatmadıkça açıktır: oyunda onunla tarama yapmak burada giriş yapar.',
+  'For officers and admins every character is off, the main one too, until you turn it on here.':
+    'Yetkililer ve yöneticiler için ana karakter dahil tüm karakterler, sen burada açana kadar kapalıdır.',
   'This account was made with the game: sign in with the game to open it.':
     'Bu hesap oyunla oluşturuldu: açmak için oyunla giriş yapın.',
   'Stay signed in': 'Oturumu açık tut',

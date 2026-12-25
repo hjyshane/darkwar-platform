@@ -2572,6 +2572,8 @@ export const ko: Catalog = {
     '게임으로 만든 계정: 항상 게임으로 로그인해요.',
   'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
     '주 캐릭터는 끄지 않는 한 켜져 있어요. 게임에서 그 캐릭터로 스캔하면 여기로 로그인돼요.',
+  'For officers and admins every character is off, the main one too, until you turn it on here.':
+    '간부와 관리자는 주 캐릭터를 포함해 모든 캐릭터가 꺼져 있고, 여기서 직접 켜야 해요.',
   'This account was made with the game: sign in with the game to open it.':
     '게임으로 만든 계정이에요. 게임으로 로그인해서 여세요.',
   'Stay signed in': '로그인 상태 유지',
