@@ -5,6 +5,9 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(18);
 
+-- CI's database runs the real cron: a tick may have finished every table already.
+delete from internal.retention_state;
+
 insert into public.collectors (collector_id, name, status, version)
 values ('00000000-0000-4000-8000-0000000c0431', 'slices test', 'offline', 'test');
 
