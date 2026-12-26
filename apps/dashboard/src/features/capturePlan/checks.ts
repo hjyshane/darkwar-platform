@@ -95,10 +95,15 @@ function plannableSite(sites: SiteMap, id: number): Site | null {
   return site && isPlannable(site) ? site : null;
 }
 
+/** A pass lets a camp through once it has opened, if it is everybody's or the camp's own. */
+export function passOpen(pass: Pick<Site, 'camp' | 'opens'>, camp: Camp, day: number): boolean {
+  return pass.opens <= day && (pass.camp === null || pass.camp === camp);
+}
+
 /** The sites next to one on a day, open passes included. */
-function linksOf({ passes }: Context, site: Site, day: number): Set<number> {
+function linksOf({ input, passes }: Context, site: Site, day: number): Set<number> {
   const through = passes
-    .filter((pass) => pass.opens <= day && pass.near.includes(site.id))
+    .filter((pass) => passOpen(pass, input.camp, day) && pass.near.includes(site.id))
     .flatMap((pass) => pass.near);
   const links = new Set([...site.near, ...through]);
   links.delete(site.id);

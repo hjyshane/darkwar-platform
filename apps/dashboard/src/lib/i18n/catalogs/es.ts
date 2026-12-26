@@ -3990,4 +3990,27 @@ export const es: Catalog = {
   'Add the next season with its start date in Settings first.':
     'Primero añade en Ajustes la próxima temporada con su fecha de inicio.',
   'Could not load the seasons: {error}': 'No se pudieron cargar las temporadas: {error}',
+  'Outpost Lv.{level}': 'Puesto avanzado Lv.{level}',
+  'Fortress Lv.{level}': 'Fortaleza Lv.{level}',
+  'Judgment Altar': 'Altar del Juicio',
+  Pass: 'Paso',
+  Temple: 'Templo',
+  'Ally takes it': 'Lo toma un aliado',
+  'Day {day}': 'Día {day}',
+  'Camp {camp}': 'Campamento {camp}',
+  'Camp {camp} (us)': 'Campamento {camp} (nosotros)',
+  'Our base': 'Nuestra base',
+  'Whole map': 'Mapa completo',
+  'Season map': 'Mapa de la temporada',
+  'Needs {place} taken first, same day': 'Primero hay que tomar {place}, el mismo día',
+  'Opens on Day {day}': 'Abre el día {day}',
+  'Pass closed until Day {day}': 'Paso cerrado hasta el día {day}',
+  'Altars can only be attacked on Thursdays': 'Los altares solo se pueden atacar los jueves',
+  'No pass leads our camp there': 'Ningún paso lleva a nuestro campamento hasta allí',
+  'The first capture must be a Lv.1 outpost in our base':
+    'La primera captura debe ser un puesto avanzado Lv.1 en nuestra base',
+  'Not next to land our camp holds by then':
+    'Para entonces no linda con tierra de nuestro campamento',
+  'Over the 3 outposts a day': 'Más de 3 puestos avanzados en un día',
+  'No longer on the map': 'Ya no está en el mapa',
 };

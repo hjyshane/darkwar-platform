@@ -104,8 +104,14 @@ export function pictureFraction(at: Coordinate): { fx: number; fy: number } {
 }
 
 /** The view that puts `at` in the middle of a w x h window at `zoom`. */
-export function centreOn(at: Coordinate, zoom: number, w: number, h: number): View {
-  const { fx, fy } = pictureFraction(at);
+export function centreOn(
+  at: Coordinate,
+  zoom: number,
+  w: number,
+  h: number,
+  locate = pictureFraction,
+): View {
+  const { fx, fy } = locate(at);
   return clampView({ zoom, x: w / 2 - fx * w * zoom, y: h / 2 - fy * h * zoom }, w, h);
 }
 
@@ -118,10 +124,17 @@ export function centreOn(at: Coordinate, zoom: number, w: number, h: number): Vi
 export function PannableMap({
   children,
   focus,
+  locate = pictureFraction,
+  focusZoom = FOCUS_ZOOM,
 }: {
   children: ReactNode;
-  /** Change `nonce` to send the window to `at` again, even to the same tile. */
-  focus: { at: Coordinate; nonce: number } | null;
+  /** Change `nonce` to send the window to `at` again, even to the same tile.
+   * A null `at` sends it back to the whole map. */
+  focus: { at: Coordinate | null; nonce: number } | null;
+  /** Where a tile sits in what is drawn, if that is not the server map's picture. */
+  locate?: (at: Coordinate) => { fx: number; fy: number };
+  /** The least zoom a `focus` lands on. */
+  focusZoom?: number;
 }) {
   const t = useT();
   const frame = useRef<HTMLDivElement>(null);
@@ -176,9 +189,13 @@ export function PannableMap({
   const target = focus?.at;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new nonce is the trigger; `target` is read with it
   useEffect(() => {
-    if (!target) return;
+    if (target === undefined) return;
+    if (target === null) {
+      setView(HOME);
+      return;
+    }
     const { w, h } = size();
-    setView((v) => centreOn(target, Math.max(v.zoom, FOCUS_ZOOM), w, h));
+    setView((v) => centreOn(target, Math.max(v.zoom, focusZoom), w, h, locate));
   }, [nonce, size]);
 
   const step = (factor: number) => {

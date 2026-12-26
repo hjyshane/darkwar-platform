@@ -4011,4 +4011,27 @@ export const fr: Catalog = {
   'Add the next season with its start date in Settings first.':
     "Ajoutez d'abord la prochaine saison et sa date de début dans les Paramètres.",
   'Could not load the seasons: {error}': 'Impossible de charger les saisons : {error}',
+  'Outpost Lv.{level}': 'Avant-poste Lv.{level}',
+  'Fortress Lv.{level}': 'Forteresse Lv.{level}',
+  'Judgment Altar': 'Autel du Jugement',
+  Pass: 'Passe',
+  Temple: 'Temple',
+  'Ally takes it': 'Un allié le prend',
+  'Day {day}': 'Jour {day}',
+  'Camp {camp}': 'Camp {camp}',
+  'Camp {camp} (us)': 'Camp {camp} (nous)',
+  'Our base': 'Notre base',
+  'Whole map': 'Carte entière',
+  'Season map': 'Carte de la saison',
+  'Needs {place} taken first, same day': "Il faut d'abord prendre {place}, le même jour",
+  'Opens on Day {day}': 'Ouvre au jour {day}',
+  'Pass closed until Day {day}': "Passe fermée jusqu'au jour {day}",
+  'Altars can only be attacked on Thursdays': 'Les autels ne peuvent être attaqués que le jeudi',
+  'No pass leads our camp there': "Aucune passe n'y mène notre camp",
+  'The first capture must be a Lv.1 outpost in our base':
+    'La première prise doit être un avant-poste Lv.1 dans notre base',
+  'Not next to land our camp holds by then':
+    'Ne touche pas encore une terre tenue par notre camp à ce moment-là',
+  'Over the 3 outposts a day': 'Plus de 3 avant-postes en un jour',
+  'No longer on the map': "N'est plus sur la carte",
 };
