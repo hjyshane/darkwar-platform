@@ -27,6 +27,10 @@ import { shareCoordinate } from '../../lib/shareCoordinate';
 import { supabase } from '../../lib/supabase';
 import { KEEP_DELETED_DAYS, type OffsetAssignment, toWriteError } from './hiveSafety';
 
+/** Names the writes that open another plan when they land, in place of the one
+ * being edited: until then its editor takes no edits, which would be lost. */
+export const OPENS_A_PLAN = ['hive', 'opens-a-plan'];
+
 export interface Formation {
   formationId: string;
   name: string;

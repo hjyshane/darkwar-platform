@@ -318,4 +318,100 @@ describe('BgbPlanPanel with unsaved edits', () => {
     expect(picker().value).toBe('plan-2');
     expect(leavingAsks()).toBe(true);
   });
+
+  const locked = () => screen.getByLabelText('Objective for Ben').closest('[inert]') !== null;
+
+  it('keeps the edits when somebody else deletes the plan, and saves them once it is back', async () => {
+    mock.role = 'officer';
+    mock.plans = [livePlan, other];
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { again } = show();
+    moveBen();
+    mock.plans = [{ ...livePlan, isLive: false, deletedAt: '2026-12-26T00:00:00Z' }, other];
+    mock.detail = null;
+    again();
+
+    expect(picker().value).toBe('plan-1');
+    expect(leavingAsks()).toBe(true);
+    expect(screen.getByText(/Nothing on it can be saved until it is restored/)).toBeTruthy();
+    const save = () => screen.getByRole('button', { name: 'Save plan' }) as HTMLButtonElement;
+    expect(save().disabled).toBe(true);
+
+    mock.restorePlan.mockImplementation(async () => {
+      mock.plans = [{ ...livePlan, isLive: false }, other];
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Restore it' }));
+    await settle();
+    again();
+    expect(mock.restorePlan.mock.calls[0]?.[0]).toBe('plan-1');
+    expect(confirm).not.toHaveBeenCalled();
+    expect(leavingAsks()).toBe(true);
+    expect(save().disabled).toBe(false);
+  });
+
+  it('moves on from a plan deleted here, though the list still has it for a moment', async () => {
+    mock.role = 'officer';
+    mock.plans = [livePlan, other];
+    const { again } = show();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete this plan' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Delete Sunday A/ }));
+    await settle();
+    expect(picker().value).toBe('plan-2');
+    mock.plans = [{ ...livePlan, isLive: false, deletedAt: '2026-12-26T00:00:00Z' }, other];
+    again();
+    expect(picker().value).toBe('plan-2');
+    expect(screen.queryByText(/Nothing on it can be saved/)).toBeNull();
+  });
+
+  it.each([
+    ['Start a new plan', mock.createPlan],
+    ['Restore', mock.restorePlan],
+    ['Save plan', mock.savePlan],
+  ] as const)(
+    'takes no edits while "%s" is on its way, which would lose them',
+    async (name, write) => {
+      mock.role = 'officer';
+      mock.plans = [livePlan, other, gone];
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      let fail: (error: Error) => void = () => undefined;
+      write.mockImplementation(
+        () =>
+          new Promise((_, reject) => {
+            fail = reject;
+          }),
+      );
+      show();
+      moveBen();
+      expect(locked()).toBe(false);
+      fireEvent.click(screen.getByRole('button', { name }));
+      await settle();
+      expect(locked()).toBe(true);
+      await act(async () => fail(new Error('offline')));
+      await settle();
+      expect(locked()).toBe(false);
+      expect(leavingAsks()).toBe(true);
+    },
+  );
+
+  it('says why a plan could not be read at all', () => {
+    mock.role = 'officer';
+    mock.detail = undefined;
+    mock.detailError = new Error('gone dark');
+    show();
+    expect(screen.getByText('Could not load the plan: gone dark')).toBeTruthy();
+  });
+
+  it('says a failed restore beside the plan it was for', async () => {
+    mock.role = 'officer';
+    mock.plans = [livePlan, other, gone];
+    mock.restorePlan.mockRejectedValue(new Error('offline'));
+    const { again } = show();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
+    await screen.findByText('offline');
+    mock.plans = [{ ...livePlan, isLive: false, deletedAt: '2026-12-26T00:00:00Z' }, other, gone];
+    again();
+    const notice = screen.getByText(/Nothing on it can be saved/).closest('[role="alert"]');
+    expect(notice?.textContent).not.toContain('offline');
+    expect(screen.getByText('offline')).toBeTruthy();
+  });
 });

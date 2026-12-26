@@ -23,7 +23,7 @@ import { Tabs } from '../../components/ui/Tabs';
 import { type HeroCatalogue, heroName, useHeroCatalogue } from '../../lib/heroes';
 import { useT } from '../../lib/i18n';
 import { isAllowed, usePermissions } from '../../lib/permissions';
-import { useLeaveGuard } from '../../lib/useLeaveGuard';
+import { mayDropEdits, useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import {
@@ -195,6 +195,10 @@ export function SiegeSimPage() {
   });
   const catalogue = useHeroCatalogue();
   const data = simQuery.data;
+  // What the simulator on screen was opened from. Its edits live in it, so a
+  // newer row read while it holds any waits until they are saved or let go.
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const [holds, setHolds] = useState(false);
   const game = useMemo(
     () =>
       gameQuery.data && data
@@ -234,28 +238,47 @@ export function SiegeSimPage() {
   if (data === undefined || waitingForGame || coming(ownQuery)) {
     return <p className="empty loading">{t('Loading…')}</p>;
   }
-  // A row read for another alliance is never saved over this one's.
-  const rowAlliance = data.allianceId;
   const fromGame = data.members.length === 0 && (game?.length ?? 0) > 0;
+  const key = `${allianceId}:${data.updatedAt ?? 'empty'}:${fromGame ? 'game' : 'saved'}`;
+  const waits = opened !== null && opened.allianceId === allianceId && holds && opened.key !== key;
+  if (!waits && (opened?.key !== key || opened.data !== data)) {
+    setOpened({ allianceId, key, data });
+  }
+  const shown = waits ? opened : { allianceId, key, data };
+  // A row read for another alliance is never saved over this one's.
+  const rowAlliance = shown.data.allianceId;
   return (
     <SiegeSim
       allianceId={rowAlliance === null || rowAlliance === allianceId ? allianceId : null}
-      data={data}
+      data={shown.data}
       catalogue={catalogue.data}
       game={game}
       gameRows={gameQuery.data ?? []}
       gameError={gameQuery.error ? gameQuery.error.message : null}
-      key={`${allianceId}:${data.updatedAt ?? 'empty'}:${fromGame ? 'game' : 'saved'}`}
+      key={shown.key}
       mayEdit={mayEdit}
       mine={mineQuery.data ?? []}
+      newer={shown.data.updatedAt !== data.updatedAt}
+      onLoadNewer={() => setOpened(null)}
       onOwnSaved={() => queryClient.invalidateQueries({ queryKey: ['siege-own'] })}
-      onSaved={() => void queryClient.invalidateQueries({ queryKey: ['siege-sim'] })}
+      onSaved={async () => {
+        await queryClient.invalidateQueries({ queryKey: ['siege-sim'] });
+        setOpened(null);
+      }}
+      onHolds={setHolds}
       own={ownQuery.data ?? []}
       scores={scoresQuery.data?.byUid ?? null}
       scoresDay={scoresQuery.data?.heldOn ?? null}
       scoresReadAt={scoresQuery.data?.lastReadAt ?? null}
     />
   );
+}
+
+interface Opened {
+  allianceId: string | null;
+  /** Another key is another simulator: it starts over from its data. */
+  key: string;
+  data: SimData;
 }
 
 function SiegeSim({
@@ -267,8 +290,11 @@ function SiegeSim({
   allianceId,
   mayEdit,
   mine,
+  newer,
+  onLoadNewer,
   onOwnSaved,
   onSaved,
+  onHolds,
   own,
   scores,
   scoresDay,
@@ -285,9 +311,16 @@ function SiegeSim({
   mayEdit: boolean;
   /** The characters the signed-in account is. */
   mine: MyPlayer[];
+  /** Somebody else has saved since; what they saved waits for the edits here. */
+  newer: boolean;
+  /** Start over from what they saved. */
+  onLoadNewer: () => void;
   /** Settles once the own squads have been read again. */
   onOwnSaved: () => Promise<void>;
-  onSaved: () => void;
+  /** Settles once the row has been read again; this screen starts over from it. */
+  onSaved: () => Promise<void>;
+  /** Whether something here would be missed if the page started over. */
+  onHolds: (holds: boolean) => void;
   /** Members' own siege squads (0390), laid over the saved members. */
   own: OwnEntry[];
   scores: Map<number, number> | null;
@@ -336,7 +369,8 @@ function SiegeSim({
   const [typing, setTyping] = useState(false);
   // One guard for the page: two at once would ask twice.
   const question = t('Leave without saving? What you changed here will be lost.');
-  useLeaveGuard(officerEdits || ownEdits !== null || typing, question);
+  const unsaved = officerEdits || ownEdits !== null || typing;
+  useLeaveGuard(unsaved, question);
   const [guard, setGuard] = useState(data.params.guard);
   const [view, setView] = useState<View>('plan');
   // The own squads are kept by the form under "My best" and go with it; what an
@@ -347,6 +381,18 @@ function SiegeSim({
   // which then starts over.
   const [ownRounds, setOwnRounds] = useState<Readonly<Record<string, number>>>({});
   const [busy, setBusy] = useState<number | null>(null);
+  // Each of these ends by replacing what is on screen, with any edit made while
+  // it ran: a search its plan, a save the page or the own squads.
+  const [saving, setSaving] = useState(false);
+  const locked = busy !== null || saving;
+  // A plan a button put here is nobody's work, so leaving it asks nothing; but
+  // an officer pressed it to see it, and perhaps to save it.
+  const [planByButton, setPlanByButton] = useState(false);
+  const holds = unsaved || locked || (mayEdit && planByButton);
+  useEffect(() => {
+    onHolds(holds);
+    return () => onHolds(false);
+  }, [holds, onHolds]);
   const [message, setMessage] = useState<string | null>(null);
   // Teams (0394): with any set, the searches keep each member's squads in
   // their team unless this is switched off.
@@ -369,6 +415,7 @@ function SiegeSim({
     }
     setMessage(null);
     setPlanByHand(false);
+    setPlanByButton(next !== 'saved');
     if (next === 'none') {
       setPlan({});
       setPreset('none');
@@ -390,13 +437,18 @@ function SiegeSim({
         lastYield = Date.now();
       }
     };
-    const result =
-      next === 'alliance'
-        ? await optimize(members, {}, params, { kind: 'alliance' }, { onStep, teams })
-        : await eachForThemselves(members, {}, params, { onStep, teams });
-    setPlan(result);
-    setPreset(next);
-    setBusy(null);
+    try {
+      const result =
+        next === 'alliance'
+          ? await optimize(members, {}, params, { kind: 'alliance' }, { onStep, teams })
+          : await eachForThemselves(members, {}, params, { onStep, teams });
+      setPlan(result);
+      setPreset(next);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(null);
+    }
   };
 
   // Saving reloads the row, which remounts this screen from it: anything not
@@ -408,6 +460,7 @@ function SiegeSim({
       return;
     }
     setMessage(null);
+    setSaving(true);
     try {
       await saveSimData(allianceId, {
         ...(membersDirty ? { members: baseMembers } : {}),
@@ -415,13 +468,31 @@ function SiegeSim({
         params: paramsPatch(params),
       });
       setMessage(membersDirty ? t('Members saved.') : t('Plan saved.'));
+      await onSaved();
       setMembersDirty(false);
       setModelDirty(false);
       setPlanByHand(false);
       setGuardByHand(false);
-      onSaved();
+      setPlanByButton(false);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  /** The officers' members, changed by hand or by a file. The plan stays, less
+   * what named a squad or a member no longer there. */
+  const changeMembers = (next: Member[]) => {
+    const kept = prunePlan(rawPlan, applyOwn(next, own));
+    setBaseMembers(next);
+    setMembersDirty(true);
+    setPlan(kept);
+    if (Object.keys(kept).length === 0) {
+      setPlanByHand(false);
+      setPreset('none');
+    } else {
+      setPreset('edited');
     }
   };
 
@@ -530,8 +601,23 @@ function SiegeSim({
         )}
       </div>
 
+      {newer && mayEdit && !saving && (
+        <p className="error" role="alert">
+          {t('Somebody else saved this plan while you were editing it.')}{' '}
+          {t('If you save, yours replaces theirs.')}{' '}
+          <button
+            onClick={() => {
+              if (mayDropEdits()) onLoadNewer();
+            }}
+            type="button"
+          >
+            {t('Load their version')}
+          </button>
+        </p>
+      )}
+
       {members.length === 0 ? (
-        <div className="panel">
+        <div className="panel" inert={locked}>
           <p className="empty">
             {mayEdit
               ? t('No members to plan with yet. Import the members file below.')
@@ -541,11 +627,7 @@ function SiegeSim({
             <MembersEditor
               members={baseMembers}
               onChange={(next) => {
-                setBaseMembers(next);
-                setMembersDirty(true);
-                setPlan({});
-                setPlanByHand(false);
-                setPreset('none');
+                changeMembers(next);
                 // The page fills in once members exist; open it where they
                 // can be checked and saved.
                 setView('members');
@@ -570,7 +652,7 @@ function SiegeSim({
           <div className="siege-toolbar">
             <button
               className={preset === 'alliance' ? 'primary' : undefined}
-              disabled={busy !== null}
+              disabled={locked}
               onClick={() => void run('alliance')}
               type="button"
             >
@@ -578,7 +660,7 @@ function SiegeSim({
             </button>
             <button
               className={preset === 'each' ? 'primary' : undefined}
-              disabled={busy !== null}
+              disabled={locked}
               onClick={() => void run('each')}
               type="button"
             >
@@ -586,7 +668,7 @@ function SiegeSim({
             </button>
             <button
               className={preset === 'none' ? 'primary' : undefined}
-              disabled={busy !== null}
+              disabled={locked}
               onClick={() => void run('none')}
               type="button"
             >
@@ -595,7 +677,7 @@ function SiegeSim({
             {data.plan && (
               <button
                 className={preset === 'saved' ? 'primary' : undefined}
-                disabled={busy !== null}
+                disabled={locked}
                 onClick={() => void run('saved')}
                 type="button"
               >
@@ -605,6 +687,7 @@ function SiegeSim({
             <label>
               {t("Don't burn")}
               <select
+                disabled={locked}
                 onChange={(e) => {
                   setGuard(Number(e.target.value));
                   setGuardByHand(true);
@@ -631,7 +714,7 @@ function SiegeSim({
             )}
             {mayEdit && (
               <button
-                disabled={busy !== null || allianceId === null}
+                disabled={locked || allianceId === null}
                 onClick={() => void save()}
                 type="button"
               >
@@ -669,155 +752,158 @@ function SiegeSim({
             value={view}
           />
 
-          {view === 'plan' && (
-            <PlanView
-              evaluation={evaluation}
-              baseline={baseline}
-              members={members}
-              onPlan={(next) => {
-                setPlan(next);
-                editedByHand();
-              }}
-              params={params}
-              plan={plan}
-              scores={scores}
-              scoresReadAt={scoresReadAt}
-              teams={teams}
-            />
-          )}
-          {view === 'me' && ownable.length > 0 && (
-            <OwnSquads
-              allianceId={allianceId}
-              mayDrop={mayCloseTab}
-              mine={ownable}
-              onEdits={setOwnEdits}
-              onSaved={() => void onOwnSaved()}
-              rounds={ownRounds}
-              onTyping={setTyping}
-            />
-          )}
-          {view === 'me' && (
-            <MyBestView
-              candidates={candidates}
-              evaluation={evaluation}
-              members={members}
-              onWho={setChosen}
-              who={who?.id ?? ''}
-              onApply={(next) => {
-                if (!mayCloseTab()) {
-                  return;
-                }
-                setPlan(next);
-                editedByHand();
-                setView('plan');
-              }}
-              params={params}
-              plan={plan}
-              teams={teams}
-            />
-          )}
-          {view === 'me' && who !== undefined && whoRow !== undefined && (
-            <HeroSquadsView
-              catalogue={catalogue}
-              key={who.id}
-              member={who}
-              members={members}
-              onUse={
-                allianceId === null || whoPlayer === undefined
-                  ? null
-                  : async (next, nextPlan) => {
-                      // Once saved, the form above starts over from these.
-                      if ((ownEdits === whoPlayer || typing) && !window.confirm(question)) {
-                        return false;
+          <div className="siege-work" inert={locked}>
+            {view === 'plan' && (
+              <PlanView
+                evaluation={evaluation}
+                baseline={baseline}
+                members={members}
+                onPlan={(next) => {
+                  setPlan(next);
+                  editedByHand();
+                }}
+                params={params}
+                plan={plan}
+                scores={scores}
+                scoresReadAt={scoresReadAt}
+                teams={teams}
+              />
+            )}
+            {view === 'me' && ownable.length > 0 && (
+              <OwnSquads
+                allianceId={allianceId}
+                mayDrop={mayCloseTab}
+                mine={ownable}
+                onEdits={setOwnEdits}
+                onSaved={onOwnSaved}
+                rounds={ownRounds}
+                onTyping={setTyping}
+              />
+            )}
+            {view === 'me' && (
+              <MyBestView
+                candidates={candidates}
+                evaluation={evaluation}
+                members={members}
+                onWho={setChosen}
+                who={who?.id ?? ''}
+                onApply={(next) => {
+                  if (!mayCloseTab()) {
+                    return;
+                  }
+                  setPlan(next);
+                  editedByHand();
+                  setView('plan');
+                }}
+                params={params}
+                plan={plan}
+                teams={teams}
+              />
+            )}
+            {view === 'me' && who !== undefined && whoRow !== undefined && (
+              <HeroSquadsView
+                catalogue={catalogue}
+                key={who.id}
+                member={who}
+                members={members}
+                onUse={
+                  allianceId === null || whoPlayer === undefined
+                    ? null
+                    : async (next, nextPlan) => {
+                        // Once saved, the form above starts over from these.
+                        if ((ownEdits === whoPlayer || typing) && !window.confirm(question)) {
+                          return false;
+                        }
+                        setSaving(true);
+                        try {
+                          await saveOwnSquads(allianceId, whoPlayer, next);
+                          setPlan(nextPlan);
+                          editedByHand();
+                          await onOwnSaved();
+                          setOwnRounds((r) => ({ ...r, [whoPlayer]: (r[whoPlayer] ?? 0) + 1 }));
+                        } finally {
+                          setSaving(false);
+                        }
+                        return true;
                       }
-                      await saveOwnSquads(allianceId, whoPlayer, next);
-                      setPlan(nextPlan);
-                      editedByHand();
-                      await onOwnSaved();
-                      setOwnRounds((r) => ({ ...r, [whoPlayer]: (r[whoPlayer] ?? 0) + 1 }));
-                      return true;
-                    }
-              }
-              params={params}
-              plan={plan}
-              row={whoRow}
-              teams={teams}
-            />
-          )}
-          {view === 'teams' && (
-            <TeamsView
-              evaluation={evaluation}
-              members={members}
-              onTeams={(assign) => {
-                setBaseMembers((current) => withTeams(current, assign));
-                setMembersDirty(true);
-                setMessage(t('Teams changed. Save to keep them.'));
-              }}
-            />
-          )}
-          {view === 'members' && (
-            <div className="panel">
-              {startFromGame && membersDirty && (
-                <p className="note">
-                  {t(
-                    'Filled in from game data (rally lineups, arena decks, cities): not saved yet.',
-                  )}
-                </p>
-              )}
-              {gameError && (
-                <p className="note">{t('Game data unavailable: {error}', { error: gameError })}</p>
-              )}
-              <MembersTable members={members} />
-              {mayEdit && (game?.length ?? 0) > 0 && (
-                <p>
-                  <button onClick={updateFromGame} type="button">
-                    {t('Update from game data')}
-                  </button>{' '}
-                  <span className="note">
+                }
+                params={params}
+                plan={plan}
+                row={whoRow}
+                teams={teams}
+              />
+            )}
+            {view === 'teams' && (
+              <TeamsView
+                evaluation={evaluation}
+                members={members}
+                onTeams={(assign) => {
+                  setBaseMembers((current) => withTeams(current, assign));
+                  setMembersDirty(true);
+                  setMessage(t('Teams changed. Save to keep them.'));
+                }}
+              />
+            )}
+            {view === 'members' && (
+              <div className="panel">
+                {startFromGame && membersDirty && (
+                  <p className="note">
                     {t(
-                      'Adds members and lineups the game has shown since; keeps what was imported or typed.',
+                      'Filled in from game data (rally lineups, arena decks, cities): not saved yet.',
                     )}
-                  </span>
-                </p>
-              )}
-              {mayEdit && (
-                <MembersEditor
-                  members={baseMembers}
-                  ownDays={ownDays}
-                  onChange={(next) => {
-                    setBaseMembers(next);
-                    setMembersDirty(true);
-                    setPlan({});
-                    setPlanByHand(false);
-                    setPreset('none');
-                  }}
-                  onTyping={setTyping}
-                />
-              )}
-              {mayEdit && (
-                <ModelValues
-                  dirty={modelDirty}
-                  onLoad={(file) => void loadModel(file)}
-                  onReset={() => {
-                    setModel(DEFAULT_PARAMS);
-                    setModelDirty(true);
-                  }}
-                  params={params}
-                />
-              )}
-              {(membersDirty || modelDirty) && (
-                <button
-                  className="primary"
-                  disabled={allianceId === null}
-                  onClick={() => void save()}
-                  type="button"
-                >
-                  {t('Save members')}
-                </button>
-              )}
-            </div>
-          )}
-          {view === 'notice' && <NoticeView members={members} plan={plan} />}
+                  </p>
+                )}
+                {gameError && (
+                  <p className="note">
+                    {t('Game data unavailable: {error}', { error: gameError })}
+                  </p>
+                )}
+                <MembersTable members={members} />
+                {mayEdit && (game?.length ?? 0) > 0 && (
+                  <p>
+                    <button onClick={updateFromGame} type="button">
+                      {t('Update from game data')}
+                    </button>{' '}
+                    <span className="note">
+                      {t(
+                        'Adds members and lineups the game has shown since; keeps what was imported or typed.',
+                      )}
+                    </span>
+                  </p>
+                )}
+                {mayEdit && (
+                  <MembersEditor
+                    members={baseMembers}
+                    ownDays={ownDays}
+                    onChange={changeMembers}
+                    onTyping={setTyping}
+                  />
+                )}
+                {mayEdit && (
+                  <ModelValues
+                    dirty={modelDirty}
+                    onLoad={(file) => void loadModel(file)}
+                    onReset={() => {
+                      setModel(DEFAULT_PARAMS);
+                      setModelDirty(true);
+                    }}
+                    params={params}
+                  />
+                )}
+                {(membersDirty || modelDirty) && (
+                  <button
+                    className="primary"
+                    disabled={allianceId === null}
+                    onClick={() => void save()}
+                    type="button"
+                  >
+                    {t('Save members')}
+                  </button>
+                )}
+              </div>
+            )}
+            {view === 'notice' && <NoticeView members={members} plan={plan} />}
+          </div>
         </>
       )}
     </section>
@@ -1800,7 +1886,7 @@ function OwnSquads({
   mine: { playerId: string; member: Member }[];
   /** Whose edits the form holds and has not saved; null for none. */
   onEdits: (playerId: string | null) => void;
-  onSaved: () => void;
+  onSaved: () => Promise<void>;
   onTyping: (typing: boolean) => void;
   /** By character, changes when the squads were replaced from outside the form:
    * the day they were saved, below, does not on the second save of a day. */
@@ -1874,7 +1960,7 @@ function OwnSquadsForm({
   member: Member;
   onEdits: (playerId: string | null) => void;
   onMessage: (message: string | null) => void;
-  onSaved: () => void;
+  onSaved: () => Promise<void>;
   onTyping: (typing: boolean) => void;
 }) {
   const t = useT();
@@ -1908,7 +1994,7 @@ function OwnSquadsForm({
       await saveOwnSquads(allianceId, playerId, draft);
       setDirty(false);
       onMessage(t('Your squads are saved: plans now use them for you.'));
-      onSaved();
+      await onSaved();
     } catch (error) {
       fail(error);
     } finally {
@@ -1923,7 +2009,7 @@ function OwnSquadsForm({
     try {
       await deleteOwnSquads(allianceId, playerId);
       onMessage(t('Your squads are taken out: plans use the saved ones for you again.'));
-      onSaved();
+      await onSaved();
     } catch (error) {
       fail(error);
     } finally {
@@ -1932,7 +2018,7 @@ function OwnSquadsForm({
   };
 
   return (
-    <>
+    <div inert={busy}>
       <div className="siege-toolbar">
         <DraftInput
           label={t('Garrison')}
@@ -2039,7 +2125,7 @@ function OwnSquadsForm({
           </button>
         )}
       </div>
-    </>
+    </div>
   );
 }
 

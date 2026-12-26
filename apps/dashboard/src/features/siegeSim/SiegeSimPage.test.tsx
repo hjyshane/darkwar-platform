@@ -2,7 +2,7 @@
 // what the buttons do, and what an officer's saves send. Whether PostgREST
 // answers is pgTAP's job (supabase/tests/385_siege_simulator_test.sql).
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameMember, MyPlayer, OwnEntry, SimData } from './data';
 import { DEFAULT_PARAMS, type Member } from './model';
@@ -185,7 +185,8 @@ function show() {
     </QueryClientProvider>
   );
   const view = render(tree());
-  return { ...view, again: () => view.rerender(tree()) };
+  const readAgain = () => act(() => client.refetchQueries({ queryKey: ['siege-sim'] }));
+  return { ...view, readAgain, again: () => view.rerender(tree()) };
 }
 
 /** Open a member's row: its squads are drawn only while it is open. */
@@ -1295,19 +1296,172 @@ describe('the siege simulator with unsaved edits', () => {
     expect(leavingAsks()).toBe(false);
   });
 
-  it('asks nothing about a hand-made plan that a member edit has already emptied', async () => {
+  /** The officers' member form, with one squad power changed. */
+  const editMember = (cp: string) => {
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    const field = screen.getAllByRole('textbox', { name: 'CP' })[0] as HTMLElement;
+    fireEvent.change(field, { target: { value: cp } });
+    fireEvent.blur(field);
+  };
+  const rosa = () => {
+    openRow('Strong');
+    return screen.getByRole('combobox', { name: 'Rosa team in waves 1–20' }) as HTMLSelectElement;
+  };
+
+  it('keeps a hand-made plan when a member is edited', async () => {
+    mock.role = 'officer';
+    show();
+    await screen.findByText('Predicted alliance score');
+    sendRosa();
+    editMember('9');
+    fireEvent.click(screen.getByRole('tab', { name: 'Plan' }));
+    expect(rosa().value).toBe('c');
+    expect(screen.getByText('Edited by hand')).toBeTruthy();
+    fireEvent.click(screen.getByText('Save plan'));
+    await waitFor(() => expect(mock.save).toHaveBeenCalledTimes(1));
+    expect(mock.save.mock.calls[0]?.[1].plan.a1.A).toBe('c');
+  });
+
+  it('keeps the saved plan when a member is edited and saved', async () => {
+    mock.role = 'officer';
+    mock.data = data({ plan: { a1: { A: 'c', B: null } } });
+    show();
+    await screen.findByText('Predicted alliance score');
+    editMember('9');
+    fireEvent.click(screen.getByText('Save members'));
+    await waitFor(() => expect(mock.save).toHaveBeenCalledTimes(1));
+    expect(mock.save.mock.calls[0]?.[1].plan.a1.A).toBe('c');
+  });
+
+  it('has no hand-made plan left once other members are imported', async () => {
     mock.role = 'officer';
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     show();
     await screen.findByText('Predicted alliance score');
     sendRosa();
     fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
-    const cp = screen.getAllByRole('textbox', { name: 'CP' })[0] as HTMLInputElement;
-    fireEvent.change(cp, { target: { value: '9' } });
-    fireEvent.blur(cp);
+    const others = [{ id: 'z', name: 'New', gFull: 1, gOut: 1, maxOut: 3, squads: [] }];
+    fireEvent.change(screen.getByLabelText('Import members (JSON)'), {
+      target: { files: [new File([JSON.stringify(others)], 'm.json')] },
+    });
+    await waitFor(() => expect(screen.queryByText('Edited by hand')).toBeNull());
     fireEvent.click(screen.getByText('Send nothing'));
     expect(confirm).not.toHaveBeenCalled();
-    // The member edit itself is still unsaved.
+    expect(leavingAsks()).toBe(true);
+  });
+
+  const theirs = 'Somebody else saved this plan while you were editing it.';
+  /** A read shows a moment after it lands. */
+  const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+  const LATER = '2026-12-26T12:00:00Z';
+
+  it("keeps an officer's edits when another officer's save is read", async () => {
+    mock.role = 'officer';
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { readAgain } = show();
+    await screen.findByText('Predicted alliance score');
+    sendRosa();
+    mock.data = data({ updatedAt: LATER, plan: { a1: { A: 'b', B: null } } });
+    await readAgain();
+    await settle();
+    expect(await screen.findByText(new RegExp(theirs))).toBeTruthy();
+    expect(rosa().value).toBe('c');
+    expect(leavingAsks()).toBe(true);
+
+    // Theirs only when asked for, and only on a yes.
+    fireEvent.click(screen.getByRole('button', { name: 'Load their version' }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(rosa().value).toBe('c');
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Load their version' }));
+    await settle();
+    expect(rosa().value).toBe('b');
+    expect(screen.queryByText(new RegExp(theirs))).toBeNull();
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it("keeps a plan worked out here when another officer's save is waiting", async () => {
+    mock.role = 'officer';
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const { readAgain } = show();
+    await screen.findByText('Predicted alliance score');
+    sendRosa();
+    mock.data = data({ updatedAt: LATER, plan: { a1: { A: 'b', B: null } } });
+    await readAgain();
+    await settle();
+    fireEvent.click(screen.getByText('Send nothing'));
+    await settle();
+    expect(rosa().value).toBe('');
+    expect(screen.getByText(new RegExp(theirs))).toBeTruthy();
+    fireEvent.click(screen.getByText('Best for the alliance'));
+    await waitFor(() => expect(screen.queryByText(/^Working/)).toBeNull());
+    await settle();
+    expect(screen.getByText('Best for the alliance').className).toBe('primary');
+    expect(screen.getByText(new RegExp(theirs))).toBeTruthy();
+  });
+
+  it("takes another officer's save quietly when nothing here is unsaved", async () => {
+    mock.role = 'officer';
+    const { readAgain } = show();
+    await screen.findByText('Predicted alliance score');
+    mock.data = data({ updatedAt: LATER, plan: { a1: { A: 'b', B: null } } });
+    await readAgain();
+    await settle();
+    await settle();
+    expect(rosa().value).toBe('b');
+    expect(screen.queryByText(new RegExp(theirs))).toBeNull();
+  });
+
+  it('keeps text a member is typing about themselves when an officer saves', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    const { readAgain } = show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    await screen.findByText('My siege squads');
+    fireEvent.change(screen.getAllByRole('textbox', { name: 'Garrison' })[0] as HTMLElement, {
+      target: { value: '8.8' },
+    });
+    mock.data = data({ updatedAt: LATER });
+    await readAgain();
+    await settle();
+    expect(garrisonNow()).toBe('8.8');
+    // It is not their plan, and saving their own squads replaces nobody's.
+    expect(screen.queryByText(new RegExp(theirs))).toBeNull();
+  });
+
+  it('starts over from its own save, without taking it for somebody else’s', async () => {
+    mock.role = 'officer';
+    mock.save.mockImplementation(async () => {
+      mock.data = data({ updatedAt: LATER, plan: { a1: { A: 'c', B: null } } });
+    });
+    show();
+    await screen.findByText('Predicted alliance score');
+    sendRosa();
+    fireEvent.click(screen.getByText('Save plan'));
+    await screen.findByText('Saved plan');
+    expect(screen.queryByText(new RegExp(theirs))).toBeNull();
+    expect(rosa().value).toBe('c');
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it('takes no edits while a save is on its way, which would lose them', async () => {
+    mock.role = 'officer';
+    let fail: (error: Error) => void = () => undefined;
+    mock.save.mockImplementation(
+      () =>
+        new Promise((_, reject) => {
+          fail = reject;
+        }),
+    );
+    show();
+    await screen.findByText('Predicted alliance score');
+    sendRosa();
+    const field = rosa();
+    expect(field.closest('[inert]')).toBeNull();
+    fireEvent.click(screen.getByText('Save plan'));
+    expect(field.closest('[inert]')).not.toBeNull();
+    await act(async () => fail(new Error('offline')));
+    expect(field.closest('[inert]')).toBeNull();
     expect(leavingAsks()).toBe(true);
   });
 
