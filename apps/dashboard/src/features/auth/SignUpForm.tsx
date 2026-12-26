@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
+import { MIN_PASSWORD_LENGTH, passwordRefusal } from '../account/password';
 import { StaySignedInBox, useStaySignedIn } from './StaySignedIn';
 
 /** Create an account.
@@ -39,11 +40,11 @@ export function SignUpForm({ onSignedIn }: { onSignedIn: (email: string) => void
     setBusy(false);
     if (error) {
       setFailed(true);
-      // Passed through: unlike sign-in, these are about the request rather
-      // than about whether an account exists — a short password or a
+      // Shown: unlike sign-in, these are about the request rather than about
+      // whether an account exists — a short or leaked password, or a
       // malformed address. Supabase does not confirm existing accounts here
       // either; it returns a user with no identities instead.
-      setMessage(error.message);
+      setMessage(passwordRefusal(error, t));
       return;
     }
     setFailed(false);
@@ -81,7 +82,7 @@ export function SignUpForm({ onSignedIn }: { onSignedIn: (email: string) => void
           // The database is not the place this is enforced; GoTrue is, and
           // it will say so. The attribute is here so the browser says it
           // first, before a round trip.
-          minLength={8}
+          minLength={MIN_PASSWORD_LENGTH}
           onChange={(event) => setPassword(event.target.value)}
           required
           type="password"

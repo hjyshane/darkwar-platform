@@ -295,6 +295,9 @@ export const es: Catalog = {
   'Assign members': 'Asignar miembros',
   Assigned: 'Asignado',
   'At least {count} characters.': 'Al menos {count} caracteres.',
+  'This password has appeared in a data leak. Choose a different one.':
+    'Esta contraseña ha aparecido en una filtración de datos. Elige otra.',
+  'That is already your password. Choose a different one.': 'Esa ya es tu contraseña. Elige otra.',
   'At this requirement, by shortfall': 'Con este requisito, por lo que falta',
   Atlas: 'Atlas',
   Attendance: 'Asistencia',

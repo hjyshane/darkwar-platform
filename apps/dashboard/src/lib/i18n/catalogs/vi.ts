@@ -293,6 +293,10 @@ export const vi: Catalog = {
   'Assign members': 'Phân công thành viên',
   Assigned: 'Đã phân công',
   'At least {count} characters.': 'Ít nhất {count} ký tự.',
+  'This password has appeared in a data leak. Choose a different one.':
+    'Mật khẩu này đã xuất hiện trong một vụ rò rỉ dữ liệu. Hãy chọn mật khẩu khác.',
+  'That is already your password. Choose a different one.':
+    'Đây đã là mật khẩu của bạn. Hãy chọn mật khẩu khác.',
   'At this requirement, by shortfall': 'Theo yêu cầu này, xếp theo mức thiếu',
   Atlas: 'Atlas',
   Attendance: 'Điểm danh',
