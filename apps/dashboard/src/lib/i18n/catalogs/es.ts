@@ -2613,8 +2613,8 @@ export const es: Catalog = {
     'Permite que un personaje inicie sesión en esta cuenta escaneando un QR en Dark War, sin contraseña. Actívalo solo para un personaje que nadie más juegue: quien pueda abrirlo en el juego podrá abrir esta cuenta.',
   'Made with the game: it signs in with the game, always.':
     'Creada con el juego: siempre inicia sesión con el juego.',
-  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
-    'Tu personaje principal está activado salvo que lo desactives: escanear con él en el juego inicia sesión aquí.',
+  'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
+    'Tu personaje principal se activa solo cuando vinculas su clave del Gift Center o un oficial lo aprueba; hasta entonces, actívalo aquí. Si lo desactivas, sigue desactivado.',
   'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
     'Ese enlace no pudo iniciar tu sesión aquí. Sirve una sola vez, en el navegador donde lo pediste. Si estabas confirmando tu correo, ya está hecho: inicia sesión abajo.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
@@ -3404,6 +3404,9 @@ export const es: Catalog = {
   'Phone tunnel address': 'Dirección del túnel del móvil',
   'Database disk': 'Disco de la base de datos',
   'Database job failed': 'Falló una tarea de la base de datos',
+  'Automation stopped': 'Automatización detenida',
+  'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
+    'La automatización del PC de un recolector lleva media hora sin alcanzar su ventana del juego, así que no se está haciendo nada de lo automático. Normalmente la ventana de BlueStacks está cerrada. Un mensaje al día por recolector mientras dure.',
   'Refused rows': 'Filas rechazadas',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     'Una tarea programada de la base de datos, o un detector de alertas, falló en su última ejecución. Se comprueba cada diez minutos, un mensaje al día por cada una. Sin esto, una tarea puede fallar durante semanas sin que el sitio lo muestre.',

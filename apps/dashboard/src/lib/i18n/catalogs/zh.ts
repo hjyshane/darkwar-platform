@@ -2514,8 +2514,8 @@ export const zh: Catalog = {
   'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
     '允许某个角色在 Dark War 中扫描二维码登录此账号，无需密码。只为没有其他人在玩的角色开启：能在游戏中打开该角色的人，也就能打开这个账号。',
   'Made with the game: it signs in with the game, always.': '由游戏创建：始终用游戏登录。',
-  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
-    '主角色默认开启，除非你关闭：在游戏中用它扫码即可登录这里。',
+  'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
+    '主角色在你关联其礼包中心密钥或官员批准后会自动开启；在此之前请在这里手动开启。关闭后会一直保持关闭。',
   'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
     '该链接无法在这里登录。它只能在你发起请求的浏览器中使用一次。如果你是在确认邮箱，确认已经完成：请在下方登录。',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
@@ -3278,6 +3278,9 @@ export const zh: Catalog = {
   'Phone tunnel address': '手机隧道地址',
   'Database disk': '数据库磁盘',
   'Database job failed': '数据库任务失败',
+  'Automation stopped': '自动化已停止',
+  'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
+    '采集器电脑上的自动化已有半小时无法连接到游戏窗口，因此自动执行的工作全部停止。通常是 BlueStacks 窗口被关闭。持续期间每个采集器每天一条消息。',
   'Refused rows': '被拒绝的行',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     '数据库中的某个定时任务或某个提醒检测器最近一次运行失败。每十分钟检查一次，每个任务每天一条消息。没有这条提醒，任务可能连续失败数周而网站上毫无迹象。',

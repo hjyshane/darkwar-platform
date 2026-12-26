@@ -2595,8 +2595,8 @@ export const tr: Catalog = {
     "Bir karakterin şifre olmadan, Dark War'da QR tarayarak bu hesaba girmesini sağlar. Yalnızca başka kimsenin oynamadığı bir karakter için açın: onu oyunda açabilen herkes bu hesabı da açabilir.",
   'Made with the game: it signs in with the game, always.':
     'Oyunla oluşturuldu: her zaman oyunla giriş yapar.',
-  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
-    'Ana karakterin sen kapatmadıkça açıktır: oyunda onunla tarama yapmak burada giriş yapar.',
+  'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
+    'Ana karakterin, Gift Center anahtarını bağladığında ya da bir yetkili onayladığında kendiliğinden açılır; o zamana kadar buradan aç. Kapatırsan kapalı kalır.',
   'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
     'Bu bağlantı burada giriş yaptıramadı. Yalnızca istediğin tarayıcıda ve bir kez çalışır. E-postanı onaylıyorsan o tamam: aşağıdan giriş yap.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
@@ -3381,6 +3381,9 @@ export const tr: Catalog = {
   'Phone tunnel address': 'Telefon tüneli adresi',
   'Database disk': 'Veritabanı diski',
   'Database job failed': 'Veritabanı görevi başarısız',
+  'Automation stopped': 'Otomasyon durdu',
+  'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
+    'Bir toplayıcının bilgisayarındaki otomasyon yarım saattir oyun penceresine ulaşamıyor, bu yüzden kendiliğinden yaptığı hiçbir şey yapılmıyor. Genellikle BlueStacks penceresi kapalıdır. Sürdüğü sürece her toplayıcı için günde bir mesaj.',
   'Refused rows': 'Reddedilen satırlar',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     'Veritabanındaki zamanlanmış bir görev ya da bir uyarı algılayıcısı son çalışmasında başarısız oldu. On dakikada bir denetlenir, her biri için günde bir mesaj gönderilir. Bu olmadan bir görev haftalarca başarısız olabilir ve sitede hiçbir şey görünmez.',

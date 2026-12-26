@@ -28,6 +28,13 @@ insert into public.app_users (user_id, role, display_name, player_id) values
 insert into public.user_players (player_id, user_id) values
   ('00000000-0000-4000-8000-000000403b02', '00000000-0000-4000-8000-000000403d01');
 
+-- Both linked their own keys: since 0438 a picked character alone is not enough.
+insert into public.alliances (alliance_id, server_id, external_id, current_name)
+values ('00000000-0000-4000-8000-000000403a01', 580, 'keys-403', 'Keys');
+insert into public.gift_player_keys (alliance_id, game_uid, player_uuid, added_by) values
+  ('00000000-0000-4000-8000-000000403a01', 9403000000000001, gen_random_uuid(), '00000000-0000-4000-8000-000000403d01'),
+  ('00000000-0000-4000-8000-000000403a01', 9403000000000004, gen_random_uuid(), '00000000-0000-4000-8000-000000403d03');
+
 create function pg_temp.act_as(who uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', who)::text, true);
 $$;
@@ -130,6 +137,8 @@ update public.app_users set player_id = null
  where user_id = '00000000-0000-4000-8000-000000403d01';
 update public.app_users set player_id = '00000000-0000-4000-8000-000000403b01'
  where user_id = '00000000-0000-4000-8000-000000403d02';
+update public.gift_player_keys set added_by = '00000000-0000-4000-8000-000000403d02'
+ where game_uid = 9403000000000001;
 select is(pg_temp.scan('22222222-0000-4000-8000-000000000008', 9403000000000001),
   'existing/00000000-0000-4000-8000-000000403d02',
   'a character given to another account signs in there, not where it used to');

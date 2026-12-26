@@ -2570,8 +2570,8 @@ export const ko: Catalog = {
     '비밀번호 없이 Dark War에서 QR을 스캔해 이 계정에 로그인할 수 있게 해요. 다른 사람이 함께 플레이하지 않는 캐릭터만 켜세요. 게임에서 그 캐릭터를 열 수 있는 사람은 이 계정도 열 수 있어요.',
   'Made with the game: it signs in with the game, always.':
     '게임으로 만든 계정: 항상 게임으로 로그인해요.',
-  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
-    '주 캐릭터는 끄지 않는 한 켜져 있어요. 게임에서 그 캐릭터로 스캔하면 여기로 로그인돼요.',
+  'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
+    '주 캐릭터는 기프트 센터 키를 연결하거나 간부가 승인하면 저절로 켜져요. 그전에는 여기서 직접 켜세요. 한 번 끄면 꺼진 채로 있어요.',
   'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
     '이 링크로는 여기서 로그인할 수 없어요. 링크는 요청한 브라우저에서 한 번만 쓸 수 있어요. 이메일 확인 링크였다면 확인은 끝났으니 아래에서 로그인하세요.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
@@ -3356,6 +3356,9 @@ export const ko: Catalog = {
   'Phone tunnel address': '폰 터널 주소',
   'Database disk': '데이터베이스 디스크',
   'Database job failed': '데이터베이스 작업 실패',
+  'Automation stopped': '자동화 멈춤',
+  'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
+    '수집기 PC의 자동화가 30분째 게임 창을 찾지 못해 자동으로 하던 일이 멈춘 상태예요. 대개 BlueStacks 창이 닫혀 있을 때예요. 계속되는 동안 수집기마다 하루에 한 번 보내요.',
   'Refused rows': '거부된 행',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     '데이터베이스의 예약 작업이나 알림 탐지기 하나가 가장 최근 실행에서 실패했어요. 10분마다 확인하고, 작업마다 하루에 한 번 보내요. 이 알림이 없으면 작업이 몇 주 동안 실패해도 사이트에서는 알 수 없어요.',
