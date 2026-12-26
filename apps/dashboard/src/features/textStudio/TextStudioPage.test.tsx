@@ -142,6 +142,84 @@ describe('Text studio', () => {
     expect(screen.queryByText(/is never closed/)).toBeNull();
   });
 
+  it('fades the selection, draws it, and undoes it', () => {
+    const box = draw();
+    type(box, 'Hi all');
+    select(box, 0, 2);
+    fireEvent.click(screen.getByRole('button', { name: /^Fade/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fire' }));
+    expect(box.value).toBe('<color=#ffe066>H</color><color=#e0321c>i</color> all');
+    // Still selected, so another fade takes its place.
+    fireEvent.click(screen.getByRole('button', { name: 'Ice' }));
+    expect(box.value).toBe('<color=#f0fbff>H</color><color=#3d8bff>i</color> all');
+    fireEvent.keyDown(box, { key: 'z', ctrlKey: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(box.value).toBe('Hi all');
+    fireEvent.keyDown(box, { key: 'z', ctrlKey: true, shiftKey: true });
+    expect(box.value).toContain('#ffe066');
+  });
+
+  it('puts a background on, changes it and takes it off without touching the text', () => {
+    const box = draw();
+    type(box, '<b>CBFW</b>');
+    fireEvent.click(screen.getByRole('button', { name: /^Background/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Royal/ }));
+    expect(box.value).toContain('<size=4000><#241041>_');
+    expect(screen.queryByText(/is never closed/)).toBeNull();
+    fireEvent.change(screen.getByLabelText('Background colour'), { target: { value: '#112233' } });
+    expect(box.value).toContain('<size=4000><#112233>_');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the background' }));
+    expect(box.value).toBe('<b>CBFW</b>');
+  });
+
+  it('boxes in a line typed over a background on leaving the box, as part of the typing', () => {
+    const box = draw();
+    fireEvent.click(screen.getByRole('button', { name: /^Background/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Royal/ }));
+    const empty = box.value;
+    type(box, empty.replace('<#ffffff>', '<#ffffff>One\nTwo'));
+    fireEvent.blur(box);
+    expect(box.value.match(/>\*<\/color>/g)).toHaveLength(4);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(box.value).toBe(empty);
+  });
+
+  it('closes an open tag inside the background, not after it', () => {
+    const box = draw();
+    type(box, '<b>CBFW');
+    fireEvent.click(screen.getByRole('button', { name: /^Background/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Night/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Close the open tags and drop the stray ones' }),
+    );
+    expect(box.value).toContain('<b>CBFW</b><line-height=32>');
+    expect(screen.queryByText(/is never closed/)).toBeNull();
+  });
+
+  it('clears the codes, background and all, when everything is selected', () => {
+    const box = draw();
+    type(box, '<b>CBFW</b>');
+    fireEvent.click(screen.getByRole('button', { name: /^Background/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Royal/ }));
+    select(box, 0, box.value.length);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear codes' }));
+    expect(box.value).toBe('CBFW');
+  });
+
+  it('will not save a text longer than the shelf takes, and says why', async () => {
+    const box = draw();
+    const saved = await screen.findByRole('region', { name: 'Saved texts' });
+    fireEvent.change(within(saved).getByRole('textbox', { name: 'Name' }), {
+      target: { value: 'Long' },
+    });
+    const save = within(saved).getByRole('button', { name: 'Save as new' }) as HTMLButtonElement;
+    type(box, 'x'.repeat(4000));
+    expect(save.disabled).toBe(false);
+    type(box, 'x'.repeat(4001));
+    expect(save.disabled).toBe(true);
+    expect(within(saved).getByText(/Too long to save here: 4000/)).toBeTruthy();
+  });
+
   it('keeps the draft over a reload', () => {
     const box = draw();
     type(box, '<b>kept</b>');

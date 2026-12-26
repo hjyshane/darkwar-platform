@@ -9,12 +9,32 @@
 // so this reads leniently, the way the game does, and reports what is off
 // rather than refusing it.
 //
+// WHAT PROFILE BIOS ADD. Players' bio codes (seen on atlantisdws.com's
+// generator, 2026-12-25, not in our own captures) also use TextMeshPro's
+// <rotate>, <voffset>, <cspace>, <mark>, <line-height>, <sprite index=N> and
+// the bare <#RRGGBB>, and paint a background with one enormous underscore:
+// <size=4000><#001537>_. Read here so a bio can be previewed; whether an
+// alliance notice takes them too is not confirmed.
+//
 // WHAT IT IS NOT. A copy of the game's renderer. The preview is close (colour,
 // size, weight, slant, lines, alignment) and says so; the game's font and its
 // box width are not reproduced.
 
 /** The tags the studio knows. Any other `<word>` is shown as typed. */
-export type TagName = 'color' | 'size' | 'b' | 'i' | 'u' | 's' | 'align' | 'smallcaps';
+export type TagName =
+  | 'color'
+  | 'size'
+  | 'b'
+  | 'i'
+  | 'u'
+  | 's'
+  | 'align'
+  | 'smallcaps'
+  | 'rotate'
+  | 'voffset'
+  | 'cspace'
+  | 'mark'
+  | 'line-height';
 
 const KNOWN: ReadonlySet<string> = new Set([
   'color',
@@ -25,7 +45,54 @@ const KNOWN: ReadonlySet<string> = new Set([
   's',
   'align',
   'smallcaps',
+  'rotate',
+  'voffset',
+  'cspace',
+  'mark',
+  'line-height',
 ]);
+
+/** The tags whose value is a plain number. */
+type NumberTag = 'rotate' | 'voffset' | 'cspace' | 'line-height';
+const NUMBER_TAGS: ReadonlySet<string> = new Set(['rotate', 'voffset', 'cspace', 'line-height']);
+
+/** TextMeshPro tags the studio neither writes nor draws. Shown as typed, but
+ * never cut up: a fade through the letters of `<sup>` would break it. A name
+ * in brackets that is not a tag, `<CBFW>`, is ordinary text. */
+const FOREIGN: ReadonlySet<string> = new Set([
+  'allcaps',
+  'alpha',
+  'br',
+  'font',
+  'font-weight',
+  'gradient',
+  'indent',
+  'line-indent',
+  'link',
+  'lowercase',
+  'margin',
+  'mspace',
+  'nobr',
+  'noparse',
+  'pos',
+  'space',
+  'style',
+  'sub',
+  'sup',
+  'uppercase',
+  'width',
+]);
+
+/** How the studio's own backgrounds open (background.ts writes them). */
+export const BACKGROUND_HEAD =
+  /^<align=center>\n<line-height=-500>\n<size=4000><(#[0-9a-f]{6})>_<line-height=515>\n<size=24><#ffffff>/i;
+
+/** Text this size or larger is not text: it is the underscore a bio paints
+ * its background with. */
+const BACKGROUND_SIZE = 1000;
+
+/** What <mark> is with no colour of its own. */
+const DEFAULT_MARK = '#ffff0040';
 
 /** Named colours Unity's rich text understands. */
 export const NAMED_COLOURS: Readonly<Record<string, string>> = {
@@ -54,11 +121,21 @@ export interface Style {
   underline: boolean;
   strike: boolean;
   smallcaps: boolean;
+  /** Degrees each letter is turned, anticlockwise. */
+  rotate: number | null;
+  /** How far the text is raised, in the units of `size`. */
+  voffset: number | null;
+  /** Extra space between letters, in the units of `size`. */
+  cspace: number | null;
+  /** The colour behind the text. */
+  mark: string | null;
 }
 
 export interface Run {
   text: string;
   style: Style;
+  /** The number of one of the game's own icons, drawn in place of text. */
+  sprite?: number;
 }
 
 /** One line of the preview: its runs and the alignment in force when it
@@ -68,7 +145,13 @@ export interface Line {
   align: Align;
 }
 
-export type ProblemKind = 'unclosed' | 'stray-close' | 'bad-colour' | 'bad-size' | 'bad-align';
+export type ProblemKind =
+  | 'unclosed'
+  | 'stray-close'
+  | 'bad-colour'
+  | 'bad-size'
+  | 'bad-align'
+  | 'bad-number';
 
 export interface Problem {
   kind: ProblemKind;
@@ -84,6 +167,8 @@ export interface Parsed {
   /** Characters a reader sees: the code less the tags the game hides, a
    * written `\n` counting as one. */
   visible: number;
+  /** The colour a bio paints behind itself, or null. */
+  background: string | null;
 }
 
 /** A colour value the game reads, as CSS, or null. */
@@ -99,7 +184,7 @@ export function colourOf(value: string): string | null {
  * percentage form against the base. */
 export function sizeOf(value: string): number | null {
   const v = value.trim();
-  const plain = /^(\d{1,3}(?:\.\d+)?)(?:px)?$/.exec(v);
+  const plain = /^(\d{1,4}(?:\.\d+)?)(?:px)?$/.exec(v);
   if (plain) {
     return Number(plain[1]);
   }
@@ -110,9 +195,64 @@ export function sizeOf(value: string): number | null {
   return null;
 }
 
-// One token: a tag the studio might know, a newline (typed or written as the
-// two characters `\n`), or a run of anything else.
-const TOKEN = /<(\/?)([a-z]+)(?:=([^<>]*))?>|<(#[0-9a-f]{3,8})>|\r?\n|\\n/gi;
+/** The number of a <rotate>, <voffset>, <cspace> or <line-height>, or null.
+ * `em` is against the base size. */
+function numberOf(value: string): number | null {
+  const found = /^([+-]?\d{1,4}(?:\.\d+)?)(px|em)?$/.exec(value.trim());
+  if (!found) {
+    return null;
+  }
+  return Number(found[1]) * (found[2] === 'em' ? BASE_SIZE : 1);
+}
+
+// One token: a game icon, a tag the studio might know, a newline (typed or
+// written as the two characters `\n`), or a run of anything else.
+const TOKEN =
+  /<sprite(?:=|\s+index=)"?(?<sprite>\d{1,4})"?>|<(?<close>\/?)(?<name>[a-z]+(?:-[a-z]+)*)(?:=(?<value>[^<>]*))?>|<(?<hex>#[0-9a-f]{3,8})>|\r?\n|\\n/gi;
+
+export interface Piece {
+  kind: 'tag' | 'icon' | 'break' | 'foreign' | 'text';
+  raw: string;
+  at: number;
+  /** Tags only: which one, and whether this closes it. */
+  name?: TagName;
+  closing?: boolean;
+}
+
+/** The code cut into tags, icons, line breaks, tags left alone (FOREIGN) and
+ * text, in order; joined, the pieces are the code again. */
+export function pieces(code: string): Piece[] {
+  const found: Piece[] = [];
+  let last = 0;
+  const text = (to: number) => {
+    if (to > last) {
+      found.push({ kind: 'text', raw: code.slice(last, to), at: last });
+    }
+  };
+  for (const match of code.matchAll(TOKEN)) {
+    const at = match.index ?? 0;
+    const raw = match[0];
+    const { sprite, close, hex } = match.groups ?? {};
+    const name = hex === undefined ? match.groups?.name?.toLowerCase() : 'color';
+    const foreign = name !== undefined && FOREIGN.has(name);
+    if (name !== undefined && !foreign && !KNOWN.has(name)) {
+      continue;
+    }
+    text(at);
+    last = at + raw.length;
+    if (foreign) {
+      found.push({ kind: 'foreign', raw, at });
+    } else if (sprite !== undefined) {
+      found.push({ kind: 'icon', raw, at });
+    } else if (name === undefined) {
+      found.push({ kind: 'break', raw, at });
+    } else {
+      found.push({ kind: 'tag', raw, at, name: name as TagName, closing: close === '/' });
+    }
+  }
+  text(code.length);
+  return found;
+}
 
 interface Frame {
   name: TagName;
@@ -139,6 +279,10 @@ function styleOf(stack: readonly Frame[]): Style {
     underline: false,
     strike: false,
     smallcaps: false,
+    rotate: null,
+    voffset: null,
+    cspace: null,
+    mark: null,
   };
   for (const frame of stack) {
     switch (frame.name) {
@@ -163,6 +307,14 @@ function styleOf(stack: readonly Frame[]): Style {
       case 'smallcaps':
         style.smallcaps = true;
         break;
+      case 'rotate':
+      case 'voffset':
+      case 'cspace':
+        style[frame.name] = Number(frame.value);
+        break;
+      case 'mark':
+        style.mark = frame.value;
+        break;
       default:
         break;
     }
@@ -177,16 +329,37 @@ export function parseRich(code: string): Parsed {
   const stack: Frame[] = [];
   let align: Align = 'left';
   let current: Line = { runs: [], align };
-  let visible = 0;
   let last = 0;
+  let background: string | null = null;
 
   const push = (text: string) => {
     if (text === '') return;
-    visible += [...text].length;
-    current.runs.push({ text, style: styleOf(stack) });
+    const style = styleOf(stack);
+    if (style.size !== null && style.size >= BACKGROUND_SIZE) {
+      // The enormous underscore. Whatever empty lines led up to it are how
+      // the bio pulls it over itself, not lines of the text.
+      background = style.color ?? background;
+      if (lines.every((line) => line.runs.length === 0)) {
+        lines.length = 0;
+        headOpen = true;
+      }
+      return;
+    }
+    current.runs.push({ text, style });
+  };
+  // True on the background's own line, which is not kept.
+  let headOpen = false;
+  // A bio also ends on empty lines of no height, so nothing hangs below it.
+  const endLine = () => {
+    const flat = stack[lastIndexOf(stack, 'line-height')]?.value === '0';
+    const partOfBackground = headOpen || (background !== null && flat);
+    if (!partOfBackground || current.runs.length > 0) {
+      lines.push(current);
+    }
   };
   const newline = () => {
-    lines.push(current);
+    endLine();
+    headOpen = false;
     current = { runs: [], align };
   };
   // An <align> takes the line it is on from there: if nothing has been
@@ -205,13 +378,17 @@ export function parseRich(code: string): Parsed {
     const whole = match[0];
 
     if (whole === '\n' || whole === '\r\n' || whole === '\\n') {
-      visible += 1;
       newline();
       continue;
     }
-    if (match[4] !== undefined) {
+    const { sprite, hex } = match.groups ?? {};
+    if (sprite !== undefined) {
+      current.runs.push({ text: '', style: styleOf(stack), sprite: Number(sprite) });
+      continue;
+    }
+    if (hex !== undefined) {
       // <#ff0000>: shorthand for a colour.
-      const css = colourOf(match[4]);
+      const css = colourOf(hex);
       if (css === null) {
         problems.push({ kind: 'bad-colour', tag: whole, at });
         push(whole);
@@ -220,9 +397,9 @@ export function parseRich(code: string): Parsed {
       }
       continue;
     }
-    const closing = match[1] === '/';
-    const name = (match[2] ?? '').toLowerCase();
-    const value = match[3];
+    const closing = match.groups?.close === '/';
+    const name = (match.groups?.name ?? '').toLowerCase();
+    const value = match.groups?.value;
     if (!KNOWN.has(name)) {
       push(whole);
       continue;
@@ -263,6 +440,26 @@ export function parseRich(code: string): Parsed {
       stack.push({ name: 'size', value: String(size), tag: whole, at });
       continue;
     }
+    if (NUMBER_TAGS.has(tagName)) {
+      const number = value === undefined ? null : numberOf(value);
+      if (number === null) {
+        problems.push({ kind: 'bad-number', tag: whole, at });
+        push(whole);
+        continue;
+      }
+      stack.push({ name: tagName as NumberTag, value: String(number), tag: whole, at });
+      continue;
+    }
+    if (tagName === 'mark') {
+      const css = value === undefined ? DEFAULT_MARK : colourOf(value);
+      if (css === null) {
+        problems.push({ kind: 'bad-colour', tag: whole, at });
+        push(whole);
+        continue;
+      }
+      stack.push({ name: 'mark', value: css, tag: whole, at });
+      continue;
+    }
     if (tagName === 'align') {
       const wanted = (value ?? '').trim().toLowerCase();
       if (!ALIGNS.has(wanted)) {
@@ -277,13 +474,32 @@ export function parseRich(code: string): Parsed {
     stack.push({ name: tagName, value: null, tag: whole, at });
   }
   push(code.slice(last));
-  lines.push(current);
+  endLine();
+  if (lines.length === 0) {
+    lines.push(current);
+  }
 
+  const head = BACKGROUND_HEAD.exec(code)?.[0].length ?? null;
   for (const frame of stack) {
+    // Nobody closes a line height, and a background is opened by setting
+    // values that are never closed: neither is a slip worth reporting. In one
+    // of ours those are all in the head; other generators do it line by line.
+    const byDesign =
+      frame.name === 'line-height' ||
+      (background !== null && (head === null ? frame.value !== null : frame.at < head));
+    if (byDesign) continue;
     problems.push({ kind: 'unclosed', tag: frame.tag, at: frame.at });
   }
   problems.sort((a, b) => a.at - b.at);
-  return { lines, problems, visible };
+  const visible = lines.reduce(
+    (sum, line) =>
+      line.runs.reduce(
+        (count, run) => count + (run.sprite === undefined ? [...run.text].length : 1),
+        sum,
+      ),
+    lines.length - 1,
+  );
+  return { lines, problems, visible, background };
 }
 
 /** The closing tag for an opening one: `<color=#fff>` -> `</color>`. */
@@ -291,7 +507,7 @@ function closerOf(tag: string): string {
   if (tag.startsWith('<#')) {
     return '</color>';
   }
-  const name = /^<([a-z]+)/i.exec(tag)?.[1]?.toLowerCase() ?? '';
+  const name = /^<([a-z-]+)/i.exec(tag)?.[1]?.toLowerCase() ?? '';
   return `</${name}>`;
 }
 
@@ -331,8 +547,6 @@ export function wrap(
   return { code: next, start: from + open.length, end: to + open.length };
 }
 
-const ANY_TAG = /<\/?(?:color|size|b|i|u|s|align|smallcaps)(?:=[^<>]*)?>|<#[0-9a-f]{3,8}>/gi;
-
 /** `code[start, end)` with every tag the studio knows taken out. Returns the
  * new code and the selection over what is left of it. */
 export function stripTags(
@@ -342,7 +556,10 @@ export function stripTags(
 ): { code: string; start: number; end: number } {
   const from = Math.max(0, Math.min(start, end));
   const to = Math.min(code.length, Math.max(start, end));
-  const inner = code.slice(from, to).replace(ANY_TAG, '');
+  const inner = pieces(code.slice(from, to))
+    .filter((piece) => piece.kind !== 'tag' && piece.kind !== 'icon')
+    .map((piece) => piece.raw)
+    .join('');
   return {
     code: code.slice(0, from) + inner + code.slice(to),
     start: from,

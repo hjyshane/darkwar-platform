@@ -28,6 +28,10 @@ import { SECTIONS as PLANNER_SECTIONS } from '../../features/planner/PlannerPage
 import { GROUPS as STOCK_GROUPS } from '../../features/planner/StockPanel';
 import { TABS as SHOP_TABS } from '../../features/shopValue/ShopValuePage';
 import { PACK_CATEGORIES, SHOP_LABELS } from '../../features/shopValue/data';
+import { BADGES } from '../../features/textStudio/StylePanels';
+import { BACKGROUNDS } from '../../features/textStudio/background';
+import { ICONS } from '../../features/textStudio/icons';
+import { EFFECTS, FADES, FONTS } from '../../features/textStudio/letters';
 import { ORDER_LABELS } from '../hiveFormation';
 import { METRIC_CATALOGUE } from '../overviewMetrics';
 import {
@@ -120,6 +124,9 @@ export function dynamicKeys(): Set<string> {
       ...SHOP_TABS.map(([, label]) => label),
       ...PACK_CATEGORIES.map((category) => category.label),
       ...Object.values(SHOP_LABELS),
+      ...[FADES, EFFECTS, FONTS, BACKGROUNDS, BADGES, ICONS].flatMap((list) =>
+        list.map((entry) => entry.label),
+      ),
       ...EMOJI_GROUPS.map((group) => group.name),
       ...MARKUP_GROUPS.flat().map((button) => button.title),
       ...Object.values(COLOUR_TITLES),
