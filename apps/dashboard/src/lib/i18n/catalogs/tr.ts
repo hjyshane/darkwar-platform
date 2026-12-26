@@ -3443,7 +3443,7 @@ export const tr: Catalog = {
   'Roles and channels of {server}, read': '{server} rolleri ve kanalları, okundu:',
   'the Discord server': 'Discord sunucusu',
   'Invite the bot': 'Botu davet et',
-  'Read again': 'Yeniden oku',
+  'Read roles and channels again': 'Rolleri ve kanalları yeniden oku',
   'Pick a role…': 'Bir rol seçin…',
   'Paste a role ID instead': 'Bunun yerine rol kimliği yapıştır',
   'Paste a role': 'Rol yapıştır',
@@ -3874,4 +3874,18 @@ export const tr: Catalog = {
     'Profil biyografileri için yapıldı. İttifak duyurusunda veya açıklamasında görünüp görünmediği doğrulanmadı: oyuna yapıştırın ve orada kaydetmeden önce bakın.',
   'Too long to save here: {max} characters with the codes at most.':
     'Burada kaydetmek için çok uzun: kodlarla birlikte en fazla {max} karakter.',
+  '[hive] Round': 'Yuvarlak',
+  '[hive] Tree': 'Ağaç',
+  Triangle: 'Üçgen',
+  'Nine blocks': 'Dokuz blok',
+  'Big middle': 'Büyük orta',
+  'Small blocks': 'Küçük bloklar',
+  Crossroads: 'Kavşak',
+  'Round blocks': 'Yuvarlak bloklar',
+  'Split diamond': 'Bölünmüş elmas',
+  Rows: 'Satırlar',
+  Columns: 'Sütunlar',
+  Levels: 'Seviyeler',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    'Her üste kule seviyesi: normal seviye koyu, i1–i10 kırmızı',
 };

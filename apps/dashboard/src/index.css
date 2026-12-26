@@ -156,6 +156,12 @@
   --tier-advanced-fg: #5f4a73;
   --tier-commander-bg: #f6ecd2;
   --tier-commander-fg: #7a4c05;
+  /* The tower badge on a hive tile. The game's own marks, so one set for
+   * both themes: dark for a plain level, red for an industry tier. */
+  --tower-bg: #34363d;
+  --tower-industry-bg: #b3221d;
+  --tower-fg: #ffffff;
+  --tower-border: rgb(255 255 255 / 0.75);
   --danger-bg: #fee2e2;
   --danger-fg: #7f1d1d;
   /* Info is a cool neutral — a different message from "no status", so it
@@ -5201,6 +5207,35 @@ button.tile-grid:hover:not(:disabled) {
   );
 }
 
+.tile-grid__base:has(> .tile-grid__tower) {
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* The tower level of whoever stands here, marked as the game marks a base: a
+ * dark badge for a plain level, red for an industry tier (i1 to i10). Fixed
+ * colours, the same in both themes, because they are the game's. */
+.tile-grid__tower {
+  flex: none;
+  box-sizing: border-box;
+  min-width: 1.05rem;
+  padding: 1px 3px;
+  border: 1px solid var(--tower-border);
+  border-radius: 3px;
+  background: var(--tower-bg);
+  color: var(--tower-fg);
+  font-size: 0.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+}
+
+.tile-grid__tower--industry {
+  background: var(--tower-industry-bg);
+}
+
 .tile-grid__caption {
   font-size: 0.55rem;
   line-height: 1;
@@ -6393,6 +6428,60 @@ button.tile-grid:hover:not(:disabled) {
   gap: var(--space-1);
   font-size: var(--text-sm);
   color: var(--fg-muted);
+}
+
+/* The ready-made layouts, each a small hive. Same height for all, so a wide
+ * one and a tall one are compared at a like size. */
+.layout-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: var(--space-2);
+  max-width: 48rem;
+  margin: var(--space-3) 0;
+  padding: 0;
+  border: 0;
+}
+
+.layout-picker legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+.layout-picker__choice {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+}
+
+.layout-picker__choice svg {
+  width: 100%;
+  height: 5rem;
+}
+
+.layout-picker__choice:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.layout-picker__choice[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.layout-picker__base {
+  fill: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.layout-picker__base--structure {
+  fill: var(--warn-fg);
 }
 
 /* The picture of a layout before Create. North up (the SVG flips y). The
@@ -9326,55 +9415,47 @@ button.server-link {
   box-shadow: 0 0 0 1.5px var(--dot);
 }
 
+/* A base has three tiles by two and a quarter of ground in a hive. Its picture and
+ * its dome keep to that and are not see-through onto each other: at twice the row they
+ * piled up three deep, and nobody could tell whose was whose (owner, 2026-12-25). */
 .atlas-dot__tower {
   position: absolute;
   left: 50%;
-  bottom: 22%;
-  width: 100%;
+  bottom: 30%;
+  width: 58%;
   max-width: none;
   height: auto;
-  opacity: var(--tower-alpha, 0.82);
   transform: translateX(-50%);
   pointer-events: none;
 }
 
-/* A skin's picture is square where a tower's is twice as tall as it is wide. Wider, it
- * stands nearly as tall, so the name tag over its foot leaves it readable. */
+/* A skin's picture is square where a tower's is twice as tall as it is wide, so it is
+ * twice as wide at the same height. */
 .atlas-dot__tower--skin {
-  width: 160%;
+  bottom: 14%;
+  width: 112%;
 }
 
-.atlas-dot--sprite:hover .atlas-dot__tower,
-.atlas-dot--sprite.atlas-dot--on .atlas-dot__tower {
-  opacity: 1;
-}
-
-/* The dome the game draws over a shielded base (owner, 2026-12-24): see-through, so
- * the tower's level is still read under it, and brightest along its edge. As wide as a
- * base has room for in a hive, and a little more. Not in Plan mode, which is not
- * about who a base is. */
+/* The dome the game draws over a shielded base (owner, 2026-12-24): an edge, and clear
+ * inside, so the picture is still read under it when a whole hive is shielded. Not in
+ * Plan mode, which is not about who a base is. */
 .atlas-dot--sprite.atlas-dot--shield:not(.atlas-dot--plan)::before {
   --dome: color-mix(in srgb, var(--map-shield) 65%, white);
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -12%;
+  bottom: 0;
   z-index: 1;
-  width: 165%;
-  aspect-ratio: 1 / 1.45;
+  width: 122%;
+  aspect-ratio: 1 / 1.08;
   transform: translateX(-50%);
   border: 1.5px solid color-mix(in srgb, var(--dome) 85%, transparent);
-  border-radius: 50% 50% 46% 46% / 62% 62% 22% 22%;
+  border-radius: 50% 50% 46% 46% / 58% 58% 30% 30%;
   background: radial-gradient(
-      ellipse 42% 26% at 50% 10%,
-      color-mix(in srgb, white 32%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      ellipse at 50% 62%,
-      color-mix(in srgb, var(--dome) 12%, transparent) 30%,
-      color-mix(in srgb, var(--dome) 46%, transparent) 100%
-    );
+    ellipse at 50% 60%,
+    transparent 55%,
+    color-mix(in srgb, var(--dome) 26%, transparent) 100%
+  );
   pointer-events: none;
 }
 

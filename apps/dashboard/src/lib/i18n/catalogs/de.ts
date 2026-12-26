@@ -3466,7 +3466,7 @@ export const de: Catalog = {
   'Roles and channels of {server}, read': 'Rollen und Kanäle von {server}, gelesen',
   'the Discord server': 'der Discord-Server',
   'Invite the bot': 'Bot einladen',
-  'Read again': 'Neu lesen',
+  'Read roles and channels again': 'Rollen und Kanäle neu lesen',
   'Pick a role…': 'Rolle wählen…',
   'Paste a role ID instead': 'Stattdessen eine Rollen-ID einfügen',
   'Paste a role': 'Rolle einfügen',
@@ -3909,4 +3909,18 @@ export const de: Catalog = {
     'Für Profiltexte gemacht. Ob eine Allianz-Mitteilung oder -Beschreibung das anzeigt, ist nicht bestätigt: im Spiel einfügen und ansehen, bevor du dort speicherst.',
   'Too long to save here: {max} characters with the codes at most.':
     'Zu lang zum Speichern: höchstens {max} Zeichen mit den Codes.',
+  '[hive] Round': 'Rund',
+  '[hive] Tree': 'Baum',
+  Triangle: 'Dreieck',
+  'Nine blocks': 'Neun Blöcke',
+  'Big middle': 'Große Mitte',
+  'Small blocks': 'Kleine Blöcke',
+  Crossroads: 'Kreuzung',
+  'Round blocks': 'Runde Blöcke',
+  'Split diamond': 'Geteilte Raute',
+  Rows: 'Reihen',
+  Columns: 'Spalten',
+  Levels: 'Stufen',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    'Turmstufe auf jeder Basis: dunkel für eine normale Stufe, rot für i1 bis i10',
 };

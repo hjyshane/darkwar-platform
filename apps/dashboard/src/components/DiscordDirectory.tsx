@@ -70,7 +70,7 @@ export function DiscordDirectoryNotice({ directory }: { directory: DiscordDirect
             onClick={() => refresh.mutate()}
             type="button"
           >
-            {t('Read again')}
+            {t('Read roles and channels again')}
           </button>
         </>
       )}

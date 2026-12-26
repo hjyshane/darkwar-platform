@@ -3339,7 +3339,7 @@ export const zh: Catalog = {
   'Roles and channels of {server}, read': '{server} 的角色和频道，读取于',
   'the Discord server': 'Discord 服务器',
   'Invite the bot': '邀请机器人',
-  'Read again': '重新读取',
+  'Read roles and channels again': '重新读取角色和频道',
   'Pick a role…': '选择角色…',
   'Paste a role ID instead': '改为粘贴角色 ID',
   'Paste a role': '粘贴角色',
@@ -3758,4 +3758,18 @@ export const zh: Catalog = {
     '为个人简介设计。联盟公告或介绍能否显示尚未确认：请先粘贴到游戏里查看，再在那里保存。',
   'Too long to save here: {max} characters with the codes at most.':
     '太长，无法保存在这里：连同代码最多 {max} 个字符。',
+  '[hive] Round': '圆形',
+  '[hive] Tree': '树形',
+  Triangle: '三角形',
+  'Nine blocks': '九宫格',
+  'Big middle': '大中心',
+  'Small blocks': '小方块',
+  Crossroads: '十字路',
+  'Round blocks': '圆形分块',
+  'Split diamond': '分割菱形',
+  Rows: '横排',
+  Columns: '竖排',
+  Levels: '等级',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    '在每个基地上显示塔等级：普通等级为深色，i1 至 i10 为红色',
 };

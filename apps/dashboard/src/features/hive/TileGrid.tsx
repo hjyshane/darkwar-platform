@@ -20,6 +20,7 @@ import {
 import { useT } from '../../lib/i18n';
 import { TILE_H, TILE_W } from '../../lib/tileShape';
 import { MAP_SIZE_MAX, MAP_SIZE_MIN } from './mapPrefs';
+import type { TowerBadge } from './towerBadge';
 
 // A few dozen tiles, close enough to click one.
 //
@@ -356,6 +357,9 @@ export interface GridBase {
   colour?: TileColour | null;
   /** Shown inside the footprint when there is room — a number, or a name. */
   caption?: string;
+  /** The tower level of whoever stands here, under the caption. Absent when
+   * levels are not shown, nobody is here, or the level is not known. */
+  tower?: TowerBadge | undefined;
   selected?: boolean;
   /** The reader's own tile, picked out from everybody else's. */
   own?: boolean;
@@ -510,6 +514,11 @@ export function centreKeeping(view: GridWindow, radius: number, at: GridFraction
  * letters there, but it is still the letters of a name, which is what a member
  * looking for themselves on the widest view needs. */
 const CAPTION_MIN_TILE_PX = 4.5;
+
+/** The smallest a tile may be drawn and still carry a tower badge under the
+ * caption. Tiles are drawn wider than tall (tileShape), so a 3x3 base is then
+ * 33 by 25 pixels: just room for the two lines. */
+const BADGE_MIN_TILE_PX = 11;
 
 /** Below this the grid lines are dropped: one line every three pixels is not a
  * grid any more, it is a grey wash over the bases it is meant to measure. */
@@ -730,6 +739,7 @@ export function TileGrid({
   // and hiding them early meant a member zoomed out to see the whole hive
   // could find nobody but themselves.
   const roomForCaptions = tilePx === null ? view.across <= 69 : tilePx >= CAPTION_MIN_TILE_PX;
+  const roomForBadges = tilePx === null ? view.across <= 40 : tilePx >= BADGE_MIN_TILE_PX;
   const dense = tilePx !== null && tilePx < LINES_MIN_TILE_PX;
 
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -1056,7 +1066,13 @@ export function TileGrid({
             className={className}
             key={base.key}
             style={boxStyle(view, base.at, base.spanX ?? BASE_SPAN, base.spanY ?? BASE_SPAN)}
-            title={`${base.caption ?? ''} ${formatTeleport(base.at)}`.trim()}
+            title={[
+              base.caption,
+              base.tower && `${t('Tower level')} ${base.tower.full}`,
+              formatTeleport(base.at),
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
             {/* NOT ON A ONE-TILE STRIP. A boundary is a line of 1x1 markers
                 and reads by its colour; a caption squeezed into one square is
@@ -1067,6 +1083,17 @@ export function TileGrid({
               Math.min(base.spanX ?? BASE_SPAN, base.spanY ?? BASE_SPAN) > 1 && (
                 <span className="tile-grid__caption">{base.caption}</span>
               )}
+            {roomForBadges && base.tower !== undefined && (
+              <span
+                className={
+                  base.tower.industry
+                    ? 'tile-grid__tower tile-grid__tower--industry'
+                    : 'tile-grid__tower'
+                }
+              >
+                {base.tower.text}
+              </span>
+            )}
           </span>
         );
       })}

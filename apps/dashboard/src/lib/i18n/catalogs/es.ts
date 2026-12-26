@@ -3467,7 +3467,7 @@ export const es: Catalog = {
   'Roles and channels of {server}, read': 'Roles y canales de {server}, leídos',
   'the Discord server': 'el servidor de Discord',
   'Invite the bot': 'Invitar al bot',
-  'Read again': 'Volver a leer',
+  'Read roles and channels again': 'Volver a leer roles y canales',
   'Pick a role…': 'Elige un rol…',
   'Paste a role ID instead': 'Pegar un ID de rol en su lugar',
   'Paste a role': 'Pegar un rol',
@@ -3901,4 +3901,18 @@ export const es: Catalog = {
     'Pensado para biografías de perfil. No está confirmado que un aviso o una descripción de alianza lo muestre: pégalo en el juego y míralo antes de guardar allí.',
   'Too long to save here: {max} characters with the codes at most.':
     'Demasiado largo para guardarlo aquí: {max} caracteres con los códigos como máximo.',
+  '[hive] Round': 'Redondo',
+  '[hive] Tree': 'Árbol',
+  Triangle: 'Triángulo',
+  'Nine blocks': 'Nueve bloques',
+  'Big middle': 'Centro grande',
+  'Small blocks': 'Bloques pequeños',
+  Crossroads: 'Cruce',
+  'Round blocks': 'Bloques en círculo',
+  'Split diamond': 'Rombo dividido',
+  Rows: 'Filas',
+  Columns: 'Columnas',
+  Levels: 'Niveles',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    'Nivel de torre en cada base: oscuro para un nivel normal, rojo para i1 a i10',
 };

@@ -211,7 +211,7 @@ describe('DiscordTagsSetting', () => {
   it('says why the members cannot be read', async () => {
     mock.answers.refresh_discord_members = 'no-server';
     show();
-    fireEvent.click(await screen.findByRole('button', { name: 'Read again' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Read members again' }));
     expect(await screen.findByText(/does not know this alliance’s Discord server/)).toBeTruthy();
   });
 });

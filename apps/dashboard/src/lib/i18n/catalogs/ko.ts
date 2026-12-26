@@ -3418,7 +3418,7 @@ export const ko: Catalog = {
   'Roles and channels of {server}, read': '{server}의 역할·채널, 읽은 때:',
   'the Discord server': '디스코드 서버',
   'Invite the bot': '봇 초대하기',
-  'Read again': '다시 읽기',
+  'Read roles and channels again': '역할·채널 다시 읽기',
   'Pick a role…': '역할 고르기…',
   'Paste a role ID instead': '대신 역할 ID 붙여 넣기',
   'Paste a role': '역할 붙여 넣기',
@@ -3845,4 +3845,18 @@ export const ko: Catalog = {
     '프로필 소개글용입니다. 연맹 공지나 소개에서도 보이는지는 확인되지 않았어요. 게임에 붙여 넣고 저장하기 전에 먼저 확인하세요.',
   'Too long to save here: {max} characters with the codes at most.':
     '여기에 저장하기엔 너무 길어요: 코드 포함 최대 {max}자입니다.',
+  '[hive] Round': '원형',
+  '[hive] Tree': '나무',
+  Triangle: '삼각형',
+  'Nine blocks': '아홉 블록',
+  'Big middle': '큰 중앙',
+  'Small blocks': '작은 블록',
+  Crossroads: '십자로',
+  'Round blocks': '원형 블록',
+  'Split diamond': '나뉜 마름모',
+  Rows: '가로줄',
+  Columns: '세로줄',
+  Levels: '레벨',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    '기지마다 타워 레벨 표시: 일반 레벨은 어두운색, i1~i10은 빨간색',
 };

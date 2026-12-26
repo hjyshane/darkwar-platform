@@ -112,6 +112,7 @@ import {
   stampPlan,
   stampSummary,
 } from './shapeStamp';
+import { useTowerBadge } from './towerBadge';
 
 /** A tile in the draft, identified by where it is.
  *
@@ -512,6 +513,7 @@ export function FormationEditor({
   // A fraction, like the members' picture: see `windowRadius`.
   const [zoom, setZoom] = useState<number>(ZOOM_DEFAULT);
   const prefs = useMapPrefs();
+  const towerOf = useTowerBadge(prefs.levels);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [brush, setBrush] = useState<Brush>({
@@ -1643,6 +1645,7 @@ export function FormationEditor({
         assigned === undefined ? undefined : (byId.get(assigned)?.name ?? '?'),
         numbering.get(offsetKey(slot)),
       ),
+      tower: assigned === undefined ? undefined : towerOf(byId.get(assigned)?.hqLevel),
       own: assigned !== undefined && assigned === ownPlayerId,
       ...rankOf(slot),
     };
@@ -1893,7 +1896,7 @@ export function FormationEditor({
               }}
               overlay={
                 <>
-                  <MapKey colourBy={prefs.colourBy} tally={ranksDrawn} />
+                  <MapKey colourBy={prefs.colourBy} levels={prefs.levels} tally={ranksDrawn} />
                   <MapNav
                     anchor={anchor}
                     fitLabel={t('Whole formation')}

@@ -3436,7 +3436,7 @@ export const vi: Catalog = {
   'Roles and channels of {server}, read': 'Vai trò và kênh của {server}, đọc lúc',
   'the Discord server': 'máy chủ Discord',
   'Invite the bot': 'Mời bot',
-  'Read again': 'Đọc lại',
+  'Read roles and channels again': 'Đọc lại vai trò và kênh',
   'Pick a role…': 'Chọn vai trò…',
   'Paste a role ID instead': 'Dán ID vai trò thay thế',
   'Paste a role': 'Dán vai trò',
@@ -3864,4 +3864,18 @@ export const vi: Catalog = {
     'Dành cho tiểu sử hồ sơ. Chưa xác nhận thông báo hay mô tả liên minh có hiển thị được không: hãy dán vào trò chơi và xem trước khi lưu ở đó.',
   'Too long to save here: {max} characters with the codes at most.':
     'Quá dài để lưu ở đây: tối đa {max} ký tự tính cả mã.',
+  '[hive] Round': 'Hình tròn',
+  '[hive] Tree': 'Cây',
+  Triangle: 'Hình tam giác',
+  'Nine blocks': 'Chín khối',
+  'Big middle': 'Khối giữa lớn',
+  'Small blocks': 'Khối nhỏ',
+  Crossroads: 'Ngã tư',
+  'Round blocks': 'Khối hình tròn',
+  'Split diamond': 'Hình thoi chia đôi',
+  Rows: 'Hàng ngang',
+  Columns: 'Cột dọc',
+  Levels: 'Cấp',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    'Cấp tháp trên mỗi căn cứ: màu tối cho cấp thường, màu đỏ cho i1 đến i10',
 };

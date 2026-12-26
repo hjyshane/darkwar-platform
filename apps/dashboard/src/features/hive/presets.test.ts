@@ -7,6 +7,8 @@ import { describe, expect, test } from 'vitest';
 import { firstOverlap, isMemberBase, ringOf } from '../../lib/hiveFormation';
 import {
   FRANKIE_TILE,
+  MAX_GAP,
+  PRESET_LAYOUTS,
   PRESET_SHAPES,
   type PresetOptions,
   gapChoices,
@@ -19,6 +21,10 @@ const options = (over: Partial<PresetOptions> = {}): PresetOptions => ({
   bases: 80,
   ...over,
 });
+
+/** The outlines that are the same north and south of Frankie. A triangle is
+ * not: only its east and west sides mirror. */
+const EVEN_SHAPES = ['round', 'square', 'diamond', 'wide', 'tall'] as const;
 
 const key = (tile: { dx: number; dy: number }) => `${tile.dx},${tile.dy}`;
 
@@ -55,13 +61,16 @@ describe('a preset hive', () => {
     // Frankie covers columns -1..2, so his middle is x = 0.5 and the mirror of
     // a column x is 1 - x. Counts at which each shape's rings close (a count
     // between them cuts a group of equally far bases, and the cut cannot be
-    // even): round 4, 6, 10, 14, 20, 24; square 10, 28; diamond 6, 16.
-    const closed: Record<(typeof PRESET_SHAPES)[number], number> = {
+    // even): round 4, 6, 10, 14, 20, 24; square 10, 28; diamond 6, 16;
+    // wide 22; tall 22.
+    const closed: Record<(typeof EVEN_SHAPES)[number], number> = {
       round: 24,
       square: 28,
       diamond: 16,
+      wide: 22,
+      tall: 22,
     };
-    for (const shape of PRESET_SHAPES) {
+    for (const shape of EVEN_SHAPES) {
       const tiles = presetTiles(options({ shape, bases: closed[shape] }));
       const at = new Set(tiles.filter(isMemberBase).map(key));
       for (const tile of tiles.filter(isMemberBase)) {
@@ -141,8 +150,8 @@ describe('a preset hive', () => {
   test('a count that cuts a ring part-way stays even east to west', () => {
     // Bases equally far out are taken a mirror image at a time, so a cut
     // leaves at most one more base east than west, and at most one pair more
-    // north than south. Every count, every shape, gaps or none.
-    for (const shape of PRESET_SHAPES) {
+    // north than south. Every count, every even shape, gaps or none.
+    for (const shape of EVEN_SHAPES) {
       for (const cut of [{}, { gapsX: [2, 0, 2], gapsY: [0, 2] }]) {
         for (let bases = 0; bases <= 120; bases += 1) {
           const tiles = presetTiles(options({ shape, bases, ...cut })).filter(isMemberBase);
@@ -165,6 +174,58 @@ describe('a preset hive', () => {
   test('a count out of range is held to what can be drawn', () => {
     expect(presetTiles(options({ bases: -5 })).filter(isMemberBase)).toHaveLength(0);
     expect(presetTiles(options({ bases: 9999 })).filter(isMemberBase)).toHaveLength(200);
+  });
+});
+
+describe('the ready-made layouts', () => {
+  test('have their own id and name', () => {
+    expect(new Set(PRESET_LAYOUTS.map((l) => l.id)).size).toBe(PRESET_LAYOUTS.length);
+    expect(new Set(PRESET_LAYOUTS.map((l) => l.label)).size).toBe(PRESET_LAYOUTS.length);
+  });
+
+  test('hold any roster, never overlap, and look different from each other', () => {
+    for (const bases of [1, 60, 84, 100, 200]) {
+      const drawn = PRESET_LAYOUTS.map((layout) => {
+        const tiles = presetTiles({ ...layout, bases });
+        expect(tiles.filter(isMemberBase)).toHaveLength(bases);
+        expect(firstOverlap(tiles)).toBeNull();
+        return tiles.map(key).sort().join(' ');
+      });
+      if (bases >= 60) {
+        expect(new Set(drawn).size).toBe(PRESET_LAYOUTS.length);
+      }
+    }
+  });
+
+  test('open no lane wide enough for a stranger to put a base in', () => {
+    for (const layout of PRESET_LAYOUTS) {
+      for (const width of [...layout.gapsX, ...layout.gapsY]) {
+        expect(width).toBeLessThanOrEqual(MAX_GAP);
+      }
+    }
+  });
+
+  test('nine blocks is a four by three middle with a lane all round it', () => {
+    const layout = PRESET_LAYOUTS.find((l) => l.id === 'nine-blocks');
+    const tiles = presetTiles({ ...options(), ...layout, bases: 84 }).filter(isMemberBase);
+    const middle = tiles.filter((t) => Math.abs(t.dx - 0.5) < 6 && Math.abs(t.dy) < 5);
+    expect(middle).toHaveLength(10);
+    // Two clear tiles, then the next block: 5 to 10 across, 3 to 8 up.
+    const beyond = tiles.filter((t) => !middle.includes(t));
+    expect(beyond.every((t) => t.dx >= 10 || t.dx <= -9 || Math.abs(t.dy) >= 8)).toBe(true);
+  });
+
+  test('a triangle narrows to the north and stays even east to west', () => {
+    const tiles = presetTiles(options({ shape: 'triangle', bases: 84 })).filter(isMemberBase);
+    const widest = (rows: typeof tiles) => Math.max(...rows.map((t) => Math.abs(t.dx - 0.5)));
+    const top = Math.max(...tiles.map((t) => t.dy));
+    const bottom = Math.min(...tiles.map((t) => t.dy));
+    expect(top).toBeGreaterThan(-bottom);
+    expect(widest(tiles.filter((t) => t.dy === top))).toBeLessThan(
+      widest(tiles.filter((t) => t.dy === bottom)),
+    );
+    const east = tiles.filter((t) => t.dx > 0.5).length;
+    expect(Math.abs(east * 2 - tiles.length)).toBeLessThanOrEqual(1);
   });
 });
 

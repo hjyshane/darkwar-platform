@@ -31,9 +31,9 @@ from dw_collector import normalize as _normalize  # noqa: F401  (registers norma
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.envfile import load_env_file
 from dw_collector.storage.journal import Journal
+from dw_collector.ui_worker import game_client, instances, profiles, scan_requests, touch
 from dw_collector.ui_worker import gaps as gaps_mod
 from dw_collector.ui_worker import probe as probe_mod
-from dw_collector.ui_worker import profiles, scan_requests, touch
 from dw_collector.ui_worker import sweep as sweep_mod
 from dw_collector.ui_worker import zoom as zoom_mod
 from dw_collector.ui_worker.account_state import AccountState
@@ -1130,6 +1130,36 @@ def _screen_lock(state_dir: Path) -> Path:
     )
 
 
+def _closed(window: str) -> str | None:
+    """Why nothing is to be done on a window that is closed, or None if it is not.
+
+    Somebody closed BlueStacks: that is a rest, not a fault of what was to run.
+    """
+    return (
+        f"BlueStacks window {window!r} is closed: resting" if instances.is_closed(window) else None
+    )
+
+
+def _open_for(name: str, now: bool) -> bool:
+    """Whether the window is there for a scan. One asked for (`now`) ends as a
+    failure without it, or it would pass for done."""
+    why = _closed(_window())
+    if why is None:
+        return True
+    typer.echo(f"{name}: {why}", err=now)
+    if now:
+        raise typer.Exit(code=2)
+    return False
+
+
+def _game_is_up(client: AdbClient) -> bool:
+    """False too when the emulator does not answer: it may be closing."""
+    try:
+        return client.is_running(game_client.PACKAGE)
+    except (AdbError, subprocess.TimeoutExpired):
+        return False
+
+
 def _seconds_to_scan(now: datetime) -> float:
     """Time until the hourly BlueStacks scan macro needs the screen; 0 while it does.
 
@@ -1243,7 +1273,8 @@ def chore(
     macro off the BlueStacks schedule before scheduling this, or both will tap.
 
     A step that fails three runs in a row is switched off (ADR-0003) until
-    somebody has looked at the saved screens and passes --enable.
+    somebody has looked at the saved screens and passes --enable. A game that is
+    not running counts against no step, and a closed window is left alone.
     """
     from dw_collector.ui_worker.reads import COMMANDS
 
@@ -1253,7 +1284,7 @@ def chore(
     if JOBS[name].collector_only and _window() != COLLECTOR_WINDOW:
         typer.echo(f"{name} runs on the collector only, not {_instance!r} (ADR-0003)", err=True)
         raise typer.Exit(code=2)
-    if not _switched_on(name, now):
+    if not _switched_on(name, now) or not _open_for(name, now):
         return
     policy, target = _resolve(adb)
     client = AdbClient(policy=policy, serial=target, executable=adb)
@@ -1324,7 +1355,7 @@ def map_scan(
     switch-off after repeated failures, unlike `chore`: this only looks, and a
     stopped capture would otherwise turn it off for good.
     """
-    if not _switched_on("map-scan", now):
+    if not _switched_on("map-scan", now) or not _open_for("map-scan", now):
         return
     if servers is None:
         profile = _settings().profile(_window())
@@ -1563,6 +1594,11 @@ def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable
         if enable:
             for step in steps:
                 history.enable(step)
+        if not _game_is_up(client):
+            # Five steps were switched off on 2026-12-24 for looking at the
+            # emulator's home screen. `auto` starts the game again.
+            typer.echo("STOPPED: the game is not running", err=True)
+            raise _StoppedError("the game is not running")
         off = frozenset(step for step in steps if history.is_disabled(step))
         skip = off
         if journal is not None and "siege_rank_read" in steps and not _siege_due(journal):
@@ -1572,10 +1608,17 @@ def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable
         if journal is not None:
             todo = with_siege_check(todo, lambda: _siege_due(journal))
         outcomes = run_chore(screen, todo, skip)
+        counts = all(item.ok for item in outcomes) or _game_is_up(client)
+        if not counts:
+            typer.echo("  note the game went away meanwhile: no failure is counted")
         for item in outcomes:
             if item.ok:
                 history.succeeded(item.name, time.time(), 0.0)
-            elif item.name in steps and history.failed(item.name, time.time(), item.detail):
+            elif (
+                counts
+                and item.name in steps
+                and history.failed(item.name, time.time(), item.detail)
+            ):
                 typer.echo(f"  {item.name} failed 3 runs in a row: switched off", err=True)
         if journal is not None:
             unread = _unread(journal, [item.name for item in outcomes if item.ok], mark, since)
@@ -1678,6 +1721,16 @@ def auto(
         raise typer.Exit(code=2)
     account = profile.account
     state_dir = profiles.state_dir()
+    if (why := _closed(window)) is not None:
+        # Still said on Discord after a while (0439): it may have crashed.
+        if AdbPolicy.from_env().kill_switch_engaged():
+            automation_state.clear(state_dir, window)
+        else:
+            automation_state.note(state_dir, window, why)
+        typer.echo(why, err=only is not None)
+        if only is not None:
+            raise typer.Exit(code=2)
+        return
     # On the kill day this scans the maps itself, so the hourly scan's minutes
     # are not left to it.
     scanning = only is None and DUEL_SCAN in account.routines and is_kill_day(datetime.now(UTC))
@@ -1809,7 +1862,7 @@ def _do_auto(
 
     Not `left_alone`, nothing is run: the state is what the scans need.
     """
-    from dw_collector.ui_worker import account_state, game_client
+    from dw_collector.ui_worker import account_state
     from dw_collector.ui_worker.auto import Turn, event_windows, lost_since, run_due
     from dw_collector.ui_worker.chores import GRACE, ChoreScreen, InUseError, OutOfTimeError
     from dw_collector.ui_worker.goto_screen import ScreenError
@@ -1859,7 +1912,7 @@ def _do_auto(
         }
         turn = Turn(screen, account, state, now, event_windows(state), history, rules)
         try:
-            outcomes = run_due(turn, history, time.time, only)
+            outcomes = run_due(turn, history, time.time, only, lambda: _game_is_up(client))
         except InUseError as exc:
             typer.echo(f"STOPPED: {exc}")
             return None, True
@@ -2056,7 +2109,6 @@ def account_scan(
     the control program; nothing is switched on by it.
     """
     from dw_collector.ui_worker import account_scan as scan_mod
-    from dw_collector.ui_worker import game_client
 
     settings, window = _settings(), _window()
     uid = settings.profile(window).account.uid

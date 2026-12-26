@@ -207,7 +207,16 @@ export function rankTally(entries: readonly RankEntry[]): RankTally {
  * FOLDED ON A SMALL MAP. On a phone the list covered a third of the picture,
  * names included, so there it hides behind a Key button; on a map with room
  * the button is not drawn and the list is always open (index.css). */
-export function MapKey({ colourBy, tally }: { colourBy: ColourBy; tally: RankTally }) {
+export function MapKey({
+  colourBy,
+  levels,
+  tally,
+}: {
+  colourBy: ColourBy;
+  /** Whether the bases carry tower levels. */
+  levels: boolean;
+  tally: RankTally;
+}) {
   const t = useT();
   const [open, setOpen] = useState(false);
   return (
@@ -229,6 +238,14 @@ export function MapKey({ colourBy, tally }: { colourBy: ColourBy; tally: RankTal
           type="button"
         >
           {t('Rank')}
+        </button>
+        <button
+          aria-pressed={levels}
+          onClick={() => setMapPrefs({ levels: !levels })}
+          title={t('Tower level on each base: dark for a plain level, red for i1 to i10')}
+          type="button"
+        >
+          {t('Levels')}
         </button>
         {colourBy === 'rank' && (
           <button
