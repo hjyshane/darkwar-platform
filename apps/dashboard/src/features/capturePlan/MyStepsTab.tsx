@@ -9,7 +9,7 @@ import { useSession } from '../../lib/useSession';
 import { useAssignableMembers } from '../hive/hiveFormations';
 import { type MyPlayer, fetchMyPlayers } from '../siegeSim/data';
 import type { PlanDetail } from './data';
-import { launchAt } from './days';
+import { LAUNCH_WINDOW_MS, launchAt } from './days';
 import { type Draft, stepsFor } from './draft';
 import { dayTitle, goingTo, placeLabel, siteAt } from './labels';
 import { SITES, type Site, type SiteMap } from './sites';
@@ -118,7 +118,11 @@ export function MyStepsTab({
     }))
     .filter((group) => group.lines.length > 0);
   const now = Date.now();
-  const next = days.find(({ day }) => (launchAt(startsAt, day)?.getTime() ?? 0) > now)?.day;
+  // A day is still the next one while its launch is open.
+  const next = days.find(({ day }) => {
+    const launch = launchAt(startsAt, day);
+    return launch !== null && launch.getTime() + LAUNCH_WINDOW_MS > now;
+  })?.day;
 
   const nothing = () => {
     if (viewed)

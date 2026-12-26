@@ -177,11 +177,15 @@ describe('MyStepsTab', () => {
     expect(marked()).toEqual([expect.stringMatching(/^Day 3, /)]);
   });
 
-  it('moves the mark on once the launch has passed on its own day', () => {
+  it.each([
+    ['2027-04-07T14:01:00Z', /^Day 3, /],
+    ['2027-04-07T14:59:00Z', /^Day 3, /],
+    ['2027-04-07T15:00:00Z', /^Day 5, /],
+  ])('keeps the mark on a day until its launch hour is over (%s)', (at, day) => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2027-04-07T14:01:00Z'));
+    vi.setSystemTime(new Date(at));
     show({ draft: WEEK });
-    expect(marked()).toEqual([expect.stringMatching(/^Day 5, /)]);
+    expect(marked()).toEqual([expect.stringMatching(day)]);
   });
 
   it('marks nothing once every shown day has launched', () => {

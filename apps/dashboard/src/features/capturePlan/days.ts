@@ -4,6 +4,8 @@ export const PLAN_DAYS = 63;
 
 const DAY_MS = 86_400_000;
 const LAUNCH_HOUR_UTC = 14; // 12:00 server time
+/** How long the launch stays open: 12:00 to 13:00 server time. */
+export const LAUNCH_WINDOW_MS = 3_600_000;
 
 /** When the launch of a day opens; null while the season has no start. */
 export function launchAt(startsAt: string | null, day: number): Date | null {
