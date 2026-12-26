@@ -2734,6 +2734,11 @@ export const vi: Catalog = {
   'New messages': 'Tin nhắn mới',
   'New messages: {count}': 'Tin nhắn mới: {count}',
   Read: 'Đọc',
+  'New sign-in: {name}': 'Đăng nhập mới: {name}',
+  'Your account was opened by scanning a QR in the game. Not you? Press Sign out: every device is signed out within the hour. Never scan a QR somebody sends you.':
+    'Tài khoản của bạn vừa được mở bằng cách quét mã QR trong game. Không phải bạn? Nhấn Đăng xuất: mọi thiết bị sẽ bị đăng xuất trong vòng một giờ. Đừng bao giờ quét mã QR do người khác gửi.',
+  'Your account was opened with the game. Not you? Tap here.':
+    'Tài khoản của bạn vừa được mở bằng game. Không phải bạn? Chạm vào đây.',
   'Gift Center key expired: {name}': 'Khóa Gift Center đã hết hạn: {name}',
   'Your gift codes are waiting. Tap to link it again.':
     'Mã quà đang chờ bạn. Chạm để liên kết lại.',

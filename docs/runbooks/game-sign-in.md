@@ -22,6 +22,7 @@
 - **티켓**: 로그인할 수 있는 건 함수가 스토어에서 받아 `internal.game_login_tickets`에 넣은 토큰뿐, 6분 안에, 한 번. 옛 Gift Center 링크(같은 종류의 토큰)로는 로그인 못 한다.
 - VN 계정이 글로벌 QR을 스캔하면 스토어가 VN 쪽 토큰으로 넘긴다 — 같은 시계로 이어지고, 다른 스토어로만(돌 수 없음).
 - 함수용 SQL 다섯 개(`game_login_issue/ticket/move/resolve/attach`)는 **service_role만** 실행. anon·authenticated는 못 부른다(pgTAP 365 음성 테스트).
+- **새 로그인 알림(0449)**: 스캔으로 기존 계정이 열릴 때마다 그 계정의 메시지함에 한 통, 알림을 켠 기기에 푸시. 토픽이 없어 끌 수 없다(로그인한 사람이 끌 수 있으면 소용없다). 거절된 스캔과 새로 만든 계정은 알리지 않는다. 티켓 표의 트리거라 함수 재배포는 필요 없다.
 - 스토어 요청은 분당 60 티켓까지.
 - 명단은 다른 곳과 같이 `alliance_roster_latest`에서 읽는다. 함수가 부를 때 로그인한 사람이 없어 `current_app_role()`은 viewer지만, 이 definer 함수들은 postgres로 돌고 뷰의 `or public.is_service_request()`(0152)가 그걸 들여보낸다.
 
