@@ -89,7 +89,7 @@ export const TERMS = {
   // ours: where the map last showed this player's city. A sighting, never
   // a live position — the map is only read where the collector is pointed.
   location: 'Location',
-  // ours: shield_end_at of the last map sighting (0262), not a live reading.
+  // ours: whether the last map sighting showed a shield (0262), not a live reading.
   shield: 'Shield',
   serverRank: 'Server rank',
   map: 'Map',

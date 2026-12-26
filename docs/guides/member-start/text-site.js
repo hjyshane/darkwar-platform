@@ -25,11 +25,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Event alarms and shield alerts',
-      sub: "Officers set an alarm for each event, and it arrives in the alliance's Discord. One alert is yours to set up: a mention before your shield ends.",
+      sub: "Officers set an alarm for each event, and it arrives in the alliance's Discord. One alert is yours to set up: a mention when your base is seen without its shield on the kill day.",
       s1: "Event alarms come in the alliance's Discord channel. There is nothing to switch on: keep that channel's notifications on.",
       s2: 'What runs right now, and what scores most: [[Guides]] › [[Game guide]] › [[Now]].',
       s3: 'For your shield: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], then tick the box beside your character.',
-      s4: 'Its options open underneath. Tick when you want the mention, then [[Send a test]].',
+      s4: 'A button opens underneath: [[Send a test]] shows you what the mention looks like.',
     },
     c4: {
       title: 'The calculator',
@@ -63,11 +63,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Event-Alarme und Schild-Warnungen',
-      sub: 'Offiziere stellen für jedes Event einen Alarm ein; er kommt im Discord der Allianz an. Eine Meldung richtest du selbst ein: eine Erwähnung, bevor dein Schild endet.',
+      sub: 'Offiziere stellen für jedes Event einen Alarm ein; er kommt im Discord der Allianz an. Eine Meldung richtest du selbst ein: eine Erwähnung, wenn deine Basis am Kill-Tag ohne ihren Schild gesehen wird.',
       s1: 'Event-Alarme kommen im Discord-Kanal der Allianz an. Einschalten musst du nichts – lass nur die Benachrichtigungen für diesen Kanal an.',
       s2: 'Was gerade läuft und was am meisten zählt: [[Guides]] › [[Game guide]] › [[Now]].',
       s3: 'Für deinen Schild: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], dann das Kästchen neben deinem Charakter anhaken.',
-      s4: 'Darunter öffnen sich die Optionen. Hake an, wann du erwähnt werden willst, dann [[Send a test]].',
+      s4: 'Darunter erscheint ein Knopf: [[Send a test]] zeigt dir, wie die Erwähnung aussieht.',
     },
     c4: {
       title: 'Der Rechner',
@@ -101,11 +101,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Alarmas de eventos y avisos de escudo',
-      sub: 'Los oficiales ponen una alarma para cada evento y llega al Discord de la alianza. Una alerta la configuras tú: una mención antes de que acabe tu escudo.',
+      sub: 'Los oficiales ponen una alarma para cada evento y llega al Discord de la alianza. Una alerta la configuras tú: una mención cuando tu base se ve sin su escudo en el Kill Day.',
       s1: 'Las alarmas de eventos llegan al canal de Discord de la alianza. No hay nada que activar: solo deja activadas las notificaciones de ese canal.',
       s2: 'Qué está activo ahora y qué puntúa más: [[Guides]] › [[Game guide]] › [[Now]].',
       s3: 'Para tu escudo: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]] y luego marca la casilla junto a tu personaje.',
-      s4: 'Debajo se abren sus opciones. Marca cuándo quieres la mención y luego [[Send a test]].',
+      s4: 'Debajo aparece un botón: [[Send a test]] te enseña cómo es la mención.',
     },
     c4: {
       title: 'La calculadora',
@@ -139,11 +139,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Alarmes d’événements et alertes de bouclier',
-      sub: 'Les officiers règlent une alarme pour chaque événement ; elle arrive sur le Discord de l’alliance. Une alerte est à régler vous-même : une mention avant la fin de votre bouclier.',
+      sub: 'Les officiers règlent une alarme pour chaque événement ; elle arrive sur le Discord de l’alliance. Une alerte est à régler vous-même : une mention quand votre base est vue sans son bouclier pendant le Kill Day.',
       s1: 'Les alarmes d’événement arrivent dans le salon Discord de l’alliance. Rien à activer : gardez simplement les notifications de ce salon.',
       s2: 'Ce qui tourne en ce moment, et ce qui rapporte le plus : [[Guides]] › [[Game guide]] › [[Now]].',
       s3: 'Pour votre bouclier : [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], puis cochez la case à côté de votre personnage.',
-      s4: 'Ses options s’ouvrent en dessous. Cochez quand vous voulez la mention, puis [[Send a test]].',
+      s4: 'Un bouton apparaît en dessous : [[Send a test]] vous montre à quoi ressemble la mention.',
     },
     c4: {
       title: 'Le calculateur',
@@ -177,11 +177,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Allarmi degli eventi e avvisi scudo',
-      sub: 'Gli ufficiali impostano un allarme per ogni evento e arriva sul Discord dell’alleanza. Un avviso lo imposti tu: una menzione prima che finisca il tuo scudo.',
+      sub: 'Gli ufficiali impostano un allarme per ogni evento e arriva sul Discord dell’alleanza. Un avviso lo imposti tu: una menzione quando la tua base viene vista senza lo scudo nel Kill Day.',
       s1: 'Gli allarmi degli eventi arrivano nel canale Discord dell’alleanza. Non c’è niente da attivare: tieni solo attive le notifiche di quel canale.',
       s2: 'Cosa è attivo adesso e cosa rende di più: [[Guides]] › [[Game guide]] › [[Now]].',
       s3: 'Per il tuo scudo: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], poi spunta la casella accanto al tuo personaggio.',
-      s4: 'Sotto si aprono le opzioni. Spunta quando vuoi la menzione, poi [[Send a test]].',
+      s4: 'Sotto compare un pulsante: [[Send a test]] ti mostra com’è la menzione.',
     },
     c4: {
       title: 'Il calcolatore',
@@ -215,11 +215,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: '이벤트 알람과 쉴드 알림',
-      sub: '이벤트 알람은 운영진이 설정하고 연맹 Discord로 와요. 내가 직접 설정할 알림은 하나, 쉴드가 끝나기 전에 태그 받기예요.',
+      sub: '이벤트 알람은 운영진이 설정하고 연맹 Discord로 와요. 내가 직접 설정할 알림은 하나, 킬데이에 기지가 쉴드 없이 보일 때 태그 받기예요.',
       s1: '이벤트 알람은 연맹 Discord 채널로 와요. 따로 켤 건 없고, 그 채널 알림만 켜 두면 돼요.',
       s2: '지금 진행 중인 것과 점수 많이 주는 것: [[Guides]] › [[Game guide]] › [[Now]].',
       s3: '쉴드 알림: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]] 후 내 캐릭터 옆 칸을 체크.',
-      s4: '그 아래로 옵션이 열려요. 태그 받을 시점을 고르고 [[Send a test]].',
+      s4: '그 아래에 버튼이 나와요. [[Send a test]]로 어떤 태그가 오는지 확인하세요.',
     },
     c4: {
       title: '계산기',
@@ -253,11 +253,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Etkinlik alarmları ve kalkan uyarıları',
-      sub: 'Her etkinliğin alarmını yöneticiler kurar; ittifakın Discord’una gelir. Bir uyarıyı kendin kurarsın: kalkanın bitmeden etiketlenmek.',
+      sub: 'Her etkinliğin alarmını yöneticiler kurar; ittifakın Discord’una gelir. Bir uyarıyı kendin kurarsın: Kill Day’de üssün kalkansız görülünce etiketlenmek.',
       s1: 'Etkinlik alarmları ittifakın Discord kanalına gelir. Açman gereken bir şey yok; sadece o kanalın bildirimlerini açık tut.',
       s2: 'Şu an neler var ve en çok puanı ne veriyor: [[Guides]] › [[Game guide]] › [[Now]].',
       s3: 'Kalkanın için: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], sonra karakterinin yanındaki kutuyu işaretle.',
-      s4: 'Altında seçenekler açılır. Ne zaman etiketlenmek istediğini işaretle, sonra [[Send a test]].',
+      s4: 'Altında bir düğme çıkar: [[Send a test]] etiketin nasıl göründüğünü gösterir.',
     },
     c4: {
       title: 'Hesaplayıcı',
@@ -291,11 +291,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: 'Báo thức sự kiện và cảnh báo khiên',
-      sub: 'Ban quản lý đặt báo thức cho từng sự kiện, và nó được gửi vào Discord của liên minh. Có một thông báo bạn tự cài: được nhắc tên trước khi khiên hết.',
+      sub: 'Ban quản lý đặt báo thức cho từng sự kiện, và nó được gửi vào Discord của liên minh. Có một thông báo bạn tự cài: được nhắc tên khi căn cứ của bạn được thấy không có khiên vào Kill Day.',
       s1: 'Báo thức sự kiện được gửi vào kênh Discord của liên minh. Không cần bật gì cả: chỉ cần để thông báo của kênh đó luôn bật.',
       s2: 'Đang diễn ra gì và cái gì nhiều điểm nhất: [[Guides]] › [[Game guide]] › [[Now]].',
       s3: 'Cho khiên của bạn: [[My account]] › [[Manage account]] › [[Shield alerts]]. [[Connect Discord]], rồi tích ô cạnh nhân vật của bạn.',
-      s4: 'Các tùy chọn mở ra bên dưới. Chọn thời điểm muốn được nhắc, rồi [[Send a test]].',
+      s4: 'Bên dưới hiện một nút: [[Send a test]] cho bạn xem lời nhắc trông thế nào.',
     },
     c4: {
       title: 'Máy tính',
@@ -329,11 +329,11 @@ window.GUIDE_TEXT_SITE = {
     },
     c3: {
       title: '活动提醒与护盾提醒',
-      sub: '每个活动的提醒由官员设置，会发到联盟的 Discord。有一个提醒要你自己设置：护盾结束前被提及。',
+      sub: '每个活动的提醒由官员设置，会发到联盟的 Discord。有一个提醒要你自己设置：击杀日你的基地被看到没有护盾时被提及。',
       s1: '活动提醒会发到联盟的 Discord 频道。无需开启任何东西：只要保持该频道的通知开着。',
       s2: '现在在进行什么、什么得分最多：[[Guides]] › [[Game guide]] › [[Now]]。',
       s3: '护盾提醒：[[My account]] › [[Manage account]] › [[Shield alerts]]。先 [[Connect Discord]]，再勾选你角色旁边的方框。',
-      s4: '下面会展开选项。勾选想被提及的时间，再 [[Send a test]]。',
+      s4: '下面会出现一个按钮：[[Send a test]] 让你看看提及是什么样子。',
     },
     c4: {
       title: '计算器',

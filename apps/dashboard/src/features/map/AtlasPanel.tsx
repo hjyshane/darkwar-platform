@@ -13,7 +13,6 @@ import {
   homeServer,
   isShielded,
   isStale,
-  shieldLeft,
 } from './atlas';
 
 const plain = new Intl.NumberFormat('en');
@@ -51,8 +50,11 @@ export function BaseRow({
           <span className="subtle">
             {base.hq !== null && `${t('HQ {level}', { level: base.hq })} · `}
             {formatCopyCoordinate(base.at)}
-            {base.shieldEnd !== null && isShielded(base, new Date()) && (
-              <> · 🛡 {shieldLeft(base.shieldEnd, new Date())}</>
+            {isShielded(base) && (
+              <>
+                {' '}
+                · 🛡 {t('seen {age}', { age: formatAge(base.seenAt.toISOString(), new Date(), t) })}
+              </>
             )}
           </span>
         </span>
@@ -66,7 +68,6 @@ export function BaseRow({
 export function AllianceDetail({
   atlas,
   index,
-  now,
   isOurs,
   selectedUid,
   onBack,
@@ -75,7 +76,6 @@ export function AllianceDetail({
 }: {
   atlas: Atlas;
   index: number;
-  now: Date;
   isOurs: boolean;
   selectedUid: number | null;
   onBack: () => void;
@@ -85,7 +85,7 @@ export function AllianceDetail({
   const t = useT();
   const alliance = atlas.alliances[index];
   if (alliance === undefined) return null;
-  const summary = allianceSummary(atlas, index, now);
+  const summary = allianceSummary(atlas, index);
   const color = allianceColor(alliance.id, isOurs);
   return (
     <section aria-label={t('Alliance')} className="atlas-detail">
@@ -161,7 +161,7 @@ export function BaseDetail({
   const t = useT();
   const alliance = base.alliance >= 0 ? atlas.alliances[base.alliance] : undefined;
   const color = allianceColor(alliance?.id ?? null, isOurs);
-  const shielded = isShielded(base, now) && base.shieldEnd !== null;
+  const seen = t('seen {age}', { age: formatAge(base.seenAt.toISOString(), now, t) });
   const home = homeServer(base.gameUid);
   const mates =
     alliance === undefined
@@ -203,18 +203,8 @@ export function BaseDetail({
         <StatTile label={t('HQ')} value={base.hq === null ? '—' : String(base.hq)} />
         <StatTile
           label={t('Shield')}
-          note={
-            shielded && base.shieldEnd !== null
-              ? t('until {time} UTC', {
-                  time: base.shieldEnd.toISOString().slice(5, 16).replace('T', ' '),
-                })
-              : undefined
-          }
-          value={
-            shielded && base.shieldEnd !== null
-              ? `🛡 ${t('{time} left', { time: shieldLeft(base.shieldEnd, now) ?? '' })}`
-              : t('No shield')
-          }
+          note={seen}
+          value={isShielded(base) ? `🛡 ${t('Shielded')}` : t('No shield')}
         />
       </div>
       {home !== serverId && (
@@ -223,8 +213,7 @@ export function BaseDetail({
         </p>
       )}
       <p className="subtle">
-        {formatCoordinate(base.at)} ·{' '}
-        {t('seen {age}', { age: formatAge(base.seenAt.toISOString(), now, t) })}
+        {formatCoordinate(base.at)} · {seen}
         {isStale(base, now) && ` — ${t('may have moved, and the shield may have changed')}`}
       </p>
       <button className="atlas-detail__copy" onClick={() => onCopy(base)} type="button">

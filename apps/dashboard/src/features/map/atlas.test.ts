@@ -22,9 +22,9 @@ import {
   parseCoordinate,
   parsePower,
   searchAtlas,
-  shieldLeft,
   shieldedCounts,
   strongestAlliances,
+  timeLeft,
   visibleLabels,
 } from './atlas';
 
@@ -261,9 +261,12 @@ describe('shield, copy format and clusters', () => {
       .filter((b) => matchesFilter(b, { ...NO_BASE_FILTER, shield }, NOW))
       .map((b) => b.gameUid);
 
-  it('reads when a shield ends and treats a past or missing one as no shield', () => {
-    expect(atlas.bases.map((b) => isShielded(b, NOW))).toEqual([true, false, false, false, true]);
+  it('reads a shield as it was when the base was seen', () => {
+    expect(atlas.bases.map((b) => isShielded(b))).toEqual([true, false, false, false, true]);
     expect(atlas.bases[3]?.shieldEnd).toBeNull();
+    // The end the map carries is not the real one, so its passing says nothing.
+    const seenAt = new Date(past * 1000);
+    expect(isShielded({ seenAt, shieldEnd: new Date(seenAt.getTime() + 60_000) })).toBe(true);
   });
 
   it('filters to shielded or open bases, and counts shielded ones per alliance', () => {
@@ -271,7 +274,7 @@ describe('shield, copy format and clusters', () => {
     expect(keep('open')).toEqual([2, 3, 4]);
     expect(keep('all')).toEqual([1, 2, 3, 4, 5]);
     expect(filterActive({ ...NO_BASE_FILTER, shield: 'open' })).toBe(true);
-    expect(shieldedCounts(atlas, NOW)).toEqual([2]);
+    expect(shieldedCounts(atlas)).toEqual([2]);
   });
 
   it('writes a coordinate the way it is pasted, and reads that back', () => {
@@ -423,7 +426,7 @@ describe('nameTags', () => {
     expect(tags.get(1)?.maxWidth).toBe(Number.POSITIVE_INFINITY);
   });
 
-  it('puts the shield time before the name in the Shield filter', () => {
+  it('puts the shield tag before the name in the Shield filter', () => {
     expect(nameTags(row, 21, { timers: true }).get(1)).toMatchObject({ name: false, chip: true });
   });
 
@@ -461,31 +464,31 @@ describe('allianceSummary', () => {
     ],
   });
   it('sums only the profiles read and says how many that is', () => {
-    const s = allianceSummary(atlas, 0, new Date());
+    const s = allianceSummary(atlas, 0);
     expect(s).toMatchObject({ bases: 3, realPower: 400, profilesRead: 2 });
     expect(s.strongest.map((b) => b.name)).toEqual(['Top', 'Mid']);
   });
 });
 
-describe('shieldLeft', () => {
+describe('timeLeft', () => {
   const now = new Date('2026-10-09T12:00:00Z');
   const at = (minutes: number) => new Date(now.getTime() + minutes * 60_000);
 
   it('reads hours and minutes under a day', () => {
-    expect(shieldLeft(at(23 * 60 + 5), now)).toBe('23h 5m');
+    expect(timeLeft(at(23 * 60 + 5), now)).toBe('23h 5m');
   });
 
   it('reads minutes under an hour and under a minute', () => {
-    expect(shieldLeft(at(42), now)).toBe('42m');
-    expect(shieldLeft(new Date(now.getTime() + 20_000), now)).toBe('<1m');
+    expect(timeLeft(at(42), now)).toBe('42m');
+    expect(timeLeft(new Date(now.getTime() + 20_000), now)).toBe('<1m');
   });
 
   it('reads days and hours from a day up', () => {
-    expect(shieldLeft(at(2 * 1440 + 3 * 60 + 10), now)).toBe('2d 3h');
+    expect(timeLeft(at(2 * 1440 + 3 * 60 + 10), now)).toBe('2d 3h');
   });
 
-  it('is null once the shield has ended', () => {
-    expect(shieldLeft(at(-1), now)).toBeNull();
+  it('is null once it has passed', () => {
+    expect(timeLeft(at(-1), now)).toBeNull();
   });
 });
 

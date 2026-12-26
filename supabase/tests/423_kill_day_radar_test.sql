@@ -192,8 +192,8 @@ reset role;
 -- ------------------------------------------------------------- second sighting
 
 select is(internal.kill_day_track(now() - interval '12 min'), 6, 'the first look records each base');
-select is(internal.detect_kill_day_pushes(now() - interval '12 min'), 1,
-  'and only the shield with six minutes left is told');
+select is(internal.detect_kill_day_pushes(now() - interval '12 min'), 0,
+  'and tells nothing: an end six minutes off on the map is no time to go by (0444)');
 
 select pg_temp.city(1, 566, interval '-5 min', 100, interval '8 min');
 select pg_temp.city(2, 566, interval '-5 min', 200, interval '-7 min');   -- broken
@@ -217,7 +217,7 @@ select is(internal.detect_kill_day_pushes(now() - interval '5 min'), 3,
   'a broken shield, one that ran out, and a base that jumped');
 select is(pg_temp.told(1),
   'enemy_down [THR] Base2 #566 X:200 Y:7, enemy_down [THR] Base5 #566 X:500 Y:7, '
-  || 'enemy_ending [THR] Base5 #566 X:500 Y:7, enemy_moved [THR] Base7 #580 X:777 Y:7',
+  || 'enemy_moved [THR] Base7 #580 X:777 Y:7',
   'to the member who marked them; not the unmarked, not the doubtful');
 
 set local role authenticated;
@@ -234,13 +234,12 @@ reset role;
 
 select pg_temp.city(3, 566, interval '-1 min', 300);
 select internal.kill_day_track(now());
-select is(internal.detect_kill_day_pushes(now()), 2,
-  'ten minutes before an end, and a shield missing twice');
+select is(internal.detect_kill_day_pushes(now()), 1,
+  'a shield missing twice; not one whose end on the map is ten minutes off');
 select is(internal.detect_kill_day_pushes(now()), 0, 'each once');
 select is(pg_temp.told(1) like 'enemy_down [THR] Base2 %, enemy_down [THR] Base3 %, '
-  || 'enemy_down [THR] Base5 %, enemy_ending [THR] Base1 #566 X:100 Y:7, '
-  || 'enemy_ending [THR] Base5 %, enemy_moved %', true,
-  'those two');
+  || 'enemy_down [THR] Base5 %, enemy_moved %', true,
+  'that one');
 select is(pg_temp.told(2), '', 'one who muted the topic is told nothing');
 select is(pg_temp.told(3), '', 'nor one without a device');
 select is(pg_temp.told(4), '', 'nor one who has left the alliance');

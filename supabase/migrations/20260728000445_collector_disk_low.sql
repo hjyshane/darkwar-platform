@@ -1,4 +1,4 @@
--- 0444: collector_disk_low - say so when a collector's disk is nearly full
+-- 0445: collector_disk_low - say so when a collector's disk is nearly full
 --
 -- A full disk stops a collector, and the only word of it was a line in the
 -- ingest log on that PC. The heartbeat now carries details.disk while less than
@@ -55,7 +55,8 @@ end;
 $$;
 revoke all on function internal.detect_collector_disk_low() from public, anon, authenticated;
 
--- 0439's three with it added.
+-- The minute tick, the events the database sends and the message catalog, each as
+-- it stands (0439, 0444) with this one added.
 create or replace function internal.alerts_tick()
 returns void
 language plpgsql
@@ -65,9 +66,10 @@ as $$
 begin
   perform internal.run_steps(array[
     'detect_sync_stalled', 'detect_player_claims', 'detect_new_signups',
-    'detect_schedule_reminders', 'detect_shield_alerts', 'detect_gift_key_expiry',
+    'detect_schedule_reminders', 'detect_gift_key_expiry',
     'detect_member_attacks', 'detect_shield_down', 'detect_sync_rejected',
-    'detect_automation_stopped', 'detect_collector_disk_low']);
+    'detect_automation_stopped',
+    'detect_collector_disk_low']);
   perform internal.deliver_owned_alerts();
 end;
 $$;
@@ -135,13 +137,12 @@ as $$
                         'last_attack', '<t:1766340000:R>', 'rallies', '0', 'rally_by', '',
                         'rally_at', '', 'scouts', '1', 'attackers', 'Raider [ENM] #585 ×2'), 60),
     ('shield_alert', 'database',
-     array['title', 'body', 'name', 'status', 'ends_in', 'ends_at', 'coords', 'seen'],
-     'Shield ending — Ann',
-     E'Ann''s shield ends <t:1766340000:F> (<t:1766340000:R>).\nBase: #580 X:456 Y:261\n' ||
-       'Last seen <t:1766336400:R>. If you have shielded again since then, ignore this.',
-     jsonb_build_object('name', 'Ann', 'status', 'ending', 'ends_in', '<t:1766340000:R>',
-                        'ends_at', '<t:1766340000:F>', 'coords', '#580 X:456 Y:261',
-                        'seen', '<t:1766336400:R>'), 70),
+     array['title', 'body', 'name', 'status', 'coords', 'seen'],
+     'Shield down — Ann',
+     E'Ann''s base was seen without its shield <t:1766340000:R>, on the kill day.\n' ||
+       E'Base: #580 X:456 Y:261\nIf you dropped it yourself by attacking, ignore this.',
+     jsonb_build_object('name', 'Ann', 'status', 'down', 'coords', '#580 X:456 Y:261',
+                        'seen', '<t:1766340000:R>'), 70),
     ('gift_key_expired', 'database', array['title', 'body', 'name', 'expired', 'link'],
      'Gift Center key expired — Ann',
      E'Ann''s Gift Center key stopped working <t:1766336400:R>, so gift codes for this ' ||

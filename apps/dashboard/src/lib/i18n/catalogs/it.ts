@@ -2111,7 +2111,6 @@ export const it: Catalog = {
   unlit: 'spenta',
   'unlit lantern': 'lanterna spenta',
   unnamed: 'senza nome',
-  'until {time} UTC': 'fino alle {time} UTC',
   'vs {enemy}': 'vs {enemy}',
   'who played is known only from a report': 'chi ha giocato si sa solo da un rapporto',
   wk: 'sett.',
@@ -2310,7 +2309,6 @@ export const it: Catalog = {
   '{taken} would land on tiles already drawn and {offmap} would run off the map':
     '{taken} finirebbero su caselle già disegnate e {offmap} uscirebbero dalla mappa',
   '{time} UTC': '{time} UTC',
-  '{time} left': '{time} rimanenti',
   '{time} server': '{time} server',
   '{title} in {time}': '{title} tra {time}',
   '{title} — click a base or structure to put the anchor on it. Nothing moves.':
@@ -2643,26 +2641,17 @@ export const it: Catalog = {
     "Premi Ctrl K (⌘ K su Mac), o questa casella, e scrivi il nome di una schermata, di un giocatore o di un'alleanza per andarci subito. Un giocatore si trova anche con un vecchio nome o con il suo UID di gioco.",
   // Shield alerts (0367)
   'Shield alerts': 'Avvisi scudo',
-  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
-    "Prima che lo scudo di uno dei tuoi personaggi finisca, il canale Discord dell'alleanza ti menziona. L'orario dello scudo viene letto dalla mappa, quindi è aggiornato solo all'ultima volta che la base è stata vista.",
-  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
-    'Durante il Kill Day (sabato 02:00 – domenica 02:00 UTC) ti menziona anche quando la tua base viene vista senza lo scudo che aveva.',
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) the alliance Discord channel mentions you when your base is seen without the shield it had.':
+    'Durante il Kill Day (sabato 02:00 – domenica 02:00 UTC) il canale Discord dell’alleanza ti menziona quando la tua base viene vista senza lo scudo che aveva.',
+  'A shield is shown as it was when the base was last seen. When it ends cannot be known.':
+    'Lo scudo è mostrato com’era l’ultima volta che la base è stata vista. Non si può sapere quando finisce.',
   'Discord: {name}': 'Discord: {name}',
   connected: 'collegato',
   'Connect Discord': 'Collega Discord',
   'Not connected to Discord. Alerts mention you by your Discord account.':
     'Discord non collegato. Gli avvisi ti menzionano tramite il tuo account Discord.',
-  'When to mention you': 'Quando menzionarti',
-  '3 h before': '3 h prima',
-  '1 h before': '1 h prima',
-  '30 min before': '30 min prima',
-  '10 min before': '10 min prima',
-  'When it ends': 'Alla fine',
   'Not seen on the map yet': 'Non ancora visto sulla mappa',
   'Last seen {ago}': 'Visto {ago}',
-  'Shield until {time}': 'Scudo fino alle {time}',
-  'Shield ended {time}': 'Scudo terminato alle {time}',
-  'No shield when last seen': "Nessuno scudo all'ultimo avvistamento",
   'Not on our alliance roster: no alert can go out.':
     "Non è nell'elenco della nostra alleanza: nessun avviso può partire.",
   'Your alliance has not picked a Discord channel for these yet.':
@@ -2683,10 +2672,7 @@ export const it: Catalog = {
   '{by} sets off in {minutes} min': '{by} parte tra {minutes} min',
   'Under attack: {name}': 'Sotto attacco: {name}',
   'Hits: {count}. Latest: {by}': 'Attacchi: {count}. Ultimo: {by}',
-  'Shield ending: {name}': 'Scudo in scadenza: {name}',
-  'It ends in {minutes} min.': 'Finisce tra {minutes} min.',
   'Shield down: {name}': 'Scudo caduto: {name}',
-  'It has just run out.': 'È appena scaduto.',
   'Your base was seen without its shield.': 'La tua base è stata vista senza lo scudo.',
   'Alerts work': 'Gli avvisi funzionano',
   'This is how an alert looks on this device.': 'Ecco come appare un avviso su questo dispositivo.',
@@ -2695,8 +2681,8 @@ export const it: Catalog = {
   'Notifications are blocked for this site. Allow them in the browser or phone settings, then try again.':
     'Le notifiche sono bloccate per questo sito. Consentile nelle impostazioni del browser o del telefono, poi riprova.',
   'Attack and shield alerts on this device': 'Avvisi di attacco e scudo su questo dispositivo',
-  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.':
-    'Ogni giorno questo dispositivo viene avvisato quando la tua base è attaccata o un raduno è diretto verso di essa. Nel Kill Day (da sabato 02:00 a domenica 02:00 UTC) anche quando il tuo scudo sta per finire o cade. Discord non serve.',
+  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your base is seen without its shield. No Discord needed.':
+    'Ogni giorno questo dispositivo viene avvisato quando la tua base è attaccata o un raduno è diretto verso di essa. Nel Kill Day (da sabato 02:00 a domenica 02:00 UTC) anche quando la tua base viene vista senza lo scudo. Discord non serve.',
   'Alerts need iOS 16.4 or later. Update the iPhone, then open this page again.':
     'Gli avvisi richiedono iOS 16.4 o successivo. Aggiorna l’iPhone, poi riapri questa pagina.',
   'This browser cannot show alerts. Try Chrome, Edge, Firefox or Safari.':
@@ -2723,8 +2709,8 @@ export const it: Catalog = {
     'Apri la nuova icona, accedi e torna su questa pagina per attivare gli avvisi.',
   // Push alerts: the card that introduces them
   'Get base alerts on your phone': 'Ricevi gli avvisi della base sul telefono',
-  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
-    'Il telefono ti avvisa quando la tua base è attaccata o arriva un raduno e, nel Kill Day, quando il tuo scudo sta per finire o cade. Discord non serve.',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your base is seen without its shield. No Discord needed.':
+    'Il telefono ti avvisa quando la tua base è attaccata o arriva un raduno e, nel Kill Day, quando la tua base viene vista senza lo scudo. Discord non serve.',
   'Open this site on your phone and sign in. This card shows there too.':
     'Apri questo sito sul telefono e accedi. Questa scheda compare anche lì.',
   'Tap Share in your browser. If you do not see it, open the browser menu first.':
@@ -3572,8 +3558,8 @@ export const it: Catalog = {
   'not in the recent log': 'non nel registro recente',
   'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.':
     'Un accesso con Discord che non ha usato alcun codice di adesione, quindi non vede nulla e nessuna tabella lo registra. Un solo messaggio per account, per sempre — accedere di nuovo non lo ripete, e usare un codice lo chiude. Non contiene nome né e-mail: non ha ancora dimostrato di appartenere a questo posto.',
-  'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.':
-    'Un membro che lo ha attivato per il proprio personaggio, nella pagina del suo account, viene menzionato qui un’ora e dieci minuti prima che finisca lo scudo di quella base (orari a sua scelta). Solo finché un elenco membri di questa alleanza contiene il personaggio, e solo per un account collegato a Discord. Lo scudo è come la mappa l’ha visto l’ultima volta, quindi una base riscudata nel frattempo riceve un avviso che non le serve più; il messaggio dice quanto è vecchia la lettura. Nel giorno dell’uccisione lo menziona anche quando la sua base, vista con lo scudo, viene vista due volte senza — una volta per scudo, al massimo ogni dieci minuti. Inviato dal database, come i promemoria del calendario.',
+  'A member who turned it on for their own character, on their account page, is mentioned here on the kill day when that base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Only while a roster of this alliance holds the character, and only for an account with Discord linked. Nothing goes out before a shield ends: the map does not show when that is. Sent by the database, like calendar reminders.':
+    'Un membro che lo ha attivato per il proprio personaggio, nella pagina del suo account, viene menzionato qui nel giorno dell’uccisione quando quella base, vista con lo scudo, viene vista due volte senza — una volta per scudo, al massimo ogni dieci minuti. Solo finché un elenco membri di questa alleanza contiene il personaggio, e solo per un account collegato a Discord. Prima che uno scudo finisca non viene inviato nulla: la mappa non mostra quando accadrà. Inviato dal database, come i promemoria del calendario.',
   'A notice, once it is live — one with a start date next Saturday waits until then. Fixing a typo does not post again; moving the start date does. Switching this on reaches back one week only, so it cannot empty months of standing notices into the channel.':
     'Un avviso, appena è attivo — uno che inizia sabato prossimo aspetta fino ad allora. Correggere un refuso non ripubblica; spostare la data di inizio sì. Attivarlo risale solo di una settimana, così non riversa nel canale mesi di avvisi permanenti.',
   'Each channel is a webhook: anybody holding its URL can post there, so it is stored where only an admin can read it. Channel names are unique across alliances, so name them apart (for example ace-reports). A newly added alliance starts with everything off. Collector alerts follow the primary alliance’s routing.':
@@ -3772,7 +3758,6 @@ export const it: Catalog = {
   'Could not save the mark. Try again.': 'Impossibile salvare il segno. Riprova.',
   Marked: 'Segnate',
   Mark: 'Segno',
-  'Shield ends within 1 h': 'Scudo finisce entro 1 h',
   Moved: 'Spostate',
   'Moved {age}': 'Spostata {age}',
   'from {place}': 'da {place}',
@@ -3780,8 +3765,8 @@ export const it: Catalog = {
   'Map never scanned': 'Mappa mai scansionata',
   'Map scanned {age}': 'Mappa scansionata {age}',
   'Open the map': 'Apri la mappa',
-  'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
-    'Segna una base con ☆ per ricevere un avviso 10 minuti prima che finisca lo scudo, quando viene vista senza scudo e quando si sposta. Spostamenti e scudi persi sono seguiti da un’ora prima del kill day. Una base scacciata da un attacco e una teletrasportata sembrano uguali: per entrambe si legge “spostata”.',
+  'Mark a base with ☆ to get an alert when it is seen without its shield and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
+    'Segna una base con ☆ per ricevere un avviso quando viene vista senza lo scudo e quando si sposta. Spostamenti e scudi persi sono seguiti da un’ora prima del kill day. Una base scacciata da un attacco e una teletrasportata sembrano uguali: per entrambe si legge “spostata”.',
   'Nobody has scanned #{server} yet, so there are no bases to show.':
     'Nessuno ha ancora scansionato #{server}: non ci sono basi da mostrare.',
   'Search by name, tag or UID': 'Cerca per nome, tag o UID',
@@ -3811,24 +3796,16 @@ export const it: Catalog = {
     'Scansione già richiesta {age}. Richiedila anche tu per ricevere un avviso alla fine.',
   'You get an alert when it is done.': 'Riceverai un avviso alla fine.',
   'Turn on alerts on this device?': 'Attivare gli avvisi su questo dispositivo?',
-  'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.':
-    'Il telefono ti avvisa quando una scansione richiesta è finita, quando termina uno scudo con allarme e, nel Kill Day, quando una base segnata si sposta.',
-  'That base has no shield left to wait for.': 'Quella base non ha più uno scudo attivo.',
-  'That shield ends after the kill day, so no alarm was set.':
-    'Quello scudo termina dopo il Kill Day, quindi non è stato impostato alcun allarme.',
+  'Your phone tells you when a scan you asked for is done, when a base you set an alarm on is seen without its shield, and on the kill day when a marked base moves.':
+    'Il telefono ti avvisa quando una scansione richiesta è finita, quando una base con allarme viene vista senza lo scudo e, nel Kill Day, quando una base segnata si sposta.',
+  'That base had no shield when it was last seen.':
+    'Quella base non aveva lo scudo l’ultima volta che è stata vista.',
   'You have 50 shield alarms already. Clear one first.':
     'Hai già 50 allarmi scudo. Rimuovine prima uno.',
-  'Alarm set: 10 minutes before the shield of {name} ends, and when it has.':
-    'Allarme impostato: 10 minuti prima che finisca lo scudo di {name} e quando finisce.',
   'Could not set the alarm. Try again.': 'Impossibile impostare l’allarme. Riprova.',
-  'Alarm for the end of the shield of {name}': 'Allarme per la fine dello scudo di {name}',
+  'Alarm for {name} losing its shield': 'Allarme se {name} perde lo scudo',
   'Alarm on': 'Allarme attivo',
   'Set alarm': 'Imposta allarme',
-  'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?':
-    'Questo scudo termina dopo il Kill Day, quindi la fine non viene segnalata. Avvisarti se una scansione successiva non lo vede più?',
-  'Yes, tell me': 'Sì, avvisami',
-  No: 'No',
-  'Alarm if it is lost': 'Allarme se cade',
   'Alarm set: when a later scan sees {name} without its shield.':
     'Allarme impostato: quando una scansione successiva vedrà {name} senza scudo.',
   'Tap a coordinate to copy it for the game chat.':
@@ -3840,13 +3817,8 @@ export const it: Catalog = {
   'No base matches.': 'Nessuna base corrisponde.',
   'Alert me about {name}': 'Avvisami per {name}',
   'lost {age}': 'perso {age}',
-  'Ran out {age}': 'Scaduto {age}',
-  'not seen since': 'non più vista da allora',
-  'Enemy shield ending: {name}': 'Scudo nemico in scadenza: {name}',
   'Enemy shield down: {name}': 'Scudo nemico caduto: {name}',
   'Enemy base moved: {name}': 'Base nemica spostata: {name}',
-  'It ends in {minutes} min. {by}': 'Finisce tra {minutes} min. {by}',
-  'It should have just run out. {by}': 'Dovrebbe essere appena scaduto. {by}',
   'Seen without its shield. {by}': 'Vista senza scudo. {by}',
   'It is now at {by}': 'Ora si trova a {by}',
   'Enemy bases I marked on the Kill day radar': 'Basi nemiche segnate sul radar del kill day',

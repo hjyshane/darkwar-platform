@@ -2017,7 +2017,6 @@ export const zh: Catalog = {
   unlit: '未点亮',
   'unlit lantern': '未点亮的灯笼',
   unnamed: '未命名',
-  'until {time} UTC': '至 UTC {time}',
   'vs {enemy}': '对阵 {enemy}',
   'who played is known only from a report': '参战人员只能从战报得知',
   wk: '周',
@@ -2210,7 +2209,6 @@ export const zh: Catalog = {
   '{taken} would land on tiles already drawn and {offmap} would run off the map':
     '{taken} 个会落在已绘制的地块上，{offmap} 个会超出地图',
   '{time} UTC': 'UTC {time}',
-  '{time} left': '剩余 {time}',
   '{time} server': '服务器 {time}',
   '{title} in {time}': '{title} {time}后',
   '{title} — click a base or structure to put the anchor on it. Nothing moves.':
@@ -2536,26 +2534,17 @@ export const zh: Catalog = {
     '按 Ctrl K（Mac 上为 ⌘ K）或点击此框，输入页面、玩家或联盟名称即可直达。也可以用曾用名或游戏 UID 查找玩家。',
   // Shield alerts (0367)
   'Shield alerts': '护盾提醒',
-  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
-    '在你的角色护盾结束前，联盟的 Discord 频道会提及你。护盾时间读自地图，所以只与该基地最后一次被看到时一样新。',
-  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
-    '在击杀日（UTC 周六 02:00 至周日 02:00），如果看到你的基地原有的护盾已经没了，也会提及你。',
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) the alliance Discord channel mentions you when your base is seen without the shield it had.':
+    '在击杀日（UTC 周六 02:00 至周日 02:00），如果看到你的基地原有的护盾已经没了，联盟 Discord 频道会提及你。',
+  'A shield is shown as it was when the base was last seen. When it ends cannot be known.':
+    '护盾显示的是最后一次看到该基地时的状态。无法知道它何时结束。',
   'Discord: {name}': 'Discord：{name}',
   connected: '已连接',
   'Connect Discord': '连接 Discord',
   'Not connected to Discord. Alerts mention you by your Discord account.':
     '未连接 Discord。提醒会通过你的 Discord 账号提及你。',
-  'When to mention you': '何时提及你',
-  '3 h before': '提前 3 小时',
-  '1 h before': '提前 1 小时',
-  '30 min before': '提前 30 分钟',
-  '10 min before': '提前 10 分钟',
-  'When it ends': '结束时',
   'Not seen on the map yet': '尚未在地图上看到',
   'Last seen {ago}': '最后看到 {ago}',
-  'Shield until {time}': '护盾至 {time}',
-  'Shield ended {time}': '护盾已于 {time} 结束',
-  'No shield when last seen': '最后看到时没有护盾',
   'Not on our alliance roster: no alert can go out.': '不在我们联盟的名单上：无法发送提醒。',
   'Your alliance has not picked a Discord channel for these yet.':
     '你的联盟还没有为这些提醒选择 Discord 频道。',
@@ -2574,10 +2563,7 @@ export const zh: Catalog = {
   '{by} sets off in {minutes} min': '{by} 将在 {minutes} 分钟后出发',
   'Under attack: {name}': '正在被攻击：{name}',
   'Hits: {count}. Latest: {by}': '被攻击 {count} 次。最近：{by}',
-  'Shield ending: {name}': '护盾即将结束：{name}',
-  'It ends in {minutes} min.': '将在 {minutes} 分钟后结束。',
   'Shield down: {name}': '护盾已消失：{name}',
-  'It has just run out.': '刚刚结束。',
   'Your base was seen without its shield.': '你的基地被看到没有护盾。',
   'Alerts work': '提醒可以使用',
   'This is how an alert looks on this device.': '提醒在这台设备上就是这个样子。',
@@ -2586,8 +2572,8 @@ export const zh: Catalog = {
   'Notifications are blocked for this site. Allow them in the browser or phone settings, then try again.':
     '此网站的通知已被阻止。请在浏览器或手机设置中允许，然后重试。',
   'Attack and shield alerts on this device': '这台设备上的攻击与护盾提醒',
-  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.':
-    '无论哪天，当你的基地被攻击或有集结正在前来时，都会通知这台设备。在击杀日（UTC 周六 02:00 至周日 02:00），护盾即将结束或消失时也会通知。不需要 Discord。',
+  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your base is seen without its shield. No Discord needed.':
+    '无论哪天，当你的基地被攻击或有集结正在前来时，都会通知这台设备。在击杀日（UTC 周六 02:00 至周日 02:00），你的基地被看到没有护盾时也会通知。不需要 Discord。',
   'Alerts need iOS 16.4 or later. Update the iPhone, then open this page again.':
     '提醒需要 iOS 16.4 或更高版本。请更新 iPhone，然后重新打开此页面。',
   'This browser cannot show alerts. Try Chrome, Edge, Firefox or Safari.':
@@ -2611,8 +2597,8 @@ export const zh: Catalog = {
     '打开新图标并登录，然后回到此页面开启提醒。',
   // Push alerts: the card that introduces them
   'Get base alerts on your phone': '在手机上接收基地提醒',
-  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
-    '当你的基地被攻击或有集结前来时，手机会通知你；在击杀日，护盾即将结束或消失时也会通知。不需要 Discord。',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your base is seen without its shield. No Discord needed.':
+    '当你的基地被攻击或有集结前来时，手机会通知你；在击杀日，你的基地被看到没有护盾时也会通知。不需要 Discord。',
   'Open this site on your phone and sign in. This card shows there too.':
     '在手机上打开此网站并登录，那里也会显示这张卡片。',
   'Tap Share in your browser. If you do not see it, open the browser menu first.':
@@ -3432,8 +3418,8 @@ export const zh: Catalog = {
   'not in the recent log': '不在最近记录中',
   'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.':
     '通过 Discord 登录但未使用加入码的账号，因此什么都看不到，也没有任何表记录它。每个账号只发一次——再次登录不会重复，使用加入码后即结束。不包含名字或邮箱：对方尚未证明自己属于这里。',
-  'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.':
-    '在账号页面为自己的角色开启此项的成员，会在该基地护盾结束前一小时和十分钟在这里被提及（时间由成员选择）。仅当本联盟的名单中有该角色，且账号已关联 Discord 时发送。护盾以地图最后一次看到的状态为准，因此之后重新开盾的基地也会收到不再需要的提醒；消息会说明读数有多旧。在击杀日，如果曾被看到开着护盾的基地连续两次被看到没有护盾，也会提及成员——每个护盾一次，最多每十分钟一次。与日历提醒一样由数据库发送。',
+  'A member who turned it on for their own character, on their account page, is mentioned here on the kill day when that base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Only while a roster of this alliance holds the character, and only for an account with Discord linked. Nothing goes out before a shield ends: the map does not show when that is. Sent by the database, like calendar reminders.':
+    '在账号页面为自己的角色开启此项的成员，在击杀日，如果该基地曾被看到开着护盾、之后连续两次被看到没有护盾，会在这里被提及——每个护盾一次，最多每十分钟一次。仅当本联盟的名单中有该角色，且账号已关联 Discord 时发送。护盾结束前不会发送任何提醒：地图不显示何时结束。与日历提醒一样由数据库发送。',
   'A notice, once it is live — one with a start date next Saturday waits until then. Fixing a typo does not post again; moving the start date does. Switching this on reaches back one week only, so it cannot empty months of standing notices into the channel.':
     '公告一上线就发送——开始日期为下周六的公告会等到那天。修正错字不会重新发布；改动开始日期会。开启时只回溯一周，因此不会把几个月的常驻公告一次倒进频道。',
   'Each channel is a webhook: anybody holding its URL can post there, so it is stored where only an admin can read it. Channel names are unique across alliances, so name them apart (for example ace-reports). A newly added alliance starts with everything off. Collector alerts follow the primary alliance’s routing.':
@@ -3627,7 +3613,6 @@ export const zh: Catalog = {
   'Could not save the mark. Try again.': '无法保存标记。请重试。',
   Marked: '已标记',
   Mark: '标记',
-  'Shield ends within 1 h': '护盾 1 小时内结束',
   Moved: '已移动',
   'Moved {age}': '{age}移动',
   'from {place}': '原位置 {place}',
@@ -3635,8 +3620,8 @@ export const zh: Catalog = {
   'Map never scanned': '地图从未扫描',
   'Map scanned {age}': '地图扫描于{age}',
   'Open the map': '打开地图',
-  'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
-    '用 ☆ 标记基地后，会在其护盾结束前 10 分钟、被看到没有护盾时以及位置改变时提醒你。从击杀日前一小时开始跟踪移动和护盾消失。被打飞的基地和自行传送的基地看起来一样，因此都显示“移动”。',
+  'Mark a base with ☆ to get an alert when it is seen without its shield and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
+    '用 ☆ 标记基地后，会在其被看到没有护盾时以及位置改变时提醒你。从击杀日前一小时开始跟踪移动和护盾消失。被打飞的基地和自行传送的基地看起来一样，因此都显示“移动”。',
   'Nobody has scanned #{server} yet, so there are no bases to show.':
     '还没有人扫描 #{server}，因此没有基地可显示。',
   'Search by name, tag or UID': '按名称、标签或 UID 搜索',
@@ -3663,23 +3648,14 @@ export const zh: Catalog = {
     '{age}已有人请求扫描。你也请求即可在完成时收到提醒。',
   'You get an alert when it is done.': '完成时你会收到提醒。',
   'Turn on alerts on this device?': '在此设备上开启提醒？',
-  'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.':
-    '当你请求的扫描完成、你设了闹钟的护盾结束，以及 Kill Day 当天已标记基地移动时，手机会提醒你。',
-  'That base has no shield left to wait for.': '该基地已没有护盾。',
-  'That shield ends after the kill day, so no alarm was set.':
-    '该护盾在 Kill Day 之后才结束，因此未设闹钟。',
+  'Your phone tells you when a scan you asked for is done, when a base you set an alarm on is seen without its shield, and on the kill day when a marked base moves.':
+    '当你请求的扫描完成、你设了闹钟的基地被看到没有护盾，以及 Kill Day 当天已标记基地移动时，手机会提醒你。',
+  'That base had no shield when it was last seen.': '该基地最后一次被看到时没有护盾。',
   'You have 50 shield alarms already. Clear one first.': '你已有 50 个护盾闹钟，请先取消一个。',
-  'Alarm set: 10 minutes before the shield of {name} ends, and when it has.':
-    '闹钟已设：{name} 的护盾结束前 10 分钟和结束时提醒。',
   'Could not set the alarm. Try again.': '无法设置闹钟，请重试。',
-  'Alarm for the end of the shield of {name}': '{name} 护盾结束闹钟',
+  'Alarm for {name} losing its shield': '{name} 失去护盾时的闹钟',
   'Alarm on': '闹钟已开',
   'Set alarm': '设闹钟',
-  'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?':
-    '该护盾在 Kill Day 之后才结束，因此不会提醒其结束。如果之后的扫描发现护盾已消失，要提醒你吗？',
-  'Yes, tell me': '是，提醒我',
-  No: '否',
-  'Alarm if it is lost': '消失时提醒',
   'Alarm set: when a later scan sees {name} without its shield.':
     '闹钟已设：之后的扫描发现 {name} 没有护盾时提醒。',
   'Tap a coordinate to copy it for the game chat.': '点按坐标即可复制到游戏聊天。',
@@ -3689,13 +3665,8 @@ export const zh: Catalog = {
   'No base matches.': '没有匹配的基地。',
   'Alert me about {name}': '提醒我关于 {name}',
   'lost {age}': '{age}消失',
-  'Ran out {age}': '{age}已结束',
-  'not seen since': '此后未再看到',
-  'Enemy shield ending: {name}': '敌方护盾即将结束：{name}',
   'Enemy shield down: {name}': '敌方护盾已消失：{name}',
   'Enemy base moved: {name}': '敌方基地已移动：{name}',
-  'It ends in {minutes} min. {by}': '将在 {minutes} 分钟后结束。{by}',
-  'It should have just run out. {by}': '应该刚刚结束。{by}',
   'Seen without its shield. {by}': '被看到没有护盾。{by}',
   'It is now at {by}': '现在位于 {by}',
   'Enemy bases I marked on the Kill day radar': '我在击杀日雷达上标记的敌方基地',

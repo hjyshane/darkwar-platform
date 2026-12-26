@@ -16,7 +16,7 @@ export function KillDayMap({
   rows: readonly RadarRow[];
   serverId: number;
   picked: string | null;
-  /** A shield filter is on: the time each has left shows from further out, as there. */
+  /** A shield filter is on: how long ago each was seen shielded shows from further out, as there. */
   shieldMode: boolean;
   onPick: (gameUid: string) => void;
 }) {

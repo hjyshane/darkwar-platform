@@ -10,7 +10,7 @@
 import type { Coordinate } from '@dw/ui';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
-import type { Atlas } from '../map/atlas';
+import { type Atlas, isShielded } from '../map/atlas';
 
 export interface Target {
   homeServerId: number;
@@ -47,6 +47,7 @@ export interface EnemyBase {
   code: string | null;
   power: number | null;
   seenAt: Date;
+  /** What the map tile carries, not the real end (0444): only for `isShielded`. */
   shieldEnd: Date | null;
   /** First seen without the shield it had. */
   openSince: Date | null;
@@ -61,12 +62,6 @@ export interface EnemyBase {
   skin: number | null;
   skinEnd: Date | null;
 }
-
-/** `open`: seen without a shield. `due`: its shield has run out since it was
- * seen, so it should be open unless it was renewed. */
-export type ShieldState = 'open' | 'due' | 'shielded';
-
-export const SOON_MS = 60 * 60_000;
 
 /** How many a member may mark (0423's set_kill_day_watch). */
 export const MAX_MARKS = 50;
@@ -162,36 +157,22 @@ export function parseRadar(json: unknown): EnemyBase[] {
   });
 }
 
-export function shieldState(base: Pick<EnemyBase, 'shieldEnd' | 'seenAt'>, now: Date): ShieldState {
-  const end = base.shieldEnd?.getTime() ?? null;
-  if (end === null || end <= base.seenAt.getTime()) return 'open';
-  return end <= now.getTime() ? 'due' : 'shielded';
-}
-
-export type RadarView = 'all' | 'marked' | 'alarm' | 'open' | 'soon' | 'shielded' | 'moved';
+export type RadarView = 'all' | 'marked' | 'alarm' | 'open' | 'shielded' | 'moved';
 
 /** Is it one the page lists? A base in no alliance is not (the owner, 2026-12-24). */
 const isListed = (base: EnemyBase) => base.code !== null && base.inScan;
 
-export function inView(
-  base: EnemyBase,
-  view: RadarView,
-  now: Date,
-  alarms: readonly string[] = [],
-): boolean {
+export function inView(base: EnemyBase, view: RadarView, alarms: readonly string[] = []): boolean {
   if (view === 'marked') return base.marked;
   if (view === 'alarm') return alarms.includes(base.gameUid);
   if (!isListed(base)) return false;
-  const state = shieldState(base, now);
   switch (view) {
     case 'all':
       return true;
     case 'open':
-      return state !== 'shielded';
-    case 'soon':
-      return state === 'shielded' && (base.shieldEnd?.getTime() ?? 0) - now.getTime() <= SOON_MS;
+      return !isShielded(base);
     case 'shielded':
-      return state === 'shielded';
+      return isShielded(base);
     case 'moved':
       return base.movedAt !== null;
   }
@@ -206,8 +187,8 @@ export interface RadarRow {
   label: string;
   level: number | null;
   power: number | null;
-  /** When it opens: 0 for a base that is open already. */
-  opensAt: number;
+  /** 1 when it was seen shielded, 0 when not: the open ones sort first. */
+  shielded: 0 | 1;
   movedAt: number | null;
   seenAt: number;
   marked: boolean;
@@ -222,14 +203,12 @@ export function radarRows(
   {
     view,
     minLevel,
-    now,
     alliance = null,
     rivals = [],
     alarms = [],
   }: {
     view: RadarView;
     minLevel: number;
-    now: Date;
     /** One tag, or null for all of them. */
     alliance?: string | null;
     rivals?: readonly string[];
@@ -242,7 +221,7 @@ export function radarRows(
       (base) =>
         (base.level ?? 0) >= minLevel &&
         (alliance === null || base.code === alliance) &&
-        inView(base, view, now, alarms),
+        inView(base, view, alarms),
     )
     .sort((a, b) => (b.power ?? -1) - (a.power ?? -1))
     .map((base) => ({
@@ -252,7 +231,7 @@ export function radarRows(
       label: `${base.code === null ? '' : `[${base.code}] `}${base.name ?? ''}`,
       level: base.level,
       power: base.power,
-      opensAt: shieldState(base, now) === 'open' ? 0 : (base.shieldEnd?.getTime() ?? 0),
+      shielded: isShielded(base) ? 1 : 0,
       movedAt: base.movedAt?.getTime() ?? null,
       seenAt: base.seenAt.getTime(),
       marked: base.marked,
@@ -430,15 +409,15 @@ export async function fetchAlarms(): Promise<string[] | null> {
 export const useAlarms = () =>
   useQuery({ queryKey: ALARMS_KEY, queryFn: fetchAlarms, refetchInterval: RADAR_MS });
 
-export type AlarmAnswer = 'on' | 'off' | 'no_shield' | 'after' | 'full' | 'not_there';
+export type AlarmAnswer = 'on' | 'off' | 'no_shield' | 'full' | 'not_there';
 
-/** An alarm for the end of that base's shield, on any day; it rings once. `late`: the
- * shield outlasts the kill day, and only its early loss is to be told. */
-export async function setAlarm(gameUid: string, on: boolean, late: boolean): Promise<AlarmAnswer> {
+/** An alarm for that base being seen without its shield, on any day; it rings once. */
+export async function setAlarm(gameUid: string, on: boolean): Promise<AlarmAnswer> {
   const { data, error } = await supabase.rpc('set_kill_day_alarm', {
     p_game_uid: gameUid,
     p_on: on,
-    p_late: late,
+    // Before 0444 the database refused a shield that outlasts the kill day without this.
+    p_late: true,
   });
   if (error) throw new Error(error.message);
   return data as AlarmAnswer;

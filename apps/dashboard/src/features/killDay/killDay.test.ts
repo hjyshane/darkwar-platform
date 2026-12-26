@@ -8,7 +8,6 @@ import {
   parseRadar,
   radarAtlas,
   radarRows,
-  shieldState,
 } from './killDay';
 
 const NOW = new Date('2026-12-26T03:00:00Z');
@@ -149,15 +148,6 @@ describe('parseRadar', () => {
   });
 });
 
-describe('shieldState', () => {
-  it('tells a base seen open from one whose shield ran out since', () => {
-    expect(shieldState(base(), NOW)).toBe('open');
-    expect(shieldState(base({ shieldEnd: at(-60) }), NOW)).toBe('open');
-    expect(shieldState(base({ seenAt: at(-60), shieldEnd: at(-5) }), NOW)).toBe('due');
-    expect(shieldState(base({ shieldEnd: at(5) }), NOW)).toBe('shielded');
-  });
-});
-
 describe('the list', () => {
   const bases = [
     base({ gameUid: '1', power: 1 }),
@@ -166,22 +156,22 @@ describe('the list', () => {
     base({ gameUid: '4', power: null, seenAt: at(-60), shieldEnd: at(-5), movedAt: at(-60) }),
   ];
   const uids = (view: Parameters<typeof inView>[1], minLevel = 0) =>
-    radarRows(bases, { view, minLevel, now: NOW }).map((row) => row.gameUid);
+    radarRows(bases, { view, minLevel }).map((row) => row.gameUid);
 
   it('filters by shield, move and mark, strongest first', () => {
     expect(uids('all')).toEqual(['2', '3', '1', '4']);
-    expect(uids('open')).toEqual(['1', '4']);
-    expect(uids('shielded')).toEqual(['2', '3']);
-    expect(uids('soon')).toEqual(['2']);
+    expect(uids('open')).toEqual(['1']);
+    // 4 too: it was up when seen, whatever has become of the end the map carries.
+    expect(uids('shielded')).toEqual(['2', '3', '4']);
     expect(uids('moved')).toEqual(['4']);
     expect(uids('marked')).toEqual(['2']);
     expect(uids('all', 25)).toEqual(['2', '1', '4']);
   });
 
-  it('sorts the shield column by when a base opens, the open ones first', () => {
-    const rows = radarRows(bases, { view: 'all', minLevel: 0, now: NOW });
-    const order = [...rows].sort((a, b) => a.opensAt - b.opensAt).map((row) => row.gameUid);
-    expect(order).toEqual(['1', '4', '2', '3']);
+  it('sorts the shield column with the open ones first', () => {
+    const rows = radarRows(bases, { view: 'all', minLevel: 0 });
+    const order = [...rows].sort((a, b) => a.shielded - b.shielded).map((row) => row.gameUid);
+    expect(order).toEqual(['1', '2', '3', '4']);
     expect(rows.find((row) => row.gameUid === '2')?.label).toBe('[THR] Base');
   });
 
@@ -194,7 +184,7 @@ describe('the list', () => {
     base({ gameUid: '6', inScan: false, marked: true }),
     base({ gameUid: '7', inScan: false }),
   ];
-  const all = { view: 'all', minLevel: 0, now: NOW } as const;
+  const all = { view: 'all', minLevel: 0 } as const;
 
   it('leaves out who is in no alliance or not in the scan, but never a mark', () => {
     expect(radarRows(mixed, all).map((row) => row.gameUid)).toEqual(['1', '2', '3']);
@@ -234,7 +224,6 @@ describe('the list', () => {
     const rows = radarRows([base({ skin: 10029, skinEnd: at(90) })], {
       view: 'all',
       minLevel: 0,
-      now: NOW,
     });
     expect(radarAtlas(rows).atlas.bases[0]).toMatchObject({ skin: 10029, skinEnd: at(90) });
   });

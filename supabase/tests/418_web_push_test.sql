@@ -1,12 +1,12 @@
 -- 0418: web push. A member with a device on - and no Discord, and no
--- Discord channel set up at all - is told about a hit or a rally on any day, a shield ending
--- in the kill day and a shield down; nobody else is. The queue is claimed only
+-- Discord channel set up at all - is told about a hit or a rally on any day and, on the
+-- kill day, a shield down; nobody else is. The queue is claimed only
 -- with the secret, retried, settled, and a dead device forgotten. Nothing here
 -- is readable or callable by those it is not for.
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(55);
+select plan(52);
 
 -- ---------------------------------------------------------------- set-up
 
@@ -192,15 +192,10 @@ select is(internal.detect_push_attacks('2026-12-08T12:01:00Z'), 1, 'a Tuesday at
 
 -- ------------------------------------------------------------------ shields
 
--- Ends ten minutes into the kill day: the hour's warning is due on "Friday".
+-- An end inside the kill day is not a time anybody is told (0444).
 select pg_temp.seen(9418000000000004, '2026-12-05T00:00:00Z', '2026-12-05T02:10:00Z');
-select is(internal.detect_push_shield_ending('2026-12-05T01:11:00Z'), 1,
-  'a shield ending in the kill day is warned of before it starts');
-select is(internal.detect_push_shield_ending('2026-12-05T01:12:00Z'), 0, 'once');
-select is(internal.detect_push_shield_ending('2026-12-05T02:01:00Z'), 1, 'and at ten minutes');
-select pg_temp.seen(9418000000000004, '2026-12-06T01:00:00Z', '2026-12-06T02:20:00Z');
-select is(internal.detect_push_shield_ending('2026-12-06T01:21:00Z'), 0,
-  'not a shield that outlasts the kill day');
+select is(internal.detect_push_shield_down('2026-12-05T02:11:00Z'), 0,
+  'a shield whose end on the map has passed is not down until it is seen down');
 
 -- Shielded, then seen open twice.
 select pg_temp.seen(9418000000000001, pg_temp.t0() + interval '60 minutes', pg_temp.t0() + interval '2 days');
