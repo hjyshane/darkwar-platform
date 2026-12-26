@@ -20,6 +20,7 @@ import { useT } from '../../lib/i18n';
 import { HIVE, type HiveTab } from '../../lib/route';
 import { browserZone } from '../../lib/timezone';
 import { replaceHash } from '../../lib/useHash';
+import { LayoutPicker } from './LayoutPicker';
 import { LayoutPreview } from './LayoutPreview';
 import {
   type Formation,
@@ -52,10 +53,9 @@ import {
 import {
   type GapLine,
   MAX_PRESET_BASES,
-  PRESET_SHAPES,
-  PRESET_SHAPE_LABELS,
+  PRESET_LAYOUTS,
+  type PresetLayout,
   type PresetOptions,
-  type PresetShape,
   presetGapLines,
   presetTiles,
 } from './presets';
@@ -113,7 +113,7 @@ export function NewPlanForm({
   const [x, setX] = useState(String(live?.anchorX ?? 500));
   const [y, setY] = useState(String(live?.anchorY ?? 500));
   const [source, setSource] = useState<Source>('preset');
-  const [shape, setShape] = useState<PresetShape>('round');
+  const [layout, setLayout] = useState<PresetLayout>(PRESET_LAYOUTS[0]);
   const [basesText, setBasesText] = useState('');
   // Gap widths per line, counted out from Frankie (PresetOptions).
   const [gapsX, setGapsX] = useState<readonly number[]>([]);
@@ -161,7 +161,7 @@ export function NewPlanForm({
   const basesTyped = Number.isInteger(typedBases) && typedBases > 0;
   const basesWanted = basesTyped ? Math.min(typedBases, MAX_PRESET_BASES) : members.length || 80;
 
-  const preset: PresetOptions = { shape, bases: basesWanted, gapsX, gapsY };
+  const preset: PresetOptions = { shape: layout.shape, bases: basesWanted, gapsX, gapsY };
   let draft: PlanDraft = EMPTY_DRAFT;
   let gapLines: GapLine[] | undefined;
   let mapNote: ReactNode = null;
@@ -373,16 +373,6 @@ export function NewPlanForm({
       {source === 'preset' && (
         <div className="hive-coordinate">
           <label>
-            <span>{t('Shape')}</span>
-            <Select onChange={(chosen) => setShape(chosen as PresetShape)} value={shape}>
-              {PRESET_SHAPES.map((option) => (
-                <option key={option} value={option}>
-                  {t(PRESET_SHAPE_LABELS[option])}
-                </option>
-              ))}
-            </Select>
-          </label>
-          <label>
             <span>{t('Bases')}</span>
             <input
               inputMode="numeric"
@@ -392,6 +382,19 @@ export function NewPlanForm({
             />
           </label>
         </div>
+      )}
+      {source === 'preset' && (
+        <LayoutPicker
+          bases={basesWanted}
+          chosen={layout.id}
+          onChoose={(chosen) => {
+            // A layout is its outline AND its lanes: whatever gaps were open
+            // belonged to the one before.
+            setLayout(chosen);
+            setGapsX(chosen.gapsX);
+            setGapsY(chosen.gapsY);
+          }}
+        />
       )}
       {source === 'preset' && (
         <p className="subtle">

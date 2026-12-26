@@ -3802,4 +3802,18 @@ export const vi: Catalog = {
   'Seen without its shield. {by}': 'Được thấy không có khiên. {by}',
   'It is now at {by}': 'Hiện ở {by}',
   'Enemy bases I marked on the Kill day radar': 'Căn cứ địch tôi đánh dấu trên radar Kill Day',
+  '[hive] Round': 'Hình tròn',
+  '[hive] Tree': 'Cây',
+  Triangle: 'Hình tam giác',
+  'Nine blocks': 'Chín khối',
+  'Big middle': 'Khối giữa lớn',
+  'Small blocks': 'Khối nhỏ',
+  Crossroads: 'Ngã tư',
+  'Round blocks': 'Khối hình tròn',
+  'Split diamond': 'Hình thoi chia đôi',
+  Rows: 'Hàng ngang',
+  Columns: 'Cột dọc',
+  Levels: 'Cấp',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    'Cấp tháp trên mỗi căn cứ: màu tối cho cấp thường, màu đỏ cho i1 đến i10',
 };

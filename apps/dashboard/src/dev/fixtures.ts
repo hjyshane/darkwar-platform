@@ -1242,7 +1242,7 @@ const HIVE_DELETED = [
 
 const HIVE_MEMBERS = [
   { playerId: PLAYER.shane, name: 'Shane', power: 61_200_000, hqLevel: 30, memberRank: 5 },
-  { playerId: PLAYER.mira, name: 'Mira', power: 48_000_000, hqLevel: 29, memberRank: 4 },
+  { playerId: PLAYER.mira, name: 'Mira', power: 48_000_000, hqLevel: 65, memberRank: 4 },
   // Not Kova: the board below has them off the roster, and `member_roster`
   // is the roster, so a member who left is not somebody Fill can hand a tile.
   // No power read yet, which is the case the ordering is most likely to get
@@ -1289,7 +1289,9 @@ const HIVE_SLOTS = [
         : ([PLAYER.shane, PLAYER.mira, PLAYER.kova, PLAYER.dex][index - 1] ?? null),
     playerName:
       offset.kind === 'structure' ? null : (['Shane', 'Mira', 'Kova', 'Dex'][index - 1] ?? null),
-    hqLevel: 30,
+    // A plain level and an industry tier side by side: the badge draws them
+    // differently, and one level for everybody would never show it.
+    hqLevel: [null, 30, 65, 35, null][index] ?? null,
     power: 61_200_000,
     pinned: false,
     stillAMember: index === 3 ? false : index >= 1 && index <= 4 ? true : null,
@@ -2913,9 +2915,11 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
       [
         '400000',
         new Map([
+          [35, 1],
           [55, 5],
           [56, 5],
           [60, 6],
+          [65, 7],
           [80, 10],
         ]),
       ],

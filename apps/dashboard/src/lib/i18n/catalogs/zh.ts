@@ -3696,4 +3696,18 @@ export const zh: Catalog = {
   'Seen without its shield. {by}': '被看到没有护盾。{by}',
   'It is now at {by}': '现在位于 {by}',
   'Enemy bases I marked on the Kill day radar': '我在击杀日雷达上标记的敌方基地',
+  '[hive] Round': '圆形',
+  '[hive] Tree': '树形',
+  Triangle: '三角形',
+  'Nine blocks': '九宫格',
+  'Big middle': '大中心',
+  'Small blocks': '小方块',
+  Crossroads: '十字路',
+  'Round blocks': '圆形分块',
+  'Split diamond': '分割菱形',
+  Rows: '横排',
+  Columns: '竖排',
+  Levels: '等级',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    '在每个基地上显示塔等级：普通等级为深色，i1 至 i10 为红色',
 };

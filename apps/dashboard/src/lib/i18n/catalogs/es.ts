@@ -3839,4 +3839,18 @@ export const es: Catalog = {
   'It is now at {by}': 'Ahora está en {by}',
   'Enemy bases I marked on the Kill day radar':
     'Bases enemigas que marqué en el radar del kill day',
+  '[hive] Round': 'Redondo',
+  '[hive] Tree': 'Árbol',
+  Triangle: 'Triángulo',
+  'Nine blocks': 'Nueve bloques',
+  'Big middle': 'Centro grande',
+  'Small blocks': 'Bloques pequeños',
+  Crossroads: 'Cruce',
+  'Round blocks': 'Bloques en círculo',
+  'Split diamond': 'Rombo dividido',
+  Rows: 'Filas',
+  Columns: 'Columnas',
+  Levels: 'Niveles',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    'Nivel de torre en cada base: oscuro para un nivel normal, rojo para i1 a i10',
 };

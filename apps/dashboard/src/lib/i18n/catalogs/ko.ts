@@ -3783,4 +3783,18 @@ export const ko: Catalog = {
   'Seen without its shield. {by}': '쉴드 없이 보였어요. {by}',
   'It is now at {by}': '지금 위치: {by}',
   'Enemy bases I marked on the Kill day radar': '킬데이 레이더에서 표시한 적 기지',
+  '[hive] Round': '원형',
+  '[hive] Tree': '나무',
+  Triangle: '삼각형',
+  'Nine blocks': '아홉 블록',
+  'Big middle': '큰 중앙',
+  'Small blocks': '작은 블록',
+  Crossroads: '십자로',
+  'Round blocks': '원형 블록',
+  'Split diamond': '나뉜 마름모',
+  Rows: '가로줄',
+  Columns: '세로줄',
+  Levels: '레벨',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    '기지마다 타워 레벨 표시: 일반 레벨은 어두운색, i1~i10은 빨간색',
 };

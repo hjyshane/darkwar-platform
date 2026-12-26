@@ -49,6 +49,7 @@ import { pickFormation, stillRestorable } from './hiveSafety';
 import { clampMapSize, mapSizeProps, setMapPrefs, useMapPrefs } from './mapPrefs';
 import { copyDraft, layoutFile } from './newPlan';
 import { hiveStrip } from './strip';
+import { useTowerBadge } from './towerBadge';
 
 /** Where each member is told to put their base.
  *
@@ -496,6 +497,7 @@ function Overview({
   const view = windowAround(centre ?? home.centre, windowRadius(radius));
   // The editor's numbering, so the "7" an officer calls out is the "7" here.
   const numbering = memberNumbering(board);
+  const towerOf = useTowerBadge(prefs.levels);
   const bases: GridBase[] = board.map((slot) => ({
     key: slot.slotId,
     at: { x: slot.x, y: slot.y },
@@ -507,6 +509,7 @@ function Overview({
     // An empty base coloured by rank is an outline, not the paint it was drawn in.
     colour: byRank && slot.kind === 'base' && slot.playerId === null ? null : slot.colour,
     caption: tileCaption(slot, slot.playerName, numbering.get(offsetKey(slot))),
+    tower: slot.playerId === null ? undefined : towerOf(slot.hqLevel),
     // THE READER'S OWN TILE, on the grid every member sees rather than only
     // in the editor. The line above the picture already says the coordinate;
     // this is what lets somebody check it against the shape before they
@@ -580,7 +583,7 @@ function Overview({
             }}
             overlay={
               <>
-                <MapKey colourBy={prefs.colourBy} tally={rankTally(bases)} />
+                <MapKey colourBy={prefs.colourBy} levels={prefs.levels} tally={rankTally(bases)} />
                 <MapNav
                   anchor={anchor}
                   fitLabel={t('Whole plan')}
