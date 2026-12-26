@@ -1198,7 +1198,12 @@ def _switched_on(name: str, now: bool) -> bool:
         typer.echo(f"{name}: {why}")
         return False
     if rule.on and not rule.own_timetable:
-        return True
+        with closing(Schedule(profiles.state_dir() / f"auto-{window}.db")) as history:
+            back = history.back_at(f"scan:{name}")
+        if datetime.now() >= back:
+            return True
+        typer.echo(f"{name}: taken out of the queue until {back:%m-%d %H:%M}")
+        return False
     typer.echo(f"{name}: {'has its own timetable' if rule.on else 'switched off'}")
     return False
 
@@ -1834,7 +1839,8 @@ def next_scan(
         if not job.is_scan:
             continue
         rule, name = profile.rule(job.name), f"scan:{job.name}"
-        opened = rule.opened(now)
+        back = history.back_at(name)
+        opened = rule.opened(now, back)
         if opened is not None and history.ready_at(f"_opened_{name}") < opened.timestamp():
             # After a failure the hour is not over: again, in a while.
             if history.ready_at(f"_tried_{name}") <= now.timestamp():
@@ -1843,7 +1849,7 @@ def next_scan(
             continue
         by_task = tasks and has_task(profile.window, job) and rule.every is None
         by_clock = bool(rule.at) or by_task
-        if rule.on and not by_clock and history.is_due(name, now.timestamp()):
+        if rule.on and not by_clock and now >= back and history.is_due(name, now.timestamp()):
             return job, None
     return None
 
@@ -1955,6 +1961,7 @@ def _wanted_map(history: Schedule) -> int | None:
         lambda s: history.ready_at(f"_scan_began_{s}"),
         lambda s: history.ready_at(f"_scan_{s}"),
         time.time(),
+        lambda s: history.ready_at(scan_requests.dropped_key(s)),
     )
 
 
