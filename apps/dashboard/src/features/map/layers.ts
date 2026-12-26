@@ -59,13 +59,12 @@ export function storeLayers(layers: MapLayers): void {
 
 /** The bases the map draws: all of them when both base layers are on, else
  * only those whose shield state is wanted. */
-export function visibleBases<T extends Pick<AtlasBase, 'shieldEnd'>>(
+export function visibleBases<T extends Pick<AtlasBase, 'shieldEnd' | 'seenAt'>>(
   bases: readonly T[],
   layers: MapLayers,
-  now: Date,
 ): T[] {
   if (layers.shielded && layers.open) return [...bases];
-  return bases.filter((base) => (isShielded(base, now) ? layers.shielded : layers.open));
+  return bases.filter((base) => (isShielded(base) ? layers.shielded : layers.open));
 }
 
 /** How many of the five are off, for the pill's badge. */

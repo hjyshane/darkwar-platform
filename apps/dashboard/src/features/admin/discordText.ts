@@ -71,7 +71,7 @@ export function deliveryNote(t: Translate, event: string): string | null {
       );
     case 'shield_alert':
       return t(
-        'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.',
+        'A member who turned it on for their own character, on their account page, is mentioned here on the kill day when that base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Only while a roster of this alliance holds the character, and only for an account with Discord linked. Nothing goes out before a shield ends: the map does not show when that is. Sent by the database, like calendar reminders.',
       );
     case 'member_attacked':
       return t(

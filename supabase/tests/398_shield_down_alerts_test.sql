@@ -203,28 +203,27 @@ select is(
 select is(
   (select o.body from public.notification_outbox o
     where o.player_id = '00000000-0000-4000-8000-000000398b01'),
-  'Fighter''s base was seen without a shield <t:' || pg_temp.epoch(pg_temp.t0() - interval '5 minutes')
+  'Fighter''s base was seen without its shield <t:' || pg_temp.epoch(pg_temp.t0() - interval '5 minutes')
     || ':R>, on the kill day.' || chr(10)
-    || 'The shield it had was to last until <t:' || pg_temp.epoch(pg_temp.t0() + interval '2 days')
-    || ':F>: it was broken or taken off.' || chr(10)
     || 'Base: #580 X:426 Y:434' || chr(10)
     || 'If you dropped it yourself by attacking, ignore this.',
-  'a broken shield: when it was first seen open, and when it was meant to end');
+  'when it was first seen open; not the end its tile had carried (0443)');
 select is(
   (select o.vars from public.notification_outbox o
     where o.player_id = '00000000-0000-4000-8000-000000398b01'),
   jsonb_build_object(
     'name', 'Fighter', 'status', 'down',
-    'ends_in', '<t:' || pg_temp.epoch(pg_temp.t0() + interval '2 days') || ':R>',
-    'ends_at', '<t:' || pg_temp.epoch(pg_temp.t0() + interval '2 days') || ':F>',
+    'ends_in', null, 'ends_at', null,
     'coords', '#580 X:426 Y:434',
     'seen', '<t:' || pg_temp.epoch(pg_temp.t0() - interval '5 minutes') || ':R>'),
-  'its parts for a template: down, the lost shield''s end, first seen open (0412)');
+  'its parts for a template: down, first seen open, and no end (0412, 0443)');
 select ok(
-  (select o.body like '%Its shield ended <t:' || pg_temp.epoch(pg_temp.t0() - interval '1 hour') || ':F>.%'
+  (select o.body like '%seen without its shield <t:'
+                       || pg_temp.epoch(pg_temp.t0() - interval '10 minutes') || ':R>%'
+          and o.body not like '%:F>%'
      from public.notification_outbox o
     where o.player_id = '00000000-0000-4000-8000-000000398b09'),
-  'a shield that ran out says when it ended');
+  'a tile whose end is past reads the same: seen open, with no end');
 select ok(
   (select o.event = 'shield_alert' and o.event = any (internal.database_owned_events())
      from public.notification_outbox o

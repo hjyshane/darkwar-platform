@@ -233,26 +233,30 @@ describe('KillDayPage', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('sets an alarm on a shield, and asks first about one that outlasts the kill day', async () => {
+  it('shows a shield with the age of the sighting, and sets an alarm on its loss', async () => {
     mock.answers.kill_day_alarms = { data: [], error: null };
     mock.answers.set_kill_day_alarm = { data: 'on', error: null };
     mock.answers.kill_day_radar = {
-      data: [row(11, 'Alice', null), row(12, 'Bob', minutes(20)), row(13, 'Late', minutes(700))],
+      data: [row(11, 'Alice', null), row(12, 'Bob', minutes(20)), row(13, 'Late', minutes(9000))],
       error: null,
     };
     draw();
     const bell = await screen.findByRole('button', {
-      name: 'Alarm for the end of the shield of Bob',
+      name: 'Alarm for Bob losing its shield',
     });
+    // No end anywhere: the one the map carries is not the real one.
+    expect(screen.getAllByText('Shielded')).toHaveLength(2);
+    expect(screen.getAllByText('· seen 2m ago')).toHaveLength(2);
+    expect(screen.queryByText(/ left$/)).toBeNull();
     // None on Alice, who has no shield.
-    expect(screen.getAllByRole('button', { name: /^Alarm for the end/ })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /losing its shield$/ })).toHaveLength(2);
     expect(bell.getAttribute('aria-pressed')).toBe('false');
     mock.answers.kill_day_alarms = { data: [`${UID}12`], error: null };
     fireEvent.click(bell);
-    await screen.findByText(/^Alarm set: 10 minutes before the shield of \[THR\] Bob ends/);
+    await screen.findByText('Alarm set: when a later scan sees [THR] Bob without its shield.');
     expect(mock.calls).toContainEqual([
       'set_kill_day_alarm',
-      { p_game_uid: `${UID}12`, p_on: true, p_late: false },
+      { p_game_uid: `${UID}12`, p_on: true, p_late: true },
     ]);
     await waitFor(() => expect(bell.getAttribute('aria-pressed')).toBe('true'));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
@@ -261,25 +265,9 @@ describe('KillDayPage', () => {
     await waitFor(() =>
       expect(mock.calls).toContainEqual([
         'set_kill_day_alarm',
-        { p_game_uid: `${UID}12`, p_on: false, p_late: false },
+        { p_game_uid: `${UID}12`, p_on: false, p_late: true },
       ]),
     );
-
-    const late = () =>
-      screen.getByRole('button', { name: 'Alarm for the end of the shield of Late' });
-    mock.calls = [];
-    fireEvent.click(late());
-    within(screen.getByRole('dialog')).getByText(/^This shield ends after the kill day/);
-    fireEvent.click(screen.getByRole('button', { name: 'No' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(mock.calls).toEqual([]);
-    fireEvent.click(late());
-    fireEvent.click(screen.getByRole('button', { name: 'Yes, tell me' }));
-    await screen.findByText('Alarm set: when a later scan sees [THR] Late without its shield.');
-    expect(mock.calls).toContainEqual([
-      'set_kill_day_alarm',
-      { p_game_uid: `${UID}13`, p_on: true, p_late: true },
-    ]);
   });
 
   it('keeps an alarm within reach once its base has left the list', async () => {
@@ -292,11 +280,11 @@ describe('KillDayPage', () => {
     await screen.findByText('Alice');
     expect(screen.queryByText('Bob')).toBeNull();
     fireEvent.click(await screen.findByRole('button', { name: 'Alarm on (1)' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Alarm for the end of the shield of Bob' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Alarm for Bob losing its shield' }));
     await waitFor(() =>
       expect(mock.calls).toContainEqual([
         'set_kill_day_alarm',
-        { p_game_uid: `${UID}12`, p_on: false, p_late: false },
+        { p_game_uid: `${UID}12`, p_on: false, p_late: true },
       ]),
     );
   });

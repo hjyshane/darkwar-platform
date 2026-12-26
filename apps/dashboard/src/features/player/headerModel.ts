@@ -22,17 +22,13 @@ import {
   retentionWindowDays,
 } from './deltaWindow';
 import type { PlayerArenaEntry } from './playerArena';
-import { type PlayerLocation, stateOf } from './playerLocation';
+import { type PlayerLocation, shieldedWhenSeen, stateOf } from './playerLocation';
 import type { ServerRankFacts } from './serverRank';
 import { tenureCell } from './tenure';
 import { SHIELD_READ_MAX_AGE_MS, type VerdictSegment, composeVerdict } from './verdict';
 
 /** How old the newest power reading may be before the data light warns. */
 export const DATA_STALE_AFTER_MS = 48 * 60 * 60 * 1000;
-
-const MINUTE_MS = 60_000;
-const HOUR_MS = 60 * MINUTE_MS;
-const DAY_MS = 24 * HOUR_MS;
 
 /** The part of the player row the header reads. */
 export interface HeaderPlayer {
@@ -106,14 +102,6 @@ const compact2 = compactNumber(2);
 
 const day = (iso: string): string => iso.slice(0, 10);
 
-/** A span as one unit: `45m`, `5h`, `3d`. Hours up to two days, so "36h left"
- * is not rounded down to "1d". */
-function span(ms: number): string {
-  if (ms < HOUR_MS) return `${Math.max(1, Math.floor(ms / MINUTE_MS))}m`;
-  if (ms < 2 * DAY_MS) return `${Math.floor(ms / HOUR_MS)}h`;
-  return `${Math.floor(ms / DAY_MS)}d`;
-}
-
 function shieldLed(location: PlayerLocation | null, now: Date): LedModel {
   const at = now.getTime();
   if (location === null) {
@@ -133,19 +121,18 @@ function shieldLed(location: PlayerLocation | null, now: Date): LedModel {
       title: `The last map read was ${read}, too old to say anything about the shield.`,
     };
   }
-  const end = location.shieldEndAt === null ? null : new Date(location.shieldEndAt).getTime();
-  if (end !== null && end > at) {
+  if (shieldedWhenSeen(location.shieldEndAt, location.capturedAt)) {
     return {
       key: 'shield',
       tone: 'ok',
-      text: `SHIELD ${span(end - at)}`,
-      title: `Shield up until at least ${day(new Date(end).toISOString())}, as of the map read ${read}. It can be extended.`,
+      text: `SHIELDED ${read}`,
+      title: `Shield up as of the map read ${read}. When it ends cannot be known.`,
     };
   }
   return {
     key: 'shield',
     tone: 'bad',
-    text: end === null ? 'SHIELD OFF' : `SHIELD OFF ${span(at - end)}`,
+    text: `NO SHIELD ${read}`,
     title: `Shield down as of the map read ${read}. It may have been raised since.`,
   };
 }

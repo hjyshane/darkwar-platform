@@ -77,12 +77,12 @@ function phoneAlertsCard() {
   return {
     title: label('Get base alerts on your phone'),
     sub: label(
-      'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.',
+      'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your base is seen without its shield. No Discord needed.',
     ),
     steps: [
       `<div class="pushes">
         ${pushed(fill('Under attack: {name}', { name: T.sample }), attack)}
-        ${pushed(fill('Shield ending: {name}', { name: T.sample }), fill('It ends in {minutes} min.', { minutes: 10 }))}
+        ${pushed(fill('Shield down: {name}', { name: T.sample }), label('Your base was seen without its shield.'))}
       </div>`,
       platform('iPhone', A.iphone, [
         [

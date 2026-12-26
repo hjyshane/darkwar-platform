@@ -503,7 +503,7 @@ const DISCORD_CATALOG = [
   [
     'shield_alert',
     'database',
-    ['title', 'body', 'name', 'status', 'ends_in', 'ends_at', 'coords', 'seen'],
+    ['title', 'body', 'name', 'status', 'coords', 'seen'],
     'Shield ending — Ann',
     70,
   ],
@@ -850,13 +850,8 @@ function killDayFixture() {
       code,
       power: i % 53 === 7 ? null : level ** 4 * 900 + i * 1_000,
       seenAt: minutes(i % 300 === 9 ? -190 : -3 - (i % 4)),
-      // One in 40 is up, one of those about to end and one past the kill day; a few
-      // ran out unseen.
-      shieldEnd: shielded
-        ? minutes(i === 280 ? 30 * 60 : i % 80 === 0 ? 7 + i / 10 : 300 + i)
-        : i % 300 === 9
-          ? minutes(-20)
-          : null,
+      // One in 40 was up when seen.
+      shieldEnd: shielded ? minutes(300 + i) : null,
       openSince: i % 61 === 4 ? minutes(-3) : null,
       movedAt: moved || jumped ? minutes(-(i % 50) - 1) : null,
       from: moved || jumped ? { serverId: 566, at: { x: 512, y: 300 + (i % 90) } } : null,
@@ -2617,7 +2612,6 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         game_uid: 1000000000000001,
         name: 'Alpha',
         enabled: true,
-        steps: [60, 10],
         shield_end_at: ago(-150),
         seen_at: ago(180),
         alliance_code: 'CBFW',
@@ -2632,7 +2626,6 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         game_uid: 1000000000000005,
         name: 'Alpha alt',
         enabled: false,
-        steps: [60, 10],
         shield_end_at: ago(600),
         seen_at: ago(40),
         alliance_code: null,

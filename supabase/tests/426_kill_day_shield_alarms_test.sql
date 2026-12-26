@@ -1,8 +1,8 @@
--- 0426: an alarm for the end of one enemy base's shield: ten minutes before and at the
--- end, on any day, moving with a longer shield, once.
+-- 0426, 0443: an alarm on one enemy base's shield. It rings once, on any day, when a later
+-- scan has seen the base without it; never from the end the map carries.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(28);
 
 insert into auth.users (id, instance_id, aud, role, email)
 select ('00000000-0000-4000-8000-000000426d0' || n)::uuid,
@@ -67,57 +67,52 @@ select is(public.set_kill_day_alarm(pg_temp.uid(1), true), 'on', 'twice is once'
 select is(public.set_kill_day_alarm(pg_temp.uid(2), true), 'no_shield', 'not on one without');
 select is(public.set_kill_day_alarm(pg_temp.uid(3), true), 'no_shield', 'nor one that ran out');
 select is(public.set_kill_day_alarm(pg_temp.uid(9), true), 'not_there', 'nor one never seen');
-select is(public.set_kill_day_alarm(pg_temp.uid(4), true), 'after',
-  'nor one whose shield outlasts the kill day');
 select is(public.kill_day_alarms(), jsonb_build_array(pg_temp.uid(1)), 'the page reads it back');
 select pg_temp.act_as(3);
 select is(public.kill_day_alarms(), '[]'::jsonb, 'another member sees only their own');
 reset role;
 
-select is(internal.detect_kill_day_alarms(now() + interval '2 hours 45 min'), 0, 'too early');
-select is(internal.detect_kill_day_alarms(now() + interval '2 hours 52 min'), 1, 'ten minutes before');
-select is(internal.detect_kill_day_alarms(now() + interval '2 hours 53 min'), 0, 'once');
+-- The map's end comes and goes: nothing, and the alarm waits on.
+select is(internal.detect_kill_day_alarms(now() + interval '2 hours 52 min'), 0,
+  'ten minutes before the end on the map: nothing');
+select is(internal.detect_kill_day_alarms(now() + interval '3 hours 1 min'), 0, 'nor after it');
+select is((select count(*)::int from internal.kill_day_shield_alarms), 1, 'and it is still set');
 
--- A tile without the field, then a longer shield: the alarm moves along.
+-- A tile without the field, then a shield again: the doubt is over.
 select pg_temp.city(1, interval '-30 seconds', null);
 select is(internal.detect_kill_day_alarms(now()), 0, 'one sighting without the field says nothing');
 select pg_temp.city(1, interval '-10 seconds', interval '8 hours');
-select is(internal.detect_kill_day_alarms(now() + interval '3 hours 1 min'), 0,
-  'a longer shield seen since: not ended');
-select is(internal.detect_kill_day_alarms(now() + interval '7 hours 55 min'), 1,
-  'told anew before the new end');
-select is(internal.detect_kill_day_alarms(now() + interval '8 hours'), 1, 'and at the end');
-select is(internal.detect_kill_day_alarms(now() + interval '8 hours 1 min'), 0, 'then it is over');
-select is(pg_temp.sent(),
-  'enemy_ending [THR] Base1 #566 X:101 Y:100, enemy_ending [THR] Base1 #566 X:101 Y:100, '
-  'enemy_ended [THR] Base1 #566 X:101 Y:100', 'what was sent');
+select is(internal.detect_kill_day_alarms(now()), 0, 'seen shielded again');
+select pg_temp.city(1, interval '-8 seconds', null);
+select is(internal.detect_kill_day_alarms(now()), 0, 'so the next one without it is a first again');
+select pg_temp.city(1, interval '-7 seconds', null);
+select is(internal.detect_kill_day_alarms(now()), 1, 'twice in a row: lost');
+select is(pg_temp.sent(), 'enemy_down [THR] Base1 #566 X:101 Y:100', 'as seen without it');
 select is((select count(*)::int from internal.kill_day_shield_alarms), 0, 'the alarm is gone');
+select is(internal.detect_kill_day_alarms(now()), 0, 'and rang once');
 
--- Lost early: one sighting without the field is no proof, the second is.
+-- A shield the map has outlasting the kill day is as good as any other. A page from
+-- before 0443 still sends its third answer.
 set local role authenticated;
 select pg_temp.act_as(1);
-select is(public.set_kill_day_alarm(pg_temp.uid(1), true), 'on', 'set again');
+select is(public.set_kill_day_alarm(pg_temp.uid(4), true), 'on', 'none is refused for lasting too long');
+select is(public.set_kill_day_alarm(pg_temp.uid(5), true, true), 'on', 'an older page is still heard');
 reset role;
-select pg_temp.city(1, interval '-8 seconds', null);
-select is(internal.detect_kill_day_alarms(now()), 0, 'seen once without it: nothing yet');
-select pg_temp.city(1, interval '-7 seconds', null);
-select is(internal.detect_kill_day_alarms(now()), 1, 'twice: lost');
-select matches(pg_temp.sent(), 'enemy_down \[THR\] Base1 #566 X:101 Y:100$', 'as seen without it');
-
--- Set, then the shield is made to outlast the kill day; and one set knowing it does.
-set local role authenticated;
-select public.set_kill_day_alarm(pg_temp.uid(5), true);
-select is(public.set_kill_day_alarm(pg_temp.uid(4), true, true), 'on',
-  'the member wants to hear if it is lost early');
-reset role;
-select pg_temp.city(5, interval '-5 seconds', interval '4 days');
-select is(internal.detect_kill_day_alarms(now() + interval '3 days 55 min'), 0,
-  'the end of a shield that outlasts the kill day is not told');
 select pg_temp.city(4, interval '-4 seconds', interval '-1 hour');
-select is(internal.detect_kill_day_alarms(now()), 1, 'but its loss is');
+select is(internal.detect_kill_day_alarms(now()), 1, 'a tile that says it is over is believed at once');
 select matches(pg_temp.sent(), 'enemy_down \[THR\] Base4 #566 X:104 Y:100$', 'that base');
 select is((select string_agg(game_uid::text, ' ') from internal.kill_day_shield_alarms),
   pg_temp.uid(5), 'only the other is still set');
+
+-- Up when it was seen, though the end on the map has passed since.
+select pg_temp.city(6, interval '-2 hours', interval '-1 hour');
+set local role authenticated;
+select is(public.set_kill_day_alarm(pg_temp.uid(6), true), 'on', 'as last seen, it had a shield');
+reset role;
+
+select is(internal.detect_kill_day_alarms(now() + interval '9 days'), 0, 'a week on nothing rings');
+select is((select count(*)::int from internal.kill_day_shield_alarms), 0,
+  'and an alarm nobody answered is cleared');
 
 -- ----------------------------------------------------------------- who may
 

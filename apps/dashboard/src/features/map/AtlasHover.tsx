@@ -1,18 +1,12 @@
 import { formatCoordinate, toFraction } from '@dw/ui';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
+import { formatAge } from '../../lib/freshness';
 import { useT } from '../../lib/i18n';
-import {
-  type Atlas,
-  activeSkin,
-  allianceColor,
-  formatPower,
-  isShielded,
-  shieldLeft,
-} from './atlas';
+import { type Atlas, activeSkin, allianceColor, formatPower, isShielded } from './atlas';
 import { useSkinName } from './skins';
 
 /** The card that follows the pointer over a base: who, HQ, where, how strong,
- * how long the shield has left, and the skin it wears.
+ * whether it was shielded when seen, and the skin it wears.
  *
  * It listens on the plot from the outside, so the two thousand dots are not
  * re-rendered on every move. It sits in the plot at the base's own position.
@@ -44,8 +38,7 @@ export function AtlasHover({ atlas, oursIndex }: { atlas: Atlas; oursIndex: numb
   const base = uid === null ? undefined : byUid.get(uid);
   const now = new Date();
   const alliance = base && base.alliance >= 0 ? atlas.alliances[base.alliance] : undefined;
-  const left =
-    base && isShielded(base, now) && base.shieldEnd ? shieldLeft(base.shieldEnd, now) : null;
+  const shielded = base !== undefined && isShielded(base);
   const skin = base ? nameOf(activeSkin(base, now)) : null;
   const f = base ? toFraction(base.at) : null;
   const color = allianceColor(alliance?.id ?? null, !!base && base.alliance === oursIndex);
@@ -71,7 +64,10 @@ export function AtlasHover({ atlas, oursIndex }: { atlas: Atlas; oursIndex: numb
             </span>
             <span className="atlas-hover__row">
               <span>{t('Shield')}</span>
-              <b className={left ? 'atlas-hover__shield' : undefined}>{left ?? t('No shield')}</b>
+              <b className={shielded ? 'atlas-hover__shield' : undefined}>
+                {shielded ? t('Shielded') : t('No shield')} ·{' '}
+                {t('seen {age}', { age: formatAge(base.seenAt.toISOString(), now, t) })}
+              </b>
             </span>
             {skin !== null && (
               <span className="atlas-hover__row">

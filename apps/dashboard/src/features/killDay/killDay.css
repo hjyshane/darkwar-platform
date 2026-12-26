@@ -88,12 +88,6 @@
   white-space: nowrap;
 }
 
-.kill-day__answers {
-  display: flex;
-  gap: var(--space-2);
-  margin-block-start: var(--space-2);
-}
-
 /* Beside the pinned name a phone has room for the time or the button, not both. */
 @media (max-width: 40rem) {
   .kill-day__alarm {

@@ -152,7 +152,7 @@ export function PushIntroCard({
       <p>
         {lead?.text ??
           t(
-            'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.',
+            'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your base is seen without its shield. No Discord needed.',
           )}
       </p>
       {!onPhone && (

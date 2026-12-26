@@ -1,11 +1,11 @@
--- 0367: shield expiry alerts. A member's own character, mentioned in the
--- alliance channel before its shield ends: only their own, only with a Discord
--- id Discord proved, only while a roster of ours holds it, once per step per
--- shield end, the latest due step only.
+-- 0367: a member's own shield alert: the setting, whom it mentions and the test
+-- message. Only their own character, only with a Discord id Discord proved, only while a
+-- roster of ours holds it. The alerts before a shield's end are gone (0443); the one that
+-- is left, "seen without it", is 398's.
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(47);
+select plan(35);
 
 -- ---------------------------------------------------------------- set-up
 
@@ -138,9 +138,8 @@ select ok(
   and has_function_privilege('authenticated', 'public.send_shield_alert_test(uuid)', 'execute'),
   'signed in, a member reads and sets their own');
 select ok(
-  not has_function_privilege('authenticated', 'internal.detect_shield_alerts()', 'execute')
-  and not has_function_privilege('authenticated', 'internal.discord_user_id(uuid)', 'execute'),
-  'the detector and the Discord id lookup are not callable from the API');
+  not has_function_privilege('authenticated', 'internal.discord_user_id(uuid)', 'execute'),
+  'the Discord id lookup is not callable from the API');
 select ok(
   not has_table_privilege('authenticated', 'public.shield_alerts', 'insert')
   and not has_table_privilege('authenticated', 'public.shield_alerts', 'update')
@@ -228,78 +227,16 @@ select is(
   'a character no roster of ours holds says so');
 reset role;
 
--- ------------------------------------------------------------- the detector
-select is(internal.detect_shield_alerts(), 3, 'three alerts came due');
+-- ------------------------------------------------------ no end is announced
+-- Shields an hour, ten minutes and no time from the end their tile carries.
+select internal.alerts_tick();
 select is(
-  (select row(alarm_step, ping_user_id, channel, anchor_at = now() + interval '60 minutes',
-              expires_at = now() + interval '15 minutes')::text
-     from public.notification_outbox
-    where player_id = '00000000-0000-4000-8000-000000367b01' and event = 'shield_alert'),
-  row('60', '111111111111111111', 't367', true, true)::text,
-  'an hour before the end: mentions the owner in the routed channel, gone 15 minutes later');
-select is(
-  (select array_agg(alarm_step) from public.notification_outbox
-    where player_id = '00000000-0000-4000-8000-000000367b05' and event = 'shield_alert'),
-  array['10'],
-  'two steps due at once send the later one only');
-select is(
-  (select row(alarm_step, title, expires_at = now() + interval '10 minutes')::text
-     from public.notification_outbox
-    where player_id = '00000000-0000-4000-8000-000000367b07' and event = 'shield_alert'),
-  row('0', 'Shield down — Ended', true)::text,
-  'the end itself is announced, and stays sendable 15 minutes after it');
-select is(
-  (select count(*)::int from public.notification_outbox
-    where event = 'shield_alert' and player_id in (
-      '00000000-0000-4000-8000-000000367b02', '00000000-0000-4000-8000-000000367b03',
-      '00000000-0000-4000-8000-000000367b06', '00000000-0000-4000-8000-000000367b08',
-      '00000000-0000-4000-8000-000000367b09')),
-  0,
-  'none without Discord, off our rosters, linked elsewhere now, down when seen, or off');
-select is(
-  (select title from public.notification_outbox
-    where player_id = '00000000-0000-4000-8000-000000367b01' and event = 'shield_alert'),
-  'Shield ending — Shield\_y',
-  'the name is escaped so Discord does not draw it in italics');
-select ok(
-  (select body like '%<t:' || extract(epoch from now() + interval '60 minutes')::bigint || ':R>%'
-          and body like '%Base: #580 X:321 Y:654%'
-          and body like '%Last seen <t:' || extract(epoch from now() - interval '2 hours')::bigint
-                        || ':R>%'
-     from public.notification_outbox
-    where player_id = '00000000-0000-4000-8000-000000367b01' and event = 'shield_alert'),
-  'the text has the end as a countdown, the base, and how old the reading is');
-select is(
-  (select vars from public.notification_outbox
-    where player_id = '00000000-0000-4000-8000-000000367b01' and event = 'shield_alert'),
-  jsonb_build_object(
-    'name', 'Shield\_y', 'status', 'ending',
-    'ends_in', '<t:' || extract(epoch from now() + interval '60 minutes')::bigint || ':R>',
-    'ends_at', '<t:' || extract(epoch from now() + interval '60 minutes')::bigint || ':F>',
-    'coords', '#580 X:321 Y:654',
-    'seen', '<t:' || extract(epoch from now() - interval '2 hours')::bigint || ':R>'),
-  'the same parts, apart, for a saved template (0412)');
-select is(
-  (select vars ->> 'status' from public.notification_outbox
-    where player_id = '00000000-0000-4000-8000-000000367b07' and event = 'shield_alert'),
-  'ended',
-  'the end itself says ended (0412)');
-
-select is(internal.detect_shield_alerts(), 0, 'the next minute sends nothing again');
-
--- A later sighting of the same shield, 30 seconds apart: jitter, not a renewal.
-select pg_temp.seen(9367000000000001, now() - interval '90 minutes',
-                    now() + interval '60 minutes' - interval '30 seconds');
-select is(internal.detect_shield_alerts(), 0, 'an end moving under 2 minutes is the same shield');
-
--- Shielded again: a new end, ten minutes away.
-select pg_temp.seen(9367000000000001, now() - interval '30 minutes', now() + interval '10 minutes');
-select is(internal.detect_shield_alerts(), 1, 'a renewed shield alerts again at its own time');
-select is(
-  (select array_agg(alarm_step order by alarm_step) from public.notification_outbox
-    where player_id = '00000000-0000-4000-8000-000000367b01' and event = 'shield_alert'),
-  array['10', '60'],
-  'its ten-minute step, beside the first shield''s hour');
+  (select count(*)::int from public.notification_outbox where event = 'shield_alert'), 0,
+  'the minute''s tick says nothing before a shield''s end, nor at it (0443)');
+insert into public.notification_outbox
+  (channel, event, idempotency_key, title, body, ping_user_id, player_id, alarm_step)
+values ('t367', 'shield_alert', 'test:367:down', 'Shield down — Ended', 'x',
+        '111111111111111111', '00000000-0000-4000-8000-000000367b07', 'down');
 
 -- -------------------------------------------------------------- the payload
 select is(internal.alert_payload('T', 'b', null, '111111111111111111') ->> 'content',
@@ -358,12 +295,15 @@ select is(
   'only for one''s own character, and once per ten minutes');
 reset role;
 select is(
-  (select row(alarm_step, ping_user_id, title, body like 'This is a test.%')::text
+  (select row(alarm_step, ping_user_id, title, body)::text
      from public.notification_outbox
     where event = 'shield_alert' and alarm_step = 'test'
       and player_id = '00000000-0000-4000-8000-000000367b01'),
-  row('test', '111111111111111111', 'Test: shield alert — Shield\_y', true)::text,
-  'the test mentions the member in the real channel and says it is a test');
+  row('test', '111111111111111111', 'Test: shield alert — Shield\_y',
+      'This is a test. When Shield\_y''s base is seen without its shield on the kill day, a '
+        || 'message like this mentions you here.' || chr(10) || 'Base: #580 X:321 Y:654' || chr(10)
+        || 'Last seen <t:' || extract(epoch from now() - interval '2 hours')::bigint || ':R>.')::text,
+  'the test mentions the member in the real channel, says it is a test, and names no end');
 
 select * from finish();
 rollback;

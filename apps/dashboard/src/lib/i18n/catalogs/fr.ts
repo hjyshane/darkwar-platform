@@ -2114,7 +2114,6 @@ export const fr: Catalog = {
   unlit: 'éteinte',
   'unlit lantern': 'lanterne éteinte',
   unnamed: 'sans nom',
-  'until {time} UTC': "jusqu'à {time} UTC",
   'vs {enemy}': 'contre {enemy}',
   'who played is known only from a report': "qui a joué n'est connu que par un rapport",
   wk: 'sem.',
@@ -2313,7 +2312,6 @@ export const fr: Catalog = {
   '{taken} would land on tiles already drawn and {offmap} would run off the map':
     '{taken} tomberaient sur des cases déjà dessinées et {offmap} sortiraient de la carte',
   '{time} UTC': '{time} UTC',
-  '{time} left': '{time} restant',
   '{time} server': '{time} serveur',
   '{title} in {time}': '{title} dans {time}',
   '{title} — click a base or structure to put the anchor on it. Nothing moves.':
@@ -2649,26 +2647,17 @@ export const fr: Catalog = {
     "Appuyez sur Ctrl K (⌘ K sur Mac), ou sur ce champ, et tapez le nom d'un écran, d'un joueur ou d'une alliance pour y aller directement. Un joueur se trouve aussi par un ancien nom ou son UID de jeu.",
   // Shield alerts (0367)
   'Shield alerts': 'Alertes de bouclier',
-  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
-    "Avant la fin du bouclier d'un de vos personnages, le salon Discord de l'alliance vous mentionne. L'heure du bouclier est lue sur la carte : elle n'est à jour que depuis la dernière fois que la base a été vue.",
-  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
-    "Pendant le Kill Day (samedi 02:00 à dimanche 02:00 UTC), il vous mentionne aussi quand votre base est vue sans le bouclier qu'elle avait.",
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) the alliance Discord channel mentions you when your base is seen without the shield it had.':
+    'Pendant le Kill Day (samedi 02:00 à dimanche 02:00 UTC), le canal Discord de l’alliance vous mentionne quand votre base est vue sans le bouclier qu’elle avait.',
+  'A shield is shown as it was when the base was last seen. When it ends cannot be known.':
+    'Un bouclier est affiché tel qu’il était quand la base a été vue pour la dernière fois. On ne peut pas savoir quand il se termine.',
   'Discord: {name}': 'Discord : {name}',
   connected: 'connecté',
   'Connect Discord': 'Connecter Discord',
   'Not connected to Discord. Alerts mention you by your Discord account.':
     'Discord non connecté. Les alertes vous mentionnent via votre compte Discord.',
-  'When to mention you': 'Quand vous mentionner',
-  '3 h before': '3 h avant',
-  '1 h before': '1 h avant',
-  '30 min before': '30 min avant',
-  '10 min before': '10 min avant',
-  'When it ends': 'À la fin',
   'Not seen on the map yet': 'Pas encore vu sur la carte',
   'Last seen {ago}': 'Vu {ago}',
-  'Shield until {time}': "Bouclier jusqu'à {time}",
-  'Shield ended {time}': 'Bouclier terminé à {time}',
-  'No shield when last seen': 'Pas de bouclier lors du dernier passage',
   'Not on our alliance roster: no alert can go out.':
     'Absent de la liste de notre alliance : aucune alerte ne peut partir.',
   'Your alliance has not picked a Discord channel for these yet.':
@@ -2688,10 +2677,7 @@ export const fr: Catalog = {
   '{by} sets off in {minutes} min': '{by} part dans {minutes} min',
   'Under attack: {name}': 'Attaque en cours : {name}',
   'Hits: {count}. Latest: {by}': 'Attaques : {count}. Dernière : {by}',
-  'Shield ending: {name}': 'Bouclier bientôt fini : {name}',
-  'It ends in {minutes} min.': 'Il se termine dans {minutes} min.',
   'Shield down: {name}': 'Bouclier tombé : {name}',
-  'It has just run out.': 'Il vient d’expirer.',
   'Your base was seen without its shield.': 'Votre base a été vue sans son bouclier.',
   'Alerts work': 'Les alertes fonctionnent',
   'This is how an alert looks on this device.':
@@ -2701,8 +2687,8 @@ export const fr: Catalog = {
   'Notifications are blocked for this site. Allow them in the browser or phone settings, then try again.':
     'Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur ou du téléphone, puis réessayez.',
   'Attack and shield alerts on this device': 'Alertes d’attaque et de bouclier sur cet appareil',
-  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.':
-    'Tous les jours, cet appareil est prévenu quand votre base est attaquée ou qu’un rassemblement arrive sur elle. Pendant le Kill Day (de samedi 02:00 à dimanche 02:00 UTC), aussi quand votre bouclier se termine ou tombe. Discord n’est pas nécessaire.',
+  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your base is seen without its shield. No Discord needed.':
+    'Tous les jours, cet appareil est prévenu quand votre base est attaquée ou qu’un rassemblement arrive sur elle. Pendant le Kill Day (de samedi 02:00 à dimanche 02:00 UTC), aussi quand votre base est vue sans son bouclier. Discord n’est pas nécessaire.',
   'Alerts need iOS 16.4 or later. Update the iPhone, then open this page again.':
     'Les alertes demandent iOS 16.4 ou plus récent. Mettez l’iPhone à jour, puis rouvrez cette page.',
   'This browser cannot show alerts. Try Chrome, Edge, Firefox or Safari.':
@@ -2729,8 +2715,8 @@ export const fr: Catalog = {
     'Ouvrez la nouvelle icône, connectez-vous et revenez sur cette page pour activer les alertes.',
   // Push alerts: the card that introduces them
   'Get base alerts on your phone': 'Recevez les alertes de votre base sur votre téléphone',
-  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
-    'Votre téléphone vous prévient quand votre base est attaquée ou qu’un rassemblement arrive, et pendant le Kill Day quand votre bouclier se termine ou tombe. Discord n’est pas nécessaire.',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your base is seen without its shield. No Discord needed.':
+    'Votre téléphone vous prévient quand votre base est attaquée ou qu’un rassemblement arrive, et pendant le Kill Day quand votre base est vue sans son bouclier. Discord n’est pas nécessaire.',
   'Open this site on your phone and sign in. This card shows there too.':
     'Ouvrez ce site sur votre téléphone et connectez-vous. Cette carte s’y affiche aussi.',
   'Tap Share in your browser. If you do not see it, open the browser menu first.':
@@ -3579,8 +3565,8 @@ export const fr: Catalog = {
   'not in the recent log': 'absent du journal récent',
   'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.':
     'Une connexion Discord qui n’a utilisé aucun code d’adhésion : elle ne voit donc rien et aucune table ne l’enregistre. Un seul message par compte, une fois pour toutes — se reconnecter ne le répète pas, et utiliser un code y met fin. Ne contient ni nom ni e-mail : la personne n’a pas encore prouvé qu’elle fait partie d’ici.',
-  'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.':
-    'Un membre qui l’a activé pour son propre personnage, sur sa page de compte, est mentionné ici une heure et dix minutes avant la fin du bouclier de cette base (horaires à son choix). Seulement tant qu’une liste de membres de cette alliance contient le personnage, et seulement pour un compte lié à Discord. Le bouclier est celui que la carte a vu en dernier : une base rebouclée depuis reçoit une alerte inutile ; le message dit l’âge de la lecture. Le jour de la tuerie, il le mentionne aussi quand sa base, vue avec un bouclier, est vue deux fois sans — une fois par bouclier, au plus toutes les dix minutes. Envoyé par la base de données, comme les rappels du calendrier.',
+  'A member who turned it on for their own character, on their account page, is mentioned here on the kill day when that base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Only while a roster of this alliance holds the character, and only for an account with Discord linked. Nothing goes out before a shield ends: the map does not show when that is. Sent by the database, like calendar reminders.':
+    'Un membre qui l’a activé pour son propre personnage, sur sa page de compte, est mentionné ici le jour de la tuerie quand cette base, vue avec un bouclier, est vue deux fois sans — une fois par bouclier, au plus toutes les dix minutes. Seulement tant qu’une liste de membres de cette alliance contient le personnage, et seulement pour un compte lié à Discord. Rien n’est envoyé avant la fin d’un bouclier : la carte ne montre pas quand elle arrive. Envoyé par la base de données, comme les rappels du calendrier.',
   'A notice, once it is live — one with a start date next Saturday waits until then. Fixing a typo does not post again; moving the start date does. Switching this on reaches back one week only, so it cannot empty months of standing notices into the channel.':
     'Un avis, dès qu’il est en ligne — un avis qui commence samedi prochain attend jusque-là. Corriger une faute ne republie pas ; déplacer la date de début, si. L’activer ne remonte qu’à une semaine, pour ne pas déverser des mois d’avis permanents dans le salon.',
   'Each channel is a webhook: anybody holding its URL can post there, so it is stored where only an admin can read it. Channel names are unique across alliances, so name them apart (for example ace-reports). A newly added alliance starts with everything off. Collector alerts follow the primary alliance’s routing.':
@@ -3781,7 +3767,6 @@ export const fr: Catalog = {
   'Could not save the mark. Try again.': 'La marque n’a pas pu être enregistrée. Réessayez.',
   Marked: 'Marquées',
   Mark: 'Marque',
-  'Shield ends within 1 h': 'Bouclier fini dans l’heure',
   Moved: 'Déplacées',
   'Moved {age}': 'Déplacée {age}',
   'from {place}': 'depuis {place}',
@@ -3789,8 +3774,8 @@ export const fr: Catalog = {
   'Map never scanned': 'Carte jamais scannée',
   'Map scanned {age}': 'Carte scannée {age}',
   'Open the map': 'Ouvrir la carte',
-  'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
-    'Marquez une base avec ☆ pour être alerté 10 minutes avant la fin de son bouclier, quand elle est vue sans bouclier et quand elle se déplace. Les déplacements et les boucliers perdus sont suivis à partir d’une heure avant le Kill Day. Une base chassée par une attaque et une base téléportée se ressemblent : les deux sont dites « déplacée ».',
+  'Mark a base with ☆ to get an alert when it is seen without its shield and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
+    'Marquez une base avec ☆ pour être alerté quand elle est vue sans son bouclier et quand elle se déplace. Les déplacements et les boucliers perdus sont suivis à partir d’une heure avant le Kill Day. Une base chassée par une attaque et une base téléportée se ressemblent : les deux sont dites « déplacée ».',
   'Nobody has scanned #{server} yet, so there are no bases to show.':
     'Personne n’a encore scanné #{server}, il n’y a donc aucune base à montrer.',
   'Search by name, tag or UID': 'Rechercher par nom, tag ou UID',
@@ -3820,24 +3805,16 @@ export const fr: Catalog = {
     'Un scan a été demandé {age}. Demande-le aussi pour être alerté à la fin.',
   'You get an alert when it is done.': 'Tu recevras une alerte à la fin.',
   'Turn on alerts on this device?': 'Activer les alertes sur cet appareil ?',
-  'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.':
-    'Ton téléphone t’avertit quand un scan demandé est terminé, quand un bouclier avec alarme se termine et, le Kill Day, quand une base marquée se déplace.',
-  'That base has no shield left to wait for.': 'Cette base n’a plus de bouclier actif.',
-  'That shield ends after the kill day, so no alarm was set.':
-    'Ce bouclier se termine après le Kill Day : aucune alarme n’a été réglée.',
+  'Your phone tells you when a scan you asked for is done, when a base you set an alarm on is seen without its shield, and on the kill day when a marked base moves.':
+    'Ton téléphone t’avertit quand un scan demandé est terminé, quand une base avec alarme est vue sans son bouclier et, le Kill Day, quand une base marquée se déplace.',
+  'That base had no shield when it was last seen.':
+    'Cette base n’avait pas de bouclier la dernière fois qu’elle a été vue.',
   'You have 50 shield alarms already. Clear one first.':
     'Tu as déjà 50 alarmes de bouclier. Retires-en une d’abord.',
-  'Alarm set: 10 minutes before the shield of {name} ends, and when it has.':
-    'Alarme réglée : 10 minutes avant la fin du bouclier de {name}, puis à la fin.',
   'Could not set the alarm. Try again.': 'Impossible de régler l’alarme. Réessaie.',
-  'Alarm for the end of the shield of {name}': 'Alarme pour la fin du bouclier de {name}',
+  'Alarm for {name} losing its shield': 'Alarme si {name} perd son bouclier',
   'Alarm on': 'Alarme activée',
   'Set alarm': 'Régler une alarme',
-  'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?':
-    'Ce bouclier se termine après le Kill Day, sa fin n’est donc pas signalée. T’avertir si un scan ultérieur le voit disparu ?',
-  'Yes, tell me': 'Oui, avertis-moi',
-  No: 'Non',
-  'Alarm if it is lost': 'Alarme s’il tombe',
   'Alarm set: when a later scan sees {name} without its shield.':
     'Alarme réglée : quand un scan ultérieur verra {name} sans bouclier.',
   'Tap a coordinate to copy it for the game chat.':
@@ -3849,13 +3826,8 @@ export const fr: Catalog = {
   'No base matches.': 'Aucune base ne correspond.',
   'Alert me about {name}': 'M’alerter pour {name}',
   'lost {age}': 'perdu {age}',
-  'Ran out {age}': 'Expiré {age}',
-  'not seen since': 'pas revue depuis',
-  'Enemy shield ending: {name}': 'Bouclier ennemi bientôt fini : {name}',
   'Enemy shield down: {name}': 'Bouclier ennemi tombé : {name}',
   'Enemy base moved: {name}': 'Base ennemie déplacée : {name}',
-  'It ends in {minutes} min. {by}': 'Il se termine dans {minutes} min. {by}',
-  'It should have just run out. {by}': 'Il vient sans doute d’expirer. {by}',
   'Seen without its shield. {by}': 'Vue sans son bouclier. {by}',
   'It is now at {by}': 'Elle est maintenant à {by}',
   'Enemy bases I marked on the Kill day radar': 'Bases ennemies marquées sur le radar du Kill Day',

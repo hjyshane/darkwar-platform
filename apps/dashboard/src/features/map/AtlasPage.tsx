@@ -33,7 +33,6 @@ import {
   matchesFilter,
   parsePower,
   searchAtlas,
-  shieldLeft,
   shieldedCounts,
   useAtlas,
 } from './atlas';
@@ -163,7 +162,7 @@ export function AtlasPage({
     .slice()
     .sort((a, b) => Number(b === oursIndex) - Number(a === oursIndex) || a - b);
   const maxBases = atlas.alliances[0]?.bases ?? 1;
-  const shielded = shieldedCounts(atlas, now);
+  const shielded = shieldedCounts(atlas);
   const pickedAlliance = picked === null ? undefined : atlas.alliances[picked];
   const selected = atlas.bases.find((base) => base.gameUid === selectedUid) ?? null;
   // What the map draws: the bases whose shield state is switched on in the Layers
@@ -174,7 +173,7 @@ export function AtlasPage({
     () =>
       layers.shielded && layers.open
         ? atlas
-        : { ...atlas, bases: visibleBases(atlas.bases, layers, new Date()) },
+        : { ...atlas, bases: visibleBases(atlas.bases, layers) },
     [atlas, layers],
   );
 
@@ -288,7 +287,7 @@ export function AtlasPage({
             pickedAlliance={picked}
             selectedUid={selectedUid}
             // Either shield filter is a question about bases one by one, so names
-            // (with the shield time or the power) start from further out.
+            // (with when it was seen shielded, or the power) start from further out.
             shieldMode={baseFilter.shield !== 'all'}
             planTiles={planMatch?.tiles ?? null}
             territory={mode === 'territory'}
@@ -552,7 +551,6 @@ export function AtlasPage({
               atlas={atlas}
               index={picked}
               isOurs={picked === oursIndex}
-              now={now}
               onBack={showAllAlliances}
               onCentre={() => centreOnAlliance(picked)}
               onChoose={chooseBase}
@@ -649,9 +647,7 @@ export function AtlasPage({
                               {base.hq !== null && ` · ${t('HQ {level}', { level: base.hq })}`} ·{' '}
                               {formatPower(base.power)} ·{' '}
                               {formatAge(base.seenAt.toISOString(), now, t)}
-                              {base.shieldEnd !== null && isShielded(base, now)
-                                ? ` · 🛡 ${t('{time} left', { time: shieldLeft(base.shieldEnd, now) ?? '' })}`
-                                : ` · ${t('no shield')}`}
+                              {isShielded(base) ? ` · 🛡 ${t('Shielded')}` : ` · ${t('no shield')}`}
                               {isStale(base, now) && ` (${t('may have moved')})`}
                             </span>
                           </button>
