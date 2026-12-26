@@ -370,7 +370,7 @@ function HeroList({
         onChange={setQuery}
         shown={shown.length}
         total={rows.length}
-        unit={t('heroes')}
+        unit={t('[unit] heroes')}
         value={query}
       >
         {[null, ...CLASSES].map((value) => (
@@ -440,7 +440,11 @@ function HeroList({
           </tbody>
         </table>
       </div>
-      {problem && <p className="error">{problem}</p>}
+      {problem && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
       {missing.length > 0 && (
         <form
           className="siege-toolbar"

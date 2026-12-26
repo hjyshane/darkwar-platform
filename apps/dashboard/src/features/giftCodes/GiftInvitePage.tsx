@@ -43,9 +43,13 @@ export function GiftInvitePage({ secret }: { secret: string | null }) {
       <section aria-labelledby="gift-invite-heading" className="panel gift-invite">
         <h2 id="gift-invite-heading">{t('Link your account for gift codes')}</h2>
         {info.isPending && secret !== null && <p className="empty loading">{t('Loading…')}</p>}
-        {info.error && <p className="error">{info.error.message}</p>}
+        {info.error && (
+          <p className="error" role="alert">
+            {info.error.message}
+          </p>
+        )}
         {broken && (
-          <p className="error">
+          <p className="error" role="alert">
             {t('This invite link does not work: it is wrong, expired or withdrawn.')}
           </p>
         )}
@@ -74,7 +78,7 @@ export function GiftInvitePage({ secret }: { secret: string | null }) {
             )}
             {scan.data?.status === 'refused' && (
               <>
-                <p className="error">
+                <p className="error" role="alert">
                   {t('Not saved: {problem}', { problem: scan.data.error ?? '?' })}
                 </p>
                 <button type="button" onClick={() => setLinkId(null)}>
@@ -82,7 +86,11 @@ export function GiftInvitePage({ secret }: { secret: string | null }) {
                 </button>
               </>
             )}
-            {problem && <p className="error">{t('Not saved: {problem}', { problem })}</p>}
+            {problem && (
+              <p className="error" role="alert">
+                {t('Not saved: {problem}', { problem })}
+              </p>
+            )}
           </>
         )}
       </section>

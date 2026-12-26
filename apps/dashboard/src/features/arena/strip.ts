@@ -7,6 +7,7 @@
 import type { StripCell } from '../../components/Strip';
 import { compactNumber } from '../../lib/compactNumber';
 import { formatAge } from '../../lib/freshness';
+import { type Translate, english } from '../../lib/i18n/core';
 import type { ArenaEntryRow, ArenaHeader } from './ArenaTable';
 
 const compact = compactNumber(1);
@@ -16,6 +17,7 @@ export function arenaStrip(
   header: Pick<ArenaHeader, 'captured_at' | 'week_start'>,
   entries: readonly ArenaEntryRow[],
   now: Date,
+  t: Translate = english,
 ): StripCell[] {
   const top = [...entries].sort((a, b) => a.rank - b.rank)[0];
   const defences = entries.flatMap((entry) =>
@@ -26,21 +28,25 @@ export function arenaStrip(
       ? null
       : defences.reduce((sum, value) => sum + value, 0) / defences.length;
   return [
-    { label: 'Players', value: plain.format(entries.length), note: 'on this league board' },
     {
-      label: 'Top',
+      label: t('Players'),
+      value: plain.format(entries.length),
+      note: t('on this league board'),
+    },
+    {
+      label: t('Top'),
       value: top === undefined ? null : (top.name ?? `UID ${top.game_uid}`),
-      note: top?.score == null ? undefined : `score ${plain.format(top.score)}`,
+      note: top?.score == null ? undefined : t('score {score}', { score: plain.format(top.score) }),
     },
     {
-      label: 'Average defence',
+      label: t('Average defence'),
       value: average === null ? null : compact.format(average),
-      note: 'power, over those with a figure',
+      note: t('power, over those with a figure'),
     },
     {
-      label: 'Captured',
-      value: formatAge(header.captured_at, now),
-      note: `week of ${header.week_start.slice(0, 10)}`,
+      label: t('Captured'),
+      value: formatAge(header.captured_at, now, t),
+      note: t('week of {date}', { date: header.week_start.slice(0, 10) }),
     },
   ];
 }

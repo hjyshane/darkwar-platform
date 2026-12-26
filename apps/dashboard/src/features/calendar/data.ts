@@ -6,6 +6,8 @@
 // event that "ends Saturday" ends at Saturday's server midnight whatever the
 // reader's own clock says.
 
+import { dateFormat } from '../../lib/dateFormat';
+import type { Language } from '../../lib/i18n/core';
 import { type Translate, english } from '../../lib/i18n/core';
 import { supabase } from '../../lib/supabase';
 import { SERVER_ZONE, zonedDayKey, zonedTime } from '../../lib/timezone';
@@ -190,18 +192,27 @@ export function serverDay(iso: string): string {
 
 /** `Oct 3 · 12:00`, in server time — with the year when it is not this one,
  * so a standing feature ending in 2044 does not read as next April. */
-export function serverWhen(iso: string | null, now: Date = new Date()): string {
+export function serverWhen(
+  iso: string | null,
+  now: Date = new Date(),
+  language: Language = 'en',
+): string {
   if (iso === null) {
     return '—';
   }
-  const [year, month, day] = serverDay(iso).split('-').map(Number);
-  const name = new Date(Date.UTC(2000, (month ?? 1) - 1, 1)).toLocaleString('en', {
-    month: 'short',
-    timeZone: 'UTC',
-  });
-  const thisYear = Number(serverDay(now.toISOString()).slice(0, 4));
-  const yearPart = year === thisYear ? '' : `, ${year}`;
-  return `${name} ${day}${yearPart} · ${zonedTime(iso, SERVER_ZONE)}`;
+  const day = serverDay(iso);
+  const thisYear = day.slice(0, 4) === serverDay(now.toISOString()).slice(0, 4);
+  const date = dateFormat(
+    language,
+    {
+      ...(thisYear ? {} : { year: 'numeric' }),
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    },
+    'en-US',
+  ).format(new Date(`${day}T00:00:00Z`));
+  return `${date} · ${zonedTime(iso, SERVER_ZONE)}`;
 }
 
 /** The last server day an event runs on. An end at exactly midnight belongs

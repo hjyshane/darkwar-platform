@@ -6,6 +6,7 @@
 // never read as "since yesterday" for one player and "since last month" for
 // another.
 
+import { fetchAllPages } from '../../lib/fetchAllPages';
 import { supabase } from '../../lib/supabase';
 
 export type WindowDays = 7 | 30;
@@ -69,19 +70,36 @@ export function killsDelta(rows: readonly HistoryRow[], windowDays: WindowDays):
   );
 }
 
+/** Every reading inside the window, newest first.
+ *
+ * Paged, because PostgREST stops at 1,000 rows and says nothing: asked for
+ * oldest first, a busy player's NEWEST readings were the ones cut, and the
+ * change was measured to a day well before today. Newest first, so that if the
+ * page limit is ever reached it is the oldest that go.
+ *
+ * The view has no id to break ties on, so the order runs over every column
+ * read: rows still tied after that are identical, and which of them lands on
+ * which page changes nothing. */
 export async function fetchHistoryWindow(
   playerId: string,
   windowDays: WindowDays,
   now: Date,
 ): Promise<HistoryRow[]> {
   const since = new Date(now.getTime() - windowDays * 24 * 60 * 60 * 1000).toISOString();
-  const { data, error } = await supabase
-    .from('player_power_history')
-    .select('captured_at, power, kills, source_command')
-    .eq('player_id', playerId)
-    .gte('captured_at', since)
-    .order('captured_at', { ascending: true });
-  if (error) throw new Error(`power history query failed: ${error.message}`);
+  const data = await fetchAllPages(async (from, to) => {
+    const { data: page, error } = await supabase
+      .from('player_power_history')
+      .select('captured_at, power, kills, source_command')
+      .eq('player_id', playerId)
+      .gte('captured_at', since)
+      .order('captured_at', { ascending: false })
+      .order('source_command')
+      .order('power')
+      .order('kills')
+      .range(from, to);
+    if (error) throw new Error(`power history query failed: ${error.message}`);
+    return { data: page, error: null };
+  });
   // The view's columns are nullable to PostgREST because it is a view; a row
   // without a capture time or source is not a reading and is dropped.
   return data.filter(

@@ -70,7 +70,11 @@ export function NewBoardForm({
         It starts with the usual alarms (12 h, 1 h and 5 min, or open and before it closes) and the
         alliance reminder channel; Edit changes them.
       </p>
-      {problem !== null && <p className="error">{problem}</p>}
+      {problem !== null && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
       <div className="alarm-actions">
         <button disabled={create.isPending} onClick={commit} type="button">
           {create.isPending ? 'Adding…' : 'Add board'}
@@ -138,7 +142,11 @@ export function WatchGameEvent({
         battles are not listed either: their alarms follow the times the alliance picks. Server
         Clash, Kill Day and Arena are added by hand, with "Add an entry".
       </p>
-      {problem !== null && <p className="error">{problem}</p>}
+      {problem !== null && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }

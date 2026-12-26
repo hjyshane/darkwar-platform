@@ -106,7 +106,11 @@ export function CategoryManager({
           {t('Add')}
         </button>
       </div>
-      {failure && <p className="error">{failure.message}</p>}
+      {failure && (
+        <p className="error" role="alert">
+          {failure.message}
+        </p>
+      )}
     </section>
   );
 }

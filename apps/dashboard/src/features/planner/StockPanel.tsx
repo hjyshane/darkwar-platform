@@ -167,7 +167,12 @@ export function StockPanel({ have, onHave, edited }: StockPanelProps) {
   const resourceIcons = useIcons('resource');
 
   if (materials.isPending) return <p className="empty">{t('Loading materials…')}</p>;
-  if (materials.isError) return <p className="error">{materials.error.message}</p>;
+  if (materials.isError)
+    return (
+      <p className="error" role="alert">
+        {materials.error.message}
+      </p>
+    );
 
   const nameOf = (m: Material) =>
     (m.type === 'item' ? names.data?.items.get(m.id) : names.data?.resources.get(m.id)) ??

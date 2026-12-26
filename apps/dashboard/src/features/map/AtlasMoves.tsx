@@ -57,7 +57,7 @@ export function MovesPanel({
       />
       {flow.isPending && <p className="empty loading">{t('Loading…')}</p>}
       {flow.error && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the moves: {message}', { message: (flow.error as Error).message })}
         </p>
       )}

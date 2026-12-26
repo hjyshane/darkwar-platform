@@ -1,5 +1,6 @@
 import { Pager } from '../../components/Pager';
 import { RichTitle } from '../../components/RichText';
+import { useDateFormat } from '../../lib/dates';
 import { useT } from '../../lib/i18n';
 import { BOARD_HOT_SCORE } from '../../lib/settings/registry';
 import { useSiteSetting } from '../../lib/settings/useSiteSetting';
@@ -20,7 +21,7 @@ import { hotPostIds, topPostId } from './views';
  * finding what you have not seen, and marking the majority would emphasise
  * nothing.
  */
-const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+const DATE_FORMAT = { dateStyle: 'medium', timeZone: 'UTC' } as const;
 
 function Row({
   post,
@@ -58,6 +59,7 @@ function Row({
   selection?: Selection;
 }) {
   const t = useT();
+  const day = useDateFormat(DATE_FORMAT);
   const tag = tagLabel(post.tag);
   const category = categoryLabel(post.categoryId);
   const picked = selection?.selected.has(post.id) ?? false;
@@ -184,6 +186,11 @@ export function BoardList({
   const top = topPostId(data.views, onScreen);
   return (
     <>
+      {data.incomplete && (
+        <p className="subtle">
+          {t('Some names, comment counts or read marks could not be loaded.')}
+        </p>
+      )}
       <ul className="board-list">
         {/* Pinned above the page, and on every page. Sorting them to the top
             of page one would pin them only for people who never turn a page. */}

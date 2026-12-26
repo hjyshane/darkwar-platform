@@ -16,7 +16,7 @@ import { Strip } from '../../components/Strip';
 import { Select } from '../../components/ui/Select';
 import { Tabs } from '../../components/ui/Tabs';
 import { useEditMode } from '../../lib/editMode';
-import { useT } from '../../lib/i18n';
+import { useLanguage, useT } from '../../lib/i18n';
 import { useSession } from '../../lib/useSession';
 import { DayView } from './DayView';
 import { EventCard } from './EventCard';
@@ -44,6 +44,7 @@ type View = 'week' | 'day' | 'month' | 'list';
 
 export function CalendarPage() {
   const t = useT();
+  const { language } = useLanguage();
   const views: ReadonlyArray<[View, string]> = [
     ['month', t('Monthly')],
     ['week', t('Weekly')],
@@ -141,7 +142,7 @@ export function CalendarPage() {
   if (calendar.isError) {
     return (
       <main>
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the game calendar: {error}', { error: calendar.error.message })}
         </p>
       </main>
@@ -178,10 +179,10 @@ export function CalendarPage() {
             </p>
           </div>
         </header>
-        <Strip cells={calendarStrip(identified, now, t, config.standingMs)} />
+        <Strip cells={calendarStrip(identified, now, t, config.standingMs, language)} />
         <p className="entity-foot">
           {t('From the login the collector saw at {when}.', {
-            when: serverWhen(onServer[0]?.seen_at ?? null),
+            when: serverWhen(onServer[0]?.seen_at ?? null, undefined, language),
           })}
         </p>
       </div>

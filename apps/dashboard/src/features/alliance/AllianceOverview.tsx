@@ -65,7 +65,9 @@ function DuelPanel({ allianceId, fromDay }: { allianceId: string; fromDay: strin
       {isPending ? (
         <p className="empty loading">{t('Loading…')}</p>
       ) : error ? (
-        <p className="error">{t('Could not load the duel: {error}', { error: error.message })}</p>
+        <p className="error" role="alert">
+          {t('Could not load the duel: {error}', { error: error.message })}
+        </p>
       ) : duel.days === 0 ? (
         <p className="empty">
           {t('No duel board has been read in the last {days} days.', { days: overviewDays })}
@@ -247,7 +249,7 @@ function EventsPanel({
       {loading ? (
         <p className="empty loading">{t('Loading…')}</p>
       ) : failure ? (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the events: {error}', { error: failure.message })}
         </p>
       ) : (

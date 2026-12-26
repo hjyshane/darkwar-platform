@@ -51,7 +51,11 @@ export function MigrationServerTop() {
       </div>
 
       {list.isPending && <p className="empty loading">Loading…</p>}
-      {list.error && <p className="error">{list.error.message}</p>}
+      {list.error && (
+        <p className="error" role="alert">
+          {list.error.message}
+        </p>
+      )}
       {list.data && rows.length === 0 && (
         <p className="empty">
           No state list has been read for server {server} yet. Open its ranking in the game's

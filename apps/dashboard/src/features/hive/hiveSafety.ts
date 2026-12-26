@@ -5,7 +5,9 @@
 // Pure functions, kept apart from the editor so each decision can be tested
 // without rendering two thousand lines of it.
 
+import { dateFormat } from '../../lib/dateFormat';
 import { type Offset, offsetKey } from '../../lib/hiveFormation';
+import type { Language } from '../../lib/i18n/core';
 import { type Translate, english } from '../../lib/i18n/core';
 import { zonedDayKey, zonedTime } from '../../lib/timezone';
 
@@ -116,12 +118,12 @@ export function peopleByOffset(
 
 /** "14:32", or "12 Nov 14:32" when it was not today — judged in the reader's
  * chosen clock, not in UTC. */
-export function whenText(at: string, zone: string, now: Date): string {
+export function whenText(at: string, zone: string, now: Date, language: Language = 'en'): string {
   const time = zonedTime(at, zone);
   if (zonedDayKey(at, zone) === zonedDayKey(now.toISOString(), zone)) {
     return time;
   }
-  const day = new Intl.DateTimeFormat('en-GB', {
+  const day = dateFormat(language, {
     day: 'numeric',
     month: 'short',
     timeZone: zone,
@@ -136,10 +138,11 @@ export function stampText(
   zone: string,
   now: Date,
   t: Translate = english,
+  language: Language = 'en',
 ): string {
   return t('Last changed by {name} · {time}', {
     name: name ?? t('someone'),
-    time: whenText(at, zone, now),
+    time: whenText(at, zone, now, language),
   });
 }
 

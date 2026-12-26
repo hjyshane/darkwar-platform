@@ -187,7 +187,7 @@ export function AllianceCompare({ serverId }: { serverId: number }) {
   }
   if (growth.error) {
     return (
-      <p className="error">
+      <p className="error" role="alert">
         {t('Could not load the comparison: {error}', { error: growth.error.message })}
       </p>
     );
@@ -237,7 +237,7 @@ export function AllianceCompare({ serverId }: { serverId: number }) {
       </p>
 
       {history.error ? (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the history: {error}', { error: history.error.message })}
         </p>
       ) : history.isPending && chosenIds.length > 0 ? (

@@ -16,7 +16,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { Select } from '../../components/ui/Select';
 import { type AssignOrder, assignOrderLabel, isMemberBase } from '../../lib/hiveFormation';
-import { useT } from '../../lib/i18n';
+import { useLanguage, useT } from '../../lib/i18n';
 import { HIVE, type HiveTab } from '../../lib/route';
 import { browserZone } from '../../lib/timezone';
 import { replaceHash } from '../../lib/useHash';
@@ -104,6 +104,7 @@ export function NewPlanForm({
   onCreated: (created: { formationId: string; serverId: number; next: HiveTab }) => void;
 }) {
   const t = useT();
+  const { language } = useLanguage();
   const queryClient = useQueryClient();
   const [serverId, setServerId] = useState<number | null>(initialServer ?? servers[0] ?? null);
   const live = plans.find((plan) => plan.serverId === serverId && plan.isActive) ?? null;
@@ -199,8 +200,8 @@ export function NewPlanForm({
                 t(
                   'Sightings from {oldest} to {newest}: anybody who has moved since is where they were.',
                   {
-                    oldest: whenText(found.oldest, zone, now),
-                    newest: whenText(found.newest, zone, now),
+                    oldest: whenText(found.oldest, zone, now, language),
+                    newest: whenText(found.newest, zone, now, language),
                   },
                 )}
             </p>
@@ -212,7 +213,7 @@ export function NewPlanForm({
               </p>
             )}
             {sightings.data.length >= MAP_ROW_CAP && (
-              <p className="error">
+              <p className="error" role="alert">
                 {t(
                   'The map sent its most at once, so some bases may be missing. Search a smaller area.',
                 )}
@@ -352,7 +353,9 @@ export function NewPlanForm({
         </label>
       </form>
       {!anchorOk && (
-        <p className="error">{t('Frankie has to be between 1 and 998 on both axes.')}</p>
+        <p className="error" role="alert">
+          {t('Frankie has to be between 1 and 998 on both axes.')}
+        </p>
       )}
 
       <fieldset className="hive-new__source">
@@ -506,7 +509,9 @@ export function NewPlanForm({
             />
           </label>
           {parsedFile !== null && !parsedFile.ok && (
-            <p className="error">{t(FILE_ERRORS[parsedFile.error])}</p>
+            <p className="error" role="alert">
+              {t(FILE_ERRORS[parsedFile.error])}
+            </p>
           )}
         </div>
       )}
@@ -581,7 +586,7 @@ export function NewPlanForm({
 
       {waitingForRoster &&
         (roster.isError ? (
-          <p className="error">
+          <p className="error" role="alert">
             {t('Could not load the members: {error}', { error: roster.error.message })}
           </p>
         ) : (
@@ -589,7 +594,7 @@ export function NewPlanForm({
         ))}
       {waitingForLeaveOut &&
         (leaveOutQuery.isError ? (
-          <p className="error">
+          <p className="error" role="alert">
             {t(
               'Could not load the leave-out list, so the empty bases cannot be handed out: {error}. Untick “Hand out the empty bases now” to create the plan without that.',
               { error: leaveOutQuery.error.message },
@@ -612,7 +617,11 @@ export function NewPlanForm({
           {t('Cancel')}
         </button>
       </div>
-      {create.error && <p className="error">{(create.error as Error).message}</p>}
+      {create.error && (
+        <p className="error" role="alert">
+          {(create.error as Error).message}
+        </p>
+      )}
     </div>
   );
 }

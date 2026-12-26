@@ -109,7 +109,7 @@ export function JoinForm({
         </Select>
       </label>
       {roster.error && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the member list; type your name or UID instead.')}
         </p>
       )}
@@ -128,7 +128,11 @@ export function JoinForm({
       <button disabled={busy || !isCodeComplete(first, second)} type="submit">
         {busy ? t('Joining…') : t('Join')}
       </button>
-      {refusal && <p className="error">{refusal}</p>}
+      {refusal && (
+        <p className="error" role="alert">
+          {refusal}
+        </p>
+      )}
     </form>
   );
 }

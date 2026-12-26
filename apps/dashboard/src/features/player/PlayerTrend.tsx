@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { LineChart } from '../../components/LineChart';
 import { compactNumber } from '../../lib/compactNumber';
+import { type Translate, useT } from '../../lib/i18n';
 import { type Series, forwardFill } from '../../lib/series';
 import { supabase } from '../../lib/supabase';
+import { TERMS } from '../../lib/terms';
 
 /** One player's readings over time — for ANY player, not only our members.
  *
@@ -103,6 +105,7 @@ function rankSeries(
   command: string,
   name: string,
   slot: number,
+  t: Translate,
 ): Series | null {
   const mine = rows.filter((row) => row.source_command === command && row.rank !== null);
   if (mine.length === 0) {
@@ -111,30 +114,39 @@ function rankSeries(
   // From the newest reading of that board. Boards do change size.
   const size = [...mine].reverse().find((row) => row.board_size !== null)?.board_size ?? null;
   return {
-    ...carried(mine, (row) => row.rank, size === null ? name : `${name} (of ${size})`, slot),
+    ...carried(
+      mine,
+      (row) => row.rank,
+      size === null ? name : t('{board} (of {size})', { board: name, size }),
+      slot,
+    ),
     invert: true,
   };
 }
 
 export function PlayerTrend({ playerId }: { playerId: string }) {
+  const t = useT();
   const { data, error, isPending } = useQuery({
     queryKey: ['player-trend', playerId],
     queryFn: () => fetchTrend(playerId),
   });
 
   if (isPending) {
-    return <p className="empty loading">Loading…</p>;
+    return <p className="empty loading">{t('Loading…')}</p>;
   }
   if (error) {
-    return <p className="error">Could not load the history: {error.message}</p>;
+    return (
+      <p className="error">{t('Could not load the history: {error}', { error: error.message })}</p>
+    );
   }
 
   const rows = data ?? [];
   if (rows.length === 0) {
     return (
       <p className="empty">
-        No ranking board has ever listed this player, so there is nothing to plot. Their figures
-        above came from somewhere else — a roster capture, or their profile being opened.
+        {t(
+          'No ranking board has ever listed this player, so there is nothing to plot. Their figures above came from somewhere else — a roster capture, or their profile being opened.',
+        )}
       </p>
     );
   }
@@ -142,9 +154,10 @@ export function PlayerTrend({ playerId }: { playerId: string }) {
     // A single point drawn as a line implies a measurement that held still.
     return (
       <p className="empty">
-        One sighting so far, on {moment(Date.parse(rows[0]?.captured_at ?? ''))}. A second reading
-        is what turns this into a trend — for somebody outside our alliance that happens when a
-        board is captured, not on a schedule.
+        {t(
+          'One sighting so far, on {time}. A second reading is what turns this into a trend — for somebody outside our alliance that happens when a board is captured, not on a schedule.',
+          { time: moment(Date.parse(rows[0]?.captured_at ?? '')) },
+        )}
       </p>
     );
   }
@@ -152,13 +165,13 @@ export function PlayerTrend({ playerId }: { playerId: string }) {
   const times = rows.map((row) => Date.parse(row.captured_at));
   const span = ((times[times.length - 1] ?? 0) - (times[0] ?? 0)) / 86_400_000;
   const levels = rows.filter((row) => row.hq_level !== null);
-  const powerRank = rankSeries(rows, 'server.rank', 'Power rank', 3);
-  const killRank = rankSeries(rows, 'kill.rank', 'Kill rank', 4);
+  const powerRank = rankSeries(rows, 'server.rank', t('Power rank'), 3, t);
+  const killRank = rankSeries(rows, 'kill.rank', t('Kill rank'), 4, t);
 
   return (
     <>
       <p className="subtle">
-        {rows.length} sightings over {span.toFixed(1)} days.
+        {t('{count} sightings over {days} days.', { count: rows.length, days: span.toFixed(1) })}
       </p>
 
       {/* Separate axes. A player's power runs to the hundreds of millions and
@@ -173,11 +186,13 @@ export function PlayerTrend({ playerId }: { playerId: string }) {
         formatRight={wholeValue}
         formatTime={moment}
         formatValue={bigValue}
-        label="Power on the left, kills on the right, as the ranking boards reported them"
-        note="Gaps are captures we do not have. For somebody outside our alliance a reading happens when a board is opened. Kills are the dashed line."
+        label={t('Power on the left, kills on the right, as the ranking boards reported them')}
+        note={t(
+          'Gaps are captures we do not have. For somebody outside our alliance a reading happens when a board is opened. Kills are the dashed line.',
+        )}
         series={[
-          carried(rows, (row) => row.power, 'Power', 0),
-          carried(rows, (row) => row.kills, 'Kills', 1, 'right'),
+          carried(rows, (row) => row.power, t(TERMS.power), 0),
+          carried(rows, (row) => row.kills, t(TERMS.kills), 1, 'right'),
         ]}
       />
 
@@ -186,22 +201,25 @@ export function PlayerTrend({ playerId }: { playerId: string }) {
           rather than a field the board did not include. */}
       {levels.length < 2 ? (
         <p className="empty">
-          Tower level was recorded {levels.length === 0 ? 'in none' : 'in only one'} of these
-          sightings — not every board carries it.
+          {levels.length === 0
+            ? t('Tower level was recorded in none of these sightings — not every board carries it.')
+            : t(
+                'Tower level was recorded in only one of these sightings — not every board carries it.',
+              )}
         </p>
       ) : (
         <LineChart
           formatTime={moment}
           formatValue={wholeValue}
           height={160}
-          label="Tower level over time"
-          note="Levels never fall, so a capture missing the figure holds the last one."
+          label={t('Tower level over time')}
+          note={t('Levels never fall, so a capture missing the figure holds the last one.')}
           series={[
             // Forward-filled: a tower is never demolished, so a board that did not
             // carry the level is our gap and not their loss. Rank gets no such
             // treatment below — a rank genuinely falls.
             {
-              ...carried(rows, (row) => row.hq_level, 'Tower level', 2),
+              ...carried(rows, (row) => row.hq_level, t('Tower level'), 2),
               points: forwardFill(
                 rows.map((row, index) => ({ t: times[index] ?? 0, v: row.hq_level })),
               ),
@@ -221,8 +239,9 @@ export function PlayerTrend({ playerId }: { playerId: string }) {
           unrelated things — sharing a scale invites reading one against the other. */}
       {powerRank === null && killRank === null ? (
         <p className="empty">
-          No ranking board has placed this player yet. Their power and kills above came from a
-          roster capture or their profile being opened, neither of which carries a rank.
+          {t(
+            'No ranking board has placed this player yet. Their power and kills above came from a roster capture or their profile being opened, neither of which carries a rank.',
+          )}
         </p>
       ) : (
         <LineChart
@@ -230,8 +249,10 @@ export function PlayerTrend({ playerId }: { playerId: string }) {
           formatTime={moment}
           formatValue={wholeValue}
           height={180}
-          label="Board rank over time, one line per board"
-          note="Both axes are inverted, so climbing is a line going UP. These are two different boards — one ranks power, the other kills — and both cover every server the game puts on them (577 to 588), not server 580 alone. A rank here is not a position within our own server."
+          label={t('Board rank over time, one line per board')}
+          note={t(
+            'Both axes are inverted, so climbing is a line going UP. These are two different boards — one ranks power, the other kills — and both cover every server the game puts on them (577 to 588), not server 580 alone. A rank here is not a position within our own server.',
+          )}
           series={[
             ...(powerRank === null ? [] : [powerRank]),
             ...(killRank === null ? [] : [{ ...killRank, axis: 'right' as const }]),

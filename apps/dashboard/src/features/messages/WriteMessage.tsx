@@ -44,7 +44,12 @@ export function WriteMessage() {
   });
 
   const problem = reach.error ?? roster.error;
-  if (problem) return <p className="error">{problem.message}</p>;
+  if (problem)
+    return (
+      <p className="error" role="alert">
+        {problem.message}
+      </p>
+    );
   if (reach.data == null || roster.data === undefined) {
     return <p className="empty loading">{t('Loading…')}</p>;
   }
@@ -144,7 +149,11 @@ export function WriteMessage() {
           type="text"
           value={link}
         />
-        {!linkOk && <p className="error">{t('Paste the address of a page on this site.')}</p>}
+        {!linkOk && (
+          <p className="error" role="alert">
+            {t('Paste the address of a page on this site.')}
+          </p>
+        )}
       </div>
       <p>
         <button className="primary" disabled={!maySend} type="submit">

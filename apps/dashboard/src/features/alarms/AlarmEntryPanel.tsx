@@ -260,7 +260,11 @@ export function AlarmEntryPanel({
         </span>
       </div>
 
-      {problem !== null && <p className="error">{problem}</p>}
+      {problem !== null && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
 
       <div className="alarm-actions">
         <button className="linklike" onClick={() => setEditing(!editing)} type="button">

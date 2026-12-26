@@ -2622,8 +2622,6 @@ export const es: Catalog = {
     'Permite que un personaje inicie sesión en esta cuenta escaneando un QR en Dark War, sin contraseña. Actívalo solo para un personaje que nadie más juegue: quien pueda abrirlo en el juego podrá abrir esta cuenta.',
   'Made with the game: it signs in with the game, always.':
     'Creada con el juego: siempre inicia sesión con el juego.',
-  'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
-    'Tu personaje principal se activa solo cuando vinculas su clave del Gift Center o un oficial lo aprueba; hasta entonces, actívalo aquí. Si lo desactivas, sigue desactivado.',
   'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
     'Ese enlace no pudo iniciar tu sesión aquí. Sirve una sola vez, en el navegador donde lo pediste. Si estabas confirmando tu correo, ya está hecho: inicia sesión abajo.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
@@ -4070,4 +4068,422 @@ export const es: Catalog = {
   '[capture] View as': 'Ver los pasos de',
   'Save first to make this plan live.': 'Guarda primero para publicar este plan.',
   '[capture] Next': 'Próximo',
+  // The member screens and the review of 2026-12-26.
+  Board: 'Tablero',
+  'Could not check your account: {error}': 'No se pudo comprobar tu cuenta: {error}',
+  'Not available': 'No disponible',
+  "This page is for alliance members. Your account can open the overview, rankings, migration, map, calculator, game calendar, event guide and shop value, and other alliances' and players' pages.":
+    'Esta página es para miembros de la alianza. Tu cuenta puede abrir el resumen, los rankings, la migración, el mapa, la calculadora, el calendario del juego, la guía de eventos y el valor en tienda, además de las páginas de otras alianzas y jugadores.',
+  'Back to the overview': 'Volver al resumen',
+  'The favourite was not saved: {error}': 'No se guardó el favorito: {error}',
+  '[moves] In': 'Entrada',
+  '[moves] Out': 'Salida',
+  Relocated: 'Cambio de servidor',
+  'Nothing to show. For one of our alliances this feed is for its members, officers and admins.':
+    'Nada que mostrar. En nuestras propias alianzas, esto solo lo ven sus miembros, oficiales y admins.',
+  'No moves observed in the last {days} days.':
+    'No se ha observado ningún movimiento en los últimos {days} días.',
+  '[moves] Move': 'Movimiento',
+  'From / to': 'De / a',
+  'Power then': 'Poder entonces',
+  Observed: 'Observado',
+  '[alliance] Moves': 'Entradas y salidas',
+  'Moves · last {days} days': 'Entradas y salidas · últimos {days} días',
+  '{count} move': '{count} movimiento',
+  '{count} moves': '{count} movimientos',
+  'No moves of that kind in the window.': 'Ningún movimiento de ese tipo en este periodo.',
+  'Recent moves': 'Entradas y salidas recientes',
+  'All {count} in the last {days} days': 'Los {count} de los últimos {days} días',
+  'Could not load moves: {error}': 'No se pudieron cargar las entradas y salidas: {error}',
+  'no alliance': 'sin alianza',
+  'on {server}': 'en {server}',
+  'Could not load arena: {error}': 'No se pudo cargar la arena: {error}',
+  'No arena snapshot yet.': 'Aún no hay ninguna captura de la arena.',
+  'Arena league': 'Liga de arena',
+  '{league} · Week {date}': '{league} · Semana del {date}',
+  'Search arena': 'Buscar en la arena',
+  entries: 'entradas',
+  'No arena entry matches “{query}”.': 'Ninguna entrada de la arena coincide con «{query}».',
+  'Slot {slot}': 'Ranura {slot}',
+  'step {step}': 'paso {step}',
+  'exclusive weapon {rank}': 'arma exclusiva {rank}',
+  '×{multiplier} atk/def': '×{multiplier} atq./def.',
+  '+{percent}% counter': '+{percent}% de ventaja',
+  'beats {strong} · loses to {weak}': 'vence a {strong} · pierde contra {weak}',
+  Grade: 'Grado',
+  Lv: 'Nv',
+  Stars: 'Estrellas',
+  Weapon: 'Arma',
+  Gear: 'Equipo',
+  Skills: 'Habilidades',
+  'full star hero': 'héroe con todas las estrellas',
+  'exclusive weapon': 'arma exclusiva',
+  'exclusive weapon upgrade': 'mejora del arma exclusiva',
+  'combat faction effect': 'efecto de facción de combate',
+  '{star}★ step {step}': '{star}★ paso {step}',
+  '{star}★ awaken {awakening} step {step}': '{star}★ despertar {awakening} paso {step}',
+  'Lv 100 awaken {awakening} step {step}': 'Nv 100 despertar {awakening} paso {step}',
+  'on this league board': 'en este tablero de liga',
+  Top: 'Primer puesto',
+  'score {score}': 'puntuación {score}',
+  'Average defence': 'Defensa media',
+  'power, over those with a figure': 'poder, entre quienes tienen dato',
+  Captured: 'Capturado',
+  'week of {date}': 'semana del {date}',
+  'Some names, comment counts or read marks could not be loaded.':
+    'No se pudieron cargar algunos nombres, recuentos de comentarios o marcas de lectura.',
+  'Could not load this formation: {message}': 'No se pudo cargar esta formación: {message}',
+  'No squads in this login yet — they arrive with the next one.':
+    'Aún no hay escuadrones en este inicio de sesión — llegarán con el próximo.',
+  'Empty.': 'Vacío.',
+  'No vehicle in this login yet — it arrives with the next one.':
+    'Aún no hay vehículo en este inicio de sesión — llegará con el próximo.',
+  'Part set level': 'Nivel del conjunto de piezas',
+  Part: 'Pieza',
+  Max: 'Máx.',
+  'No pets in this login yet — they arrive with the next one.':
+    'Aún no hay mascotas en este inicio de sesión — llegarán con el próximo.',
+  'Training, by attribute as the game numbers it':
+    'Entrenamiento por atributo, con la numeración del juego',
+  'Training {attribute}': 'Entrenamiento {attribute}',
+  'Each board held {count} players when it was last read.':
+    'Cada tablero tenía {count} jugadores en su última lectura.',
+  'The boards differ in size — {sizes} entries — so a rank on one is not comparable with a rank on another.':
+    'Los tableros tienen tamaños distintos — {sizes} entradas —, así que un puesto en uno no se puede comparar con un puesto en otro.',
+  'Could not load the hero and pet history: {error}':
+    'No se pudo cargar el historial de héroes y mascotas: {error}',
+  "Nothing has reported this player's hero or pet figures yet. The boards list only the top 150, and a profile has to have been opened at least once.":
+    'Aún no hay cifras de héroes ni mascotas de este jugador. Los tableros solo muestran a los 150 primeros, y un perfil tiene que haberse abierto al menos una vez.',
+  'The axis is inverted — a line going UP is them climbing.':
+    'El eje está invertido — una línea que va HACIA ARRIBA significa que sube puestos.',
+  'These boards cover every server the game puts on them, not server 580 alone. A figure read from a profile rather than a board has no rank, so it is absent here.':
+    'Estos tableros abarcan todos los servidores que el juego incluye en ellos, no solo el 580. Una cifra leída de un perfil y no de un tablero no tiene puesto, así que no aparece aquí.',
+  '(grade {grade})': '(grado {grade})',
+  'These readings listed the player but carried no power figure.':
+    'Estas lecturas incluían al jugador, pero sin cifra de poder.',
+  'Hero, pet and account figures over time, split across two scales so no line is squashed':
+    'Cifras de héroes, mascotas y cuenta en el tiempo, repartidas en dos escalas para que ninguna línea quede aplastada',
+  'The two axes are split where the figures separate, because a total is about ten times its own best and on one scale the smaller lines lie along the floor. Steps rather than slopes are normal: hero power moves when a threshold is crossed.':
+    'Las cifras se reparten en dos ejes porque un total es unas diez veces su mejor valor individual, y en una sola escala las líneas pequeñas quedarían pegadas al suelo. Es normal ver escalones y no pendientes: el poder de los héroes cambia al superar un umbral.',
+  'Rank on each board that listed this player, inverted so climbing is up':
+    'Puesto en cada tablero donde aparece este jugador, invertido para que subir sea ir hacia arriba',
+  'Could not load this part: {error}': 'No se pudo cargar esta parte: {error}',
+  online: 'en línea',
+  offline: 'sin conexión',
+  'Roster history is for the member it is about, and for officers. {signin} to see yours.':
+    'El historial de plantilla es para el propio miembro y para los oficiales. {signin} para ver el tuyo.',
+  'No roster snapshot has ever recorded this member.':
+    'Ninguna captura de plantilla ha registrado nunca a este miembro.',
+  "This is somebody else's history, or your account has not been linked to a player yet. An admin sets that link on the Members screen.":
+    'Este historial es de otra persona, o tu cuenta aún no está vinculada a un jugador. Un admin la vincula en la pantalla Miembros.',
+  '{changes} change across {captures} capture.': '{changes} cambio en {captures} captura.',
+  '{changes} change across {captures} captures.': '{changes} cambio en {captures} capturas.',
+  '{changes} changes across {captures} captures.': '{changes} cambios en {captures} capturas.',
+  'Captures that repeated the previous reading are not listed.':
+    'No se muestran las capturas que repitieron la lectura anterior.',
+  Presence: 'Conexión',
+  'Not observed': 'No observado',
+  'Show only the latest {count}': 'Mostrar solo los últimos {count}',
+  'Show {count} older change': 'Mostrar {count} cambio anterior',
+  'Show {count} older changes': 'Mostrar {count} cambios anteriores',
+  'Last seen at {place} on {server}. A position is only as recent as the last sweep over that ground.':
+    'Visto por última vez en {place}, en el {server}. Una posición es tan reciente como el último barrido de esa zona.',
+  'Last seen at {place} on {server}, {age} — treat it as where they {were}. Bases do move.':
+    'Visto por última vez en {place}, en el {server}, {age} — tómalo como el lugar donde {were}. Las bases se mueven.',
+  '[location] were': 'estaba',
+  "Location unknown: nobody has swept this player's ground. The map is only read where the collector is pointed, so a server has to be visited before anyone on it has a position.":
+    'Ubicación desconocida: nadie ha barrido la zona de este jugador. El mapa solo se lee donde se dirige el colector, así que hay que visitar un servidor antes de que alguien en él tenga una posición.',
+  'Where they were {age}, on server {server}.': 'Dónde estaba {age}, en el servidor {server}.',
+  'Server {server}, as of the last sweep over that ground.':
+    'Servidor {server}, según el último barrido de esa zona.',
+  'Could not load the player: {error}': 'No se pudo cargar el jugador: {error}',
+  'No player with that id. It may never have been observed.':
+    'No hay ningún jugador con ese ID. Puede que nunca se haya observado.',
+  'Heroes and pets': 'Héroes y mascotas',
+  'In the alliance': 'En la alianza',
+  'Player views': 'Vistas del jugador',
+  Contribution: 'Contribución',
+  'Donation and duel figures are alliance-only. {signin} to see them.':
+    'Las cifras de donación y Duel son solo para la alianza. {signin} para verlas.',
+  'Roster history': 'Historial de plantilla',
+  Subscriptions: 'Suscripciones',
+  'Monthly pass': 'Pase mensual',
+  Active: 'Activo',
+  '[player] Standing': 'Situación en la alianza',
+  'Computed tier': 'Rango calculado',
+  'Power 1d': 'Poder 1 d',
+  'Power 7d': 'Poder 7 d',
+  'Since last reading': 'Desde la última lectura',
+  'The computed tier above is the newest period worked out instead.':
+    'En su lugar, el rango calculado de arriba es el del último periodo calculado.',
+  'as of the last login {age}': 'según el último inicio de sesión {age}',
+  'Heroes and pets over time': 'Héroes y mascotas en el tiempo',
+  'rank {rank}': 'puesto {rank}',
+  'Week {date}': 'Semana del {date}',
+  'No lineup was captured with this entry.': 'No se capturó ninguna alineación con esta entrada.',
+  '{board} (of {size})': '{board} (de {size})',
+  'No ranking board has ever listed this player, so there is nothing to plot. Their figures above came from somewhere else — a roster capture, or their profile being opened.':
+    'Este jugador nunca ha aparecido en un tablero de ranking, así que no hay nada que dibujar. Sus cifras de arriba vienen de otro sitio — una captura de plantilla o su perfil abierto en el juego.',
+  'One sighting so far, on {time}. A second reading is what turns this into a trend — for somebody outside our alliance that happens when a board is captured, not on a schedule.':
+    'Un solo avistamiento hasta ahora, el {time}. Hace falta una segunda lectura para tener una tendencia — con alguien de fuera de nuestra alianza eso ocurre cuando se captura un tablero, no según un horario.',
+  'Power rank': 'Puesto por poder',
+  'Kill rank': 'Puesto por bajas',
+  '{count} sightings over {days} days.': '{count} avistamientos en {days} días.',
+  'Power on the left, kills on the right, as the ranking boards reported them':
+    'Poder a la izquierda, bajas a la derecha, según los tableros de ranking',
+  'Gaps are captures we do not have. For somebody outside our alliance a reading happens when a board is opened. Kills are the dashed line.':
+    'Los huecos son capturas que no tenemos. Con alguien de fuera de nuestra alianza, hay lectura cuando se abre un tablero. Las bajas son la línea discontinua.',
+  'Tower level was recorded in none of these sightings — not every board carries it.':
+    'El nivel de torre no se registró en ninguno de estos avistamientos — no todos los tableros lo incluyen.',
+  'Tower level was recorded in only one of these sightings — not every board carries it.':
+    'El nivel de torre solo se registró en uno de estos avistamientos — no todos los tableros lo incluyen.',
+  'Tower level over time': 'Nivel de torre en el tiempo',
+  'Levels never fall, so a capture missing the figure holds the last one.':
+    'Los niveles nunca bajan, así que una captura a la que le falta la cifra mantiene la última.',
+  'No ranking board has placed this player yet. Their power and kills above came from a roster capture or their profile being opened, neither of which carries a rank.':
+    'Este jugador aún no tiene puesto en ningún tablero de ranking. Su poder y sus bajas de arriba vienen de una captura de plantilla o de su perfil abierto en el juego, y ninguno de los dos incluye un puesto.',
+  'Both axes are inverted, so climbing is a line going UP. These are two different boards — one ranks power, the other kills — and both cover every server the game puts on them (577 to 588), not server 580 alone. A rank here is not a position within our own server.':
+    'Ambos ejes están invertidos, así que subir es una línea que va HACIA ARRIBA. Son dos tableros distintos — uno ordena por poder y el otro por bajas — y ambos abarcan todos los servidores que el juego incluye en ellos (del 577 al 588), no solo el 580. Un puesto aquí no es una posición dentro de nuestro propio servidor.',
+  'from Server {server}': 'del servidor {server}',
+  "Open this server's map": 'Abrir el mapa de este servidor',
+  'Power composition': 'Composición del poder',
+  'as of {date}': 'a fecha de {date}',
+  'Lineups seen in arena': 'Alineaciones vistas en la arena',
+  'Seen in arena': 'Vista en la arena',
+  'All arena entries': 'Todas las entradas de la arena',
+  'Started on {server}.': 'Empezó en el {server}.',
+  'Started on {server}, moved {count} time.': 'Empezó en el {server} y se mudó {count} vez.',
+  'Started on {server}, moved {count} times.': 'Empezó en el {server} y se mudó {count} veces.',
+  'A move is seen only when a board or roster naming the player is read, so the dates bracket the move rather than mark it.':
+    'Un cambio de servidor solo se ve cuando se lee un tablero o una plantilla donde aparece el jugador, así que las fechas acotan el cambio, no lo marcan con exactitud.',
+  'Arrived by': 'Llegó a más tardar',
+  'Last seen on the previous server': 'Visto por última vez en el servidor anterior',
+  'first server': 'primer servidor',
+  now: 'ahora',
+  'not seen there': 'no visto allí',
+  Offline: 'Sin conexión',
+  'NOT LOADED': 'SIN CARGAR',
+  'NO MAP READ': 'SIN BARRIDO',
+  'Nobody has swept this player’s ground, so the shield is unknown.':
+    'Nadie ha barrido la zona de este jugador, así que no se sabe si tiene escudo.',
+  'The last map read was {age}, too old to say anything about the shield.':
+    'La última lectura del mapa fue {age}, demasiado antigua para decir nada del escudo.',
+  'SHIELDED {age}': 'CON ESCUDO {age}',
+  'Shield up as of the map read {age}. When it ends cannot be known.':
+    'Escudo activo en la lectura del mapa de {age}. No se puede saber cuándo termina.',
+  'NO SHIELD {age}': 'SIN ESCUDO {age}',
+  'Shield down as of the map read {age}. It may have been raised since.':
+    'Sin escudo en la lectura del mapa de {age}. Puede que lo haya activado desde entonces.',
+  'PRESENCE UNKNOWN': 'CONEXIÓN DESCONOCIDA',
+  'Presence has never been read for this player.':
+    'Nunca se ha leído el estado de conexión de este jugador.',
+  'Presence as last read.': 'Estado de conexión según la última lectura.',
+  'Presence as read {age}.': 'Estado de conexión leído {age}.',
+  ONLINE: 'EN LÍNEA',
+  OFFLINE: 'SIN CONEXIÓN',
+  'SEEN {age}': 'VISTO {age}',
+  'NO POWER READ': 'PODER SIN LEER',
+  'No power reading is held for this player.': 'No hay ninguna lectura de poder de este jugador.',
+  'DATA {age}': 'DATOS {age}',
+  'The newest power reading is more than 48 hours old.':
+    'La última lectura de poder tiene más de 48 horas.',
+  'The newest power reading is recent.': 'La última lectura de poder es reciente.',
+  '{change} · {days}d': '{change} · {days} d',
+  '{power} over #2': '{power} sobre el #2',
+  '{power} to #{rank}': '{power} hasta el #{rank}',
+  'not scanned': 'sin escanear',
+  'not loaded': 'sin cargar',
+  'In alliance': 'En la alianza',
+  '{days}d': '{days} d',
+  'since {date}': 'desde {date}',
+  'read {age}': 'leído {age}',
+  'Strongest on {server}.': 'Mayor poder en {server}.',
+  'Strongest on {server} by {lead}.': 'Mayor poder en {server}, con {lead} de ventaja.',
+  '{rank} on {server}.': '{rank} en {server}.',
+  '{rank} on {server}, {gap} behind {above}.': '{rank} en {server}, a {gap} de {above}.',
+  'Shielded when seen {age}.': 'Visto con escudo {age}.',
+  'No shield when seen {age}.': 'Visto sin escudo {age}.',
+  'No alliance ranking data yet.': 'Aún no hay datos del ranking de alianzas.',
+  'Every alliance seen, by power': 'Todas las alianzas vistas, por poder',
+  'Could not load alliance ranking: {error}': 'No se pudo cargar el ranking de alianzas: {error}',
+  'on {count} server': 'en {count} servidor',
+  'on {count} servers': 'en {count} servidores',
+  Strongest: 'La más fuerte',
+  'Combined power': 'Poder combinado',
+  'Newest capture': 'Última captura',
+  'The fortnight that started {date}.': 'La quincena que empezó el {date}.',
+  'The {weeks}-week period that started {date}, set by hand.':
+    'El periodo de {weeks} semanas que empezó el {date}, fijado a mano.',
+  'Week one is read on {first} — at 00:00Z, 22:00 Sunday server time, two hours before the game clears each board.':
+    'La semana uno se lee el {first} — a las 00:00Z, las 22:00 del domingo hora del servidor, dos horas antes de que el juego vacíe cada tablero.',
+  'Week one is read on {first}, week two on {second} — at 00:00Z, 22:00 Sunday server time, two hours before the game clears each board.':
+    'La semana uno se lee el {first} y la semana dos el {second} — a las 00:00Z, las 22:00 del domingo hora del servidor, dos horas antes de que el juego vacíe cada tablero.',
+  'Weeks three and four are in the period total only.':
+    'Las semanas tres y cuatro solo están en el total del periodo.',
+  'Week three is in the period total only.': 'La semana tres solo está en el total del periodo.',
+  'These are the readings themselves, not a score: the rank and score columns on the members table come from the last period worked out, and move when it is rebuilt.':
+    'Estas son las lecturas en sí, no una puntuación: las columnas de rango y puntuación de la tabla de miembros vienen del último periodo calculado y cambian cuando se recalcula.',
+  'Red marks a week under the alliance minimum — donation {donation}.':
+    'El rojo marca una semana por debajo del mínimo de la alianza — donación {donation}.',
+  'Red marks a week under the alliance minimum — duel {duel}.':
+    'El rojo marca una semana por debajo del mínimo de la alianza — Duel {duel}.',
+  'Red marks a week under the alliance minimum — donation {donation} — duel {duel}.':
+    'El rojo marca una semana por debajo del mínimo de la alianza — donación {donation} — Duel {duel}.',
+  'Could not load this period: {error}': 'No se pudo cargar este periodo: {error}',
+  'Nothing captured for this period yet.': 'Aún no se ha capturado nada de este periodo.',
+  'Both weeks': 'Ambas semanas',
+  'Whole period': 'Periodo completo',
+  'A week with no reading is never marked: it has not happened, or the collector missed it.':
+    'Una semana sin lectura nunca se marca: aún no ha llegado o el colector se la perdió.',
+  Donation: 'Donación',
+  Duel: 'Duel',
+  'Under the weekly donation minimum': 'Por debajo del mínimo semanal de donación',
+  'Under the weekly duel minimum': 'Por debajo del mínimo semanal de Duel',
+  'Nobody has worked this period out yet — build it under Settings › Rank Rebuild. Ranks are blank until then.':
+    'Este periodo aún no se ha calculado — créalo en Ajustes › Rank Rebuild. Hasta entonces, los rangos aparecen vacíos.',
+  'Still running until {day}: worked out {built}, before all its weekly readings, so these ranks are partial.':
+    'En curso hasta el {day}: calculado el {built}, antes de tener todas sus lecturas semanales, así que estos rangos son parciales.',
+  'Worked out {built}, before its last weekly reading ({reading}), so that week counts as nothing. Rebuild it under Settings › Rank Rebuild to settle it.':
+    'Calculado el {built}, antes de su última lectura semanal ({reading}), así que esa semana cuenta como cero. Recalcúlalo en Ajustes › Rank Rebuild para cerrarlo.',
+  'Final — worked out {built}, after every weekly reading.':
+    'Definitivo — calculado el {built}, después de todas las lecturas semanales.',
+  '{from} to {to}': '{from} a {to}',
+  'latest finished': 'último terminado',
+  'set by hand': 'fijado a mano',
+  'in progress': 'en curso',
+  'Ranking period': 'Periodo de rango',
+  'Back to the last finished period': 'Volver al último periodo terminado',
+  'Preview the fortnight in progress': 'Vista previa de la quincena en curso',
+  'Loading the preview…': 'Cargando la vista previa…',
+  'The preview could not be loaded.': 'No se pudo cargar la vista previa.',
+  'Preview.': 'Vista previa.',
+  'This fortnight is still running, so every reading in it is partial. Tiers can still move before it finishes.':
+    'Esta quincena sigue en curso, así que todas sus lecturas son parciales. Los rangos aún pueden cambiar antes de que termine.',
+  'No fortnight is running right now.': 'Ahora mismo no hay ninguna quincena en curso.',
+  'Rank period {period}. No earlier period to compare against yet, so there is no movement to show.':
+    'Periodo de rango {period}. Aún no hay un periodo anterior con el que comparar, así que no hay cambios que mostrar.',
+  '{period}, compared with the period before it ({previous}). {count} graded members.':
+    '{period}, comparado con el periodo anterior ({previous}). {count} miembros con rango.',
+  'Rank period {period}': 'Periodo de rango {period}',
+  Climbed: 'Subieron',
+  'Nobody climbed a tier.': 'Nadie subió de rango.',
+  Slipped: 'Bajaron',
+  'Nobody dropped a tier.': 'Nadie bajó de rango.',
+  'Biggest gain': 'Mayor subida',
+  'No score rose this period.': 'Ninguna puntuación subió en este periodo.',
+  'now {score}': 'ahora {score}',
+  'Rank is the period picked below — the last finished one unless changed':
+    'El rango es el del periodo elegido abajo — el último terminado si no lo cambias',
+  'Power is the sum of the members the roster lists':
+    'El poder es la suma de los miembros de la plantilla',
+  'Donation and duel figures are alliance-only.':
+    'Las cifras de donación y Duel son solo para la alianza.',
+  'This account is a viewer — {link} to see them.':
+    'Esta cuenta es de espectador — {link} para verlas.',
+  'redeem an invitation code': 'canjea un código de invitación',
+  '{link} to see them.': '{link} para verlas.',
+  Ranking: 'Ranking',
+  'Could not load members: {error}': 'No se pudieron cargar los miembros: {error}',
+  'The rank column shows the newest period worked out instead.':
+    'En su lugar, la columna de rango muestra el último periodo calculado.',
+  'Worked out from the last period': 'Calculado a partir del último periodo',
+  'Set by an admin': 'Fijado por un admin',
+  'Rank for {name}': 'Rango de {name}',
+  'an unnamed member': 'un miembro sin nombre',
+  'Worked out from the last period — choosing here overrides it':
+    'Calculado a partir del último periodo — lo que elijas aquí lo reemplaza',
+  'No earlier snapshot to compare against': 'No hay ninguna captura anterior con la que comparar',
+  'vs {date}': 'vs {date}',
+  'Rank not decided': 'Rango sin decidir',
+  'R5 · leader': 'R5 · líder',
+  'R4 · officers': 'R4 · oficiales',
+  '≠ game R{rank}': '≠ juego R{rank}',
+  'Below the alliance weekly minimum': 'Por debajo del mínimo semanal de la alianza',
+  'Below the alliance weekly minimum — rank dropped one step':
+    'Por debajo del mínimo semanal de la alianza — el rango baja un nivel',
+  '{rank} · below the weekly minimum': '{rank} · por debajo del mínimo semanal',
+  'Until {date}': 'Hasta el {date}',
+  'Nothing was written. Setting a rank needs "Manage members".':
+    'No se guardó nada. Fijar un rango requiere «Manage members».',
+  'No member data yet.': 'Aún no hay datos de miembros.',
+  '{count} member': '{count} miembro',
+  'In-game R{game}, decided {decided} — set it in the game':
+    'En el juego R{game}, decidido {decided} — cámbialo en el juego',
+  "Could not refresh that period's ranks: {error}. Showing what was loaded for it earlier.":
+    'No se pudieron actualizar los rangos de ese periodo: {error}. Se muestra lo que se cargó antes.',
+  "Could not load that period's ranks: {error}. {fallback}":
+    'No se pudieron cargar los rangos de ese periodo: {error}. {fallback}',
+  '{count} of {total} counted': '{count} de {total} contados',
+  'Typical growth, 7 days': 'Crecimiento típico, 7 días',
+  'median member': 'mediana de los miembros',
+  'median of {count} of {total}': 'mediana de {count} de {total}',
+  'Under the minimum': 'Bajo el mínimo',
+  'rank stepped down once': 'rango bajado un nivel',
+  'Could not load server {server}: {error}': 'No se pudo cargar el servidor {server}: {error}',
+  'No alliance seen on server {server} yet.':
+    'Aún no se ha visto ninguna alianza en el servidor {server}.',
+  'No player seen on server {server} yet.':
+    'Aún no se ha visto a ningún jugador en el servidor {server}.',
+  'Alliances seen': 'Alianzas vistas',
+  'Players seen': 'Jugadores vistos',
+  'the newest capture of the board': 'la última captura del tablero',
+  'Strongest alliance': 'Alianza más fuerte',
+  'Strongest player': 'Jugador más fuerte',
+  'Unknown league': 'Liga desconocida',
+  '[league] Gold': 'Oro',
+  '[league] Silver': 'Plata',
+  'League {league}': 'Liga {league}',
+  'The roster is for alliance members. {signin} to see it.':
+    'La plantilla es para miembros de la alianza. {signin} para verla.',
+  'The migration board is kept for officers: it is read off the alliance rosters.':
+    'El tablero de migración está reservado a los oficiales: se obtiene de las plantillas de las alianzas.',
+  'The Merchant tester is for officers.': 'El probador de mercader es para oficiales.',
+  'Gift codes are kept for officers.': 'Los códigos de regalo están reservados a los oficiales.',
+  'Sheets are kept for officers.': 'Las hojas están reservadas a los oficiales.',
+  'Arena boards are for alliance members. {signin} to see them.':
+    'Los tableros de la arena son para miembros de la alianza. {signin} para verlos.',
+  'Nothing here is yours': 'Aquí no hay nada para ti',
+  'Settings are for alliance members. You are signed in as {role}. {redeem} to be admitted.':
+    'Los ajustes son para miembros de la alianza. Has iniciado sesión como {role}. {redeem} para que te admitan.',
+  'Redeem a join code': 'Canjea un código de ingreso',
+  'Growth (1d)': 'Crecimiento (1 d)',
+  'Growth (1w)': 'Crecimiento (1 sem.)',
+  'Rank score': 'Puntos de rango',
+  VIP: 'VIP',
+  '[gear] Hand': 'Manos',
+  '[gear] Foot': 'Pies',
+  '[gear] Head': 'Cabeza',
+  '[gear] Body': 'Cuerpo',
+  'Moves are detected when we next observe the player; a player nobody has seen since leaving shows no move.':
+    'Los movimientos se detectan la próxima vez que observamos al jugador; si nadie lo ha visto desde que se fue, no aparece ningún movimiento.',
+  'cross-server': 'entre servidores',
+  'own server': 'servidor propio',
+  pets: 'mascotas',
+  buildings: 'edificios',
+  tech: 'investigación',
+  troops: 'tropas',
+  vehicle: 'vehículo',
+  'hero power total': 'Poder total de héroes',
+  'pet power total': 'Poder total de mascotas',
+  'hero power best': 'Héroe más fuerte',
+  'pet power best': 'Mascota más fuerte',
+  'migrate power': 'Poder de migración',
+  'building power': 'Poder de edificios',
+  'science power': 'Poder de investigación',
+  'army power': 'Poder de tropas',
+  'mod car power': 'Poder del vehículo',
+  'Hero power': 'Poder de héroes',
+  'Pet power': 'Poder de mascotas',
+  'Strongest hero': 'Héroe más fuerte',
+  'Strongest pet': 'Mascota más fuerte',
+  'Migration power': 'Poder de migración',
+  'Building power': 'Poder de edificios',
+  'Tech power': 'Poder de investigación',
+  'Troop power': 'Poder de tropas',
+  'Vehicle power': 'Poder del vehículo',
+  "This can be turned on once the character's Gift Center key has claimed a code, or an officer has approved the character.":
+    'Se puede activar cuando la clave de Gift Center de este personaje haya canjeado un código, o cuando un oficial haya aprobado el personaje.',
+  'Your main character turns on by itself once its Gift Center key has claimed a code, or an officer has approved it. Any other character can be turned on here after the same. Turned off, it stays off.':
+    'Tu personaje principal se activa solo cuando su clave de Gift Center ha canjeado un código, o cuando un oficial lo ha aprobado. Cualquier otro personaje se puede activar aquí con la misma condición. Si lo desactivas, sigue desactivado.',
+  '[unit] heroes': 'héroes',
 };

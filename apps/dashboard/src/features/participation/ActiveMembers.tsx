@@ -386,13 +386,15 @@ export function ActiveMembers({ now }: { now: Date }) {
 
       {pending && <p className="empty loading">{t('Loading…')}</p>}
       {error && (
-        <p className="error">{t('Could not load activity: {error}', { error: error.message })}</p>
+        <p className="error" role="alert">
+          {t('Could not load activity: {error}', { error: error.message })}
+        </p>
       )}
       {!pending && !error && members.length === 0 && (
         <p className="empty">{t('Nobody is on the roster for this alliance yet.')}</p>
       )}
       {eventsFailed && members.length > 0 && (
-        <p className="error">
+        <p className="error" role="alert">
           {t(
             'Duel days and events could not be loaded ({error}), so these standings rest on days played and last online alone.',
             { error: participation.error?.message ?? '' },
@@ -400,14 +402,14 @@ export function ActiveMembers({ now }: { now: Date }) {
         </p>
       )}
       {hoursFailed && members.length > 0 && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('The hours members are online could not be loaded ({error}).', {
             error: hours.error?.message ?? '',
           })}
         </p>
       )}
       {warStarts.error !== null && members.length > 0 && (
-        <p className="error">
+        <p className="error" role="alert">
           {t("The Soul Stone war's start times could not be loaded ({error}).", {
             error: warStarts.error.message,
           })}

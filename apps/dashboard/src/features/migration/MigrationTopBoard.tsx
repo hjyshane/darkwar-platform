@@ -52,7 +52,12 @@ export function MigrationTopBoard({ eventId }: { eventId: string }) {
   });
 
   if (board.isPending) return <p className="empty loading">Loading…</p>;
-  if (board.error) return <p className="error">{board.error.message}</p>;
+  if (board.error)
+    return (
+      <p className="error" role="alert">
+        {board.error.message}
+      </p>
+    );
   if (board.data.length === 0) {
     return <p className="empty">No cross-server power board captured on either side yet.</p>;
   }

@@ -6,6 +6,7 @@ import { Strip } from '../../components/Strip';
 import { useRecordActivity } from '../../lib/activity';
 import type { CsvColumn } from '../../lib/csv';
 import { fetchAllPages } from '../../lib/fetchAllPages';
+import { useT } from '../../lib/i18n';
 import { filterByServer, resolveServer, serverCounts } from '../../lib/serverFilter';
 import { supabase } from '../../lib/supabase';
 import { TERMS } from '../../lib/terms';
@@ -54,6 +55,7 @@ const ALLIANCE_CSV: CsvColumn<AllianceRankingRow>[] = [
 ];
 
 export function RankingsPanel() {
+  const t = useT();
   // The alliance board, for the activity score (0114).
   useRecordActivity('rank_alliance');
   const { data, error, isPending } = useQuery({
@@ -72,18 +74,22 @@ export function RankingsPanel() {
             AR
           </span>
           <div>
-            <h2 id="rankings-heading">{TERMS.allianceRanking}</h2>
+            <h2 id="rankings-heading">{t(TERMS.allianceRanking)}</h2>
             <p className="entity-meta">
-              <span>Every alliance seen, by power</span>
+              <span>{t('Every alliance seen, by power')}</span>
             </p>
           </div>
         </header>
-        {shown && <Strip cells={allianceStrip(shown, new Date())} />}
+        {shown && <Strip cells={allianceStrip(shown, new Date(), t)} />}
       </div>
       <div className="panel">
         <ServerChips onChange={setChosenServer} servers={servers} value={server} />
-        {isPending && <p className="empty loading">Loading…</p>}
-        {error && <p className="error">Could not load alliance ranking: {error.message}</p>}
+        {isPending && <p className="empty loading">{t('Loading…')}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {t('Could not load alliance ranking: {error}', { error: error.message })}
+          </p>
+        )}
         {shown && <ExportButton rows={shown} columns={ALLIANCE_CSV} filename="alliance-ranking" />}
         {shown && <AllianceRankingTable key={server ?? 'all'} rows={shown} />}
       </div>

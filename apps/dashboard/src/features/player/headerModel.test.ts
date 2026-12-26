@@ -85,6 +85,15 @@ describe('buildHeaderModel — minimal data', () => {
   });
 });
 
+describe('buildHeaderModel — a position that could not be read', () => {
+  it('says so, and never that nobody swept the ground', () => {
+    const model = build({ location: null, locationError: 'timed out' });
+    expect(led(model, 'shield')).toMatchObject({ tone: 'neutral', text: 'NOT LOADED' });
+    expect(led(model, 'shield')?.title).toContain('timed out');
+    expect(model.position.context).toBe('not loaded');
+  });
+});
+
 describe('buildHeaderModel — shield light', () => {
   it('is green with the age of the reading when it was up', () => {
     const up = (shieldEndAt: string) => led(build({ location: place({ shieldEndAt }) }), 'shield');

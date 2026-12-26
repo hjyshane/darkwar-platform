@@ -271,7 +271,7 @@ export function CalculatorPage() {
         />
         <div className="calc-result">
           {subjects.isError && (
-            <p className="error">
+            <p className="error" role="alert">
               {t('Could not load the catalogue: {message}', { message: subjects.error.message })}
             </p>
           )}
@@ -291,19 +291,19 @@ export function CalculatorPage() {
           )}
           {goals.length > 0 && loaded.isPending && <p className="empty loading">{t('Loading…')}</p>}
           {loaded.isError && (
-            <p className="error">
+            <p className="error" role="alert">
               {t('Could not load the costs: {message}', { message: loaded.error.message })}
             </p>
           )}
           {gap !== undefined && gapIsOwn && (
-            <p className="error">
+            <p className="error" role="alert">
               {t('The catalogue has no cost for level {level}; the figures stop before it.', {
                 level: gap.level,
               })}
             </p>
           )}
           {gap !== undefined && !gapIsOwn && (
-            <p className="error">
+            <p className="error" role="alert">
               {t(
                 'Something this needs first has no cost in the catalogue ({kind} {subject}, level {level}); it is left out past there.',
                 { kind: gap.kind, subject: gap.subject, level: gap.level },

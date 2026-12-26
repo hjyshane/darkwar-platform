@@ -560,7 +560,7 @@ export function ParticipationPage() {
         <p className="empty loading">{t('Loading…')}</p>
       )}
       {activeView !== 'active' && report.error && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load participation: {error}', { error: report.error.message })}
         </p>
       )}

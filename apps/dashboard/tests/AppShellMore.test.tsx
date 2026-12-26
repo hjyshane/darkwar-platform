@@ -119,3 +119,28 @@ describe('the bar on a phone', () => {
     expect(isOpen()).toBe(false);
   });
 });
+
+describe('the page and its menu', () => {
+  it('names the tab after the screen, and only the site once the shell is gone', () => {
+    shell('#/home');
+    expect(document.title).toMatch(/^Home · .*Dark War dashboard$/);
+    cleanup();
+    expect(document.title).toBe('Dark War dashboard');
+  });
+
+  it('takes the focus into the menu and back to its button', () => {
+    shell();
+    const button = screen.getByRole('button', { name: 'Open the menu' });
+    fireEvent.click(button);
+    expect(document.querySelector('.shell-sidebar')?.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('gives the search button a name where its text is hidden', () => {
+    shell();
+    expect(document.querySelector('.shell-find')?.getAttribute('aria-label')).toBe(
+      'Go to a screen',
+    );
+  });
+});

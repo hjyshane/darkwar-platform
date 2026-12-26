@@ -335,7 +335,11 @@ function NewSheetForm({
           {t('Cancel')}
         </button>
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   );
 }
@@ -797,7 +801,11 @@ function SheetSettings({ sheet, allianceId }: { sheet: Sheet; allianceId: string
           {t('Delete sheet')}
         </button>
       </form>
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </details>
   );
 }
@@ -942,7 +950,11 @@ function ColumnsPanel({ sheetId, columns }: { sheetId: string; columns: readonly
           ))}
         </ol>
       )}
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </details>
   );
 }

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { RichText, RichTitle } from '../../components/RichText';
 import { TranslateControl, useContentTranslation } from '../../lib/contentTranslation';
+import { useDateFormat } from '../../lib/dates';
 import { rich, useT } from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
 import { Comments } from './PostComments';
@@ -27,11 +28,11 @@ import { useRecordView } from './views';
  * pasted link is opening it too, and a handler on the list row would leave those
  * readers permanently unread.
  */
-const when = new Intl.DateTimeFormat('en-GB', {
+const DATE_FORMAT = {
   dateStyle: 'medium',
   timeStyle: 'short',
   timeZone: 'UTC',
-});
+} as const;
 
 export function BoardPostPage({
   config,
@@ -60,6 +61,7 @@ export function BoardPostPage({
   children?: React.ReactNode;
 }) {
   const t = useT();
+  const when = useDateFormat(DATE_FORMAT);
   const markRead = useMarkRead(config);
   const { data: categories } = usePostCategories(boardOf(config));
   // Every open counts (0119), unlike the read mark above which is once per
@@ -135,7 +137,9 @@ export function BoardPostPage({
   if (error) {
     return (
       <main>
-        <p className="error">{t('Could not load it: {message}', { message: error.message })}</p>
+        <p className="error" role="alert">
+          {t('Could not load it: {message}', { message: error.message })}
+        </p>
       </main>
     );
   }
@@ -262,7 +266,11 @@ function ScrapButton({ config, postId }: { config: BoardConfig; postId: string }
       >
         {scrapped ? t('Remove from scraps') : t('Scrap this')}
       </button>
-      {toggle.error !== null && <p className="error">{toggle.error.message}</p>}
+      {toggle.error !== null && (
+        <p className="error" role="alert">
+          {toggle.error.message}
+        </p>
+      )}
     </div>
   );
 }

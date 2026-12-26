@@ -91,6 +91,8 @@
   --fg-muted: #686a70;
   --border: #d9d7cf;
   --border-strong: #bdbbb2;
+  /* Around a field, where the line is what says a field is there: 3:1. */
+  --border-field: #86847b;
   /* The accent as text and border; the fill is the lighter amber with dark
    * text on it, because #e0b452 on paper fails AA as text. */
   --accent: #955a06;
@@ -202,6 +204,7 @@
     --fg-muted: #8d8f96;
     --border: #2c2e34;
     --border-strong: #3a3d45;
+    --border-field: #6a6d77;
     --accent: #e0b452;
     --accent-fg: #15161a;
     --accent-fill: #e0b452;
@@ -269,6 +272,7 @@
   --fg-muted: #8d8f96;
   --border: #2c2e34;
   --border-strong: #3a3d45;
+  --border-field: #6a6d77;
   --accent: #e0b452;
   --accent-fg: #15161a;
   --accent-fill: #e0b452;
@@ -1603,7 +1607,8 @@ p.loading::before {
   color: var(--fg);
 }
 
-.alliance-switch button[aria-pressed="true"] {
+.alliance-switch button[aria-pressed="true"],
+.alliance-switch button[aria-pressed="true"]:hover:not(:disabled) {
   background: var(--accent);
   color: var(--bg);
   font-weight: 600;
@@ -1636,7 +1641,7 @@ form label {
     textarea
   ) {
   background: var(--bg);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-field);
   border-radius: var(--radius-md);
   /* The page has no global border-box, and this skin gave every field padding
    * and a border. With the default content-box a field set to `width: 100%`
@@ -1694,7 +1699,7 @@ select:focus-visible {
 
 ::placeholder {
   color: var(--fg-muted);
-  opacity: 0.7;
+  opacity: 1;
 }
 
 /* Closed state of a native select: our border, radius and a chevron drawn with
@@ -1708,7 +1713,7 @@ select {
   background-position: calc(100% - 1rem) 55%, calc(100% - 0.7rem) 55%;
   background-repeat: no-repeat;
   background-size: 0.3rem 0.3rem;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-field);
   border-radius: var(--radius-md);
   color: var(--fg);
   cursor: pointer;
@@ -1762,6 +1767,17 @@ button[type="submit"] {
   color: var(--bg);
   font-weight: 600;
   justify-self: start;
+}
+
+/* A filled button keeps its fill under the pointer. The hover rule above would
+ * take it and leave the text, which was chosen to be read on the fill. */
+button[type="submit"]:hover:not(:disabled) {
+  background-color: var(--accent);
+  border-color: var(--fg);
+}
+
+button[type="submit"].primary:hover:not(:disabled) {
+  background-color: var(--accent-fill);
 }
 
 button:focus-visible {
@@ -2096,7 +2112,6 @@ select.rank-badge {
 
 .rank-badge-computed {
   border-style: dashed;
-  opacity: 0.75;
 }
 
 /* Power moving up or down. The sign is in the text as well, so the colour
@@ -2164,6 +2179,8 @@ select.rank-badge {
   }
 
   :root:not([data-theme="light"]) .cell-behind {
+    /* A thinner tint than in light: 16% left the figure at 4.1:1. */
+    background: color-mix(in srgb, var(--danger-fg) 8%, transparent);
     color: var(--bad);
   }
 }
@@ -2174,6 +2191,8 @@ select.rank-badge {
 }
 
 :root[data-theme="dark"] .cell-behind {
+  /* A thinner tint than in light: 16% left the figure at 4.1:1. */
+  background: color-mix(in srgb, var(--danger-fg) 8%, transparent);
   color: var(--bad);
 }
 

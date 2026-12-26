@@ -48,7 +48,12 @@ export function FindEverywhere({
   const t = useT();
   if (!search.asking) return null;
   if (search.searching) return <p className="subtle">{t('Looking on every map…')}</p>;
-  if (search.failed) return <p className="error">{t('Could not search the other maps.')}</p>;
+  if (search.failed)
+    return (
+      <p className="error" role="alert">
+        {t('Could not search the other maps.')}
+      </p>
+    );
   const elsewhere = search.found.filter((base) => !onThisMap(base));
   if (elsewhere.length === 0) {
     return hereCount === 0 ? (

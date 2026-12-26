@@ -96,8 +96,16 @@ export function InvitePanel({ scope }: { scope: string }) {
           Make an invite link
         </button>
       </form>
-      {create.error && <p className="error">{create.error.message}</p>}
-      {revoke.error && <p className="error">{revoke.error.message}</p>}
+      {create.error && (
+        <p className="error" role="alert">
+          {create.error.message}
+        </p>
+      )}
+      {revoke.error && (
+        <p className="error" role="alert">
+          {revoke.error.message}
+        </p>
+      )}
 
       {made !== null && (
         <div className="note gift-invite-made">
@@ -116,7 +124,11 @@ export function InvitePanel({ scope }: { scope: string }) {
         </div>
       )}
 
-      {invites.error && <p className="error">{invites.error.message}</p>}
+      {invites.error && (
+        <p className="error" role="alert">
+          {invites.error.message}
+        </p>
+      )}
       {invites.data !== undefined && invites.data.length > 0 && (
         <div className="table-wrap">
           <table className="compact">

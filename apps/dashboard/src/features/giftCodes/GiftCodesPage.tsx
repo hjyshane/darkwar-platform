@@ -20,6 +20,7 @@ import {
   fetchGiftFeed,
   fetchGiftMembers,
   fetchGiftRunner,
+  fetchPrimaryAlliance,
   fetchSiteDaily,
   getGiftAlliance,
   removeGiftExtraPlayer,
@@ -59,7 +60,7 @@ import {
 } from './status';
 import { giftStrip } from './strip';
 
-const REFRESH_MS = 15_000;
+const REFRESH_MS = 60_000;
 
 /** Gift codes (0251): the codes an officer keeps, and who each is queued for.
  *
@@ -109,6 +110,17 @@ export function GiftCodesPage() {
     queryFn: fetchSiteDaily,
     refetchInterval: REFRESH_MS,
   });
+  // The sender, the two feeds and the store rewards run once for every alliance,
+  // so the database takes their switches only from an admin or the primary
+  // alliance's officers (0453). Everyone else sees how they are doing.
+  const primary = useQuery({
+    queryKey: ['gift', 'primary'],
+    queryFn: fetchPrimaryAlliance,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+  const maySwitchShared =
+    session?.role === 'admin' ||
+    (primary.data != null && primary.data === (active?.alliance_id ?? null));
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
   const [newCode, setNewCode] = useState('');
   const [idsText, setIdsText] = useState('');
@@ -455,7 +467,9 @@ export function GiftCodesPage() {
               view={runnerView(runner.data, new Date())}
               enabled={runner.data.enabled}
               busy={toggleRunner.isPending}
-              onToggle={() => toggleRunner.mutate(!runner.data?.enabled)}
+              onToggle={
+                maySwitchShared ? () => toggleRunner.mutate(!runner.data?.enabled) : undefined
+              }
             />
           )}
           {feed.data && (
@@ -482,7 +496,9 @@ export function GiftCodesPage() {
                 view={feedView(feed.data, new Date())}
                 enabled={feed.data.feed_enabled}
                 busy={toggleFeed.isPending || !feed.data.feed_ready}
-                onToggle={() => toggleFeed.mutate(!feed.data?.feed_enabled)}
+                onToggle={
+                  maySwitchShared ? () => toggleFeed.mutate(!feed.data?.feed_enabled) : undefined
+                }
               />
               {siteView && (
                 <RunnerPanel
@@ -490,7 +506,11 @@ export function GiftCodesPage() {
                   view={siteView}
                   enabled={feed.data.site_enabled === true}
                   busy={toggleSite.isPending}
-                  onToggle={() => toggleSite.mutate(feed.data?.site_enabled !== true)}
+                  onToggle={
+                    maySwitchShared
+                      ? () => toggleSite.mutate(feed.data?.site_enabled !== true)
+                      : undefined
+                  }
                 />
               )}
             </>
@@ -503,14 +523,33 @@ export function GiftCodesPage() {
               view={siteDailyView(daily.data, new Date())}
               enabled={daily.data.enabled}
               busy={toggleDaily.isPending}
-              onToggle={() => toggleDaily.mutate(!daily.data?.enabled)}
+              onToggle={
+                maySwitchShared ? () => toggleDaily.mutate(!daily.data?.enabled) : undefined
+              }
             />
           )}
         </section>
       )}
-      {runner.error && <p className="error">{runner.error.message}</p>}
-      {feed.error && <p className="error">{feed.error.message}</p>}
-      {daily.error && <p className="error">{daily.error.message}</p>}
+      {runner.error && (
+        <p className="error" role="alert">
+          {runner.error.message}
+        </p>
+      )}
+      {feed.error && (
+        <p className="error" role="alert">
+          {feed.error.message}
+        </p>
+      )}
+      {primary.error && (
+        <p className="error" role="alert">
+          {primary.error.message}
+        </p>
+      )}
+      {daily.error && (
+        <p className="error" role="alert">
+          {daily.error.message}
+        </p>
+      )}
 
       <section aria-label="Add a code" className="panel" data-tour="gift-add">
         <form className="migration-form" onSubmit={submit}>
@@ -532,12 +571,20 @@ export function GiftCodesPage() {
       </section>
 
       {notice && <p className="note">{notice}</p>}
-      {failure && <p className="error">Not done: {failure.message}</p>}
+      {failure && (
+        <p className="error" role="alert">
+          Not done: {failure.message}
+        </p>
+      )}
 
       <section aria-labelledby="gift-codes-heading" className="panel" data-tour="gift-codes">
         <h2 id="gift-codes-heading">Codes</h2>
         {codes.isPending && <p className="empty loading">Loading…</p>}
-        {codes.error && <p className="error">{codes.error.message}</p>}
+        {codes.error && (
+          <p className="error" role="alert">
+            {codes.error.message}
+          </p>
+        )}
         {codes.data && list.length === 0 && (
           <p className="empty">No codes yet. Add the first one above.</p>
         )}
@@ -649,7 +696,7 @@ export function GiftCodesPage() {
             {parsed.entries.length === 1 ? 'player' : 'players'}
           </button>
           {parsed.rejected.length > 0 && (
-            <p className="error">
+            <p className="error" role="alert">
               Not a player ID (10 to 18 digits) or a key that follows one:{' '}
               {parsed.rejected.slice(0, 5).join(', ')}
               {parsed.rejected.length > 5 ? '…' : ''}
@@ -657,7 +704,11 @@ export function GiftCodesPage() {
           )}
         </form>
         {members.isPending && <p className="empty loading">Loading…</p>}
-        {members.error && <p className="error">{members.error.message}</p>}
+        {members.error && (
+          <p className="error" role="alert">
+            {members.error.message}
+          </p>
+        )}
         {members.data && people.length === 0 && (
           <p className="empty">No roster has been read for this alliance yet.</p>
         )}
@@ -805,15 +856,18 @@ function RunnerPanel({
   view: RunnerView;
   enabled: boolean;
   busy: boolean;
-  onToggle: () => void;
+  /** Left out for a reader who may not switch it. */
+  onToggle?: (() => void) | undefined;
 }) {
   return (
     <div className="migration-bar">
       <strong>{label}</strong>
       <span className={view.kind === 'stopped' ? 'error' : 'muted'}>{view.text}</span>
-      <button type="button" disabled={busy} onClick={onToggle}>
-        {enabled ? 'Turn off' : 'Turn on'}
-      </button>
+      {onToggle && (
+        <button type="button" disabled={busy} onClick={onToggle}>
+          {enabled ? 'Turn off' : 'Turn on'}
+        </button>
+      )}
     </div>
   );
 }

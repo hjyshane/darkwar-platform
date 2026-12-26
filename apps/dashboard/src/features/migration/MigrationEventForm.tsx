@@ -116,8 +116,16 @@ export function MigrationEventForm({
           Delete migration
         </button>
       )}
-      {save.error && <p className="error">Not saved: {save.error.message}</p>}
-      {remove.error && <p className="error">Not deleted: {remove.error.message}</p>}
+      {save.error && (
+        <p className="error" role="alert">
+          Not saved: {save.error.message}
+        </p>
+      )}
+      {remove.error && (
+        <p className="error" role="alert">
+          Not deleted: {remove.error.message}
+        </p>
+      )}
     </form>
   );
 }

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { RichTitle } from '../../components/RichText';
+import { useDateFormat } from '../../lib/dates';
 import { rich, useT } from '../../lib/i18n';
 import {
   accountTabFromHash,
@@ -34,7 +35,7 @@ import { SiteDailySetting } from './SiteDailySetting';
  * leaving through `leave_alliance()` (0094). What this page adds is
  * `created_by = me`, which is a filter rather than a gate.
  */
-const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+const DATE_FORMAT = { dateStyle: 'medium', timeZone: 'UTC' } as const;
 
 type Tab = 'posts' | 'comments' | 'favourites' | 'scraps' | 'plans' | 'player' | 'account';
 
@@ -119,6 +120,11 @@ function useMine(userId: string | null) {
           .eq('user_id', userId ?? '')
           .maybeSingle(),
       ]);
+
+      // One list that failed is not an empty one.
+      for (const read of [guides, notices, comments, scrapGuides, scrapNotices, account]) {
+        if (read.error) throw new Error(read.error.message);
+      }
 
       const posts: MinePost[] = [
         ...(guides.data ?? []).map((row) => ({
@@ -238,6 +244,7 @@ function AccountTabs({
 
 export function AccountPage() {
   const t = useT();
+  const day = useDateFormat(DATE_FORMAT);
   const { data: session } = useSession();
   // `#/account/plans` is where the planner sends a reader who has just saved;
   // `#/account/gift-key` is the link officers share for the store QR (0357), and
@@ -309,7 +316,9 @@ export function AccountPage() {
       <main>
         {isPending && <p className="empty loading">{t('Loading…')}</p>}
         {error && (
-          <p className="error">{t('Could not load it: {message}', { message: error.message })}</p>
+          <p className="error" role="alert">
+            {t('Could not load it: {message}', { message: error.message })}
+          </p>
         )}
 
         {tab === 'player' && data !== undefined && data.playerId === null && (

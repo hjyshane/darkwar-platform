@@ -32,7 +32,12 @@ export function MigrationTiers() {
   });
 
   if (board.isPending) return <p className="empty loading">Loading…</p>;
-  if (board.error) return <p className="error">{board.error.message}</p>;
+  if (board.error)
+    return (
+      <p className="error" role="alert">
+        {board.error.message}
+      </p>
+    );
   if (board.data.length === 0) {
     return (
       <p className="empty">

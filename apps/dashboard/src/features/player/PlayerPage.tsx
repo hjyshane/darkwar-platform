@@ -6,7 +6,8 @@ import { FreshnessBadge } from '../../components/FreshnessBadge';
 import { StatTile } from '../../components/StatTile';
 import { isViewedAlliance } from '../../lib/activeAlliance';
 import { useRecordActivity } from '../../lib/activity';
-import { leagueLabel } from '../../lib/arenaLeague';
+import { leagueText } from '../../lib/arenaLeague';
+import { rich, useT } from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
 import { TERMS } from '../../lib/terms';
 import { useFavourites } from '../../lib/useFavourites';
@@ -18,6 +19,7 @@ import { MemberPeriodPicker } from '../roster/MemberPeriodPicker';
 import { periodFailureNote, useMemberRankPeriod } from '../roster/periodRanks';
 import { PetsSummary, SquadsSummary, VehicleSummary, useAccountState } from './AccountSummary';
 import { ComponentTrend } from './ComponentTrend';
+import { LoadFailure } from './LoadFailure';
 import { MemberHistory } from './MemberHistory';
 import {
   PlayerLocationMap,
@@ -121,6 +123,28 @@ interface PlayerDetail {
   boardRows: BoardRow[];
   arena: PlayerArenaEntry[];
   pastNames: { name: string; lastSeenAt: string }[];
+  /** Why each part could not be read; null for a part that was, or that this
+   * reader is simply not let into. Without it a failed read is
+   * indistinguishable from an answer: "no alliance", "never seen online". */
+  failures: Record<PagePart, string | null>;
+}
+
+type PagePart =
+  | 'alliance'
+  | 'presence'
+  | 'contributions'
+  | 'component'
+  | 'names'
+  | 'rank'
+  | 'growth'
+  | 'recent'
+  | 'subscription';
+
+/** What a query's error says about the page: the message, or null when there is
+ * nothing to report. 42501 is the gate turning a reader away, not a failure:
+ * the member-only blocks already have their own words for that. */
+function failureOf({ error }: { error: { message: string; code?: string } | null }): string | null {
+  return error === null || error.code === '42501' ? null : error.message || 'unknown error';
 }
 
 async function fetchPlayerArena(playerId: string): Promise<PlayerArenaEntry[]> {
@@ -303,6 +327,17 @@ async function fetchPlayer(playerId: string): Promise<PlayerDetail | null> {
     pastNames: (names.data ?? [])
       .filter((row) => row.name !== player.current_name)
       .map((row) => ({ name: row.name, lastSeenAt: row.last_seen_at })),
+    failures: {
+      alliance: failureOf(alliance),
+      presence: failureOf(presence),
+      contributions: failureOf(contributions),
+      component: failureOf(component),
+      names: failureOf(names),
+      rank: failureOf(rank),
+      growth: failureOf(growth),
+      recent: failureOf(recent),
+      subscription: failureOf(subscription),
+    },
   };
 }
 
@@ -321,6 +356,7 @@ function headerSource(data: PlayerDetail): HeaderSource {
     onlineState: data.onlineState,
     offlineSince: data.offlineSince,
     observedAt: data.observedAt,
+    presenceError: data.failures.presence,
     powerAt: data.recentGrowth?.powerAt ?? (data.power === null ? null : data.lastSeenAt),
     allianceId: data.allianceId,
     boardRows: data.boardRows,
@@ -350,6 +386,20 @@ const CONTRIBUTION_LABELS: [string, string][] = [
   ['duel_round_score', TERMS.duelRound],
 ];
 
+/** The hero and pet boards by their stored names, as this page writes them.
+ * English keys: a metric that is not here shows its own name. */
+export const BOARD_LABELS: readonly string[] = [
+  'hero power total',
+  'pet power total',
+  'hero power best',
+  'pet power best',
+  'migrate power',
+  'building power',
+  'science power',
+  'army power',
+  'mod car power',
+];
+
 type View =
   | 'growth'
   | 'heroes'
@@ -362,6 +412,7 @@ type View =
   | 'pets';
 
 export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) {
+  const t = useT();
   const [chosen, setChosen] = useState<View>('growth');
   // The player board, for the activity score (0114). Once a day regardless of
   // how many players are opened — the point is that somebody looked at the
@@ -405,14 +456,14 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
   if (isPending) {
     return (
       <main>
-        <p className="empty loading">Loading…</p>
+        <p className="empty loading">{t('Loading…')}</p>
       </main>
     );
   }
   if (error) {
     return (
       <main>
-        <p className="error">Could not load the player: {error.message}</p>
+        <p className="error">{t('Could not load the player: {error}', { error: error.message })}</p>
       </main>
     );
   }
@@ -422,7 +473,7 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
     // and capture something.
     return (
       <main>
-        <p className="empty">No player with that id. It may never have been observed.</p>
+        <p className="empty">{t('No player with that id. It may never have been observed.')}</p>
       </main>
     );
   }
@@ -439,27 +490,37 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
         });
   const shownTier = periodRank === null ? (data.rank?.computed ?? null) : periodRank.tier;
   const shownScore = periodRank === null ? (data.rank?.score ?? null) : periodRank.activity_score;
+  const { failures } = data;
+  // An officer's section, so an officer's failure: anybody else has no such
+  // section to be missing.
+  const subscriptionError =
+    session?.role === 'officer' || session?.role === 'admin' ? failures.subscription : null;
+  // The fallback tile stands in only when neither fixed baseline answered.
+  const needsRecent = data.growth?.growth1d == null && data.growth?.growth7d == null;
+  const standingErrors = [failures.rank, failures.growth, needsRecent ? failures.recent : null];
   const path = serverPath(moves.data ?? [], data.serverId);
   // One tab per block, so the page is the header and one thing rather than
   // a scroll through all of them (user 2026-10-05). A tab with nothing to
-  // show is not offered.
+  // show is not offered; one that could not be read is, and says so.
   const views: { view: View; label: string }[] = [
-    { view: 'growth', label: 'Growth' },
+    { view: 'growth', label: t('Growth') },
     ...(account.data
       ? [
-          { view: 'squads' as const, label: 'Squads' },
-          { view: 'vehicle' as const, label: 'Vehicle' },
-          { view: 'pets' as const, label: 'Pets' },
+          { view: 'squads' as const, label: t('Squads') },
+          { view: 'vehicle' as const, label: t('Vehicle') },
+          { view: 'pets' as const, label: t('Pets') },
         ]
       : []),
-    ...(data.componentPower.length > 0
-      ? [{ view: 'heroes' as const, label: 'Heroes and pets' }]
+    ...(data.componentPower.length > 0 || failures.component !== null
+      ? [{ view: 'heroes' as const, label: t('Heroes and pets') }]
       : []),
-    ...(data.arena.length > 0 ? [{ view: 'arena' as const, label: TERMS.arena }] : []),
-    ...(data.isOwnAlliance ? [{ view: 'alliance' as const, label: 'In the alliance' }] : []),
-    ...(data.pastNames.length > 0 ? [{ view: 'names' as const, label: 'Also known as' }] : []),
+    ...(data.arena.length > 0 ? [{ view: 'arena' as const, label: t(TERMS.arena) }] : []),
+    ...(data.isOwnAlliance ? [{ view: 'alliance' as const, label: t('In the alliance') }] : []),
+    ...(data.pastNames.length > 0 || failures.names !== null
+      ? [{ view: 'names' as const, label: t('Also known as') }]
+      : []),
     // Only for somebody who has moved: everyone else's single server is in the header.
-    ...(path.moved ? [{ view: 'servers' as const, label: 'Servers' }] : []),
+    ...(path.moved ? [{ view: 'servers' as const, label: t('Servers') }] : []),
   ];
   const view = views.some((entry) => entry.view === chosen) ? chosen : 'growth';
   return (
@@ -470,6 +531,11 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
             ? { id: data.allianceId, code: data.allianceCode, name: data.allianceName }
             : null
         }
+        failures={{
+          alliance: failures.alliance,
+          presence: failures.presence,
+          composition: failures.component,
+        }}
         favourite={
           signedIn && (
             <FavouriteButton
@@ -512,7 +578,7 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
        * on a player from another alliance promises something signing in
        * would not deliver — those figures do not exist for them, and never
        * will. */}
-      <nav aria-label="Player views" className="tabs subtabs" data-tour="player-views">
+      <nav aria-label={t('Player views')} className="tabs subtabs" data-tour="player-views">
         {views.map((entry) => (
           <button
             aria-current={entry.view === view ? 'page' : undefined}
@@ -529,52 +595,64 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
       {view === 'alliance' && data.isOwnAlliance && (
         <>
           <section aria-labelledby="player-contribution">
-            <h2 id="player-contribution">Contribution</h2>
-            {data.contributions === null ? (
+            <h2 id="player-contribution">{t('Contribution')}</h2>
+            {failures.contributions !== null ? (
+              <LoadFailure errors={[failures.contributions]} />
+            ) : data.contributions === null ? (
               <p className="empty">
-                Donation and duel figures are alliance-only. <a href="#/login">Sign in</a> to see
-                them.
+                {rich(t('Donation and duel figures are alliance-only. {signin} to see them.'), {
+                  signin: <a href="#/login">{t('Sign in')}</a>,
+                })}
               </p>
             ) : (
               <div className="stats">
                 {CONTRIBUTION_LABELS.map(([key, text]) => (
-                  <StatTile key={key} label={text} value={num(data.contributions?.[key])} />
+                  <StatTile key={key} label={t(text)} value={num(data.contributions?.[key])} />
                 ))}
               </div>
             )}
           </section>
 
           <section aria-labelledby="player-history">
-            <h2 id="player-history">Roster history</h2>
+            <h2 id="player-history">{t('Roster history')}</h2>
             {/* Own-or-officer (0066), which is narrower than everything else
                 on this page. The component says which of the three empty
                 cases applies rather than leaving a bare table. */}
             <MemberHistory now={now} playerId={data.playerId} />
           </section>
 
+          {subscriptionError !== null && (
+            <section aria-labelledby="player-subscriptions">
+              <h2 id="player-subscriptions">{t('Subscriptions')}</h2>
+              <LoadFailure errors={[subscriptionError]} />
+            </section>
+          )}
+
           {data.subscription !== null && (
             <section aria-labelledby="player-subscriptions">
-              <h2 id="player-subscriptions">Subscriptions</h2>
+              <h2 id="player-subscriptions">{t('Subscriptions')}</h2>
               {/* Officers and admins only, and the section is simply not here for
                   anybody else — the query returned them no row. The game reports
                   the monthly pass and the VIP ladder and nothing else about
                   spending; there is no weekly card or battle pass field to show. */}
               <div className="stats">
                 <StatTile
-                  label="Monthly pass"
+                  label={t('Monthly pass')}
                   note={
                     data.subscription.month_card_expires_at === null
                       ? undefined
-                      : `until ${data.subscription.month_card_expires_at.slice(0, 10)}`
+                      : t('until {time}', {
+                          time: data.subscription.month_card_expires_at.slice(0, 10),
+                        })
                   }
-                  value={data.subscription.month_card_expires_at === null ? 'None' : 'Active'}
+                  value={data.subscription.month_card_expires_at === null ? t('None') : t('Active')}
                 />
                 <StatTile
                   label="VIP"
                   note={
                     data.subscription.vip_expires_at === null
                       ? undefined
-                      : `until ${data.subscription.vip_expires_at.slice(0, 10)}`
+                      : t('until {time}', { time: data.subscription.vip_expires_at.slice(0, 10) })
                   }
                   value={
                     data.subscription.vip_level === null ? null : `${data.subscription.vip_level}`
@@ -589,32 +667,50 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
             </section>
           )}
 
-          {(data.rank !== null || data.growth !== null) && (
+          {(data.rank !== null ||
+            data.growth !== null ||
+            failures.rank !== null ||
+            failures.growth !== null) && (
             <section aria-labelledby="player-standing">
-              <h2 id="player-standing">Standing</h2>
+              <h2 id="player-standing">{t('[player] Standing')}</h2>
+              <LoadFailure errors={standingErrors} />
               <div className="stats">
-                <StatTile label={TERMS.rank} value={data.rank?.assigned ?? null} />
-                <StatTile
-                  label="Computed tier"
-                  note={shownScore === null ? undefined : `score ${shownScore.toFixed(1)}`}
-                  value={shownTier}
-                />
+                {/* A dash is "never observed", so a tile whose query failed is
+                    left out: the line above speaks for it. */}
+                {failures.rank === null && (
+                  <>
+                    <StatTile label={t(TERMS.rank)} value={data.rank?.assigned ?? null} />
+                    <StatTile
+                      label={t('Computed tier')}
+                      note={
+                        shownScore === null
+                          ? undefined
+                          : t('score {score}', { score: shownScore.toFixed(1) })
+                      }
+                      value={shownTier}
+                    />
+                  </>
+                )}
                 {/* Coloured, unlike the level tiles above them. A delta has a
                     direction and these three are the only tiles here that do;
                     the sign is still in the text, so the hue is reinforcement
                     rather than the message. */}
-                <StatTile
-                  label="Power 1d"
-                  note={growthNote(data.growth?.power1dAt ?? null)}
-                  tone={growthTone(data.growth?.growth1d)}
-                  value={percent(data.growth?.growth1d)}
-                />
-                <StatTile
-                  label="Power 7d"
-                  note={growthNote(data.growth?.power7dAt ?? null)}
-                  tone={growthTone(data.growth?.growth7d)}
-                  value={percent(data.growth?.growth7d)}
-                />
+                {failures.growth === null && (
+                  <>
+                    <StatTile
+                      label={t('Power 1d')}
+                      note={growthNote(data.growth?.power1dAt ?? null, t)}
+                      tone={growthTone(data.growth?.growth1d)}
+                      value={percent(data.growth?.growth1d)}
+                    />
+                    <StatTile
+                      label={t('Power 7d')}
+                      note={growthNote(data.growth?.power7dAt ?? null, t)}
+                      tone={growthTone(data.growth?.growth7d)}
+                      value={percent(data.growth?.growth7d)}
+                    />
+                  </>
+                )}
                 {/* Only when neither fixed baseline could answer. Showing all
                     three would put "grew 2% since some unspecified moment"
                     next to "grew 2% in a day" and invite reading them as the
@@ -623,10 +719,10 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
                     The gap is everyone outside our own alliance, who is
                     captured when somebody opens their profile and never on a
                     schedule. */}
-                {data.growth?.growth1d == null && data.growth?.growth7d == null && (
+                {needsRecent && failures.recent === null && (
                   <StatTile
-                    label="Since last reading"
-                    note={growthNote(data.recentGrowth?.powerPrevAt ?? null)}
+                    label={t('Since last reading')}
+                    note={growthNote(data.recentGrowth?.powerPrevAt ?? null, t)}
                     tone={growthTone(data.recentGrowth?.growthSinceLast)}
                     value={percent(data.recentGrowth?.growthSinceLast)}
                   />
@@ -652,7 +748,8 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
                       {periodFailureNote(
                         rankPeriod.error,
                         rankPeriod.ranks !== undefined,
-                        'The computed tier above is the newest period worked out instead.',
+                        t('The computed tier above is the newest period worked out instead.'),
+                        t,
                       )}
                     </p>
                   )}
@@ -671,9 +768,11 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
       {account.data && view !== 'growth' && ['squads', 'vehicle', 'pets'].includes(view) && (
         <section aria-labelledby="player-account">
           <h2 id="player-account">
-            {view === 'squads' ? 'Squads' : view === 'vehicle' ? 'Vehicle' : 'Pets'}{' '}
+            {view === 'squads' ? t('Squads') : view === 'vehicle' ? t('Vehicle') : t('Pets')}{' '}
             <span className="subtle">
-              as of the last login <FreshnessBadge capturedAt={account.data.capturedAt} now={now} />
+              {rich(t('as of the last login {age}'), {
+                age: <FreshnessBadge capturedAt={account.data.capturedAt} now={now} />,
+              })}
             </span>
           </h2>
           {view === 'squads' && <SquadsSummary state={account.data} />}
@@ -684,16 +783,18 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
 
       {view === 'growth' && (
         <section aria-labelledby="player-trend" data-tour="player-growth">
-          <h2 id="player-trend">Growth</h2>
+          <h2 id="player-trend">{t('Growth')}</h2>
           <ChartFlow>
             <PlayerTrend playerId={data.playerId} />
           </ChartFlow>
           {/* The hero and pet lines sit under the total, on the screen people
               open first: "are they still building" is the question after "how
-              strong". It was one tab away; the chart is the same one, moved. */}
-          {data.componentPower.length > 0 && (
+              strong". It was one tab away; the chart is the same one, moved.
+              Also when the page could not read the boards: the chart asks for
+              itself, and says so itself when it cannot. */}
+          {(data.componentPower.length > 0 || failures.component !== null) && (
             <>
-              <h3 id="player-component-trend">Heroes and pets over time</h3>
+              <h3 id="player-component-trend">{t('Heroes and pets over time')}</h3>
               <ChartFlow>
                 <ComponentTrend playerId={data.playerId} />
               </ChartFlow>
@@ -702,20 +803,21 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
         </section>
       )}
 
-      {view === 'heroes' && data.componentPower.length > 0 && (
+      {view === 'heroes' && (
         <section aria-labelledby="player-component">
           {/* Not "Power breakdown". These four are hero and pet boards, and their
               sum is nothing like the player's total power — a reader who took the
               old heading literally would look for the rest of the breakdown and
               find it missing. What splits total power into gear, troops, research
               and buildings is not captured; these are separate boards. */}
-          <h2 id="player-component">Heroes and pets</h2>
+          <h2 id="player-component">{t('Heroes and pets')}</h2>
+          <LoadFailure errors={[failures.component]} />
           <div className="stats">
             {data.componentPower.map((row) => (
               <StatTile
                 key={row.metric}
-                label={row.metric.replaceAll('_', ' ')}
-                note={row.rank === null ? undefined : `rank ${row.rank}`}
+                label={t(row.metric.replaceAll('_', ' '))}
+                note={row.rank === null ? undefined : t('rank {rank}', { rank: row.rank })}
                 value={num(row.power)}
               />
             ))}
@@ -726,13 +828,15 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
 
       {view === 'arena' && data.arena.length > 0 && (
         <section aria-labelledby="player-arena">
-          <h2 id="player-arena">{TERMS.arena}</h2>
+          <h2 id="player-arena">{t(TERMS.arena)}</h2>
           {data.arena.map((entry) => (
             <div key={entry.entryId}>
               <h3>
-                {leagueLabel(entry.league)}{' '}
+                {leagueText(entry.league, t)}{' '}
                 <span className="subtle">
-                  Week {new Date(entry.weekStart).toISOString().slice(0, 10)}
+                  {t('Week {date}', {
+                    date: new Date(entry.weekStart).toISOString().slice(0, 10),
+                  })}
                 </span>{' '}
                 {/* The board is captured weekly, so it is stale by design for
                     most of the week. It says when rather than hiding — the
@@ -740,14 +844,14 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
                 <FreshnessBadge capturedAt={entry.capturedAt} now={now} />
               </h3>
               <div className="stats">
-                <StatTile label={TERMS.rank} value={num(entry.rank)} />
-                <StatTile label={TERMS.score} value={num(entry.score)} />
-                <StatTile label={TERMS.defensePower} value={num(entry.defensePower)} />
+                <StatTile label={t(TERMS.rank)} value={num(entry.rank)} />
+                <StatTile label={t(TERMS.score)} value={num(entry.score)} />
+                <StatTile label={t(TERMS.defensePower)} value={num(entry.defensePower)} />
               </div>
               {entry.lineup.length === 0 ? (
                 // An entry with no `army` is not an entry with an empty
                 // defence — the payload simply carried no lineup.
-                <p className="empty">No lineup was captured with this entry.</p>
+                <p className="empty">{t('No lineup was captured with this entry.')}</p>
               ) : (
                 <>
                   <LineupLegend />
@@ -765,14 +869,15 @@ export function PlayerPage({ playerId, now }: { playerId: string; now?: Date }) 
 
       {view === 'servers' && path.moved && (
         <section aria-labelledby="player-servers">
-          <h2 id="player-servers">Servers</h2>
+          <h2 id="player-servers">{t('Servers')}</h2>
           <ServerHistory path={path} />
         </section>
       )}
 
-      {view === 'names' && data.pastNames.length > 0 && (
+      {view === 'names' && (
         <section aria-labelledby="player-names">
-          <h2 id="player-names">Also known as</h2>
+          <h2 id="player-names">{t('Also known as')}</h2>
+          <LoadFailure errors={[failures.names]} />
           {/* The reason player_names exists: a name is not an identity, and
               someone looking for a player who renamed has nothing else. */}
           <p>

@@ -22,7 +22,12 @@ export function MigrationServerStats() {
   });
 
   if (stats.isPending) return <p className="empty loading">Loading…</p>;
-  if (stats.error) return <p className="error">{stats.error.message}</p>;
+  if (stats.error)
+    return (
+      <p className="error" role="alert">
+        {stats.error.message}
+      </p>
+    );
   const rows = stats.data;
   const read = rows.filter((r) => r.captured_at !== null).length;
   if (read === 0) {

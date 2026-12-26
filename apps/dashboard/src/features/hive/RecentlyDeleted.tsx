@@ -5,7 +5,8 @@
 // hides a deleted plan from them is the same one that shows it to officers.
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { rich, useT } from '../../lib/i18n';
+import { dateFormat } from '../../lib/dateFormat';
+import { rich, useLanguage, useT } from '../../lib/i18n';
 import { readZone } from '../../lib/timezone';
 import { type Formation, restoreFormation } from './hiveFormations';
 import { KEEP_DELETED_DAYS, keptUntil, whenText } from './hiveSafety';
@@ -33,7 +34,8 @@ export function RecentlyDeleted({
   const t = useT();
   const restore = useRestore(onRestored);
   // In the reader's chosen clock, like every other date on the hive screens.
-  const day = new Intl.DateTimeFormat('en-GB', {
+  const { language } = useLanguage();
+  const day = dateFormat(language, {
     day: 'numeric',
     month: 'short',
     timeZone: readZone(),
@@ -80,7 +82,11 @@ export function RecentlyDeleted({
           </li>
         ))}
       </ul>
-      {restore.error && <p className="error">{(restore.error as Error).message}</p>}
+      {restore.error && (
+        <p className="error" role="alert">
+          {(restore.error as Error).message}
+        </p>
+      )}
     </details>
   );
 }
@@ -93,6 +99,7 @@ export function RecentlyDeleted({
  * it was deleted can be saved as soon as it is back. */
 export function DeletedUnderYou({ formation }: { formation: Formation }) {
   const t = useT();
+  const { language } = useLanguage();
   const restore = useRestore(() => undefined);
   return (
     <div className="hive-conflict" role="alert">
@@ -105,7 +112,7 @@ export function DeletedUnderYou({ formation }: { formation: Formation }) {
               {
                 by: <strong>{formation.deletedByName ?? t('Someone')}</strong>,
                 name: formation.name,
-                time: whenText(formation.deletedAt, readZone(), new Date()),
+                time: whenText(formation.deletedAt, readZone(), new Date(), language),
               },
             )
           : rich(
@@ -127,7 +134,11 @@ export function DeletedUnderYou({ formation }: { formation: Formation }) {
           {restore.isPending ? t('Restoring…') : t('Restore it')}
         </button>
       </p>
-      {restore.error && <p className="error">{(restore.error as Error).message}</p>}
+      {restore.error && (
+        <p className="error" role="alert">
+          {(restore.error as Error).message}
+        </p>
+      )}
     </div>
   );
 }

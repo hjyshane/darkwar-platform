@@ -73,7 +73,12 @@ function Box({ box }: { box: 'in' | 'out' }) {
     );
   }, [ids, client]);
 
-  if (error) return <p className="error">{error.message}</p>;
+  if (error)
+    return (
+      <p className="error" role="alert">
+        {error.message}
+      </p>
+    );
   if (data === undefined) return <p className="empty loading">{t('Loading…')}</p>;
   if (data.length === 0) return <p className="empty">{t('No messages in the last 30 days.')}</p>;
   return (

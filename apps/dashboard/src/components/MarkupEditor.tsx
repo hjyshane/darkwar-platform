@@ -431,7 +431,11 @@ export function MarkupEditor({
           </div>
         )}
       </div>
-      {uploadError !== null && <p className="error">{uploadError}</p>}
+      {uploadError !== null && (
+        <p className="error" role="alert">
+          {uploadError}
+        </p>
+      )}
       {/* Said at the point of upload rather than in a runbook nobody writing a
           guide will read. It said "pictures are public" until 0083 closed the
           bucket — a claim to 94 people about where their screenshots end up has to

@@ -64,7 +64,11 @@ function RemoveBoard({ board, onDone }: { board: AlarmBoard; onDone: () => void 
           </button>
         )}
       </div>
-      {problem !== null && <p className="error">{problem}</p>}
+      {problem !== null && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
     </>
   );
 }
@@ -215,7 +219,11 @@ export function AlarmBoardEditor({ board, boards, channels, onDone }: AlarmBoard
         entry's times, in each member's own zone.
       </p>
 
-      {problem !== null && <p className="error">{problem}</p>}
+      {problem !== null && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
       <div className="alarm-actions">
         <button
           disabled={save.isPending || savePing.isPending || badRole}

@@ -44,6 +44,7 @@ export function SeasonBuildingTable({ grid, floors }: SeasonBuildingTableProps) 
     { key: 'name', direction: 'asc' },
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a newer capture restarts the clock taken inside
   const columns = useMemo<Column<MemberBuildings>[]>(() => {
     // ONE CLOCK FOR THE WHOLE GRID, taken here rather than per cell: two
     // cells rendered either side of a threshold would otherwise disagree

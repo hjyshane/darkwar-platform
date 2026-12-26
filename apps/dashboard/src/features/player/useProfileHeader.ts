@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useT } from '../../lib/i18n';
 import type { BoardRow } from './composition';
 import { fetchHistoryWindow, retentionWindowDays } from './deltaWindow';
 import { type HeaderModel, type HeaderPlayer, buildHeaderModel } from './headerModel';
@@ -32,6 +33,7 @@ export function useProfileHeader(
   source: HeaderSource | null,
   now?: Date,
 ): HeaderModel | null {
+  const t = useT();
   const rank = useServerRank(playerId);
   const location = usePlayerLocation(playerId);
   const windowDays = retentionWindowDays(source?.isOwnAlliance ?? false);
@@ -50,14 +52,18 @@ export function useProfileHeader(
   });
 
   if (source === null) return null;
-  return buildHeaderModel({
-    player: source,
-    rank: rank.data ?? null,
-    location: location.data ?? null,
-    boardRows: source.boardRows,
-    history: history.data ?? [],
-    firstSeenInAlliance: firstSeen.data ?? null,
-    arena: source.arena,
-    now: now ?? new Date(),
-  });
+  return buildHeaderModel(
+    {
+      player: source,
+      rank: rank.data ?? null,
+      location: location.data ?? null,
+      locationError: location.error?.message ?? null,
+      boardRows: source.boardRows,
+      history: history.data ?? [],
+      firstSeenInAlliance: firstSeen.data ?? null,
+      arena: source.arena,
+      now: now ?? new Date(),
+    },
+    t,
+  );
 }

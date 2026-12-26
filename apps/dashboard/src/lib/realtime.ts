@@ -163,3 +163,29 @@ export function subscribeDataChanges(
     void client.removeChannel(channel);
   };
 }
+
+const BATCH_MS = 2_000;
+
+/** Gather the keys that changed and refetch each once per `ms`. One capture
+ * writes many tables and says so table by table; answering each at once asked
+ * for the same screen several times over. */
+export function batchKeys(
+  refetch: (key: string[]) => void,
+  ms: number = BATCH_MS,
+): { add: (keys: ReadonlyArray<readonly string[]>) => void; stop: () => void } {
+  const waiting = new Map<string, string[]>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return {
+    add: (keys) => {
+      for (const key of keys) waiting.set(JSON.stringify(key), [...key]);
+      if (waiting.size === 0 || timer !== undefined) return;
+      timer = setTimeout(() => {
+        const due = [...waiting.values()];
+        waiting.clear();
+        timer = undefined;
+        for (const key of due) refetch(key);
+      }, ms);
+    },
+    stop: () => clearTimeout(timer),
+  };
+}

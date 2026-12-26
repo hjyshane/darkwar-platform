@@ -5,6 +5,7 @@ import { FavouritesFilter } from '../../components/FavouritesFilter';
 import { TableSearch } from '../../components/TableSearch';
 import { BarCell } from '../../components/ui/BarCell';
 import { RankMedal } from '../../components/ui/RankMedal';
+import { useT } from '../../lib/i18n';
 import { playerHash } from '../../lib/route';
 import type { ColumnSpec } from '../../lib/tableLayout';
 import { TERMS } from '../../lib/terms';
@@ -56,6 +57,7 @@ export function ServerPlayerTable({
   rows: ServerPlayerRow[];
   serverId: number;
 }) {
+  const t = useT();
   const { signedIn, isFavourite, toggle, count } = useFavourites();
   const [starredOnly, setStarredOnly] = useState(false);
   const visible = useMemo(
@@ -78,14 +80,14 @@ export function ServerPlayerTable({
     () => [
       {
         id: 'rank',
-        label: TERMS.rank,
+        label: t(TERMS.rank),
         sortKey: 'rank',
         numeric: true,
         cell: (row) => <RankMedal rank={row.rank} />,
       },
       {
         id: 'name',
-        label: TERMS.name,
+        label: t(TERMS.name),
         sortKey: 'name',
         className: 'label',
         // Pinned left and the only thing telling one row of figures from
@@ -108,7 +110,7 @@ export function ServerPlayerTable({
       },
       {
         id: 'power',
-        label: TERMS.power,
+        label: t(TERMS.power),
         sortKey: 'power',
         numeric: true,
         cell: (row) => (
@@ -120,7 +122,7 @@ export function ServerPlayerTable({
       },
       {
         id: 'kills',
-        label: TERMS.kills,
+        label: t(TERMS.kills),
         sortKey: 'kills',
         numeric: true,
         cell: (row) => (
@@ -131,17 +133,19 @@ export function ServerPlayerTable({
         ),
       },
     ],
-    [signedIn, isFavourite, toggle, maxPower, maxKills],
+    [signedIn, isFavourite, toggle, maxPower, maxKills, t],
   );
 
   if (rows.length === 0) {
-    return <p className="empty">No player seen on server {serverId} yet.</p>;
+    return (
+      <p className="empty">{t('No player seen on server {server} yet.', { server: serverId })}</p>
+    );
   }
   return (
     <>
       <TableSearch
-        label="Search players"
-        unit="players"
+        label={t('Search players')}
+        unit={t('players')}
         onChange={setQuery}
         shown={shown}
         total={total}
@@ -163,7 +167,7 @@ export function ServerPlayerTable({
         sort={sort}
         tableId={TABLE_ID}
       />
-      {view.length === 0 && <p className="empty">No player matches “{query}”.</p>}
+      {view.length === 0 && <p className="empty">{t('No player matches “{query}”.', { query })}</p>}
     </>
   );
 }

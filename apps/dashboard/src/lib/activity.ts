@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
+import { fetchAllPages } from './fetchAllPages';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 
@@ -109,27 +110,29 @@ export function useActivityTotals(range: ActivityRange) {
   return useQuery({
     queryKey: ['activity-scores', range.from, range.to],
     queryFn: async (): Promise<ActivityTotal[]> => {
-      let daily = supabase
-        .from('activity_daily')
-        .select(
-          'user_id, day, login_days, server_days, alliance_days, player_days, comment_count, points',
-        );
-      // Applied as bounds rather than as a single `between`, so either end can
-      // be left open — "since the first of the month" is a range too.
-      if (range.from !== null) {
-        daily = daily.gte('day', range.from);
-      }
-      if (range.to !== null) {
-        daily = daily.lte('day', range.to);
-      }
+      const daily = () => {
+        let query = supabase
+          .from('activity_daily')
+          .select(
+            'user_id, day, login_days, server_days, alliance_days, player_days, comment_count, points',
+          );
+        // Applied as bounds rather than as a single `between`, so either end can
+        // be left open — "since the first of the month" is a range too.
+        if (range.from !== null) {
+          query = query.gte('day', range.from);
+        }
+        if (range.to !== null) {
+          query = query.lte('day', range.to);
+        }
+        return query.order('day').order('user_id');
+      };
 
+      // A row per member per day: past 1,000 of them one request is cut short,
+      // and the scores came out low with nothing said.
       const [days, members] = await Promise.all([
-        daily,
+        fetchAllPages((from, to) => daily().range(from, to)),
         supabase.from('activity_members').select('user_id, display_name'),
       ]);
-      if (days.error) {
-        throw new Error(`activity query failed: ${days.error.message}`);
-      }
       if (members.error) {
         throw new Error(`activity members query failed: ${members.error.message}`);
       }
@@ -139,7 +142,7 @@ export function useActivityTotals(range: ActivityRange) {
           userId: String(row.user_id),
           displayName: (row.display_name as string | null) ?? null,
         })),
-        (days.data ?? []).map((row) => ({
+        days.map((row) => ({
           userId: String(row.user_id),
           day: String(row.day),
           loginDays: Number(row.login_days ?? 0),

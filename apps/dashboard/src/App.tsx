@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import { useEffect, useSyncExternalStore } from 'react';
 import { AllianceSwitcher } from './components/AllianceSwitcher';
 import { EditModeToggle } from './components/EditModeToggle';
+import { FavouriteProblem } from './components/FavouriteProblem';
 import { LanguagePicker } from './components/LanguagePicker';
 import { RefreshButton } from './components/RefreshButton';
 import { ReplyAlerts } from './components/ReplyAlerts';
@@ -24,7 +25,7 @@ import { communityMayOpen } from './lib/communityAccess';
 import { EditModeProvider } from './lib/editMode';
 import { LanguageProvider, useT } from './lib/i18n';
 import { Loading, PageSlot } from './lib/lazyPage';
-import { queryKeysForTopic, subscribeDataChanges } from './lib/realtime';
+import { batchKeys, queryKeysForTopic, subscribeDataChanges } from './lib/realtime';
 import { useReplyAlerts } from './lib/replyAlerts';
 import { rememberReturnTo } from './lib/returnTo';
 import {
@@ -44,15 +45,16 @@ import { RoutePage } from './pages';
 
 function DataChangeSubscriber() {
   const queryClient = useQueryClient();
-  useEffect(
-    () =>
-      subscribeDataChanges(supabase, (topic) => {
-        for (const queryKey of queryKeysForTopic(topic)) {
-          void queryClient.invalidateQueries({ queryKey: [...queryKey] });
-        }
-      }),
-    [queryClient],
-  );
+  useEffect(() => {
+    const changes = batchKeys((queryKey) => void queryClient.invalidateQueries({ queryKey }));
+    const unsubscribe = subscribeDataChanges(supabase, (topic) =>
+      changes.add(queryKeysForTopic(topic)),
+    );
+    return () => {
+      changes.stop();
+      unsubscribe();
+    };
+  }, [queryClient]);
   // Signing in or out changes which JWT the queries carry, and therefore
   // what RLS lets them see — every cached answer is stale at that moment.
   // Coming back to the tab also says SIGNED_IN; see authRefetch.ts.
@@ -129,12 +131,13 @@ function subscribeHash(onChange: () => void) {
  * "no". */
 function RankingBoards({ route }: { route: Route }) {
   const mayViewArena = useMayView('arena.view');
+  const t = useT();
   const tabs = RANKING_TABS.filter((tab) => tab.route !== 'arena' || mayViewArena === true);
   if (!isRankingRoute(route) || tabs.length < 2) {
     return null;
   }
   return (
-    <nav aria-label="Board" className="tabs subtabs" data-tour="ranking-boards">
+    <nav aria-label={t('Board')} className="tabs subtabs" data-tour="ranking-boards">
       {tabs.map((tab) => (
         <a
           key={tab.hash}
@@ -142,7 +145,7 @@ function RankingBoards({ route }: { route: Route }) {
           className="tab"
           href={tab.hash}
         >
-          {tab.label}
+          {t(tab.label)}
         </a>
       ))}
     </nav>
@@ -242,10 +245,13 @@ function Shell({
   // Inside the provider, because it is a query. Undefined means "not
   // answered yet" and must not be read as "not a member" — flashing the
   // wall at a member on every load would be worse than a beat of Loading.
-  const { data: session, isPending } = useSession();
+  const { data: session, isPending, error: sessionError, refetch: askAgain } = useSession();
+  const t = useT();
   const isMember = session !== undefined && MEMBER_ROLES.has(session.role);
   const isCommunity = session?.role === 'community';
-  const walled = !standalone && !isPending && !isMember;
+  // Asked and not told: neither a member nor somebody to send to sign in.
+  const unknown = session === undefined && sessionError !== null;
+  const walled = !standalone && !isPending && !unknown && !isMember;
   // A member or officer with no character linked sees the picker in place of
   // every page but sign-in and the legal two (lib/characterGate.ts).
   const mustPick = mustPickCharacter(session);
@@ -311,6 +317,18 @@ function Shell({
   // join-code box in front of them.
   const page = walled ? (
     <LoginPage />
+  ) : unknown && !standalone ? (
+    <main>
+      <p className="error" role="alert">
+        {t('Could not check your account: {error}', { error: sessionError.message })}
+      </p>
+      <p className="row">
+        <button onClick={() => void askAgain()} type="button">
+          {t('Try again')}
+        </button>
+        <a href="#/login">{t('Sign in')}</a>
+      </p>
+    </main>
   ) : isPending && !standalone ? (
     <main>
       <Loading />
@@ -322,11 +340,12 @@ function Shell({
     // server pages the ranking rows link to (they list our roster).
     <main>
       <section aria-labelledby="community-closed-heading">
-        <h2 id="community-closed-heading">Not available</h2>
+        <h2 id="community-closed-heading">{t('Not available')}</h2>
         <p className="empty">
-          This page is for alliance members. Your account can open the overview, rankings,
-          migration, map, calculator, game calendar, event guide and shop value, and other
-          alliances' and players' pages. <a href="#/">Back to the overview</a>
+          {t(
+            "This page is for alliance members. Your account can open the overview, rankings, migration, map, calculator, game calendar, event guide and shop value, and other alliances' and players' pages.",
+          )}{' '}
+          <a href="#/">{t('Back to the overview')}</a>
         </p>
       </section>
     </main>
@@ -350,6 +369,7 @@ function Shell({
           {/* Above whatever screen the reader came for, because the whole problem
               it solves is that the answer is somewhere they are not (0117). */}
           <ReplyAlerts />
+          <FavouriteProblem />
           {route !== 'messages' && <MessagesBanner />}
           {/* A key the Gift Center refused: the member's codes wait until they
               link again, and only this tells them so wherever they are (0357). */}

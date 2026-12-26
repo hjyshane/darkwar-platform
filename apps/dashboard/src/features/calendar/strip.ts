@@ -6,7 +6,7 @@
 // window to be inside. `arrange` already draws those lines.
 
 import type { StripCell } from '../../components/Strip';
-import { type Translate, english } from '../../lib/i18n/core';
+import { type Language, type Translate, english } from '../../lib/i18n/core';
 import { type CalendarEvent, STANDING_AFTER_MS, arrange, labelOf, serverWhen, until } from './data';
 
 const plain = new Intl.NumberFormat('en');
@@ -16,6 +16,7 @@ export function calendarStrip(
   now: Date,
   t: Translate = english,
   standingMs: number = STANDING_AFTER_MS,
+  language: Language = 'en',
 ): StripCell[] {
   const { live, upcoming } = arrange(events, now, standingMs);
   const endsNext = live[0];
@@ -40,7 +41,7 @@ export function calendarStrip(
       note:
         startsNext?.starts_at == null
           ? undefined
-          : `${serverWhen(startsNext.starts_at, now)} \u00b7 ${t('in {time}', { time: until(startsNext.starts_at, now, t) })}`,
+          : `${serverWhen(startsNext.starts_at, now, language)} \u00b7 ${t('in {time}', { time: until(startsNext.starts_at, now, t) })}`,
     },
     {
       label: t('Announced ahead'),

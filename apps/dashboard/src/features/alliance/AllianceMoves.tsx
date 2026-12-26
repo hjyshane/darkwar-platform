@@ -4,6 +4,8 @@ import { Pager } from '../../components/Pager';
 import { Led, type LedTone } from '../../components/console/Led';
 import { compactNumber } from '../../lib/compactNumber';
 import { formatAge } from '../../lib/freshness';
+import { type Translate, useT } from '../../lib/i18n';
+import { english } from '../../lib/i18n/core';
 import { PAGE_SIZE, pageOf } from '../../lib/pagination';
 import { allianceHash, playerHash } from '../../lib/route';
 import {
@@ -24,45 +26,54 @@ const compact = compactNumber(1);
 export const MOVES_PAGE_SIZE = PAGE_SIZE;
 const RECENT = 5;
 
-const DIRECTION: Record<string, { tone: LedTone; label: string }> = {
-  in: { tone: 'ok', label: 'In' },
-  out: { tone: 'bad', label: 'Out' },
-  relocated: { tone: 'neutral', label: 'Relocated' },
-};
+const DIRECTION_TONE: Record<string, LedTone> = { in: 'ok', out: 'bad', relocated: 'neutral' };
+
+/** Which way a move went. One the database adds later shows as it is stored. */
+function directionLabel(direction: string, t: Translate): string {
+  switch (direction) {
+    case 'in':
+      return t('[moves] In');
+    case 'out':
+      return t('[moves] Out');
+    case 'relocated':
+      return t('Relocated');
+    default:
+      return direction;
+  }
+}
 
 /** What to say when there is nothing. The RPC decides who sees which feed and
  * returns no rows either way, so the page cannot tell "nobody moved" from "not
  * yours to read" for one of our alliances; it says who the feed is for instead
  * of claiming the first. */
-export function movesEmptyText(ownAlliance: boolean): string {
+export function movesEmptyText(ownAlliance: boolean, t: Translate = english): string {
   return ownAlliance
-    ? 'Nothing to show. For one of our alliances this feed is for its members, officers and admins.'
-    : `No moves observed in the last ${MOVES_WINDOW_DAYS} days.`;
+    ? t(
+        'Nothing to show. For one of our alliances this feed is for its members, officers and admins.',
+      )
+    : t('No moves observed in the last {days} days.', { days: MOVES_WINDOW_DAYS });
 }
 
 /** One row per move, newest first as given. */
 export function MovesTable({ rows, now }: { rows: readonly AllianceMove[]; now: Date }) {
+  const t = useT();
   return (
     <div className="table-wrap">
       <table>
         <thead>
           <tr>
             <th className="label" scope="col">
-              Player
+              {t('Player')}
             </th>
-            <th scope="col">Move</th>
-            <th scope="col">From / to</th>
-            <th scope="col">Power then</th>
-            <th scope="col">Observed</th>
+            <th scope="col">{t('[moves] Move')}</th>
+            <th scope="col">{t('From / to')}</th>
+            <th scope="col">{t('Power then')}</th>
+            <th scope="col">{t('Observed')}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => {
-            const direction = DIRECTION[row.direction] ?? {
-              tone: 'neutral' as const,
-              label: row.direction,
-            };
-            const other = otherAllianceLabel(row);
+            const other = otherAllianceLabel(row, t);
             // Null at runtime for "no alliance" and for an alliance we have
             // not catalogued, whatever the generated type says.
             const otherId = row.other_alliance_id as string | null;
@@ -73,11 +84,13 @@ export function MovesTable({ rows, now }: { rows: readonly AllianceMove[]; now: 
                   <a href={playerHash(row.player_id)}>{row.player_name ?? '—'}</a>
                 </td>
                 <td>
-                  <Led tone={direction.tone}>{direction.label}</Led>
+                  <Led tone={DIRECTION_TONE[row.direction] ?? 'neutral'}>
+                    {directionLabel(row.direction, t)}
+                  </Led>
                 </td>
                 <td>{otherId === null ? other : <a href={allianceHash(otherId)}>{other}</a>}</td>
                 <td>{power === null ? '—' : compact.format(power)}</td>
-                <td title={row.observed_at}>{formatAge(row.observed_at, now)}</td>
+                <td title={row.observed_at}>{formatAge(row.observed_at, now, t)}</td>
               </tr>
             );
           })}
@@ -88,12 +101,7 @@ export function MovesTable({ rows, now }: { rows: readonly AllianceMove[]; now: 
 }
 
 type Filter = MoveDirection | 'all';
-const FILTERS: ReadonlyArray<{ id: Filter; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'in', label: 'In' },
-  { id: 'out', label: 'Out' },
-  { id: 'relocated', label: 'Relocated' },
-];
+const FILTERS: readonly Filter[] = ['all', 'in', 'out', 'relocated'];
 
 /** The whole feed: direction filter, twenty to a page, and the caveat that a
  * move is only ever seen the next time we observe the player. */
@@ -106,52 +114,55 @@ export function MovesFeed({
   ownAlliance: boolean;
   now: Date;
 }) {
+  const t = useT();
   const [filter, setFilter] = useState<Filter>('all');
   const [page, setPage] = useState(1);
   if (rows.length === 0) {
     return (
-      <section aria-label="Moves" className="alliance-panel">
-        <h2>Moves · last {MOVES_WINDOW_DAYS} days</h2>
-        <p className="empty">{movesEmptyText(ownAlliance)}</p>
+      <section aria-label={t('[alliance] Moves')} className="alliance-panel">
+        <h2>{t('Moves · last {days} days', { days: MOVES_WINDOW_DAYS })}</h2>
+        <p className="empty">{movesEmptyText(ownAlliance, t)}</p>
       </section>
     );
   }
   // Relocated is rare (a whole alliance changing server), so the chip only
   // appears when there is one to find.
   const offered = FILTERS.filter(
-    (entry) => entry.id !== 'relocated' || rows.some((row) => row.direction === 'relocated'),
+    (id) => id !== 'relocated' || rows.some((row) => row.direction === 'relocated'),
   );
   const shown = filterMoves(newestMoves(rows, rows.length), filter);
   const at = pageOf(shown.length, page, MOVES_PAGE_SIZE);
   return (
-    <section aria-label="Moves" className="alliance-panel">
-      <h2>Moves · last {MOVES_WINDOW_DAYS} days</h2>
+    <section aria-label={t('[alliance] Moves')} className="alliance-panel">
+      <h2>{t('Moves · last {days} days', { days: MOVES_WINDOW_DAYS })}</h2>
       <div className="moves-toolbar">
-        {offered.map((entry) => (
+        {offered.map((id) => (
           <button
-            aria-pressed={entry.id === filter}
+            aria-pressed={id === filter}
             className="filter-chip"
-            key={entry.id}
+            key={id}
             onClick={() => {
-              setFilter(entry.id);
+              setFilter(id);
               setPage(1);
             }}
             type="button"
           >
-            {entry.label}
+            {id === 'all' ? t('All') : directionLabel(id, t)}
           </button>
         ))}
         <span className="moves-count">
-          {shown.length} {shown.length === 1 ? 'move' : 'moves'}
+          {shown.length === 1
+            ? t('{count} move', { count: shown.length })
+            : t('{count} moves', { count: shown.length })}
         </span>
       </div>
       {shown.length === 0 ? (
-        <p className="empty">No moves of that kind in the window.</p>
+        <p className="empty">{t('No moves of that kind in the window.')}</p>
       ) : (
         <MovesTable now={now} rows={shown.slice(at.from, at.to + 1)} />
       )}
       <Pager onGo={setPage} page={at.page} pageCount={at.pageCount} />
-      <p className="alliance-panel-foot">{MOVES_CAVEAT}</p>
+      <p className="alliance-panel-foot">{t(MOVES_CAVEAT)}</p>
     </section>
   );
 }
@@ -168,17 +179,21 @@ export function RecentMovesView({
   allianceId: string;
   now: Date;
 }) {
+  const t = useT();
   return (
-    <section aria-label="Recent moves" className="alliance-panel">
-      <h2>Recent moves</h2>
+    <section aria-label={t('Recent moves')} className="alliance-panel">
+      <h2>{t('Recent moves')}</h2>
       {rows.length === 0 ? (
-        <p className="empty">{movesEmptyText(ownAlliance)}</p>
+        <p className="empty">{movesEmptyText(ownAlliance, t)}</p>
       ) : (
         <>
           <MovesTable now={now} rows={newestMoves(rows, RECENT)} />
           <p className="alliance-panel-foot">
             <a href={allianceHash(allianceId, 'moves')}>
-              All {rows.length} in the last {MOVES_WINDOW_DAYS} days
+              {t('All {count} in the last {days} days', {
+                count: rows.length,
+                days: MOVES_WINDOW_DAYS,
+              })}
             </a>
           </p>
         </>
@@ -205,16 +220,19 @@ interface MovesProps {
 }
 
 export function RecentMoves({ allianceId, ownAlliance, now }: MovesProps) {
+  const t = useT();
   const at = now ?? new Date();
   const { data, error, isPending } = useMoves(allianceId, at);
   if (isPending || error) {
     return (
-      <section aria-label="Recent moves" className="alliance-panel">
-        <h2>Recent moves</h2>
+      <section aria-label={t('Recent moves')} className="alliance-panel">
+        <h2>{t('Recent moves')}</h2>
         {isPending ? (
-          <p className="empty loading">Loading…</p>
+          <p className="empty loading">{t('Loading…')}</p>
         ) : (
-          <p className="error">Could not load moves: {error.message}</p>
+          <p className="error" role="alert">
+            {t('Could not load moves: {error}', { error: error.message })}
+          </p>
         )}
       </section>
     );
@@ -223,16 +241,19 @@ export function RecentMoves({ allianceId, ownAlliance, now }: MovesProps) {
 }
 
 export function MovesTab({ allianceId, ownAlliance, now }: MovesProps) {
+  const t = useT();
   const at = now ?? new Date();
   const { data, error, isPending } = useMoves(allianceId, at);
   if (isPending || error) {
     return (
-      <section aria-label="Moves" className="alliance-panel">
-        <h2>Moves · last {MOVES_WINDOW_DAYS} days</h2>
+      <section aria-label={t('[alliance] Moves')} className="alliance-panel">
+        <h2>{t('Moves · last {days} days', { days: MOVES_WINDOW_DAYS })}</h2>
         {isPending ? (
-          <p className="empty loading">Loading…</p>
+          <p className="empty loading">{t('Loading…')}</p>
         ) : (
-          <p className="error">Could not load moves: {error.message}</p>
+          <p className="error" role="alert">
+            {t('Could not load moves: {error}', { error: error.message })}
+          </p>
         )}
       </section>
     );

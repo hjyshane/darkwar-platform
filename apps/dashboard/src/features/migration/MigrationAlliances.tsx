@@ -36,7 +36,12 @@ export function MigrationAlliances({ eventId }: { eventId: string }) {
   });
 
   if (alliances.isPending) return <p className="empty loading">Loading…</p>;
-  if (alliances.error) return <p className="error">{alliances.error.message}</p>;
+  if (alliances.error)
+    return (
+      <p className="error" role="alert">
+        {alliances.error.message}
+      </p>
+    );
 
   const rows = rostersOnly ? alliances.data.filter(hasRoster) : alliances.data;
   return (

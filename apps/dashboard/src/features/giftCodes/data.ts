@@ -357,6 +357,15 @@ export async function setGiftSiteFeed(enabled: boolean): Promise<void> {
   }
 }
 
+/** The alliance whose officers hold the switches every alliance shares (0453). */
+export async function fetchPrimaryAlliance(): Promise<string | null> {
+  const { data, error } = await supabase.rpc('primary_own_alliance');
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data ?? null;
+}
+
 /** The store's daily reward reader (0372-0375), from `site_daily_status`. One
  * switch for the whole site; `players` counts the opted-in characters of the
  * alliance on screen, the last run's counts are every alliance's together.

@@ -287,7 +287,7 @@ export function OverviewPanel({ now }: { now?: Date }) {
 
       {isPending && <p className="empty loading">{t('Loading…')}</p>}
       {error && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the summary: {message}', { message: error.message })}
         </p>
       )}

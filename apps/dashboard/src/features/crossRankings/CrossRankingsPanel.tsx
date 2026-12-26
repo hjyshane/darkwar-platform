@@ -138,7 +138,11 @@ function RemoteBoard({
         value={server}
       />
       {isPending && <p className="empty loading">Loading…</p>}
-      {error && <p className="error">Could not load ranking: {error.message}</p>}
+      {error && (
+        <p className="error" role="alert">
+          Could not load ranking: {error.message}
+        </p>
+      )}
       {data && (
         <CrossRankingTable
           board={board}
@@ -188,7 +192,11 @@ function LocalBoard({ board, tabs }: { board: Board; tabs: ReactNode }) {
     >
       <ServerSelect onChange={setChosenServer} servers={servers} value={server} />
       {isPending && <p className="empty loading">Loading…</p>}
-      {error && <p className="error">Could not load ranking: {error.message}</p>}
+      {error && (
+        <p className="error" role="alert">
+          Could not load ranking: {error.message}
+        </p>
+      )}
       {shown && <CrossRankingTable board={board} key={server ?? 'all'} rows={shown} />}
     </BoardShell>
   );

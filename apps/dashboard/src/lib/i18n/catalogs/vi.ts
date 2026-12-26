@@ -2594,8 +2594,6 @@ export const vi: Catalog = {
     'Cho phép một nhân vật đăng nhập vào tài khoản này bằng cách quét QR trong Dark War, không cần mật khẩu. Chỉ bật cho nhân vật không ai khác chơi: ai mở được nhân vật đó trong trò chơi cũng sẽ mở được tài khoản này.',
   'Made with the game: it signs in with the game, always.':
     'Tạo bằng trò chơi: luôn đăng nhập bằng trò chơi.',
-  'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
-    'Nhân vật chính tự bật khi bạn liên kết khóa Gift Center của nó hoặc một sĩ quan phê duyệt; trước đó, hãy bật tại đây. Đã tắt thì vẫn tắt.',
   'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
     'Liên kết đó không thể đăng nhập cho bạn ở đây. Nó chỉ dùng được một lần, trong trình duyệt mà bạn đã yêu cầu. Nếu bạn đang xác nhận email thì đã xong: hãy đăng nhập bên dưới.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
@@ -4033,4 +4031,418 @@ export const vi: Catalog = {
   '[capture] View as': 'Xem các bước của',
   'Save first to make this plan live.': 'Hãy lưu trước khi công bố kế hoạch này.',
   '[capture] Next': 'Tiếp theo',
+  // The member screens and the review of 2026-12-26.
+  Board: 'Bảng',
+  'Could not check your account: {error}': 'Không kiểm tra được tài khoản của bạn: {error}',
+  'Not available': 'Không khả dụng',
+  "This page is for alliance members. Your account can open the overview, rankings, migration, map, calculator, game calendar, event guide and shop value, and other alliances' and players' pages.":
+    'Trang này dành cho thành viên liên minh. Tài khoản của bạn mở được tổng quan, xếp hạng, di cư, bản đồ, máy tính, lịch game, hướng dẫn sự kiện và giá trị cửa hàng, cùng trang của các liên minh và người chơi khác.',
+  'Back to the overview': 'Về trang tổng quan',
+  'The favourite was not saved: {error}': 'Chưa lưu được mục yêu thích: {error}',
+  '[moves] In': 'Vào',
+  '[moves] Out': 'Rời',
+  Relocated: 'Đổi máy chủ',
+  'Nothing to show. For one of our alliances this feed is for its members, officers and admins.':
+    'Không có gì để hiện. Với các liên minh của chúng ta, mục này chỉ dành cho thành viên, sĩ quan của liên minh đó và quản trị viên.',
+  'No moves observed in the last {days} days.': 'Không thấy ai vào hay rời trong {days} ngày qua.',
+  '[moves] Move': 'Biến động',
+  'From / to': 'Từ / đến',
+  'Power then': 'Sức mạnh lúc đó',
+  Observed: 'Thấy lúc',
+  '[alliance] Moves': 'Vào / rời',
+  'Moves · last {days} days': 'Vào / rời · {days} ngày qua',
+  '{count} move': '{count} biến động',
+  '{count} moves': '{count} biến động',
+  'No moves of that kind in the window.': 'Không có biến động loại này trong khoảng thời gian đó.',
+  'Recent moves': 'Vào / rời gần đây',
+  'All {count} in the last {days} days': 'Tất cả {count} trong {days} ngày qua',
+  'Could not load moves: {error}': 'Không tải được danh sách vào / rời: {error}',
+  'no alliance': 'không có liên minh',
+  'on {server}': 'máy chủ {server}',
+  'Could not load arena: {error}': 'Không tải được đấu trường: {error}',
+  'No arena snapshot yet.': 'Chưa ghi nhận đấu trường lần nào.',
+  'Arena league': 'Giải đấu trường',
+  '{league} · Week {date}': '{league} · Tuần {date}',
+  'Search arena': 'Tìm trong đấu trường',
+  entries: 'mục',
+  'No arena entry matches “{query}”.': 'Không có mục đấu trường nào khớp “{query}”.',
+  'Slot {slot}': 'Ô {slot}',
+  'step {step}': 'nấc {step}',
+  'exclusive weapon {rank}': 'vũ khí độc quyền {rank}',
+  '×{multiplier} atk/def': '×{multiplier} công/thủ',
+  '+{percent}% counter': '+{percent}% khắc chế',
+  'beats {strong} · loses to {weak}': 'khắc {strong} · bị {weak} khắc',
+  Grade: 'Phẩm chất',
+  Lv: 'Cấp',
+  Stars: 'Sao',
+  Weapon: 'Vũ khí',
+  Gear: 'Trang bị',
+  Skills: 'Kỹ năng',
+  'full star hero': 'anh hùng đủ sao',
+  'exclusive weapon': 'vũ khí độc quyền',
+  'exclusive weapon upgrade': 'nâng cấp vũ khí độc quyền',
+  'combat faction effect': 'hiệu ứng phe chiến đấu',
+  '{star}★ step {step}': '{star}★ nấc {step}',
+  '{star}★ awaken {awakening} step {step}': '{star}★ thức tỉnh {awakening} nấc {step}',
+  'Lv 100 awaken {awakening} step {step}': 'Cấp 100 thức tỉnh {awakening} nấc {step}',
+  'on this league board': 'trên bảng của giải này',
+  Top: 'Hạng nhất',
+  'score {score}': 'điểm {score}',
+  'Average defence': 'Phòng thủ trung bình',
+  'power, over those with a figure': 'sức mạnh, tính trên những người có số liệu',
+  Captured: 'Ghi nhận',
+  'week of {date}': 'tuần {date}',
+  'Some names, comment counts or read marks could not be loaded.':
+    'Không tải được một số tên, số bình luận hoặc dấu đã đọc.',
+  'Could not load this formation: {message}': 'Không tải được bố cục này: {message}',
+  'No squads in this login yet — they arrive with the next one.':
+    'Lần đăng nhập này chưa có đội nào — sẽ có ở lần đăng nhập tiếp theo.',
+  'Empty.': 'Trống.',
+  'No vehicle in this login yet — it arrives with the next one.':
+    'Lần đăng nhập này chưa có xe — sẽ có ở lần đăng nhập tiếp theo.',
+  'Part set level': 'Cấp bộ linh kiện',
+  Part: 'Bộ phận',
+  Max: 'Tối đa',
+  'No pets in this login yet — they arrive with the next one.':
+    'Lần đăng nhập này chưa có thú cưng — sẽ có ở lần đăng nhập tiếp theo.',
+  'Training, by attribute as the game numbers it': 'Huấn luyện, theo số thuộc tính mà game đánh',
+  'Training {attribute}': 'Huấn luyện {attribute}',
+  'Each board held {count} players when it was last read.':
+    'Mỗi bảng có {count} người chơi ở lần đọc gần nhất.',
+  'The boards differ in size — {sizes} entries — so a rank on one is not comparable with a rank on another.':
+    'Các bảng có kích thước khác nhau — {sizes} mục — nên không so sánh được hạng trên bảng này với hạng trên bảng khác.',
+  'Could not load the hero and pet history: {error}':
+    'Không tải được lịch sử anh hùng và thú cưng: {error}',
+  "Nothing has reported this player's hero or pet figures yet. The boards list only the top 150, and a profile has to have been opened at least once.":
+    'Chưa có nguồn nào cho số liệu anh hùng hoặc thú cưng của người chơi này. Các bảng chỉ liệt kê top 150, còn hồ sơ thì phải được mở ít nhất một lần.',
+  'The axis is inverted — a line going UP is them climbing.':
+    'Trục bị đảo ngược — đường đi LÊN nghĩa là họ đang tăng hạng.',
+  'These boards cover every server the game puts on them, not server 580 alone. A figure read from a profile rather than a board has no rank, so it is absent here.':
+    'Các bảng này gồm mọi máy chủ mà game đưa vào, không chỉ máy chủ 580. Số liệu đọc từ hồ sơ thay vì từ bảng thì không có hạng, nên không xuất hiện ở đây.',
+  '(grade {grade})': '(phẩm chất {grade})',
+  'These readings listed the player but carried no power figure.':
+    'Các lần đọc này có người chơi nhưng không kèm số liệu sức mạnh.',
+  'Hero, pet and account figures over time, split across two scales so no line is squashed':
+    'Số liệu anh hùng, thú cưng và tài khoản theo thời gian, chia thành hai thang đo để không đường nào bị ép dẹt',
+  'The two axes are split where the figures separate, because a total is about ten times its own best and on one scale the smaller lines lie along the floor. Steps rather than slopes are normal: hero power moves when a threshold is crossed.':
+    'Hai trục được tách ở chỗ các số liệu cách xa nhau, vì tổng lớn gấp khoảng mười lần giá trị cao nhất của chính nó và nếu dùng chung thang đo thì các đường nhỏ sẽ nằm sát đáy. Đường đi theo bậc thay vì dốc là bình thường: sức mạnh anh hùng chỉ đổi khi vượt một ngưỡng.',
+  'Rank on each board that listed this player, inverted so climbing is up':
+    'Hạng trên mỗi bảng có người chơi này, đảo ngược để tăng hạng là đi lên',
+  'Could not load this part: {error}': 'Không tải được phần này: {error}',
+  online: 'trực tuyến',
+  offline: 'ngoại tuyến',
+  'Roster history is for the member it is about, and for officers. {signin} to see yours.':
+    'Lịch sử trong danh sách chỉ dành cho chính thành viên đó và sĩ quan. {signin} để xem của bạn.',
+  'No roster snapshot has ever recorded this member.':
+    'Chưa lần ghi nhận danh sách nào có thành viên này.',
+  "This is somebody else's history, or your account has not been linked to a player yet. An admin sets that link on the Members screen.":
+    'Đây là lịch sử của người khác, hoặc tài khoản của bạn chưa được liên kết với người chơi nào. Quản trị viên đặt liên kết đó ở màn hình Thành viên.',
+  '{changes} change across {captures} capture.': '{changes} thay đổi qua {captures} lần ghi nhận.',
+  '{changes} change across {captures} captures.': '{changes} thay đổi qua {captures} lần ghi nhận.',
+  '{changes} changes across {captures} captures.':
+    '{changes} thay đổi qua {captures} lần ghi nhận.',
+  'Captures that repeated the previous reading are not listed.':
+    'Không liệt kê các lần ghi nhận trùng với lần đọc trước.',
+  Presence: 'Trực tuyến',
+  'Not observed': 'Chưa thấy',
+  'Show only the latest {count}': 'Chỉ hiện {count} thay đổi mới nhất',
+  'Show {count} older change': 'Hiện {count} thay đổi cũ hơn',
+  'Show {count} older changes': 'Hiện {count} thay đổi cũ hơn',
+  'Last seen at {place} on {server}. A position is only as recent as the last sweep over that ground.':
+    'Thấy lần cuối tại {place}, {server}. Vị trí chỉ mới bằng lần quét gần nhất qua khu vực đó.',
+  'Last seen at {place} on {server}, {age} — treat it as where they {were}. Bases do move.':
+    'Thấy lần cuối tại {place}, {server}, {age} — hãy coi đó là nơi họ {were} ở. Căn cứ có thể di chuyển.',
+  '[location] were': 'đã từng',
+  "Location unknown: nobody has swept this player's ground. The map is only read where the collector is pointed, so a server has to be visited before anyone on it has a position.":
+    'Chưa rõ vị trí: chưa ai quét khu vực của người chơi này. Bản đồ chỉ được đọc ở nơi bộ thu thập hướng tới, nên phải ghé máy chủ trước thì người trên đó mới có vị trí.',
+  'Where they were {age}, on server {server}.': 'Nơi họ ở {age}, trên máy chủ {server}.',
+  'Server {server}, as of the last sweep over that ground.':
+    'Máy chủ {server}, theo lần quét gần nhất qua khu vực đó.',
+  'Could not load the player: {error}': 'Không tải được người chơi: {error}',
+  'No player with that id. It may never have been observed.':
+    'Không có người chơi nào với ID đó. Có thể chưa từng được thấy.',
+  'Heroes and pets': 'Anh hùng và thú cưng',
+  'In the alliance': 'Trong liên minh',
+  'Player views': 'Góc nhìn người chơi',
+  Contribution: 'Đóng góp',
+  'Donation and duel figures are alliance-only. {signin} to see them.':
+    'Số liệu quyên góp và Duel chỉ dành cho liên minh. {signin} để xem.',
+  'Roster history': 'Lịch sử trong danh sách',
+  Subscriptions: 'Gói đăng ký',
+  'Monthly pass': 'Thẻ tháng',
+  Active: 'Đang dùng',
+  '[player] Standing': 'Vị thế trong liên minh',
+  'Computed tier': 'Bậc tính được',
+  'Power 1d': 'Sức mạnh 1 ngày',
+  'Power 7d': 'Sức mạnh 7 ngày',
+  'Since last reading': 'Từ lần đọc trước',
+  'The computed tier above is the newest period worked out instead.':
+    'Bậc tính được ở trên thay vào đó lấy từ kỳ mới nhất đã tính.',
+  'as of the last login {age}': 'theo lần đăng nhập cuối {age}',
+  'Heroes and pets over time': 'Anh hùng và thú cưng theo thời gian',
+  'rank {rank}': 'hạng {rank}',
+  'Week {date}': 'Tuần {date}',
+  'No lineup was captured with this entry.': 'Mục này không ghi nhận kèm đội hình.',
+  '{board} (of {size})': '{board} (trên {size})',
+  'No ranking board has ever listed this player, so there is nothing to plot. Their figures above came from somewhere else — a roster capture, or their profile being opened.':
+    'Chưa bảng xếp hạng nào có người chơi này, nên không có gì để vẽ. Số liệu ở trên đến từ nguồn khác — một lần ghi nhận danh sách, hoặc khi hồ sơ của họ được mở.',
+  'One sighting so far, on {time}. A second reading is what turns this into a trend — for somebody outside our alliance that happens when a board is captured, not on a schedule.':
+    'Mới thấy một lần, vào {time}. Cần lần đọc thứ hai mới thành xu hướng — với người ngoài liên minh của ta, điều đó xảy ra khi một bảng được ghi nhận, không theo lịch.',
+  'Power rank': 'Hạng sức mạnh',
+  'Kill rank': 'Hạng tiêu diệt',
+  '{count} sightings over {days} days.': '{count} lần thấy trong {days} ngày.',
+  'Power on the left, kills on the right, as the ranking boards reported them':
+    'Sức mạnh ở bên trái, tiêu diệt ở bên phải, theo các bảng xếp hạng',
+  'Gaps are captures we do not have. For somebody outside our alliance a reading happens when a board is opened. Kills are the dashed line.':
+    'Khoảng trống là những lần ghi nhận ta không có. Với người ngoài liên minh của ta, chỉ có lần đọc khi một bảng được mở. Tiêu diệt là đường nét đứt.',
+  'Tower level was recorded in none of these sightings — not every board carries it.':
+    'Không lần thấy nào trong số này ghi cấp tháp — không phải bảng nào cũng có.',
+  'Tower level was recorded in only one of these sightings — not every board carries it.':
+    'Chỉ một lần thấy trong số này ghi cấp tháp — không phải bảng nào cũng có.',
+  'Tower level over time': 'Cấp tháp theo thời gian',
+  'Levels never fall, so a capture missing the figure holds the last one.':
+    'Cấp không bao giờ giảm, nên lần ghi nhận thiếu số liệu sẽ giữ số trước.',
+  'No ranking board has placed this player yet. Their power and kills above came from a roster capture or their profile being opened, neither of which carries a rank.':
+    'Chưa bảng xếp hạng nào xếp người chơi này. Sức mạnh và tiêu diệt ở trên đến từ một lần ghi nhận danh sách hoặc khi hồ sơ của họ được mở, cả hai đều không kèm hạng.',
+  'Both axes are inverted, so climbing is a line going UP. These are two different boards — one ranks power, the other kills — and both cover every server the game puts on them (577 to 588), not server 580 alone. A rank here is not a position within our own server.':
+    'Cả hai trục đều bị đảo ngược, nên tăng hạng là đường đi LÊN. Đây là hai bảng khác nhau — một xếp theo sức mạnh, một theo tiêu diệt — và cả hai gồm mọi máy chủ mà game đưa vào (577 đến 588), không chỉ máy chủ 580. Hạng ở đây không phải là vị trí trong máy chủ của ta.',
+  'from Server {server}': 'từ Máy chủ {server}',
+  "Open this server's map": 'Mở bản đồ máy chủ này',
+  'Power composition': 'Cơ cấu sức mạnh',
+  'as of {date}': 'tính đến {date}',
+  'Lineups seen in arena': 'Đội hình thấy ở đấu trường',
+  'Seen in arena': 'Thấy ở đấu trường',
+  'All arena entries': 'Tất cả mục đấu trường',
+  'Started on {server}.': 'Bắt đầu ở {server}.',
+  'Started on {server}, moved {count} time.': 'Bắt đầu ở {server}, đã chuyển {count} lần.',
+  'Started on {server}, moved {count} times.': 'Bắt đầu ở {server}, đã chuyển {count} lần.',
+  'A move is seen only when a board or roster naming the player is read, so the dates bracket the move rather than mark it.':
+    'Chỉ thấy được lần chuyển khi đọc một bảng hoặc danh sách có tên người chơi, nên các ngày này cho biết khoảng thời gian chuyển chứ không phải đúng ngày chuyển.',
+  'Arrived by': 'Đến muộn nhất',
+  'Last seen on the previous server': 'Thấy lần cuối ở máy chủ trước',
+  'first server': 'máy chủ đầu tiên',
+  now: 'hiện tại',
+  'not seen there': 'không thấy ở đó',
+  Offline: 'Ngoại tuyến',
+  'NOT LOADED': 'CHƯA TẢI ĐƯỢC',
+  'NO MAP READ': 'CHƯA ĐỌC BẢN ĐỒ',
+  'Nobody has swept this player’s ground, so the shield is unknown.':
+    'Chưa ai quét khu vực của người chơi này, nên chưa rõ có khiên hay không.',
+  'The last map read was {age}, too old to say anything about the shield.':
+    'Lần đọc bản đồ gần nhất là {age}, quá cũ để nói gì về khiên.',
+  'SHIELDED {age}': 'CÓ KHIÊN {age}',
+  'Shield up as of the map read {age}. When it ends cannot be known.':
+    'Có khiên theo lần đọc bản đồ {age}. Không thể biết khi nào khiên hết.',
+  'NO SHIELD {age}': 'KHÔNG KHIÊN {age}',
+  'Shield down as of the map read {age}. It may have been raised since.':
+    'Không có khiên theo lần đọc bản đồ {age}. Có thể đã bật khiên từ đó.',
+  'PRESENCE UNKNOWN': 'CHƯA RÕ TRẠNG THÁI',
+  'Presence has never been read for this player.':
+    'Chưa từng đọc được trạng thái trực tuyến của người chơi này.',
+  'Presence as last read.': 'Trạng thái trực tuyến theo lần đọc gần nhất.',
+  'Presence as read {age}.': 'Trạng thái trực tuyến đọc {age}.',
+  ONLINE: 'TRỰC TUYẾN',
+  OFFLINE: 'NGOẠI TUYẾN',
+  'SEEN {age}': 'THẤY {age}',
+  'NO POWER READ': 'CHƯA ĐỌC SỨC MẠNH',
+  'No power reading is held for this player.': 'Chưa có lần đọc sức mạnh nào của người chơi này.',
+  'DATA {age}': 'DỮ LIỆU {age}',
+  'The newest power reading is more than 48 hours old.': 'Lần đọc sức mạnh mới nhất đã quá 48 giờ.',
+  'The newest power reading is recent.': 'Lần đọc sức mạnh mới nhất vẫn còn mới.',
+  '{change} · {days}d': '{change} · {days} ngày',
+  '{power} over #2': 'hơn #2 {power}',
+  '{power} to #{rank}': 'còn {power} tới #{rank}',
+  'not scanned': 'chưa quét',
+  'not loaded': 'chưa tải được',
+  'In alliance': 'Trong liên minh',
+  '{days}d': '{days} ngày',
+  'since {date}': 'từ {date}',
+  'read {age}': 'đọc {age}',
+  'Strongest on {server}.': 'Mạnh nhất máy chủ {server}.',
+  'Strongest on {server} by {lead}.': 'Mạnh nhất máy chủ {server}, hơn {lead}.',
+  '{rank} on {server}.': '{rank} trên máy chủ {server}.',
+  '{rank} on {server}, {gap} behind {above}.': '{rank} trên máy chủ {server}, kém {above} {gap}.',
+  'Shielded when seen {age}.': 'Có khiên khi được thấy {age}.',
+  'No shield when seen {age}.': 'Không có khiên khi được thấy {age}.',
+  'No alliance ranking data yet.': 'Chưa có dữ liệu xếp hạng liên minh.',
+  'Every alliance seen, by power': 'Mọi liên minh đã thấy, theo sức mạnh',
+  'Could not load alliance ranking: {error}': 'Không tải được xếp hạng liên minh: {error}',
+  'on {count} server': 'trên {count} máy chủ',
+  'on {count} servers': 'trên {count} máy chủ',
+  Strongest: 'Mạnh nhất',
+  'Combined power': 'Tổng sức mạnh',
+  'Newest capture': 'Lần ghi nhận mới nhất',
+  'The fortnight that started {date}.': 'Kỳ hai tuần bắt đầu từ {date}.',
+  'The {weeks}-week period that started {date}, set by hand.':
+    'Kỳ {weeks} tuần bắt đầu từ {date}, đặt thủ công.',
+  'Week one is read on {first} — at 00:00Z, 22:00 Sunday server time, two hours before the game clears each board.':
+    'Tuần một được đọc vào {first} — lúc 00:00Z, tức 22:00 Chủ nhật giờ máy chủ, hai giờ trước khi game xóa các bảng.',
+  'Week one is read on {first}, week two on {second} — at 00:00Z, 22:00 Sunday server time, two hours before the game clears each board.':
+    'Tuần một được đọc vào {first}, tuần hai vào {second} — lúc 00:00Z, tức 22:00 Chủ nhật giờ máy chủ, hai giờ trước khi game xóa các bảng.',
+  'Weeks three and four are in the period total only.':
+    'Tuần ba và tuần bốn chỉ có trong tổng của kỳ.',
+  'Week three is in the period total only.': 'Tuần ba chỉ có trong tổng của kỳ.',
+  'These are the readings themselves, not a score: the rank and score columns on the members table come from the last period worked out, and move when it is rebuilt.':
+    'Đây là chính các số đã đọc, không phải điểm: cột cấp bậc và điểm ở bảng thành viên lấy từ kỳ gần nhất đã tính, và thay đổi khi kỳ đó được tính lại.',
+  'Red marks a week under the alliance minimum — donation {donation}.':
+    'Màu đỏ đánh dấu tuần dưới mức tối thiểu của liên minh — quyên góp {donation}.',
+  'Red marks a week under the alliance minimum — duel {duel}.':
+    'Màu đỏ đánh dấu tuần dưới mức tối thiểu của liên minh — Duel {duel}.',
+  'Red marks a week under the alliance minimum — donation {donation} — duel {duel}.':
+    'Màu đỏ đánh dấu tuần dưới mức tối thiểu của liên minh — quyên góp {donation} — Duel {duel}.',
+  'Could not load this period: {error}': 'Không tải được kỳ này: {error}',
+  'Nothing captured for this period yet.': 'Chưa ghi nhận gì cho kỳ này.',
+  'Both weeks': 'Cả hai tuần',
+  'Whole period': 'Cả kỳ',
+  'A week with no reading is never marked: it has not happened, or the collector missed it.':
+    'Tuần không có số đọc thì không bao giờ bị đánh dấu: tuần đó chưa diễn ra, hoặc bộ thu thập đã bỏ lỡ.',
+  Donation: 'Quyên góp',
+  Duel: 'Duel',
+  'Under the weekly donation minimum': 'Dưới mức quyên góp tối thiểu hàng tuần',
+  'Under the weekly duel minimum': 'Dưới mức Duel tối thiểu hàng tuần',
+  'Nobody has worked this period out yet — build it under Settings › Rank Rebuild. Ranks are blank until then.':
+    'Chưa ai tính kỳ này — hãy tính ở Cài đặt › Rank Rebuild. Cho đến lúc đó cấp bậc sẽ để trống.',
+  'Still running until {day}: worked out {built}, before all its weekly readings, so these ranks are partial.':
+    'Còn diễn ra đến {day}: đã tính lúc {built}, trước khi có đủ các lần đọc hàng tuần, nên các cấp bậc này chưa đầy đủ.',
+  'Worked out {built}, before its last weekly reading ({reading}), so that week counts as nothing. Rebuild it under Settings › Rank Rebuild to settle it.':
+    'Đã tính lúc {built}, trước lần đọc hàng tuần cuối cùng ({reading}), nên tuần đó tính bằng không. Hãy tính lại ở Cài đặt › Rank Rebuild để chốt kết quả.',
+  'Final — worked out {built}, after every weekly reading.':
+    'Đã chốt — tính lúc {built}, sau mọi lần đọc hàng tuần.',
+  '{from} to {to}': '{from} đến {to}',
+  'latest finished': 'vừa kết thúc gần nhất',
+  'set by hand': 'đặt thủ công',
+  'in progress': 'đang diễn ra',
+  'Ranking period': 'Kỳ xếp hạng',
+  'Back to the last finished period': 'Về kỳ đã kết thúc gần nhất',
+  'Preview the fortnight in progress': 'Xem trước kỳ hai tuần đang diễn ra',
+  'Loading the preview…': 'Đang tải bản xem trước…',
+  'The preview could not be loaded.': 'Không tải được bản xem trước.',
+  'Preview.': 'Xem trước.',
+  'This fortnight is still running, so every reading in it is partial. Tiers can still move before it finishes.':
+    'Kỳ hai tuần này vẫn đang diễn ra, nên mọi số đọc đều chưa đầy đủ. Bậc vẫn có thể thay đổi trước khi kỳ kết thúc.',
+  'No fortnight is running right now.': 'Hiện không có kỳ hai tuần nào đang diễn ra.',
+  'Rank period {period}. No earlier period to compare against yet, so there is no movement to show.':
+    'Kỳ xếp hạng {period}. Chưa có kỳ trước để so sánh, nên không có thay đổi nào để hiện.',
+  '{period}, compared with the period before it ({previous}). {count} graded members.':
+    '{period}, so với kỳ trước đó ({previous}). {count} thành viên được xếp bậc.',
+  'Rank period {period}': 'Kỳ xếp hạng {period}',
+  Climbed: 'Lên bậc',
+  'Nobody climbed a tier.': 'Không ai lên bậc.',
+  Slipped: 'Tụt bậc',
+  'Nobody dropped a tier.': 'Không ai tụt bậc.',
+  'Biggest gain': 'Tăng nhiều nhất',
+  'No score rose this period.': 'Kỳ này không điểm nào tăng.',
+  'now {score}': 'hiện là {score}',
+  'Rank is the period picked below — the last finished one unless changed':
+    'Cấp bậc theo kỳ chọn bên dưới — mặc định là kỳ đã kết thúc gần nhất',
+  'Power is the sum of the members the roster lists':
+    'Sức mạnh là tổng của các thành viên có trong danh sách',
+  'Donation and duel figures are alliance-only.':
+    'Số liệu quyên góp và Duel chỉ dành cho liên minh.',
+  'This account is a viewer — {link} to see them.':
+    'Tài khoản này chỉ có quyền xem — {link} để thấy các số liệu đó.',
+  'redeem an invitation code': 'nhập mã mời',
+  '{link} to see them.': '{link} để xem.',
+  Ranking: 'Xếp hạng',
+  'Could not load members: {error}': 'Không tải được thành viên: {error}',
+  'The rank column shows the newest period worked out instead.':
+    'Cột cấp bậc thay vào đó hiện kỳ mới nhất đã tính.',
+  'Worked out from the last period': 'Tính từ kỳ gần nhất',
+  'Set by an admin': 'Do quản trị viên đặt',
+  'Rank for {name}': 'Cấp bậc của {name}',
+  'an unnamed member': 'một thành viên chưa có tên',
+  'Worked out from the last period — choosing here overrides it':
+    'Tính từ kỳ gần nhất — chọn ở đây sẽ ghi đè',
+  'No earlier snapshot to compare against': 'Chưa có lần ghi nhận trước để so sánh',
+  'vs {date}': 'so với {date}',
+  'Rank not decided': 'Chưa định cấp bậc',
+  'R5 · leader': 'R5 · thủ lĩnh',
+  'R4 · officers': 'R4 · sĩ quan',
+  '≠ game R{rank}': '≠ trong game R{rank}',
+  'Below the alliance weekly minimum': 'Dưới mức tối thiểu hàng tuần của liên minh',
+  'Below the alliance weekly minimum — rank dropped one step':
+    'Dưới mức tối thiểu hàng tuần của liên minh — bị hạ một bậc',
+  '{rank} · below the weekly minimum': '{rank} · dưới mức tối thiểu hàng tuần',
+  'Until {date}': 'Đến {date}',
+  'Nothing was written. Setting a rank needs "Manage members".':
+    'Chưa có gì được ghi. Đặt cấp bậc cần quyền "Manage members".',
+  'No member data yet.': 'Chưa có dữ liệu thành viên.',
+  '{count} member': '{count} thành viên',
+  'In-game R{game}, decided {decided} — set it in the game':
+    'Trong game là R{game}, đã định {decided} — hãy đặt lại trong game',
+  "Could not refresh that period's ranks: {error}. Showing what was loaded for it earlier.":
+    'Không làm mới được cấp bậc của kỳ đó: {error}. Đang hiện dữ liệu đã tải trước đó.',
+  "Could not load that period's ranks: {error}. {fallback}":
+    'Không tải được cấp bậc của kỳ đó: {error}. {fallback}',
+  '{count} of {total} counted': 'tính {count} trên {total}',
+  'Typical growth, 7 days': 'Tăng trưởng điển hình, 7 ngày',
+  'median member': 'thành viên trung vị',
+  'median of {count} of {total}': 'trung vị của {count} trên {total}',
+  'Under the minimum': 'Dưới mức tối thiểu',
+  'rank stepped down once': 'bị hạ một bậc',
+  'Could not load server {server}: {error}': 'Không tải được máy chủ {server}: {error}',
+  'No alliance seen on server {server} yet.': 'Chưa thấy liên minh nào trên máy chủ {server}.',
+  'No player seen on server {server} yet.': 'Chưa thấy người chơi nào trên máy chủ {server}.',
+  'Alliances seen': 'Liên minh đã thấy',
+  'Players seen': 'Người chơi đã thấy',
+  'the newest capture of the board': 'lần ghi nhận bảng mới nhất',
+  'Strongest alliance': 'Liên minh mạnh nhất',
+  'Strongest player': 'Người chơi mạnh nhất',
+  'Unknown league': 'Giải không rõ',
+  '[league] Gold': 'Vàng',
+  '[league] Silver': 'Bạc',
+  'League {league}': 'Giải {league}',
+  'The roster is for alliance members. {signin} to see it.':
+    'Danh sách thành viên chỉ dành cho người trong liên minh. {signin} để xem.',
+  'The migration board is kept for officers: it is read off the alliance rosters.':
+    'Bảng di cư chỉ dành cho sĩ quan: nó được đọc từ danh sách thành viên của các liên minh.',
+  'The Merchant tester is for officers.': 'Thử thương nhân chỉ dành cho sĩ quan.',
+  'Gift codes are kept for officers.': 'Mã quà tặng chỉ dành cho sĩ quan.',
+  'Sheets are kept for officers.': 'Bảng tính chỉ dành cho sĩ quan.',
+  'Arena boards are for alliance members. {signin} to see them.':
+    'Bảng đấu trường chỉ dành cho thành viên liên minh. {signin} để xem.',
+  'Nothing here is yours': 'Ở đây không có gì của bạn',
+  'Settings are for alliance members. You are signed in as {role}. {redeem} to be admitted.':
+    'Cài đặt chỉ dành cho thành viên liên minh. Bạn đang đăng nhập với vai trò {role}. {redeem} để được vào.',
+  'Redeem a join code': 'Nhập mã tham gia',
+  'Growth (1d)': 'Tăng trưởng (1 ngày)',
+  'Growth (1w)': 'Tăng trưởng (1 tuần)',
+  'Rank score': 'Điểm xếp hạng',
+  VIP: 'VIP',
+  '[gear] Hand': 'Tay',
+  '[gear] Foot': 'Chân',
+  '[gear] Head': 'Đầu',
+  '[gear] Body': 'Thân',
+  'Moves are detected when we next observe the player; a player nobody has seen since leaving shows no move.':
+    'Việc vào / rời được phát hiện khi ta thấy lại người chơi; người chưa ai thấy kể từ khi rời đi sẽ không hiện biến động.',
+  'cross-server': 'liên máy chủ',
+  'own server': 'máy chủ của mình',
+  pets: 'thú cưng',
+  buildings: 'công trình',
+  tech: 'công nghệ',
+  troops: 'quân',
+  vehicle: 'xe',
+  'hero power total': 'tổng sức mạnh anh hùng',
+  'pet power total': 'tổng sức mạnh thú cưng',
+  'hero power best': 'sức mạnh anh hùng cao nhất',
+  'pet power best': 'sức mạnh thú cưng cao nhất',
+  'migrate power': 'sức mạnh di cư',
+  'building power': 'sức mạnh công trình',
+  'science power': 'sức mạnh công nghệ',
+  'army power': 'sức mạnh quân',
+  'mod car power': 'sức mạnh xe',
+  'Hero power': 'Sức mạnh anh hùng',
+  'Pet power': 'Sức mạnh thú cưng',
+  'Strongest hero': 'Anh hùng mạnh nhất',
+  'Strongest pet': 'Thú cưng mạnh nhất',
+  'Migration power': 'Sức mạnh di cư',
+  'Building power': 'Sức mạnh công trình',
+  'Tech power': 'Sức mạnh công nghệ',
+  'Troop power': 'Sức mạnh quân',
+  'Vehicle power': 'Sức mạnh xe',
+  "This can be turned on once the character's Gift Center key has claimed a code, or an officer has approved the character.":
+    'Có thể bật sau khi khóa Gift Center của nhân vật này đã nhận được một mã, hoặc sau khi một sĩ quan duyệt nhân vật.',
+  'Your main character turns on by itself once its Gift Center key has claimed a code, or an officer has approved it. Any other character can be turned on here after the same. Turned off, it stays off.':
+    'Nhân vật chính tự bật sau khi khóa Gift Center của nó đã nhận được một mã, hoặc sau khi một sĩ quan duyệt. Các nhân vật khác có thể bật tại đây với cùng điều kiện. Đã tắt thì sẽ giữ nguyên tắt.',
+  '[unit] heroes': 'anh hùng',
 };

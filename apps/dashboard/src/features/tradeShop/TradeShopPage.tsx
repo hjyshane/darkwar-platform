@@ -342,7 +342,11 @@ function MyWars({
           </table>
         </div>
       )}
-      {toggle.error && <p className="error">{toggle.error.message}</p>}
+      {toggle.error && (
+        <p className="error" role="alert">
+          {toggle.error.message}
+        </p>
+      )}
     </div>
   );
 }
@@ -471,7 +475,9 @@ function MemberView({
   if (plans.isPending) return <p className="empty loading">{t('Loading…')}</p>;
   if (plans.error)
     return (
-      <p className="error">{t('Could not load plans: {error}', { error: plans.error.message })}</p>
+      <p className="error" role="alert">
+        {t('Could not load plans: {error}', { error: plans.error.message })}
+      </p>
     );
   if (live === null) {
     return (
@@ -485,7 +491,7 @@ function MemberView({
   if (detail.isPending) return <p className="empty loading">{t('Loading…')}</p>;
   if (detail.error || !detail.data)
     return (
-      <p className="error">
+      <p className="error" role="alert">
         {t('Could not load the plan: {error}', { error: detail.error?.message ?? '' })}
       </p>
     );
@@ -589,7 +595,9 @@ function PlannerView({
   if (plans.isPending) return <p className="empty loading">{t('Loading…')}</p>;
   if (plans.error)
     return (
-      <p className="error">{t('Could not load plans: {error}', { error: plans.error.message })}</p>
+      <p className="error" role="alert">
+        {t('Could not load plans: {error}', { error: plans.error.message })}
+      </p>
     );
 
   return (
@@ -620,7 +628,11 @@ function PlannerView({
           {create.isPending ? t('Creating…') : t('Start a new plan')}
         </button>
       </div>
-      {create.error && <p className="error">{create.error.message}</p>}
+      {create.error && (
+        <p className="error" role="alert">
+          {create.error.message}
+        </p>
+      )}
 
       {!mayReadCandidates ? (
         <p className="note">
@@ -629,7 +641,7 @@ function PlannerView({
           )}
         </p>
       ) : candidates.error ? (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the members: {error}', { error: candidates.error.message })}
         </p>
       ) : null}
@@ -668,7 +680,11 @@ function PlannerView({
               </li>
             ))}
           </ul>
-          {restore.error && <p className="error">{restore.error.message}</p>}
+          {restore.error && (
+            <p className="error" role="alert">
+              {restore.error.message}
+            </p>
+          )}
         </details>
       )}
     </>
@@ -703,7 +719,7 @@ function PlanEditor(props: EditorProps) {
   const [picked, setPicked] = useState(0);
   if (detail.error)
     return (
-      <p className="error">
+      <p className="error" role="alert">
         {t('Could not load the plan: {error}', { error: detail.error.message })}
       </p>
     );
@@ -856,7 +872,7 @@ function DraftEditor({
         {t('Last changed by {name}.', { name: plan.editedByName ?? t('someone') })}
       </p>
       {status === 'conflict' && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Somebody else saved this plan while you were editing it.')}{' '}
           <button onClick={onAdopt} type="button">
             {t('Load their version')}
@@ -953,25 +969,39 @@ function DraftEditor({
       </div>
 
       {problems.includes('half-shop') && (
-        <p className="error">{t('A shop needs both X and Y, or neither.')}</p>
+        <p className="error" role="alert">
+          {t('A shop needs both X and Y, or neither.')}
+        </p>
       )}
       {problems.includes('no-server') && (
-        <p className="error">{t('Every team needs a server number.')}</p>
+        <p className="error" role="alert">
+          {t('Every team needs a server number.')}
+        </p>
       )}
       {saveError instanceof StaleSaveError && (
-        <p className="error">{t('Somebody else saved this plan while you were editing it.')}</p>
+        <p className="error" role="alert">
+          {t('Somebody else saved this plan while you were editing it.')}
+        </p>
       )}
       {saveError instanceof PlanDeletedError && (
-        <p className="error">{t('This plan was deleted while you were editing it.')}</p>
+        <p className="error" role="alert">
+          {t('This plan was deleted while you were editing it.')}
+        </p>
       )}
       {saveError &&
         !(saveError instanceof StaleSaveError) &&
-        !(saveError instanceof PlanDeletedError) && <p className="error">{saveError.message}</p>}
+        !(saveError instanceof PlanDeletedError) && (
+          <p className="error" role="alert">
+            {saveError.message}
+          </p>
+        )}
       {(live.error || remove.error) && (
-        <p className="error">{(live.error ?? remove.error)?.message}</p>
+        <p className="error" role="alert">
+          {(live.error ?? remove.error)?.message}
+        </p>
       )}
       {absentPlaced.length > 0 && (
-        <p className="error">
+        <p className="error" role="alert">
           {t("Placed but can't come on {date}: {names}", {
             date: warDate,
             names: absentPlaced.map((s) => nameOf(s.playerId)).join(', '),
@@ -979,7 +1009,7 @@ function DraftEditor({
         </p>
       )}
       {leftPlaced.length > 0 && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('No longer in the alliance, so the save will be refused: {names}', {
             names: leftPlaced.map((s) => nameOf(s.playerId)).join(', '),
           })}
@@ -1153,7 +1183,11 @@ function DraftEditor({
               </tbody>
             </table>
           </div>
-          {toggleAbsent.error && <p className="error">{toggleAbsent.error.message}</p>}
+          {toggleAbsent.error && (
+            <p className="error" role="alert">
+              {toggleAbsent.error.message}
+            </p>
+          )}
         </details>
       )}
     </>
@@ -1473,7 +1507,11 @@ export function TradeShopPage() {
       </div>
 
       <MyWars absences={absences.data ?? []} players={mine.data ?? []} today={today} />
-      {absences.error && <p className="error">{absences.error.message}</p>}
+      {absences.error && (
+        <p className="error" role="alert">
+          {absences.error.message}
+        </p>
+      )}
 
       <div className="panel">
         <Tabs

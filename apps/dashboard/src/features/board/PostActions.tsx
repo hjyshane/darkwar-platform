@@ -90,8 +90,16 @@ export function PostActions({
           {t('delete')}
         </button>
       )}
-      {update.error && <p className="error">{update.error.message}</p>}
-      {remove.error && <p className="error">{remove.error.message}</p>}
+      {update.error && (
+        <p className="error" role="alert">
+          {update.error.message}
+        </p>
+      )}
+      {remove.error && (
+        <p className="error" role="alert">
+          {remove.error.message}
+        </p>
+      )}
     </>
   );
 }

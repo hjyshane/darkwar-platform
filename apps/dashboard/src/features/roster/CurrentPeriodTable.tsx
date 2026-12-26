@@ -12,6 +12,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { type Translate, rich, useT } from '../../lib/i18n';
 import { underFloor, useRankMinimums } from '../../lib/rankMinimums';
 import { supabase } from '../../lib/supabase';
 
@@ -73,7 +74,63 @@ function slice(row: PeriodRow, scope: Scope): { donation: number | null; duel: n
   return { donation: row.donation_total, duel: row.duel_total };
 }
 
+/** Which period this is and when its weeks are read, one whole sentence each so
+ * a translation never has to fit round a clause that comes and goes. */
+function PeriodNote({ period }: { period: PeriodRow }) {
+  const t = useT();
+  const started = { date: <strong>{day(period.period_start)}</strong> };
+  const weekOne = day(period.week1_end);
+  return (
+    <p className="subtle">
+      {period.weeks === 2
+        ? rich(t('The fortnight that started {date}.'), started)
+        : rich(
+            t('The {weeks}-week period that started {date}, set by hand.', {
+              weeks: period.weeks,
+            }),
+            started,
+          )}{' '}
+      {period.week2_end === null
+        ? t(
+            'Week one is read on {first} — at 00:00Z, 22:00 Sunday server time, two hours before the game clears each board.',
+            { first: weekOne },
+          )
+        : t(
+            'Week one is read on {first}, week two on {second} — at 00:00Z, 22:00 Sunday server time, two hours before the game clears each board.',
+            { first: weekOne, second: day(period.week2_end) },
+          )}{' '}
+      {period.weeks > 2 && (
+        <>
+          {period.weeks > 3
+            ? t('Weeks three and four are in the period total only.')
+            : t('Week three is in the period total only.')}{' '}
+        </>
+      )}
+      {t(
+        'These are the readings themselves, not a score: the rank and score columns on the members table come from the last period worked out, and move when it is rebuilt.',
+      )}
+    </p>
+  );
+}
+
+/** What a red figure means, naming only the minimums that are set. */
+function floorNote(floors: { donation: number; duel: number }, t: Translate): string {
+  const donation = floors.donation.toLocaleString('ko-KR');
+  const duel = floors.duel.toLocaleString('ko-KR');
+  if (floors.duel <= 0) {
+    return t('Red marks a week under the alliance minimum — donation {donation}.', { donation });
+  }
+  if (floors.donation <= 0) {
+    return t('Red marks a week under the alliance minimum — duel {duel}.', { duel });
+  }
+  return t('Red marks a week under the alliance minimum — donation {donation} — duel {duel}.', {
+    donation,
+    duel,
+  });
+}
+
 export function CurrentPeriodTable() {
+  const t = useT();
   const [scope, setScope] = useState<Scope>('both');
   const { data, error, isPending } = useQuery({
     queryKey: ['current-period-contribution'],
@@ -82,14 +139,18 @@ export function CurrentPeriodTable() {
   const { data: minimums } = useRankMinimums();
 
   if (isPending) {
-    return <p className="empty loading">Loading…</p>;
+    return <p className="empty loading">{t('Loading…')}</p>;
   }
   if (error) {
-    return <p className="error">Could not load this period: {(error as Error).message}</p>;
+    return (
+      <p className="error" role="alert">
+        {t('Could not load this period: {error}', { error: (error as Error).message })}
+      </p>
+    );
   }
   const rows = data ?? [];
   if (rows.length === 0) {
-    return <p className="empty">Nothing captured for this period yet.</p>;
+    return <p className="empty">{t('Nothing captured for this period yet.')}</p>;
   }
 
   const first = rows[0] as PeriodRow;
@@ -108,25 +169,14 @@ export function CurrentPeriodTable() {
 
   return (
     <>
-      <p className="subtle">
-        The {first.weeks === 2 ? 'fortnight' : `${first.weeks}-week period`} that started{' '}
-        <strong>{day(first.period_start)}</strong>
-        {first.weeks === 2 ? '' : ', set by hand'}. Week one is read on {day(first.week1_end)}
-        {first.week2_end !== null && <>, week two on {day(first.week2_end)}</>} — at 00:00Z, 22:00
-        Sunday server time, two hours before the game clears each board.
-        {first.weeks > 2 && (
-          <> Weeks three{first.weeks > 3 ? ' and four' : ''} are in the period total only.</>
-        )}{' '}
-        These are the readings themselves, not a score: the rank and score columns on the members
-        table come from the last period worked out, and move when it is rebuilt.
-      </p>
+      <PeriodNote period={first} />
 
       <div className="row">
         {(
           [
-            ['week1', 'Week 1'],
-            ...(first.weeks >= 2 ? [['week2', 'Week 2'] as const] : []),
-            ['both', first.weeks === 2 ? 'Both weeks' : 'Whole period'],
+            ['week1', t('Week {week}', { week: 1 })],
+            ...(first.weeks >= 2 ? [['week2', t('Week {week}', { week: 2 })] as const] : []),
+            ['both', first.weeks === 2 ? t('Both weeks') : t('Whole period')],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -142,10 +192,10 @@ export function CurrentPeriodTable() {
 
       {floors.donation > 0 || floors.duel > 0 ? (
         <p className="subtle">
-          Red marks a week under the alliance minimum
-          {floors.donation > 0 && <> — donation {floors.donation.toLocaleString('ko-KR')}</>}
-          {floors.duel > 0 && <> — duel {floors.duel.toLocaleString('ko-KR')}</>}. A week with no
-          reading is never marked: it has not happened, or the collector missed it.
+          {floorNote(floors, t)}{' '}
+          {t(
+            'A week with no reading is never marked: it has not happened, or the collector missed it.',
+          )}
         </p>
       ) : null}
 
@@ -153,9 +203,9 @@ export function CurrentPeriodTable() {
         <table>
           <thead>
             <tr>
-              <th className="label">Member</th>
-              <th className="num">Donation</th>
-              <th className="num">Duel</th>
+              <th className="label">{t('Member')}</th>
+              <th className="num">{t('Donation')}</th>
+              <th className="num">{t('Duel')}</th>
             </tr>
           </thead>
           <tbody>
@@ -169,7 +219,7 @@ export function CurrentPeriodTable() {
                   <td className={`num ${donationLow ? 'growth-down' : ''}`}>
                     {donationLow && (
                       <span
-                        aria-label="Under the weekly donation minimum"
+                        aria-label={t('Under the weekly donation minimum')}
                         className="below-minimum"
                       >
                         ●
@@ -179,7 +229,10 @@ export function CurrentPeriodTable() {
                   </td>
                   <td className={`num ${duelLow ? 'growth-down' : ''}`}>
                     {duelLow && (
-                      <span aria-label="Under the weekly duel minimum" className="below-minimum">
+                      <span
+                        aria-label={t('Under the weekly duel minimum')}
+                        className="below-minimum"
+                      >
                         ●
                       </span>
                     )}

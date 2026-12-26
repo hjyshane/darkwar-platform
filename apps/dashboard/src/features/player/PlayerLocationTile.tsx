@@ -1,8 +1,10 @@
 import { formatCoordinate } from '@dw/ui';
 import { useState } from 'react';
-import { formatLastOnline } from '../../lib/freshness';
+import { formatAge } from '../../lib/freshness';
+import { rich, useT } from '../../lib/i18n';
 import { serverHash } from '../../lib/route';
 import { MapCanvas } from '../map/MapCanvas';
+import { LoadFailure } from './LoadFailure';
 import { stateOf, usePlayerLocation } from './playerLocation';
 
 /** The sentence beside the opened map, when there is something to explain.
@@ -14,33 +16,58 @@ import { stateOf, usePlayerLocation } from './playerLocation';
  * empty square. The header cell dates it; this says why.
  */
 export function PlayerLocationNote({ playerId, now }: { playerId: string; now?: Date }) {
-  const { data } = usePlayerLocation(playerId);
+  const t = useT();
+  const { data, error } = usePlayerLocation(playerId);
   const at = now ?? new Date();
   const state = stateOf(data ?? null, at);
 
   if (state.kind === 'known') {
     return (
       <p className="subtle">
-        Last seen at {formatCoordinate(state.at)} on{' '}
-        <a href={serverHash(state.at.serverId)}>server {state.at.serverId}</a>. A position is only
-        as recent as the last sweep over that ground.
+        {rich(
+          t(
+            'Last seen at {place} on {server}. A position is only as recent as the last sweep over that ground.',
+          ),
+          {
+            place: formatCoordinate(state.at),
+            server: (
+              <a href={serverHash(state.at.serverId)}>
+                {t('server {server}', { server: state.at.serverId })}
+              </a>
+            ),
+          },
+        )}
       </p>
     );
   }
   if (state.kind === 'stale') {
     return (
       <p className="subtle">
-        Last seen at {formatCoordinate(state.at)} on{' '}
-        <a href={serverHash(state.at.serverId)}>server {state.at.serverId}</a>,{' '}
-        {formatLastOnline('offline', state.at.capturedAt, at)} — treat it as where they{' '}
-        <em>were</em>. Bases do move.
+        {rich(
+          t(
+            'Last seen at {place} on {server}, {age} — treat it as where they {were}. Bases do move.',
+          ),
+          {
+            place: formatCoordinate(state.at),
+            server: (
+              <a href={serverHash(state.at.serverId)}>
+                {t('server {server}', { server: state.at.serverId })}
+              </a>
+            ),
+            age: formatAge(state.at.capturedAt, at, t),
+            were: <em>{t('[location] were')}</em>,
+          },
+        )}
       </p>
     );
   }
+  // `data` is null for a player nobody saw, and undefined with no answer yet.
+  if (data === undefined) return <LoadFailure errors={[error?.message]} />;
   return (
     <p className="subtle">
-      Location unknown: nobody has swept this player's ground. The map is only read where the
-      collector is pointed, so a server has to be visited before anyone on it has a position.
+      {t(
+        "Location unknown: nobody has swept this player's ground. The map is only read where the collector is pointed, so a server has to be visited before anyone on it has a position.",
+      )}
     </p>
   );
 }
@@ -51,6 +78,7 @@ export function PlayerLocationNote({ playerId, now }: { playerId: string; now?: 
  * most visits to a player page are not about where they are.
  */
 export function PlayerLocationMap({ playerId, now }: { playerId: string; now?: Date }) {
+  const t = useT();
   const { data } = usePlayerLocation(playerId);
   const at = now ?? new Date();
   const state = stateOf(data ?? null, at);
@@ -62,8 +90,13 @@ export function PlayerLocationMap({ playerId, now }: { playerId: string; now?: D
     <MapCanvas
       caption={
         state.kind === 'stale'
-          ? `Where they were ${formatLastOnline('offline', state.at.capturedAt, at)}, on server ${state.at.serverId}.`
-          : `Server ${state.at.serverId}, as of the last sweep over that ground.`
+          ? t('Where they were {age}, on server {server}.', {
+              age: formatAge(state.at.capturedAt, at, t),
+              server: state.at.serverId,
+            })
+          : t('Server {server}, as of the last sweep over that ground.', {
+              server: state.at.serverId,
+            })
       }
       markers={[
         {

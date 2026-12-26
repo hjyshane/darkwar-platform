@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { RichTitle } from '../../components/RichText';
+import { useDateFormat } from '../../lib/dates';
 import { useT } from '../../lib/i18n';
 import { noticeHash } from '../../lib/route';
 import { supabase } from '../../lib/supabase';
@@ -66,10 +67,11 @@ async function fetchAnnouncements(): Promise<Announcement[]> {
 
 // Date only. The to-the-minute format went with the dialog: this block lists
 // notices, and the notice's own page is where the exact time belongs.
-const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+const DATE_FORMAT = { dateStyle: 'medium', timeZone: 'UTC' } as const;
 
 export function AnnouncementsBlock() {
   const t = useT();
+  const day = useDateFormat(DATE_FORMAT);
   const { data, error, isPending } = useQuery({
     queryKey: ['announcements'],
     queryFn: fetchAnnouncements,
@@ -88,7 +90,7 @@ export function AnnouncementsBlock() {
     <section aria-labelledby="announcements-heading">
       <h2 id="announcements-heading">{t('Notices')}</h2>
       {error && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load notices: {message}', { message: error.message })}
         </p>
       )}

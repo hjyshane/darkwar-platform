@@ -139,6 +139,8 @@ export interface BoardPage {
   pageCount: number;
   authors: Record<string, string>;
   read: Set<string>;
+  /** Names, read marks, comments or views could not be read: what they say is missing, not none. */
+  incomplete: boolean;
   /** Post id to how many live comments it has (0115). Absent means none —
    * `post_comment_counts` has no row for a post nobody has answered, and the
    * list prints nothing rather than a zero. */
@@ -263,6 +265,7 @@ export function useBoard(config: BoardConfig, page: number, filter: BoardFilter 
         authors: Object.fromEntries(
           (authors.data ?? []).map((row) => [row.user_id, row.display_name]),
         ),
+        incomplete: [authors, reads, counts, views].some((result) => result.error !== null),
         read: new Set(
           (reads.data ?? [])
             .map((row) => (row as Record<string, string | null>)[config.readColumn])

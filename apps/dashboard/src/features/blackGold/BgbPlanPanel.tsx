@@ -79,7 +79,9 @@ function MemberView({ team, playerId }: { team: Team; playerId: string | null })
   if (plans.isPending) return <p className="empty loading">{t('Loading…')}</p>;
   if (plans.error)
     return (
-      <p className="error">{t('Could not load plans: {error}', { error: plans.error.message })}</p>
+      <p className="error" role="alert">
+        {t('Could not load plans: {error}', { error: plans.error.message })}
+      </p>
     );
   if (live === null) {
     return (
@@ -197,7 +199,9 @@ function OfficerView({ team }: { team: Team }) {
   if (plans.isPending) return <p className="empty loading">{t('Loading…')}</p>;
   if (plans.error)
     return (
-      <p className="error">{t('Could not load plans: {error}', { error: plans.error.message })}</p>
+      <p className="error" role="alert">
+        {t('Could not load plans: {error}', { error: plans.error.message })}
+      </p>
     );
 
   return (
@@ -228,14 +232,18 @@ function OfficerView({ team }: { team: Team }) {
           {create.isPending ? t('Creating…') : t('Start a new plan')}
         </button>
       </div>
-      {create.error && <p className="error">{create.error.message}</p>}
+      {create.error && (
+        <p className="error" role="alert">
+          {create.error.message}
+        </p>
+      )}
 
       {plan === null ? (
         <p className="empty">{t('No plan for this team yet. Start one above.')}</p>
       ) : starters.isPending ? (
         <p className="empty loading">{t('Loading starters…')}</p>
       ) : starters.error ? (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the signup list: {error}', { error: starters.error.message })}
         </p>
       ) : (
@@ -265,7 +273,11 @@ function OfficerView({ team }: { team: Team }) {
               </li>
             ))}
           </ul>
-          {restore.error && <p className="error">{restore.error.message}</p>}
+          {restore.error && (
+            <p className="error" role="alert">
+              {restore.error.message}
+            </p>
+          )}
         </details>
       )}
     </>
@@ -296,7 +308,7 @@ function PlanEditor({
   if (detail.isPending || base === null) return <p className="empty loading">{t('Loading…')}</p>;
   if (detail.error)
     return (
-      <p className="error">
+      <p className="error" role="alert">
         {t('Could not load the plan: {error}', { error: detail.error.message })}
       </p>
     );
@@ -511,7 +523,7 @@ function DraftEditor({
         )}
       </div>
       {status === 'conflict' && !(save.error instanceof StaleSaveError) && (
-        <p className="error">
+        <p className="error" role="alert">
           {rich(
             t(
               'Somebody else saved a newer version of this plan. Your changes here cannot be saved over it. {load} (your unsaved changes here will be lost).',
@@ -527,7 +539,7 @@ function DraftEditor({
         </p>
       )}
       {save.error instanceof StaleSaveError ? (
-        <p className="error">
+        <p className="error" role="alert">
           {rich(
             t(
               'Somebody else saved this plan after you opened it. {load} (your unsaved changes here will be lost).',
@@ -547,14 +559,26 @@ function DraftEditor({
           )}
         </p>
       ) : save.error instanceof PlanDeletedError ? (
-        <p className="error">
+        <p className="error" role="alert">
           {t('This plan was deleted. Restore it from “Recently deleted” to keep working on it.')}
         </p>
       ) : (
-        save.error && <p className="error">{save.error.message}</p>
+        save.error && (
+          <p className="error" role="alert">
+            {save.error.message}
+          </p>
+        )
       )}
-      {live.error && <p className="error">{live.error.message}</p>}
-      {remove.error && <p className="error">{remove.error.message}</p>}
+      {live.error && (
+        <p className="error" role="alert">
+          {live.error.message}
+        </p>
+      )}
+      {remove.error && (
+        <p className="error" role="alert">
+          {remove.error.message}
+        </p>
+      )}
     </>
   );
 }

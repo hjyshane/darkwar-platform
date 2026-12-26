@@ -7,7 +7,8 @@ import { SortableTh } from '../../components/SortableTh';
 import { TableSearch } from '../../components/TableSearch';
 import { BarCell } from '../../components/ui/BarCell';
 import { compactNumber } from '../../lib/compactNumber';
-import { formatLastOnline } from '../../lib/freshness';
+import { formatAge } from '../../lib/freshness';
+import { type Translate, useT } from '../../lib/i18n';
 import { fieldsOf } from '../../lib/memberFormulas';
 import { GAME_RANKS, isAllowed, usePermissions } from '../../lib/permissions';
 import { playerHash } from '../../lib/route';
@@ -102,12 +103,15 @@ function RankBadge({
   editable: boolean;
   onSet: (playerId: string, rank: string | null) => void;
 }) {
+  const t = useT();
   const shown = shownRank(row);
   if (!editable) {
     return shown === null ? null : (
       <span
         className={`rank-badge ${row.assigned_rank === null ? 'rank-badge-computed' : ''}`}
-        title={row.assigned_rank === null ? 'Worked out from the last period' : 'Set by an admin'}
+        title={
+          row.assigned_rank === null ? t('Worked out from the last period') : t('Set by an admin')
+        }
       >
         {shown}
       </span>
@@ -115,13 +119,13 @@ function RankBadge({
   }
   return (
     <select
-      aria-label={`Rank for ${row.current_name ?? 'an unnamed member'}`}
+      aria-label={t('Rank for {name}', { name: row.current_name ?? t('an unnamed member') })}
       className={`rank-badge ${row.assigned_rank === null ? 'rank-badge-computed' : ''}`}
       onChange={(event) => onSet(row.player_id, event.target.value || null)}
       title={
         row.assigned_rank === null
-          ? 'Worked out from the last period — choosing here overrides it'
-          : 'Set by an admin'
+          ? t('Worked out from the last period — choosing here overrides it')
+          : t('Set by an admin')
       }
       value={row.assigned_rank ?? ''}
     >
@@ -169,11 +173,25 @@ function growthClass(value: number | null): string {
 /** What it actually compared against. The measurement point is fixed at 02:05 UTC
  * but the collector may not have run then, so the cell names the reading it really
  * used rather than implying yesterday. */
-function growthTitle(value: number | null, since: string | null): string | undefined {
+function growthTitle(value: number | null, since: string | null, t: Translate): string | undefined {
   if (value === null) {
-    return 'No earlier snapshot to compare against';
+    return t('No earlier snapshot to compare against');
   }
-  return since === null ? undefined : `vs ${new Date(since).toISOString().slice(0, 10)}`;
+  return since === null
+    ? undefined
+    : t('vs {date}', { date: new Date(since).toISOString().slice(0, 10) });
+}
+
+/** When the player was last in the game: `formatLastOnline` (lib/freshness.ts)
+ * in the reader's language. An unknown state is a dash, never "offline". */
+function lastOnlineText(row: RosterRow, now: Date, t: Translate): string {
+  if (row.online_state === null) {
+    return '—';
+  }
+  if (row.online_state === 'online') {
+    return t('Online now');
+  }
+  return row.last_online_at === null ? t('Offline') : formatAge(row.last_online_at, now, t);
 }
 
 // Module level so the reference is stable across renders.
@@ -231,15 +249,20 @@ function withFormulas(rows: RosterRow[], formulas: readonly ComputedColumn[]): R
  * R5 is the leader and R1 the newest member, which is the game's own ordering and
  * the opposite of the computed tier's — where R3 is the best (see 0087). Two
  * meanings of "R3" in one product is unfortunate and not ours to rename, so the
- * headings say which one this is.
+ * headings say which one this is. Null is the group nobody has decided on.
  */
-const RANK_LABELS: Record<string, string> = {
-  R5: 'R5 · leader',
-  R4: 'R4 · officers',
-  R3: 'R3',
-  R2: 'R2',
-  R1: 'R1',
-};
+function rankLabel(rank: string | null, t: Translate): string {
+  switch (rank) {
+    case null:
+      return t('Rank not decided');
+    case 'R5':
+      return t('R5 · leader');
+    case 'R4':
+      return t('R4 · officers');
+    default:
+      return rank;
+  }
+}
 
 /** The rank the table actually shows: what an admin assigned, or failing that
  * what the last period computed. THE one definition — the sort field, the
@@ -254,7 +277,7 @@ type ShownRow = RosterRow & { rank_shown: string | null };
 
 interface RankGroup {
   key: string;
-  label: string;
+  rank: string | null;
   rows: ShownRow[];
 }
 
@@ -305,13 +328,9 @@ function grouped(rows: readonly ShownRow[]): RankGroup[] {
   // leader's group first.
   const out: RankGroup[] = [...byRank.entries()]
     .sort(([a], [b]) => b.localeCompare(a))
-    .map(([rank, group]) => ({
-      key: `rank-${rank}`,
-      label: RANK_LABELS[rank] ?? rank,
-      rows: group,
-    }));
+    .map(([rank, group]) => ({ key: `rank-${rank}`, rank, rows: group }));
   if (unranked.length > 0) {
-    out.push({ key: 'rank-none', label: 'Rank not decided', rows: unranked });
+    out.push({ key: 'rank-none', rank: null, rows: unranked });
   }
   return out;
 }
@@ -319,6 +338,7 @@ function grouped(rows: readonly ShownRow[]): RankGroup[] {
 /** What the cells need that the row does not carry. Passed once rather than
  * captured, so a column's renderer is a plain function and stays testable. */
 interface CellContext {
+  t: Translate;
   now: Date | undefined;
   signedIn: boolean;
   mayRank: boolean;
@@ -335,13 +355,16 @@ interface BaseColumn extends ColumnSpec {
   /** The key `sortRows` orders by. Every base column is sortable; the id and the
    * sort key differ only where the shown value is not the stored one. */
   sortKey: string;
+  /** The header as drawn, where `t(label)` would pick the wrong word. `label`
+   * stays the English one the settings screen lists. */
+  heading?: (t: Translate) => string;
   className?: string;
   numeric?: boolean;
   cell: (row: RosterRow, context: CellContext) => ReactNode;
   /** Extra class for the cell, when the value decides it — growth is green or red
    * by its sign, which is a property of the reading rather than of the column. */
   cellClassName?: (row: RosterRow) => string;
-  cellTitle?: (row: RosterRow) => string | undefined;
+  cellTitle?: (row: RosterRow, t: Translate) => string | undefined;
 }
 
 /** The members table, as data.
@@ -384,6 +407,8 @@ const BASE_COLUMNS: BaseColumn[] = [
     // member staring at a dropdown they cannot use learns nothing good.
     id: 'rank',
     label: TERMS.rank,
+    // R1-R5, not a place on a board: most languages have a different word.
+    heading: (t) => t('[activity] Rank'),
     sortKey: 'rank_shown',
     className: 'pin-rank',
     cell: (row, context) => (
@@ -393,7 +418,10 @@ const BASE_COLUMNS: BaseColumn[] = [
             the row is emphasis, never the only carrier (NFR-011). This is the
             actionable half of the mismatch: what to change it FROM. */}
         {rankMismatch(row) && (
-          <span className="rank-mismatch-note subtle"> ≠ game R{row.member_rank}</span>
+          <span className="rank-mismatch-note subtle">
+            {' '}
+            {context.t('≠ game R{rank}', { rank: row.member_rank ?? '' })}
+          </span>
         )}
       </>
     ),
@@ -414,14 +442,14 @@ const BASE_COLUMNS: BaseColumn[] = [
             id={row.player_id}
             isFavourite={context.isFavourite('player', row.player_id)}
             kind="player"
-            label={row.current_name ?? 'an unnamed member'}
+            label={row.current_name ?? context.t('an unnamed member')}
             onToggle={context.toggleFavourite}
           />
         )}
         {/* No uid fallback. Every member here has a name, and printing the game uid
             for one who does not would put an identifier on a page that deliberately
             leaves it off. The row still links, so the player page can say who. */}
-        <a href={playerHash(row.player_id)}>{row.current_name ?? 'Unnamed'}</a>
+        <a href={playerHash(row.player_id)}>{row.current_name ?? context.t('Unnamed')}</a>
       </>
     ),
   },
@@ -507,7 +535,7 @@ const BASE_COLUMNS: BaseColumn[] = [
     numeric: true,
     cell: (row) => growthText(row.growth_1d),
     cellClassName: (row) => growthClass(row.growth_1d),
-    cellTitle: (row) => growthTitle(row.growth_1d, row.growth_1d_at),
+    cellTitle: (row, t) => growthTitle(row.growth_1d, row.growth_1d_at, t),
   },
   {
     id: 'growth_7d',
@@ -516,7 +544,7 @@ const BASE_COLUMNS: BaseColumn[] = [
     numeric: true,
     cell: (row) => growthText(row.growth_7d),
     cellClassName: (row) => growthClass(row.growth_7d),
-    cellTitle: (row) => growthTitle(row.growth_7d, row.growth_7d_at),
+    cellTitle: (row, t) => growthTitle(row.growth_7d, row.growth_7d_at, t),
   },
   {
     // Two different facts, deliberately side by side: when the player was last in
@@ -526,8 +554,7 @@ const BASE_COLUMNS: BaseColumn[] = [
     label: TERMS.lastOnline,
     sortKey: 'last_online_at',
     numeric: true,
-    cell: (row, context) =>
-      formatLastOnline(row.online_state, row.last_online_at, context.now ?? new Date()),
+    cell: (row, context) => lastOnlineText(row, context.now ?? new Date(), context.t),
   },
   {
     id: 'last_seen_at',
@@ -545,13 +572,13 @@ const BASE_COLUMNS: BaseColumn[] = [
     // number it explains: the tier beside it has already been stepped down
     // (0155), and without the mark the member reads as having simply scored
     // less than they did.
-    cell: (row) => (
+    cell: (row, { t }) => (
       <>
         {row.below_minimum === true && (
           <span
-            aria-label="Below the alliance weekly minimum"
+            aria-label={t('Below the alliance weekly minimum')}
             className="below-minimum"
-            title="Below the alliance weekly minimum — rank dropped one step"
+            title={t('Below the alliance weekly minimum — rank dropped one step')}
           >
             ●
           </span>
@@ -559,9 +586,9 @@ const BASE_COLUMNS: BaseColumn[] = [
         {row.rank_score === null ? '—' : row.rank_score.toFixed(1)}
       </>
     ),
-    cellTitle: (row) =>
+    cellTitle: (row, t) =>
       row.below_minimum === true
-        ? `${row.computed_rank ?? '—'} · below the weekly minimum`
+        ? t('{rank} · below the weekly minimum', { rank: row.computed_rank ?? '—' })
         : (row.computed_rank ?? undefined),
   },
   // Officer and above only, and enforced in SQL rather than here (0092). These
@@ -587,8 +614,10 @@ const BASE_COLUMNS: BaseColumn[] = [
         ? '—'
         : `${row.vip_level}${row.svip_level ? ` · S${row.svip_level}` : ''}`,
     cellClassName: (row) => expiryClass(row.vip_expires_at),
-    cellTitle: (row) =>
-      row.vip_expires_at === null ? undefined : `Until ${row.vip_expires_at.slice(0, 10)}`,
+    cellTitle: (row, t) =>
+      row.vip_expires_at === null
+        ? undefined
+        : t('Until {date}', { date: row.vip_expires_at.slice(0, 10) }),
   },
 ];
 
@@ -612,6 +641,7 @@ export function RosterTable({
   /** Columns an admin described. Empty is the normal case. */
   columns?: readonly ComputedColumn[];
 }) {
+  const t = useT();
   const { signedIn, isFavourite, toggle, count } = useFavourites();
   const { data: session } = useSession();
   const { data: permissions } = usePermissions();
@@ -653,7 +683,7 @@ export function RosterTable({
         throw new Error(error.message);
       }
       if (written === 0) {
-        throw new Error('Nothing was written. Setting a rank needs "Manage members".');
+        throw new Error(t('Nothing was written. Setting a rank needs "Manage members".'));
       }
     },
     onSuccess: () => {
@@ -686,7 +716,7 @@ export function RosterTable({
   );
 
   if (rows.length === 0) {
-    return <p className="empty">No member data yet.</p>;
+    return <p className="empty">{t('No member data yet.')}</p>;
   }
   // The shared arrangement (0-migration: it lives in `app_settings`). Undefined
   // until the query answers, which `arrangeColumns` reads as "no arrangement" and
@@ -715,6 +745,7 @@ export function RosterTable({
     return width === undefined ? undefined : { width: `${width}px` };
   };
   const cellContext: CellContext = {
+    t,
     now,
     signedIn,
     mayRank,
@@ -727,10 +758,14 @@ export function RosterTable({
 
   return (
     <>
-      {rankError !== null && <p className="error">{rankError}</p>}
+      {rankError !== null && (
+        <p className="error" role="alert">
+          {rankError}
+        </p>
+      )}
       <TableSearch
-        label={`Search ${TERMS.members.toLowerCase()}`}
-        unit={TERMS.members.toLowerCase()}
+        label={t('Search members')}
+        unit={t('members')}
         onChange={setQuery}
         shown={shown}
         total={total}
@@ -776,7 +811,7 @@ export function RosterTable({
                   sort={sort}
                   sortKey={column.sortKey}
                 >
-                  {column.label}
+                  {column.heading?.(t) ?? t(column.label)}
                 </SortableTh>
               ))}
               {columns.map((column) => (
@@ -805,9 +840,11 @@ export function RosterTable({
                         admin can hide columns now, and a colSpan that outlived the
                         columns it counted would stretch the heading past the table. */}
                     <span className="group-label">
-                      {group.label}{' '}
+                      {rankLabel(group.rank, t)}{' '}
                       <span className="subtle">
-                        {group.rows.length} member{group.rows.length === 1 ? '' : 's'}
+                        {group.rows.length === 1
+                          ? t('{count} member', { count: group.rows.length })
+                          : t('{count} members', { count: group.rows.length })}
                       </span>
                     </span>
                   </th>
@@ -821,7 +858,10 @@ export function RosterTable({
                     className={seesRank && rankMismatch(row) ? 'rank-mismatch' : undefined}
                     title={
                       seesRank && rankMismatch(row)
-                        ? `In-game R${row.member_rank}, decided ${shownRank(row)} — set it in the game`
+                        ? t('In-game R{game}, decided {decided} — set it in the game', {
+                            game: row.member_rank ?? '',
+                            decided: shownRank(row) ?? '',
+                          })
                         : undefined
                     }
                   >
@@ -835,7 +875,7 @@ export function RosterTable({
                           .filter(Boolean)
                           .join(' ')}
                         key={column.id}
-                        title={column.cellTitle?.(row)}
+                        title={column.cellTitle?.(row, t)}
                       >
                         {column.cell(row, cellContext)}
                       </td>
@@ -862,7 +902,7 @@ export function RosterTable({
           </tbody>
         </table>
       </div>
-      {view.length === 0 && <p className="empty">No member matches “{query}”.</p>}
+      {view.length === 0 && <p className="empty">{t('No member matches “{query}”.', { query })}</p>}
     </>
   );
 }

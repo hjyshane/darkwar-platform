@@ -54,7 +54,11 @@ export function GameSignIn({
       {beforeSession === undefined && (
         <StaySignedInBox checked={ownBox.stay} onChange={ownBox.setStay} />
       )}
-      {problem && <p className="error">{problem}</p>}
+      {problem && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }

@@ -55,7 +55,12 @@ export function ChipPicker({ targets, onSet }: ChipPickerProps) {
   const [nows, setNows] = useState<Record<string, number>>({});
 
   if (catalog.isPending) return <p className="empty">{t('Loading chips…')}</p>;
-  if (catalog.isError) return <p className="error">{catalog.error.message}</p>;
+  if (catalog.isError)
+    return (
+      <p className="error" role="alert">
+        {catalog.error.message}
+      </p>
+    );
   const qualities = [...catalog.data.keys()].sort((a, b) => Number(a) - Number(b));
   if (qualities.length === 0) return null;
 

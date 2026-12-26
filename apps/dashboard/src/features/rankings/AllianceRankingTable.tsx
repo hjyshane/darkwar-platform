@@ -7,6 +7,7 @@ import { Pager } from '../../components/Pager';
 import { TableSearch } from '../../components/TableSearch';
 import { BarCell } from '../../components/ui/BarCell';
 import { RankMedal } from '../../components/ui/RankMedal';
+import { useT } from '../../lib/i18n';
 import { allianceHash, serverHash } from '../../lib/route';
 import type { ColumnSpec } from '../../lib/tableLayout';
 import { TERMS } from '../../lib/terms';
@@ -58,6 +59,7 @@ export function AllianceRankingTable({
   rows: AllianceRankingRow[];
   now?: Date;
 }) {
+  const t = useT();
   const { signedIn, isFavourite, toggle, count } = useFavourites();
   const [starredOnly, setStarredOnly] = useState(false);
   const visible = useMemo(
@@ -85,7 +87,7 @@ export function AllianceRankingTable({
     () => [
       {
         id: 'name',
-        label: TERMS.alliance,
+        label: t(TERMS.alliance),
         sortKey: 'name',
         className: 'label',
         // Pinned left and the only thing telling one row from another.
@@ -111,14 +113,14 @@ export function AllianceRankingTable({
       },
       {
         id: 'server',
-        label: TERMS.server,
+        label: t(TERMS.server),
         sortKey: 'server_id',
         numeric: true,
         cell: (row) => <a href={serverHash(row.server_id)}>{row.server_id}</a>,
       },
       {
         id: 'power',
-        label: TERMS.power,
+        label: t(TERMS.power),
         sortKey: 'power',
         numeric: true,
         cell: (row) => (
@@ -130,30 +132,30 @@ export function AllianceRankingTable({
       },
       {
         id: 'members',
-        label: TERMS.members_count,
+        label: t(TERMS.members_count),
         sortKey: 'member_count',
         numeric: true,
         cell: (row) => row.member_count ?? '—',
       },
       {
         id: 'seen',
-        label: TERMS.lastSeen,
+        label: t(TERMS.lastSeen),
         sortKey: 'captured_at',
         numeric: true,
         cell: (row) => <FreshnessBadge capturedAt={row.captured_at} now={now} />,
       },
     ],
-    [signedIn, isFavourite, toggle, now, maxPower],
+    [signedIn, isFavourite, toggle, now, maxPower, t],
   );
 
   if (rows.length === 0) {
-    return <p className="empty">No alliance ranking data yet.</p>;
+    return <p className="empty">{t('No alliance ranking data yet.')}</p>;
   }
   return (
     <>
       <TableSearch
-        label="Search alliances"
-        unit="alliances"
+        label={t('Search alliances')}
+        unit={t('alliances')}
         onChange={setQuery}
         shown={shown}
         total={total}
@@ -177,7 +179,9 @@ export function AllianceRankingTable({
         tour="rankings-table"
       />
       <Pager onGo={setPage} page={page} pageCount={pageCount} />
-      {view.length === 0 && <p className="empty">No alliance matches “{query}”.</p>}
+      {view.length === 0 && (
+        <p className="empty">{t('No alliance matches “{query}”.', { query })}</p>
+      )}
     </>
   );
 }

@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useDateFormat } from '../../lib/dates';
+import { rich, useT } from '../../lib/i18n';
 import { playerHash } from '../../lib/route';
 import { supabase } from '../../lib/supabase';
 
@@ -56,7 +58,7 @@ async function fetchMovement(source: MovementSource): Promise<MovementRow[]> {
   return (data ?? []) as MovementRow[];
 }
 
-const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+const DAY_FORMAT: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeZone: 'UTC' };
 
 const PERIOD_DAYS = 14;
 
@@ -66,7 +68,7 @@ const PERIOD_DAYS = 14;
  * reads as a point in time, and two of them joined by an arrow read as "from then
  * until then" - which is the opposite of what is being compared. Two whole periods
  * are, so each is shown as its own start - end. */
-function span(startIso: string): string {
+function span(startIso: string, day: Intl.DateTimeFormat): string {
   const start = new Date(startIso);
   const end = new Date(start.getTime() + PERIOD_DAYS * 24 * 60 * 60 * 1000);
   return `${day.format(start)} – ${day.format(end)}`;
@@ -82,6 +84,7 @@ function Who({ row }: { row: MovementRow }) {
 }
 
 export function RankMovement() {
+  const t = useT();
   // Off by default and per visit: the finished fortnight is the headline, and a
   // partial answer must be asked for each time rather than remembered.
   const [preview, setPreview] = useState(false);
@@ -106,7 +109,7 @@ export function RankMovement() {
   const toggle = (
     <p>
       <button type="button" onClick={() => setPreview((on) => !on)}>
-        {preview ? 'Back to the last finished period' : 'Preview the fortnight in progress'}
+        {preview ? t('Back to the last finished period') : t('Preview the fortnight in progress')}
       </button>
     </p>
   );
@@ -116,7 +119,7 @@ export function RankMovement() {
       return (
         <div className="rank-movement">
           {toggle}
-          <p className="subtle">Loading the preview…</p>
+          <p className="subtle">{t('Loading the preview…')}</p>
         </div>
       );
     }
@@ -124,7 +127,7 @@ export function RankMovement() {
       return (
         <div className="rank-movement">
           {toggle}
-          <p className="empty">The preview could not be loaded.</p>
+          <p className="empty">{t('The preview could not be loaded.')}</p>
         </div>
       );
     }
@@ -132,10 +135,15 @@ export function RankMovement() {
       <div className="rank-movement">
         {toggle}
         <p className="subtle">
-          <strong>Preview.</strong> This fortnight is still running, so every reading in it is
-          partial. Tiers can still move before it finishes.
+          <strong>{t('Preview.')}</strong>{' '}
+          {t(
+            'This fortnight is still running, so every reading in it is partial. Tiers can still move before it finishes.',
+          )}
         </p>
-        <MovementBody rows={running.data ?? []} emptyNote="No fortnight is running right now." />
+        <MovementBody
+          rows={running.data ?? []}
+          emptyNote={t('No fortnight is running right now.')}
+        />
       </div>
     );
   }
@@ -154,12 +162,15 @@ export function RankMovement() {
 }
 
 function MovementBody({ rows, emptyNote }: { rows: MovementRow[]; emptyNote: string }) {
+  const t = useT();
+  const day = useDateFormat(DAY_FORMAT);
   const compared = rows.filter((row) => row.tier_change !== null);
   if (rows.length === 0) {
     return emptyNote === '' ? null : <p className="empty">{emptyNote}</p>;
   }
 
-  const period = rows[0]?.period_start;
+  const start = rows[0]?.period_start;
+  const period = start === undefined ? t('unknown') : span(start, day);
   const previous = rows[0]?.previous_period_start ?? null;
 
   // Only the first period exists, so nothing has moved yet — and saying "nobody
@@ -167,8 +178,10 @@ function MovementBody({ rows, emptyNote }: { rows: MovementRow[]; emptyNote: str
   if (previous === null || compared.length === 0) {
     return (
       <p className="subtle">
-        Rank period {period === undefined ? 'unknown' : span(period)}. No earlier period to compare
-        against yet, so there is no movement to show.
+        {t(
+          'Rank period {period}. No earlier period to compare against yet, so there is no movement to show.',
+          { period },
+        )}
       </p>
     );
   }
@@ -191,18 +204,23 @@ function MovementBody({ rows, emptyNote }: { rows: MovementRow[]; emptyNote: str
   return (
     <>
       <p className="subtle">
-        <strong>Rank period {period === undefined ? 'unknown' : span(period)}</strong>, compared
-        with the period before it ({span(previous)}). {compared.length} graded members.
+        {rich(
+          t('{period}, compared with the period before it ({previous}). {count} graded members.', {
+            previous: span(previous, day),
+            count: compared.length,
+          }),
+          { period: <strong>{t('Rank period {period}', { period })}</strong> },
+        )}
       </p>
       <div className="stats">
         {/* Climbed first. The list an officer reads to say well done is the one that
             should be easiest to reach. */}
         <div className="movement-card movement-up">
           <h3>
-            Climbed <span className="badge badge-fresh">{climbed.length}</span>
+            {t('Climbed')} <span className="badge badge-fresh">{climbed.length}</span>
           </h3>
           {climbed.length === 0 ? (
-            <p className="empty">Nobody climbed a tier.</p>
+            <p className="empty">{t('Nobody climbed a tier.')}</p>
           ) : (
             <ul>
               {climbed.map((row) => (
@@ -216,10 +234,10 @@ function MovementBody({ rows, emptyNote }: { rows: MovementRow[]; emptyNote: str
 
         <div className="movement-card movement-down">
           <h3>
-            Slipped <span className="badge badge-missing">{slipped.length}</span>
+            {t('Slipped')} <span className="badge badge-missing">{slipped.length}</span>
           </h3>
           {slipped.length === 0 ? (
-            <p className="empty">Nobody dropped a tier.</p>
+            <p className="empty">{t('Nobody dropped a tier.')}</p>
           ) : (
             <ul>
               {slipped.map((row) => (
@@ -232,15 +250,17 @@ function MovementBody({ rows, emptyNote }: { rows: MovementRow[]; emptyNote: str
         </div>
 
         <div className="movement-card">
-          <h3>Biggest gain</h3>
+          <h3>{t('Biggest gain')}</h3>
           {best === null ? (
-            <p className="empty">No score rose this period.</p>
+            <p className="empty">{t('No score rose this period.')}</p>
           ) : (
             <p>
               <Who row={best} /> <strong>+{score(best.score_change ?? 0)}</strong>
               <br />
               <span className="subtle">
-                now {best.activity_score === null ? '—' : score(best.activity_score)}
+                {t('now {score}', {
+                  score: best.activity_score === null ? '—' : score(best.activity_score),
+                })}
                 {best.tier !== null && ` · ${best.tier}`}
               </span>
             </p>

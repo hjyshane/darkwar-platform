@@ -559,7 +559,11 @@ export function MigrationCandidates({ migration }: { migration: MigrationEvent }
         />
       )}
 
-      {failure && <p className="error">{failure.message}</p>}
+      {failure && (
+        <p className="error" role="alert">
+          {failure.message}
+        </p>
+      )}
       {!info.isPending && <Coverage info={info.data ?? null} />}
       {(saved.isPending || found.isFetching || seen.isFetching) && (
         <p className="empty loading">Loading…</p>

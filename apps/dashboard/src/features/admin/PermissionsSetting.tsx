@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { APP_ROLES, type AppRole, fetchPermissions, isAllowed } from '../../lib/permissions';
 import { supabase } from '../../lib/supabase';
+import { useSession } from '../../lib/useSession';
 
 /** Role x capability, as a grid of checkboxes.
  *
@@ -14,6 +15,8 @@ import { supabase } from '../../lib/supabase';
  * asking "why can I not post a notice" is answered by looking rather than by
  * asking an admin.
  *
+ * Only an admin can move a box (0453); an officer managing members reads it.
+ *
  * One box is deliberately impossible to untick: an admin managing members.
  * The database refuses it with a check constraint, and this greys it out so
  * the refusal is not a surprise.
@@ -22,6 +25,7 @@ export function PermissionsSetting() {
   const queryClient = useQueryClient();
   const [message, setMessage] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const isAdmin = useSession().data?.role === 'admin';
 
   const { data, error, isPending } = useQuery({
     queryKey: ['permissions'],
@@ -42,7 +46,7 @@ export function PermissionsSetting() {
       // without this the box would appear to move and then spring back on
       // the next refetch with no explanation.
       if (count === 0) {
-        throw new Error('Nothing was written. Changing permissions needs "Manage members".');
+        throw new Error('Nothing was written. Only an admin can change permissions.');
       }
     },
     onSuccess: () => {
@@ -71,7 +75,8 @@ export function PermissionsSetting() {
     <>
       <p className="subtle">
         What each role may do. The alliance rank (R1–R5) is not on this grid on purpose — it is a
-        label, and a promotion in game should not hand out write access here.
+        label, and a promotion in game should not hand out write access here.{' '}
+        {!isAdmin && 'Only an admin can change it.'}
       </p>
 
       {message && <p className={failed ? 'error' : 'empty'}>{message}</p>}
@@ -103,7 +108,7 @@ export function PermissionsSetting() {
                       <input
                         aria-label={`${capability.label} for ${role}`}
                         checked={allowed}
-                        disabled={locked || toggle.isPending}
+                        disabled={!isAdmin || locked || toggle.isPending}
                         onChange={(event) =>
                           toggle.mutate({
                             role,

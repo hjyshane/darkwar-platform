@@ -47,6 +47,12 @@ export function loadCatalog(language: Language): Promise<Catalog | null> {
   return language === 'en' ? Promise.resolve(null) : LOADERS[language]();
 }
 
+/** Fetch the reader's catalogue before React asks for it. Their pick or their
+ * browser's language: the site's default is not known yet. */
+export function preloadCatalog(): void {
+  loadCatalog(pickLanguage(storedChoice(), navigator.languages, 'en')).catch(() => undefined);
+}
+
 interface LanguageState {
   language: Language;
   setLanguage: (language: Language) => void;
@@ -82,17 +88,20 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let live = true;
+    // `lang` says what the page is written in, so it changes with the words.
+    const show = (shown: Language, messages: Catalog | null) => {
+      if (!live) return;
+      setCatalog({ language: shown, messages });
+      document.documentElement.lang = shown;
+    };
     loadCatalog(language).then(
-      (messages) => {
-        if (live) setCatalog({ language, messages });
-      },
+      (messages) => show(language, messages),
       () => {
         // A catalogue that will not load leaves the site in English rather
         // than half-switched; picking again retries.
-        if (live) setCatalog({ language: 'en', messages: null });
+        show('en', null);
       },
     );
-    document.documentElement.lang = language;
     return () => {
       live = false;
     };

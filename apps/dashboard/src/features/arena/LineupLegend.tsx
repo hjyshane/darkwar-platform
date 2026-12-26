@@ -1,3 +1,4 @@
+import { useT } from '../../lib/i18n';
 import { TROOP_CLASSES } from '../../lib/troops';
 import { CLASS_GLYPHS, Glyph } from './Glyphs';
 
@@ -28,6 +29,7 @@ function Entry({ mark, meaning }: { mark: React.ReactNode; meaning: string }) {
 }
 
 export function LineupLegend() {
+  const t = useT();
   return (
     <p className="lineup-legend" data-tour="lineup-legend">
       {Object.entries(TROOP_CLASSES).map(([value, label]) => {
@@ -35,20 +37,26 @@ export function LineupLegend() {
         return glyph === undefined ? null : (
           <Entry
             key={value}
-            mark={<Glyph label={label} name={glyph} spoken={false} />}
-            meaning={label}
+            mark={<Glyph label={t(label)} name={glyph} spoken={false} />}
+            meaning={t(label)}
           />
         );
       })}
-      <Entry mark={<span className="chip legend-chip chip-max-star" />} meaning="full star hero" />
-      <Entry mark={<span className="chip legend-chip chip-weapon" />} meaning="exclusive weapon" />
+      <Entry
+        mark={<span className="chip legend-chip chip-max-star" />}
+        meaning={t('full star hero')}
+      />
+      <Entry
+        mark={<span className="chip legend-chip chip-weapon" />}
+        meaning={t('exclusive weapon')}
+      />
       <Entry
         mark={<span className="chip legend-chip chip-weapon chip-weapon-awakened" />}
-        meaning="exclusive weapon upgrade"
+        meaning={t('exclusive weapon upgrade')}
       />
       <Entry
         mark={<span className="chip legend-chip chip-synergy" />}
-        meaning="combat faction effect"
+        meaning={t('combat faction effect')}
       />
     </p>
   );

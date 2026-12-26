@@ -56,7 +56,7 @@ export function GuidesPanel() {
             {t('Everything else in this dashboard is observation; this is the part people wrote.')}
           </p>
           {whole.error && (
-            <p className="error">
+            <p className="error" role="alert">
               {t('Could not load the guides: {message}', { message: whole.error.message })}
             </p>
           )}

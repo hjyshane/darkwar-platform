@@ -3,7 +3,7 @@
 // day picked it is one list of everything running on that day.
 
 import { useMemo } from 'react';
-import { type Translate, useT } from '../../lib/i18n';
+import { type Translate, useLanguage, useT } from '../../lib/i18n';
 import { EventName } from './EventName';
 import { useCalendarConfig } from './categories';
 import { type Bucket, type CalendarEvent, arrange, categoryOf, serverWhen, until } from './data';
@@ -47,6 +47,7 @@ export function EventTable({
   onOpen: (event: CalendarEvent) => void;
 }) {
   const t = useT();
+  const { language } = useLanguage();
   return (
     <div className="table-wrap">
       <table>
@@ -71,8 +72,8 @@ export function EventTable({
               <td>
                 <EventName event={event} mayName={mayName} onOpen={onOpen} />
               </td>
-              <td>{serverWhen(event.starts_at, now)}</td>
-              <td>{serverWhen(event.ends_at, now)}</td>
+              <td>{serverWhen(event.starts_at, now, language)}</td>
+              <td>{serverWhen(event.ends_at, now, language)}</td>
               {countdown !== null && (
                 <td className="num">
                   {(() => {

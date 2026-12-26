@@ -7,6 +7,7 @@
 
 import { compactNumber } from '../../lib/compactNumber';
 import { formatAge } from '../../lib/freshness';
+import { type Translate, english } from '../../lib/i18n/core';
 import { shieldedWhenSeen } from './playerLocation';
 import type { ServerRankFacts } from './serverRank';
 
@@ -43,55 +44,62 @@ const text = (value: string): VerdictSegment => ({ kind: 'text', text: value });
 const figure = (value: string): VerdictSegment => ({ kind: 'figure', text: value });
 const power = compactNumber(1);
 
-function rankClause(facts: VerdictFacts): VerdictSegment[] | null {
-  const rank = facts.rank;
-  if (rank === null) return null;
-  const server = figure(String(facts.serverId));
-  if (rank.rank === 1) {
-    return rank.leadOverBelow === null
-      ? [text('Strongest on '), server, text('.')]
-      : [
-          text('Strongest on '),
-          server,
-          text(' by '),
-          figure(power.format(rank.leadOverBelow)),
-          text('.'),
-        ];
-  }
-  const segments = [figure(`#${rank.rank}`), text(' on '), server];
-  if (rank.gapToAbove !== null) {
-    segments.push(
-      text(', '),
-      figure(power.format(rank.gapToAbove)),
-      text(' behind '),
-      figure(`#${rank.rank - 1}`),
-    );
-  }
-  segments.push(text('.'));
-  return segments;
+/** A translated sentence cut at its `{name}`s, each one a figure. The sentence
+ * stays whole for the translator, so a language can put the figures in the
+ * order its grammar wants. */
+function sentence(template: string, figures: Readonly<Record<string, string>>): VerdictSegment[] {
+  return template
+    .split(/(\{\w+\})/)
+    .filter((part) => part !== '')
+    .map((part) => {
+      const value = figures[/^\{(\w+)\}$/.exec(part)?.[1] ?? ''];
+      return value === undefined ? text(part) : figure(value);
+    });
 }
 
-function shieldClause(facts: VerdictFacts): VerdictSegment[] | null {
+function rankClause(facts: VerdictFacts, t: Translate): VerdictSegment[] | null {
+  const rank = facts.rank;
+  if (rank === null) return null;
+  const server = String(facts.serverId);
+  if (rank.rank === 1) {
+    return rank.leadOverBelow === null
+      ? sentence(t('Strongest on {server}.'), { server })
+      : sentence(t('Strongest on {server} by {lead}.'), {
+          server,
+          lead: power.format(rank.leadOverBelow),
+        });
+  }
+  const place = `#${rank.rank}`;
+  return rank.gapToAbove === null
+    ? sentence(t('{rank} on {server}.'), { rank: place, server })
+    : sentence(t('{rank} on {server}, {gap} behind {above}.'), {
+        rank: place,
+        server,
+        gap: power.format(rank.gapToAbove),
+        above: `#${rank.rank - 1}`,
+      });
+}
+
+function shieldClause(facts: VerdictFacts, t: Translate): VerdictSegment[] | null {
   const shield = facts.shield;
   if (shield === null) return null;
   const now = facts.now.getTime();
   if (now - new Date(shield.readAt).getTime() > SHIELD_READ_MAX_AGE_MS) return null;
   const up = shieldedWhenSeen(shield.shieldEndAt, shield.readAt);
-  return [
-    text(up ? 'Shielded when seen ' : 'No shield when seen '),
-    figure(formatAge(shield.readAt, facts.now)),
-    text('.'),
-  ];
+  return sentence(up ? t('Shielded when seen {age}.') : t('No shield when seen {age}.'), {
+    age: formatAge(shield.readAt, facts.now, t),
+  });
 }
 
 function capitalise(noun: string): string {
   return noun.charAt(0).toUpperCase() + noun.slice(1);
 }
 
-function boardClause(facts: VerdictFacts): VerdictSegment[] | null {
+function boardClause(facts: VerdictFacts, t: Translate): VerdictSegment[] | null {
   if (facts.boards.length === 0) return null;
-  const best = facts.boards.filter((board) => board.rank === 1);
-  const rest = facts.boards.filter((board) => board.rank !== 1);
+  const boards = facts.boards.map((board) => ({ ...board, noun: t(board.noun) }));
+  const best = boards.filter((board) => board.rank === 1);
+  const rest = boards.filter((board) => board.rank !== 1);
   const weakest = rest.reduce<RankedBoard | null>(
     (worst, board) => (worst === null || board.rank > worst.rank ? board : worst),
     null,
@@ -112,8 +120,8 @@ function boardClause(facts: VerdictFacts): VerdictSegment[] | null {
 }
 
 /** Rank, then shield, then boards; clauses without data are absent. */
-export function composeVerdict(facts: VerdictFacts): VerdictSegment[] {
-  const clauses = [rankClause(facts), shieldClause(facts), boardClause(facts)].filter(
+export function composeVerdict(facts: VerdictFacts, t: Translate = english): VerdictSegment[] {
+  const clauses = [rankClause(facts, t), shieldClause(facts, t), boardClause(facts, t)].filter(
     (clause): clause is VerdictSegment[] => clause !== null,
   );
   return clauses.flatMap((clause, i) => (i === 0 ? clause : [text(' '), ...clause]));

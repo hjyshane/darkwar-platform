@@ -255,9 +255,15 @@ export function EventsTabs({ route }: { route: Route }) {
           Reset to default
         </button>
       </nav>
-      {problem !== null && <p className="error">{problem}</p>}
+      {problem !== null && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
       {(save.error ?? reset.error) && (
-        <p className="error">Could not save: {(save.error ?? reset.error)?.message}</p>
+        <p className="error" role="alert">
+          Could not save: {(save.error ?? reset.error)?.message}
+        </p>
       )}
       <p className="note">
         Edit mode: names, order and visibility are saved for everyone. Addresses do not change.

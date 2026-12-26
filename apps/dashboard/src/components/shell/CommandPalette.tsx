@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { compactNumber } from '../../lib/compactNumber';
 import { useT } from '../../lib/i18n';
 import type { IconName, NavItem } from '../../lib/shellNav';
@@ -66,11 +66,15 @@ export function CommandPalette({
   const current = Math.max(0, Math.min(active, rows.length - 1));
 
   useEffect(() => {
-    if (open) {
-      setQuery('');
-      setActive(0);
-      input.current?.focus();
-    }
+    if (!open) return;
+    const from = document.activeElement;
+    setQuery('');
+    setActive(0);
+    input.current?.focus();
+    // Back to what opened it, not to the top of the page.
+    return () => {
+      if (from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
+    };
   }, [open]);
 
   if (!open) return null;
@@ -79,6 +83,22 @@ export function CommandPalette({
     if (row === undefined) return;
     window.location.hash = row.href;
     onClose();
+  };
+
+  // The page under it is out of reach while it is open: Tab goes round inside.
+  const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
+    if (event.key === 'Escape') {
+      // One key closes one thing, not the drawer or panel under it as well.
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const stops = event.currentTarget.querySelectorAll<HTMLElement>('input, a[href]');
+    const edge = event.shiftKey ? stops[0] : stops[stops.length - 1];
+    if (document.activeElement !== edge) return;
+    event.preventDefault();
+    (event.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
   };
 
   const label = findsPeople ? t('Find a screen, player or alliance') : t('Go to a screen');
@@ -103,6 +123,7 @@ export function CommandPalette({
         aria-current={index === current ? 'true' : undefined}
         className="palette-row"
         href={row.href}
+        id={`palette-row-${index}`}
         onClick={onClose}
         onMouseEnter={() => setActive(index)}
       >
@@ -126,10 +147,11 @@ export function CommandPalette({
       }}
       role="presentation"
     >
-      <dialog aria-label={label} className="palette" open>
+      <dialog aria-label={label} aria-modal="true" className="palette" onKeyDown={onKeyDown} open>
         <div className="palette-field">
           <Icon name="search" />
           <input
+            aria-activedescendant={rows.length > 0 ? `palette-row-${current}` : undefined}
             aria-controls="palette-list"
             aria-label={label}
             onChange={(event) => {
@@ -137,8 +159,7 @@ export function CommandPalette({
               setActive(0);
             }}
             onKeyDown={(event) => {
-              if (event.key === 'Escape') onClose();
-              else if (event.key === 'ArrowDown') {
+              if (event.key === 'ArrowDown') {
                 event.preventDefault();
                 setActive(Math.max(0, Math.min(current + 1, rows.length - 1)));
               } else if (event.key === 'ArrowUp') {

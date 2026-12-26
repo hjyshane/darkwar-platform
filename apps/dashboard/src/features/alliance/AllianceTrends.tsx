@@ -341,7 +341,9 @@ export function AllianceTrends({ allianceId, isOwn }: { allianceId: string; isOw
   }
   if (error) {
     return (
-      <p className="error">{t('Could not load the trends: {error}', { error: error.message })}</p>
+      <p className="error" role="alert">
+        {t('Could not load the trends: {error}', { error: error.message })}
+      </p>
     );
   }
 

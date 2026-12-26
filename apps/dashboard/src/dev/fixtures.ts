@@ -698,6 +698,7 @@ function guideBoard(page: number): BoardPage {
     // Sparse on purpose, as the real views are: a post nobody has answered or
     // opened has no entry at all. Enough here to put a "top" on the pinned
     // post and a "hot" on one busy thread.
+    incomplete: false,
     commentCounts: {
       '33333333-3333-4333-8333-333333333301': 2,
       '33333333-3333-4333-8333-333333333304': 1,
@@ -737,6 +738,7 @@ function noticeBoard(): BoardPage {
     pageCount: 1,
     authors: AUTHORS,
     read: new Set<string>(),
+    incomplete: false,
     commentCounts: { '44444444-4444-4444-8444-444444444405': 1 },
     views: {
       '44444444-4444-4444-8444-444444444401': { total: 19, recent: 2 },

@@ -100,7 +100,7 @@ export function useSession() {
       // The role is asked of current_app_role() rather than read off the
       // row: since 0193 it is the role in the alliance being viewed, which
       // the row cannot know. Same function every policy calls.
-      const [{ data: rows }, { data: role }] = await Promise.all([
+      const [own, role] = await Promise.all([
         supabase
           .from('app_users')
           .select('player_id')
@@ -108,12 +108,16 @@ export function useSession() {
           .limit(1),
         supabase.rpc('current_app_role'),
       ]);
-      const row = rows?.[0];
+      // A failed read is not an answer. Taking it for "no role" put a signed-in
+      // member in front of the sign-in page and dropped whatever they were typing.
+      if (own.error) throw new Error(`account query failed: ${own.error.message}`);
+      if (role.error) throw new Error(`role query failed: ${role.error.message}`);
+      const row = own.data?.[0];
       return {
         email,
         userId,
         playerId: row?.player_id ?? null,
-        role: sessionRole(role),
+        role: sessionRole(role.data),
         ...gameAccount(data.session?.user),
       };
     },

@@ -42,7 +42,7 @@ export function MigrationLockButton({
         {lock ? 'Lock' : 'Unlock'}
       </button>
       {toggle.error && (
-        <p className="error">
+        <p className="error" role="alert">
           Not {lock ? 'locked' : 'unlocked'}: {toggle.error.message}
         </p>
       )}

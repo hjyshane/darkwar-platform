@@ -53,6 +53,14 @@ describe('console tokens', () => {
     expect(darkAttr).toEqual(darkMedia);
   });
 
+  it('draws the edge of a field at 3:1 on every surface one sits on', () => {
+    for (const theme of [light, darkAttr]) {
+      for (const under of ['--bg', '--bg-cell', '--bg-raised']) {
+        expect(contrast(theme['--border-field'], theme[under])).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
   it('uses amber as the accent and the spec surfaces in dark', () => {
     expect(darkAttr['--accent']).toBe('#e0b452');
     expect(darkAttr['--accent-fg']).toBe('#15161a');

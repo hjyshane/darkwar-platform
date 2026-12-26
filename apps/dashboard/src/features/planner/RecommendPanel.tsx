@@ -185,7 +185,11 @@ export function RecommendPanel({
         ))}
       </div>
       {pairs.isPending && <p className="empty">Working it out…</p>}
-      {pairs.isError && <p className="error">Could not load upgrades: {pairs.error.message}</p>}
+      {pairs.isError && (
+        <p className="error" role="alert">
+          Could not load upgrades: {pairs.error.message}
+        </p>
+      )}
       {result && top.length === 0 && (
         <p className="empty">
           Nothing here adds power, or every candidate is waiting on something.

@@ -85,7 +85,7 @@ export function Season2Panel() {
       <div className="panel">
         {isPending && <p className="empty loading">Loading…</p>}
         {error && (
-          <p className="error">
+          <p className="error" role="alert">
             Could not load {pastName}: {(error as Error).message}
           </p>
         )}

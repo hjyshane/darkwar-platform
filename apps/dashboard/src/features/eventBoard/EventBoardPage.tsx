@@ -306,7 +306,7 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
 
       {query.isPending && <p className="empty loading">{t('Loading…')}</p>}
       {query.error && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load {name}: {error}', { name: config.title, error: query.error.message })}
         </p>
       )}

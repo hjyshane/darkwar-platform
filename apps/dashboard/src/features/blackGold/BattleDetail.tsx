@@ -108,7 +108,7 @@ export function BattleDetail({ battle }: { battle: Battle }) {
 
       {members.isPending && <p className="empty loading">{t('Loading…')}</p>}
       {members.error && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the members: {error}', { error: members.error.message })}
         </p>
       )}
@@ -142,7 +142,7 @@ export function BattleDetail({ battle }: { battle: Battle }) {
           <h4>{t('{opponent} players', { opponent: opponentLabel(battle, t) })}</h4>
           {opponents.isPending && <p className="empty loading">{t('Loading…')}</p>}
           {opponents.error && (
-            <p className="error">
+            <p className="error" role="alert">
               {t('Could not load the opponent: {error}', { error: opponents.error.message })}
             </p>
           )}

@@ -7,6 +7,7 @@ import { getActiveAlliance } from '../../lib/activeAlliance';
 import { fetchAllianceSetting } from '../../lib/allianceSetting';
 import type { CsvColumn } from '../../lib/csv';
 import { FormulaError, evaluateFormula, parseFormula } from '../../lib/formula';
+import { rich, useT } from '../../lib/i18n';
 import { MEMBER_FIELD_IDS, MEMBER_FORMULAS_KEY } from '../../lib/memberFormulas';
 import { resolveFormulas } from '../../lib/overviewMetrics';
 import { MEMBERS, type MembersTab } from '../../lib/route';
@@ -185,6 +186,7 @@ export async function fetchRoster(): Promise<RosterRow[]> {
 }
 
 export function RosterPanel() {
+  const t = useT();
   // Which board is on screen. Component state: it is a way of looking, not a
   // setting — and the settled table is the default because it is the one that
   // carries a decision.
@@ -221,16 +223,18 @@ export function RosterPanel() {
             ME
           </span>
           <div>
-            <h2 id="roster-heading">{TERMS.members}</h2>
+            <h2 id="roster-heading">{t(TERMS.members)}</h2>
             <p className="entity-meta">
-              <span>Rank is the period picked below — the last finished one unless changed</span>
-              <span>Power is the sum of the members the roster lists</span>
+              <span>
+                {t('Rank is the period picked below — the last finished one unless changed')}
+              </span>
+              <span>{t('Power is the sum of the members the roster lists')}</span>
             </p>
           </div>
         </header>
         {rows && rows.length > 0 && (
           <div className="strip">
-            {rosterStrip(rows).map((cell, index) => (
+            {rosterStrip(rows, t).map((cell, index) => (
               <StatTile
                 hero={index === 0}
                 key={cell.label}
@@ -249,17 +253,14 @@ export function RosterPanel() {
           is the whole point (FR-UI-008). */}
       {restricted && (
         <p className="empty">
-          Donation and duel figures are alliance-only.{' '}
-          {session?.email ? (
-            <>
-              This account is a viewer — <a href="#/login">redeem an invitation code</a> to see
-              them.
-            </>
-          ) : (
-            <>
-              <a href="#/login">Sign in</a> to see them.
-            </>
-          )}
+          {t('Donation and duel figures are alliance-only.')}{' '}
+          {session?.email
+            ? rich(t('This account is a viewer — {link} to see them.'), {
+                link: <a href="#/login">{t('redeem an invitation code')}</a>,
+              })
+            : rich(t('{link} to see them.'), {
+                link: <a href="#/login">{t('Sign in')}</a>,
+              })}
         </p>
       )}
       {/* Above the table, because "who moved" is what an officer opens this screen
@@ -276,8 +277,8 @@ export function RosterPanel() {
           line this week" — a question asked on a Wednesday, which a score
           built from half the readings cannot answer. */}
       <Tabs
-        label="Ranking"
-        items={MEMBERS.tabs.map((entry) => ({ id: entry.id, label: entry.label }))}
+        label={t('Ranking')}
+        items={MEMBERS.tabs.map((entry) => ({ id: entry.id, label: t(entry.label) }))}
         value={tab}
         onChange={setTab}
         tour="members-tabs"
@@ -298,15 +299,20 @@ export function RosterPanel() {
               />
             )}
             {(isPending || (data !== undefined && rows === undefined)) && (
-              <p className="empty loading">Loading…</p>
+              <p className="empty loading">{t('Loading…')}</p>
             )}
-            {error && <p className="error">Could not load members: {error.message}</p>}
+            {error && (
+              <p className="error" role="alert">
+                {t('Could not load members: {error}', { error: error.message })}
+              </p>
+            )}
             {rankPeriod.error && (
-              <p className="error">
+              <p className="error" role="alert">
                 {periodFailureNote(
                   rankPeriod.error,
                   rankPeriod.ranks !== undefined,
-                  'The rank column shows the newest period worked out instead.',
+                  t('The rank column shows the newest period worked out instead.'),
+                  t,
                 )}
               </p>
             )}

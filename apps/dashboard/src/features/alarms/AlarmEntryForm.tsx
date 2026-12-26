@@ -186,7 +186,11 @@ export function AlarmEntryForm({ boards, zone, entry, onDone }: AlarmEntryFormPr
         {newBoard !== undefined &&
           ` Add also makes the board ${newBoard.label}, with the usual alarms and the alliance reminder channel.`}
       </p>
-      {problem !== null && <p className="error">{problem}</p>}
+      {problem !== null && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
       <div className="alarm-actions">
         <button disabled={busy || roleIsBad(ping)} onClick={submit} type="button">
           {busy ? 'Saving…' : entry === undefined ? 'Add' : 'Save'}

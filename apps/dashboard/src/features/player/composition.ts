@@ -28,7 +28,8 @@ export const RANKED_METRICS: ReadonlySet<string> = new Set(['hero_power_total', 
  * left out of the share denominator (spec §4). */
 export const TROOPS_METRIC: BoardMetric = 'army_power';
 
-/** How the verdict names each board in a sentence. */
+/** How the verdict names each board in a sentence, and the label of its tick.
+ * English keys: drawn through t(). */
 export const BOARD_NOUN: Record<BoardMetric, string> = {
   hero_power_total: 'heroes',
   pet_power_total: 'pets',

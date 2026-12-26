@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { translator } from '../../lib/i18n/core';
 import { type VerdictFacts, composeVerdict, verdictText } from './verdict';
 
 const now = new Date('2026-11-08T12:00:00Z');
@@ -89,5 +90,17 @@ describe('composeVerdict — board clause', () => {
   });
   it('no composition, no clause', () => {
     expect(say({ rank: mid, boards: [] })).toBe('#12 on 580, 1.2M behind #11.');
+  });
+});
+
+describe('composeVerdict — in another language', () => {
+  it('puts the figures where the translation wants them, still as figures', () => {
+    const t = translator({
+      '{rank} on {server}, {gap} behind {above}.': '{server}: {rank}, -{gap} ({above}).',
+      pets: 'mascotas',
+    });
+    const segments = composeVerdict({ ...none, rank: mid, boards: [{ noun: 'pets', rank: 5 }] }, t);
+    expect(verdictText(segments)).toBe('580: #12, -1.2M (#11). Mascotas #5.');
+    expect(segments[0]).toEqual({ kind: 'figure', text: '580' });
   });
 });
