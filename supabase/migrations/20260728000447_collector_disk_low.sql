@@ -1,4 +1,4 @@
--- 0445: collector_disk_low - say so when a collector's disk is nearly full
+-- 0447: collector_disk_low - say so when a collector's disk is nearly full
 --
 -- A full disk stops a collector, and the only word of it was a line in the
 -- ingest log on that PC. The heartbeat now carries details.disk while less than

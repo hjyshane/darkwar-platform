@@ -102,7 +102,7 @@ DATABASE_OWNED = (
     "sync_rejected",
     # Automation that cannot reach its window (0439).
     "automation_stopped",
-    # A collector's own disk nearly full (0445).
+    # A collector's own disk nearly full (0447).
     "collector_disk_low",
 )
 # How long a collector may go without checking in before it is announced.

@@ -1,22 +1,22 @@
--- 0445: a collector whose disk is nearly full is announced once a day.
+-- 0447: a collector whose disk is nearly full is announced once a day.
 begin;
 create extension if not exists pgtap with schema extensions;
 
 select plan(11);
 
 insert into public.notification_channels (channel, webhook_url)
-values ('alarm-445', 'https://discord.test/webhooks/alarm445');
+values ('alarm-447', 'https://discord.test/webhooks/alarm447');
 delete from public.app_settings where key = 'discord_notifications';
 insert into public.app_settings (key, value) values ('discord_notifications', '{}'::jsonb);
 insert into public.collectors (collector_id, name, status, version)
-select ('00000000-0000-4000-8000-0000000445c' || i)::uuid, 'pc-' || i, 'healthy', 'test'
+select ('00000000-0000-4000-8000-0000000447c' || i)::uuid, 'pc-' || i, 'healthy', 'test'
   from generate_series(1, 4) i;
 
 create function pg_temp.beat(i int, disk jsonb, ago interval default '10 seconds')
 returns void language sql as $$
   insert into public.collector_heartbeats
     (collector_id, status, version, outbox_depth, details, reported_at)
-  values (('00000000-0000-4000-8000-0000000445c' || i)::uuid, 'healthy', 'test', 0,
+  values (('00000000-0000-4000-8000-0000000447c' || i)::uuid, 'healthy', 'test', 0,
           case when disk is null then '{}'::jsonb else jsonb_build_object('disk', disk) end,
           now() - ago);
 $$;
@@ -34,7 +34,7 @@ select ok(
   'NEGATIVE: nobody signed in or out can run it');
 select is(internal.detect_collector_disk_low(), 0, 'not routed, not said');
 update public.app_settings
-   set value = '{"collector_disk_low": {"enabled": true, "channel": "alarm-445"}}'::jsonb
+   set value = '{"collector_disk_low": {"enabled": true, "channel": "alarm-447"}}'::jsonb
  where key = 'discord_notifications';
 select is(internal.detect_collector_disk_low(), 1, 'only the one that is low now is said');
 select is((select vars from public.notification_outbox where event = 'collector_disk_low'),
