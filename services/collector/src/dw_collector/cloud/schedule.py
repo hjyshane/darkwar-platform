@@ -9,12 +9,15 @@ back on with `enable`.
 from __future__ import annotations
 
 import sqlite3
+from datetime import datetime
 from pathlib import Path
 
 MAX_FAILURES = 3
 #: Entries of the log that are kept.
 LOG_KEEPS = 1000
 BACKOFF_SECONDS = 300.0
+#: Before the name of a job that was taken out of the queue.
+LEFT_OUT = "_left_out_"
 
 
 class Schedule:
@@ -88,6 +91,18 @@ class Schedule:
         """Due from now on. One that failures switched off stays off."""
         self._db.execute("update routine_state set ready_at = 0 where name = ?", (name,))
         self._db.commit()
+
+    def leave_out(self, name: str, until: float) -> None:
+        """A person took it out of the queue: not before `until`, 0 to undo that.
+
+        Kept apart from when it is due, which a run that is on just now sets anew.
+        """
+        self._put(f"{LEFT_OUT}{name}", until, 0, 0, "")
+
+    def back_at(self, name: str) -> datetime:
+        """Until when it is left out, by this PC's clock; long ago if it is not."""
+        at = self.ready_at(f"{LEFT_OUT}{name}")
+        return datetime.fromtimestamp(at) if at > 0 else datetime.min
 
     def forget(self) -> None:
         """Everything is due and nothing has failed, as on the first run."""

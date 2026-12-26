@@ -90,6 +90,20 @@ AUTOMATION = {
     " (쓰는 정보: {needs})": " (uses: {needs})",
     "{about} (기본 {default})": "{about} (default {default})",
     "실행 중 · 대기 · 예정": "Running · waiting · coming",
+    "선택한 작업 빼기": "Take the chosen one out",
+    "이번 차례만 건너뜁니다. 계속 안 하려면 '루틴 · 스캔' 탭에서 끄세요.": (
+        "Leaves out this turn only. To stop a job for good, switch it off under 'Routines · scans'."
+    ),
+    "지금 하고 있는 작업은 뺄 수 없습니다.": "What runs now cannot be taken out.",
+    "{job}: 이 PC에서는 이 요청을 스캔하지 않습니다.": (
+        "{job}: this PC will not scan it for this request."
+    ),
+    "{job}: '루틴 · 스캔' 탭에서 끄세요. 켜져 있으면 계속 돕니다.": (
+        "{job}: switch it off under 'Routines · scans'; while it is on it keeps going."
+    ),
+    "{job}: 이미 대기줄에 없습니다.": "{job}: it is not in the queue any more.",
+    "{job}: 뺐습니다.": "{job}: taken out.",
+    "{job}: 이번에는 건너뜁니다. 다음은 {at}.": "{job}: left out this time. Next: {at}.",
     "끝난 작업 (최신이 위, 같은 결과가 이어지면 한 줄)": (
         "Finished (newest first; the same result in a row is one line)"
     ),

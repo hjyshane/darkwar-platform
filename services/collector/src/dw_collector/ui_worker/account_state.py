@@ -54,6 +54,11 @@ HERO_USED = "use.hero.effect.skill"
 HERO_GEAR = 30174
 #: The vehicle's upgrade; `freeModCarData` counts the day's free one.
 CAR = "mod.car.upgrade"
+#: The day's chest on the VIP screen was taken.
+VIP_TAKEN = "vip.get.every.day.reward"
+#: What `AccountState.taken` can tell, by the names of the routines that take it.
+VIP_CHEST = "vip_claim"
+DAY_GEARS = "workshop_gear_claim"
 #: Joining rallies by itself, and until when.
 AUTO_JOIN = ("user.create.auto.join.team", "user.get.auto.join.team.info")
 #: How many of the day's attacks on the season's boss were sent.
@@ -66,7 +71,7 @@ RESEARCH = 6
 #: These name no alliance; every login brings them, its own alliance's.
 ALLIANCE_TIMES = (SIEGE, FRANKIE, SEASON_WAR)
 #: These name no account, and are the one's that is logged in.
-PERSONAL = (ILL, *AUTO_JOIN, BOSS_ATTACKS, HERO_USED, CAR)
+PERSONAL = (ILL, *AUTO_JOIN, BOSS_ATTACKS, HERO_USED, CAR, VIP_TAKEN)
 COMMANDS = (
     *LOGINS,
     ENERGY,
@@ -84,6 +89,7 @@ COMMANDS = (
     HERO_USED,
     BOSS_ATTACKS,
     CAR,
+    VIP_TAKEN,
     *AUTO_JOIN,
     QUEUE_DONE,
 )
@@ -97,6 +103,10 @@ VIEWPORT_ROWS = 20_000
 FREE_ENERGY_AMOUNT = 125
 #: An energy push belongs to the march or return this close to it.
 TOGETHER = timedelta(seconds=2)
+#: No other account of this server logged in for so long: what names nobody is ours.
+ALONE = timedelta(days=1)
+#: This PC's clock and the game's may differ by some seconds around the reset.
+CLOCKS_APART = timedelta(minutes=1)
 
 
 @dataclass(frozen=True)
@@ -155,8 +165,10 @@ class AccountState:
     energy: Energy | None = None
     #: When the game said so.
     energy_seen_at: datetime | None = None
-    #: 1 once today's VIP reward was taken, at that login.
-    vip_claimed: bool | None = None
+    #: What is taken once a day -> when this account last took it, where that is
+    #: sure enough to leave the screen alone. `hero_used` is not: an owner who plays
+    #: another account of the same server is taken for this one there.
+    taken: tuple[tuple[str, datetime], ...] = ()
     #: pet id -> when its skill was last used.
     pet_used: tuple[tuple[int, datetime], ...] = ()
     #: Survivor's Act card -> (active until, resting until).
@@ -304,6 +316,12 @@ def _queues(rows: Iterable[dict[str, Any]]) -> tuple[Queue, ...]:
     return tuple(Queue(int(u), int(k), at) for u, k, at in found if u and k and at is not None)
 
 
+def _took(state: AccountState, what: str, at: datetime | None) -> AccountState:
+    if at is None:
+        return state
+    return replace(state, taken=tuple(sorted((dict(state.taken) | {what: at}).items())))
+
+
 def _login(state: AccountState, at: datetime, p: dict[str, Any], each: float) -> AccountState:
     pets = []
     for pet in p.get("petsArr") or []:
@@ -311,7 +329,12 @@ def _login(state: AccountState, at: datetime, p: dict[str, Any], each: float) ->
         if (used := _ms(skill.get("lastUseTime"))) is not None:
             pets.append((int(pet["petId"]), used))
     acts = [act for card in p.get("residentSkills") or [] if (act := _act(card)) is not None]
-    vip = ((p.get("vip") or {}).get("vipInfo") or {}).get("everyDayReward")
+    abilities = _abilities(p.get("heroEffectSkills") or [])
+    state = _took(state, DAY_GEARS, abilities.get(HERO_GEAR))
+    # 1 while the chest waits, 0 once it was taken: seen on both sides of
+    # VIP_TAKEN on 2026-12-25, and 1 at every login right after a reset.
+    if ((p.get("vip") or {}).get("vipInfo") or {}).get("everyDayReward") == 0:
+        state = _took(state, VIP_CHEST, at - CLOCKS_APART)
     clash = [a for a in p.get("activity") or [] if str(a.get("id")) == CAPITAL]
     return replace(
         state,
@@ -320,10 +343,9 @@ def _login(state: AccountState, at: datetime, p: dict[str, Any], each: float) ->
         login_at=at,
         energy=_energy(p.get("playerInfo") or {}, each) or state.energy,
         energy_seen_at=at,
-        vip_claimed=None if vip is None else bool(vip),
         pet_used=tuple(sorted(pets)),
         acts=tuple(sorted(acts, key=lambda card: card[0])),
-        hero_used=tuple(sorted(_abilities(p.get("heroEffectSkills") or []).items())),
+        hero_used=tuple(sorted(abilities.items())),
         car_free=_free_car(p.get("freeModCarData")),
         boss_attacks=_attacks(p.get("actBossTrans"), at),
         queues=_queues(p.get("queue_new") or []),
@@ -341,8 +363,11 @@ def fold(
     alliance: object = None
     speaking: object = None
     speaker: str | None = None
+    #: The newest login of another account; before the first row there may be one.
+    other: datetime | None = None
     for command, at, text in rows:
         payload = json.loads(text)
+        other = other or at
         if not isinstance(payload, dict):
             continue
         if command in LOGINS:
@@ -351,6 +376,8 @@ def fold(
             if speaker == uid:
                 alliance = speaking
                 state = _login(state, at, payload, seconds_each)
+            else:
+                other = at
         elif command == ENERGY:
             energy = _energy(payload, seconds_each)
             if energy is None:
@@ -382,8 +409,14 @@ def fold(
                 if act[0] == HEALING_POTION:
                     state = replace(state, ill_at=None)
         elif command == HERO_USED:
-            used = dict(state.hero_used) | _abilities([payload.get("effectSkill") or {}])
+            now_used = _abilities([payload.get("effectSkill") or {}])
+            used = dict(state.hero_used) | now_used
             state = replace(state, hero_used=tuple(sorted(used.items())))
+            if speaker == uid and at - other > ALONE:
+                state = _took(state, DAY_GEARS, now_used.get(HERO_GEAR))
+        elif command == VIP_TAKEN:
+            if "vipInfo" in payload and speaker == uid and at - other > ALONE:
+                state = _took(state, VIP_CHEST, at - CLOCKS_APART)
         elif command == BOSS_ATTACKS:
             state = replace(state, boss_attacks=_attacks(payload, at))
         elif command == CAR:

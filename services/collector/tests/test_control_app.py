@@ -15,6 +15,7 @@ import pytest
 from dw_collector.console import logs, session, state
 from dw_collector.control import lang, model
 from dw_collector.ui_worker import instances, profiles
+from dw_collector.ui_worker.accounts import Account
 from dw_collector.ui_worker.jobs import JOBS
 
 tk = pytest.importorskip("tkinter")
@@ -121,6 +122,26 @@ def test_the_english_of_every_job_is_shown(root: Any) -> None:
         app.automation.table.selection_set(name)
         root.update()
         assert [text for text in _texts(root) if HANGUL.search(text)] == []
+    app.close()
+
+
+def test_the_chosen_line_of_the_queue_is_taken_out(root: Any, tmp_path: Path) -> None:
+    rule = profiles.Rule(on=True)
+    account = Account("collector", "7", 580)
+    window = profiles.Profile(
+        "collector", allowed=True, account=account, rules={"mail_claim": rule}
+    )
+    profiles.save(tmp_path, profiles.Settings(profiles={"collector": window}))
+    app = app_mod.App(root)
+    tab = app.automation
+    _until(root, lambda: tab.queue.tree.exists("mail_claim"))
+    tab._drop()  # nothing is chosen
+    assert tab.dropped.cget("text") == ""
+    assert tab.queue.tree.item("mail_claim", "values")[0] == "차례 대기"
+    tab.queue.tree.selection_set("mail_claim")
+    tab._drop()
+    assert tab.queue.tree.item("mail_claim", "values")[0] == "예정"
+    assert "건너뜁니다" in tab.dropped.cget("text")
     app.close()
 
 
