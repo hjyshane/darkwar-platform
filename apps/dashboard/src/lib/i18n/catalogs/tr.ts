@@ -529,11 +529,19 @@ export const tr: Catalog = {
   'Down {count} places since the previous board': 'Önceki tablodan bu yana {count} sıra düştü',
   Draft: 'Taslak',
   'Draft — members do not see it.': 'Taslak — üyeler görmez.',
-  'Drag a base to carry it somewhere else. A click places or removes a tile in every mode.':
-    'Bir üssü başka bir yere taşımak için sürükle. Tıklama her modda bir yer koyar veya kaldırır.',
+  'What the colours mean': 'Renklerin anlamı',
+  'Who goes on this base?': 'Bu üsse kim gelecek?',
+  'Who goes on base {number}?': '{number} numaralı üsse kim gelecek?',
+  'Nobody is on it yet.': 'Henüz kimse yok.',
+  '{name} is on it now.': 'Şu anda {name} burada.',
+  'moves from #{number}': '#{number} yerinden taşınır',
+  'Empty this base': 'Bu üssü boşalt',
+  'Remove the base': 'Üssü kaldır',
+  'Drag a base to carry it somewhere else. Click a base to choose who goes on it, or free ground to place one.':
+    'Bir üssü başka bir yere taşımak için sürükle. Kimin geleceğini seçmek için bir üsse, üs koymak için boş zemine tıkla.',
   'Drag a box around tiles': 'Yerlerin etrafına bir kutu çiz',
-  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to take it away (with whoever is on it). Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
-    "Üyeler sekmesinden bir adı haritaya sürükle: boş zeminde orada üssünü çizer, bir üssün üzerinde onu o üsse yerleştirir. Birini üssü kaybetmeden kaldırmak için satırındaki ×'e bas. Üs koymak için boş zemine, bir üssü (üzerindeki kişiyle birlikte) kaldırmak için üsse tıkla. Her biri {size} yerdir ve koordinat ortadır. Haritayı kaydırmak için boş zeminden sürükle — ya da {key} tuşunu basılı tut; bu, bir alan aracı açıkken de çalışır. Yakınlaştırmak için {key} tuşunu basılı tutup tekerleği kullan ya da iki parmakla sıkıştır; köşedeki ev çapaya gider, çerçeve tüm dizilimi gösterir. Çapa, üzerindeki her şeyin üstüne çizilen parlak karedir: her şeyi taşımak için onu sürükle. Haritayı yeniden boyutlandırmak için köşe tutamacını, paneli genişletmek için panelin yanındaki çubuğu sürükle. Gölgeli kareler, haritanın birini en son GÖRDÜĞÜ yerlerdir — yok edilen veya kalkanını kaybeden bir üs rastgele bir yere ışınlanmıştır, bu yüzden onları duvar değil ipucu olarak gör.",
+  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to choose who goes on it, empty it or remove it. Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
+    "Üyeler sekmesinden bir adı haritaya sürükle: boş zeminde orada üssünü çizer, bir üssün üzerinde onu o üsse yerleştirir. Birini üssü kaybetmeden kaldırmak için satırındaki ×'e bas. Üs koymak için boş zemine; kimin geleceğini seçmek, boşaltmak veya kaldırmak için bir üsse tıkla. Her biri {size} yerdir ve koordinat ortadır. Haritayı kaydırmak için boş zeminden sürükle — ya da {key} tuşunu basılı tut; bu, bir alan aracı açıkken de çalışır. Yakınlaştırmak için {key} tuşunu basılı tutup tekerleği kullan ya da iki parmakla sıkıştır; köşedeki ev çapaya gider, çerçeve tüm dizilimi gösterir. Çapa, üzerindeki her şeyin üstüne çizilen parlak karedir: her şeyi taşımak için onu sürükle. Haritayı yeniden boyutlandırmak için köşe tutamacını, paneli genişletmek için panelin yanındaki çubuğu sürükle. Gölgeli kareler, haritanın birini en son GÖRDÜĞÜ yerlerdir — yok edilen veya kalkanını kaybeden bir üs rastgele bir yere ışınlanmıştır, bu yüzden onları duvar değil ipucu olarak gör.",
   'Drag from empty ground, or hold ctrl, to slide the map.':
     "Haritayı kaydırmak için boş zeminden sürükle ya da ctrl'yi basılı tut.",
   'Drag out a rectangle and fill every free tile in it with a 1x1 marker, in the brush colour. Goes around what is drawn.':
@@ -788,7 +796,7 @@ export const tr: Catalog = {
   'Keep it': 'Kalsın',
   'Keep typing — {count} characters or more.':
     'Yazmaya devam et — {count} karakter veya daha fazla.',
-  Key: 'Anahtar',
+  Key: 'Gösterge',
   'Key removed.': 'Anahtar kaldırıldı.',
   'Key saved. Gift codes sent for you will use it.':
     'Anahtar kaydedildi. Senin için gönderilen hediye kodları bunu kullanacak.',

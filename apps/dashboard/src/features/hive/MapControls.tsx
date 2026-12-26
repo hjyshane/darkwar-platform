@@ -204,9 +204,10 @@ export function rankTally(entries: readonly RankEntry[]): RankTally {
  * and the key gives each colour its rank in words and a count, so the colours
  * are a quicker way to read what is already written down.
  *
- * FOLDED ON A SMALL MAP. On a phone the list covered a third of the picture,
- * names included, so there it hides behind a Key button; on a map with room
- * the button is not drawn and the list is always open (index.css). */
+ * FOLDED TO ONE BUTTON, on every size of map. Left open it lay over the
+ * corner bases, names included. A mouse over the button opens it for as long
+ * as it stays; a click keeps it open until the next one, which is also how a
+ * finger opens it — a touch has no hover to end. */
 export function MapKey({
   colourBy,
   levels,
@@ -218,47 +219,64 @@ export function MapKey({
   tally: RankTally;
 }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const open = hovered || pinned;
   return (
-    <fieldset className={open ? 'map-key map-key--open' : 'map-key'}>
+    <fieldset
+      className="map-key"
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') {
+          setHovered(true);
+        }
+      }}
+      onPointerLeave={() => setHovered(false)}
+    >
       <legend className="visually-hidden">{t('Base colours')}</legend>
       <div className="map-key__switch">
         <button
-          aria-pressed={colourBy === 'plan'}
-          onClick={() => setMapPrefs({ colourBy: 'plan' })}
-          title={t('Bases in the colours they were drawn in')}
+          aria-expanded={open}
+          onClick={() => {
+            // The press that lets go of it closes it there and then, rather
+            // than waiting for the mouse to move off.
+            setPinned(!pinned);
+            setHovered(false);
+          }}
+          title={t('What the colours mean')}
           type="button"
         >
-          {t('Drawn')}
+          {t('Key')}
         </button>
-        <button
-          aria-pressed={colourBy === 'rank'}
-          onClick={() => setMapPrefs({ colourBy: 'rank' })}
-          title={t('Bases coloured by alliance rank, R1 to R5')}
-          type="button"
-        >
-          {t('Rank')}
-        </button>
-        <button
-          aria-pressed={levels}
-          onClick={() => setMapPrefs({ levels: !levels })}
-          title={t('Tower level on each base: dark for a plain level, red for i1 to i10')}
-          type="button"
-        >
-          {t('Levels')}
-        </button>
-        {colourBy === 'rank' && (
+      </div>
+      {open && (
+        <div className="map-key__switch map-key__choices">
           <button
-            aria-expanded={open}
-            className="map-key__more"
-            onClick={() => setOpen(!open)}
+            aria-pressed={colourBy === 'plan'}
+            onClick={() => setMapPrefs({ colourBy: 'plan' })}
+            title={t('Bases in the colours they were drawn in')}
             type="button"
           >
-            {t('Key')}
+            {t('Drawn')}
           </button>
-        )}
-      </div>
-      {colourBy === 'rank' && (
+          <button
+            aria-pressed={colourBy === 'rank'}
+            onClick={() => setMapPrefs({ colourBy: 'rank' })}
+            title={t('Bases coloured by alliance rank, R1 to R5')}
+            type="button"
+          >
+            {t('Rank')}
+          </button>
+          <button
+            aria-pressed={levels}
+            onClick={() => setMapPrefs({ levels: !levels })}
+            title={t('Tower level on each base: dark for a plain level, red for i1 to i10')}
+            type="button"
+          >
+            {t('Levels')}
+          </button>
+        </div>
+      )}
+      {open && colourBy === 'rank' && (
         <ul aria-label={t('Rank colours')} className="map-key__legend">
           {tally.ranks.map((entry) => (
             <li key={entry.key}>

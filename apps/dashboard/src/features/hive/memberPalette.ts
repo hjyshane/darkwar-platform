@@ -71,6 +71,28 @@ export function paletteRows(
     .filter((row) => !options.hidePlaced || row.tile === null);
 }
 
+/** The rows of the window a click on a base opens (`SeatPicker`).
+ *
+ * WHOEVER STILL NEEDS A TILE COMES FIRST, because that is who an empty base is
+ * for: then the people the fills skip, then those already standing somewhere,
+ * who would be moved. Whoever is on this base is not offered it again. */
+export function seatRows(
+  members: readonly AssignableMember[],
+  placed: ReadonlyMap<string, DraftSlot>,
+  options: {
+    query: string;
+    sort: PaletteSort;
+    leaveOut: ReadonlySet<string>;
+    occupantId: string | null;
+  },
+): PaletteRow[] {
+  const turn = ({ member, tile }: PaletteRow) =>
+    tile !== null ? 2 : options.leaveOut.has(member.playerId) ? 1 : 0;
+  return paletteRows(members, placed, { ...options, hidePlaced: false })
+    .filter((row) => row.member.playerId !== options.occupantId)
+    .sort((a, b) => turn(a) - turn(b));
+}
+
 /** A run of rows under one heading. */
 export interface PaletteGroup {
   /** `r5`..`r1`, `r0` for an unknown rank, or `all` when not grouped. */
