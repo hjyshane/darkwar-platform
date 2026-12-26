@@ -2595,8 +2595,8 @@ export const tr: Catalog = {
     "Bir karakterin şifre olmadan, Dark War'da QR tarayarak bu hesaba girmesini sağlar. Yalnızca başka kimsenin oynamadığı bir karakter için açın: onu oyunda açabilen herkes bu hesabı da açabilir.",
   'Made with the game: it signs in with the game, always.':
     'Oyunla oluşturuldu: her zaman oyunla giriş yapar.',
-  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
-    'Ana karakterin sen kapatmadıkça açıktır: oyunda onunla tarama yapmak burada giriş yapar.',
+  'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
+    'Ana karakterin, Gift Center anahtarını bağladığında ya da bir yetkili onayladığında kendiliğinden açılır; o zamana kadar buradan aç. Kapatırsan kapalı kalır.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     'Yetkililer ve yöneticiler için ana karakter dahil tüm karakterler, sen burada açana kadar kapalıdır.',
   'This account was made with the game: sign in with the game to open it.':

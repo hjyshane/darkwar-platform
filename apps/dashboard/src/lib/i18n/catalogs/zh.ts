@@ -2514,8 +2514,8 @@ export const zh: Catalog = {
   'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
     '允许某个角色在 Dark War 中扫描二维码登录此账号，无需密码。只为没有其他人在玩的角色开启：能在游戏中打开该角色的人，也就能打开这个账号。',
   'Made with the game: it signs in with the game, always.': '由游戏创建：始终用游戏登录。',
-  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
-    '主角色默认开启，除非你关闭：在游戏中用它扫码即可登录这里。',
+  'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
+    '主角色在你关联其礼包中心密钥或官员批准后会自动开启；在此之前请在这里手动开启。关闭后会一直保持关闭。',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     '对于官员和管理员，所有角色（包括主角色）默认关闭，需要在这里手动开启。',
   'This account was made with the game: sign in with the game to open it.':

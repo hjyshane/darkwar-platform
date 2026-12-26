@@ -2570,8 +2570,8 @@ export const ko: Catalog = {
     '비밀번호 없이 Dark War에서 QR을 스캔해 이 계정에 로그인할 수 있게 해요. 다른 사람이 함께 플레이하지 않는 캐릭터만 켜세요. 게임에서 그 캐릭터를 열 수 있는 사람은 이 계정도 열 수 있어요.',
   'Made with the game: it signs in with the game, always.':
     '게임으로 만든 계정: 항상 게임으로 로그인해요.',
-  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
-    '주 캐릭터는 끄지 않는 한 켜져 있어요. 게임에서 그 캐릭터로 스캔하면 여기로 로그인돼요.',
+  'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
+    '주 캐릭터는 기프트 센터 키를 연결하거나 간부가 승인하면 저절로 켜져요. 그전에는 여기서 직접 켜세요. 한 번 끄면 꺼진 채로 있어요.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     '간부와 관리자는 주 캐릭터를 포함해 모든 캐릭터가 꺼져 있고, 여기서 직접 켜야 해요.',
   'This account was made with the game: sign in with the game to open it.':
