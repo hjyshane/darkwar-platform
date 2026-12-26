@@ -9,8 +9,12 @@ file wins — it reflects decisions made after the spec was written.
 **Start here if you are picking this up: `docs/handover.md`.** It says where
 the work stopped, what is blocked and why, and — importantly — which parts
 have never been run against real data. It is a short, overwritten status page
-(≤120 lines); history is in `docs/log/YYYY-MM.md`, recurring gotchas in
+(≤120 lines); history is in `docs/log/`, recurring gotchas in
 `docs/runbooks/traps.md`.
+
+**A log entry is a new file of its own: `docs/log/YYYY-MM/DD-short-slug.md`**
+(rules in `docs/log/README.md`). Do not add to the monthly `docs/log/YYYY-MM.md`
+files: every parallel PR edited the same top lines there and they conflicted.
 
 ## Decisions already made — do not relitigate
 
