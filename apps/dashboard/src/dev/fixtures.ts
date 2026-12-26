@@ -6075,7 +6075,8 @@ FIXTURES.push([
 ]);
 
 // Settings › Access › Discord tags (0437): one account linked by an admin, one
-// that connected its own Discord, one still to do.
+// that connected its own Discord, one still to do; and two members with no
+// account (0440).
 FIXTURES.push([
   ['discord-tags', null],
   {
@@ -6106,6 +6107,20 @@ FIXTURES.push([
         discord_id: null,
         discord_name: null,
         source: null,
+      },
+    ],
+    characters: [
+      {
+        player_id: '33333333-3333-4333-8333-333333333311',
+        name: 'Gamer Only',
+        discord_id: null,
+        discord_name: null,
+      },
+      {
+        player_id: '33333333-3333-4333-8333-333333333312',
+        name: 'Mira alt',
+        discord_id: '436000000000000002',
+        discord_name: 'Mira | CBFW',
       },
     ],
     members: [

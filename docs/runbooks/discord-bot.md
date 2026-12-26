@@ -153,13 +153,18 @@ Google. It is a tag only: no sign-in, no access. Needs `members.manage`.
 - **A mention reaches somebody only if** they are in the server and can see the
   channel. "Not in the server" beside a linked ID means the last read did not
   list them.
-- **Only accounts.** A member with no website account, or whose character is not
-  linked to theirs, still cannot be mentioned: alerts go character, account,
-  Discord user.
-- Each change is in `audit_logs` (`app_users.discord_tag`). Merging a game-made
+- **Members with no account (0440)** are listed too, one row per character on the
+  roster that no account has. They are mentioned when their base is attacked and
+  for Black Gold battles. Not for shield alerts (turned on from an account) or an
+  expired gift key (its link opens only signed in; the officers' list has them).
+  One Discord user may be several characters: alts. When a character gets an
+  account the tag moves there, unless that account has one or the Discord user is
+  already another account.
+- Each change is in `audit_logs` (`app_users.discord_tag`, `players.discord_tag`).
+  Merging a game-made
   account (0404) moves its link to the account that is kept.
-- **Never run against real Discord yet:** what Discord answers with the intent
-  off is taken to be 403.
+- **Run against real Discord 2026-12-26:** both servers' member lists read with
+  the intent on. What Discord answers with it off is still taken to be 403.
 
 ## `/gear` is a placeholder
 

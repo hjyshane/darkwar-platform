@@ -3,7 +3,8 @@ import { supabase } from '../../lib/supabase';
 import { searchRows } from '../../lib/tableControls';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 
-/** Which Discord user the bot mentions for each account (0437).
+/** Which Discord user the bot mentions for each account (0437), and for each
+ *  of the alliance's characters that no account has (0440).
  *
  *  A tag, not a sign-in: it decides whom an alert's @mention names and gives
  *  no access. An account that signed in with Discord, or connected it, already
@@ -21,6 +22,14 @@ export interface TagAccount {
   source: 'own' | 'admin' | null;
 }
 
+/** A character on the roster with no website account. */
+export interface TagCharacter {
+  player_id: string;
+  name: string;
+  discord_id: string | null;
+  discord_name: string | null;
+}
+
 export interface DiscordMember {
   id: string;
   name: string;
@@ -29,6 +38,8 @@ export interface DiscordMember {
 
 export interface TagBoard {
   accounts: TagAccount[];
+  /** Missing until migration 0440 is applied. */
+  characters?: TagCharacter[];
   members: DiscordMember[];
   read_at: string | null;
   error: string | null;
@@ -37,7 +48,10 @@ export interface TagBoard {
 }
 
 export interface TagRow {
-  userId: string;
+  /** Whose tag it is: an account's, or a character's that has none. */
+  kind: 'account' | 'character';
+  /** The account's user id, or the character's player id. */
+  id: string;
   name: string;
   email: string | null;
   characters: string;
@@ -47,9 +61,13 @@ export interface TagRow {
   source: 'own' | 'admin' | null;
 }
 
-export function tagRows(accounts: readonly TagAccount[]): TagRow[] {
-  return accounts.map((account) => ({
-    userId: account.user_id,
+export function tagRows(
+  accounts: readonly TagAccount[],
+  characters: readonly TagCharacter[],
+): TagRow[] {
+  const withAccount = accounts.map<TagRow>((account) => ({
+    kind: 'account',
+    id: account.user_id,
     name: account.name ?? account.email ?? account.user_id.slice(0, 8),
     email: account.email,
     characters: account.characters.join(', '),
@@ -57,15 +75,27 @@ export function tagRows(accounts: readonly TagAccount[]): TagRow[] {
     discord: account.discord_name ?? account.discord_id,
     source: account.source,
   }));
+  const without = characters.map<TagRow>((character) => ({
+    kind: 'character',
+    id: character.player_id,
+    name: character.name,
+    email: null,
+    characters: '',
+    discordId: character.discord_id,
+    discord: character.discord_name ?? character.discord_id,
+    source: character.discord_id === null ? null : 'admin',
+  }));
+  return [...withAccount, ...without];
 }
 
 export function filterTags(
   rows: readonly TagRow[],
   query: string,
-  unlinkedOnly: boolean,
+  only: { unlinked: boolean; noAccount: boolean },
 ): TagRow[] {
   return searchRows(rows, query, ['name', 'email', 'characters', 'discord']).filter(
-    (row) => !unlinkedOnly || row.discordId === null,
+    (row) =>
+      (!only.unlinked || row.discordId === null) && (!only.noAccount || row.kind === 'character'),
   );
 }
 
@@ -76,7 +106,7 @@ export function memberLabel(member: DiscordMember): string {
     : `${member.name} (@${member.username})`;
 }
 
-/** What each answer of the two functions means; null when it needs no words. */
+/** What each answer of the functions means; null when it needs no words. */
 export function tagAnswer(answer: string): { text: string; failed: boolean } | null {
   switch (answer) {
     case 'linked':
@@ -88,6 +118,11 @@ export function tagAnswer(answer: string): { text: string; failed: boolean } | n
     case 'own':
       return {
         text: 'This account connected its own Discord, which is used instead.',
+        failed: true,
+      };
+    case 'account':
+      return {
+        text: 'This character has a website account now. Tag the account instead.',
         failed: true,
       };
     case 'no-bot':
@@ -132,12 +167,18 @@ export function useReadDiscordMembers() {
 export function useSetDiscordTag() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ userId, discordId }: { userId: string; discordId: string }) => {
+    mutationFn: async ({ row, discordId }: { row: TagRow; discordId: string }) => {
       // Blank takes the link back.
-      const { data, error } = await supabase.rpc('set_discord_tag', {
-        p_user: userId,
-        p_discord_user_id: discordId,
-      });
+      const { data, error } =
+        row.kind === 'account'
+          ? await supabase.rpc('set_discord_tag', {
+              p_user: row.id,
+              p_discord_user_id: discordId,
+            })
+          : await supabase.rpc('set_discord_character_tag', {
+              p_player: row.id,
+              p_discord_user_id: discordId,
+            });
       if (error) throw new Error(error.message);
       return data as string;
     },

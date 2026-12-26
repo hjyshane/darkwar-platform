@@ -16,7 +16,8 @@ import {
 } from './discordTags';
 
 /** Who each account is on Discord, set by hand (0437), so alerts can mention
- *  people who sign in with the game, an email or Google.
+ *  people who sign in with the game, an email or Google. Characters on the
+ *  roster that no account has are listed too (0440).
  *
  *  Picked from the server's member list when the bot could read it. Without
  *  that (Server Members Intent off, no bot) each row takes a pasted ID, and
@@ -27,23 +28,27 @@ export function DiscordTagsSetting() {
   const link = useSetDiscordTag();
   const [query, setQuery] = useState('');
   const [unlinkedOnly, setUnlinkedOnly] = useState(false);
+  const [noAccountOnly, setNoAccountOnly] = useState(false);
   const [pasting, setPasting] = useState(false);
   const [sort, setSort] = useState<readonly SortState[]>([{ key: 'name', direction: 'asc' }]);
   const [status, setStatus] = useState<{ text: string; failed: boolean } | null>(null);
 
   const data = board.data;
-  const rows = useMemo(() => tagRows(data?.accounts ?? []), [data]);
+  const rows = useMemo(() => tagRows(data?.accounts ?? [], data?.characters ?? []), [data]);
   const members = data?.members ?? [];
-  // One list of options shared by every row: ninety accounts by a few hundred
-  // members is not something to rebuild per row. Somebody already linked is
-  // greyed out rather than missing, so it is clear they were found.
+  // Two lists of options shared by the rows: ninety accounts by a few hundred
+  // members is not something to rebuild per row. For an account, somebody
+  // another account already is is greyed out rather than missing, so it is
+  // clear they were found. A character may be anybody's: it can be an alt.
   const options = useMemo(() => {
     const linked = new Set((data?.accounts ?? []).map((account) => account.discord_id));
-    return (data?.members ?? []).map((member) => (
-      <option disabled={linked.has(member.id)} key={member.id} value={member.id}>
-        {memberLabel(member)}
-      </option>
-    ));
+    const list = (greyed: boolean) =>
+      (data?.members ?? []).map((member) => (
+        <option disabled={greyed && linked.has(member.id)} key={member.id} value={member.id}>
+          {memberLabel(member)}
+        </option>
+      ));
+    return { account: list(true), character: list(false) };
   }, [data]);
 
   if (board.isPending) {
@@ -53,8 +58,12 @@ export function DiscordTagsSetting() {
     return <p className="error">Could not load Discord links: {board.error.message}</p>;
   }
 
-  const shown = sortRows(filterTags(rows, query, unlinkedOnly), sort);
+  const shown = sortRows(
+    filterTags(rows, query, { unlinked: unlinkedOnly, noAccount: noAccountOnly }),
+    sort,
+  );
   const unlinked = rows.filter((row) => row.discordId === null).length;
+  const noAccount = rows.filter((row) => row.kind === 'character').length;
   const reading = read.isPending || data?.pending === true;
   const onSort = (key: string, additive: boolean) =>
     setSort((current) => nextSortKeys(current, key, additive));
@@ -63,7 +72,7 @@ export function DiscordTagsSetting() {
   function save(row: TagRow, discordId: string) {
     setStatus(null);
     link.mutate(
-      { userId: row.userId, discordId },
+      { row, discordId },
       { onSuccess: (answer) => setStatus(tagAnswer(answer)), onError: fail },
     );
   }
@@ -74,6 +83,11 @@ export function DiscordTagsSetting() {
         Whom the bot mentions when an alert is about this account. It is only a tag: it does not
         sign anybody in or change what they can see. Someone who connected Discord themselves is
         already linked, and that link is used.
+      </p>
+      <p className="subtle">
+        Alliance members with no website account are listed too. They can be mentioned when their
+        base is attacked and for Black Gold battles; shield and gift key alerts need an account.
+        When they sign in and link the character, the tag moves to their account.
       </p>
       <p className="subtle">
         {reading ? (
@@ -119,12 +133,12 @@ export function DiscordTagsSetting() {
       ) : (
         <>
           <TableSearch
-            filtered={unlinkedOnly}
-            label="Search accounts"
+            filtered={unlinkedOnly || noAccountOnly}
+            label="Search members"
             onChange={setQuery}
             shown={shown.length}
             total={rows.length}
-            unit="accounts"
+            unit="members"
             value={query}
           >
             <button
@@ -135,13 +149,23 @@ export function DiscordTagsSetting() {
             >
               Not linked ({unlinked})
             </button>
+            {noAccount > 0 && (
+              <button
+                aria-pressed={noAccountOnly}
+                className="filter-chip"
+                onClick={() => setNoAccountOnly((on) => !on)}
+                type="button"
+              >
+                No account ({noAccount})
+              </button>
+            )}
           </TableSearch>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
                   <SortableTh className="label" onSort={onSort} sort={sort} sortKey="name">
-                    Account
+                    Member
                   </SortableTh>
                   <SortableTh onSort={onSort} sort={sort} sortKey="characters">
                     Characters
@@ -153,9 +177,17 @@ export function DiscordTagsSetting() {
               </thead>
               <tbody>
                 {shown.map((row) => (
-                  <tr key={row.userId}>
+                  <tr key={`${row.kind}:${row.id}`}>
                     <td className="label" title={row.email ?? undefined}>
                       {row.name}
+                      {row.kind === 'character' && (
+                        <>
+                          {' '}
+                          <span className="badge" title="In the alliance, not on this website">
+                            no account
+                          </span>
+                        </>
+                      )}
                     </td>
                     <td>
                       {row.characters === '' ? <span className="subtle">—</span> : row.characters}
@@ -173,7 +205,7 @@ export function DiscordTagsSetting() {
                           disabled={link.isPending}
                           known={members.some((member) => member.id === row.discordId)}
                           onChange={(discordId) => save(row, discordId)}
-                          options={options}
+                          options={options[row.kind]}
                           row={row}
                         />
                       ) : (
