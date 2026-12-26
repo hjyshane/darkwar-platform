@@ -24,7 +24,7 @@ values ('00000000-0000-4000-8000-000000435a01', 580, 'staff-435', 'Staff test');
 insert into public.alliance_memberships (user_id, alliance_id, role)
 values ('00000000-0000-4000-8000-000000435d03', '00000000-0000-4000-8000-000000435a01', 'officer')
 on conflict (user_id, alliance_id) do update set role = excluded.role;
--- 4 linked its own key (0437 asks for more than a picked character).
+-- 4 linked its own key (0438 asks for more than a picked character).
 insert into public.gift_player_keys (alliance_id, game_uid, player_uuid, added_by)
 values ('00000000-0000-4000-8000-000000435a01', 9435000000000004, gen_random_uuid(),
         '00000000-0000-4000-8000-000000435d04');

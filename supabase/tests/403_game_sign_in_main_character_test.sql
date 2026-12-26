@@ -28,7 +28,7 @@ insert into public.app_users (user_id, role, display_name, player_id) values
 insert into public.user_players (player_id, user_id) values
   ('00000000-0000-4000-8000-000000403b02', '00000000-0000-4000-8000-000000403d01');
 
--- Both linked their own keys: since 0437 a picked character alone is not enough.
+-- Both linked their own keys: since 0438 a picked character alone is not enough.
 insert into public.alliances (alliance_id, server_id, external_id, current_name)
 values ('00000000-0000-4000-8000-000000403a01', 580, 'keys-403', 'Keys');
 insert into public.gift_player_keys (alliance_id, game_uid, player_uuid, added_by) values

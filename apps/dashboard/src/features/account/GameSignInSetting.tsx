@@ -22,7 +22,7 @@ async function fetchGameSignIns(): Promise<GameSignInRow[]> {
  * linked here is not proof that whoever plays it is you (a shared farm, an
  * account sitter), and turning it on hands them this whole account. The main
  * character turns on by itself once more than the member's own pick says it is
- * theirs (0437), and off holds across scans; for officers and admins it too is
+ * theirs (0438), and off holds across scans; for officers and admins it too is
  * off until turned on (0435). An account the
  * game made has no other way in, so its own character cannot be turned off. */
 export function GameSignInSetting() {

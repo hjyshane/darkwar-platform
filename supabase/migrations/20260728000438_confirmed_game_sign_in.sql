@@ -1,4 +1,4 @@
--- 0437: confirmed_game_sign_in - the game signs in only where the character is confirmed
+-- 0438: confirmed_game_sign_in - the game signs in only where the character is confirmed
 --
 -- A member picks their character from a list, and since 0403 a scan with an
 -- account's main character signs in to that account by itself. Picking is not
@@ -20,7 +20,7 @@ alter table internal.game_logins
   add column confirmed boolean not null default false;
 
 comment on column internal.game_logins.confirmed is
-  'Something other than the member''s own pick says this character is this account''s (0437).';
+  'Something other than the member''s own pick says this character is this account''s (0438).';
 
 create function internal.game_login_confirmed(p_game_uid bigint, p_user_id uuid)
 returns boolean
@@ -184,5 +184,5 @@ $$;
 
 comment on function public.game_login_resolve(uuid, bigint, uuid) is
   'Spends a game sign-in ticket the store confirmed (0365): existing, taken, new or expired. '
-  'A member''s main character signs in there once confirmed (0437) unless it opted out (0403); '
+  'A member''s main character signs in there once confirmed (0438) unless it opted out (0403); '
   'an officer''s or admin''s only once turned on (0435).';
