@@ -251,7 +251,9 @@ def _due(
         for text in rule.at:
             hour, minute = (int(part) for part in text.split(":"))
             at = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
-            times.append(at if at > now and at >= back else at + timedelta(days=1))
+            while at <= now or at < back:
+                at += timedelta(days=1)
+            times.append(at)
         if job.switch_only:
             times.append(max(now, kill_day(now)))
         elif not rule.at and by_task and rule.every is None:

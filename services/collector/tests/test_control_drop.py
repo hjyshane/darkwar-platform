@@ -115,6 +115,16 @@ def test_a_clock_time_is_left_out_and_the_next_one_is_not(tmp_path: Path) -> Non
     assert desk.runs("mail_claim", NOW + timedelta(days=1))
 
 
+def test_clock_times_can_be_left_out_one_after_another(tmp_path: Path) -> None:
+    desk = Desk(tmp_path, mail_claim=Rule(on=True, at=("15:00",)))
+    first = NOW + timedelta(hours=3)
+    for days in range(4):
+        assert desk.due("mail_claim") == first + timedelta(days=days)
+        desk.drop("mail_claim")
+    assert not desk.runs("mail_claim", first + timedelta(days=3))
+    assert desk.runs("mail_claim", first + timedelta(days=4))
+
+
 def test_a_one_time_run_is_cancelled(tmp_path: Path) -> None:
     soon, later = NOW + HOUR, NOW + 5 * HOUR
     desk = Desk(tmp_path, mail_claim=Rule(once=(soon, later)))
