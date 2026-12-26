@@ -3,6 +3,12 @@ import { useCallback, useEffect, useRef } from 'react';
 /** The question of every editor that holds unsaved edits right now. */
 const questions = new Set<() => boolean>();
 
+/** Whether an editor holds unsaved edits, for a confirmation that is asked
+ * anyway and should say so instead of asking twice. */
+export function holdsEdits(): boolean {
+  return questions.size > 0;
+}
+
 /** For a control that takes the page's data away without moving the address,
  * so that no event tells the guard: call it first, and do nothing on false.
  * True at once when nothing is unsaved. */
@@ -27,8 +33,9 @@ export function mayDropEdits(): boolean {
  *   a later task, and any render in between already reads the new address —
  *   in Chrome the editor was gone before hashchange arrived. Both listen in
  *   the capture phase, so they run before the router's listeners on `window`;
- * - switching the alliance in the header, which moves no address at all:
- *   `useActiveAlliance` asks through `mayDropEdits`.
+ * - switching the alliance in the header, or opening another plan within the
+ *   same page, which move no address at all: `useActiveAlliance` and the plan
+ *   pickers ask through `mayDropEdits`.
  *
  * One answer covers a move: the popstate and the hashchange of the same move,
  * or the click and the address change after it, ask once between them.

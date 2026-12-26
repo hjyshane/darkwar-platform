@@ -23,7 +23,7 @@ import {
 } from '../../lib/tableControls';
 import { TILE_H, TILE_W } from '../../lib/tileShape';
 import { SERVER_ZONE, zonedDayKey } from '../../lib/timezone';
-import { useLeaveGuard } from '../../lib/useLeaveGuard';
+import { mayDropEdits, useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import { PlanDeletedError, StaleSaveError, draftStatus } from '../hive/hiveSafety';
@@ -568,7 +568,8 @@ function PlannerView({
   // seats — for another plan without a word.
   const shownPlanId = plan?.planId ?? null;
   useEffect(() => {
-    if (chosen === null && shownPlanId !== null) setChosen(shownPlanId);
+    // Also when the pinned plan is gone from the list, as after a delete.
+    if (shownPlanId !== null && chosen !== shownPlanId) setChosen(shownPlanId);
   }, [chosen, shownPlanId]);
 
   const create = useMutation({
@@ -579,22 +580,24 @@ function PlannerView({
           ? t('Level {level} plan {number}', { level, number: kept.length + 1 })
           : name.trim(),
       ),
-    onSuccess: (planId) => {
+    // Opened once the list has it: until then the plan on screen stays pinned.
+    onSuccess: async (planId) => {
       setName('');
+      await queryClient.invalidateQueries({ queryKey: ['tradeWar'] });
       setChosen(planId);
-      return queryClient.invalidateQueries({ queryKey: ['tradeWar'] });
     },
   });
   const restore = useMutation({
     mutationFn: restorePlan,
-    onSuccess: (_, planId) => {
+    onSuccess: async (_, planId) => {
+      await queryClient.invalidateQueries({ queryKey: ['tradeWar'] });
       setChosen(planId);
-      return queryClient.invalidateQueries({ queryKey: ['tradeWar'] });
     },
   });
 
   if (plans.isPending) return <p className="empty loading">{t('Loading…')}</p>;
-  if (plans.error)
+  // A refresh that fails takes nothing away: the editor below holds a draft.
+  if (plans.error && plans.data === undefined)
     return (
       <p className="error" role="alert">
         {t('Could not load plans: {error}', { error: plans.error.message })}
@@ -603,11 +606,21 @@ function PlannerView({
 
   return (
     <>
+      {plans.error && (
+        <p className="error" role="alert">
+          {t('Could not load plans: {error}', { error: plans.error.message })}
+        </p>
+      )}
       <div className="hive-picker">
         {kept.length > 0 && plan !== null && (
           <label>
             <span>{t('Plan')}</span>
-            <select onChange={(event) => setChosen(event.target.value)} value={plan.planId}>
+            <select
+              onChange={(event) => {
+                if (mayDropEdits()) setChosen(event.target.value);
+              }}
+              value={plan.planId}
+            >
               {kept.map((p) => (
                 <option key={p.planId} value={p.planId}>
                   {p.name}
@@ -625,7 +638,13 @@ function PlannerView({
             value={name}
           />
         </label>
-        <button disabled={create.isPending} onClick={() => create.mutate()} type="button">
+        <button
+          disabled={create.isPending}
+          onClick={() => {
+            if (mayDropEdits()) create.mutate();
+          }}
+          type="button"
+        >
           {create.isPending ? t('Creating…') : t('Start a new plan')}
         </button>
       </div>
@@ -673,7 +692,9 @@ function PlannerView({
                 {p.name}{' '}
                 <button
                   disabled={restore.isPending}
-                  onClick={() => restore.mutate(p.planId)}
+                  onClick={() => {
+                    if (mayDropEdits()) restore.mutate(p.planId);
+                  }}
                   type="button"
                 >
                   {t('Restore')}
@@ -718,7 +739,7 @@ function PlanEditor(props: EditorProps) {
     () => warDatesOf(props.level, props.today, 3)[0] ?? props.today,
   );
   const [picked, setPicked] = useState(0);
-  if (detail.error)
+  if (detail.error && detail.data === undefined)
     return (
       <p className="error" role="alert">
         {t('Could not load the plan: {error}', { error: detail.error.message })}
@@ -727,25 +748,32 @@ function PlanEditor(props: EditorProps) {
   if (detail.data === null) return <p className="empty">{t('This plan is no longer there.')}</p>;
   if (detail.isPending || base === null) return <p className="empty loading">{t('Loading…')}</p>;
   return (
-    <DraftEditor
-      {...props}
-      base={base}
-      key={base.version}
-      latestVersion={detail.data?.version ?? base.version}
-      onPick={setPicked}
-      onWarDate={setWarDate}
-      picked={picked}
-      warDate={warDate}
-      onAdopt={() => {
-        const fresh = queryClient.getQueryData<PlanDetail | null>([
-          'tradeWar',
-          'detail',
-          props.plan.planId,
-        ]);
-        if (fresh) setBase(fresh);
-      }}
-      onSaved={(version, draft) => setBase({ version, draft, names: base.names })}
-    />
+    <>
+      {detail.error && (
+        <p className="error" role="alert">
+          {t('Could not load the plan: {error}', { error: detail.error.message })}
+        </p>
+      )}
+      <DraftEditor
+        {...props}
+        base={base}
+        key={base.version}
+        latestVersion={detail.data?.version ?? base.version}
+        onPick={setPicked}
+        onWarDate={setWarDate}
+        picked={picked}
+        warDate={warDate}
+        onAdopt={() => {
+          const fresh = queryClient.getQueryData<PlanDetail | null>([
+            'tradeWar',
+            'detail',
+            props.plan.planId,
+          ]);
+          if (fresh) setBase(fresh);
+        }}
+        onSaved={(version, draft) => setBase({ version, draft, names: base.names })}
+      />
+    </>
   );
 }
 
@@ -876,7 +904,12 @@ function DraftEditor({
       {status === 'conflict' && (
         <p className="error" role="alert">
           {t('Somebody else saved this plan while you were editing it.')}{' '}
-          <button onClick={onAdopt} type="button">
+          <button
+            onClick={() => {
+              if (mayDropEdits()) onAdopt();
+            }}
+            type="button"
+          >
             {t('Load their version')}
           </button>
         </p>
@@ -956,6 +989,7 @@ function DraftEditor({
         {confirm === 'delete' ? (
           <>
             <span>{t('Delete this plan? It can be restored for 30 days.')}</span>
+            {unsaved && <span>{t('Your unsaved edits will be lost.')}</span>}
             <button onClick={() => remove.mutate()} type="button">
               {t('Delete')}
             </button>
@@ -1519,7 +1553,9 @@ export function TradeShopPage() {
         <Tabs
           items={LEVELS.map((l) => ({ id: l, label: levelLabel(l, t) }))}
           label={t('Shop level')}
-          onChange={(next) => setLevel(next as Level)}
+          onChange={(next) => {
+            if (next !== level && mayDropEdits()) setLevel(next as Level);
+          }}
           value={level}
         />
         {mayPlan ? (

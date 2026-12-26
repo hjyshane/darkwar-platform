@@ -8,6 +8,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { dateFormat } from '../../lib/dateFormat';
 import { rich, useLanguage, useT } from '../../lib/i18n';
 import { readZone } from '../../lib/timezone';
+import { mayDropEdits } from '../../lib/useLeaveGuard';
 import { type Formation, restoreFormation } from './hiveFormations';
 import { KEEP_DELETED_DAYS, keptUntil, whenText } from './hiveSafety';
 
@@ -26,9 +27,13 @@ function useRestore(onRestored: (formation: Formation) => void) {
  * from the page's one plan query. Renders nothing when there are none. */
 export function RecentlyDeleted({
   plans,
+  shownId,
   onRestored,
 }: {
   plans: readonly Formation[];
+  /** The plan on screen. Restoring that one keeps its editor, draft and all;
+   * restoring another opens it in its place. */
+  shownId: string | null;
   onRestored: (formation: Formation) => void;
 }) {
   const t = useT();
@@ -74,7 +79,13 @@ export function RecentlyDeleted({
                     by: plan.deletedByName ?? t('someone'),
                   })}
             </span>
-            <button disabled={restore.isPending} onClick={() => restore.mutate(plan)} type="button">
+            <button
+              disabled={restore.isPending}
+              onClick={() => {
+                if (plan.formationId === shownId || mayDropEdits()) restore.mutate(plan);
+              }}
+              type="button"
+            >
               {restore.isPending && restore.variables?.formationId === plan.formationId
                 ? t('Restoring…')
                 : t('Restore')}

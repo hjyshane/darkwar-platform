@@ -199,6 +199,7 @@ function openRow(name: string) {
 }
 
 beforeEach(() => {
+  vi.restoreAllMocks();
   mock.role = 'member';
   mock.alliance = 'a1';
   mock.byAlliance = null;
@@ -1094,8 +1095,232 @@ describe('the siege simulator with unsaved edits', () => {
     const heroes = (await screen.findAllByRole('textbox', { name: 'Heroes' }))[1] as HTMLElement;
     fireEvent.change(heroes, { target: { value: 'Rosa, Luc' } });
     expect(leavingAsks()).toBe(true);
-    // The form goes, and what was being typed with it.
+    // The form goes, and what was being typed with it: tapping a tab on a
+    // phone does not leave the field first.
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     fireEvent.click(screen.getByRole('tab', { name: 'Plan' }));
+    expect(screen.getByText('My siege squads')).toBeTruthy();
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getByRole('tab', { name: 'Plan' }));
+    expect(screen.queryByText('My siege squads')).toBeNull();
+    expect(confirm).toHaveBeenCalledTimes(2);
     expect(leavingAsks()).toBe(false);
+  });
+
+  /** What a member saved for themselves, earlier today. */
+  const ownEntry = (playerId: string, over: Partial<Member>): OwnEntry => ({
+    playerId,
+    gameUid: 1001,
+    updatedAt: '2026-12-26T09:00:00Z',
+    gOut: null,
+    maxOut: 3,
+    garrisonHeroes: [],
+    squads: over.squads ?? [],
+    gFull: 3.3,
+  });
+  /** My best open, with an edit to the own squads that is not saved. */
+  const editOwn = async () => {
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    const garrison = (await screen.findAllByRole('textbox', { name: 'Garrison' }))[0];
+    fireEvent.change(garrison as HTMLElement, { target: { value: '7.7' } });
+    fireEvent.blur(garrison as HTMLElement);
+  };
+  const garrisonNow = () =>
+    (screen.getAllByRole('textbox', { name: 'Garrison' })[0] as HTMLInputElement).value;
+
+  it('keeps their own squads when another character or tab is refused', async () => {
+    mock.mine = [
+      { playerId: 'p-strong', gameUid: 1001, name: 'Strong' },
+      { playerId: 'p-mid', gameUid: 1002, name: 'Mid' },
+    ];
+    mock.data = data({
+      members: MEMBERS.map((m) => (m.id === 'b' ? { ...m, gameUid: 1002 } : m)),
+    });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await editOwn();
+    const character = screen.getByRole('combobox', { name: 'Character' }) as HTMLSelectElement;
+    fireEvent.change(character, { target: { value: 'p-mid' } });
+    expect(character.value).toBe('p-strong');
+    fireEvent.click(screen.getByRole('tab', { name: 'Notice' }));
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(garrisonNow()).toBe('7.7');
+    // The tab already open drops nothing.
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    expect(confirm).toHaveBeenCalledTimes(2);
+
+    confirm.mockReturnValue(true);
+    fireEvent.change(character, { target: { value: 'p-mid' } });
+    expect(character.value).toBe('p-mid');
+    expect(garrisonNow()).toBe('0.8');
+  });
+
+  // Saving reads the row again, and the page starts over from it.
+  it('asks before saving the plan drops their own squads', async () => {
+    mock.role = 'officer';
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await editOwn();
+    fireEvent.click(screen.getByText('Save plan'));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(mock.save).not.toHaveBeenCalled();
+    expect(garrisonNow()).toBe('7.7');
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getByText('Save plan'));
+    await waitFor(() => expect(mock.save).toHaveBeenCalledTimes(1));
+    expect(confirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks nothing between tabs over an officer plan, which every tab keeps', async () => {
+    mock.role = 'officer';
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    show();
+    await screen.findByText('Predicted alliance score');
+    sendRosa();
+    for (const name of ['My best', 'Members', 'Plan']) {
+      fireEvent.click(screen.getByRole('tab', { name }));
+    }
+    expect(confirm).not.toHaveBeenCalled();
+    expect(leavingAsks()).toBe(true);
+  });
+
+  it('asks before squads built from heroes replace the ones being typed', async () => {
+    window.localStorage.clear();
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    mock.data = data({ members: [], updatedAt: null, source: null });
+    mock.game = [gameRow(1001, 'Strong', 900_000_000), gameRow(1002, 'Friend', 300_000_000)];
+    mock.own = [ownEntry('p-strong', { squads: [{ id: 'own-1', cp: 0.9, heroes: ['Megan'] }] })];
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await editOwn();
+    fireEvent.click(screen.getByText('Find the best squads'));
+    fireEvent.click(await screen.findByText('Use as my siege squads'));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(mock.saveOwn).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Your squads are saved/)).toBeNull();
+    expect(garrisonNow()).toBe('7.7');
+
+    // On a yes the form shows what was saved, though it was saved before today:
+    // left as it was, its own Save would write the old squads back.
+    confirm.mockReturnValue(true);
+    mock.saveOwn.mockImplementation(async (_alliance, playerId, member) => {
+      mock.own = [ownEntry(playerId, member)];
+    });
+    const use = screen.getByRole('button', { name: 'Use as my siege squads' });
+    await waitFor(() => expect((use as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(use);
+    await waitFor(() => expect(garrisonNow()).toBe('3.3'));
+    confirm.mockClear();
+    fireEvent.click(screen.getByRole('tab', { name: 'Notice' }));
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('counts text still in a field when hero squads would replace it', async () => {
+    window.localStorage.clear();
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    mock.data = data({ members: [], updatedAt: null, source: null });
+    mock.game = [gameRow(1001, 'Strong', 900_000_000), gameRow(1002, 'Friend', 300_000_000)];
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    await screen.findByText('My siege squads');
+    fireEvent.change(screen.getAllByRole('textbox', { name: 'Garrison' })[0] as HTMLElement, {
+      target: { value: '8.8' },
+    });
+    fireEvent.click(screen.getByText('Find the best squads'));
+    fireEvent.click(await screen.findByText('Use as my siege squads'));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(mock.saveOwn).not.toHaveBeenCalled();
+    expect(garrisonNow()).toBe('8.8');
+  });
+
+  it("keeps another character's squads being typed when hero squads are saved", async () => {
+    window.localStorage.clear();
+    mock.mine = [
+      { playerId: 'p-friend', gameUid: 1002, name: 'Friend' },
+      { playerId: 'p-strong', gameUid: 1001, name: 'Strong' },
+    ];
+    mock.data = data({ members: [], updatedAt: null, source: null });
+    mock.game = [gameRow(1001, 'Strong', 900_000_000), gameRow(1002, 'Friend', 300_000_000)];
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await editOwn();
+    // The form is on Friend; the hero squads are built for Strong.
+    const member = screen.getByRole('combobox', { name: 'Member' }) as HTMLSelectElement;
+    const strong = [...member.options].find((o) => o.text === 'Strong');
+    fireEvent.change(member, { target: { value: strong?.value } });
+    fireEvent.click(screen.getByText('Find the best squads'));
+    fireEvent.click(await screen.findByText('Use as my siege squads'));
+    expect(await screen.findByText(/Your squads are saved/)).toBeTruthy();
+    expect(mock.saveOwn.mock.calls[0]?.[1]).toBe('p-strong');
+    expect(confirm).not.toHaveBeenCalled();
+    expect(garrisonNow()).toBe('7.7');
+  });
+
+  it('asks before the saved squads take the place of the ones being typed', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    mock.own = [ownEntry('p-strong', { squads: [{ id: 'own-1', cp: 1.7, heroes: ['Megan'] }] })];
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await editOwn();
+    fireEvent.click(screen.getByText('Use the saved squads again'));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(mock.deleteOwn).not.toHaveBeenCalled();
+    expect(garrisonNow()).toBe('7.7');
+
+    confirm.mockReturnValue(true);
+    mock.deleteOwn.mockImplementation(async () => {
+      mock.own = [];
+    });
+    fireEvent.click(screen.getByText('Use the saved squads again'));
+    await waitFor(() => expect(garrisonNow()).toBe('2.5'));
+  });
+
+  it("asks before a button replaces an officer's hand-made plan", async () => {
+    mock.role = 'officer';
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByText('Best for the alliance'));
+    await waitFor(() => expect(screen.queryByText(/^Working/)).toBeNull());
+    // A computed plan is nobody's work.
+    expect(confirm).not.toHaveBeenCalled();
+    sendRosa();
+    fireEvent.click(screen.getByText('Send nothing'));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Edited by hand')).toBeTruthy();
+    expect(leavingAsks()).toBe(true);
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getByText('Send nothing'));
+    expect(screen.queryByText('Edited by hand')).toBeNull();
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it('asks nothing about a hand-made plan that a member edit has already emptied', async () => {
+    mock.role = 'officer';
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    show();
+    await screen.findByText('Predicted alliance score');
+    sendRosa();
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    const cp = screen.getAllByRole('textbox', { name: 'CP' })[0] as HTMLInputElement;
+    fireEvent.change(cp, { target: { value: '9' } });
+    fireEvent.blur(cp);
+    fireEvent.click(screen.getByText('Send nothing'));
+    expect(confirm).not.toHaveBeenCalled();
+    // The member edit itself is still unsaved.
+    expect(leavingAsks()).toBe(true);
+  });
+
+  it('asks before a tab takes text still being typed into the officers’ members', async () => {
+    mock.role = 'officer';
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    const cp = screen.getAllByRole('textbox', { name: 'CP' })[0] as HTMLInputElement;
+    fireEvent.change(cp, { target: { value: '9' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Plan' }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(cp.value).toBe('9');
   });
 });

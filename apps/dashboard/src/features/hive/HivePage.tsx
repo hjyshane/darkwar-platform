@@ -19,6 +19,7 @@ import { shareCoordinate } from '../../lib/shareCoordinate';
 import { supabase } from '../../lib/supabase';
 import { TERMS } from '../../lib/terms';
 import { replaceHash, useHash } from '../../lib/useHash';
+import { holdsEdits, mayDropEdits } from '../../lib/useLeaveGuard';
 import { useSession } from '../../lib/useSession';
 import { FormationEditor } from './FormationEditor';
 import { Stamp } from './HiveStamp';
@@ -142,7 +143,8 @@ export function HivePage() {
   if (allPlans.isPending) {
     return <p className="empty loading">{t('Loading…')}</p>;
   }
-  if (allPlans.error) {
+  // A refresh that fails takes nothing away: the editor below holds a draft.
+  if (allPlans.error && allPlans.data === undefined) {
     return (
       <p className="error" role="alert">
         {t('Could not load formations: {message}', { message: (allPlans.error as Error).message })}
@@ -240,6 +242,13 @@ export function HivePage() {
         </>
       ) : (
         <>
+          {allPlans.error && (
+            <p className="error" role="alert">
+              {t('Could not load formations: {message}', {
+                message: (allPlans.error as Error).message,
+              })}
+            </p>
+          )}
           {deletedUnderUs && <DeletedUnderYou formation={formation} />}
           {board.data === undefined && board.error && (
             <p className="error" role="alert">
@@ -258,7 +267,9 @@ export function HivePage() {
               <span>{t('Server')}</span>
               <Select
                 onChange={(chosen) => {
-                  setChosenServer(Number.parseInt(chosen, 10));
+                  const next = Number.parseInt(chosen, 10);
+                  if (next === serverId || !mayDropEdits()) return;
+                  setChosenServer(next);
                   setChosenFormation(null);
                   setShownId(null);
                 }}
@@ -274,7 +285,11 @@ export function HivePage() {
             <label>
               <span>{t('Formation')}</span>
               <Select
-                onChange={(chosen) => setChosenFormation(chosen)}
+                onChange={(chosen) => {
+                  if (chosen !== formation.formationId && mayDropEdits()) {
+                    setChosenFormation(chosen);
+                  }
+                }}
                 value={formation.formationId}
               >
                 {formations.map((candidate) => (
@@ -391,6 +406,7 @@ export function HivePage() {
       {mayPlan && !creating && (
         <RecentlyDeleted
           plans={deletedPlans}
+          shownId={formation?.formationId ?? null}
           onRestored={(restored) => {
             setChosenServer(restored.serverId);
             setChosenFormation(restored.formationId);
@@ -482,6 +498,8 @@ function Overview({
   const queryClient = useQueryClient();
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  // The draft is in the editor, hidden behind this tab, and goes with the plan.
+  const [dropsEdits, setDropsEdits] = useState(false);
   const prefs = useMapPrefs();
   const byRank = prefs.colourBy === 'rank';
   const anchor = { x: formation.anchorX, y: formation.anchorY };
@@ -634,7 +652,15 @@ function Overview({
               void navigator.clipboard?.writeText(text);
               setCopied(true);
             }}
-            onDelete={() => (confirming ? remove.mutate() : setConfirming(true))}
+            dropsEdits={dropsEdits}
+            onDelete={() => {
+              if (confirming) {
+                remove.mutate();
+                return;
+              }
+              setDropsEdits(holdsEdits());
+              setConfirming(true);
+            }}
             onDownload={
               board.length === 0
                 ? null
@@ -678,6 +704,7 @@ function Overview({
 function OverviewActions({
   confirming,
   copied,
+  dropsEdits,
   formation,
   mayPlan,
   onCancel,
@@ -690,6 +717,8 @@ function OverviewActions({
 }: {
   confirming: boolean;
   copied: boolean;
+  /** Deleting takes an unsaved draft with it, so the confirmation says so. */
+  dropsEdits: boolean;
   formation: Formation;
   mayPlan: boolean;
   onCancel: () => void;
@@ -736,6 +765,7 @@ function OverviewActions({
                 : t('Delete this formation')}
           </button>
         )}
+        {confirming && dropsEdits && <span>{t('Your unsaved edits will be lost.')}</span>}
         {confirming && !removing && (
           <button onClick={onCancel} type="button">
             {t('Keep it')}

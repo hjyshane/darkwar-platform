@@ -65,8 +65,8 @@ export function HeroSquadsView({
   teams: ReadonlyMap<string, number> | undefined;
   catalogue: HeroCatalogue | undefined;
   /** Save these as the member's own squads and place them; null when this
-   * account is not that character. */
-  onUse: ((member: Member, plan: Plan) => Promise<void>) | null;
+   * account is not that character. False when they chose not to. */
+  onUse: ((member: Member, plan: Plan) => Promise<boolean>) | null;
 }) {
   const t = useT();
   const [edits, setEdits] = useState<HeroEdits>(() => loadEdits(row.gameUid));
@@ -123,8 +123,9 @@ export function HeroSquadsView({
     }
     setBusy(1);
     try {
-      await onUse(next, nextPlan);
-      setMessage(t('Your squads are saved: plans now use them for you.'));
+      if (await onUse(next, nextPlan)) {
+        setMessage(t('Your squads are saved: plans now use them for you.'));
+      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
     } finally {

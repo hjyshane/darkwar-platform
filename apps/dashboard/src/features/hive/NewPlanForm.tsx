@@ -20,6 +20,7 @@ import { useLanguage, useT } from '../../lib/i18n';
 import { HIVE, type HiveTab } from '../../lib/route';
 import { browserZone } from '../../lib/timezone';
 import { replaceHash } from '../../lib/useHash';
+import { mayDropEdits } from '../../lib/useLeaveGuard';
 import { LayoutPicker } from './LayoutPicker';
 import { LayoutPreview } from './LayoutPreview';
 import {
@@ -308,6 +309,12 @@ export function NewPlanForm({
     );
   }
 
+  // The new plan opens in place of the one whose editor is still mounted,
+  // hidden, behind this page.
+  const start = () => {
+    if (mayDropEdits()) create.mutate(serverId);
+  };
+
   return (
     <div className="hive-new">
       <h3>{t('Start a new formation')}</h3>
@@ -321,7 +328,7 @@ export function NewPlanForm({
         onSubmit={(event) => {
           event.preventDefault();
           if (canCreate && !create.isPending) {
-            create.mutate(serverId);
+            start();
           }
         }}
       >
@@ -604,11 +611,7 @@ export function NewPlanForm({
           <p className="subtle">{t('Loading the leave-out list…')}</p>
         ))}
       <div className="hive-actions">
-        <button
-          disabled={!canCreate || create.isPending}
-          onClick={() => create.mutate(serverId)}
-          type="button"
-        >
+        <button disabled={!canCreate || create.isPending} onClick={start} type="button">
           {create.isPending ? t('Creating…') : t('Create on server {server}', { server: serverId })}
         </button>
         {/* In place of this page, not a new step: back from the hive is
