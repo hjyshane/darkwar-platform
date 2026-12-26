@@ -133,6 +133,34 @@ the screens fall back to pasting an ID or a webhook URL, as before.
   such); a server rate-limits webhook creation, which is why a second "Make the
   webhook" for the same name waits for the first.
 
+## Who is who: Discord tags (0437)
+
+Settings › Access › **Discord tags** says which Discord user each website
+account is, so alerts can mention people who sign in with the game, an email or
+Google. It is a tag only: no sign-in, no access. Needs `members.manage`.
+
+- **Whose word wins.** `internal.discord_user_id` decides for every mention: the
+  account's own Discord identity first (signed in with Discord, or connected it),
+  then the link made here. One Discord user is one account. A link made for
+  somebody who later connects their own Discord stops counting, and its ID can
+  be given to another account.
+- **By name.** "Read members from Discord" has the bot read the member list of
+  the alliance's server. Discord only answers with **Server Members Intent** on:
+  Developer Portal, the darkwar app, Bot, Privileged Gateway Intents. Without it
+  the screen says so, and each row takes a pasted user ID instead (Discord:
+  Developer Mode on, right-click the person, Copy User ID). "Paste user IDs
+  instead" does the same beside a list that is out of date.
+- **A mention reaches somebody only if** they are in the server and can see the
+  channel. "Not in the server" beside a linked ID means the last read did not
+  list them.
+- **Only accounts.** A member with no website account, or whose character is not
+  linked to theirs, still cannot be mentioned: alerts go character, account,
+  Discord user.
+- Each change is in `audit_logs` (`app_users.discord_tag`). Merging a game-made
+  account (0404) moves its link to the account that is kept.
+- **Never run against real Discord yet:** what Discord answers with the intent
+  off is taken to be 403.
+
 ## `/gear` is a placeholder
 
 The numbers in `src/commands/gear.ts` are **invented** and are not the real
