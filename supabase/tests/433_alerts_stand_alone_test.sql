@@ -38,7 +38,7 @@ select lives_ok($$ select internal.alerts_tick() $$, 'the minute tick runs');
 select lives_ok($$ select internal.kill_day_tick() $$, 'the kill day tick runs');
 select lives_ok($$ select internal.push_tick() $$, 'the push tick runs');
 select lives_ok($$ select internal.run_steps(array['detect_push_attacks',
-  'detect_push_shield_ending', 'detect_push_shield_down', 'detect_push_gift_keys']) $$,
+  'detect_push_shield_down', 'detect_push_gift_keys']) $$,
   'and its detectors, which it skips with no device on');
 select is((select string_agg(step, ',') from internal.step_failures where step not like 'step_433%'),
   null, 'with no failure among them');

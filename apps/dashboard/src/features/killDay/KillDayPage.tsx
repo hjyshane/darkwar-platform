@@ -16,7 +16,7 @@ import { useSession } from '../../lib/useSession';
 import { useTableView } from '../../lib/useTableView';
 import { PushIntroCard } from '../account/PushIntro';
 import { PUSH_QUERY, fetchPushStatus, pushSupport } from '../account/push';
-import { formatPower, shieldLeft } from '../map/atlas';
+import { formatPower, isShielded, timeLeft } from '../map/atlas';
 import { KillDayMap } from './KillDayMap';
 import {
   type EnemyBase,
@@ -31,7 +31,6 @@ import {
   radarRows,
   setAlarm,
   setMark,
-  shieldState,
   useAlarms,
   useKillDay,
   useRadar,
@@ -149,9 +148,7 @@ function Radar({
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const { data: alarms } = useAlarms();
-  const [popup, setPopup] = useState<{ name: string; text: string; ask: RadarRow | null } | null>(
-    null,
-  );
+  const [popup, setPopup] = useState<{ name: string; text: string } | null>(null);
   const alerts = useAlertOffer();
 
   // The map has been read since: ask for the bases again.
@@ -164,22 +161,21 @@ function Radar({
   }, [client, seen, target.serverId]);
 
   const rows = useMemo(
-    () => radarRows(bases ?? [], { view, minLevel, now, alliance, rivals, alarms: alarms ?? [] }),
-    [bases, view, minLevel, now, alliance, rivals, alarms],
+    () => radarRows(bases ?? [], { view, minLevel, alliance, rivals, alarms: alarms ?? [] }),
+    [bases, view, minLevel, alliance, rivals, alarms],
   );
   const counts = useMemo(() => {
     const count = (id: RadarView) =>
-      radarRows(bases ?? [], { view: id, minLevel, now, alliance, alarms: alarms ?? [] }).length;
+      radarRows(bases ?? [], { view: id, minLevel, alliance, alarms: alarms ?? [] }).length;
     return {
       all: count('all'),
       marked: count('marked'),
       alarm: count('alarm'),
       open: count('open'),
-      soon: count('soon'),
       shielded: count('shielded'),
       moved: count('moved'),
     };
-  }, [bases, minLevel, now, alliance, alarms]);
+  }, [bases, minLevel, alliance, alarms]);
   const options = useMemo(() => allianceOptions(bases ?? [], rivals), [bases, rivals]);
   const listed = options.reduce((sum, option) => sum + option.count, 0);
   const table = useTableView(rows, SEARCH_FIELDS, { key: 'level', direction: 'desc' }, PAGE_SIZE);
@@ -217,42 +213,24 @@ function Radar({
 
   // All it has to say is in a popup: the line above the table is out of sight from a
   // row further down (the owner, 2026-12-24).
-  const alarm = async (row: RadarRow, sure = false) => {
+  const alarm = async (row: RadarRow) => {
     const on = alarms?.includes(row.gameUid) !== true;
-    const late = outlasts(row.base, target.endsAt);
-    const say = (text: string) => setPopup({ name: row.label, text, ask: null });
-    if (on && late && !sure) {
-      setPopup({
-        name: row.label,
-        text: t(
-          'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?',
-        ),
-        ask: row,
-      });
-      return;
-    }
+    const say = (text: string) => setPopup({ name: row.label, text });
     setPopup(null);
     setSaving(row.gameUid);
     try {
-      const answer = await setAlarm(row.gameUid, on, late);
+      const answer = await setAlarm(row.gameUid, on);
       if (answer === 'on') {
         // One popup at a time: the offer to turn alerts on says what they are for.
         if (!alerts.offer()) {
           say(
-            late
-              ? t('Alarm set: when a later scan sees {name} without its shield.', {
-                  name: row.label,
-                })
-              : t('Alarm set: 10 minutes before the shield of {name} ends, and when it has.', {
-                  name: row.label,
-                }),
+            t('Alarm set: when a later scan sees {name} without its shield.', { name: row.label }),
           );
         }
       } else if (answer !== 'off') {
         say(
           {
-            no_shield: t('That base has no shield left to wait for.'),
-            after: t('That shield ends after the kill day, so no alarm was set.'),
+            no_shield: t('That base had no shield when it was last seen.'),
             full: t('You have 50 shield alarms already. Clear one first.'),
             not_there: t('That base is no longer on the opponent’s map.'),
           }[answer],
@@ -285,13 +263,12 @@ function Radar({
     timeZone: readZone(),
   });
   const started = target.startsAt.getTime() <= now.getTime();
-  const left = shieldLeft(started ? target.endsAt : target.startsAt, now);
+  const left = timeLeft(started ? target.endsAt : target.startsAt, now);
   const chips: [RadarView, string][] = [
     ['all', t('All')],
     ['marked', t('Marked')],
     ...(alarms == null ? [] : [['alarm', t('Alarm on')] as [RadarView, string]]),
     ['open', t('No shield')],
-    ['soon', t('Shield ends within 1 h')],
     ['shielded', t('Shielded')],
     ['moved', t('Moved')],
   ];
@@ -318,7 +295,10 @@ function Radar({
       <ScanRequest now={now} on={scanOnRequest} target={target} />
       <p className="subtle">
         {t(
-          'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.',
+          'Mark a base with ☆ to get an alert when it is seen without its shield and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.',
+        )}{' '}
+        {t(
+          'A shield is shown as it was when the base was last seen. When it ends cannot be known.',
         )}{' '}
         {t('Only bases in an alliance that the latest scan of the map saw are listed.')}
       </p>
@@ -409,12 +389,7 @@ function Radar({
           />
           {alerts.card}
           {popup !== null && (
-            <AlarmPopup
-              name={popup.name}
-              onClose={() => setPopup(null)}
-              onYes={popup.ask === null ? null : () => void alarm(popup.ask as RadarRow, true)}
-              text={popup.text}
-            />
+            <AlarmPopup name={popup.name} onClose={() => setPopup(null)} text={popup.text} />
           )}
           {shape === 'map' && (
             <KillDayMap
@@ -422,7 +397,7 @@ function Radar({
               picked={picked}
               rows={table.view}
               serverId={target.serverId}
-              shieldMode={view === 'open' || view === 'soon' || view === 'shielded'}
+              shieldMode={view === 'open' || view === 'shielded'}
             />
           )}
           {drawn.length > 0 && (
@@ -444,7 +419,7 @@ function Radar({
                     <SortableTh onSort={table.onSort} sort={table.sort} sortKey="code">
                       {t('Alliance')}
                     </SortableTh>
-                    <SortableTh onSort={table.onSort} sort={table.sort} sortKey="opensAt">
+                    <SortableTh onSort={table.onSort} sort={table.sort} sortKey="shielded">
                       {t('Shield')}
                     </SortableTh>
                     <SortableTh onSort={table.onSort} sort={table.sort} sortKey="movedAt">
@@ -466,7 +441,6 @@ function Radar({
                     <BaseRow
                       alarm={alarms == null ? null : alarms.includes(row.gameUid)}
                       busy={saving === row.gameUid}
-                      dayEndsAt={target.endsAt}
                       home={target.serverId}
                       key={row.gameUid}
                       now={now}
@@ -527,7 +501,7 @@ function useAlertOffer() {
         lead={{
           title: t('Turn on alerts on this device?'),
           text: t(
-            'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.',
+            'Your phone tells you when a scan you asked for is done, when a base you set an alarm on is seen without its shield, and on the kill day when a marked base moves.',
           ),
         }}
         neverTicked={false}
@@ -614,7 +588,6 @@ function BaseRow({
   busy,
   onMark,
   alarm,
-  dayEndsAt,
   onAlarm,
   onCopy,
 }: {
@@ -627,7 +600,6 @@ function BaseRow({
   onCopy: () => void;
   /** Set, not set, or null where alarms are not switched on yet. */
   alarm: boolean | null;
-  dayEndsAt: Date;
   onAlarm: () => void;
 }) {
   const t = useT();
@@ -666,14 +638,8 @@ function BaseRow({
       <td>
         <Shield base={base} now={now} t={t} />
         {/* One that is set can always be cleared, whatever the last scan made of it. */}
-        {(alarm === true || (alarm === false && shieldState(base, now) === 'shielded')) && (
-          <ShieldAlarm
-            busy={busy}
-            late={outlasts(base, dayEndsAt)}
-            name={name}
-            on={alarm}
-            onAlarm={onAlarm}
-          />
+        {(alarm === true || (alarm === false && isShielded(base))) && (
+          <ShieldAlarm busy={busy} name={name} on={alarm} onAlarm={onAlarm} />
         )}
       </td>
       <td>
@@ -704,8 +670,7 @@ function BaseRow({
 }
 
 function Shield({ base, now, t }: { base: EnemyBase; now: Date; t: Translate }) {
-  const state = shieldState(base, now);
-  if (state === 'open') {
+  if (!isShielded(base)) {
     // Most of a server never shields: only one that has just lost it stands out.
     if (base.openSince === null) return <span>{t('No shield')}</span>;
     return (
@@ -718,65 +683,41 @@ function Shield({ base, now, t }: { base: EnemyBase; now: Date; t: Translate }) 
       </span>
     );
   }
-  const end = base.shieldEnd ?? now;
-  if (state === 'due') {
-    return (
-      <span className="kill-day__open">
-        {t('Ran out {age}', { age: formatAge(end.toISOString(), now, t) })}
-        <span className="subtle"> · {t('not seen since')}</span>
-      </span>
-    );
-  }
   return (
     <span>
-      🛡 <strong>{t('{time} left', { time: shieldLeft(end, now) ?? '<1m' })}</strong>
+      🛡 <strong>{t('Shielded')}</strong>
       <span className="subtle">
         {' · '}
-        {end.toLocaleTimeString([], {
-          timeZone: readZone(),
-          hour: '2-digit',
-          minute: '2-digit',
-          hourCycle: 'h23',
-        })}
+        {t('seen {age}', { age: formatAge(base.seenAt.toISOString(), now, t) })}
       </span>
     </span>
   );
 }
 
-/** Its shield is still up when the kill day is over. */
-const outlasts = (base: EnemyBase, dayEndsAt: Date) =>
-  base.shieldEnd !== null && base.shieldEnd >= dayEndsAt;
-
 /** The alarm of one shielded base; what it says is in AlarmPopup. */
 function ShieldAlarm({
   on,
-  late,
   name,
   busy,
   onAlarm,
-}: { on: boolean; late: boolean; name: string; busy: boolean; onAlarm: () => void }) {
+}: { on: boolean; name: string; busy: boolean; onAlarm: () => void }) {
   const t = useT();
   return (
     <button
-      aria-label={t('Alarm for the end of the shield of {name}', { name })}
+      aria-label={t('Alarm for {name} losing its shield', { name })}
       aria-pressed={on}
       className="filter-chip kill-day__alarm"
       disabled={busy}
       onClick={onAlarm}
       type="button"
     >
-      ⏰ {!on ? t('Set alarm') : late ? t('Alarm if it is lost') : t('Alarm on')}
+      ⏰ {on ? t('Alarm on') : t('Set alarm')}
     </button>
   );
 }
 
-/** What pressing an alarm button came to, or, with `onYes`, a question first. */
-function AlarmPopup({
-  name,
-  text,
-  onYes,
-  onClose,
-}: { name: string; text: string; onYes: (() => void) | null; onClose: () => void }) {
+/** What pressing an alarm button came to. */
+function AlarmPopup({ name, text, onClose }: { name: string; text: string; onClose: () => void }) {
   const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   // As PushIntroCard: in the page it is open from the start.
@@ -798,16 +739,9 @@ function AlarmPopup({
     >
       <h3 id="kill-day-alarm-heading">⏰ {name}</h3>
       <p>{text}</p>
-      <div className="kill-day__answers">
-        {onYes !== null && (
-          <button onClick={onYes} type="button">
-            {t('Yes, tell me')}
-          </button>
-        )}
-        <button onClick={onClose} type="button">
-          {onYes === null ? t('Close') : t('No')}
-        </button>
-      </div>
+      <button onClick={onClose} type="button">
+        {t('Close')}
+      </button>
     </dialog>
   );
 }

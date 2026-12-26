@@ -60,8 +60,8 @@ select ok(
 
 select is(
   (select placeholders from internal.discord_message_catalog() where event = 'shield_alert'),
-  array['title', 'body', 'name', 'status', 'ends_in', 'ends_at', 'coords', 'seen'],
-  'shield_alert lists the names its detectors write');
+  array['title', 'body', 'name', 'status', 'coords', 'seen'],
+  'shield_alert offers no end time (0444)');
 
 select is(
   (select placeholders from internal.discord_message_catalog() where event = 'departures'),
@@ -77,16 +77,17 @@ select is(internal.alert_coords(580, null, 34), null, 'nothing without both x an
 -- --------------------------------------------------------- a saved template
 
 select is(
-  public.discord_payload(pg_temp.row_('shield_alert', 'Shield ending — Ann', 'sender text',
-    internal.shield_alert_vars('Ann_x', 'ending', '2026-12-21 12:00+00',
+  public.discord_payload(pg_temp.row_('shield_alert', 'Shield down — Ann', 'sender text',
+    internal.shield_alert_vars('Ann_x', 'down', '2026-12-21 12:00+00',
                                '2026-12-21 10:00+00', 580, 456, 261),
-    '412000000000000099', '60')) -> 'embeds' -> 0,
+    '412000000000000099', 'down')) -> 'embeds' -> 0,
   jsonb_build_object(
-    'title', '🛡 Ann\_x: shield ending',
-    'description', 'Ends <t:1797854400:R> (<t:1797854400:F>) at #580 X:456 Y:261.' || chr(10)
+    'title', '🛡 Ann\_x: shield down',
+    'description', 'Ends  () at #580 X:456 Y:261.' || chr(10)
                    || 'Seen <t:1797847200:R>.',
     'color', 255),
-  'a template fills from the detector''s values, the name escaped as the body escapes it');
+  'a template fills from the detector''s values, the name escaped as the body escapes it; an '
+  'end asked for before 0444 is blank, not {ends_in}');
 
 select is(
   public.discord_payload(pg_temp.row_('member_attacked', 'Under attack — Ann', 'sender text',

@@ -111,13 +111,8 @@ const KEYS = [
   'Now',
   'Shield alerts',
   'Connect Discord',
-  '3 h before',
-  '1 h before',
-  '30 min before',
-  '10 min before',
-  'When it ends',
   'Send a test',
-  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.',
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) the alliance Discord channel mentions you when your base is seen without the shield it had.',
   // calculator
   'Tools',
   'Upgrade cost',
@@ -254,7 +249,7 @@ const KEYS = [
   'No shield',
   'Real power',
   'HQ',
-  '{time} left',
+  'Shielded',
   'Copied {text}',
   'Territory',
   'Plunder',
@@ -340,7 +335,7 @@ const KEYS = [
   '○ Often',
   // The phone alerts card (cards-alerts.js), mostly the words of PushIntro.tsx.
   'Get base alerts on your phone',
-  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your base is seen without its shield. No Discord needed.',
   'Tap Share in your browser. If you do not see it, open the browser menu first.',
   'Tap Add to Home Screen, then Add. If it offers Open as Web App, leave it on.',
   'Open the new icon, sign in, tap “{button}”, then Allow.',
@@ -348,8 +343,8 @@ const KEYS = [
   'Get alerts on this device',
   'Under attack: {name}',
   'Hits: {count}. Latest: {by}',
-  'Shield ending: {name}',
-  'It ends in {minutes} min.',
+  'Shield down: {name}',
+  'Your base was seen without its shield.',
 ];
 
 async function writeLabels() {

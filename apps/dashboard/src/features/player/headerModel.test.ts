@@ -86,18 +86,17 @@ describe('buildHeaderModel — minimal data', () => {
 });
 
 describe('buildHeaderModel — shield light', () => {
-  it('is green with the time left while the shield is up', () => {
+  it('is green with the age of the reading when it was up', () => {
     const up = (shieldEndAt: string) => led(build({ location: place({ shieldEndAt }) }), 'shield');
-    expect(up('2026-11-08T17:30:00Z')).toMatchObject({ tone: 'ok', text: 'SHIELD 5h' });
-    expect(up('2026-11-08T12:45:00Z')).toMatchObject({ tone: 'ok', text: 'SHIELD 45m' });
-    expect(up('2026-11-11T13:00:00Z')).toMatchObject({ tone: 'ok', text: 'SHIELD 3d' });
+    for (const end of ['2026-11-08T11:30:00Z', '2026-11-11T13:00:00Z']) {
+      expect(up(end)).toMatchObject({ tone: 'ok', text: 'SHIELDED 2h ago' });
+    }
   });
-  it('is red with the time since it ended when it is down', () => {
-    const down = (shieldEndAt: string | null) =>
-      led(build({ location: place({ shieldEndAt }) }), 'shield');
-    expect(down('2026-11-01T11:00:00Z')).toMatchObject({ tone: 'bad', text: 'SHIELD OFF 7d' });
-    expect(down('2026-11-08T07:00:00Z')).toMatchObject({ tone: 'bad', text: 'SHIELD OFF 5h' });
-    expect(down(null)).toMatchObject({ tone: 'bad', text: 'SHIELD OFF' });
+  it('is red with the age of the reading when it was down', () => {
+    for (const shieldEndAt of ['2026-11-01T11:00:00Z', null]) {
+      const down = led(build({ location: place({ shieldEndAt }) }), 'shield');
+      expect(down).toMatchObject({ tone: 'bad', text: 'NO SHIELD 2h ago' });
+    }
   });
   it('is neutral when the newest map read is older than seven days', () => {
     const old = build({
@@ -284,7 +283,7 @@ describe('buildHeaderModel — verdict and lineups', () => {
       boardRows: [board('hero_power_total', 10, 2), board('pet_power_total', 5, 1)],
     });
     expect(model.verdict.map((segment) => segment.text).join('')).toBe(
-      '#12 on 580, 1.2M behind #11. Shield off since 2026-11-05. Pets #1; heroes #2.',
+      '#12 on 580, 1.2M behind #11. No shield when seen 2h ago. Pets #1; heroes #2.',
     );
   });
   it('keeps at most three arena rows', () => {

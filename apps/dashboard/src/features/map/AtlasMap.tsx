@@ -1,5 +1,6 @@
 import { MAP_IMAGE_URL, MAP_INSET, toFraction } from '@dw/ui';
 import { type CSSProperties, type ReactNode, useMemo, useState } from 'react';
+import { formatAge } from '../../lib/freshness';
 import { useIcons } from '../../lib/gameIcons';
 import { useT } from '../../lib/i18n';
 import { AtlasHover } from './AtlasHover';
@@ -17,7 +18,6 @@ import {
   isShielded,
   isStale,
   nameTags,
-  shieldLeft,
   strongestAlliances,
   visibleLabels,
 } from './atlas';
@@ -60,8 +60,8 @@ export function AtlasMap({
   selectedUid: number | null;
   /** The alliance picked in the ranking, or null: only its glow and name stay. */
   pickedAlliance?: number | null;
-  /** The Shield filter is on: names, and the time each shield has left, show from
-   * further out so the timers can be read across the map. */
+  /** The Shield filter is on: names, and how long ago each was seen shielded, show
+   * from further out so they can be read across the map. */
   shieldMode?: boolean;
   /** Territory mode: alliance names at every zoom, no player names or towers. */
   territory?: boolean;
@@ -145,7 +145,7 @@ export function AtlasMap({
             const classes = ['atlas-dot'];
             if (lit !== null && !lit.has(base.gameUid)) classes.push('atlas-dot--dim');
             else if (isStale(base, now)) classes.push('atlas-dot--stale');
-            if (isShielded(base, now)) classes.push('atlas-dot--shield');
+            if (isShielded(base)) classes.push('atlas-dot--shield');
             if (base.gameUid === selectedUid) classes.push('atlas-dot--on');
             const pictured = asTowers && !territory;
             // A skin with no picture yet is drawn as the tower, like no skin at all.
@@ -261,12 +261,13 @@ export function AtlasMap({
   );
 }
 
-/** The tag after a base's name: the shield time left when it has one, the real
- * power otherwise, and the HQ level when neither is known. */
+/** The tag after a base's name: how long ago it was seen shielded when it was, the
+ * real power otherwise, and the HQ level when neither is known. */
 function NameChip({ base, now }: { base: AtlasBase; now: Date }) {
   const t = useT();
-  const left = isShielded(base, now) && base.shieldEnd ? shieldLeft(base.shieldEnd, now) : null;
-  if (left) return <em className="atlas-tag__shield">{left}</em>;
+  if (isShielded(base)) {
+    return <em className="atlas-tag__shield">🛡 {formatAge(base.seenAt.toISOString(), now, t)}</em>;
+  }
   if (base.power !== null) return <em>{formatPower(base.power)}</em>;
   return base.hq !== null ? <em>{t('HQ{level}', { level: base.hq })}</em> : null;
 }

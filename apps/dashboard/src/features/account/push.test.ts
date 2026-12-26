@@ -98,21 +98,12 @@ describe('push-sw.js', () => {
     expect(drawn?.body).toBe('Bo');
   });
 
-  it('calls a shield past its end down', async () => {
-    const drawn = await push({ kind: 'shield_ending', name: 'Ann', at: at - 600 });
-    expect(drawn?.title).toBe('Shield down: Ann');
-  });
-
-  it('names an enemy base, where it stands, and how long its shield has', async () => {
+  it('names an enemy base and where it stands', async () => {
     const enemy = { name: '[THR] Bo', by: '#566 X:1 Y:2', at };
-    expect(await push({ kind: 'enemy_ending', ...enemy })).toEqual({
-      title: 'Enemy shield ending: [THR] Bo',
-      body: 'It ends in 3 min. #566 X:1 Y:2',
+    expect(await push({ kind: 'enemy_down', ...enemy })).toEqual({
+      title: 'Enemy shield down: [THR] Bo',
+      body: 'Seen without its shield. #566 X:1 Y:2',
     });
-    // Delivered late: the end has passed.
-    expect((await push({ kind: 'enemy_ending', ...enemy, at: at - 600 }))?.title).toBe(
-      'Enemy shield down: [THR] Bo',
-    );
     expect((await push({ kind: 'enemy_moved', ...enemy }))?.body).toBe('It is now at #566 X:1 Y:2');
     const scan = { kind: 'enemy_scan', name: '#566', count: 1 };
     expect(await push({ ...scan, by: '→ [THR] Bo #566 X:1 Y:2' })).toEqual({

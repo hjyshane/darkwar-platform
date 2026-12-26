@@ -165,7 +165,7 @@ function mapCard() {
   const base = `<div class="screen map-box">${mapDots()}${tap}</div>${ICON.arrow}
     <div class="screen grow">
       <div class="row-h"><b>${esc(T.sample)}</b> <span class="faint-t">[ABC]</span></div>
-      <div class="tiles map3">${tile('Real power', '135M')}${tile('HQ', '30')}${tile('Shield', `🛡 ${esc(fill('{time} left', { time: '5h 12m' }))}`, 'good')}</div>
+      <div class="tiles map3">${tile('Real power', '135M')}${tile('HQ', '30')}${tile('Shield', `🛡 ${esc(label('Shielded'))}`, 'good')}</div>
       <div class="notice ok slim">${ICON.okCircle}<span>${esc(fill('Copied {text}', { text: '#580[X:446 Y:393]' }))}</span></div>
     </div>`;
   const modes = ['Map', 'Territory', 'Plan', 'Plunder'];

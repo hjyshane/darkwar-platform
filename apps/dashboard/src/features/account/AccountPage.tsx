@@ -427,7 +427,7 @@ export function AccountPage() {
             <PushAlertSetting />
 
             {/* Yours alone, and off until you turn it on: a mention in the
-                alliance channel before your own base's shield ends (0367). */}
+                alliance channel when your own base is seen without its shield (0398). */}
             <section aria-labelledby="shield-alerts-heading">
               <h2 id="shield-alerts-heading">{t('Shield alerts')}</h2>
               <ShieldAlertSetting />

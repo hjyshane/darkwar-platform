@@ -165,21 +165,21 @@ describe('ProfileHeader — full data', () => {
     expect(meta?.textContent).toContain('HQ 30');
     expect(
       [...container.querySelectorAll('.profile-leds .led')].map((led) => led.textContent),
-    ).toEqual(['SHIELD OFF 2d', 'SEEN 3h ago', 'DATA 9h ago']);
+    ).toEqual(['NO SHIELD 2h ago', 'SEEN 3h ago', 'DATA 9h ago']);
   });
 
   it('sets the verdict figures in code', () => {
     const { container } = render(<ProfileHeader {...full} />);
     const verdict = container.querySelector('p.verdict');
     expect(verdict?.textContent).toBe(
-      '#12 on 580, 1.2M behind #11. Shield off since 2026-11-05. Pets #1; heroes #3.',
+      '#12 on 580, 1.2M behind #11. No shield when seen 2h ago. Pets #1; heroes #3.',
     );
     expect([...(verdict?.querySelectorAll('code') ?? [])].map((code) => code.textContent)).toEqual([
       '#12',
       '580',
       '1.2M',
       '#11',
-      '2026-11-05',
+      '2h ago',
       '#1',
       '#3',
     ]);
