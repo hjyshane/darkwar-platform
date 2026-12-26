@@ -27,9 +27,9 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
-    "jsdom": "^25.0.1",
-    "vite": "^6.0.3",
-    "vitest": "^3.0.0",
-    "wrangler": "4.147.0"
+    "jsdom": "^29.1.1",
+    "vite": "^6.4.6",
+    "vitest": "^4.1.12",
+    "wrangler": "4.177.0"
   }
 }

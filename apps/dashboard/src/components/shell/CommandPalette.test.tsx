@@ -91,7 +91,7 @@ describe('Ctrl K for a member', () => {
     expect(rpc).toHaveBeenCalledWith('find_players_and_alliances', { p_query: 'mira' });
     expect(screen.getByText('Alliances')).toBeTruthy();
 
-    const mira = screen.getByRole('link', { name: /Mira #580/ });
+    const mira = screen.getByRole('link', { name: /Mira\s*#580/ });
     expect(mira.getAttribute('href')).toBe(`#/player/${MIRA.id}`);
     // The last known alliance's tag and the power, the way the game writes it.
     expect(mira.textContent).toContain('#580 · [CBFW] · 1.2M');
