@@ -83,6 +83,8 @@ _TABLE_ORDER = [
     "capital_clash_times",
     # Whom each side of the Alliance Duel faces, one row per side, no refs (0423).
     "duel_matchups",
+    # When each server fights the Oni King, no refs (0446).
+    "oni_king_times",
     # Frankie damage board (0277): a player each.
     "boss_damage_scores",
     # One row per read of that board, no refs (0288).

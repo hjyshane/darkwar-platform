@@ -40,6 +40,7 @@ from dw_collector import pipeline, registry
 from dw_collector.models import Observation
 from dw_collector.protocol.pcapng import (
     ALL_GAME_PORTS,
+    IGNORED_SERVERS,
     Connection,
     GamePorts,
     StreamTable,
@@ -148,6 +149,11 @@ def _ingest_capture(
             if event.direction == "inbound":
                 follower.observe(event.connection, event.command, event.payload)
             collected_from_server = follower.server_for(event.connection)
+            # The port filter drops these already (0429); a login that names one
+            # on another port is dropped here. Only a reader that follows logins
+            # can tell: the Windows task and the phone chain do.
+            if collected_from_server in IGNORED_SERVERS:
+                continue
         if event.direction != "inbound":
             # Requests are masked and kept apart from responses; see
             # request_log.py. `discover_only` is about unknown RESPONSES.

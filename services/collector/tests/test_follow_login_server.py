@@ -204,6 +204,26 @@ def test_events_without_a_connection_share_one_label(
     assert journal.responses == [("init", 579), ("get.al.info", 579)]
 
 
+def test_an_account_on_an_ignored_server_is_not_recorded_whatever_its_port(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """629 is dropped by its port (0429), but only its login says for certain
+    which server an account is on. The other account in the file is kept."""
+    journal = _Journal()
+    events = [
+        _login(629, CONN_A),
+        _event("get.al.info", {}, connection=CONN_A),
+        _event("world.get.new", {}, "outbound", connection=CONN_A),
+        _event("get.al.info", {}, connection=CONN_B),
+        _event("world.get.new", {}, "outbound", connection=CONN_B),
+    ]
+
+    _run(monkeypatch, journal, events, follower=ServerFollower(580))
+
+    assert journal.responses == [("get.al.info", 580)]
+    assert journal.requests == [580]
+
+
 def test_without_following_the_constant_wins(monkeypatch: pytest.MonkeyPatch) -> None:
     journal = _Journal()
 

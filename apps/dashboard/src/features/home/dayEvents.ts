@@ -97,8 +97,11 @@ function warEvents(day: string, sources: DaySources, now: Date): DayEvent[] {
  * at the hours the alliance picked. */
 const TOLD_ELSEWHERE =
   /black gold|alliance duel|frankie|bio.?mutant|zombie siege|miasma|soul.?stone|trade shop|merchant guild|survival preparedness/i;
-/** Not worth a line on Home (owner, 2026-12-22 and 2026-12-24). */
-const NOT_LISTED = /\btyrant[\s-]?[cdv]\b|killing spree|good goodies/i;
+/** Not worth a line on Home (owner, 2026-12-22 and 2026-12-24). King Scorpion is
+ * Season 3's, still in the calendar the game sends a Season 4 server (2026-12-26). */
+const NOT_LISTED = /\btyrant[\s-]?[cdv]\b|killing spree|good goodies|king scorpion/i;
+/** Half an hour on one day of the week the calendar gives it. */
+const ONI_KING = /oni king/i;
 /** Something to buy, whatever category it was filed under: the game's own shop,
  * pack and draw types (`SHOP_TYPES`, gamedata/names.py), and the names of those
  * that share a type with an event. */
@@ -109,13 +112,32 @@ const SHOP_NAME = /customi[sz]e|\b(shop|store|market|pack|package|bundle|gift|ex
 /** Only that it is on matters: every day it runs, with no hour. */
 const DAY_ONLY = /muta.?beast/i;
 
-function calendarEvents(
+/** The Oni King fight, on its own day at the hour our server's president picked.
+ * With no hour picked it is on the event's last day, which is when every slot
+ * is, and says so. Nothing until the hours are read. */
+function oniKingEvent(
   day: string,
-  calendar: readonly CalendarEvent[],
-  serverId: number | null,
-  config: Pick<CalendarConfig, 'hiddenEvents' | 'visibleKeys' | 'knownKeys' | 'standingMs'>,
+  event: { key: string; title: string; start: string; end: string },
+  fights: DaySources['oniKing'],
   now: Date,
 ): DayEvent[] {
+  if (fights === null) return [];
+  const { key, title } = event;
+  const base = { key, title, endsAt: null, blackGold: false };
+  const fight = fights.find(
+    ({ startsAt }) =>
+      Date.parse(startsAt) >= Date.parse(event.start) &&
+      Date.parse(startsAt) < Date.parse(event.end),
+  );
+  if (fight === undefined) {
+    return lastServerDay(event.end) === day ? [{ ...base, times: [], timeUnset: true }] : [];
+  }
+  if (serverDay(fight.startsAt) !== day || Date.parse(fight.endsAt) <= now.getTime()) return [];
+  return [{ ...base, times: [fight.startsAt] }];
+}
+
+function calendarEvents(day: string, sources: DaySources, now: Date): DayEvent[] {
+  const { calendar, serverId, config } = sources;
   const ours = calendar.filter((event) => event.server_id === serverId);
   return endWithSeason(ours).flatMap((event): DayEvent[] => {
     const { name, starts_at: start, ends_at: end } = event;
@@ -138,6 +160,10 @@ function calendarEvents(
       !runsOn(event, day)
     ) {
       return [];
+    }
+    if (ONI_KING.test(name)) {
+      const key = `cal:${event.activity_id}`;
+      return oniKingEvent(day, { key, title: name, start, end }, sources.oniKing, now);
     }
     if (DAY_ONLY.test(name)) {
       return [
@@ -181,6 +207,8 @@ export interface DaySources {
   captured: readonly TimedEntry[];
   /** The alliance war's hours, told by the game or typed; null until read. */
   war: readonly (TimedEntry & { fromGame: boolean })[] | null;
+  /** Our server's Oni King fights, the newest pick first; null until read. */
+  oniKing: readonly { startsAt: string; endsAt: string }[] | null;
   calendar: readonly CalendarEvent[];
   serverId: number | null;
   config: Pick<CalendarConfig, 'hiddenEvents' | 'visibleKeys' | 'knownKeys' | 'standingMs'>;
@@ -216,7 +244,7 @@ export function dayEvents(day: string, sources: DaySources, now: Date): DayEvent
       times: event.times.filter((iso) => Date.parse(iso) + ASSUMED_MS > now.getTime()),
     }))
     .filter((event) => event.times.length > 0);
-  const calendar = calendarEvents(day, sources.calendar, sources.serverId, sources.config, now);
+  const calendar = calendarEvents(day, sources, now);
   return [...captured, ...season, ...warEvents(day, sources, now), ...calendar].sort(
     (a, b) =>
       (a.times[0] ?? '9').localeCompare(b.times[0] ?? '9') || a.title.localeCompare(b.title),
