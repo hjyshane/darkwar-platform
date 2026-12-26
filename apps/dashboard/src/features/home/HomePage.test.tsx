@@ -14,6 +14,8 @@ const mock = vi.hoisted(() => ({
   seasonsFailed: false,
   seasons: [] as unknown[],
   war: [] as unknown[],
+  oniKing: [] as unknown[],
+  calendar: [] as unknown[],
   guide: { themes: [], scores: [], calendar: [] } as unknown,
   refetches: 0,
 }));
@@ -31,6 +33,7 @@ vi.mock('../../lib/timezone', async (original) => ({
 vi.mock('./homeData', () => ({
   useMyPlayer: () => ({ data: mock.playerId ? { name: 'Ann', serverId: 580 } : undefined }),
   useWarTimes: () => ({ data: mock.war }),
+  useOniKingTimes: () => ({ data: mock.oniKing }),
   useMyBlackGold: () => ({
     isPending: false,
     data: {
@@ -54,7 +57,7 @@ vi.mock('../eventGuide/data', () => ({
 }));
 vi.mock('../calendar/data', async (original) => ({
   ...(await original<typeof import('../calendar/data')>()),
-  fetchCalendar: async () => [],
+  fetchCalendar: async () => mock.calendar,
 }));
 vi.mock('../calendar/categories', async () => {
   const { DEFAULT_CATEGORIES, calendarConfig } = await import('../calendar/categoryModel');
@@ -99,6 +102,8 @@ beforeEach(() => {
   mock.seasons = [];
   mock.seasonsFailed = false;
   mock.war = [];
+  mock.oniKing = [];
+  mock.calendar = [];
   mock.guide = { themes: [], scores: [], calendar: [] };
   const base = { label: '', spanX: 3, spanY: 3, kind: 'base', colour: null };
   mock.board = [
@@ -190,6 +195,39 @@ describe('HomePage', () => {
       const row = screen.getByText('Survival Preparedness').closest('li');
       expect(row?.textContent).toBe('NowSurvival Preparedness · Heroes until 12:00');
       expect(screen.getByText('Time not set yet')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('gives Oni King the hour our server picked, and says when nobody has', async () => {
+    // Sunday 10:00 server time.
+    vi.useFakeTimers({ now: new Date('2026-12-27T12:00:00Z'), toFake: ['Date'] });
+    try {
+      mock.zone = 'Etc/GMT+2';
+      mock.calendar = [
+        {
+          server_id: 580,
+          activity_id: '55520',
+          name: 'Oni King Descends',
+          category: 'event',
+          activity_type: null,
+          starts_at: '2026-12-21T02:00:00Z',
+          ends_at: '2026-12-28T02:00:00Z',
+          need_hq_level: null,
+          sub_type: null,
+          seen_at: '2026-12-27T00:00:00Z',
+        },
+      ];
+      const first = show();
+      const row = (await screen.findByText('Oni King Descends')).closest('li');
+      expect(row?.textContent).toBe('Time not set yetOni King Descends');
+      first.unmount();
+
+      mock.oniKing = [{ startsAt: '2026-12-27T20:00:00Z', endsAt: '2026-12-27T20:30:00Z' }];
+      show();
+      const picked = (await screen.findByText('Oni King Descends')).closest('li');
+      expect(picked?.textContent).toBe('18:00Oni King Descends');
     } finally {
       vi.useRealTimers();
     }

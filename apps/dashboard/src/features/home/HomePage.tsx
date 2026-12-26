@@ -18,7 +18,7 @@ import { useBoard, useFormations } from '../hive/hiveFormations';
 import { AnnouncementsBlock } from '../overview/AnnouncementsBlock';
 import { GuidesBlock } from '../overview/GuidesBlock';
 import { type DayEvent, dayEvents, twoDays } from './dayEvents';
-import { useMyBlackGold, useMyPlayer, useWarTimes } from './homeData';
+import { useMyBlackGold, useMyPlayer, useOniKingTimes, useWarTimes } from './homeData';
 import { blackGoldLine, nextBlackGold, todaysDuel } from './homeModel';
 
 /** Where every signed-in member lands (owner, 2026-11-18): this week on one
@@ -153,6 +153,7 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
   const times = useCapturedTimes();
   const bg = useMyBlackGold(playerId);
   const war = useWarTimes();
+  const oniKing = useOniKingTimes(serverId);
   const seasons = useSeasons();
   const config = useCalendarConfig();
   const calendar = useQuery({
@@ -167,6 +168,7 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
   const sources = {
     captured: times.data ?? [],
     war: war.data ?? null,
+    oniKing: oniKing.data ?? null,
     calendar: calendar.data ?? [],
     serverId,
     config,
@@ -210,7 +212,7 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
     </span>
   );
   // The seasons too: without them the season's own events are simply missing.
-  const reads = [guide, times, bg, calendar, seasons, war];
+  const reads = [guide, times, bg, calendar, seasons, war, oniKing];
   return (
     <div className="panel home-card" data-tour="home-week">
       <h3 className="home-label">{t('Today and tomorrow')}</h3>

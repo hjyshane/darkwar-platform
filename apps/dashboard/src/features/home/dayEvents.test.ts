@@ -27,6 +27,7 @@ const event = (over: Partial<CalendarEvent>): CalendarEvent => ({
 const none: DaySources = {
   captured: [],
   war: [],
+  oniKing: [],
   calendar: [],
   serverId: 580,
   config: calendarConfig(DEFAULT_CATEGORIES, [], 180),
@@ -172,5 +173,54 @@ describe('what Home lists for a day', () => {
       event({ name: 'Lucky Draw', activity_type: 36 }),
     ];
     expect(titles(TUE, { calendar })).toEqual([]);
+  });
+
+  describe('Oni King', () => {
+    // Its week runs to Sunday midnight, server time.
+    const week = event({
+      activity_id: '55520',
+      name: 'Oni King Descends',
+      starts_at: '2026-12-21T02:00:00Z',
+      ends_at: '2026-12-28T02:00:00Z',
+    });
+    const SUN = '2026-12-27';
+    const fight = { startsAt: '2026-12-27T09:00:00Z', endsAt: '2026-12-27T09:30:00Z' };
+    const on = (day: string, oniKing: DaySources['oniKing'], now = NOW) =>
+      dayEvents(day, { ...none, calendar: [week], oniKing }, now);
+
+    it('is listed at the hour our server picked', () => {
+      expect(on(SUN, [fight])).toEqual([
+        expect.objectContaining({
+          title: 'Oni King Descends',
+          times: ['2026-12-27T09:00:00Z'],
+          endsAt: null,
+        }),
+      ]);
+      expect(on(SUN, [fight])[0]?.timeUnset).toBeFalsy();
+    });
+
+    it('says the hour is not set on its last day, never "all day"', () => {
+      expect(on(SUN, [])).toEqual([expect.objectContaining({ times: [], timeUnset: true })]);
+      // Two weeks ago's fight says nothing about this one.
+      const last = { startsAt: '2026-12-13T04:00:00Z', endsAt: '2026-12-13T04:30:00Z' };
+      expect(on(SUN, [last])).toEqual([expect.objectContaining({ times: [], timeUnset: true })]);
+    });
+
+    it('takes the newest hour when it was moved', () => {
+      const moved = { startsAt: '2026-12-27T20:00:00Z', endsAt: '2026-12-27T20:30:00Z' };
+      expect(on(SUN, [moved, fight]).map((e) => e.times)).toEqual([['2026-12-27T20:00:00Z']]);
+    });
+
+    it('is not listed on another day, once fought, or before it is read', () => {
+      expect(on('2026-12-21', [fight], new Date('2026-12-21T12:00:00Z'))).toEqual([]);
+      expect(on('2026-12-21', [], new Date('2026-12-21T12:00:00Z'))).toEqual([]);
+      expect(on(SUN, [fight], new Date('2026-12-27T09:31:00Z'))).toEqual([]);
+      expect(on(SUN, null)).toEqual([]);
+    });
+  });
+
+  it("leaves out King Scorpion, an earlier season's event still in the calendar", () => {
+    const scorpion = event({ name: 'Wrath of King Scorpion', ends_at: '2026-12-23T01:59:00Z' });
+    expect(titles(TUE, { calendar: [scorpion] })).toEqual([]);
   });
 });
