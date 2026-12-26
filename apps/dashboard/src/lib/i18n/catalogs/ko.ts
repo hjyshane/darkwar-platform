@@ -3955,4 +3955,5 @@ export const ko: Catalog = {
   'Not next to land our camp holds by then': '그때까지 우리 진영이 차지한 땅과 맞닿아 있지 않아요',
   'Over the 3 outposts a day': '하루 전초기지 3곳을 넘었어요',
   'No longer on the map': '이제 지도에 없어요',
+  'Can attack this day': '이 날 공격 가능',
 };

@@ -4024,4 +4024,5 @@ export const it: Catalog = {
     'Per allora non confina con terre del nostro accampamento',
   'Over the 3 outposts a day': 'Più di 3 avamposti in un giorno',
   'No longer on the map': 'Non è più sulla mappa',
+  'Can attack this day': 'Attaccabile in questo giorno',
 };

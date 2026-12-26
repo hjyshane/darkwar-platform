@@ -3984,4 +3984,5 @@ export const tr: Catalog = {
   'Not next to land our camp holds by then': 'O güne kadar kampımızın toprağına komşu değil',
   'Over the 3 outposts a day': 'Günde 3 karakol sınırı aşıldı',
   'No longer on the map': 'Artık haritada yok',
+  'Can attack this day': 'Bu gün saldırılabilir',
 };

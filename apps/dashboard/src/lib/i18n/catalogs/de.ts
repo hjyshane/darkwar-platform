@@ -4020,4 +4020,5 @@ export const de: Catalog = {
   'Not next to land our camp holds by then': 'Grenzt bis dahin nicht an Land unseres Lagers',
   'Over the 3 outposts a day': 'Mehr als 3 Außenposten an einem Tag',
   'No longer on the map': 'Nicht mehr auf der Karte',
+  'Can attack this day': 'An diesem Tag angreifbar',
 };

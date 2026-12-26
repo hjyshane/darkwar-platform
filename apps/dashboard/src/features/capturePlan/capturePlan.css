@@ -110,12 +110,18 @@
   font-size: 14px;
 }
 
-.capture-site--later {
+.capture-site--later .capture-site__body {
   opacity: 0.45;
+}
+
+/* The focus outline is drawn on the shape, so it must not be faded with it. */
+.capture-site--later:focus-visible .capture-site__body {
+  opacity: 1;
 }
 
 .capture-site--attackable .capture-site__shape {
   stroke: var(--map-ring);
+  stroke-width: 3;
 }
 
 .capture-site--problem .capture-site__shape {

@@ -85,7 +85,14 @@ export function CaptureMap(props: CaptureMapProps) {
                   selected={selected === site.id}
                   site={site}
                   step={step}
-                  title={siteTitle(site, step, verdicts.get(site.id), sites, t)}
+                  title={siteTitle(
+                    site,
+                    step,
+                    verdicts.get(site.id),
+                    attackable.has(site.id),
+                    sites,
+                    t,
+                  )}
                 />
               );
             }
@@ -109,11 +116,13 @@ export function CaptureMap(props: CaptureMapProps) {
   );
 }
 
-/** A site button's name: what and where, then its day, taker and verdict. */
+/** A site button's name: what and where, then its day, taker and verdict, and
+ * whether it can be attacked. */
 function siteTitle(
   site: Site,
   step: Step | undefined,
   verdict: Verdict | undefined,
+  attackable: boolean,
   sites: SiteMap,
   t: Translate,
 ): string {
@@ -124,6 +133,7 @@ function siteTitle(
     const sentence = verdict ? verdictText(verdict, sites, t) : null;
     if (sentence) parts.push(sentence);
   }
+  if (attackable) parts.push(t('Can attack this day'));
   return parts.join(', ');
 }
 
@@ -169,18 +179,24 @@ function SiteMark(props: SiteMarkProps) {
       onKeyDown={(event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
-        onTap(site.id);
+        // A held key repeats, and each tap would add or remove the site again.
+        if (!event.repeat) onTap(site.id);
       }}
       // biome-ignore lint/a11y/useSemanticElements: an SVG mark cannot be a <button>
       role="button"
       tabIndex={0}
     >
-      <rect className="capture-site__shape" rx={3} {...square(half)} />
-      {/* Allied land is told apart by more than its colour. */}
-      {step?.takenBy === 'ally' && <rect className="capture-site__ally" {...square(half - 3.5)} />}
-      <text className="capture-site__number" x={site.x} y={y}>
-        {step ? step.day : site.kind === 'altar' ? '' : site.level}
-      </text>
+      {/* What a later day fades; the problem mark stays outside it. */}
+      <g className="capture-site__body">
+        <rect className="capture-site__shape" rx={3} {...square(half)} />
+        {/* Allied land is told apart by more than its colour. */}
+        {step?.takenBy === 'ally' && (
+          <rect className="capture-site__ally" {...square(half - 3.5)} />
+        )}
+        <text className="capture-site__number" x={site.x} y={y}>
+          {step ? step.day : site.kind === 'altar' ? '' : site.level}
+        </text>
+      </g>
       {problem && (
         <g className="capture-site__problem">
           <circle cx={site.x + half} cy={y - half} r={8} />

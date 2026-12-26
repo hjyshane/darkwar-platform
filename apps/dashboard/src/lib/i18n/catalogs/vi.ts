@@ -3975,4 +3975,5 @@ export const vi: Catalog = {
   'Not next to land our camp holds by then': 'Đến lúc đó vẫn không giáp đất phe ta giữ',
   'Over the 3 outposts a day': 'Vượt quá 3 tiền đồn mỗi ngày',
   'No longer on the map': 'Không còn trên bản đồ',
+  'Can attack this day': 'Có thể tấn công trong ngày này',
 };

@@ -331,6 +331,22 @@ export function PannableMap({
             className={
               view.zoom > 1 ? 'pan-map__window pan-map__window--zoomed' : 'pan-map__window'
             }
+            onScroll={(event) => {
+              // The browser scrolls even a hidden overflow to show what is
+              // focused; take that into the view, or the two drift apart.
+              const el = event.currentTarget;
+              const { scrollLeft, scrollTop, clientWidth, clientHeight } = el;
+              if (scrollLeft === 0 && scrollTop === 0) return;
+              el.scrollLeft = 0;
+              el.scrollTop = 0;
+              setView((v) =>
+                clampView(
+                  { ...v, x: v.x - scrollLeft, y: v.y - scrollTop },
+                  clientWidth,
+                  clientHeight,
+                ),
+              );
+            }}
             ref={frame}
           >
             <div

@@ -1,5 +1,7 @@
 // The season map of the capture plan: what each mark says, what can be tapped,
 // and that dragging the map never plans a site.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CaptureMap } from './CaptureMap';
@@ -126,6 +128,42 @@ describe('CaptureMap', () => {
     expect(mark(home).querySelector('.capture-site__problem')?.textContent).toBe('!');
     expect(mark(other).querySelector('.capture-site__problem')).toBeNull();
     expect(mark(other).classList.contains('capture-site--attackable')).toBe(true);
+  });
+
+  it('says last, in its name, that a site can be attacked', () => {
+    show({ steps: [step(other, 9)], attackable: new Set([home.id, other.id]) });
+
+    expect(screen.getByLabelText(`${name(home)}, Can attack this day`)).toBeTruthy();
+    expect(screen.getByLabelText(`${name(other)}, Day 9, Can attack this day`)).toBeTruthy();
+    expect(screen.getAllByLabelText(/Can attack this day$/)).toHaveLength(2);
+  });
+
+  it('taps once however long Enter or Space is held', () => {
+    const { onTap } = show();
+    const button = screen.getByLabelText(name(home));
+
+    expect(fireEvent.keyDown(button, { key: 'Enter', repeat: true })).toBe(false);
+    // Still swallowed, or a held Space would scroll the page.
+    expect(fireEvent.keyDown(button, { key: ' ', repeat: true })).toBe(false);
+    expect(onTap).not.toHaveBeenCalled();
+  });
+
+  it('fades a later day without fading its problem mark', () => {
+    const style = document.createElement('style');
+    style.textContent = readFileSync(
+      join(process.cwd(), 'src', 'features', 'capturePlan', 'capturePlan.css'),
+      'utf8',
+    );
+    document.head.append(style);
+    const verdicts = new Map<number, Verdict>([[home.id, { level: 'problem', reason: 'no-link' }]]);
+    const { mark } = show({ steps: [step(home, 9)], verdicts });
+    const faded = (from: Element | null): boolean =>
+      from !== null && (getComputedStyle(from).opacity === '0.45' || faded(from.parentElement));
+
+    expect(faded(mark(home).querySelector('.capture-site__shape'))).toBe(true);
+    expect(faded(mark(home).querySelector('.capture-site__number'))).toBe(true);
+    expect(faded(mark(home).querySelector('.capture-site__problem circle'))).toBe(false);
+    style.remove();
   });
 
   it('opens a pass for our camp only: common ones and our own', () => {

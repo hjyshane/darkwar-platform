@@ -3866,4 +3866,5 @@ export const zh: Catalog = {
   'Not next to land our camp holds by then': '届时与我方阵营占有的土地不相邻',
   'Over the 3 outposts a day': '超过每天 3 个前哨站',
   'No longer on the map': '已不在地图上',
+  'Can attack this day': '这一天可以进攻',
 };

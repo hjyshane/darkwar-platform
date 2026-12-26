@@ -4034,4 +4034,5 @@ export const fr: Catalog = {
     'Ne touche pas encore une terre tenue par notre camp à ce moment-là',
   'Over the 3 outposts a day': 'Plus de 3 avant-postes en un jour',
   'No longer on the map': "N'est plus sur la carte",
+  'Can attack this day': 'Attaquable ce jour-là',
 };

@@ -4013,4 +4013,5 @@ export const es: Catalog = {
     'Para entonces no linda con tierra de nuestro campamento',
   'Over the 3 outposts a day': 'Más de 3 puestos avanzados en un día',
   'No longer on the map': 'Ya no está en el mapa',
+  'Can attack this day': 'Se puede atacar este día',
 };
