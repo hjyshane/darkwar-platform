@@ -2743,6 +2743,11 @@ export const tr: Catalog = {
   'New messages': 'Yeni mesajlar',
   'New messages: {count}': 'Yeni mesajlar: {count}',
   Read: 'Oku',
+  'New sign-in: {name}': 'Yeni giriş: {name}',
+  'Your account was opened by scanning a QR in the game. Not you? Press Sign out: every device is signed out within the hour. Never scan a QR somebody sends you.':
+    'Hesabın oyunda bir QR taranarak açıldı. Sen değil miydin? Çıkış yap düğmesine bas: bir saat içinde tüm cihazlarda oturum kapanır. Birinin gönderdiği QR kodunu asla tarama.',
+  'Your account was opened with the game. Not you? Tap here.':
+    'Hesabın oyunla açıldı. Sen değil miydin? Buraya dokun.',
   'Gift Center key expired: {name}': 'Gift Center anahtarının süresi doldu: {name}',
   'Your gift codes are waiting. Tap to link it again.':
     'Hediye kodlarınız bekliyor. Yeniden bağlamak için dokunun.',

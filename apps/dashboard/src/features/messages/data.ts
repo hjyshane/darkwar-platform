@@ -31,7 +31,8 @@ export interface Message {
   body: string;
   link: string | null;
   sender_name: string;
-  audience: Audience | 'reply';
+  /** 'sign_in': written by the database when the game opens the account (0449). */
+  audience: Audience | 'reply' | 'sign_in';
   ranks: number[] | null;
   to_names: string[] | null;
   sent_at: string;

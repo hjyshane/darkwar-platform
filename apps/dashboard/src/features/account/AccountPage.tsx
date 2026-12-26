@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { RichTitle } from '../../components/RichText';
 import { rich, useT } from '../../lib/i18n';
 import {
-  ACCOUNT_GIFT_KEY,
   accountTabFromHash,
   guideHash,
   landsOnSection,
   noticeHash,
+  sectionHeading,
 } from '../../lib/route';
 import { supabase } from '../../lib/supabase';
 import { useSession } from '../../lib/useSession';
@@ -240,9 +240,10 @@ export function AccountPage() {
   const t = useT();
   const { data: session } = useSession();
   // `#/account/plans` is where the planner sends a reader who has just saved;
-  // `#/account/gift-key` is the link officers share for the store QR (0357).
+  // `#/account/gift-key` is the link officers share for the store QR (0357), and
+  // `#/account/sign-in` where the notice of a new sign-in leads (0449).
   const [tab, setTab] = useState<Tab>(() => accountTabFromHash(window.location.hash) ?? 'posts');
-  // Each time the gift-key link is followed: the first load, or later while
+  // Each time such a section's link is followed: the first load, or later while
   // this page is already open (when the tab may not even change).
   const [arrival, setArrival] = useState(0);
   useEffect(() => {
@@ -260,9 +261,10 @@ export function AccountPage() {
   const signedIn = session?.userId != null;
   const landedFor = useRef<number | null>(null);
   useEffect(() => {
-    if (!signedIn || tab !== 'account' || window.location.hash !== ACCOUNT_GIFT_KEY) return;
+    const section = sectionHeading(window.location.hash);
+    if (!signedIn || tab !== 'account' || section === null) return;
     if (landedFor.current === arrival) return;
-    const heading = document.getElementById('gift-key-heading');
+    const heading = document.getElementById(section);
     if (heading === null) return;
     landedFor.current = arrival;
     heading.scrollIntoView({ block: 'start' });
