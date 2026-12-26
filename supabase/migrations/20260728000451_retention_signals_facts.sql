@@ -1,4 +1,4 @@
--- 0450: retention_signals_facts - two tables that are written and never read back
+-- 0451: retention_signals_facts - two tables that are written and never read back
 --
 -- data_change_notifications (0004) and activity_facts (0005) only ever grew. What
 -- each is for, and so how long a row is worth keeping, is said beside its rule.
@@ -199,11 +199,11 @@ as $$
     -- MISSIONS (0443): over within hours, and the one reader takes the last day (0400).
     jsonb_build_array('dispatch_mission_snapshots',
      'captured_at < now() - interval ''14 days'''),
-    -- SIGNALS (0450): a row tells the open pages to read something again, the moment it
+    -- SIGNALS (0451): a row tells the open pages to read something again, the moment it
     -- is written. A page opened later reads everything anyway, so a day is plenty.
     jsonb_build_array('data_change_notifications',
      'created_at < now() - interval ''1 day'''),
-    -- FACTS (0450): two weeks from when they were written. Nothing reads them. More than
+    -- FACTS (0451): two weeks from when they were written. Nothing reads them. More than
     -- half say "was on an arena board", and point at an entry that is itself gone after
     -- two weeks; the rest repeat a score that alliance_contribution_snapshots keeps.
     jsonb_build_array('activity_facts',

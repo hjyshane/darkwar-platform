@@ -46,8 +46,8 @@
 | `alliance_march_snapshots` (0443) | 7일 전부, 30일까지 사람마다 시간당 1행, 나이와 무관하게 최신 20행 | 같음 |
 | `player_march_speeds` (0443) | 7일, 그리고 사람마다 자기 행군·집결 참여 각각 최신 50행 | 같음 |
 | `dispatch_mission_snapshots` (0443) | 14일 | 같음 |
-| `data_change_notifications` (0450) | 1일 — 열린 화면에 "다시 읽어라"고 알리는 신호뿐 | 같음 |
-| `activity_facts` (0450) | 쓴 날부터 14일 — 읽는 곳이 없고, 기여도 값은 `alliance_contribution_snapshots`에 그대로 있다 | 같음 |
+| `data_change_notifications` (0451) | 1일 — 열린 화면에 "다시 읽어라"고 알리는 신호뿐 | 같음 |
+| `activity_facts` (0451) | 쓴 날부터 14일 — 읽는 곳이 없고, 기여도 값은 `alliance_contribution_snapshots`에 그대로 있다 | 같음 |
 
 **기준 (0299): 값의 이력만 지우고, 마지막 값은 남긴다.** 행은 *같은 것을 나중에 다시 읽은 행이
 있을 때만* 지운다. 즉 `(플레이어, 명령)`·`(플레이어, 지표)`·플레이어·`(연맹, 멤버)`·연맹별로
