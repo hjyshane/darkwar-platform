@@ -22,6 +22,7 @@ import { AllianceTrendsSetting } from './AllianceTrendsSetting';
 import { CollectorHealth } from './CollectorHealth';
 import { DepartedSetting } from './DepartedSetting';
 import { DiscordSettings } from './DiscordSettings';
+import { DiscordTagsSetting } from './DiscordTagsSetting';
 import { DiscoveryInbox } from './DiscoveryInbox';
 import { EventGuidesSetting } from './EventGuidesSetting';
 import { EventsSetting } from './EventsSetting';
@@ -200,6 +201,13 @@ function AccessGroup({ section }: { section: string }) {
         <section aria-labelledby="members-heading">
           <h2 id="members-heading">Members</h2>
           <MembersSetting />
+        </section>
+      )}
+
+      {section === 'discord-tags' && (
+        <section aria-labelledby="discord-tags-heading">
+          <h2 id="discord-tags-heading">Discord tags</h2>
+          <DiscordTagsSetting />
         </section>
       )}
 

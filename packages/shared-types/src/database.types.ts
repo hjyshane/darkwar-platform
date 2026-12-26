@@ -13692,6 +13692,7 @@ export type Database = {
         Args: { o: Database["public"]["Tables"]["notification_outbox"]["Row"] }
         Returns: Json
       }
+      discord_tag_board: { Args: never; Returns: Json }
       dispatch_mission_plunderers: { Args: { p_raw: Json }; Returns: number }
       enqueue_gift_claims: {
         Args: { p_code_ids: string[]; p_game_uids?: number[] }
@@ -14615,6 +14616,7 @@ export type Database = {
         Returns: undefined
       }
       refresh_discord_directory: { Args: never; Returns: string }
+      refresh_discord_members: { Args: never; Returns: string }
       refresh_member_roster: { Args: never; Returns: undefined }
       refresh_member_roster_players: {
         Args: { p_players: string[] }
@@ -14846,6 +14848,10 @@ export type Database = {
           last_move_at: string
           server_id: number
         }[]
+      }
+      set_discord_tag: {
+        Args: { p_discord_user_id: string; p_user: string }
+        Returns: string
       }
       set_game_sign_in: {
         Args: { p_enabled: boolean; p_game_uid: number }
