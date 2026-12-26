@@ -156,34 +156,36 @@ as $$
      || ' select 1 from public.shop_pack_catalogs n'
      || ' where n.server_id = shop_pack_catalogs.server_id'
      || ' and n.captured_at > shop_pack_catalogs.captured_at)'),
-    -- RALLY MARCHES (0443): a week of every reading. From then to thirty days, the
-    -- newest reading of each clock hour a player marched in: trade_war_candidates
-    -- (0393) asks at what time of day somebody was seen in the last 28 days. Past
-    -- that, a player's newest twenty, so the siege simulator still has the decks of
-    -- somebody who stopped joining rallies.
+    -- RALLY MARCHES (0443): a week of every reading, and a player's newest twenty
+    -- whatever their age, so the siege simulator still has the decks of somebody who
+    -- stopped joining rallies. From a week to thirty days, also the newest reading of
+    -- each clock hour a player marched in: trade_war_candidates (0393) asks at what
+    -- time of day somebody was seen in the last 28 days. It takes a rally's first
+    -- reading, so for those days a mark can move later within its hour, by at most
+    -- the time the rally stayed on the list. No hour somebody was seen in is lost.
     jsonb_build_array('alliance_march_snapshots',
-     'captured_at < now() - interval ''7 days'' and case'
-     || ' when captured_at >= now() - interval ''30 days'' then exists ('
+     'captured_at < now() - interval ''7 days'' and exists ('
      || ' select 1 from public.alliance_march_snapshots n'
      || ' where n.server_id = alliance_march_snapshots.server_id'
      || ' and n.game_uid = alliance_march_snapshots.game_uid'
-     || ' and n.captured_at > alliance_march_snapshots.captured_at'
-     || ' and n.captured_at < date_trunc(''hour'', alliance_march_snapshots.captured_at, ''UTC'')'
-     || ' + interval ''1 hour'')'
-     || ' else exists ('
-     || ' select 1 from public.alliance_march_snapshots n'
-     || ' where n.server_id = alliance_march_snapshots.server_id'
-     || ' and n.game_uid = alliance_march_snapshots.game_uid'
-     || ' and n.captured_at > alliance_march_snapshots.captured_at offset 19) end'),
-    -- WALKS (0443): a week, and a player's newest hundred whatever their age. The
-    -- simulator reads the newest forty of a member's own legs (0394), and the table
-    -- holds rally joins among them.
+     || ' and n.captured_at > alliance_march_snapshots.captured_at offset 19)'
+     || ' and (captured_at < now() - interval ''30 days'' or exists ('
+     || ' select 1 from public.alliance_march_snapshots h'
+     || ' where h.server_id = alliance_march_snapshots.server_id'
+     || ' and h.game_uid = alliance_march_snapshots.game_uid'
+     || ' and h.captured_at > alliance_march_snapshots.captured_at'
+     || ' and h.captured_at < date_trunc(''hour'', alliance_march_snapshots.captured_at, ''UTC'')'
+     || ' + interval ''1 hour''))'),
+    -- WALKS (0443): a week, and whatever their age a player's newest fifty of each
+    -- kind. The simulator reads the newest forty of a member's own legs, and the
+    -- rally joins (the other kind) to tell squads apart (0394).
     jsonb_build_array('player_march_speeds',
      'captured_at < now() - interval ''7 days'' and exists ('
      || ' select 1 from public.player_march_speeds n'
      || ' where n.server_id = player_march_speeds.server_id'
      || ' and n.game_uid = player_march_speeds.game_uid'
-     || ' and n.captured_at > player_march_speeds.captured_at offset 99)'),
+     || ' and n.march_type = player_march_speeds.march_type'
+     || ' and n.captured_at > player_march_speeds.captured_at offset 49)'),
     -- MISSIONS (0443): over within hours, and the one reader takes the last day (0400).
     jsonb_build_array('dispatch_mission_snapshots',
      'captured_at < now() - interval ''14 days''')

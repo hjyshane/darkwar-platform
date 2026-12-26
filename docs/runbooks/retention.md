@@ -43,8 +43,8 @@
 | `alliance_member_snapshots` | 3개월 (우리 연맹 행 전체) | 7일 |
 | `alliance_snapshots` | 3개월 (전부) | — |
 | `arena_snapshots` | 우리 멤버가 있는 보드는 안 지움 | 7일 |
-| `alliance_march_snapshots` (0443) | 7일 전부, 30일까지 사람마다 시간당 1행, 그 뒤 최신 20행 | 같음 |
-| `player_march_speeds` (0443) | 7일, 그리고 사람마다 최신 100행 | 같음 |
+| `alliance_march_snapshots` (0443) | 7일 전부, 30일까지 사람마다 시간당 1행, 나이와 무관하게 최신 20행 | 같음 |
+| `player_march_speeds` (0443) | 7일, 그리고 사람마다 자기 행군·집결 참여 각각 최신 50행 | 같음 |
 | `dispatch_mission_snapshots` (0443) | 14일 | 같음 |
 
 **기준 (0299): 값의 이력만 지우고, 마지막 값은 남긴다.** 행은 *같은 것을 나중에 다시 읽은 행이
