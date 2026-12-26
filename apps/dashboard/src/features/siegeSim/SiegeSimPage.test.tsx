@@ -1068,4 +1068,34 @@ describe('the siege simulator with unsaved edits', () => {
     await screen.findByText(/Your squads are saved/);
     await waitFor(() => expect(leavingAsks()).toBe(false));
   });
+
+  // A field hands its text over only when it is left.
+  it('asks about text still being typed into a member of the officers', async () => {
+    mock.role = 'officer';
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    const cp = screen.getAllByRole('textbox', { name: 'CP' })[0] as HTMLInputElement;
+    const saved = cp.value;
+    fireEvent.change(cp, { target: { value: '9' } });
+    expect(leavingAsks()).toBe(true);
+    fireEvent.change(cp, { target: { value: saved } });
+    expect(leavingAsks()).toBe(false);
+    fireEvent.change(cp, { target: { value: '9' } });
+    fireEvent.blur(cp);
+    expect(leavingAsks()).toBe(true);
+  });
+
+  it('asks about text still being typed into their own squads', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    const heroes = (await screen.findAllByRole('textbox', { name: 'Heroes' }))[1] as HTMLElement;
+    fireEvent.change(heroes, { target: { value: 'Rosa, Luc' } });
+    expect(leavingAsks()).toBe(true);
+    // The form goes, and what was being typed with it.
+    fireEvent.click(screen.getByRole('tab', { name: 'Plan' }));
+    expect(leavingAsks()).toBe(false);
+  });
 });

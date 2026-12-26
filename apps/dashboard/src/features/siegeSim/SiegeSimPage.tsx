@@ -329,9 +329,12 @@ function SiegeSim({
     mayEdit &&
     (planByHand || guardByHand || modelDirty || (membersDirty && baseMembers !== filledIn));
   const [ownEdits, setOwnEdits] = useState(false);
+  // Text still in a field that has not handed it over: closing the tab or going
+  // Back leaves no field, so nothing else here knows of it.
+  const [typing, setTyping] = useState(false);
   // One guard for the page: two at once would ask twice.
   useLeaveGuard(
-    officerEdits || ownEdits,
+    officerEdits || ownEdits || typing,
     t('Leave without saving? What you changed here will be lost.'),
   );
   const [guard, setGuard] = useState(data.params.guard);
@@ -534,6 +537,7 @@ function SiegeSim({
                 // can be checked and saved.
                 setView('members');
               }}
+              onTyping={setTyping}
             />
           )}
           {membersDirty && (
@@ -670,6 +674,7 @@ function SiegeSim({
               mine={ownable}
               onEdits={setOwnEdits}
               onSaved={onOwnSaved}
+              onTyping={setTyping}
             />
           )}
           {view === 'me' && (
@@ -757,6 +762,7 @@ function SiegeSim({
                     setPlan({});
                     setPreset('none');
                   }}
+                  onTyping={setTyping}
                 />
               )}
               {mayEdit && (
@@ -1516,16 +1522,26 @@ function DraftInput({
   label,
   value,
   onCommit,
+  onTyping,
   size,
   inputMode,
 }: {
   label: string;
   value: string;
   onCommit: (text: string) => void;
+  /** Whether the field holds text it has not handed over. */
+  onTyping: (typing: boolean) => void;
   size: number;
   inputMode?: 'decimal';
 }) {
   const [draft, setDraft] = useState<string | null>(null);
+  const typing = draft !== null && draft !== value;
+  useEffect(() => {
+    // Only the field being typed in reports, so the others cannot unsay it.
+    if (!typing) return;
+    onTyping(true);
+    return () => onTyping(false);
+  }, [typing, onTyping]);
   return (
     <label>
       {label}
@@ -1554,11 +1570,13 @@ function MembersEditor({
   members,
   ownDays,
   onChange,
+  onTyping,
 }: {
   members: Member[];
   /** Members who put in their own squads, and the day: those are used. */
   ownDays?: ReadonlyMap<string, string>;
   onChange: (members: Member[]) => void;
+  onTyping: (typing: boolean) => void;
 }) {
   const t = useT();
   const [problem, setProblem] = useState<string | null>(null);
@@ -1643,6 +1661,7 @@ function MembersEditor({
                 label={t('Garrison')}
                 inputMode="decimal"
                 onCommit={(text) => update({ gFull: number(text), garrisonSource: 'manual' })}
+                onTyping={onTyping}
                 size={6}
                 value={member.gFull === null ? '' : String(member.gFull)}
               />
@@ -1650,6 +1669,7 @@ function MembersEditor({
                 label={t('All squads out')}
                 inputMode="decimal"
                 onCommit={(text) => update({ gOut: number(text), garrisonSource: 'manual' })}
+                onTyping={onTyping}
                 size={6}
                 value={member.gOut === null ? '' : String(member.gOut)}
               />
@@ -1676,6 +1696,7 @@ function MembersEditor({
                 onCommit={(text) =>
                   updateSquad(squad.id, { cp: number(text) ?? 0, source: 'manual' })
                 }
+                onTyping={onTyping}
                 size={6}
                 value={String(squad.cp)}
               />
@@ -1690,6 +1711,7 @@ function MembersEditor({
                     source: 'manual',
                   })
                 }
+                onTyping={onTyping}
                 size={40}
                 value={squad.heroes.join(', ')}
               />
@@ -1739,12 +1761,14 @@ function OwnSquads({
   mine,
   onEdits,
   onSaved,
+  onTyping,
 }: {
   allianceId: string | null;
   mine: { playerId: string; member: Member }[];
   /** Whether the form holds edits not saved yet. */
   onEdits: (unsaved: boolean) => void;
   onSaved: () => void;
+  onTyping: (typing: boolean) => void;
 }) {
   const t = useT();
   const [who, setWho] = useState(mine[0]?.playerId ?? '');
@@ -1786,6 +1810,7 @@ function OwnSquads({
         onEdits={onEdits}
         onMessage={setMessage}
         onSaved={onSaved}
+        onTyping={onTyping}
         playerId={chosen.playerId}
       />
       {message && <p className="note">{message}</p>}
@@ -1800,6 +1825,7 @@ function OwnSquadsForm({
   onEdits,
   onMessage,
   onSaved,
+  onTyping,
 }: {
   allianceId: string | null;
   playerId: string;
@@ -1807,6 +1833,7 @@ function OwnSquadsForm({
   onEdits: (unsaved: boolean) => void;
   onMessage: (message: string | null) => void;
   onSaved: () => void;
+  onTyping: (typing: boolean) => void;
 }) {
   const t = useT();
   const [draft, setDraft] = useState<Member>(member);
@@ -1869,6 +1896,7 @@ function OwnSquadsForm({
           label={t('Garrison')}
           inputMode="decimal"
           onCommit={(text) => update({ gFull: number(text) })}
+          onTyping={onTyping}
           size={6}
           value={draft.gFull === null ? '' : String(draft.gFull)}
         />
@@ -1876,6 +1904,7 @@ function OwnSquadsForm({
           label={t('All squads out')}
           inputMode="decimal"
           onCommit={(text) => update({ gOut: number(text) })}
+          onTyping={onTyping}
           size={6}
           value={draft.gOut === null ? '' : String(draft.gOut)}
         />
@@ -1898,6 +1927,7 @@ function OwnSquadsForm({
             label={'CP'}
             inputMode="decimal"
             onCommit={(text) => updateSquad(squad.id, { cp: number(text) ?? 0 })}
+            onTyping={onTyping}
             size={6}
             value={String(squad.cp)}
           />
@@ -1911,6 +1941,7 @@ function OwnSquadsForm({
                   .filter((h) => h !== ''),
               })
             }
+            onTyping={onTyping}
             size={40}
             value={squad.heroes.join(', ')}
           />
