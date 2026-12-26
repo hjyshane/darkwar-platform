@@ -61,6 +61,36 @@ function tab(local: Storage, session: Storage = memory()) {
   return { stores, storage: createAuthStorage(() => stores) };
 }
 
+describe('the secret of a sign-in in flight', () => {
+  const VERIFIER = `${KEY}-flow-f1-code-verifier`;
+
+  it('can be read by the tab an email link opens, with the box unticked', () => {
+    const local = memory();
+    const asked = tab(local);
+    chooseStaySignedIn(asked.stores, false);
+    asked.storage.setItem(VERIFIER, 'secret');
+    const opened = tab(local);
+    expect(opened.storage.getItem(VERIFIER)).toBe('secret');
+    opened.storage.removeItem(VERIFIER);
+    expect(asked.storage.getItem(VERIFIER)).toBeNull();
+  });
+
+  it('leaves the checkbox for the session that follows', () => {
+    const { stores, storage } = tab(memory());
+    chooseStaySignedIn(stores, false);
+    storage.setItem(VERIFIER, 'secret');
+    storage.setItem(KEY, 'token');
+    expect(stores.session?.getItem(KEY)).toBe('token');
+    expect(stores.local?.getItem(KEY)).toBeNull();
+  });
+
+  it('stays in the tab when the device refuses it', () => {
+    const { stores, storage } = tab(memory({}, { full: true }));
+    storage.setItem(VERIFIER, 'secret');
+    expect(stores.session?.getItem(VERIFIER)).toBe('secret');
+  });
+});
+
 describe('a sign-in', () => {
   it('lands in localStorage when the box was ticked, and is marked as kept', () => {
     const { stores, storage } = tab(memory());

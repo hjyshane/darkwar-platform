@@ -20,6 +20,11 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
+    // The way back from Google, Discord or a confirmation email carries a
+    // one-time code, worth nothing without the secret this browser kept
+    // (authStorage.ts), instead of the session itself. A link that carries a
+    // session is not accepted.
+    flowType: 'pkce',
   },
   // Every request says which of our alliances it is about; see activeAlliance.ts.
   global: { fetch: fetchWithAlliance },

@@ -2597,6 +2597,8 @@ export const tr: Catalog = {
     'Oyunla oluşturuldu: her zaman oyunla giriş yapar.',
   'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
     'Ana karakterin, Gift Center anahtarını bağladığında ya da bir yetkili onayladığında kendiliğinden açılır; o zamana kadar buradan aç. Kapatırsan kapalı kalır.',
+  'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
+    'Bu bağlantı burada giriş yaptıramadı. Yalnızca istediğin tarayıcıda ve bir kez çalışır. E-postanı onaylıyorsan o tamam: aşağıdan giriş yap.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     'Yetkililer ve yöneticiler için ana karakter dahil tüm karakterler, sen burada açana kadar kapalıdır.',
   'This account was made with the game: sign in with the game to open it.':

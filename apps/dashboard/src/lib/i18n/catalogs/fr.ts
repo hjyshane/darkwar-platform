@@ -2628,6 +2628,8 @@ export const fr: Catalog = {
     'Créé avec le jeu : il se connecte toujours avec le jeu.',
   'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
     'Votre personnage principal s’active de lui-même dès que vous liez sa clé Gift Center ou qu’un officier l’approuve ; d’ici là, activez-le ici. Une fois désactivé, il le reste.',
+  'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
+    'Ce lien n’a pas pu vous connecter ici. Il ne sert qu’une fois, dans le navigateur où vous l’avez demandé. Si vous confirmiez votre e-mail, c’est fait : connectez-vous ci-dessous.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     "Pour les officiers et les administrateurs, tous les personnages sont désactivés, le principal aussi, jusqu'à ce que vous les activiez ici.",
   'This account was made with the game: sign in with the game to open it.':

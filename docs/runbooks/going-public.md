@@ -296,7 +296,8 @@ SMTP가 죽어 있어도 상관없다.
 **Authentication → Users → 해당 유저 → ⋯ → Confirm email.** 임시 비밀번호도
 같은 메뉴에서 정하고 **메일이 아닌 경로**(Discord DM 등)로 전달한 뒤 즉시
 바꾸게 한다. 같은 메뉴의 "Send magic link"·"Send password recovery"는 **같은
-죽은 경로를 타므로 소용없다.**
+죽은 경로를 타므로 소용없다.** SMTP가 붙어도 콘솔에서 보낸 링크로는 로그인되지
+않는다: 사이트는 자기가 시작한 로그인(PKCE)만 받는다.
 
 확인 메일을 아예 끄는 것(Authentication → Sign In / Providers → Email →
 Confirm email)도 방어 가능한 임시 수단이다. 이 앱의 실제 경계는 가입 코드
@@ -503,7 +504,7 @@ gh variable set VITE_SUPABASE_PUBLISHABLE_KEY --body "<publishable key>"
 VITE_… repository variables"면 3번, 인증 오류면 1·2번이다.
 
 **잡이 고장났을 때**는 6절의 손 배포가 여전히 비상구다 — 두 `VITE_` 값을 붙여
-빌드하고 `apps/dashboard`에서 `npx wrangler@latest deploy`.
+빌드하고 `apps/dashboard`에서 `pnpm exec wrangler deploy`.
 
 ## 7. 확인한다 — 로그인하지 않은 브라우저로
 

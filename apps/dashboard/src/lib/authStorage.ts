@@ -46,6 +46,9 @@ export const KEPT_KEY = 'dw:sessionKept';
  * `-code-verifier` and `-user` companions do not match. */
 const SESSION_KEY = /^sb-.*-auth-token(\.\d+)?$/;
 
+/** The secrets a PKCE sign-in in flight leaves behind, and their index. */
+const VERIFIER_KEY = /^sb-.*-code-verifier$/;
+
 /** What supabase-js asks of a storage. */
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -131,6 +134,17 @@ export function createAuthStorage(stores: () => Stores): Store {
     },
     setItem(key, value) {
       const current = stores();
+      if (VERIFIER_KEY.test(key)) {
+        // Always the device's store, whatever the checkbox said: the
+        // confirmation email opens in a new tab, which cannot read this one's.
+        // It signs nobody in by itself and goes once the code is spent.
+        if (write(current.local, key, value)) {
+          remove(current.session, key);
+        } else {
+          write(current.session, key, value);
+        }
+        return;
+      }
       const isSession = SESSION_KEY.test(key);
       const pending = isSession ? read(current.session, CHOICE_KEY) : null;
       if (stays(current, key, pending)) {

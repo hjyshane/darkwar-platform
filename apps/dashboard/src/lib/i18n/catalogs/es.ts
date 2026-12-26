@@ -2615,6 +2615,8 @@ export const es: Catalog = {
     'Creada con el juego: siempre inicia sesión con el juego.',
   'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
     'Tu personaje principal se activa solo cuando vinculas su clave del Gift Center o un oficial lo aprueba; hasta entonces, actívalo aquí. Si lo desactivas, sigue desactivado.',
+  'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
+    'Ese enlace no pudo iniciar tu sesión aquí. Sirve una sola vez, en el navegador donde lo pediste. Si estabas confirmando tu correo, ya está hecho: inicia sesión abajo.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     'Para oficiales y administradores, todos los personajes están desactivados, también el principal, hasta que los actives aquí.',
   'This account was made with the game: sign in with the game to open it.':
