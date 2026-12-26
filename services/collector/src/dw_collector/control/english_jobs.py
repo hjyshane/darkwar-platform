@@ -83,6 +83,13 @@ JOBS_IN_ENGLISH = {
     "VIP 상자": "VIP chest",
     "VIP 화면에서 오늘의 무료 보상을 받습니다.": "Takes today's free reward on the VIP screen.",
     "하루 한 번, 리셋 5분 뒤": "Once a day, 5 minutes after the reset",
+    "일일 과제 보상": "Daily task rewards",
+    "끝난 일일 과제의 보상과 점수가 찬 상자를 Quick Claim으로 받습니다."
+    " 과제를 대신 하지는 않습니다.": (
+        "Takes the rewards of finished daily tasks, and the chests their points reach, with"
+        " Quick Claim. Does no task itself."
+    ),
+    "3시간마다, 리셋 35분 전에 한 번 더": "Every 3 hours, and 35 minutes before the reset",
     "시즌 일일": "Season dailies",
     "시즌 화면에서 매일 하는 것: 사당 뽑기(월~금), 오니킹에 부적 기부, 기부 상자,"
     " 주간 패스의 무료 상자.": (
@@ -147,6 +154,17 @@ JOBS_IN_ENGLISH = {
         "Recruits once at the shelter's radio station, only when it is free. Never uses tickets."
     ),
     "1시간마다 확인, 뽑으면 48시간 뒤": "Checks every hour; 48 hours after a recruit",
+    "작업장 기어": "Workshop gears",
+    "쉘터의 Modding Workshop 위에 영웅 얼굴이 뜨면 눌러 오늘의 기어를 받습니다.": (
+        "Presses the hero's face over the shelter's Modding Workshop for the day's gears."
+    ),
+    "차량 무료 업그레이드": "Free vehicle upgrade",
+    "Modding Workshop에서 버튼에 Free라고 쓰여 있을 때만 차량을 업그레이드합니다."
+    " 기어 가격이 보이면 누르지 않습니다.": (
+        "Upgrades the vehicle in the Modding Workshop only while the button says Free."
+        " Never presses it when it shows a price in gears."
+    ),
+    "하루 한 번, 기어를 받은 뒤": "Once a day, after the gears",
     "개더링 그라운드 act": "Gathering Ground acts",
     "쉘터의 개더링 그라운드에서 act 1·3·4·6번을 씁니다(1번과 4번은 함께 못 씀)."
     " 아픈 주민이 있으면 2번도 씁니다.": (

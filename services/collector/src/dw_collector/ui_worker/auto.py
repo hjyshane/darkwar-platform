@@ -26,8 +26,19 @@ import structlog
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.cloud.vision import Frame, score_map
 from dw_collector.resetweek import reset_week_start
-from dw_collector.ui_worker import boss, dots, errands, packets, radar, season, shelter, training
-from dw_collector.ui_worker.account_state import CAMPS, AccountState
+from dw_collector.ui_worker import (
+    boss,
+    daily_tasks,
+    dots,
+    errands,
+    packets,
+    radar,
+    season,
+    shelter,
+    training,
+    workshop,
+)
+from dw_collector.ui_worker.account_state import CAMPS, HERO_GEAR, AccountState
 from dw_collector.ui_worker.accounts import Account, Squad
 from dw_collector.ui_worker.adb import AdbError
 from dw_collector.ui_worker.chores import (
@@ -148,6 +159,11 @@ BAGS_A_RALLY = 2
 A_CAMP = 50.0
 ONCE_MORE = "shooter_again"
 CAMPS_AGAIN = 3 * 3600.0
+TASKS_AGAIN = 3 * 3600.0
+#: Before `_tomorrow`: 35 minutes before the reset, clear of the hourly map scan.
+TASKS_LAST = 40 * 60.0
+#: Where neither the workshop nor the journal says that the day's gift is taken.
+WORKSHOP_AGAIN = 3 * 3600.0
 
 
 @dataclass(frozen=True)
@@ -830,6 +846,38 @@ def _tomorrow(now: datetime) -> float:
     return (day_start(now) + timedelta(days=1, minutes=5) - now).total_seconds()
 
 
+def daily_task_claim(turn: Turn) -> Done:
+    """Now and then through the day, and once shortly before the reset, when what
+    was not taken is lost."""
+    took = daily_tasks.claim(turn.screen)
+    last = _tomorrow(turn.now) - TASKS_LAST
+    wait = min(TASKS_AGAIN, last) if last > 0 else _tomorrow(turn.now)
+    return Done("took the finished tasks" if took else "none is finished", wait)
+
+
+def workshop_gears(turn: Turn) -> Done:
+    if workshop.claim_gears(turn.screen):
+        return Done("took the day's gears", _tomorrow(turn.now))
+    used = dict(turn.state.hero_used).get(HERO_GEAR)
+    if used is not None and used >= day_start(turn.now):
+        return Done("already taken", _tomorrow(turn.now))
+    return Done("the hero's face is not over the workshop", WORKSHOP_AGAIN)
+
+
+def vehicle_upgrade(turn: Turn) -> Done:
+    came = workshop.upgrade_free(turn.screen)
+    if came == "hidden":
+        return Done("the hero's gears are to be taken first", 1800)
+    if came == "more":
+        return Done("used one, and it still says Free", 1800)
+    used = turn.state.car_free
+    if came == "used" or (used is not None and used[0] >= day_start(turn.now) and used[1]):
+        return Done(
+            "used the free upgrade" if came == "used" else "already used", _tomorrow(turn.now)
+        )
+    return Done("no free upgrade is offered", WORKSHOP_AGAIN)
+
+
 def treasure_scout(turn: Turn) -> Done:
     """Today's three large treasures: what allies shared, else what the maps found."""
     now, history, energy = turn.now, turn.history, turn.state.energy
@@ -922,6 +970,7 @@ ROUTINES: dict[str, Routine] = {
     "red_dot_claim": red_dots,
     "chat_packet_open": chat_packets,
     "vip_claim": vip_claim,
+    "daily_task_claim": daily_task_claim,
     "season_dailies": season_dailies,
     "treasure_scout": treasure_scout,
     "duel_score": duel_score,
@@ -934,6 +983,9 @@ ROUTINES: dict[str, Routine] = {
     "warehouse_gift_claim": warehouse_gift,
     "radio_recruit": radio_recruit,
     "survivor_act_use": survivor_acts,
+    # In this order: the gears' bubble hides the upgrade's.
+    "workshop_gear_claim": workshop_gears,
+    "vehicle_free_upgrade": vehicle_upgrade,
 }
 
 
