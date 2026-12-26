@@ -81,12 +81,12 @@ function Box({ box }: { box: 'in' | 'out' }) {
       {data.map((message) => (
         <li key={message.message_id}>
           <div className="message-head">
-            <strong>{message.title}</strong>
+            <strong>{wordsOf(message, t).title}</strong>
             {box === 'in' && message.read_at === null && (
               <span className="badge badge-fresh">{t('New')}</span>
             )}
           </div>
-          <p className="message-body">{message.body}</p>
+          <p className="message-body">{wordsOf(message, t).body}</p>
           {message.link !== null && (
             <p>
               <a href={message.link}>{t('Open the page')}</a>
@@ -112,6 +112,20 @@ function Box({ box }: { box: 'in' | 'out' }) {
       ))}
     </ul>
   );
+}
+
+/** A person's message as written; the database's own in the reader's language. */
+export function wordsOf(
+  message: Pick<Message, 'audience' | 'title' | 'body' | 'sender_name'>,
+  t: Translate,
+): { title: string; body: string } {
+  if (message.audience !== 'sign_in') return { title: message.title, body: message.body };
+  return {
+    title: t('New sign-in: {name}', { name: message.sender_name }),
+    body: t(
+      'Your account was opened by scanning a QR in the game. Not you? Press Sign out: every device is signed out within the hour. Never scan a QR somebody sends you.',
+    ),
+  };
 }
 
 function audienceLabel(message: Message, t: Translate): string {
