@@ -802,8 +802,6 @@ export const tr: Catalog = {
     'Yazmaya devam et — {count} karakter veya daha fazla.',
   Key: 'Gösterge',
   'Key removed.': 'Anahtar kaldırıldı.',
-  'Key saved. Gift codes sent for you will use it.':
-    'Anahtar kaydedildi. Senin için gönderilen hediye kodları bunu kullanacak.',
   Kills: 'Öldürmeler',
   Kind: 'Tür',
   'Kind of thing to raise': 'Yükseltilecek şeyin türü',
@@ -4451,4 +4449,16 @@ export const tr: Catalog = {
   'Your main character turns on by itself once its Gift Center key has claimed a code, or an officer has approved it. Any other character can be turned on here after the same. Turned off, it stays off.':
     'Ana karakterin, Gift Center anahtarıyla bir kod alındığında ya da bir subay onayladığında kendiliğinden açılır. Diğer karakterler de aynı koşulla buradan açılabilir. Kapatılırsa kapalı kalır.',
   '[unit] heroes': 'kahraman',
+  // A pasted gift key is checked with the store (2026-12-26).
+  'nobody is logged in to the store with this key, so no code could be sent with it. Use the "Link with the game" button above instead.':
+    'bu anahtarla mağazaya giriş yapmış kimse yok, bu yüzden onunla kod gönderilemez. Bunun yerine yukarıdaki "Oyunla bağlayın" düğmesini kullanın.',
+  'the store did not answer, so the key could not be checked. Try again in a few minutes.':
+    'mağaza yanıt vermedi, bu yüzden anahtar denetlenemedi. Birkaç dakika sonra yeniden deneyin.',
+  'this key logs in {name} ({uid}), not {mine}.':
+    'bu anahtar {mine} için değil, {name} ({uid}) için giriş yapıyor.',
+  'key refused by the Gift Center {date}: link again with the QR':
+    'anahtar Gift Center tarafından reddedildi {date}: QR ile yeniden bağlayın',
+  'Gift Center key refused': 'Gift Center anahtarı reddedildi',
+  'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
+    '{names} için hediye kodları bekliyor: Gift Center, anahtarı kaydedildikten kısa süre sonra reddetti. Bağlantı yapıştırarak değil, QR ile yeniden bağlayın.',
 };

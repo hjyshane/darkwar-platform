@@ -808,8 +808,6 @@ export const de: Catalog = {
   'Keep typing — {count} characters or more.': 'Weitertippen — {count} Zeichen oder mehr.',
   Key: 'Legende',
   'Key removed.': 'Schlüssel entfernt.',
-  'Key saved. Gift codes sent for you will use it.':
-    'Schlüssel gespeichert. Geschenkcodes für dich nutzen ihn.',
   Kills: 'Kills',
   Kind: 'Art',
   'Kind of thing to raise': 'Art des zu Erhöhenden',
@@ -4497,4 +4495,16 @@ export const de: Catalog = {
   'Your main character turns on by itself once its Gift Center key has claimed a code, or an officer has approved it. Any other character can be turned on here after the same. Turned off, it stays off.':
     'Dein Hauptcharakter schaltet sich von selbst ein, sobald mit seinem Gift-Center-Schlüssel ein Code eingelöst wurde oder ein Offizier ihn bestätigt hat. Jeder andere Charakter lässt sich danach hier einschalten. Einmal ausgeschaltet, bleibt es aus.',
   '[unit] heroes': 'Helden',
+  // A pasted gift key is checked with the store (2026-12-26).
+  'nobody is logged in to the store with this key, so no code could be sent with it. Use the "Link with the game" button above instead.':
+    'Mit diesem Schlüssel ist niemand im Store angemeldet, daher könnte damit kein Code gesendet werden. Nutze stattdessen oben „Mit dem Spiel verknüpfen“.',
+  'the store did not answer, so the key could not be checked. Try again in a few minutes.':
+    'Der Store hat nicht geantwortet, daher konnte der Schlüssel nicht geprüft werden. Versuche es in ein paar Minuten erneut.',
+  'this key logs in {name} ({uid}), not {mine}.':
+    'Dieser Schlüssel gehört zu {name} ({uid}), nicht zu {mine}.',
+  'key refused by the Gift Center {date}: link again with the QR':
+    'Schlüssel vom Gift Center abgelehnt {date}: per QR-Code erneut verknüpfen',
+  'Gift Center key refused': 'Gift-Center-Schlüssel abgelehnt',
+  'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
+    'Geschenkcodes für {names} warten: Das Gift Center hat den Schlüssel kurz nach dem Speichern abgelehnt. Verknüpfe erneut per QR-Code, nicht mit einem eingefügten Link.',
 };

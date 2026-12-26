@@ -54,7 +54,7 @@ const LINK_AT = 'My account › Manage account › Gift Center key';
  * still takes. Without one a claim would only fail ("no key saved") or wait
  * for a new key, so the button is greyed out and says why. */
 export function playerClaim(
-  member: Pick<GiftMember, 'has_key' | 'key_expired' | 'key_store' | 'excluded'>,
+  member: Pick<GiftMember, 'has_key' | 'key_expired' | 'key_refused' | 'key_store' | 'excluded'>,
   liveCodes: number,
 ): PlayerClaim {
   if (member.excluded) {
@@ -62,6 +62,12 @@ export function playerClaim(
   }
   if (!member.has_key) {
     return { enabled: false, reason: `No key: the player links one at ${LINK_AT}.` };
+  }
+  if (member.key_expired && member.key_refused) {
+    return {
+      enabled: false,
+      reason: `Key refused by the Gift Center: the player links again with the QR at ${LINK_AT}.`,
+    };
   }
   if (member.key_expired) {
     return { enabled: false, reason: `Key expired: the player links again at ${LINK_AT}.` };
@@ -113,24 +119,29 @@ export type RunnerView =
   | { kind: 'off'; text: string };
 
 export interface ExpiredKeys {
-  /** Names to print, the first few in table order. */
+  /** Names to print, the first few in table order, a key that never worked
+   * marked so. */
   names: string[];
   /** How many more there are beyond `names`. */
   more: number;
   total: number;
 }
 
-/** Who on the list has a key the Gift Center refused as expired (0357): their
+/** Who on the list has a key the Gift Center refused (0357): their
  * codes wait in the queue until they link again. Players left out are not
  * counted - nothing is claimed for them, so their key does not matter. Null
  * when there is nobody, so the page shows nothing rather than "0 expired". */
 export function expiredKeys(
-  members: ReadonlyArray<Pick<GiftMember, 'name' | 'has_key' | 'key_expired' | 'excluded'>>,
+  members: ReadonlyArray<
+    Pick<GiftMember, 'name' | 'has_key' | 'key_expired' | 'key_refused' | 'excluded'>
+  >,
   shown = 8,
 ): ExpiredKeys | null {
   const expired = members.filter((m) => m.has_key && m.key_expired && !m.excluded);
   if (expired.length === 0) return null;
-  const names = expired.slice(0, shown).map((m) => m.name);
+  const names = expired
+    .slice(0, shown)
+    .map((m) => (m.key_refused ? `${m.name} (refused, never worked)` : m.name));
   return { names, more: expired.length - names.length, total: expired.length };
 }
 

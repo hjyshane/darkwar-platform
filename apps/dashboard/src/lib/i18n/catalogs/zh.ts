@@ -780,7 +780,6 @@ export const zh: Catalog = {
   'Keep typing — {count} characters or more.': '继续输入——至少 {count} 个字符。',
   Key: '图例',
   'Key removed.': '密钥已删除。',
-  'Key saved. Gift codes sent for you will use it.': '密钥已保存。为你发送的礼包码将使用它。',
   Kills: '击杀',
   Kind: '类型',
   'Kind of thing to raise': '要提升的类型',
@@ -4324,4 +4323,15 @@ export const zh: Catalog = {
   'Your main character turns on by itself once its Gift Center key has claimed a code, or an officer has approved it. Any other character can be turned on here after the same. Turned off, it stays off.':
     '主角色的 Gift Center 密钥成功领取过一次兑换码，或由官员批准后，会自动开启。其他角色满足同样条件后可在此开启。关闭后会保持关闭。',
   '[unit] heroes': '名英雄',
+  // A pasted gift key is checked with the store (2026-12-26).
+  'nobody is logged in to the store with this key, so no code could be sent with it. Use the "Link with the game" button above instead.':
+    '没有账号用这个密钥登录商城，因此无法用它发送兑换码。请改用上方的“用游戏连接”按钮。',
+  'the store did not answer, so the key could not be checked. Try again in a few minutes.':
+    '商城没有响应，无法检查密钥。请几分钟后再试。',
+  'this key logs in {name} ({uid}), not {mine}.': '这个密钥登录的是 {name}（{uid}），不是 {mine}。',
+  'key refused by the Gift Center {date}: link again with the QR':
+    'Gift Center 于 {date} 拒绝了密钥：请用二维码重新连接',
+  'Gift Center key refused': 'Gift Center 密钥被拒绝',
+  'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
+    '{names} 的兑换码正在等待：密钥保存后不久就被 Gift Center 拒绝。请用二维码重新连接，不要粘贴链接。',
 };

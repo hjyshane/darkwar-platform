@@ -87,6 +87,27 @@ describe('GiftKeyAlert', () => {
     );
   });
 
+  it('says refused, and to use the QR, for a key that never worked', () => {
+    const refused = key({
+      game_uid: 4,
+      name: 'Goose',
+      updated_at: '2026-12-04T09:59:00Z',
+      expired_at: '2026-12-04T10:00:00Z',
+    });
+    state.rows = [refused];
+    render(<GiftKeyAlert />);
+    const alone = screen.getByRole('complementary', { name: 'Gift Center key refused' });
+    expect(alone.textContent).toContain('Link again with the QR');
+    expect(alone.textContent).not.toContain('expired');
+    cleanup();
+
+    state.rows = [refused, key({ game_uid: 1, name: 'Duck', expired_at: '2026-12-04T10:00:00Z' })];
+    render(<GiftKeyAlert />);
+    const both = screen.getByRole('complementary', { name: 'Gift Center key expired' });
+    expect(both.textContent).toContain('Gift codes for Duck are waiting: the store login');
+    expect(both.textContent).toContain('Gift codes for Goose are waiting: the Gift Center refused');
+  });
+
   it('names every account whose key ran out', () => {
     state.rows = [
       key({ game_uid: 1, name: 'Duck', expired_at: '2026-12-04T10:00:00Z' }),

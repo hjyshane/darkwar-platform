@@ -4,8 +4,9 @@ import { useDateFormat } from '../../lib/dates';
 import { rich, useT } from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
 import { GiftKeyQr, type ScannedLogin } from './GiftKeyQr';
-import { extractGiftKey, pasteProblem } from './giftKey';
+import { extractGiftKey, pasteProblem, refusedWhenNew } from './giftKey';
 import { type MyKey, useMyGiftKeys } from './myGiftKeys';
+import { pastedLoginFor } from './pastedKey';
 import type { Store } from './storeQr';
 
 const DATE_FORMAT = { dateStyle: 'medium', timeZone: 'UTC' } as const;
@@ -35,12 +36,19 @@ export function GiftKeyForm() {
     mutationFn: async ({
       uid,
       key,
-      store = 'global',
-    }: { uid: number; key: string; linked?: string; store?: Store }) => {
+      store,
+      linked,
+    }: { uid: number; key: string; linked: string; store?: Store }) => {
+      // A scan comes with its store, and the store has said whose it is. A paste
+      // has neither, so the store is asked before anything is saved.
+      const login =
+        store === undefined
+          ? await pastedLoginFor({ game_uid: uid, name: linked }, key, t)
+          : { key, store };
       const { error: rpcError } = await supabase.rpc('save_my_gift_key', {
         p_game_uid: uid,
-        p_uuid: key,
-        p_store: store,
+        p_uuid: login.key,
+        p_store: login.store,
       });
       if (rpcError) {
         throw new Error(rpcError.message);
@@ -52,11 +60,7 @@ export function GiftKeyForm() {
       setDrafts((now) => ({ ...now, [uid]: '' }));
       setAgreed((now) => ({ ...now, [uid]: false }));
       setProblem(null);
-      setNotice(
-        linked === undefined
-          ? t('Key saved. Gift codes sent for you will use it.')
-          : t('Linked {name}. Gift codes sent for you will use this login.', { name: linked }),
-      );
+      setNotice(t('Linked {name}. Gift codes sent for you will use this login.', { name: linked }));
       await refresh();
     },
     onError: (e: Error) => {
@@ -83,14 +87,14 @@ export function GiftKeyForm() {
     },
   });
 
-  function submit(uid: number) {
-    const result = extractGiftKey(drafts[uid] ?? '');
+  function submit(mine: MyKey) {
+    const result = extractGiftKey(drafts[mine.game_uid] ?? '');
     if (!result.ok) {
       setNotice(null);
       setProblem(pasteProblem(result, t));
       return;
     }
-    save.mutate({ uid, key: result.key });
+    save.mutate({ uid: mine.game_uid, key: result.key, linked: mine.name });
   }
 
   // The scan says which character logged in; it is saved only if that
@@ -122,6 +126,9 @@ export function GiftKeyForm() {
       mine.alliance_on_screen === false && mine.alliance_code
         ? ` · ${t('sent through {alliance}', { alliance: mine.alliance_code })}`
         : '';
+    if (mine.expired_at && refusedWhenNew(mine.updated_at, mine.expired_at)) {
+      return `${t('key refused by the Gift Center {date}: link again with the QR', { date: day.format(new Date(mine.expired_at)) })}${vn}${where}`;
+    }
     if (mine.expired_at) {
       return `${t('key expired {date}: link again', { date: day.format(new Date(mine.expired_at)) })}${vn}${where}`;
     }
@@ -198,7 +205,7 @@ export function GiftKeyForm() {
                 className="migration-form"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  submit(mine.game_uid);
+                  submit(mine);
                 }}
               >
                 <p>
@@ -237,7 +244,11 @@ export function GiftKeyForm() {
                     !drafts[mine.game_uid]?.trim()
                   }
                 >
-                  {mine.has_key ? t('Replace key') : t('Save key')}
+                  {save.isPending && save.variables.uid === mine.game_uid
+                    ? t('Checking with the store…')
+                    : mine.has_key
+                      ? t('Replace key')
+                      : t('Save key')}
                 </button>
               </form>
             ))}

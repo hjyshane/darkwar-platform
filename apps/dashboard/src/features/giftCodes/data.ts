@@ -1,4 +1,5 @@
 import { supabase } from '../../lib/supabase';
+import { refusedWhenNew } from '../account/giftKey';
 
 // WHICH ALLIANCE THE GIFT CALLS ARE ABOUT. Null: the alliance on screen, as
 // every other page. An admin's Gift codes page has a tab per own alliance (ACE,
@@ -59,6 +60,9 @@ export interface GiftMember {
   has_key: boolean;
   /** The key was refused as expired (0357): their claims wait until a new one is saved. */
   key_expired: boolean;
+  /** That refusal came within a day of saving the key: it never worked, rather
+   * than ran out. Not set when the dates could not be read. */
+  key_refused?: boolean;
   /** Ticked "Auto" (0360): new codes are queued for them while they have a key. */
   auto_claim: boolean;
   /** The web store the key came from (0361): global, vn, or null without a key. */
@@ -123,8 +127,33 @@ export async function fetchGiftMembers(): Promise<GiftMember[]> {
     throw new Error(`gift members query failed: ${error.message}`);
   }
   const rows = (data ?? []) as Omit<GiftMember, 'rank'>[];
-  const ranks = await fetchRanks(rows.map((row) => row.game_uid));
-  return rows.map((row) => ({ ...row, rank: ranks.get(row.game_uid) ?? null }));
+  const [ranks, refused] = await Promise.all([
+    fetchRanks(rows.map((row) => row.game_uid)),
+    rows.some((row) => row.key_expired) ? fetchRefusedWhenNew() : new Set<number>(),
+  ]);
+  return rows.map((row) => ({
+    ...row,
+    rank: ranks.get(row.game_uid) ?? null,
+    key_refused: row.key_expired && refused.has(row.game_uid),
+  }));
+}
+
+/** Whose key the Gift Center turned down within a day of its being saved. Only
+ * the dates are read; the key itself is not readable (0272). Like the ranks, a
+ * failed read leaves the list as it is: those keys are then called expired. */
+async function fetchRefusedWhenNew(): Promise<Set<number>> {
+  const { data, error } = await scoped(
+    supabase
+      .from('gift_player_keys')
+      .select('game_uid, updated_at, expired_at')
+      .not('expired_at', 'is', null),
+  );
+  if (error) return new Set();
+  return new Set(
+    (data ?? [])
+      .filter((row) => refusedWhenNew(row.updated_at, row.expired_at))
+      .map((row) => row.game_uid),
+  );
 }
 
 async function fetchRanks(uids: number[]): Promise<Map<number, number>> {

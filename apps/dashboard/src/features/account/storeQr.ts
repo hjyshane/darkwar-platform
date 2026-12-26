@@ -275,19 +275,27 @@ export async function requestQrToken(
   return token;
 }
 
+/** Ask one store once who `token` logged in. Null when it did not answer. */
+export async function askStore(
+  token: string,
+  fetcher: typeof fetch,
+  store: Store,
+  signal?: AbortSignal,
+): Promise<QrPoll | null> {
+  const response = await fetcher(
+    `${STORE_ORIGINS[store]}getuser.php?uuid=${encodeURIComponent(token)}`,
+    { method: 'GET', ...(signal ? { signal } : {}) },
+  );
+  return response.ok ? readQrPoll(parseBody(await response.text()), token) : null;
+}
+
 /** Has anyone scanned the QR for `token` yet? */
 export async function pollQrLogin(
   token: string,
   fetcher: typeof fetch = fetch,
   store: Store = 'global',
 ): Promise<QrPoll> {
-  const response = await fetcher(
-    `${STORE_ORIGINS[store]}getuser.php?uuid=${encodeURIComponent(token)}`,
-    { method: 'GET' },
-  );
-  if (!response.ok) {
-    // A hiccup, not a verdict: the store page keeps polling through these too.
-    return { state: 'waiting' };
-  }
-  return readQrPoll(parseBody(await response.text()), token);
+  // No answer is a hiccup, not a verdict: the store page keeps polling through
+  // these too.
+  return (await askStore(token, fetcher, store)) ?? { state: 'waiting' };
 }

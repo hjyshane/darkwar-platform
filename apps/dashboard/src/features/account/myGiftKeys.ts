@@ -10,7 +10,8 @@ export interface MyKey {
   name: string;
   has_key: boolean;
   updated_at: string | null;
-  /** When the Gift Center refused the key as expired (0357); null while it works. */
+  /** When the Gift Center refused the key (0357); null while it works. Soon after
+   * `updated_at` it never worked, rather than ran out: `refusedWhenNew`. */
   expired_at: string | null;
   /** The web store the key came from (0361); null without a key. */
   store: Store | null;
@@ -38,7 +39,7 @@ export function useMyGiftKeys(enabled = true) {
   return useQuery({ queryKey: ['my-gift-keys'], queryFn: fetchMyKeys, enabled });
 }
 
-/** Your characters whose key the Gift Center has refused as expired: their
+/** Your characters whose key the Gift Center has refused: their
  * codes wait until they link again (0357). A character with no key at all is
  * not here - it never had one to run out. */
 export function expiredKeys(rows: readonly MyKey[]): MyKey[] {

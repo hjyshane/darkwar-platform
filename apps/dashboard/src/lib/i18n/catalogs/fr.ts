@@ -816,8 +816,6 @@ export const fr: Catalog = {
   'Keep typing — {count} characters or more.': 'Continuez — {count} caractères ou plus.',
   Key: 'Légende',
   'Key removed.': 'Clé retirée.',
-  'Key saved. Gift codes sent for you will use it.':
-    "Clé enregistrée. Les codes cadeaux qui vous sont envoyés l'utiliseront.",
   Kills: 'Éliminations',
   Kind: 'Type',
   'Kind of thing to raise': "Type d'élément à monter",
@@ -4516,4 +4514,15 @@ export const fr: Catalog = {
   'Your main character turns on by itself once its Gift Center key has claimed a code, or an officer has approved it. Any other character can be turned on here after the same. Turned off, it stays off.':
     "Votre personnage principal s'active tout seul une fois que sa clé Gift Center a servi à récupérer un code, ou qu'un officier l'a approuvé. Tout autre personnage peut être activé ici aux mêmes conditions. Une fois désactivé, il le reste.",
   '[unit] heroes': 'héros',
+  // A pasted gift key is checked with the store (2026-12-26).
+  'nobody is logged in to the store with this key, so no code could be sent with it. Use the "Link with the game" button above instead.':
+    "personne n'est connecté à la boutique avec cette clé, aucun code ne pourrait donc être envoyé. Utilisez plutôt le bouton « Relier avec le jeu » ci-dessus.",
+  'the store did not answer, so the key could not be checked. Try again in a few minutes.':
+    "la boutique n'a pas répondu, la clé n'a donc pas pu être vérifiée. Réessayez dans quelques minutes.",
+  'this key logs in {name} ({uid}), not {mine}.': 'cette clé connecte {name} ({uid}), pas {mine}.',
+  'key refused by the Gift Center {date}: link again with the QR':
+    'clé refusée par le Gift Center {date} : reliez à nouveau avec le QR',
+  'Gift Center key refused': 'Clé Gift Center refusée',
+  'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
+    'Les codes cadeaux pour {names} attendent : le Gift Center a refusé la clé peu après son enregistrement. Reliez à nouveau avec le QR, pas en collant un lien.',
 };

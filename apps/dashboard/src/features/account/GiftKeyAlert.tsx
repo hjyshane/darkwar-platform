@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { ACCOUNT_GIFT_KEY } from '../../lib/route';
 import { useSession } from '../../lib/useSession';
+import { refusedWhenNew } from './giftKey';
 import { type MyKey, expiredKeys, expirySignature, useMyGiftKeys } from './myGiftKeys';
 
 // Which expiries "Later" set aside, for this browser session only: the banner
@@ -63,23 +64,34 @@ export function ExpiredKeyBanner({
   onLater: () => void;
 }) {
   const t = useT();
-  const names = expired.map((row) => row.name).join(', ');
+  const names = (rows: readonly MyKey[]) => rows.map((row) => row.name).join(', ');
+  const isRefused = (row: MyKey) => refusedWhenNew(row.updated_at, row.expired_at);
+  const refused = expired.filter(isRefused);
+  const ranOut = expired.filter((row) => !isRefused(row));
+  const title = ranOut.length > 0 ? t('Gift Center key expired') : t('Gift Center key refused');
   // On a phone the banner is one line, the title, "Link again" and "Later", and
   // the sentence naming the accounts is left to a screen reader (index.css).
   return (
-    <aside aria-label={t('Gift Center key expired')} className="reply-alerts gift-key-alert">
+    <aside aria-label={title} className="reply-alerts gift-key-alert">
       <div className="reply-alerts-head">
-        <strong>{t('Gift Center key expired')}</strong>
+        <strong>{title}</strong>
         <button onClick={onLater} type="button">
           {t('Later')}
         </button>
       </div>
       <p>
         <span className="gift-key-alert-why">
-          {t(
-            'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.',
-            { names },
-          )}
+          {ranOut.length > 0 &&
+            t(
+              'Gift codes for {names} are waiting: the store login they use has expired. Link again to receive them.',
+              { names: names(ranOut) },
+            )}
+          {ranOut.length > 0 && refused.length > 0 && ' '}
+          {refused.length > 0 &&
+            t(
+              'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.',
+              { names: names(refused) },
+            )}
         </span>{' '}
         <a href={ACCOUNT_GIFT_KEY}>{t('Link again')}</a>
       </p>

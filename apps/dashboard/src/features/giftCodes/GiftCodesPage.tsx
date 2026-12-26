@@ -446,7 +446,7 @@ export function GiftCodesPage() {
         <aside aria-label="Expired gift keys" className="reply-alerts gift-expired-keys">
           <div className="reply-alerts-head">
             <strong>
-              {expired.total} {expired.total === 1 ? 'key has' : 'keys have'} expired
+              {expired.total} {expired.total === 1 ? 'key needs' : 'keys need'} linking again
             </strong>
           </div>
           <p>
