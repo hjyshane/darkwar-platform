@@ -29,6 +29,12 @@ import { GROUPS as STOCK_GROUPS } from '../../features/planner/StockPanel';
 import { TABS as SHOP_TABS } from '../../features/shopValue/ShopValuePage';
 import { PACK_CATEGORIES, SHOP_LABELS } from '../../features/shopValue/data';
 import { BADGES } from '../../features/textStudio/StylePanels';
+import { SIGN_COLOURS } from '../../features/textStudio/art/NeonPanel';
+import { FINISHES } from '../../features/textStudio/art/SignaturePanel';
+import { ART_SIZES } from '../../features/textStudio/art/grid';
+import { MOVEMENTS, SPEEDS } from '../../features/textStudio/art/lights';
+import { LOOKS } from '../../features/textStudio/art/raster';
+import { SCENES } from '../../features/textStudio/art/scenes';
 import { BACKGROUNDS } from '../../features/textStudio/background';
 import { ICONS } from '../../features/textStudio/icons';
 import { EFFECTS, FADES, FONTS } from '../../features/textStudio/letters';
@@ -127,6 +133,11 @@ export function dynamicKeys(): Set<string> {
       ...[FADES, EFFECTS, FONTS, BACKGROUNDS, BADGES, ICONS].flatMap((list) =>
         list.map((entry) => entry.label),
       ),
+      ...[SIGN_COLOURS, FINISHES, MOVEMENTS, SPEEDS, LOOKS, SCENES].flatMap((list) =>
+        list.map((entry) => entry.label),
+      ),
+      ...ART_SIZES.flatMap((size) => [size.label, size.hint]),
+      ...['Fill the frame', 'Whole picture', 'Your own picture', 'Type it', 'Draw it'],
       ...EMOJI_GROUPS.map((group) => group.name),
       ...MARKUP_GROUPS.flat().map((button) => button.title),
       ...Object.values(COLOUR_TITLES),

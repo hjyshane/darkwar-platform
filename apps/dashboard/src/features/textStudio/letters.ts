@@ -12,7 +12,7 @@ import { type Piece, type TagName, pieces } from './richText';
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 /** The letters a reader sees: a flag or a family emoji is one, not several. */
-function lettersOf(text: string): string[] {
+export function lettersOf(text: string): string[] {
   return Array.from(segmenter.segment(text), (part) => part.segment);
 }
 
@@ -337,8 +337,26 @@ export function font(code: string, id: FontId): string {
   );
 }
 
+/** Each styled letter's own set, to find its capital or small letter in. */
+const SET_OF: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map(
+  Object.values(FONT_LETTERS).flatMap((letters) =>
+    [...letters.values()].map((styled): [string, ReadonlyMap<string, string>] => [styled, letters]),
+  ),
+);
+
+/** The same letter as a capital or a small one, in the set it is written in.
+ * JavaScript knows no case for most styled letters. */
+function recase(letter: string, capital: boolean): string {
+  const turn = (one: string) => (capital ? one.toUpperCase() : one.toLowerCase());
+  const plain = PLAIN.get(letter);
+  if (plain === undefined) return turn(letter);
+  // Small capitals have no capitals of their own and take ordinary ones;
+  // squared letters have nothing smaller and stay.
+  return SET_OF.get(letter)?.get(turn(plain)) ?? (capital ? turn(plain) : letter);
+}
+
 export function upperCase(code: string): string {
-  return mapText(code, (text) => text.toUpperCase());
+  return mapText(code, (text) => [...text].map((letter) => recase(letter, true)).join(''));
 }
 
 /** A capital to start each word and small letters after it, even where a
@@ -353,8 +371,8 @@ export function capitalise(code: string): string {
         .map((letter) => {
           const first = !inWord;
           // An apostrophe is inside its word: Don't, not Don'T.
-          inWord = /[\p{L}\p{N}\p{M}'’]/u.test(letter);
-          return first ? letter.toUpperCase() : letter.toLowerCase();
+          inWord = /[\p{L}\p{N}\p{M}'’]/u.test(PLAIN.get(letter) ?? letter);
+          return recase(letter, first);
         })
         .join('');
     })

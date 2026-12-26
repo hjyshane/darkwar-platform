@@ -158,33 +158,43 @@ describe('restyling a selection', () => {
 });
 
 describe('undo', () => {
-  const start = { past: [], now: '', future: [], run: null };
-  const type = (text: string, at: number, source: 'keys' | 'picker' = 'keys') =>
-    ({ kind: 'set', text, run: { source, at } }) as const;
+  const start = { past: [], now: { text: '', loose: false }, future: [], run: null };
+  const type = (text: string, at: number, source: 'keys' | 'picker' = 'keys', loose = false) =>
+    ({ kind: 'set', text, loose, run: { source, at } }) as const;
+  const texts = (entries: readonly { text: string }[]) => entries.map((entry) => entry.text);
 
   test('typing without a pause is one step; a pause or a button starts another', () => {
     let history = reduce(start, type('a', 1000));
     history = reduce(history, type('ab', 1200));
-    expect(history.past).toEqual(['']);
+    expect(texts(history.past)).toEqual(['']);
     history = reduce(history, type('abc', 5000));
-    history = reduce(history, { kind: 'set', text: '<b>abc</b>', run: null });
-    expect(history.past).toEqual(['', 'ab', 'abc']);
+    history = reduce(history, { kind: 'set', text: '<b>abc</b>', loose: false, run: null });
+    expect(texts(history.past)).toEqual(['', 'ab', 'abc']);
     history = reduce(history, { kind: 'undo' });
-    expect(history.now).toBe('abc');
-    expect(reduce(history, { kind: 'redo' }).now).toBe('<b>abc</b>');
+    expect(history.now.text).toBe('abc');
+    expect(reduce(history, { kind: 'redo' }).now.text).toBe('<b>abc</b>');
     // A new change forgets what was undone.
     expect(reduce(history, type('abcd', 9000)).future).toEqual([]);
   });
 
   test('a picker dragged right after typing is a step of its own', () => {
     const typed = reduce(start, type('a', 1000));
-    expect(reduce(typed, type('b', 1100, 'picker')).past).toEqual(['', 'a']);
+    expect(texts(reduce(typed, type('b', 1100, 'picker')).past)).toEqual(['', 'a']);
   });
 
   test('tidying adds no step, and keeps what can be redone', () => {
     const undone = reduce(reduce(start, type('a', 1000)), { kind: 'undo' });
     const tidied = reduce(undone, { kind: 'amend', text: ' ' });
-    expect(tidied).toEqual({ ...undone, now: ' ' });
+    expect(tidied).toEqual({ ...undone, now: { text: ' ', loose: false } });
+  });
+
+  test('a text still waiting for its ornaments is known as such however far back', () => {
+    let history = reduce(start, type('a', 1000, 'keys', true));
+    for (let n = 1; n <= 300; n++) {
+      history = reduce(history, type('a'.repeat(n + 1), 5000 + n, 'keys', true));
+    }
+    history = reduce(history, { kind: 'undo' });
+    expect(history.now).toEqual({ text: 'a', loose: true });
   });
 
   test('nothing to undo or redo changes nothing', () => {

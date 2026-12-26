@@ -260,3 +260,82 @@
 .text-studio__word {
   white-space: nowrap;
 }
+
+/* The picture, sign, banner and signature tools. The result stays in sight
+ * while the controls are used: beside them, or above them on a phone. */
+.text-art {
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.text-art > .text-art__output {
+  position: sticky;
+  /* Clear of the page's own sticky header. */
+  top: 4.5rem;
+}
+
+@media (max-width: 900px) {
+  .text-art {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .text-art > .text-art__output {
+    order: -1;
+    position: static;
+  }
+}
+
+.text-art__output,
+.text-art__preview,
+.text-art__pad,
+.text-art__sliders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.text-art__preview {
+  align-items: flex-start;
+}
+
+.text-art__preview canvas {
+  border-radius: var(--radius-sm);
+  height: auto;
+  width: 100%;
+}
+
+/* Signing is drawing on the dark panel the game has, in either theme. */
+.text-art__pad canvas {
+  background: #1d232c;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: crosshair;
+  height: auto;
+  touch-action: none;
+  width: 100%;
+}
+
+.text-studio__code.text-art__code {
+  min-height: 5rem;
+}
+
+.text-art__slider {
+  align-items: center;
+  display: grid;
+  font-size: var(--text-sm);
+  gap: var(--space-2);
+  grid-template-columns: 9rem minmax(0, 1fr);
+}
+
+.text-art__field,
+.text-art__file label {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-sm);
+  gap: 2px;
+}
+
+.text-art__file input {
+  max-width: 100%;
+}

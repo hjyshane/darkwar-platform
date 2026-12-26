@@ -13,11 +13,16 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Tabs } from '../../components/ui/Tabs';
 import { type Translate, useT } from '../../lib/i18n';
 import { useMayView } from '../../lib/useMayView';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { Preview } from './Preview';
 import { StylePanels } from './StylePanels';
+import { BannerPanel } from './art/BannerPanel';
+import { NeonPanel } from './art/NeonPanel';
+import { PicturePanel } from './art/PicturePanel';
+import { SignaturePanel } from './art/SignaturePanel';
 import {
   type Background,
   type Chosen,
@@ -110,7 +115,57 @@ function problemText(problem: Problem, t: Translate): string {
   }
 }
 
+type Tool = 'text' | 'picture' | 'neon' | 'banner' | 'signature';
+
+const ART_PANELS = {
+  picture: PicturePanel,
+  neon: NeonPanel,
+  banner: BannerPanel,
+  signature: SignaturePanel,
+} as const;
+
+/** The studio and its tools. One that has been opened stays mounted, so going
+ * to another and back loses nothing. */
 export function TextStudioPage() {
+  const t = useT();
+  const [tool, setTool] = useState<Tool>('text');
+  const [opened, setOpened] = useState<ReadonlySet<Tool>>(new Set(['text']));
+  return (
+    <section className="text-studio" aria-labelledby="text-studio-title">
+      <h2 id="text-studio-title">{t('Text studio')}</h2>
+      <Tabs
+        items={[
+          { id: 'text', label: t('Text') },
+          { id: 'picture', label: t('Picture') },
+          { id: 'neon', label: t('Neon sign') },
+          { id: 'banner', label: t('Animated banner') },
+          { id: 'signature', label: t('Signature') },
+        ]}
+        label={t('Tools')}
+        onChange={(next: Tool) => {
+          setTool(next);
+          setOpened(new Set([...opened, next]));
+        }}
+        value={tool}
+      />
+      <div hidden={tool !== 'text'}>
+        <TextEditor />
+      </div>
+      {(['picture', 'neon', 'banner', 'signature'] as const)
+        .filter((id) => opened.has(id))
+        .map((id) => {
+          const Panel = ART_PANELS[id];
+          return (
+            <div hidden={tool !== id} key={id}>
+              <Panel active={tool === id} />
+            </div>
+          );
+        })}
+    </section>
+  );
+}
+
+function TextEditor() {
   const t = useT();
   const { active } = useActiveAlliance();
   const history = useHistory(readDraft);
@@ -141,7 +196,7 @@ export function TextStudioPage() {
   }, [restore]);
 
   const [picked, setPicked] = useState<Background>(FIRST_DESIGN);
-  const [unplaced, setUnplaced] = useState(false);
+  const unplaced = history.loose;
   const chosen = useMemo<Chosen>(() => ({ ...picked, unplaced }), [picked, unplaced]);
   const { background, wordless } = useMemo(() => splitBackground(code, chosen), [code, chosen]);
   const parsed = useMemo(() => parseRich(code), [code]);
@@ -158,7 +213,6 @@ export function TextStudioPage() {
 
   function setCode(text: string) {
     history.set(text);
-    setUnplaced(false);
   }
 
   function put(next: Edit, focus = true) {
@@ -192,7 +246,6 @@ export function TextStudioPage() {
 
   function step(move: () => void) {
     move();
-    setUnplaced(false);
     setCopied(false);
   }
 
@@ -211,7 +264,6 @@ export function TextStudioPage() {
     );
     if (next.code === code) return;
     history.amend(next.code);
-    setUnplaced(false);
     setRestore({ start: next.start, end: next.end, focus: false });
   }
 
@@ -239,15 +291,12 @@ export function TextStudioPage() {
   const sizeOk = Number.isFinite(sizeNumber) && sizeNumber >= 8 && sizeNumber <= 120;
 
   return (
-    <section className="text-studio" aria-labelledby="text-studio-title">
-      <header>
-        <h2 id="text-studio-title">{t('Text studio')}</h2>
-        <p className="subtle">
-          {t(
-            'Write an alliance description, a notice or a profile bio with the game’s colour and size codes. Select some text, press a button, and the code goes around it; paste a code from the game to see it and to find what is wrong with it. Copy the result into the game.',
-          )}
-        </p>
-      </header>
+    <>
+      <p className="subtle">
+        {t(
+          'Write an alliance description, a notice or a profile bio with the game’s colour and size codes. Select some text, press a button, and the code goes around it; paste a code from the game to see it and to find what is wrong with it. Copy the result into the game.',
+        )}
+      </p>
 
       <div className="text-studio__body">
         <div className="text-studio__editor">
@@ -345,8 +394,7 @@ export function TextStudioPage() {
             aria-label={t('Code')}
             className="text-studio__code"
             onChange={(event) => {
-              history.nudge(event.target.value, 'keys');
-              if (wordless) setUnplaced(true);
+              history.nudge(event.target.value, 'keys', wordless || unplaced);
               setCopied(false);
             }}
             onBlur={tidy}
@@ -412,7 +460,6 @@ export function TextStudioPage() {
                 // One undo step for the whole drag, and the focus left alone:
                 // taking it would shut the picker.
                 history.nudge(styled.code, 'picker');
-                setUnplaced(false);
                 setRestore({ start: styled.start, end: styled.end, focus: false });
                 setCopied(false);
                 return;
@@ -446,7 +493,7 @@ export function TextStudioPage() {
           />
         </div>
       </div>
-    </section>
+    </>
   );
 }
 

@@ -153,4 +153,13 @@ describe('letters', () => {
     expect(capitalise('<b>w</b>ELCOME to\ncbfw')).toBe('<b>W</b>elcome To\nCbfw');
     expect(capitalise("don't stop")).toBe("Don't Stop");
   });
+
+  test('case works on styled letters, in their own set', () => {
+    for (const id of ['gothic', 'script', 'outline', 'circled', 'wide'] as const) {
+      expect(upperCase(font('hello', id))).toBe(font('HELLO', id));
+      expect(capitalise(font('hello WORLD', id))).toBe(font('Hello World', id));
+    }
+    expect(upperCase(font('hello', 'smallcaps'))).toBe('HELLO');
+    expect(capitalise(font('hello', 'squared'))).toBe('hello'.replace('h', 'H'));
+  });
 });
