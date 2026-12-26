@@ -1650,6 +1650,12 @@ def game_dispatch(
     typer.echo("written")
 
 
+def _datatable_version(bundles: list[Path]) -> str:
+    """The last folder's `datatable.version`, or "unknown"."""
+    version_file = bundles[-1] / "datatable.version"
+    return version_file.read_text("utf-8").strip() if version_file.is_file() else "unknown"
+
+
 @app.command("game-dump")
 def game_dump(
     bundles: Annotated[
@@ -1683,11 +1689,7 @@ def game_dump(
     assets: dict[str, bytes] = {}
     for folder in bundles:
         assets.update(read_dir(folder))
-    if client_version is None:
-        version_file = bundles[-1] / "datatable.version"
-        client_version = (
-            version_file.read_text("utf-8").strip() if version_file.is_file() else "unknown"
-        )
+    client_version = client_version or _datatable_version(bundles)
     dump = build(assets, only=only or None)
     rows = sum(len(table.rows) for table in dump.tables)
     size = sum(table.byte_size for table in dump.tables)
@@ -1710,6 +1712,41 @@ def game_dump(
     with httpx.Client(base_url=url.rstrip("/"), headers=headers, timeout=300.0) as client:
         written, removed = upload(client, dump, client_version)
     typer.echo(f"uploaded tables={written} removed={removed}")
+
+
+@app.command("season-map")
+def season_map_command(
+    bundles: Annotated[
+        list[Path],
+        typer.Option("--bundles", exists=True, file_okay=False, help="as for game-catalog"),
+    ],
+    out: Annotated[Path, typer.Option("--out", dir_okay=False, help="the JSON file to write")],
+    client_version: Annotated[
+        str | None,
+        typer.Option("--client-version", help="defaults to the last folder's datatable.version"),
+    ] = None,
+) -> None:
+    """The Ragnarok season map for the dashboard's Capture plan page.
+
+    Writes a file that is committed to the repository; uploads nothing.
+    Needs the `gamedata` extra.
+    """
+    from dw_collector.gamedata import read_dir
+    from dw_collector.gamedata.dump import datatables
+    from dw_collector.gamedata.luatable import decode
+    from dw_collector.gamedata.season_map import season_map
+
+    assets: dict[str, bytes] = {}
+    for folder in bundles:
+        assets.update(read_dir(folder))
+    tables = datatables(assets)
+    cities, posts = (decode(tables[name], name) for name in ("worldcity", "trade_post"))
+    result = season_map(cities, posts, client_version or _datatable_version(bundles))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, separators=(",", ":")) + "\n", "utf-8", newline="\n")
+    typer.echo(
+        f"sites={len(result['sites'])} guilds={len(result['guilds'])} version={result['client']}"
+    )
 
 
 @app.command("train-stations")

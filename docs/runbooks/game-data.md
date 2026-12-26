@@ -379,6 +379,25 @@ uv run --no-sync --with "UnityPy>=1.25" --with "lupa>=2.8" dw-collector game-dum
 - 다시 돌릴 때: 클라이언트 업데이트 뒤(`game-catalog`와 같은 때). 몇 분 걸린다(테이블당 요청
   3~14개). 주 PC의 `C:\darkwar-platform` 체크아웃이 이 명령을 가진 커밋이어야 한다.
 
+## 라그나로크 시즌 지도 — Capture plan 페이지 (`season-map`)
+
+`worldcity` 표에서 `seasonPlayType` 6이고 `is_delete`가 1이 아닌 거점 459곳과, `trade_post` 표의
+`group` 4인 Merchant Guild 28곳을 읽어 `apps/dashboard/src/features/capturePlan/ragnarokSites.json`
+하나로 쓴다. 개방일은 클라이언트가 0부터 세므로 1을 더하고, 진영은 3–10을 1–8로 옮긴다(0은
+없음). **아무것도 올리지 않는다** — 파일을 커밋한다. `services/collector`에서 만들고, 저장소
+루트에서 정렬한다:
+
+```
+uv run --no-sync --with "UnityPy>=1.25" --with "lupa>=2.8" dw-collector season-map --bundles C:/DW_data/gamedata/base --bundles C:/DW_data/gamedata/bundles --out ../../apps/dashboard/src/features/capturePlan/ragnarokSites.json
+pnpm exec biome format --write apps/dashboard/src/features/capturePlan/ragnarokSites.json
+```
+
+- `sites=459 guilds=28 version=…`가 나온다. 클라이언트 버전은 `game-dump`처럼 마지막
+  `--bundles` 폴더의 `datatable.version`에서 읽는다.
+- **커밋 전에 diff를 본다.** `sites.test.ts`가 종류·레벨별 거점 수, 지역 17개, 개방일,
+  진영 1의 시작 거점을 못 박아 두었다. 클라이언트 업데이트로 테스트가 실패하면 숫자를 맞추기
+  전에 무엇이 바뀌었는지 먼저 확인한다.
+
 ## 언제 다시 돌리나
 
 게임 업데이트 뒤. `AssetBundles/*.version` 파일이 바뀌었으면 1~3을 다시 한다.
