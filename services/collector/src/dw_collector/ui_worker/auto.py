@@ -1071,6 +1071,17 @@ SHELTER_WALKS = frozenset(
 )
 
 
+def _taken_today(turn: Turn, name: str) -> bool:
+    """Whether the journal says for sure that today's was taken, by a person too.
+
+    Only what leaves nothing else to do on the screen is known this way. The
+    season's boss is not: its rewards are on the page that counts the attacks.
+    Nor is the vehicle's upgrade: how many a day are free differs by account.
+    """
+    at = dict(turn.state.taken).get(name)
+    return at is not None and at >= day_start(turn.now)
+
+
 def _in_turn(history: Schedule, now: float) -> list[str]:
     """The routines in the order to do them: the longest due first, then the table's."""
     late = [
@@ -1086,14 +1097,15 @@ def may_run(history: Schedule, name: str, rule: Rule, now: float) -> bool:
     """Whether `rule` lets the job run now; its own timing decides after that.
 
     A time that was reserved makes it due, whatever it said of itself before.
+    Taken out of the queue, it is back only once that time is over.
     """
-    local = datetime.fromtimestamp(now)
-    if (opened := rule.opened(local)) is not None:
+    local, back = datetime.fromtimestamp(now), history.back_at(name)
+    if (opened := rule.opened(local, back)) is not None:
         mark = f"_opened_{name}"
         if history.ready_at(mark) < opened.timestamp():
             history.make_due(name)
             history.succeeded(mark, opened.timestamp(), 0.0)
-    return rule.may_run(local)
+    return rule.may_run(local, back)
 
 
 def run_due(
@@ -1118,6 +1130,11 @@ def run_due(
         if only is None and not may_run(history, name, rule, clock()):
             continue
         if only is None and not history.is_due(name, clock()):
+            continue
+        if only is None and _taken_today(turn, name):
+            next_in = _tomorrow(turn.now) if rule.every is None else rule.every * 60.0
+            history.succeeded(name, clock(), next_in)
+            over(Outcome(name, True, "already taken"))
             continue
         if only is None and name in SHELTER_WALKS and turn.screen.time_left() < shelter.A_WALK:
             # It stays due, and once it has waited LONG_DUE it goes first.

@@ -67,6 +67,11 @@ def take(client: httpx.Client) -> list[ScanRequest]:
         raise ValueError(msg) from exc
 
 
+def dropped_key(server: int) -> str:
+    """Where the schedule keeps which request for a map was taken out of the queue."""
+    return f"_dropped_scan_{server}"
+
+
 def answered(request: ScanRequest, began: float, now: float) -> bool:
     """Whether a good scan that `began` after it is on its way to the database."""
     return began > request.asked_at and now - began < ANSWER_SECONDS
@@ -77,12 +82,16 @@ def next_request(
     began: Callable[[int], float],
     ended: Callable[[int], float],
     now: float,
+    dropped: Callable[[int], float] = lambda _: 0.0,
 ) -> int | None:
     """The server to scan now, or None.
 
-    `began` and `ended` are of our last good scan of a server, 0 without one.
+    `began` and `ended` are of our last good scan of a server, 0 without one;
+    `dropped` is when the request that was taken out of the queue here was made.
     """
     for request in requests:
+        if request.asked_at <= dropped(request.server):
+            continue
         if answered(request, began(request.server), now):
             continue
         if now - ended(request.server) < APART_SECONDS:

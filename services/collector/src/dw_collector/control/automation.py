@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import queue
+import sqlite3
 import subprocess
 import threading
 import tkinter as tk
@@ -99,6 +100,7 @@ class Automation:
         """Say in the language now chosen what `words` does not hold."""
         for table in (self.jobs, self.queue, self.done):
             table.head()
+        self.dropped.configure(text="")
         job = self._job()
         if job is not None:
             typed = {key: field.get() for key, field in self.options.items()}
@@ -233,7 +235,17 @@ class Automation:
         self.words.tab(self.tabs, tab, "작업 현황")
         coming = self.words.on(ttk.LabelFrame(tab), "실행 중 · 대기 · 예정")
         tab.add(coming, weight=1)
+        bar = ttk.Frame(coming)
+        bar.pack(side="bottom", fill="x", padx=6, pady=4)
+        self._button(bar, "선택한 작업 빼기", self._drop).pack(side="left")
+        self.words.on(
+            ttk.Label(bar, foreground=MUTED),
+            "이번 차례만 건너뜁니다. 계속 안 하려면 '루틴 · 스캔' 탭에서 끄세요.",
+        ).pack(side="left", padx=8)
+        self.dropped = ttk.Label(bar)
+        self.dropped.pack(side="left", padx=8)
         self.queue = Table(coming, self._wide(QUEUE), height=8)
+        self.queue.tree.bind("<Delete>", lambda _: self._drop())
         done = self.words.on(
             ttk.LabelFrame(tab), "끝난 작업 (최신이 위, 같은 결과가 이어지면 한 줄)"
         )
@@ -580,6 +592,35 @@ class Automation:
 
     def _unbook(self) -> None:
         self._rule(lambda rule: replace(rule, once=()))
+
+    def _drop(self) -> None:
+        """Take the chosen line out of the queue, for this turn."""
+        chosen, window = self.queue.tree.selection(), self.key
+        if not chosen or not window:
+            return
+        try:
+            said = model.drop(
+                self.folder,
+                window,
+                chosen[0],
+                datetime.now(),
+                self.asked[1] if self.asked[0] == window else (),
+                tasks=self.scan_task is not False,
+                slots=self.slots,
+            )
+        except InputError as exc:
+            messagebox.showinfo(t(TITLE), str(exc))
+            return
+        except (profiles.ProfileError, OSError, sqlite3.Error) as exc:
+            messagebox.showwarning(t(TITLE), str(exc))
+            return
+        self.asked = (
+            self.asked[0],
+            [r for r in self.asked[1] if chosen[0] != f"web:{r.server}"],
+        )
+        self.dropped.configure(text=said)
+        self._say(said)
+        self._show()
 
     def _mend(self) -> None:
         job = self._job()

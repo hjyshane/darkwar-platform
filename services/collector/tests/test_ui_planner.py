@@ -148,7 +148,7 @@ def test_only_the_accounts_own_login_counts() -> None:
     state = fold([_row("init", 0, login(ME, 22, 1)), _row("init", 9, login(OTHER, 99, 0))], ME, 273)
     assert state.energy is not None
     assert state.energy.amount == 22
-    assert state.vip_claimed is True
+    assert state.taken == ()
     assert state.login_at == NOON
     assert state.pet_used == ((101, NOON - timedelta(hours=3)),)
     assert state.acts == ((1, None, NOON - timedelta(hours=3)),)
@@ -157,7 +157,7 @@ def test_only_the_accounts_own_login_counts() -> None:
 def test_a_login_without_the_fields_is_not_an_error() -> None:
     state = fold([_row("login.init", 0, {"user": {"uid": ME}})], ME, 273.0)
     assert state.energy is None
-    assert state.vip_claimed is None
+    assert state.taken == ()
     assert fold([_row("init", 0, {"user": None})], ME, 273.0).login_at is None
 
 

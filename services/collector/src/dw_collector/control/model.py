@@ -13,11 +13,13 @@ import sqlite3
 import subprocess
 import sys
 from collections.abc import Callable, Iterable, Mapping
+from contextlib import closing
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from dw_collector.cloud.schedule import LEFT_OUT as LEFT_OUT_MARK
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.control import lang
 from dw_collector.control.lang import t
@@ -26,7 +28,7 @@ from dw_collector.ui_worker.account_scan import Found
 from dw_collector.ui_worker.accounts import Squad
 from dw_collector.ui_worker.jobs import JOBS, PET_REST, SQUADS, Job, has_task, missing, offered
 from dw_collector.ui_worker.planner import day_start, is_kill_day
-from dw_collector.ui_worker.profiles import Profile, Rule, Settings
+from dw_collector.ui_worker.profiles import OPEN_FOR, Profile, Rule, Settings
 from dw_collector.ui_worker.scan_requests import ScanRequest
 
 NO_WINDOW = 0x08000000  # CREATE_NO_WINDOW
@@ -241,21 +243,24 @@ def _due(
 ) -> datetime | None:
     """When it runs next; `now` when it only waits for its turn, None if never or
     not known."""
-    if rule.opened(now) is not None:
+    back = history.back_at(job)
+    if rule.opened(now, back) is not None:
         return now
     times = [at for at in rule.once if at > now]
     if rule.on:
         for text in rule.at:
             hour, minute = (int(part) for part in text.split(":"))
             at = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
-            times.append(at if at > now else at + timedelta(days=1))
+            while at <= now or at < back:
+                at += timedelta(days=1)
+            times.append(at)
         if job.switch_only:
             times.append(max(now, kill_day(now)))
         elif not rule.at and by_task and rule.every is None:
             if slot is not None:
-                times.append(slot.after(now))
+                times.append(slot.after(max(now, back)))
         elif not rule.at:
-            times.append(max(now, history.due(job)))
+            times.append(max(now, back, history.due(job)))
     return min(times, default=None)
 
 
@@ -328,6 +333,88 @@ def queue(
     return lines
 
 
+#: How long a routine that comes round by itself is left out for.
+LEFT_OUT = timedelta(hours=1)
+
+
+def drop(
+    folder: Path,
+    window: str,
+    key: str,
+    now: datetime,
+    asked: Iterable[ScanRequest] = (),
+    *,
+    tasks: bool = True,
+    slots: Slots | None = None,
+) -> str:
+    """Take one line, by its `Waiting.key`, out of the queue; what to tell the owner.
+
+    Only this turn is left out: the job stays switched on, and a one-time run is
+    cancelled. Raises InputError for what cannot be taken out.
+    """
+    if key.startswith("run:"):
+        raise InputError(t("지금 하고 있는 작업은 뺄 수 없습니다."))
+    history = History(folder, window)
+    if key.startswith("web:"):
+        for request in asked:
+            if key == f"web:{request.server}":
+                with closing(Schedule(history.auto)) as schedule:
+                    name = scan_requests.dropped_key(request.server)
+                    schedule.succeeded(name, request.asked_at, 0.0)
+        return t("{job}: 이 PC에서는 이 요청을 스캔하지 않습니다.", job=label_of(key))
+    job = JOBS[key]
+    if job.switch_only:
+        raise InputError(
+            t("{job}: '루틴 · 스캔' 탭에서 끄세요. 켜져 있으면 계속 돕니다.", job=t(job.label))
+        )
+    profile = profiles.load(folder).profile(window)
+    rule = profile.rule(job.name)
+    by_task, slot = tasks and has_task(profile.window, job), (slots or {}).get(job.name)
+
+    def due(rule: Rule) -> datetime | None:
+        return _due(job, rule, History(folder, window), now, by_task=by_task, slot=slot)
+
+    if (at := due(rule)) is None:
+        raise InputError(t("{job}: 이미 대기줄에 없습니다.", job=t(job.label)))
+    booked = {b for b in rule.once if b == at or (at == now and b <= now < b + OPEN_FOR)}
+    if booked:
+        kept = replace(rule, once=tuple(b for b in rule.once if b not in booked))
+        change(folder, lambda s: profiles.set_rule(s, window, job.name, kept))
+        # It may be due by its own timetable as well.
+        rule = kept
+    if not booked or due(rule) == at:
+        until = _left_out_until(job, rule, history, at, now, slot if by_task else None)
+        with closing(Schedule(history.auto)) as schedule:
+            schedule.leave_out(_key(job), until.timestamp())
+    upcoming = _soon(due(rule), now)
+    if not upcoming:
+        return t("{job}: 뺐습니다.", job=t(job.label))
+    return t("{job}: 이번에는 건너뜁니다. 다음은 {at}.", job=t(job.label), at=upcoming)
+
+
+def _left_out_until(
+    job: Job, rule: Rule, history: History, due: datetime, now: datetime, slot: Slot | None
+) -> datetime:
+    """The end of the turn that is `due`, before the one that comes after it."""
+    if rule.at:
+        turn = rule.opened(now, history.back_at(job)) or due
+        clock = [datetime.strptime(text, "%H:%M") for text in rule.at]
+        today = [turn.replace(hour=c.hour, minute=c.minute) for c in clock]
+        after = [at if at > turn else at + timedelta(days=1) for at in today]
+        return min(turn + OPEN_FOR, *after)
+    if rule.every is not None:
+        return due + timedelta(minutes=rule.every)
+    if slot is not None:
+        # The task may begin some minutes late, and the hourly one comes again soon.
+        return due + min(OPEN_FOR, slot.every - timedelta(minutes=1))
+    if job.is_scan:
+        return due + timedelta(minutes=job.every)
+    if job.daily:
+        reset = day_start(due.astimezone(UTC)) + timedelta(days=1, minutes=5)
+        return reset.astimezone().replace(tzinfo=None)
+    return due + LEFT_OUT
+
+
 def requests(settings: Settings, window: str, history: History, now: datetime) -> list[ScanRequest]:
     """The maps members wait for on the website, oldest first.
 
@@ -345,7 +432,12 @@ def requests(settings: Settings, window: str, history: History, now: datetime) -
     with client:
         found = scan_requests.take(client)
     at = now.timestamp()
-    return [r for r in found if not scan_requests.answered(r, history.map_began(r.server), at)]
+    return [
+        r
+        for r in found
+        if r.asked_at > history.dropped(r.server)
+        and not scan_requests.answered(r, history.map_began(r.server), at)
+    ]
 
 
 def _about(name: str) -> str:
@@ -461,6 +553,16 @@ class History:
         state = self._states.get(f"_scan_began_{server}")
         return float(state[0]) if state is not None else 0.0
 
+    def dropped(self, server: int) -> float:
+        """When the request was made that was taken out of the queue here."""
+        state = self._states.get(scan_requests.dropped_key(server))
+        return float(state[0]) if state is not None else 0.0
+
+    def back_at(self, job: Job) -> datetime:
+        """Until when it is left out of the queue; long ago if it is not."""
+        state = self._states.get(f"{LEFT_OUT_MARK}{_key(job)}")
+        return datetime.fromtimestamp(state[0]) if state is not None and state[0] else datetime.min
+
     def last_run(self, job: Job) -> Run | None:
         run = self._last.get(_key(job))
         if run is None:
@@ -523,6 +625,7 @@ def look_again(folder: Path, window: str, job: Job) -> None:
     schedule = Schedule(path)
     try:
         schedule.make_due(job.name)
+        schedule.leave_out(job.name, 0.0)
     finally:
         schedule.close()
 
