@@ -996,3 +996,106 @@ describe('squads from heroes', () => {
     ).toEqual(['Cyrus']);
   });
 });
+
+describe('the siege simulator with unsaved edits', () => {
+  /** Whether closing the tab, leaving the page or switching the alliance asks. */
+  const leavingAsks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+  const sendRosa = () => {
+    openRow('Strong');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Rosa team in waves 1–20' }), {
+      target: { value: 'c' },
+    });
+  };
+
+  it("asks before an officer's hand-made plan is left, until it is saved", async () => {
+    mock.role = 'officer';
+    show();
+    await screen.findByText('Predicted alliance score');
+    expect(leavingAsks()).toBe(false);
+    sendRosa();
+    expect(leavingAsks()).toBe(true);
+    fireEvent.click(screen.getByText('Save plan'));
+    await screen.findByText('Plan saved.');
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it('still asks about a changed burn guard once a button has replaced the plan', async () => {
+    mock.role = 'officer';
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.change(screen.getByRole('combobox', { name: "Don't burn" }), {
+      target: { value: '0.8' },
+    });
+    fireEvent.click(screen.getByText('Send nothing'));
+    expect(leavingAsks()).toBe(true);
+    fireEvent.click(screen.getByText('Save plan'));
+    await screen.findByText('Plan saved.');
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it('asks nothing of a member trying plans out, who has nothing to save', async () => {
+    show();
+    await screen.findByText('Predicted alliance score');
+    sendRosa();
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it('asks about members typed or imported, not about those the game filled in', async () => {
+    mock.role = 'officer';
+    mock.data = data({ members: [], updatedAt: null, source: null });
+    mock.game = [GAME_STRONG];
+    show();
+    await screen.findByText('Predicted alliance score');
+    expect(leavingAsks()).toBe(false);
+    fireEvent.click(screen.getByRole('tab', { name: 'Teams' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Team for Strong' }), {
+      target: { value: '1' },
+    });
+    expect(leavingAsks()).toBe(true);
+  });
+
+  it('asks about squads a member has typed for themselves', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    const heroes = await screen.findAllByRole('textbox', { name: 'Heroes' });
+    expect(leavingAsks()).toBe(false);
+    fireEvent.change(heroes[1] as HTMLElement, { target: { value: 'Rosa, Lucas' } });
+    fireEvent.blur(heroes[1] as HTMLElement);
+    expect(leavingAsks()).toBe(true);
+    fireEvent.click(screen.getByText('Save my squads'));
+    await screen.findByText(/Your squads are saved/);
+    await waitFor(() => expect(leavingAsks()).toBe(false));
+  });
+
+  // A field hands its text over only when it is left.
+  it('asks about text still being typed into a member of the officers', async () => {
+    mock.role = 'officer';
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
+    const cp = screen.getAllByRole('textbox', { name: 'CP' })[0] as HTMLInputElement;
+    const saved = cp.value;
+    fireEvent.change(cp, { target: { value: '9' } });
+    expect(leavingAsks()).toBe(true);
+    fireEvent.change(cp, { target: { value: saved } });
+    expect(leavingAsks()).toBe(false);
+    fireEvent.change(cp, { target: { value: '9' } });
+    fireEvent.blur(cp);
+    expect(leavingAsks()).toBe(true);
+  });
+
+  it('asks about text still being typed into their own squads', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    const heroes = (await screen.findAllByRole('textbox', { name: 'Heroes' }))[1] as HTMLElement;
+    fireEvent.change(heroes, { target: { value: 'Rosa, Luc' } });
+    expect(leavingAsks()).toBe(true);
+    // The form goes, and what was being typed with it.
+    fireEvent.click(screen.getByRole('tab', { name: 'Plan' }));
+    expect(leavingAsks()).toBe(false);
+  });
+});

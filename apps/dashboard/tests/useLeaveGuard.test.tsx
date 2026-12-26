@@ -10,6 +10,7 @@
 // to both: the question has to be asked on the first.
 import { cleanup, fireEvent, render, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { replaceHash } from '../src/lib/useHash';
 import { useLeaveGuard } from '../src/lib/useLeaveGuard';
 
 const ASK = 'Leave without saving?';
@@ -143,4 +144,52 @@ test('a modified click opens another tab and is left alone', () => {
   const { getByText } = render(<Editor />);
   fireEvent.click(getByText('All guides'), { ctrlKey: true });
   expect(confirm).not.toHaveBeenCalled();
+});
+
+// Some pages move their own tabs by address and keep the editor mounted under
+// them. Such a move loses nothing, so it is not asked about — and from then on
+// the editor's address is the new one.
+const TABS = (hash: string) => hash === EDITOR || hash === '#/guides/new/preview';
+
+test('a move the editor stays open through asks nothing and reaches the router', () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  renderHook(() => useLeaveGuard(true, ASK, TABS));
+  move('#/guides/new/preview');
+  expect(confirm).not.toHaveBeenCalled();
+  expect(routed).toEqual(['#/guides/new/preview', '#/guides/new/preview']);
+});
+
+test('a tab changed in place, with no popstate, reaches the router too', () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  renderHook(() => useLeaveGuard(true, ASK, TABS));
+  replaceHash('#/guides/new/preview');
+  replaceHash(EDITOR);
+  expect(confirm).not.toHaveBeenCalled();
+  expect(routed).toEqual(['#/guides/new/preview', EDITOR]);
+});
+
+test('a link to one of its own tabs asks nothing', () => {
+  function Editor() {
+    useLeaveGuard(true, ASK, TABS);
+    return <a href="#/guides/new/preview">Preview</a>;
+  }
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  const { getByText } = render(<Editor />);
+  fireEvent.click(getByText('Preview'));
+  expect(confirm).not.toHaveBeenCalled();
+});
+
+test('a move refused from another tab puts back that tab, not the first one', () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  renderHook(() => useLeaveGuard(true, ASK, TABS));
+  move('#/guides/new/preview');
+  routed = [];
+  move('#/guides');
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(window.location.hash).toBe('#/guides/new/preview');
+  expect(routed).toEqual([]);
+  // And its own tabs still work after the refusal.
+  move(EDITOR);
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(routed).toEqual([EDITOR, EDITOR]);
 });

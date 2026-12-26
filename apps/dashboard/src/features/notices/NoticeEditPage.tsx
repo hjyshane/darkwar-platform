@@ -62,6 +62,7 @@ export function toLocal(iso: string | null): string {
 
 /** Save or create, and say which notice it was. */
 export function useSaveNotice() {
+  const t = useT();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ draft, publish }: { draft: NoticeDraft; publish: boolean }) => {
@@ -91,12 +92,22 @@ export function useSaveNotice() {
         }
         return { ...draft, announcement_id: data.announcement_id, published_at: row.published_at };
       }
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('announcements')
         .update(row)
-        .eq('announcement_id', draft.announcement_id);
+        .eq('announcement_id', draft.announcement_id)
+        .select('announcement_id')
+        .maybeSingle();
       if (error) {
         throw new Error(error.message);
+      }
+      // Zero rows changed is not an error: see useSaveGuide.
+      if (data === null) {
+        throw new Error(
+          t(
+            'Not saved: this post was deleted, or it belongs to an alliance you are not viewing. Your text is still here.',
+          ),
+        );
       }
       return { ...draft, published_at: row.published_at };
     },

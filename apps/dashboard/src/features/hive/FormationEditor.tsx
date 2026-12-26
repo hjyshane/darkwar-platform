@@ -37,7 +37,9 @@ import {
 } from '../../lib/hiveFormation';
 import { rich, useT } from '../../lib/i18n';
 import { type Translate, english } from '../../lib/i18n/core';
+import { HIVE, HIVE_NEW } from '../../lib/route';
 import { shareCoordinate } from '../../lib/shareCoordinate';
+import { useLeaveGuard } from '../../lib/useLeaveGuard';
 import { EditorToolbar } from './EditorToolbar';
 import { ConflictBanner, Stamp } from './HiveStamp';
 import { MapKey, MapNav, type RankEntry, rankTally } from './MapControls';
@@ -440,6 +442,9 @@ function sameLayout(a: Map<string, DraftSlot>, b: Map<string, DraftSlot>): boole
   return true;
 }
 
+/** HivePage keeps this editor mounted, hidden, under every hive address. */
+const staysOpen = (hash: string) => HIVE.matches(hash) || hash === HIVE_NEW;
+
 /** Draw the shape, then fill it.
  *
  * TWO STEPS IN THAT ORDER, AND THE ORDER IS FORCED BY THE DATA. A tile has no
@@ -688,6 +693,7 @@ export function FormationEditor({
     slots.length > 0 &&
     slots.some((slot) => (assignments.get(slot.slotId) ?? null) !== slot.playerId);
   const unsaved = dirty || assignmentsDirty;
+  useLeaveGuard(unsaved, t('Leave without saving? What you changed here will be lost.'), staysOpen);
 
   /** The draft in the order it will be numbered.
    *
