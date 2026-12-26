@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import sqlite3
 import time
 import uuid
@@ -18,8 +17,8 @@ import httpx
 import typer
 from pydantic import ValidationError
 
+from dw_collector import disk_space, pipeline, registry
 from dw_collector import normalize as _normalize  # noqa: F401  (registers normalizers)
-from dw_collector import pipeline, registry
 from dw_collector.envfile import load_env_file
 from dw_collector.ingest import ServerFollower, _ingest_capture, _ready_captures
 from dw_collector.models import Observation
@@ -891,7 +890,6 @@ def _discard_capture(pcap: Path, *, wanted: bool) -> None:
 _MIN_KEEP_HOURS = 24.0
 #: How often the directory is swept and the disk looked at.
 _UPKEEP_SECONDS = 3600.0
-_LOW_DISK_BYTES = 20 * 1024**3
 
 
 def _drop_old_captures(directory: Path, done: Collection[str], keep_hours: float) -> int:
@@ -920,12 +918,10 @@ def _drop_old_captures(directory: Path, done: Collection[str], keep_hours: float
 
 
 def _warn_low_disk(directory: Path) -> None:
-    try:
-        free = shutil.disk_usage(directory).free
-    except OSError:
-        return
-    if free < _LOW_DISK_BYTES:
-        typer.echo(f"LOW DISK {free / 1024**3:.1f} GB free under {directory}", err=True)
+    low = disk_space.low(directory)
+    if low:
+        free = low["free_bytes"] / 1024**3
+        typer.echo(f"LOW DISK {free:.1f} GB free under {directory}", err=True)
 
 
 @app.command("ingest-dir")

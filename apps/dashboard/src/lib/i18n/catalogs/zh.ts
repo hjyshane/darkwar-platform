@@ -3281,6 +3281,9 @@ export const zh: Catalog = {
   'Automation stopped': '自动化已停止',
   'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
     '采集器电脑上的自动化已有半小时无法连接到游戏窗口，因此自动执行的工作全部停止。通常是 BlueStacks 窗口被关闭。持续期间每个采集器每天一条消息。',
+  'Collector disk nearly full': '采集器磁盘快满了',
+  'A collector’s PC has less than 20 GB free on the disk it writes to. When the disk is full, nothing more is collected there. One message a day for each collector while it lasts.':
+    '采集器电脑写入数据的磁盘剩余空间不足 20 GB。磁盘写满后，那台电脑就无法再采集。持续期间每个采集器每天一条消息。',
   'Refused rows': '被拒绝的行',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     '数据库中的某个定时任务或某个提醒检测器最近一次运行失败。每十分钟检查一次，每个任务每天一条消息。没有这条提醒，任务可能连续失败数周而网站上毫无迹象。',

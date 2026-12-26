@@ -3407,6 +3407,9 @@ export const es: Catalog = {
   'Automation stopped': 'Automatización detenida',
   'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
     'La automatización del PC de un recolector lleva media hora sin alcanzar su ventana del juego, así que no se está haciendo nada de lo automático. Normalmente la ventana de BlueStacks está cerrada. Un mensaje al día por recolector mientras dure.',
+  'Collector disk nearly full': 'Disco del recolector casi lleno',
+  'A collector’s PC has less than 20 GB free on the disk it writes to. When the disk is full, nothing more is collected there. One message a day for each collector while it lasts.':
+    'Al PC de un recolector le quedan menos de 20 GB libres en el disco donde escribe. Cuando se llena, allí ya no se recoge nada. Un mensaje al día por recolector mientras dure.',
   'Refused rows': 'Filas rechazadas',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     'Una tarea programada de la base de datos, o un detector de alertas, falló en su última ejecución. Se comprueba cada diez minutos, un mensaje al día por cada una. Sin esto, una tarea puede fallar durante semanas sin que el sitio lo muestre.',
