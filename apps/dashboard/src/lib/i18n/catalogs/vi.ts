@@ -2584,8 +2584,8 @@ export const vi: Catalog = {
     'Cho phép một nhân vật đăng nhập vào tài khoản này bằng cách quét QR trong Dark War, không cần mật khẩu. Chỉ bật cho nhân vật không ai khác chơi: ai mở được nhân vật đó trong trò chơi cũng sẽ mở được tài khoản này.',
   'Made with the game: it signs in with the game, always.':
     'Tạo bằng trò chơi: luôn đăng nhập bằng trò chơi.',
-  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
-    'Nhân vật chính của bạn được bật trừ khi bạn tắt: quét bằng nhân vật đó trong trò chơi sẽ đăng nhập vào đây.',
+  'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
+    'Nhân vật chính tự bật khi bạn liên kết khóa Gift Center của nó hoặc một sĩ quan phê duyệt; trước đó, hãy bật tại đây. Đã tắt thì vẫn tắt.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     'Với sĩ quan và quản trị viên, mọi nhân vật đều tắt, kể cả nhân vật chính, cho đến khi bạn bật tại đây.',
   'This account was made with the game: sign in with the game to open it.':

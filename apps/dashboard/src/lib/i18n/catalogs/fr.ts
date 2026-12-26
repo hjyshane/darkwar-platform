@@ -2626,8 +2626,8 @@ export const fr: Catalog = {
     "Permet à un personnage de se connecter à ce compte en scannant un QR dans Dark War, sans mot de passe. Ne l'activez que pour un personnage que personne d'autre ne joue : quiconque peut l'ouvrir dans le jeu pourra alors ouvrir ce compte.",
   'Made with the game: it signs in with the game, always.':
     'Créé avec le jeu : il se connecte toujours avec le jeu.',
-  'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
-    'Votre personnage principal est activé sauf si vous le désactivez : scanner avec lui dans le jeu vous connecte ici.',
+  'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
+    'Votre personnage principal s’active de lui-même dès que vous liez sa clé Gift Center ou qu’un officier l’approuve ; d’ici là, activez-le ici. Une fois désactivé, il le reste.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     "Pour les officiers et les administrateurs, tous les personnages sont désactivés, le principal aussi, jusqu'à ce que vous les activiez ici.",
   'This account was made with the game: sign in with the game to open it.':
