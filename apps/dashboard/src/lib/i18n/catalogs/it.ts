@@ -4080,5 +4080,6 @@ export const it: Catalog = {
   'Could not load your characters: {error}': 'Impossibile caricare i tuoi personaggi: {error}',
   'Your unsaved changes are not shown here.': 'Le modifiche non salvate non sono mostrate qui.',
   '[capture] View as': 'Vedi i passi di',
+  'Save first to make this plan live.': 'Salva prima per pubblicare questo piano.',
   '[capture] Next': 'Prossimo',
 };

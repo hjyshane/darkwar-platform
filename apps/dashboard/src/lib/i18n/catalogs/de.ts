@@ -4078,5 +4078,6 @@ export const de: Catalog = {
   'Your unsaved changes are not shown here.':
     'Deine nicht gespeicherten Änderungen werden hier nicht angezeigt.',
   '[capture] View as': 'Schritte ansehen von',
+  'Save first to make this plan live.': 'Speichere zuerst, um diesen Plan zu veröffentlichen.',
   '[capture] Next': 'Als Nächstes',
 };

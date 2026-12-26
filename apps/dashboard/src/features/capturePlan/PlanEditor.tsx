@@ -48,6 +48,10 @@ export function PlanEditor({
     () => (roster.data ? new Set(roster.data.map((member) => member.playerId)) : null),
     [roster.data],
   );
+  // Kept after somebody leaves the roster: one placed since the last save is
+  // named by nothing else when the notice says they are gone.
+  const seen = useRef(new Map<string, string | null>());
+  for (const member of roster.data ?? []) seen.current.set(member.playerId, member.name);
   const planDraft = usePlanDraft({
     planId: plan.planId,
     detail: detail.data,
@@ -115,9 +119,7 @@ export function PlanEditor({
   }
 
   const nameOf = (playerId: string) =>
-    roster.data?.find((member) => member.playerId === playerId)?.name ??
-    detail.data?.names.get(playerId) ??
-    '?';
+    seen.current.get(playerId) ?? detail.data?.names.get(playerId) ?? '?';
 
   /** The open step keeps being looked at when it changes day. */
   const shift = (siteId: number, by: -1 | 1) => {

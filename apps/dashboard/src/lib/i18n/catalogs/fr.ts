@@ -4091,5 +4091,6 @@ export const fr: Catalog = {
   'Your unsaved changes are not shown here.':
     'Vos modifications non enregistrées ne sont pas affichées ici.',
   '[capture] View as': 'Voir les étapes de',
+  'Save first to make this plan live.': 'Enregistrez d’abord pour mettre ce plan en ligne.',
   '[capture] Next': 'Prochain',
 };

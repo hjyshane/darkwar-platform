@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // The page shell and the plan bar: what each reader sees, and that the buttons
 // reach the right write. The writes themselves are pinned in data.test.ts.
 import {
@@ -131,6 +131,29 @@ describe('CapturePlanPage for a planner', () => {
     const [source, name] = mocks.copyPlan.mock.calls[0] ?? [];
     expect(source.steps[0].people).toEqual(['p1']);
     expect(name).toBe('Opening (copy)');
+  });
+
+  it('re-reads the roster when a copy is refused', async () => {
+    mocks.copyPlan.mockRejectedValue(new Error('only a member on the roster now can be placed'));
+    const view = show();
+    const reread = vi.spyOn(view.client, 'invalidateQueries');
+    fireEvent.click(button('Copy plan'));
+    await waitFor(() => expect(reread).toHaveBeenCalledWith({ queryKey: ['hive', 'members'] }));
+  });
+
+  it('will not make a plan live over unsaved edits, and says why', () => {
+    const why = 'Save first to make this plan live.';
+    show();
+    fireEvent.change(screen.getByLabelText('Plan'), { target: { value: 'two' } });
+    expect(screen.queryByText(why)).toBeNull();
+    expect(button('Make live').getAttribute('aria-describedby')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Plan name'), { target: { value: 'Edited' } });
+    expect(button('Make live').disabled).toBe(true);
+    const described = button('Make live').getAttribute('aria-describedby') ?? '';
+    expect(document.getElementById(described)?.textContent).toBe(why);
+    fireEvent.click(button('Undo'));
+    expect(button('Make live').disabled).toBe(false);
+    expect(screen.queryByText(why)).toBeNull();
   });
 
   it('makes the chosen plan live, and not the one that already is', async () => {

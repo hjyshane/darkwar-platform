@@ -4011,5 +4011,6 @@ export const ko: Catalog = {
   'Could not load your characters: {error}': '내 캐릭터를 불러오지 못했어요: {error}',
   'Your unsaved changes are not shown here.': '저장하지 않은 변경 사항은 여기에 보이지 않아요.',
   '[capture] View as': '이 멤버의 단계 보기',
+  'Save first to make this plan live.': '이 계획을 확정해서 공개하려면 먼저 저장하세요.',
   '[capture] Next': '다음 차례',
 };

@@ -4040,5 +4040,6 @@ export const tr: Catalog = {
   'Could not load your characters: {error}': 'Karakterlerin yüklenemedi: {error}',
   'Your unsaved changes are not shown here.': 'Kaydedilmemiş değişikliklerin burada gösterilmiyor.',
   '[capture] View as': 'Adımları gösterilen üye',
+  'Save first to make this plan live.': 'Bu planı yayına almak için önce kaydedin.',
   '[capture] Next': 'Sıradaki',
 };

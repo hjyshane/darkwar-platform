@@ -2,7 +2,7 @@
 // deleting and restoring one.
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n';
 import type { Season } from '../../lib/seasons';
 import { useAssignableMembers } from '../hive/hiveFormations';
@@ -112,7 +112,11 @@ export function PlanBar({
         t('{name} (copy)', { name: from.name }),
       ),
     onSuccess: (planId, from) => open(planId, from.agreed),
-    onError: refresh,
+    // The refusal may be about somebody who left since the roster was read.
+    onError: () => {
+      queryClient.invalidateQueries({ queryKey: ['hive', 'members'] });
+      return refresh();
+    },
   });
   const live = useMutation({ mutationFn: makeLive, onSettled: refresh });
   const remove = useMutation({
@@ -132,6 +136,9 @@ export function PlanBar({
     onSuccess: (_, from) => open(from.planId, from.agreed),
     onError: refresh,
   });
+  // Publishing sends what is saved, not what is on screen.
+  const saveFirst = unsaved && !gone && plan !== null && !plan.isLive;
+  const saveFirstId = useId();
   const failures = Object.entries({ create, copy, live, remove, restore });
   const opening = create.isPending || copy.isPending || restore.isPending;
 
@@ -173,7 +180,8 @@ export function PlanBar({
               {t('Copy plan')}
             </button>
             <button
-              disabled={gone || plan.isLive || live.isPending}
+              aria-describedby={saveFirst ? saveFirstId : undefined}
+              disabled={gone || plan.isLive || unsaved || live.isPending}
               onClick={() => live.mutate(plan.planId)}
               type="button"
             >
@@ -203,6 +211,11 @@ export function PlanBar({
               </button>
             )}
           </div>
+          {saveFirst && (
+            <p className="subtle" id={saveFirstId}>
+              {t('Save first to make this plan live.')}
+            </p>
+          )}
           <p className="subtle">
             {plan.isLive
               ? t('Live — members are reading this plan.')

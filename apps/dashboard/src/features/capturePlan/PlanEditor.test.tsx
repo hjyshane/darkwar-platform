@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlanDeletedError, StaleSaveError } from '../hive/hiveSafety';
 // The editor: what a planner's taps and buttons do to the draft, and what
 // reaches savePlan. The draft edits and checks have their own tests.
@@ -21,6 +21,7 @@ import {
   tap,
   unsavedNow,
 } from './PlanEditor.kit';
+import { type Draft, payloadOf } from './draft';
 
 beforeEach(reset);
 afterEach(cleanup);
@@ -224,6 +225,68 @@ describe('PlanEditor and people who left', () => {
     expect(screen.queryByText(departed)).toBeNull();
     expect(unsavedNow(view)).toBe(false);
     expect(rows()?.[0]).toContain('Old Hand');
+  });
+});
+
+describe('PlanEditor when somebody leaves mid-edit', () => {
+  /** As the server and the roster query do: the next re-read is without Kim. */
+  function kimLeaves(view: ReturnType<typeof show>) {
+    mocks.savePlan.mockRejectedValueOnce(
+      new Error('only a member on the roster now can be placed (player p2)'),
+    );
+    vi.spyOn(view.client, 'invalidateQueries').mockImplementation(async (filters) => {
+      if (filters?.queryKey?.[0] !== 'hive') return;
+      mocks.roster = {
+        data: mocks.roster.data?.filter((m) => m.playerId !== 'p2'),
+        error: null,
+      };
+      view.again();
+    });
+  }
+  const left = 'No longer in the alliance, so they are taken off when you save: Kim';
+  const sent = (call: number) => payloadOf(mocks.savePlan.mock.calls[call]?.[2] as Draft);
+
+  it.each([
+    ['was already on a step', ['p2'], false],
+    ['was put in a group in this edit', [], true],
+  ])('names a member who %s, and saves the rest', async (_, people, grouped) => {
+    loaded(detailOf([step(FIRST, { people })]));
+    const view = show({ tab: 'groups' });
+    kimLeaves(view);
+    if (grouped) {
+      fireEvent.change(screen.getByLabelText('Group of Kim'), { target: { value: 'A' } });
+    }
+    fireEvent.change(screen.getByLabelText('Plan name'), { target: { value: 'Edited' } });
+    press('Save');
+    expect(await screen.findByText(left)).toBeTruthy();
+    await waitFor(() => expect(button('Save').disabled).toBe(false));
+    press('Save');
+    await waitFor(() => expect(mocks.savePlan).toHaveBeenCalledTimes(2));
+    expect(mocks.savePlan.mock.calls[1]?.[2].name).toBe('Edited');
+    expect(sent(1).steps.map((s) => [s.site_id, s.people])).toEqual([[FIRST, []]]);
+    expect(sent(1).members).toEqual([]);
+    // Nobody is left to take off once it has landed.
+    await waitFor(() => expect(screen.queryByText(left)).toBeNull());
+  });
+});
+
+describe('PlanEditor and a newer version, with somebody gone from the plan', () => {
+  const theirs = 'Somebody else saved this plan while you were editing it.';
+
+  it.each([
+    ['nothing was done', false],
+    ['the drop was saved', true],
+  ])('takes it without a word when %s', async (_, saving) => {
+    loaded(detailOf([step(FIRST, { people: ['gone'] })]));
+    const view = show();
+    if (saving) {
+      press('Save');
+      await waitFor(() => expect(unsavedNow(view)).toBe(false));
+    }
+    loaded(detailOf([step(FIRST), step(SECOND)], 3));
+    view.again();
+    expect(screen.queryByText(theirs)).toBeNull();
+    expect(rows()).toHaveLength(2);
   });
 });
 

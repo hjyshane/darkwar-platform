@@ -42,21 +42,25 @@ export function usePlanDraft({
   const save = useMutation({
     mutationFn: (sent: { version: number; draft: Draft }) =>
       savePlan(planId, sent.version, sent.draft),
-    // `draft` is left alone: it may have been edited while the save was away.
+    // `draft` may have been edited while the save was away, so it keeps those
+    // edits and only loses whoever has left, as what was sent did.
     onSuccess: (version, sent) =>
-      setEdit((was) => was && { ...was, version, saved: sent.draft, undo: [], typing: false }),
+      setEdit(
+        (was) =>
+          was && {
+            ...was,
+            version,
+            draft: draftFrom(was.draft, roster).draft,
+            saved: sent.draft,
+            undo: [],
+            typing: false,
+          },
+      ),
+    // A refusal may be about somebody who has left since the roster was read;
+    // nothing else would read it again.
+    onError: () => queryClient.invalidateQueries({ queryKey: ['hive', 'members'] }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['capturePlan'] }),
   });
-
-  // A newer version is taken only when no edit of this reader's would be lost.
-  const edited = !readOnly && edit !== null && isUnsaved(edit.draft, edit.saved);
-  const status =
-    edit && detail
-      ? draftStatus({ unsaved: edited, baseVersion: edit.version, boardVersion: detail.version })
-      : 'current';
-  if (detail && (edit === null || (status === 'behind' && !save.isPending))) {
-    setEdit(opened(detail));
-  }
 
   // Only an editor drops people who left: a reader sees the plan as saved.
   const roster = readOnly ? null : rosterIds;
@@ -68,6 +72,21 @@ export function usePlanDraft({
     [steps, groupOf, roster],
   );
   const draft: Draft | null = edit && kept ? { ...edit.draft, ...kept } : null;
+
+  // A newer version is taken only when no edit of this reader's would be lost.
+  // Somebody who left is not an edit, so both sides are compared without them.
+  const edited =
+    !readOnly &&
+    edit !== null &&
+    draft !== null &&
+    isUnsaved(draft, draftFrom(edit.saved, roster).draft);
+  const status =
+    edit && detail
+      ? draftStatus({ unsaved: edited, baseVersion: edit.version, boardVersion: detail.version })
+      : 'current';
+  if (detail && (edit === null || (status === 'behind' && !save.isPending))) {
+    setEdit(opened(detail));
+  }
 
   // Every edit works from the newest state, not from the last render's: a save
   // may have landed since, and writing over it would put the old version back.
@@ -86,12 +105,17 @@ export function usePlanDraft({
       return { ...was, draft: changed, undo, typing };
     });
 
+  // Whoever left, whether they were saved in the plan or placed since.
+  const dropped = edit
+    ? [...new Set([edit.saved, edit.draft].flatMap((d) => draftFrom(d, roster).dropped))]
+    : [];
+
   return {
     draft,
     /** Changes with every edit, so a new edit can be told from an old one. */
     revision: edit?.draft ?? null,
     savedSeasonId: edit?.saved.seasonId ?? null,
-    dropped: edit ? draftFrom(edit.saved, roster).dropped : [],
+    dropped,
     version: edit?.version ?? 0,
     unsaved: !readOnly && draft !== null && edit !== null && isUnsaved(draft, edit.saved),
     conflict: status === 'conflict' && !save.isPending,

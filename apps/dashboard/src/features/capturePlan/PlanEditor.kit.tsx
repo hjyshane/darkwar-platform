@@ -99,7 +99,7 @@ export function show(first: Partial<ComponentProps<typeof PlanEditor>> = {}) {
     props = { ...props, ...more };
     view.rerender(editor());
   };
-  return { ...view, onUnsaved, again };
+  return { ...view, client, onUnsaved, again };
 }
 
 export const tap = (view: ReturnType<typeof show>, siteId: number) => {
