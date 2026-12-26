@@ -159,7 +159,7 @@ function mapCard() {
       <div class="faint-t" style="margin-top:.35rem">${esc(fill('{bases} bases · {alliances} alliances', { bases: '1,284', alliances: 96 }))}</div>
     </div>`;
   const search = `<div class="screen grow">
-      <div class="search-in">${ICON.search}<i>${esc(label('Player, alliance or X:Y'))}</i></div>
+      <div class="search-in">${ICON.search}<i>${esc(label('Player, alliance, UID or X:Y'))}</i></div>
       <div class="tabs" style="margin:.55rem 0 0;border:0"><span class="tab-on">${esc(label('All'))}</span><span>${esc(label('Shield'))}</span><span>${esc(label('No shield'))}</span></div>
     </div>`;
   const base = `<div class="screen map-box">${mapDots()}${tap}</div>${ICON.arrow}

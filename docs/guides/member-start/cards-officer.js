@@ -46,7 +46,7 @@ function hiveShapeCard() {
       <div class="flds">
         ${selectBox('Server', '580')}
         <div class="fld"><span class="fl">${esc(label('Name'))}</span><span class="text-in">${esc(TO.formationName)}</span></div>
-        ${inputBox('Anchor x', '512')}${inputBox('y', '300')}
+        ${inputBox('Frankie x', '512')}${inputBox('y', '300')}
       </div>
       <span class="s-btn hl" style="margin-top:.5rem">${esc(fill('Create on server {server}', { server: 580 }))}${tap}</span>
     </div>`;

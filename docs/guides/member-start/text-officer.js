@@ -10,7 +10,7 @@ window.GUIDE_TEXT_OFFICER = {
     c1: {
       title: 'Hive: draw the formation',
       sub: 'Officers with hive access draw where every base goes. Members see only the finished plan and their own tile.',
-      s1: 'Menu › [[Hive]] › [[New formation]]. Pick the [[Server]], give it a [[Name]] and type the anchor: the tile the whole formation is measured from.',
+      s1: 'Menu › [[Hive]] › [[New formation]]. Pick the [[Server]], give it a [[Name]] and type Frankie’s position: the tile the whole formation is measured from.',
       s2: 'Officers get three tabs. [[Plan]] is what members see. Draw on [[Draw the shape]]; hand out tiles on [[Who goes where]].',
       s3: 'Click free ground to put down a 3x3 member base; click a base to take it away. Drag with [[Fill an area]], [[Draw a boundary]], [[Erase an area]] or [[Select]]. [[Shapes to stamp]] puts down a saved shape.',
       s4: 'Drag the bright anchor square to move everything at once. Nothing is written until [[Save the shape]]; [[Discard changes]] throws the edit away.',
@@ -51,7 +51,7 @@ window.GUIDE_TEXT_OFFICER = {
     c1: {
       title: 'Hive: die Formation zeichnen',
       sub: 'Offiziere mit Hive-Zugriff zeichnen, wo jede Basis steht. Mitglieder sehen nur den fertigen Plan und ihr eigenes Feld.',
-      s1: 'Menü › [[Hive]] › [[New formation]]. Wähle den [[Server]], gib einen [[Name]] ein und trag den Anker ein: das Feld, von dem aus die ganze Formation gemessen wird.',
+      s1: 'Menü › [[Hive]] › [[New formation]]. Wähle den [[Server]], gib einen [[Name]] ein und trag Frankies Position ein: das Feld, von dem aus die ganze Formation gemessen wird.',
       s2: 'Offiziere haben drei Tabs. [[Plan]] sehen die Mitglieder. Gezeichnet wird unter [[Draw the shape]], verteilt unter [[Who goes where]].',
       s3: 'Ein Klick auf freien Boden setzt eine 3x3-Mitgliederbasis, ein Klick auf eine Basis nimmt sie weg. Ziehen mit [[Fill an area]], [[Draw a boundary]], [[Erase an area]] oder [[Select]]. [[Shapes to stamp]] setzt eine gespeicherte Form.',
       s4: 'Zieh das helle Ankerfeld, um alles auf einmal zu verschieben. Gespeichert wird erst mit [[Save the shape]]; [[Discard changes]] verwirft die Bearbeitung.',
@@ -92,7 +92,7 @@ window.GUIDE_TEXT_OFFICER = {
     c1: {
       title: 'Hive: dibuja la formación',
       sub: 'Los oficiales con acceso a Hive dibujan dónde va cada base. Los miembros solo ven el plan terminado y su propia casilla.',
-      s1: 'Menú › [[Hive]] › [[New formation]]. Elige el [[Server]], ponle un [[Name]] y escribe el ancla: la casilla desde la que se mide toda la formación.',
+      s1: 'Menú › [[Hive]] › [[New formation]]. Elige el [[Server]], ponle un [[Name]] y escribe la posición de Frankie: la casilla desde la que se mide toda la formación.',
       s2: 'Los oficiales tienen tres pestañas. [[Plan]] es lo que ven los miembros. Dibuja en [[Draw the shape]] y reparte casillas en [[Who goes where]].',
       s3: 'Haz clic en terreno libre para poner una base de miembro de 3x3; clic en una base para quitarla. Arrastra con [[Fill an area]], [[Draw a boundary]], [[Erase an area]] o [[Select]]. [[Shapes to stamp]] pone una forma guardada.',
       s4: 'Arrastra el cuadro brillante del ancla para mover todo a la vez. Nada se guarda hasta [[Save the shape]]; [[Discard changes]] descarta la edición.',
@@ -133,7 +133,7 @@ window.GUIDE_TEXT_OFFICER = {
     c1: {
       title: 'Hive : dessiner la formation',
       sub: 'Les officiers ayant l’accès Hive dessinent la place de chaque base. Les membres ne voient que le plan fini et leur propre case.',
-      s1: 'Menu › [[Hive]] › [[New formation]]. Choisissez le [[Server]], donnez un [[Name]] et saisissez l’ancre : la case à partir de laquelle toute la formation est mesurée.',
+      s1: 'Menu › [[Hive]] › [[New formation]]. Choisissez le [[Server]], donnez un [[Name]] et saisissez la position de Frankie : la case à partir de laquelle toute la formation est mesurée.',
       s2: 'Les officiers ont trois onglets. [[Plan]] est ce que voient les membres. Dessinez dans [[Draw the shape]] ; attribuez les cases dans [[Who goes where]].',
       s3: 'Un clic sur un terrain libre pose une base de membre 3x3 ; un clic sur une base la retire. Faites glisser avec [[Fill an area]], [[Draw a boundary]], [[Erase an area]] ou [[Select]]. [[Shapes to stamp]] pose une forme enregistrée.',
       s4: 'Faites glisser le carré lumineux de l’ancre pour tout déplacer d’un coup. Rien n’est écrit avant [[Save the shape]] ; [[Discard changes]] annule la modification.',
@@ -174,7 +174,7 @@ window.GUIDE_TEXT_OFFICER = {
     c1: {
       title: 'Hive: disegna la formazione',
       sub: 'Gli ufficiali con accesso Hive disegnano dove va ogni base. I membri vedono solo il piano finito e la propria casella.',
-      s1: 'Menu › [[Hive]] › [[New formation]]. Scegli il [[Server]], dai un [[Name]] e scrivi l’ancora: la casella da cui si misura tutta la formazione.',
+      s1: 'Menu › [[Hive]] › [[New formation]]. Scegli il [[Server]], dai un [[Name]] e scrivi la posizione di Frankie: la casella da cui si misura tutta la formazione.',
       s2: 'Gli ufficiali hanno tre schede. [[Plan]] è ciò che vedono i membri. Disegna in [[Draw the shape]]; assegna le caselle in [[Who goes where]].',
       s3: 'Clic su terreno libero per mettere una base membro 3x3; clic su una base per toglierla. Trascina con [[Fill an area]], [[Draw a boundary]], [[Erase an area]] o [[Select]]. [[Shapes to stamp]] mette una forma salvata.',
       s4: 'Trascina il quadrato luminoso dell’ancora per spostare tutto insieme. Niente viene salvato prima di [[Save the shape]]; [[Discard changes]] butta via la modifica.',
@@ -215,7 +215,7 @@ window.GUIDE_TEXT_OFFICER = {
     c1: {
       title: 'Hive: 포메이션 그리기',
       sub: 'Hive 권한이 있는 운영진이 기지마다 자리를 그려요. 멤버는 완성된 계획과 자기 타일만 봐요.',
-      s1: '메뉴 › [[Hive]] › [[New formation]]. [[Server]]를 고르고 [[Name]]을 정한 뒤 앵커를 입력하세요. 포메이션 전체의 기준이 되는 타일이에요.',
+      s1: '메뉴 › [[Hive]] › [[New formation]]. [[Server]]를 고르고 [[Name]]을 정한 뒤 Frankie 위치를 입력하세요. 포메이션 전체의 기준이 되는 타일이에요.',
       s2: '운영진에게는 탭이 세 개 있어요. [[Plan]]은 멤버가 보는 화면이에요. [[Draw the shape]]에서 그리고, [[Who goes where]]에서 타일을 나눠요.',
       s3: '빈 땅을 클릭하면 3x3 멤버 기지가 놓이고, 기지를 클릭하면 없어져요. 드래그 도구: [[Fill an area]], [[Draw a boundary]], [[Erase an area]], [[Select]]. [[Shapes to stamp]]에서 저장된 모양을 골라 찍어요.',
       s4: '밝은 앵커 칸을 드래그하면 전체가 한꺼번에 움직여요. [[Save the shape]]을 누르기 전엔 저장되지 않아요. [[Discard changes]]는 편집을 버려요.',
@@ -256,7 +256,7 @@ window.GUIDE_TEXT_OFFICER = {
     c1: {
       title: 'Hive: dizilimi çiz',
       sub: 'Hive erişimi olan subaylar her üssün yerini çizer. Üyeler yalnızca bitmiş planı ve kendi yerlerini görür.',
-      s1: 'Menü › [[Hive]] › [[New formation]]. [[Server]] seç, bir [[Name]] ver ve çapayı yaz: tüm dizilimin ölçüldüğü yer.',
+      s1: 'Menü › [[Hive]] › [[New formation]]. [[Server]] seç, bir [[Name]] ver ve Frankie’nin konumunu yaz: tüm dizilimin ölçüldüğü yer.',
       s2: 'Subaylarda üç sekme var. [[Plan]] üyelerin gördüğüdür. [[Draw the shape]] sekmesinde çiz, [[Who goes where]] sekmesinde yerleri dağıt.',
       s3: 'Boş zemine tıklamak 3x3 üye üssü koyar, bir üsse tıklamak onu kaldırır. [[Fill an area]], [[Draw a boundary]], [[Erase an area]] veya [[Select]] ile sürükle. [[Shapes to stamp]] kayıtlı bir şekli koyar.',
       s4: 'Her şeyi birden taşımak için parlak çapa karesini sürükle. [[Save the shape]] demeden hiçbir şey yazılmaz; [[Discard changes]] düzenlemeyi atar.',
@@ -297,7 +297,7 @@ window.GUIDE_TEXT_OFFICER = {
     c1: {
       title: 'Hive: vẽ bố cục',
       sub: 'Sĩ quan có quyền Hive vẽ chỗ đặt từng căn cứ. Thành viên chỉ thấy kế hoạch đã xong và ô của chính mình.',
-      s1: 'Menu › [[Hive]] › [[New formation]]. Chọn [[Server]], đặt [[Name]] và nhập điểm neo: ô mà cả bố cục được đo từ đó.',
+      s1: 'Menu › [[Hive]] › [[New formation]]. Chọn [[Server]], đặt [[Name]] và nhập vị trí Frankie: ô mà cả bố cục được đo từ đó.',
       s2: 'Sĩ quan có ba tab. [[Plan]] là thứ thành viên thấy. Vẽ ở [[Draw the shape]]; chia ô ở [[Who goes where]].',
       s3: 'Bấm vào đất trống để đặt căn cứ thành viên 3x3; bấm vào căn cứ để gỡ. Kéo bằng [[Fill an area]], [[Draw a boundary]], [[Erase an area]] hoặc [[Select]]. [[Shapes to stamp]] đặt một hình đã lưu.',
       s4: 'Kéo ô neo sáng để di chuyển tất cả cùng lúc. Chưa bấm [[Save the shape]] thì chưa có gì được lưu; [[Discard changes]] bỏ phần sửa.',
@@ -338,7 +338,7 @@ window.GUIDE_TEXT_OFFICER = {
     c1: {
       title: 'Hive：绘制布局',
       sub: '有 Hive 权限的官员画出每座基地的位置。成员只看到完成的规划和自己的地块。',
-      s1: '菜单 › [[Hive]] › [[New formation]]。选好 [[Server]]，填上 [[Name]]，再输入锚点：整个布局以这个地块为基准。',
+      s1: '菜单 › [[Hive]] › [[New formation]]。选好 [[Server]]，填上 [[Name]]，再输入 Frankie 的位置：整个布局以这个地块为基准。',
       s2: '官员有三个标签页。[[Plan]] 是成员看到的。在 [[Draw the shape]] 里画，在 [[Who goes where]] 里分配地块。',
       s3: '点空地放下一座 3x3 成员基地，点基地将其移除。用 [[Fill an area]]、[[Draw a boundary]]、[[Erase an area]] 或 [[Select]] 拖动框选。[[Shapes to stamp]] 放下已保存的形状。',
       s4: '拖动亮色锚点方块可整体移动。按 [[Save the shape]] 之前什么都不会保存；[[Discard changes]] 放弃这次编辑。',
