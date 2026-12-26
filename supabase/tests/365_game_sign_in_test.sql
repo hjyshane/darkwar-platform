@@ -246,6 +246,15 @@ select is(
   'expired', 'a ticket older than its QR signs nobody in');
 
 -- -------------------------------------------------------- the owner's switch
+-- F claimed with the character's key: a picked character alone cannot be turned on (0453).
+insert into public.gift_player_keys (alliance_id, game_uid, player_uuid, added_by)
+values ('00000000-0000-4000-8000-000000365a01', 9365000000000005, gen_random_uuid(),
+        '00000000-0000-4000-8000-000000365d02');
+insert into public.gift_codes (code, status) values ('KEYS365', 'working');
+insert into public.gift_code_claims (code_id, alliance_id, game_uid, status, started_at)
+select c.code_id, k.alliance_id, k.game_uid, 'done', k.updated_at + interval '1 minute'
+  from public.gift_player_keys k cross join public.gift_codes c
+ where c.code = 'KEYS365' and k.game_uid = 9365000000000005;
 set local role authenticated;
 select pg_temp.act_as('00000000-0000-4000-8000-000000365d02');
 select lives_ok($$ select public.set_game_sign_in(9365000000000005, true) $$,
