@@ -22,6 +22,9 @@ const mocks = vi.hoisted(() => ({
   roster: { data: [] as unknown[] | undefined, error: null as Error | null },
 }));
 
+vi.mock('./ragnarokSites.json', async (original) =>
+  (await import('./fewSites.kit')).fewSites(await original()),
+);
 vi.mock('./data', async (original) => ({
   ...(await original<typeof import('./data')>()),
   usePlans: () => mocks.plans,
