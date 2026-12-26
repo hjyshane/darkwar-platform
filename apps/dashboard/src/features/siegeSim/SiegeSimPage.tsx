@@ -248,7 +248,7 @@ export function SiegeSimPage() {
       key={`${allianceId}:${data.updatedAt ?? 'empty'}:${fromGame ? 'game' : 'saved'}`}
       mayEdit={mayEdit}
       mine={mineQuery.data ?? []}
-      onOwnSaved={() => void queryClient.invalidateQueries({ queryKey: ['siege-own'] })}
+      onOwnSaved={() => queryClient.invalidateQueries({ queryKey: ['siege-own'] })}
       onSaved={() => void queryClient.invalidateQueries({ queryKey: ['siege-sim'] })}
       own={ownQuery.data ?? []}
       scores={scoresQuery.data?.byUid ?? null}
@@ -285,7 +285,8 @@ function SiegeSim({
   mayEdit: boolean;
   /** The characters the signed-in account is. */
   mine: MyPlayer[];
-  onOwnSaved: () => void;
+  /** Settles once the own squads have been read again. */
+  onOwnSaved: () => Promise<void>;
   onSaved: () => void;
   /** Members' own siege squads (0390), laid over the saved members. */
   own: OwnEntry[];
@@ -328,17 +329,23 @@ function SiegeSim({
   const officerEdits =
     mayEdit &&
     (planByHand || guardByHand || modelDirty || (membersDirty && baseMembers !== filledIn));
-  const [ownEdits, setOwnEdits] = useState(false);
+  /** Whose own squads are edited and not saved. */
+  const [ownEdits, setOwnEdits] = useState<string | null>(null);
   // Text still in a field that has not handed it over: closing the tab or going
   // Back leaves no field, so nothing else here knows of it.
   const [typing, setTyping] = useState(false);
   // One guard for the page: two at once would ask twice.
-  useLeaveGuard(
-    officerEdits || ownEdits || typing,
-    t('Leave without saving? What you changed here will be lost.'),
-  );
+  const question = t('Leave without saving? What you changed here will be lost.');
+  useLeaveGuard(officerEdits || ownEdits !== null || typing, question);
   const [guard, setGuard] = useState(data.params.guard);
   const [view, setView] = useState<View>('plan');
+  // The own squads are kept by the form under "My best" and go with it; what an
+  // officer changed is kept by the page, under every tab. Text still being typed
+  // goes with its field on any tab: a tap elsewhere need not leave the field.
+  const mayCloseTab = () => (ownEdits === null && !typing) || window.confirm(question);
+  // How often each character's own squads were replaced from outside their form,
+  // which then starts over.
+  const [ownRounds, setOwnRounds] = useState<Readonly<Record<string, number>>>({});
   const [busy, setBusy] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   // Teams (0394): with any set, the searches keep each member's squads in
@@ -356,6 +363,10 @@ function SiegeSim({
   const live = members.filter((m) => m.gFull !== null);
 
   const run = async (next: Preset) => {
+    // Any of these replaces the plan. One nobody may save is nobody's loss.
+    if (mayEdit && planByHand && !window.confirm(question)) {
+      return;
+    }
     setMessage(null);
     setPlanByHand(false);
     if (next === 'none') {
@@ -391,8 +402,9 @@ function SiegeSim({
   // Saving reloads the row, which remounts this screen from it: anything not
   // in the save is lost. So unsaved member edits always go with the plan, and
   // the plan on screen (built against these members) goes with the members.
+  // A member's own squads are saved by their own button, so those are asked about.
   const save = async () => {
-    if (allianceId === null) {
+    if (allianceId === null || !mayCloseTab()) {
       return;
     }
     setMessage(null);
@@ -532,6 +544,7 @@ function SiegeSim({
                 setBaseMembers(next);
                 setMembersDirty(true);
                 setPlan({});
+                setPlanByHand(false);
                 setPreset('none');
                 // The page fills in once members exist; open it where they
                 // can be checked and saved.
@@ -648,7 +661,11 @@ function SiegeSim({
               { id: 'notice', label: t('Notice') },
             ]}
             label={t('Siege simulator')}
-            onChange={setView}
+            onChange={(next) => {
+              if (next !== view && mayCloseTab()) {
+                setView(next);
+              }
+            }}
             value={view}
           />
 
@@ -671,9 +688,11 @@ function SiegeSim({
           {view === 'me' && ownable.length > 0 && (
             <OwnSquads
               allianceId={allianceId}
+              mayDrop={mayCloseTab}
               mine={ownable}
               onEdits={setOwnEdits}
-              onSaved={onOwnSaved}
+              onSaved={() => void onOwnSaved()}
+              rounds={ownRounds}
               onTyping={setTyping}
             />
           )}
@@ -685,6 +704,9 @@ function SiegeSim({
               onWho={setChosen}
               who={who?.id ?? ''}
               onApply={(next) => {
+                if (!mayCloseTab()) {
+                  return;
+                }
                 setPlan(next);
                 editedByHand();
                 setView('plan');
@@ -704,10 +726,16 @@ function SiegeSim({
                 allianceId === null || whoPlayer === undefined
                   ? null
                   : async (next, nextPlan) => {
+                      // Once saved, the form above starts over from these.
+                      if ((ownEdits === whoPlayer || typing) && !window.confirm(question)) {
+                        return false;
+                      }
                       await saveOwnSquads(allianceId, whoPlayer, next);
                       setPlan(nextPlan);
                       editedByHand();
-                      onOwnSaved();
+                      await onOwnSaved();
+                      setOwnRounds((r) => ({ ...r, [whoPlayer]: (r[whoPlayer] ?? 0) + 1 }));
+                      return true;
                     }
               }
               params={params}
@@ -760,6 +788,7 @@ function SiegeSim({
                     setBaseMembers(next);
                     setMembersDirty(true);
                     setPlan({});
+                    setPlanByHand(false);
                     setPreset('none');
                   }}
                   onTyping={setTyping}
@@ -1758,17 +1787,24 @@ const MAX_OWN_SQUADS = 5;
  * siege one, so they put in their own and every plan uses it for them. */
 function OwnSquads({
   allianceId,
+  mayDrop,
   mine,
   onEdits,
   onSaved,
   onTyping,
+  rounds,
 }: {
   allianceId: string | null;
+  /** Asks, when something here is unsaved, whether it may go. */
+  mayDrop: () => boolean;
   mine: { playerId: string; member: Member }[];
-  /** Whether the form holds edits not saved yet. */
-  onEdits: (unsaved: boolean) => void;
+  /** Whose edits the form holds and has not saved; null for none. */
+  onEdits: (playerId: string | null) => void;
   onSaved: () => void;
   onTyping: (typing: boolean) => void;
+  /** By character, changes when the squads were replaced from outside the form:
+   * the day they were saved, below, does not on the second save of a day. */
+  rounds: Readonly<Record<string, number>>;
 }) {
   const t = useT();
   const [who, setWho] = useState(mine[0]?.playerId ?? '');
@@ -1790,6 +1826,9 @@ function OwnSquads({
           <select
             aria-label={t('Character')}
             onChange={(e) => {
+              if (!mayDrop()) {
+                return;
+              }
               setWho(e.target.value);
               setMessage(null);
             }}
@@ -1805,7 +1844,8 @@ function OwnSquads({
       )}
       <OwnSquadsForm
         allianceId={allianceId}
-        key={`${chosen.playerId}:${chosen.member.own ?? 'saved'}`}
+        key={`${chosen.playerId}:${chosen.member.own ?? 'saved'}:${rounds[chosen.playerId] ?? 0}`}
+        mayDrop={mayDrop}
         member={chosen.member}
         onEdits={onEdits}
         onMessage={setMessage}
@@ -1820,6 +1860,7 @@ function OwnSquads({
 
 function OwnSquadsForm({
   allianceId,
+  mayDrop,
   playerId,
   member,
   onEdits,
@@ -1828,9 +1869,10 @@ function OwnSquadsForm({
   onTyping,
 }: {
   allianceId: string | null;
+  mayDrop: () => boolean;
   playerId: string;
   member: Member;
-  onEdits: (unsaved: boolean) => void;
+  onEdits: (playerId: string | null) => void;
   onMessage: (message: string | null) => void;
   onSaved: () => void;
   onTyping: (typing: boolean) => void;
@@ -1839,9 +1881,9 @@ function OwnSquadsForm({
   const [draft, setDraft] = useState<Member>(member);
   const [dirty, setDirty] = useState(false);
   useEffect(() => {
-    onEdits(dirty);
-    return () => onEdits(false);
-  }, [dirty, onEdits]);
+    onEdits(dirty ? playerId : null);
+    return () => onEdits(null);
+  }, [dirty, onEdits, playerId]);
   const [busy, setBusy] = useState(false);
   const update = (patch: Partial<Member>) => {
     setDraft((d) => ({ ...d, ...patch }));
@@ -1874,7 +1916,7 @@ function OwnSquadsForm({
     }
   };
   const reset = async () => {
-    if (allianceId === null) {
+    if (allianceId === null || !mayDrop()) {
       return;
     }
     setBusy(true);

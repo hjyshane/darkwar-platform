@@ -2,7 +2,7 @@
 // and what an officer's save sends. Whether PostgREST answers is pgTAP's job
 // (supabase/tests/331_bgb_plans_test.sql).
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mock = vi.hoisted(() => ({
@@ -11,7 +11,14 @@ const mock = vi.hoisted(() => ({
   plans: [] as unknown[],
   detail: null as unknown,
   savePlan: vi.fn(),
+  createPlan: vi.fn(),
+  restorePlan: vi.fn(),
+  deletePlan: vi.fn(),
+  detailError: null as Error | null,
   starters: [] as unknown[],
+  /** What the latest read of each failed with; what was read before stays. */
+  plansError: null as Error | null,
+  startersError: null as Error | null,
 }));
 
 vi.mock('../../lib/supabase', () => ({ supabase: {} }));
@@ -37,21 +44,21 @@ vi.mock('../../lib/useMyAlliances', () => ({
   }),
 }));
 vi.mock('./bgbPlanData', () => ({
-  usePlans: () => ({ data: mock.plans, isPending: false, error: null }),
-  usePlanDetail: () => ({ data: mock.detail, isPending: false, error: null }),
+  usePlans: () => ({ data: mock.plans, isPending: false, error: mock.plansError }),
+  usePlanDetail: () => ({ data: mock.detail, isPending: false, error: mock.detailError }),
   useStarters: () => ({
     data: {
       readAt: '2026-11-16T13:00:00Z',
       starters: mock.starters,
     },
     isPending: false,
-    error: null,
+    error: mock.startersError,
   }),
-  createPlan: vi.fn(),
+  createPlan: mock.createPlan,
   savePlan: mock.savePlan,
   makeLive: vi.fn(),
-  deletePlan: vi.fn(),
-  restorePlan: vi.fn(),
+  deletePlan: mock.deletePlan,
+  restorePlan: mock.restorePlan,
 }));
 
 import { BgbPlanPanel } from './BgbPlanPanel';
@@ -80,10 +87,14 @@ function show() {
 }
 
 beforeEach(() => {
+  vi.restoreAllMocks();
   vi.clearAllMocks();
   mock.role = 'member';
   mock.playerId = 'p1';
   mock.plans = [livePlan];
+  mock.plansError = null;
+  mock.detailError = null;
+  mock.startersError = null;
   mock.starters = [
     { playerId: 'p1', name: 'Ann', power: 9 },
     { playerId: 'p2', name: 'Ben', power: 8 },
@@ -133,6 +144,9 @@ describe('BgbPlanPanel', () => {
 });
 
 describe('BgbPlanPanel with unsaved edits', () => {
+  /** A mutation starts a moment after its click: wait before saying it did not. */
+  const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
   /** Whether closing the tab, leaving the page or switching the alliance asks. */
   const leavingAsks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
 
@@ -165,5 +179,143 @@ describe('BgbPlanPanel with unsaved edits', () => {
     mock.starters = mock.starters.slice(0, 1);
     again();
     expect(leavingAsks()).toBe(false);
+  });
+
+  const other = { ...livePlan, planId: 'plan-2', name: 'Spare', isLive: false };
+  const gone = {
+    ...other,
+    planId: 'plan-3',
+    name: 'Old',
+    deletedAt: '2026-11-18T00:00:00Z',
+  };
+  const picker = () => screen.getByRole('combobox', { name: 'Plan' }) as HTMLSelectElement;
+  const moveBen = () =>
+    fireEvent.change(screen.getByLabelText('Objective for Ben'), { target: { value: 'oil-2' } });
+
+  it('keeps the plan, the team and the edits when the answer is no', async () => {
+    mock.role = 'officer';
+    mock.plans = [livePlan, other, gone];
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    show();
+    moveBen();
+
+    fireEvent.change(picker(), { target: { value: 'plan-2' } });
+    fireEvent.click(screen.getByRole('tab', { name: 'Team B' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start a new plan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
+    await settle();
+
+    expect(confirm).toHaveBeenCalledTimes(4);
+    expect(picker().value).toBe('plan-1');
+    expect(screen.getByRole('tab', { name: 'Team A' }).getAttribute('aria-selected')).toBe('true');
+    expect(mock.createPlan).not.toHaveBeenCalled();
+    expect(mock.restorePlan).not.toHaveBeenCalled();
+    expect(leavingAsks()).toBe(true);
+
+    // The team already open drops nothing.
+    fireEvent.click(screen.getByRole('tab', { name: 'Team A' }));
+    expect(confirm).toHaveBeenCalledTimes(4);
+  });
+
+  it('opens the other plan on a yes, and without a question when nothing was changed', () => {
+    mock.role = 'officer';
+    mock.plans = [livePlan, other];
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    show();
+    fireEvent.change(picker(), { target: { value: 'plan-2' } });
+    expect(picker().value).toBe('plan-2');
+    expect(confirm).not.toHaveBeenCalled();
+    moveBen();
+    fireEvent.change(picker(), { target: { value: 'plan-1' } });
+    expect(picker().value).toBe('plan-1');
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it('stays on the plan being edited when somebody makes another one live', () => {
+    mock.role = 'officer';
+    mock.plans = [livePlan, other];
+    const { again } = show();
+    moveBen();
+    mock.plans = [
+      { ...livePlan, isLive: false },
+      { ...other, isLive: true },
+    ];
+    again();
+    expect(picker().value).toBe('plan-1');
+    expect(leavingAsks()).toBe(true);
+  });
+
+  it('keeps the edits when a later read of the plans or the signup list fails', () => {
+    mock.role = 'officer';
+    const { again } = show();
+    moveBen();
+    mock.plansError = new Error('offline');
+    mock.startersError = new Error('no list');
+    mock.detailError = new Error('gone dark');
+    again();
+    expect(leavingAsks()).toBe(true);
+    // Kept, and said: the list may be missing what was just made.
+    expect(screen.getByText('Could not load plans: offline')).toBeTruthy();
+    expect(screen.getByText('Could not load the signup list: no list')).toBeTruthy();
+    expect(screen.getByText('Could not load the plan: gone dark')).toBeTruthy();
+  });
+
+  it('opens the other team on a yes', () => {
+    mock.role = 'officer';
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    show();
+    moveBen();
+    const teamB = screen.getByRole('tab', { name: 'Team B' });
+    fireEvent.click(teamB);
+    expect(teamB.getAttribute('aria-selected')).toBe('true');
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it.each([
+    ['Start a new plan', mock.createPlan, 'plan-4'],
+    ['Restore', mock.restorePlan, 'plan-3'],
+  ] as const)('%s opens that plan on a yes', async (button, write, planId) => {
+    mock.role = 'officer';
+    mock.plans = [livePlan, other, gone];
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    write.mockImplementation(async () => {
+      mock.plans = [livePlan, other, { ...other, planId, name: 'Arrived' }];
+      return planId;
+    });
+    show();
+    moveBen();
+    fireEvent.click(screen.getByRole('button', { name: button }));
+    await waitFor(() => expect(picker().value).toBe(planId));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it('says that a delete takes the unsaved edits too', () => {
+    mock.role = 'officer';
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete this plan' }));
+    expect(screen.queryByText('Your unsaved edits will be lost.')).toBeNull();
+    moveBen();
+    expect(screen.getByText('Your unsaved edits will be lost.')).toBeTruthy();
+  });
+
+  it('stays on the plan opened after a delete when another one is made live', async () => {
+    mock.role = 'officer';
+    mock.plans = [livePlan, other];
+    const third = { ...other, planId: 'plan-5', name: 'Third' };
+    const { again } = show();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete this plan' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Delete Sunday A/ }));
+    await settle();
+    // The list is read again only after the delete.
+    mock.plans = [other, third];
+    again();
+    expect(picker().value).toBe('plan-2');
+    moveBen();
+    mock.plans = [other, { ...third, isLive: true }];
+    again();
+    expect(picker().value).toBe('plan-2');
+    expect(leavingAsks()).toBe(true);
   });
 });

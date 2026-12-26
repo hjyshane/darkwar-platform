@@ -4,7 +4,7 @@ import { Tabs } from '../../components/ui/Tabs';
 import { formatAge } from '../../lib/freshness';
 import { rich, useT } from '../../lib/i18n';
 import { isAllowed, usePermissions } from '../../lib/permissions';
-import { useLeaveGuard } from '../../lib/useLeaveGuard';
+import { mayDropEdits, useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import { PlanDeletedError, StaleSaveError, draftStatus } from '../hive/hiveSafety';
@@ -59,7 +59,9 @@ export function BgbPlanPanel() {
           { id: 2, label: t('Team B') },
         ]}
         value={team}
-        onChange={(next) => setTeam(next as Team)}
+        onChange={(next) => {
+          if (next !== team && mayDropEdits()) setTeam(next as Team);
+        }}
       />
       {mayPlan ? (
         <OfficerView key={team} team={team} />
@@ -171,6 +173,13 @@ function OfficerView({ team }: { team: Team }) {
   const deleted = (plans.data ?? []).filter((p) => p.deletedAt !== null);
   const plan =
     live.find((p) => p.planId === chosen) ?? live.find((p) => p.isLive) ?? live[0] ?? null;
+  // Pin whatever plan is on screen, as the Merchant builder does: another plan
+  // made live by somebody else would otherwise take the editor's place.
+  const shownPlanId = plan?.planId ?? null;
+  useEffect(() => {
+    // Also when the pinned plan is gone from the list, as after a delete.
+    if (shownPlanId !== null && chosen !== shownPlanId) setChosen(shownPlanId);
+  }, [chosen, shownPlanId]);
 
   const create = useMutation({
     mutationFn: () =>
@@ -183,22 +192,24 @@ function OfficerView({ team }: { team: Team }) {
             })
           : name.trim(),
       ),
-    onSuccess: (planId) => {
+    // Opened once the list has it: until then the plan on screen stays pinned.
+    onSuccess: async (planId) => {
       setName('');
+      await queryClient.invalidateQueries({ queryKey: ['bgb'] });
       setChosen(planId);
-      return queryClient.invalidateQueries({ queryKey: ['bgb'] });
     },
   });
   const restore = useMutation({
     mutationFn: restorePlan,
-    onSuccess: (_, planId) => {
+    onSuccess: async (_, planId) => {
+      await queryClient.invalidateQueries({ queryKey: ['bgb'] });
       setChosen(planId);
-      return queryClient.invalidateQueries({ queryKey: ['bgb'] });
     },
   });
 
   if (plans.isPending) return <p className="empty loading">{t('Loading…')}</p>;
-  if (plans.error)
+  // A refresh that fails takes nothing away: the editor below holds a draft.
+  if (plans.error && plans.data === undefined)
     return (
       <p className="error" role="alert">
         {t('Could not load plans: {error}', { error: plans.error.message })}
@@ -207,11 +218,21 @@ function OfficerView({ team }: { team: Team }) {
 
   return (
     <>
+      {plans.error && (
+        <p className="error" role="alert">
+          {t('Could not load plans: {error}', { error: plans.error.message })}
+        </p>
+      )}
       <div className="hive-picker">
         {live.length > 0 && plan !== null && (
           <label>
             <span>{t('Plan')}</span>
-            <select onChange={(event) => setChosen(event.target.value)} value={plan.planId}>
+            <select
+              onChange={(event) => {
+                if (mayDropEdits()) setChosen(event.target.value);
+              }}
+              value={plan.planId}
+            >
               {live.map((p) => (
                 <option key={p.planId} value={p.planId}>
                   {p.name}
@@ -229,7 +250,13 @@ function OfficerView({ team }: { team: Team }) {
             value={name}
           />
         </label>
-        <button disabled={create.isPending} onClick={() => create.mutate()} type="button">
+        <button
+          disabled={create.isPending}
+          onClick={() => {
+            if (mayDropEdits()) create.mutate();
+          }}
+          type="button"
+        >
           {create.isPending ? t('Creating…') : t('Start a new plan')}
         </button>
       </div>
@@ -243,18 +270,25 @@ function OfficerView({ team }: { team: Team }) {
         <p className="empty">{t('No plan for this team yet. Start one above.')}</p>
       ) : starters.isPending ? (
         <p className="empty loading">{t('Loading starters…')}</p>
-      ) : starters.error ? (
+      ) : starters.error && starters.data === undefined ? (
         <p className="error" role="alert">
           {t('Could not load the signup list: {error}', { error: starters.error.message })}
         </p>
       ) : (
-        <PlanEditor
-          key={plan.planId}
-          onDeleted={() => setChosen(null)}
-          plan={plan}
-          readAt={starters.data?.readAt ?? null}
-          starters={starters.data?.starters ?? []}
-        />
+        <>
+          {starters.error && (
+            <p className="error" role="alert">
+              {t('Could not load the signup list: {error}', { error: starters.error.message })}
+            </p>
+          )}
+          <PlanEditor
+            key={plan.planId}
+            onDeleted={() => setChosen(null)}
+            plan={plan}
+            readAt={starters.data?.readAt ?? null}
+            starters={starters.data?.starters ?? []}
+          />
+        </>
       )}
 
       {deleted.length > 0 && (
@@ -266,7 +300,9 @@ function OfficerView({ team }: { team: Team }) {
                 {p.name}{' '}
                 <button
                   disabled={restore.isPending}
-                  onClick={() => restore.mutate(p.planId)}
+                  onClick={() => {
+                    if (mayDropEdits()) restore.mutate(p.planId);
+                  }}
                   type="button"
                 >
                   {t('Restore')}
@@ -307,7 +343,7 @@ function PlanEditor({
     setBase(detail.data);
   }
   if (detail.isPending || base === null) return <p className="empty loading">{t('Loading…')}</p>;
-  if (detail.error)
+  if (detail.error && detail.data === undefined)
     return (
       <p className="error" role="alert">
         {t('Could not load the plan: {error}', { error: detail.error.message })}
@@ -316,22 +352,29 @@ function PlanEditor({
   if (detail.data === null) return <p className="empty">{t('This plan is no longer there.')}</p>;
   const latest = detail.data;
   return (
-    <DraftEditor
-      base={base}
-      key={base.version}
-      latestVersion={latest?.version ?? base.version}
-      onAdopt={() => {
-        // Read the cache at the moment of adopting, not the render's copy:
-        // after a refetch the render's copy is the old one.
-        const fresh = queryClient.getQueryData<PlanDetail | null>(['bgb', 'detail', plan.planId]);
-        if (fresh) setBase(fresh);
-      }}
-      onDeleted={onDeleted}
-      onSaved={(version, assignments) => setBase({ version, assignments })}
-      plan={plan}
-      readAt={readAt}
-      starters={starters}
-    />
+    <>
+      {detail.error && (
+        <p className="error" role="alert">
+          {t('Could not load the plan: {error}', { error: detail.error.message })}
+        </p>
+      )}
+      <DraftEditor
+        base={base}
+        key={base.version}
+        latestVersion={latest?.version ?? base.version}
+        onAdopt={() => {
+          // Read the cache at the moment of adopting, not the render's copy:
+          // after a refetch the render's copy is the old one.
+          const fresh = queryClient.getQueryData<PlanDetail | null>(['bgb', 'detail', plan.planId]);
+          if (fresh) setBase(fresh);
+        }}
+        onDeleted={onDeleted}
+        onSaved={(version, assignments) => setBase({ version, assignments })}
+        plan={plan}
+        readAt={readAt}
+        starters={starters}
+      />
+    </>
   );
 }
 
@@ -366,10 +409,8 @@ function DraftEditor({
   const unsaved = isUnsaved(draft, initial.draft) || initial.dropped.length > 0;
   // Only what somebody changed by hand: a starter who dropped off the signup
   // list is dropped again the next time the plan is opened.
-  useLeaveGuard(
-    isUnsaved(draft, opened),
-    t('Leave without saving? What you changed here will be lost.'),
-  );
+  const editedByHand = isUnsaved(draft, opened);
+  useLeaveGuard(editedByHand, t('Leave without saving? What you changed here will be lost.'));
 
   const status = draftStatus({ unsaved, baseVersion: base.version, boardVersion: latestVersion });
   // Somebody else saved and nothing here is unsaved: take theirs quietly.
@@ -525,6 +566,7 @@ function DraftEditor({
             ? t('Delete {name}? It can be restored for 30 days.', { name: plan.name })
             : t('Delete this plan')}
         </button>
+        {confirming && editedByHand && <span>{t('Your unsaved edits will be lost.')}</span>}
         {confirming && (
           <button onClick={() => setConfirming(false)} type="button">
             {t('Keep it')}
