@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(45);
+select plan(46);
 
 -- ---------------------------------------------------------------- set-up
 
@@ -280,6 +280,21 @@ update public.app_settings
 select pg_temp.march(16, 'attack', 9397000000000902, 9200000001000585, 'Raider', 'ENM', pg_temp.t0() + interval '31 minutes');
 select is(internal.detect_member_attacks(pg_temp.t0() + interval '31 minutes'), 0,
   'with the switch off nothing is said');
+
+-- ------------------------------------------- a member with no account (0440)
+-- NoDiscord has no account now, and an admin said who they are on Discord.
+update public.app_settings
+   set value = '{"member_attacked": {"enabled": true, "channel": "t397"}}'
+ where key = 'discord_notifications';
+delete from public.user_players where player_id = '00000000-0000-4000-8000-000000397b02';
+insert into internal.discord_character_links (player_id, discord_user_id) values
+  ('00000000-0000-4000-8000-000000397b02', '397397397397397302');
+select pg_temp.march(17, 'attack', 9397000000000902, 9200000001000585, 'Raider', 'ENM', pg_temp.t0() + interval '49 minutes');
+select internal.detect_member_attacks(pg_temp.t0() + interval '50 minutes');
+select is((select ping_user_id from public.notification_outbox
+            where event = 'member_attacked' and player_id = '00000000-0000-4000-8000-000000397b02'
+              and anchor_at = pg_temp.t0() + interval '49 minutes'),
+  '397397397397397302', 'a member with no account is mentioned by their character''s tag');
 
 -- ------------------------------------------------------------- delivery
 select ok('member_attacked' = any (internal.database_owned_events()),

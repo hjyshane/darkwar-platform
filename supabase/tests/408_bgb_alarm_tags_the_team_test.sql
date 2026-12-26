@@ -9,7 +9,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(28);
+select plan(30);
 
 -- ---------------------------------------------------------------- set-up
 
@@ -314,6 +314,19 @@ select is((select count(*)::int from public.notification_outbox
               and alarm_step = 'start:60'), 1, 'with the switch off the alarm still goes out');
 select is((pg_temp.row_of('00000000-0000-4000-8000-0000004070e6', 'start:60')).ping_user_ids,
   '{}'::text[], 'but mentions nobody by name');
+
+-- ------------------------------------------- a member with no account (0440)
+
+delete from public.user_players where player_id = '00000000-0000-4000-8000-0000004070b6';
+select is((select unlinked from internal.bgb_battle_roster(
+             '00000000-0000-4000-8000-0000004070a1', 2, now() + interval '1 hour')),
+  array['Fox'], 'a starter with no account can only be named');
+insert into internal.discord_character_links (player_id, discord_user_id) values
+  ('00000000-0000-4000-8000-0000004070b6', '777777777777777777');
+select results_eq($$ select discord_ids, unlinked from internal.bgb_battle_roster(
+             '00000000-0000-4000-8000-0000004070a1', 2, now() + interval '1 hour') $$,
+  $$ values (array['777777777777777777'], '{}'::text[]) $$,
+  'until an admin says who they are on Discord');
 
 select * from finish();
 rollback;

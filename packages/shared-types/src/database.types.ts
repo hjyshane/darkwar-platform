@@ -14849,6 +14849,10 @@ export type Database = {
           server_id: number
         }[]
       }
+      set_discord_character_tag: {
+        Args: { p_discord_user_id: string; p_player: string }
+        Returns: string
+      }
       set_discord_tag: {
         Args: { p_discord_user_id: string; p_user: string }
         Returns: string

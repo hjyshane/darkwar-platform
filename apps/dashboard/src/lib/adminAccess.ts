@@ -68,7 +68,8 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     heading: 'Members',
     requires: capability('members.manage'),
   },
-  // discord_tag_board(), set_discord_tag() -> members.manage (0437).
+  // discord_tag_board(), set_discord_tag() (0437) and set_discord_character_tag() (0440)
+  // -> members.manage.
   {
     group: 'access',
     id: 'discord-tags-heading',

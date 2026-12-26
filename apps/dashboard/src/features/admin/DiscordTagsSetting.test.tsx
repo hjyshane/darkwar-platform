@@ -62,6 +62,7 @@ function board(over: Partial<TagBoard> = {}): TagBoard {
         source: 'own',
       },
     ],
+    characters: [{ player_id: 'p-cat', name: 'CatNoSite', discord_id: null, discord_name: null }],
     members: [
       { id: ANN, name: 'Ann in CBFW', username: 'ann' },
       { id: BEN, name: 'Benny', username: 'ben.b' },
@@ -85,7 +86,11 @@ function show() {
 beforeEach(() => {
   vi.clearAllMocks();
   mock.board = board();
-  mock.answers = { set_discord_tag: 'linked', refresh_discord_members: 'sent' };
+  mock.answers = {
+    set_discord_tag: 'linked',
+    set_discord_character_tag: 'linked',
+    refresh_discord_members: 'sent',
+  };
 });
 
 describe('DiscordTagsSetting', () => {
@@ -169,15 +174,38 @@ describe('DiscordTagsSetting', () => {
 
   it('narrows to the accounts still to do, and finds one by character', async () => {
     show();
-    fireEvent.click(await screen.findByRole('button', { name: 'Not linked (1)' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Not linked (2)' }));
     expect(screen.queryByText('Owen')).toBeNull();
     expect(screen.getByText('Ben')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Not linked (1)' }));
-    fireEvent.change(screen.getByPlaceholderText('Search accounts'), {
+    fireEvent.click(screen.getByRole('button', { name: 'Not linked (2)' }));
+    fireEvent.change(screen.getByPlaceholderText('Search members'), {
       target: { value: 'annalt' },
     });
     expect(screen.getByText('Ann')).toBeTruthy();
     expect(screen.queryByText('Ben')).toBeNull();
+  });
+
+  it('tags a member with no account, even as somebody an account already is', async () => {
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'No account (1)' }));
+    expect(screen.queryByText('Ben')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Discord user for CatNoSite'));
+    fireEvent.click(screen.getByRole('option', { name: 'Ann in CBFW (@ann)' }));
+    await waitFor(() =>
+      expect(mock.rpc).toHaveBeenCalledWith('set_discord_character_tag', {
+        p_player: 'p-cat',
+        p_discord_user_id: ANN,
+      }),
+    );
+    expect(mock.rpc).not.toHaveBeenCalledWith('set_discord_tag', expect.anything());
+  });
+
+  it('still lists the accounts before 0440 is applied', async () => {
+    const { characters: _, ...before } = board();
+    mock.board = before;
+    show();
+    expect(await screen.findByText('Ben')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^No account/ })).toBeNull();
   });
 
   it('says why the members cannot be read', async () => {
