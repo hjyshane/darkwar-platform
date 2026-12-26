@@ -122,11 +122,12 @@ export function PlanBar({
   const remove = useMutation({
     mutationFn: deletePlan,
     // Re-read first: choosing again from the old list would pin the deleted plan.
-    onSettled: async (_, error) => {
+    onSettled: async (_, error, planId) => {
       await refresh();
       if (!error) {
-        setDeleting(null);
-        onChoose(null);
+        // Another plan may have been opened meanwhile, with a question of its own.
+        setDeleting((asking) => (asking === planId ? null : asking));
+        if (shownId.current === planId) onChoose(null);
       }
       onRemoving(null);
     },
