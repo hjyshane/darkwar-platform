@@ -3,6 +3,7 @@ import {
   MIN_PASSWORD_LENGTH,
   canSubmitPassword,
   passwordProblem,
+  passwordRefusal,
 } from '../src/features/account/password';
 
 /** The two-field password form's rules.
@@ -38,6 +39,39 @@ describe('passwordProblem', () => {
 
   test('is silent on a good pair', () => {
     expect(passwordProblem('longenough', 'longenough')).toBeNull();
+  });
+});
+
+describe('passwordRefusal', () => {
+  const weak = (reasons: string[]) => ({
+    message: 'Password is known to be weak and easy to guess, please choose a different one.',
+    code: 'weak_password',
+    reasons,
+  });
+
+  test('says that the password was leaked', () => {
+    expect(passwordRefusal(weak(['pwned']))).toBe(
+      'This password has appeared in a data leak. Choose a different one.',
+    );
+  });
+
+  test('gives the length rule first when both apply', () => {
+    expect(passwordRefusal(weak(['pwned', 'length']))).toBe(
+      `At least ${MIN_PASSWORD_LENGTH} characters.`,
+    );
+  });
+
+  test('says so when it is the password already in use', () => {
+    expect(passwordRefusal({ message: 'x', code: 'same_password' })).toBe(
+      'That is already your password. Choose a different one.',
+    );
+  });
+
+  test('keeps the words of a refusal it does not know', () => {
+    expect(passwordRefusal(weak(['characters']))).toBe(weak([]).message);
+    expect(passwordRefusal({ message: 'Email rate limit exceeded' })).toBe(
+      'Email rate limit exceeded',
+    );
   });
 });
 

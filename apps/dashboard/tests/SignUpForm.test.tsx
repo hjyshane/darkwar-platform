@@ -75,6 +75,18 @@ test('a refused sign-up shows what GoTrue said', async () => {
   expect(message.className).toBe('error');
 });
 
+test('a leaked password is refused in words the reader can act on', async () => {
+  auth.signUp.mockResolvedValue({
+    data: { session: null, user: null },
+    error: { message: 'Password is known to be weak', code: 'weak_password', reasons: ['pwned'] },
+  });
+  render(<SignUpForm onSignedIn={() => {}} />);
+
+  fill('someone@example.test', 'a-leaked-password');
+
+  await screen.findByText('This password has appeared in a data leak. Choose a different one.');
+});
+
 test('the password field asks the browser for a new one, not the saved one', () => {
   render(<SignUpForm onSignedIn={() => {}} />);
 

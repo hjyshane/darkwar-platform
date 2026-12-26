@@ -292,6 +292,10 @@ export const tr: Catalog = {
   'Assign members': 'Üyeleri ata',
   Assigned: 'Atanmış',
   'At least {count} characters.': 'En az {count} karakter.',
+  'This password has appeared in a data leak. Choose a different one.':
+    'Bu şifre bir veri sızıntısında yer almış. Başka bir şifre seç.',
+  'That is already your password. Choose a different one.':
+    'Bu zaten senin şifren. Başka bir şifre seç.',
   'At this requirement, by shortfall': 'Bu gereksinimde, eksiğe göre',
   Atlas: 'Atlas',
   Attendance: 'Katılım',

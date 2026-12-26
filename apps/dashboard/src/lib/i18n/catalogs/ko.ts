@@ -289,6 +289,10 @@ export const ko: Catalog = {
   'Assign members': '멤버 배정',
   Assigned: '배정됨',
   'At least {count} characters.': '최소 {count}자.',
+  'This password has appeared in a data leak. Choose a different one.':
+    '이미 유출된 적이 있는 비밀번호입니다. 다른 비밀번호를 사용하세요.',
+  'That is already your password. Choose a different one.':
+    '지금 쓰고 있는 비밀번호입니다. 다른 비밀번호를 사용하세요.',
   'At this requirement, by shortfall': '이 요구 조건 기준, 부족량 순',
   Atlas: '아틀라스',
   Attendance: '출석',

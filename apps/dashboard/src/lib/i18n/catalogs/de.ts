@@ -294,6 +294,10 @@ export const de: Catalog = {
   'Assign members': 'Mitglieder zuweisen',
   Assigned: 'Zugewiesen',
   'At least {count} characters.': 'Mindestens {count} Zeichen.',
+  'This password has appeared in a data leak. Choose a different one.':
+    'Dieses Passwort ist in einem Datenleck aufgetaucht. Wähle ein anderes.',
+  'That is already your password. Choose a different one.':
+    'Das ist bereits dein Passwort. Wähle ein anderes.',
   'At this requirement, by shortfall': 'Bei dieser Anforderung, nach Fehlbetrag',
   Atlas: 'Atlas',
   Attendance: 'Anwesenheit',

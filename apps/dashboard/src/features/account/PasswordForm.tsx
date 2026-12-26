@@ -2,7 +2,12 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
-import { MIN_PASSWORD_LENGTH, canSubmitPassword, passwordProblem } from './password';
+import {
+  MIN_PASSWORD_LENGTH,
+  canSubmitPassword,
+  passwordProblem,
+  passwordRefusal,
+} from './password';
 
 /** Set your own password, without leaving the app.
  *
@@ -24,7 +29,7 @@ export function PasswordForm() {
     mutationFn: async () => {
       const { error } = await supabase.auth.updateUser({ password: next });
       if (error) {
-        throw new Error(error.message);
+        throw new Error(passwordRefusal(error, t));
       }
     },
     onSuccess: () => {
