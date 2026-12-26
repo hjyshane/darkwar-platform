@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider, useLanguage, useT } from './index';
 
 // The site's default comes from the settings registry; here it is never set.
@@ -30,6 +30,12 @@ function show() {
     </QueryClientProvider>,
   );
 }
+
+// Compiling a catalogue the first time can outlast findBy's one second when
+// the whole suite is running; the wait under test is React's, not Vite's.
+beforeAll(async () => {
+  await Promise.all([import('./catalogs/ko'), import('./catalogs/de')]);
+}, 30_000);
 
 beforeEach(() => {
   window.localStorage.clear();

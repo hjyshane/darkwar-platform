@@ -3,7 +3,7 @@
 import { describe, expect, test } from 'vitest';
 import type { AssignableMember } from '../../lib/hiveFormation';
 import type { DraftSlot } from './FormationEditor';
-import { groupRows, paletteRows, placedTiles, shortPower } from './memberPalette';
+import { groupRows, paletteRows, placedTiles, seatRows, shortPower } from './memberPalette';
 
 function tile(slotId: string | null, dx = 0, dy = 0): DraftSlot {
   return {
@@ -173,5 +173,38 @@ describe('power, as the game prints it', () => {
     expect(shortPower(1_000_000)).toBe('1.0M');
     expect(shortPower(512_400)).toBe('512k');
     expect(shortPower(null)).toBe('');
+  });
+});
+
+describe('the rows a clicked base offers', () => {
+  const members = [
+    member('ada', 'Ada'),
+    member('bo', 'Bo'),
+    member('cy', 'Cy'),
+    member('dex', 'Dex'),
+  ];
+  const placed = new Map([
+    ['ada', tile('s1')],
+    ['dex', tile('s2', 3)],
+  ]);
+  const options = {
+    query: '',
+    sort: 'name' as const,
+    leaveOut: new Set(['bo']),
+    occupantId: 'dex',
+  };
+  const ids = (query: string) =>
+    seatRows(members, placed, { ...options, query }).map((row) => row.member.playerId);
+
+  test('whoever needs a tile first, then the left-out, then the placed', () => {
+    expect(ids('')).toEqual(['cy', 'bo', 'ada']);
+  });
+
+  test('whoever is on this base is not offered it again', () => {
+    expect(ids('dex')).toEqual([]);
+  });
+
+  test('a search narrows it', () => {
+    expect(ids('ad')).toEqual(['ada']);
   });
 });

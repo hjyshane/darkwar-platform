@@ -109,7 +109,7 @@
 | DB가 느릴 때 | `docs/runbooks/db-performance.md` |
 | 수집기 운영 · 클라우드 | `collector-operations.md`, `continuous-collection.md`, `season-4-capture.md`, 맵 스윕 `map-sweep.md`; `cloud-unattended.md`, `cloud-actions.md` |
 | 주간 자동 점검(CI·마이그레이션·handover 신선도) | `docs/runbooks/scheduled-routines.md` |
-| 일지 | `docs/log/2026-08.md` … `2026-12.md` |
+| 일지 | `docs/log/YYYY-MM/` (항목마다 파일 하나, `docs/log/README.md`); 2026-12-26까지는 `2026-08.md` … `2026-12.md` |
 | 옛 TODO 목록(08-02, 낡음) | `docs/log/2026-08-and-earlier-tail.md` |
 | 작업 방식 | `docs/runbooks/working-agreements.md` |
 
@@ -117,4 +117,4 @@
 
 - 120줄을 넘기지 않는다. 넘으면 항목을 `log/`로 보낸다.
 - 새 항목은 **확인함/미확인**을 적는다. 모르면 "모름"이라고 쓴다.
-- 일이 끝나면 §3·§4의 줄을 **지운다.** 사연은 `docs/log/YYYY-MM.md` 맨 위에 새 항목으로 쓴다.
+- 일이 끝나면 §3·§4의 줄을 **지운다.** 사연은 새 파일 `docs/log/YYYY-MM/DD-짧은-영문-이름.md`로 쓴다(`docs/log/README.md`).

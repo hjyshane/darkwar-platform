@@ -5,6 +5,7 @@
 import type { CSSProperties } from 'react';
 import { useT } from '../../lib/i18n';
 import { ICONS } from './icons';
+import { lettersOf } from './letters';
 import { BASE_SIZE, type Line, type Run, type Style } from './richText';
 
 function styleCss(style: Style): CSSProperties {
@@ -42,7 +43,7 @@ function wordsOf(runs: readonly Run[]): Run[][] {
       const space = text !== '' && text.trim() === '';
       const cut: Run[] =
         run.style.rotate && !space && text !== ''
-          ? [...text].map((letter) => ({ text: letter, style: run.style }))
+          ? lettersOf(text).map((letter) => ({ text: letter, style: run.style }))
           : [{ ...run, text }];
       const word = words[words.length - 1];
       if (space || gap || word === undefined) {

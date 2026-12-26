@@ -42,6 +42,7 @@ import { EditorToolbar } from './EditorToolbar';
 import { ConflictBanner, Stamp } from './HiveStamp';
 import { MapKey, MapNav, type RankEntry, rankTally } from './MapControls';
 import { PanelDivider } from './PanelDivider';
+import { SeatPicker } from './SeatPicker';
 import {
   type GridBase,
   type GridSighting,
@@ -315,7 +316,7 @@ function memberLabel(member: AssignableMember, t: Translate = english): string {
   return extra === '' ? name : `${name} (${extra})`;
 }
 
-/** What a drag does. Clicking a tile places or removes one in every mode. */
+/** What a drag does. What a click does is `pick`'s, whichever is chosen. */
 export type Tool = 'draw' | 'mark' | 'outline' | 'erase' | 'select';
 
 const ORDERS: readonly AssignOrder[] = ['power', 'hq', 'rank', 'rank-power', 'name'];
@@ -537,6 +538,10 @@ export function FormationEditor({
   // Choosing a new anchor by clicking something on the map: the next click
   // on a base or a structure puts the anchor on it.
   const [pickingAnchor, setPickingAnchor] = useState(false);
+  // The base whose window is open, by offset key: a click on a base asks who
+  // goes there. Looked up in the draft each time, so a base that is gone by
+  // then shows no window.
+  const [seatKey, setSeatKey] = useState<string | null>(null);
   // Esc puts either away, wherever the focus is — the officer's eyes are on
   // the map, not on the button they started from.
   const holding = armed !== null || pickingAnchor;
@@ -1081,7 +1086,16 @@ export function FormationEditor({
     save.mutate();
   }
 
-  /** A click on the grid. On a base it removes it; on free ground it adds one.
+  /** Take one tile off the drawing. Whoever was on it goes back to the list. */
+  function removeTile(key: string) {
+    const next = new Map(draft);
+    next.delete(key);
+    setDraft(next);
+  }
+
+  /** A click on the grid. On a base it asks who goes there (`SeatPicker`); on
+   * a structure or a marker, where nobody can stand, it removes it; on free
+   * ground it adds what the brush draws.
    *
    * The refusal is spelled out with the OTHER tile named. "Cannot place here"
    * leaves an officer looking for which of eighty neighbours is in the way,
@@ -1108,9 +1122,11 @@ export function FormationEditor({
       return tile.x >= box.x0 && tile.x <= box.x1 && tile.y >= box.y0 && tile.y <= box.y1;
     });
     if (hit !== undefined) {
-      const next = new Map(draft);
-      next.delete(offsetKey(hit));
-      setDraft(next);
+      if (isMemberBase(hit)) {
+        setSeatKey(offsetKey(hit));
+      } else {
+        removeTile(offsetKey(hit));
+      }
       setRefusal(null);
       return;
     }
@@ -1588,6 +1604,13 @@ export function FormationEditor({
   // The column itself can still hold a planner's own numbering; nothing in
   // this editor offers a way to type one yet, so nothing pretends to.
   const numbering = memberNumbering(drawn);
+  // The base whose window is open, and who is on it in the plan as drawn.
+  const seat = seatKey === null ? undefined : draft.get(seatKey);
+  const seated =
+    members.find((member) => {
+      const tile = placedAt.get(member.playerId);
+      return seat !== undefined && tile !== undefined && offsetKey(tile) === offsetKey(seat);
+    }) ?? null;
 
   // ONLY WHAT IS ON SCREEN. Every drawn tile used to become an absolutely
   // positioned element whether or not the window showed it, so a formation of
@@ -2370,7 +2393,7 @@ export function FormationEditor({
         <p className="subtle">
           {rich(
             t(
-              'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to take it away (with whoever is on it). Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.',
+              'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to choose who goes on it, empty it or remove it. Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.',
             ),
             { size: `${BASE_SPAN}x${BASE_SPAN}`, key: <kbd>ctrl</kbd> },
           )}
@@ -2378,6 +2401,34 @@ export function FormationEditor({
       </div>
 
       {refusal !== null && <p className="error">{refusal}</p>}
+
+      {seat !== undefined && (
+        <SeatPicker
+          leaveOut={leaveOut}
+          members={members}
+          number={numbering.get(offsetKey(seat))}
+          numberOf={(tile) => numbering.get(offsetKey(tile))}
+          occupant={seated}
+          onChoose={(playerId) => {
+            // The same as dropping them on it: pinned, and off their old tile.
+            dropMember(playerId, absoluteOf(anchor, seat));
+            setSeatKey(null);
+          }}
+          onClose={() => setSeatKey(null)}
+          onEmpty={() => {
+            if (seated !== null) {
+              unplace(seated.playerId);
+            }
+            setSeatKey(null);
+          }}
+          onRemove={() => {
+            removeTile(offsetKey(seat));
+            setSeatKey(null);
+          }}
+          placed={placedAt}
+          sort={paletteSort}
+        />
+      )}
 
       <div hidden={half !== 'people'}>
         {saveActions}
