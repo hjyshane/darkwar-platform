@@ -4080,4 +4080,6 @@ export const fr: Catalog = {
   'Could not load your characters: {error}': 'Impossible de charger vos personnages : {error}',
   'Your unsaved changes are not shown here.':
     'Vos modifications non enregistrées ne sont pas affichées ici.',
+  '[capture] View as': 'Voir les étapes de',
+  '[capture] Next': 'Prochain',
 };

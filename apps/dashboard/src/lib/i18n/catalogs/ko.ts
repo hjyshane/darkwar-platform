@@ -4000,4 +4000,6 @@ export const ko: Catalog = {
   Myself: '나',
   'Could not load your characters: {error}': '내 캐릭터를 불러오지 못했어요: {error}',
   'Your unsaved changes are not shown here.': '저장하지 않은 변경 사항은 여기에 보이지 않아요.',
+  '[capture] View as': '이 멤버의 단계 보기',
+  '[capture] Next': '다음 차례',
 };

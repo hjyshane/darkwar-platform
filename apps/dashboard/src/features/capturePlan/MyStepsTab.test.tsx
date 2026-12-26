@@ -109,6 +109,11 @@ describe('MyStepsTab', () => {
     expect(line(1).getByText('With Group A, Kim')).toBeTruthy();
   });
 
+  it('calls a character with no name unnamed rather than drawing an empty tag', () => {
+    show({ players: [{ playerId: 'p1', gameUid: 1, name: '' }, player('p2')] });
+    expect(line(0).getByText('unnamed')).toBeTruthy();
+  });
+
   it('gives one line, unnamed, to a character in the group and named too', () => {
     show();
     expect(lines()).toHaveLength(1);
@@ -172,6 +177,13 @@ describe('MyStepsTab', () => {
     expect(marked()).toEqual([expect.stringMatching(/^Day 3, /)]);
   });
 
+  it('moves the mark on once the launch has passed on its own day', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-04-07T14:01:00Z'));
+    show({ draft: WEEK });
+    expect(marked()).toEqual([expect.stringMatching(/^Day 5, /)]);
+  });
+
   it('marks nothing once every shown day has launched', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2027-05-01T00:00:00Z'));
@@ -185,10 +197,10 @@ describe('MyStepsTab', () => {
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     show();
     const site = SITES.get(1048);
-    fireEvent.click(screen.getByRole('button', { name: 'Copy coordinates' }));
+    fireEvent.click(screen.getByRole('button', { name: `Copy coordinates ${site?.x}:${site?.y}` }));
     expect(await screen.findByText('Copied')).toBeTruthy();
     expect(writeText).toHaveBeenCalledWith(`${site?.x}:${site?.y}`);
-    fireEvent.click(screen.getByRole('button', { name: 'Copy coordinates' }));
+    fireEvent.click(screen.getByRole('button', { name: `Copy coordinates ${site?.x}:${site?.y}` }));
     expect(await screen.findByText('Could not copy')).toBeTruthy();
   });
 

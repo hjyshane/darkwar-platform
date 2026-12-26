@@ -3910,4 +3910,6 @@ export const zh: Catalog = {
   Myself: '我自己',
   'Could not load your characters: {error}': '无法加载你的角色：{error}',
   'Your unsaved changes are not shown here.': '此处不显示你未保存的更改。',
+  '[capture] View as': '查看成员步骤',
+  '[capture] Next': '下一次',
 };

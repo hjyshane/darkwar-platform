@@ -4020,4 +4020,6 @@ export const vi: Catalog = {
   Myself: 'Chính tôi',
   'Could not load your characters: {error}': 'Không tải được nhân vật của bạn: {error}',
   'Your unsaved changes are not shown here.': 'Các thay đổi chưa lưu của bạn không hiển thị ở đây.',
+  '[capture] View as': 'Xem các bước của',
+  '[capture] Next': 'Tiếp theo',
 };

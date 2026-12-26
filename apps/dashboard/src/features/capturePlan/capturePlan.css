@@ -328,12 +328,23 @@
   margin: var(--space-1) 0;
 }
 
-.capture-mine__step .capture-tag {
-  margin-left: var(--space-2);
+/* The site, whose line it is and the copy button; wraps where they do not fit. */
+.capture-mine__site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
 }
 
-.capture-mine__step output {
-  margin-left: var(--space-2);
+.capture-mine__site > * {
+  min-width: 0;
+}
+
+.capture-mine__site button {
+  min-height: 24px;
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
 }
 
 .capture-edit {

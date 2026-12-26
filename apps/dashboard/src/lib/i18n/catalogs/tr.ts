@@ -4029,4 +4029,6 @@ export const tr: Catalog = {
   Myself: 'Kendim',
   'Could not load your characters: {error}': 'Karakterlerin yüklenemedi: {error}',
   'Your unsaved changes are not shown here.': 'Kaydedilmemiş değişikliklerin burada gösterilmiyor.',
+  '[capture] View as': 'Adımları gösterilen üye',
+  '[capture] Next': 'Sıradaki',
 };

@@ -138,30 +138,32 @@ export function MyStepsTab({
   return (
     <div className="capture-mine">
       {everyone !== null && (
-        <label>
-          {t('View as')}
-          <select onChange={(event) => setViewing(event.target.value)} value={viewed}>
-            <option value="">{t('Myself')}</option>
-            {everyone.map((member) => (
-              <option key={member.playerId} value={member.playerId}>
-                {member.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="hive-picker">
+          <label>
+            <span>{t('[capture] View as')}</span>
+            <select onChange={(event) => setViewing(event.target.value)} value={viewed}>
+              <option value="">{t('Myself')}</option>
+              {everyone.map((member) => (
+                <option key={member.playerId} value={member.playerId}>
+                  {member.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       )}
       {days.length === 0 && nothing()}
       {days.map(({ day, lines }) => (
         <section key={day}>
           <h3 className="capture-day">
             {dayTitle(startsAt, day, t)}{' '}
-            {day === next && <span className="capture-tag">{t('Next')}</span>}
+            {day === next && <span className="capture-tag">{t('[capture] Next')}</span>}
           </h3>
           <ol className="capture-list">
             {lines.map(({ step, place, person }) => (
               <li key={`${step.siteId} ${person.playerId}`}>
                 <StepLine
-                  character={going.length > 1 ? person.name : null}
+                  character={going.length > 1 ? person.name || t('unnamed') : null}
                   launch={launchAt(startsAt, day)}
                   // Their own name is not somebody else going.
                   others={goingTo(
@@ -216,8 +218,11 @@ function StepLine({
     <div className="capture-mine__step">
       <span className="capture-step__number">{place}</span>
       <div>
-        <strong>{placeLabel(site, t)}</strong>
-        {character !== null && <span className="capture-tag">{character}</span>}
+        <div className="capture-mine__site">
+          <strong>{placeLabel(site, t)}</strong>
+          {character !== null && <span className="capture-tag">{character}</span>}
+          {site && <CopyAt text={siteAt(site)} />}
+        </div>
         {others.length > 0 && <p>{t('With {names}', { names: others.join(', ') })}</p>}
         <p className="subtle">
           <span>
@@ -225,7 +230,6 @@ function StepLine({
           </span>
           {iso && hasOwnClock(zone, iso) && <span>{ownTime(iso, zone, t)}</span>}
         </p>
-        {site && <CopyAt text={siteAt(site)} />}
       </div>
     </div>
   );
@@ -237,6 +241,8 @@ function CopyAt({ text }: { text: string }) {
   return (
     <>
       <button
+        // Which one, for somebody who hears a list of the same buttons.
+        aria-label={`${t('Copy coordinates')} ${text}`}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(text);

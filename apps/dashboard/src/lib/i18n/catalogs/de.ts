@@ -4067,4 +4067,6 @@ export const de: Catalog = {
     'Deine Charaktere konnten nicht geladen werden: {error}',
   'Your unsaved changes are not shown here.':
     'Deine nicht gespeicherten Änderungen werden hier nicht angezeigt.',
+  '[capture] View as': 'Schritte ansehen von',
+  '[capture] Next': 'Als Nächstes',
 };
