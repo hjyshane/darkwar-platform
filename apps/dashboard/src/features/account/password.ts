@@ -20,11 +20,11 @@ import { type Translate, english } from '../../lib/i18n/core';
  * Duplicated on purpose and worth saying why: the database refuses a short
  * password either way, so this is not the boundary. It is here so the refusal
  * arrives as you type instead of after a round trip that says
- * "Password should be at least 6 characters" in the API's words. If the config
+ * "Password should be at least 8 characters" in the API's words. If the config
  * changes, this number is wrong in the direction of being stricter than
  * necessary, which is the harmless direction.
  */
-export const MIN_PASSWORD_LENGTH = 6;
+export const MIN_PASSWORD_LENGTH = 8;
 
 /** What is wrong with this pair, or null when nothing is.
  *
@@ -52,6 +52,33 @@ export function passwordProblem(
     return t('The two do not match.');
   }
   return null;
+}
+
+/** What Supabase said no to, in the reader's language.
+ *
+ * Only the refusals a reader can act on are reworded. Anything else keeps the
+ * API's own words: they are English, but they are true, and a general "that did
+ * not work" would hide them. The code is read rather than the message, which
+ * changes between releases.
+ */
+export function passwordRefusal(
+  error: { message: string; code?: string | undefined; reasons?: readonly string[] },
+  t: Translate = english,
+): string {
+  if (error.code === 'weak_password') {
+    // Length first: a short password is often a leaked one too, and a longer one
+    // is the fix for both.
+    if (error.reasons?.includes('length')) {
+      return t('At least {count} characters.', { count: MIN_PASSWORD_LENGTH });
+    }
+    if (error.reasons?.includes('pwned')) {
+      return t('This password has appeared in a data leak. Choose a different one.');
+    }
+  }
+  if (error.code === 'same_password') {
+    return t('That is already your password. Choose a different one.');
+  }
+  return error.message;
 }
 
 /** Whether the form may be submitted at all. */

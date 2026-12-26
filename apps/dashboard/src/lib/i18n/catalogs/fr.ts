@@ -296,6 +296,10 @@ export const fr: Catalog = {
   'Assign members': 'Affecter des membres',
   Assigned: 'Affecté',
   'At least {count} characters.': 'Au moins {count} caractères.',
+  'This password has appeared in a data leak. Choose a different one.':
+    'Ce mot de passe est apparu dans une fuite de données. Choisissez-en un autre.',
+  'That is already your password. Choose a different one.':
+    'C’est déjà votre mot de passe. Choisissez-en un autre.',
   'At this requirement, by shortfall': 'À ce niveau requis, par écart',
   Atlas: 'Atlas',
   Attendance: 'Présence',

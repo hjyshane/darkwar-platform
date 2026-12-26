@@ -285,6 +285,9 @@ export const zh: Catalog = {
   'Assign members': '分配成员',
   Assigned: '已分配',
   'At least {count} characters.': '至少 {count} 个字符。',
+  'This password has appeared in a data leak. Choose a different one.':
+    '此密码曾出现在数据泄露中。请换一个密码。',
+  'That is already your password. Choose a different one.': '这已经是你当前的密码。请换一个密码。',
   'At this requirement, by shortfall': '按此要求，按差距排序',
   Atlas: '图集',
   Attendance: '出勤',
