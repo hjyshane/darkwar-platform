@@ -6,14 +6,16 @@
 
 import { z } from 'zod';
 
+// guid, not uuid: Zod 4's uuid() also checks the RFC version digits, which a
+// hand-given collector id (00000000-…-c001) does not have.
 export const observationSchema = z
   .object({
-    observation_id: z.string().uuid(),
-    collector_id: z.string().uuid(),
+    observation_id: z.guid(),
+    collector_id: z.guid(),
     source_command: z.string().min(1),
     captured_at: z.string().datetime({ offset: true }),
     collected_from_server_id: z.number().int(),
-    payload: z.record(z.unknown()),
+    payload: z.record(z.string(), z.unknown()),
     schema_version: z.number().int().default(1),
   })
   .passthrough();

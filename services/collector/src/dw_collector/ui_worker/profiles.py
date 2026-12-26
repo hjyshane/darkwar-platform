@@ -56,18 +56,24 @@ class Rule:
     def own_timetable(self) -> bool:
         return self.every is not None or bool(self.at)
 
-    def opened(self, now: datetime) -> datetime | None:
-        """The newest reserved time that `now` still belongs to."""
+    def opened(self, now: datetime, back: datetime = datetime.min) -> datetime | None:
+        """The newest reserved time that `now` still belongs to.
+
+        `back`: the owner took the job out of the queue until then. A one-time run
+        is a wish of its own, and is taken out by itself.
+        """
         times = [t for t in self.once if t <= now < t + OPEN_FOR]
         if self.on:
             for text in self.at:
                 hour, minute = (int(part) for part in text.split(":"))
                 today = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
-                times += [t for t in (today, today - timedelta(days=1)) if t <= now < t + OPEN_FOR]
+                times += [
+                    t for t in (today, today - timedelta(days=1)) if back <= t <= now < t + OPEN_FOR
+                ]
         return max(times, default=None)
 
-    def may_run(self, now: datetime) -> bool:
-        return self.opened(now) is not None or (self.on and not self.at)
+    def may_run(self, now: datetime, back: datetime = datetime.min) -> bool:
+        return self.opened(now, back) is not None or (self.on and not self.at and now >= back)
 
 
 @dataclass(frozen=True)

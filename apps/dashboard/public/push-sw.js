@@ -19,6 +19,7 @@ const FALLBACK = {
     'Gift Center key expired: {name}',
     'Your gift codes are waiting. Tap to link it again.',
   ],
+  sign_in: ['New sign-in: {name}', 'Your account was opened with the game. Not you? Tap here.'],
   notice: ['New notice', '{name}'],
   guide: ['New guide', '{name}'],
   message: ['{name}', '{by}\n— {from}'],

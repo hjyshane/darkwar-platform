@@ -292,7 +292,7 @@ export const ROUTE_DEFS = {
   // Where an account says which character it is, which the planner reads.
   account: {
     hash: '#/account',
-    aliases: ['#/account/plans', '#/account/gift-key'],
+    aliases: ['#/account/plans', '#/account/gift-key', '#/account/sign-in'],
     title: 'My account',
     section: null,
     community: true,

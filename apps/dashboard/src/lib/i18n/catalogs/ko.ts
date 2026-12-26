@@ -2718,6 +2718,11 @@ export const ko: Catalog = {
   'New messages': '새 메시지',
   'New messages: {count}': '새 메시지 {count}개',
   Read: '읽기',
+  'New sign-in: {name}': '새 로그인: {name}',
+  'Your account was opened by scanning a QR in the game. Not you? Press Sign out: every device is signed out within the hour. Never scan a QR somebody sends you.':
+    '게임에서 QR을 스캔해 이 계정이 열렸어요. 본인이 아니면 로그아웃을 누르세요. 한 시간 안에 모든 기기에서 로그아웃돼요. 남이 보낸 QR은 절대 스캔하지 마세요.',
+  'Your account was opened with the game. Not you? Tap here.':
+    '게임으로 이 계정이 열렸어요. 본인이 아니면 누르세요.',
   'Gift Center key expired: {name}': 'Gift Center 키 만료: {name}',
   'Your gift codes are waiting. Tap to link it again.':
     '기프트 코드가 기다리고 있어요. 눌러서 다시 연결하세요.',

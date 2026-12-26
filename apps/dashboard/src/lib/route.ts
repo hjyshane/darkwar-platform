@@ -168,16 +168,26 @@ export const ACCOUNT_PLANS = '#/account/plans';
  * link officers share so members scan the store QR there (0357). */
 export const ACCOUNT_GIFT_KEY = '#/account/gift-key';
 
+/** My account, opened on Manage account at Sign in with the game: where the
+ * notice of a new sign-in leads (0449). */
+export const ACCOUNT_SIGN_IN = '#/account/sign-in';
+
+/** Addresses of a section of My account, and the heading each lands on. */
+const ACCOUNT_SECTIONS: Record<string, string> = {
+  [ACCOUNT_GIFT_KEY]: 'gift-key-heading',
+  [ACCOUNT_SIGN_IN]: 'game-sign-in-heading',
+};
+
 /** The account's messages (0419). A push of one opens here. */
 export const MESSAGES = '#/messages';
 
-/** The account tab an address opens, or null for the page's default. Only these
- * two of its tabs have an address. */
+/** The account tab an address opens, or null for the page's default. Only two
+ * of its tabs have an address. */
 export function accountTabFromHash(fullHash: string): 'plans' | 'account' | null {
   const at = fullHash.indexOf('?');
   const hash = at < 0 ? fullHash : fullHash.slice(0, at);
   if (hash === ACCOUNT_PLANS) return 'plans';
-  if (hash === ACCOUNT_GIFT_KEY) return 'account';
+  if (hash in ACCOUNT_SECTIONS) return 'account';
   // Back from the game with a store QR still to finish (GiftKeyQr's resume,
   // `?qr=…`): that QR is on Manage account, whichever address opened it.
   if (hash === '#/account' && at >= 0 && new URLSearchParams(fullHash.slice(at + 1)).has('qr')) {
@@ -190,8 +200,13 @@ export function accountTabFromHash(fullHash: string): 'plans' | 'account' | null
  * scrolls there itself once the section has rendered; the shell must not reset
  * the scroll to the top for it (AppShell), or the landing is undone. */
 export function landsOnSection(fullHash: string): boolean {
+  return sectionHeading(fullHash) !== null;
+}
+
+/** The id of the heading such an address lands on, or null for a whole page. */
+export function sectionHeading(fullHash: string): string | null {
   const at = fullHash.indexOf('?');
-  return (at < 0 ? fullHash : fullHash.slice(0, at)) === ACCOUNT_GIFT_KEY;
+  return ACCOUNT_SECTIONS[at < 0 ? fullHash : fullHash.slice(0, at)] ?? null;
 }
 
 /** The planner is ONE page since 2026-11-20 (owner): stock and buffs sit at its

@@ -73,6 +73,8 @@ class Job:
     #: Finds a building by where it stands in the collector's shelter.
     by_layout: bool = False
     options: tuple[Option, ...] = ()
+    #: Has its work once in a game day.
+    daily: bool = False
 
     @property
     def is_scan(self) -> bool:
@@ -101,6 +103,7 @@ ROUTINE_JOBS = (
         "리셋 뒤 3시간",
         needs=(SQUADS,),
         uses=("energy_seconds",),
+        daily=True,
     ),
     Job(
         "radar_events",
@@ -174,6 +177,7 @@ ROUTINE_JOBS = (
         "VIP 상자",
         "VIP 화면에서 오늘의 무료 보상을 받습니다.",
         "하루 한 번, 리셋 5분 뒤",
+        daily=True,
     ),
     Job(
         "daily_task_claim",
@@ -203,6 +207,7 @@ ROUTINE_JOBS = (
         " 에너지 가방을 써서 채울 때까지 랠리합니다.",
         "하루 한 번, 목요일 끝에는 10분마다",
         needs=(SQUADS,),
+        daily=True,
     ),
     Job(
         "wounded_heal",
@@ -265,6 +270,7 @@ ROUTINE_JOBS = (
         "쉘터의 Modding Workshop 위에 영웅 얼굴이 뜨면 눌러 오늘의 기어를 받습니다.",
         "하루 한 번, 리셋 5분 뒤",
         by_layout=True,
+        daily=True,
     ),
     Job(
         "vehicle_free_upgrade",
@@ -273,6 +279,7 @@ ROUTINE_JOBS = (
         " 기어 가격이 보이면 누르지 않습니다.",
         "하루 한 번, 기어를 받은 뒤",
         by_layout=True,
+        daily=True,
     ),
     Job(
         "duel_scan",

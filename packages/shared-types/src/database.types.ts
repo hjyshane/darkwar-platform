@@ -13875,6 +13875,8 @@ export type Database = {
           player_rows: number
         }[]
       }
+      backup_table: { Args: { p_table: string }; Returns: Json }
+      backup_tables: { Args: never; Returns: string[] }
       belongs_to_alliance: { Args: { p_alliance: string }; Returns: boolean }
       bgb_starters: { Args: { p_team_index: number }; Returns: Json }
       boss_damage_by_event: {

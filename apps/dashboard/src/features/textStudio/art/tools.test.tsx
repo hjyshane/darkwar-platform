@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BannerPanel } from './BannerPanel';
+import { DrawPad } from './DrawPad';
 import { NeonPanel } from './NeonPanel';
 import { PicturePanel } from './PicturePanel';
 import { SignaturePanel } from './SignaturePanel';
@@ -28,6 +29,8 @@ class Pointer extends MouseEvent {
     this.pointerId = init.pointerId ?? 0;
   }
 }
+
+const STROKES = [[{ x: 0.5, y: 0.5 }]];
 
 describe('the art tools', () => {
   it('neon: the colour and the background reach the code', () => {
@@ -67,6 +70,25 @@ describe('the art tools', () => {
     expect(back.disabled).toBe(false);
     fireEvent.click(back);
     expect(back.disabled).toBe(true);
+  });
+
+  it('signature: the pad is drawn again when its height changes', () => {
+    const context = {
+      canvas: { width: 1, height: 1 },
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      stroke: vi.fn(),
+    };
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(
+      context as unknown as RenderingContext,
+    );
+    const pad = (rows: number) => <DrawPad onChange={() => {}} rows={rows} strokes={STROKES} />;
+    const { rerender } = render(pad(26));
+    expect(context.stroke).toHaveBeenCalledTimes(1);
+    rerender(pad(16));
+    expect(context.stroke).toHaveBeenCalledTimes(2);
   });
 
   it('picture: says when a file is not a picture, and shows the code when it is', async () => {

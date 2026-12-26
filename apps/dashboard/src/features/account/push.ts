@@ -50,6 +50,10 @@ export function pushWords(t: Translate): Record<string, [string, string]> {
       t('Gift Center key expired: {name}'),
       t('Your gift codes are waiting. Tap to link it again.'),
     ],
+    sign_in: [
+      t('New sign-in: {name}'),
+      t('Your account was opened with the game. Not you? Tap here.'),
+    ],
     notice: [t('New notice'), '{name}'],
     guide: [t('New guide'), '{name}'],
     message: ['{name}', '{by}\n— {from}'],

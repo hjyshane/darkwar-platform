@@ -2762,6 +2762,11 @@ export const es: Catalog = {
   'New messages': 'Mensajes nuevos',
   'New messages: {count}': 'Mensajes nuevos: {count}',
   Read: 'Leer',
+  'New sign-in: {name}': 'Nuevo inicio de sesión: {name}',
+  'Your account was opened by scanning a QR in the game. Not you? Press Sign out: every device is signed out within the hour. Never scan a QR somebody sends you.':
+    'Tu cuenta se abrió escaneando un QR en el juego. ¿No fuiste tú? Pulsa Cerrar sesión: se cerrará en todos los dispositivos en menos de una hora. Nunca escanees un QR que te envíe alguien.',
+  'Your account was opened with the game. Not you? Tap here.':
+    'Tu cuenta se abrió con el juego. ¿No fuiste tú? Toca aquí.',
   'Gift Center key expired: {name}': 'Clave de Gift Center caducada: {name}',
   'Your gift codes are waiting. Tap to link it again.':
     'Tus códigos de regalo esperan. Toca para volver a vincularla.',

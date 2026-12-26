@@ -2659,6 +2659,11 @@ export const zh: Catalog = {
   'New messages': '新消息',
   'New messages: {count}': '新消息：{count}',
   Read: '查看',
+  'New sign-in: {name}': '新的登录：{name}',
+  'Your account was opened by scanning a QR in the game. Not you? Press Sign out: every device is signed out within the hour. Never scan a QR somebody sends you.':
+    '有人在游戏中扫描二维码打开了你的账号。不是你？请点“退出登录”：所有设备会在一小时内退出。切勿扫描别人发给你的二维码。',
+  'Your account was opened with the game. Not you? Tap here.':
+    '你的账号已通过游戏打开。不是你？点这里。',
   'Gift Center key expired: {name}': 'Gift Center 密钥已过期：{name}',
   'Your gift codes are waiting. Tap to link it again.': '礼包码在等你。点击重新关联。',
   'Attacks, rallies and shields': '攻击、集结和护盾',
