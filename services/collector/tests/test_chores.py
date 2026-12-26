@@ -263,6 +263,22 @@ def test_refresh_taps_the_game_dropped_are_not_counted() -> None:
     assert game.lists == ch.TRUCK_REFRESHES
 
 
+def test_the_truck_list_rests_between_its_batches() -> None:
+    game = Game(screen="loot")
+    screen = ch.ChoreScreen(game, sleep=game.sleep, clock=lambda: game.now, capture=game.look)
+    pauses: list[tuple[int, float]] = []
+    plain = game.sleep
+
+    def sleep(seconds: float) -> None:
+        pauses.append((game.lists, seconds))
+        plain(seconds)
+
+    screen._sleep = sleep
+    screen._refresh_trucks()
+    assert [lists for lists, seconds in pauses if seconds == ch.TRUCK_REST] == [11, 22, 33, 44]
+    assert game.lists == ch.TRUCK_REFRESHES
+
+
 def test_only_one_chore_holds_the_screen(tmp_path: Path) -> None:
     path = tmp_path / "chores.lock.db"
     with _one_chore_at_a_time(path, 0.1):  # noqa: SIM117

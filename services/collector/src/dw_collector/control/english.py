@@ -217,6 +217,7 @@ MODEL = {
     "지도 스캔 {server}": "Map scan {server}",
     "지도 스캔 {server} (웹 요청)": "Map scan {server} (website)",
     "게임 다시 시작": "Restart the game",
+    "BlueStacks 창 다시 시작": "Restart the BlueStacks window",
     "지도 화면으로 가기": "Go to the map",
     "완료": "Done",
     "실패": "Failed",

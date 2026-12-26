@@ -119,7 +119,7 @@ class Instance:
     endpoint: str
 
 
-def _players() -> list[tuple[int, str]]:
+def players() -> list[tuple[int, str]]:
     """(pid, window title) for every running HD-Player."""
     if shutil.which("tasklist") is None:  # pragma: no cover - Windows only
         return []
@@ -140,7 +140,7 @@ def _parse_players(csv: str) -> list[tuple[int, str]]:
 
 def running_titles() -> list[str]:
     """The windows open now, as the operator sees them."""
-    return [title for _, title in _players()]
+    return [title for _, title in players()]
 
 
 #: What `tasklist` calls a window without a title: one that is starting, or hidden.
@@ -167,9 +167,22 @@ def is_closed(title: str) -> bool:
 
 def player_pid(title: str) -> int | None:
     """The process of the window `title` names, or None unless there is just one."""
-    windows = [Instance(title=name, pid=pid, endpoint="") for pid, name in _players()]
+    windows = [Instance(title=name, pid=pid, endpoint="") for pid, name in players()]
     mine = _named(windows, title)
     return mine[0].pid if len(mine) == 1 else None
+
+
+def player_runs(pid: int) -> bool:
+    """Whether this very HD-Player is still there. True where that cannot be told:
+    whoever asks is about to start it again."""
+    ours = ["/fi", "IMAGENAME eq HD-Player.exe", "/fi", f"PID eq {pid}"]
+    try:
+        result = _run(["tasklist", *ours, "/fo", "csv", "/nh"])
+    except (OSError, subprocess.TimeoutExpired):
+        return True
+    if result.returncode != 0 or not result.stdout.strip():
+        return True
+    return f'"{pid}"' in result.stdout
 
 
 #: Where BlueStacks 5 keeps its instances and the names they were given.
@@ -179,15 +192,26 @@ CONF = Path(r"C:\ProgramData\BlueStacks_nxt\bluestacks.conf")
 def installed(conf: Path = CONF) -> dict[str, str]:
     """The window titles of this PC's instances, open or not, and what BlueStacks
     calls each. Empty where that cannot be read."""
+    return {title: name for name, title in _installed(conf)}
+
+
+def installed_as(window: str, conf: Path | None = None) -> list[str]:
+    """What BlueStacks calls every instance with this very title. Two may share
+    one, which `installed` cannot show."""
+    key = window.strip().lower()
+    return [name for name, title in _installed(conf or CONF) if title.lower() == key]
+
+
+def _installed(conf: Path) -> list[tuple[str, str]]:
     try:
         text = conf.read_text(encoding="utf-8", errors="replace")
     except OSError:
-        return {}
+        return []
     found = re.findall(r'^bst\.instance\.(\w+)\.display_name="(.*)"\s*$', text, re.MULTILINE)
-    return {title.strip(): name for name, title in found if title.strip()}
+    return [(name, title.strip()) for name, title in found if title.strip()]
 
 
-def _listening_ports(pid: int) -> list[int]:
+def listening_ports(pid: int) -> list[int]:
     if shutil.which("netstat") is None:  # pragma: no cover - Windows only
         return []
     result = _run(["netstat", "-ano", "-p", "TCP"])
@@ -230,8 +254,8 @@ def _answers(adb: str, endpoint: str) -> bool:
 def resolve(adb: str, *, collector_title: str = COLLECTOR_WINDOW) -> list[Instance]:
     """Every running emulator this machine can reach, in no order."""
     found: list[Instance] = []
-    for pid, title in _players():
-        for port in _listening_ports(pid):
+    for pid, title in players():
+        for port in listening_ports(pid):
             endpoint = f"127.0.0.1:{port}"
             if _answers(adb, endpoint):
                 found.append(Instance(title=title, pid=pid, endpoint=endpoint))

@@ -31,7 +31,15 @@ from dw_collector import normalize as _normalize  # noqa: F401  (registers norma
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.envfile import load_env_file
 from dw_collector.storage.journal import Journal
-from dw_collector.ui_worker import game_client, instances, profiles, scan_requests, touch
+from dw_collector.ui_worker import (
+    emulator,
+    game_client,
+    instances,
+    load,
+    profiles,
+    scan_requests,
+    touch,
+)
 from dw_collector.ui_worker import gaps as gaps_mod
 from dw_collector.ui_worker import probe as probe_mod
 from dw_collector.ui_worker import sweep as sweep_mod
@@ -1091,8 +1099,10 @@ def goto_sweep(
     typer.echo("\nevery jump landed")
 
 
-#: camp and alliance take 12 to 45 s, trucks about 3 minutes.
+#: camp and alliance take 12 to 45 s.
 CHORE_BUDGET_SECONDS = 300.0
+#: Trucks took up to 301 s before the rests between their batches, a minute in all.
+CHORE_BUDGETS = {"trucks": 360.0}
 #: Less than this before the scan macro is not worth starting in.
 CHORE_MIN_SECONDS = 120.0
 #: Capture writes the journal 25 to 35 s behind the game.
@@ -1117,7 +1127,8 @@ def _one_chore_at_a_time(path: Path, wait: float) -> Iterator[None]:
     lock = sqlite3.connect(path, timeout=wait, isolation_level=None)
     try:
         lock.execute("BEGIN EXCLUSIVE")
-        yield
+        with load.sampled(path.parent):
+            yield
     finally:
         lock.close()
 
@@ -1156,6 +1167,15 @@ def _game_is_up(client: AdbClient) -> bool:
     """False too when the emulator does not answer: it may be closing."""
     try:
         return client.is_running(game_client.PACKAGE)
+    except (AdbError, subprocess.TimeoutExpired):
+        return False
+
+
+def _can_be_seen(client: AdbClient) -> bool:
+    """Whether the game runs and its picture is there. Without either, what a
+    routine did not find on the screen is no fault of the routine."""
+    try:
+        return _game_is_up(client) and not emulator.looks_black(client)
     except (AdbError, subprocess.TimeoutExpired):
         return False
 
@@ -1584,7 +1604,9 @@ def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable
         typer.echo("too close to the hourly scan macro (:03 to :13); not starting", err=True)
         raise _StoppedError("too close to the hourly map scan")
 
-    screen = ChoreScreen(client, shots=shots, budget=min(CHORE_BUDGET_SECONDS, free))
+    screen = ChoreScreen(
+        client, shots=shots, budget=min(CHORE_BUDGETS.get(name, CHORE_BUDGET_SECONDS), free)
+    )
     steps = [step for step, _ in COMMANDS[name]]
     window = _window()
     history = Schedule(
@@ -1613,9 +1635,9 @@ def _do_chore(client: AdbClient, name: str, state_dir: Path, shots: Path, enable
         if journal is not None:
             todo = with_siege_check(todo, lambda: _siege_due(journal))
         outcomes = run_chore(screen, todo, skip)
-        counts = all(item.ok for item in outcomes) or _game_is_up(client)
+        counts = all(item.ok for item in outcomes) or _can_be_seen(client)
         if not counts:
-            typer.echo("  note the game went away meanwhile: no failure is counted")
+            typer.echo("  note the game or its picture went away: no failure is counted")
         for item in outcomes:
             if item.ok:
                 history.succeeded(item.name, time.time(), 0.0)
@@ -1732,6 +1754,8 @@ def auto(
             automation_state.clear(state_dir, window)
         else:
             automation_state.note(state_dir, window, why)
+            if only is None and _reopened(window, state_dir):
+                return
         typer.echo(why, err=only is not None)
         if only is not None:
             raise typer.Exit(code=2)
@@ -1854,6 +1878,68 @@ def next_scan(
     return None
 
 
+def _reopened(window: str, state_dir: Path) -> bool:
+    """Open a closed window again if it was a restart here that closed it."""
+    try:
+        # The restart may be under way: it holds the screen while the window is shut.
+        with (
+            _one_chore_at_a_time(_screen_lock(state_dir), 5.0),
+            closing(Schedule(state_dir / f"auto-{window}.db")) as history,
+        ):
+            if not emulator.owed(history) or _closed(window) is None:
+                return False
+            try:
+                emulator.reopen(window, history, time.time())
+            except (AdbError, OSError) as exc:
+                history.record("emulator_restart", time.time(), ok=False, detail=str(exc))
+                typer.echo(f"STOPPED: {window!r} could not be opened again: {exc}", err=True)
+                return False
+            detail = "opened again: it had not come back"
+            history.record("emulator_restart", time.time(), ok=True, detail=detail)
+    except sqlite3.OperationalError as exc:
+        typer.echo(f"a chore has the screen, or the state files: {exc}")
+        return False
+    typer.echo(f"  ok   the BlueStacks window {window!r} was {detail}")
+    return True
+
+
+def _brought_back(client: AdbClient, window: str, history: Schedule, state_dir: Path) -> bool:
+    """Restart the emulator if its picture is black; whether it was.
+
+    Raises BlackScreenError where it is black and has to stay so: the run then
+    ends as one that never reached its window, which the heartbeat reports.
+    """
+    from dw_collector.ui_worker.auto import LOST
+
+    if not emulator.stays_black(client):
+        emulator.settle(history)
+        return False
+    if (who := _in_use()) is not None:
+        typer.echo(f"the screen of {window!r} is black, but {who}")
+        return True
+    now = time.time()
+    why_not = emulator.why_not(history, now)
+    what = "left as it is" if why_not else "restarted"
+    before = load.note_black_screen(state_dir, window, what, now)
+    if why_not is not None:
+        msg = f"the screen of {window!r} is black, and {why_not}"
+        raise emulator.BlackScreenError(msg)
+    # Counted first: one that fails half way must not be tried without end.
+    emulator.remember(history, now)
+    try:
+        emulator.restart(client, window, history)
+    except Exception as exc:
+        history.record("emulator_restart", time.time(), ok=False, detail=str(exc))
+        raise
+    # The next run finds the game closed and starts it, however lately it was.
+    history.succeeded("_restart", 0.0, 0.0)
+    history.succeeded(LOST, 0.0, 0.0)
+    detail = f"the screen was black; {before}"
+    history.record("emulator_restart", time.time(), ok=True, detail=detail)
+    typer.echo(f"  ok   restarted the BlueStacks window {window!r}: {detail}")
+    return True
+
+
 def _do_auto(
     client: AdbClient,
     profile: Profile,
@@ -1901,7 +1987,10 @@ def _do_auto(
             lost_since=datetime.fromtimestamp(lost, tz=UTC) if lost else None,
         )
         if not left_alone:
+            emulator.settle(history)
             return (state if why is None else None), True
+        if _brought_back(client, account.window, history, state_dir):
+            return None, True
         if why is not None:
             game_client.restart(client)
             history.succeeded("_restart", now.timestamp(), 0.0)
@@ -1918,7 +2007,7 @@ def _do_auto(
         }
         turn = Turn(screen, account, state, now, event_windows(state), history, rules)
         try:
-            outcomes = run_due(turn, history, time.time, only, lambda: _game_is_up(client))
+            outcomes = run_due(turn, history, time.time, only, lambda: _can_be_seen(client))
         except InUseError as exc:
             typer.echo(f"STOPPED: {exc}")
             return None, True
@@ -1980,6 +2069,8 @@ def _requested_scans(adb: str, state_dir: Path) -> bool:
             if client is None:
                 policy, target = _resolve_noted(adb, COLLECTOR_WINDOW, state_dir)
                 client = AdbClient(policy=policy, serial=target, executable=adb)
+                if emulator.looks_black(client):
+                    break  # nothing to read; what follows sees to the screen
             if _duel_map(client, server, history, state_dir, asked=True) != "read":
                 break  # the routines come next, and with them a restart of the game
             done.add(server)
