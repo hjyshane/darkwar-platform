@@ -46,7 +46,7 @@
 | `new_signup` | **Postgres** (0131) | 정상 작동 |
 | `schedule_reminder` | **Postgres** (0131) | 정상 작동 |
 | `disk_high` | **Postgres** (0261) | 정상 작동 — DB가 7.5 GB를 넘으면 하루 한 번, 보존 작업(0258) 끝에서 |
-| `collector_disk_low` | **Postgres** (0443) | 하트비트가 끊기면 안 감(그때는 `sync_stalled`) — 수집기 PC 디스크가 20 GB보다 적게 남으면 하루 한 번 |
+| `collector_disk_low` | **Postgres** (0444) | 하트비트가 끊기면 안 감(그때는 `sync_stalled`) — 수집기 PC 디스크가 20 GB보다 적게 남으면 하루 한 번 |
 | `data_stalled` | `dw-notify` (PC) | 안 감 |
 | 랭킹·탈퇴·공지·가이드 | `dw-notify` (PC) | 안 감 |
 
