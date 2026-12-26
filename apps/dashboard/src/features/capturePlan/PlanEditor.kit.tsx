@@ -19,6 +19,9 @@ const mocks = vi.hoisted(() => ({
   copyText: vi.fn(),
 }));
 
+vi.mock('./ragnarokSites.json', async (original) =>
+  (await import('./fewSites.kit')).fewSites(await original()),
+);
 vi.mock('./data', async (original) => ({
   ...(await original<typeof import('./data')>()),
   usePlanDetail: () => mocks.detail,
