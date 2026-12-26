@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(85);
+select plan(93);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures: two alliances of ours (the second for the "viewing the other
@@ -434,6 +434,60 @@ select results_eq(
             = '00000000-0000-4000-8000-0000004480a1' and is_live $$,
   $$ values ('00000000-0000-4000-8000-0000004480d3'::uuid) $$,
   'and going live leaves exactly one live plan, this one');
+
+-- ---------------------------------------------------------------------------
+-- A second save replaces the plan whole. A null name, season or camp is kept.
+
+insert into public.capture_plans (plan_id, season_id, camp, name)
+values ('00000000-0000-4000-8000-0000004480d4', 448, 1, 'Plan D');
+select lives_ok(
+  $$ select public.save_capture_plan('00000000-0000-4000-8000-0000004480d4', 1, 'Plan D', 448, 1,
+       '[{"day":1,"site_id":101,"taken_by":"us","groups":["A"],
+          "people":["00000000-0000-4000-8000-0000004480b1","00000000-0000-4000-8000-0000004480b2"]},
+         {"day":2,"site_id":102,"taken_by":"us","groups":["B"],
+          "people":["00000000-0000-4000-8000-0000004480b3"]},
+         {"day":3,"site_id":103,"taken_by":"ally"}]'::jsonb,
+       '[{"player_id":"00000000-0000-4000-8000-0000004480b1","group":"A"},
+         {"player_id":"00000000-0000-4000-8000-0000004480b2","group":"B"}]'::jsonb) $$,
+  'a first save');
+select lives_ok(
+  $$ select public.save_capture_plan('00000000-0000-4000-8000-0000004480d4', 2, 'Plan D2', 449, 3,
+       '[{"day":4,"site_id":103,"taken_by":"us","groups":["C"],
+          "people":["00000000-0000-4000-8000-0000004480b5"]},
+         {"day":4,"site_id":101,"taken_by":"ally"}]'::jsonb,
+       '[{"player_id":"00000000-0000-4000-8000-0000004480b3","group":"D"}]'::jsonb) $$,
+  'a second save of the same plan');
+select results_eq(
+  $$ select ordinal, day, site_id, taken_by, groups from public.capture_plan_steps
+      where plan_id = '00000000-0000-4000-8000-0000004480d4' order by ordinal $$,
+  $$ values (0, 4, 103, 'us'::text, array['C']::text[]),
+            (1, 4, 101, 'ally'::text, array[]::text[]) $$,
+  'its steps and their order replace the first ones');
+select results_eq(
+  $$ select s.ordinal, p.player_id from public.capture_plan_step_people p
+       join public.capture_plan_steps s using (step_id)
+      where s.plan_id = '00000000-0000-4000-8000-0000004480d4' order by 1, 2 $$,
+  $$ values (0, '00000000-0000-4000-8000-0000004480b5'::uuid) $$,
+  'and so do its people');
+select results_eq(
+  $$ select player_id, group_code from public.capture_plan_members
+      where plan_id = '00000000-0000-4000-8000-0000004480d4' order by 1 $$,
+  $$ values ('00000000-0000-4000-8000-0000004480b3'::uuid, 'D'::text) $$,
+  'and its groups');
+select results_eq(
+  $$ select name, season_id, camp from public.capture_plans
+      where plan_id = '00000000-0000-4000-8000-0000004480d4' $$,
+  $$ values ('Plan D2'::text, 449, 3) $$,
+  'a save stores a changed name, season and camp');
+select lives_ok(
+  $$ select public.save_capture_plan('00000000-0000-4000-8000-0000004480d4', 3, null, null, null,
+       '[]'::jsonb, '[]'::jsonb) $$,
+  'a save may send no name, season or camp');
+select results_eq(
+  $$ select name, season_id, camp, version from public.capture_plans
+      where plan_id = '00000000-0000-4000-8000-0000004480d4' $$,
+  $$ values ('Plan D2'::text, 449, 3, 4) $$,
+  'and they stay as they were');
 reset role;
 
 -- The purge drops what was deleted more than thirty days ago, and only that.
