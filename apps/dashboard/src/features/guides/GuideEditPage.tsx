@@ -46,6 +46,7 @@ export const EMPTY_GUIDE: Draft = {
 /** Save or create, and say which guide it was. `publish` decides whether the
  * stored version is live; a guide already live keeps its date (0078). */
 export function useSaveGuide() {
+  const t = useT();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ draft, publish }: { draft: Draft; publish: boolean }) => {
@@ -68,9 +69,23 @@ export function useSaveGuide() {
         }
         return { ...draft, guide_id: data.guide_id, published_at: row.published_at };
       }
-      const { error } = await supabase.from('guides').update(row).eq('guide_id', draft.guide_id);
+      const { data, error } = await supabase
+        .from('guides')
+        .update(row)
+        .eq('guide_id', draft.guide_id)
+        .select('guide_id')
+        .maybeSingle();
       if (error) {
         throw new Error(error.message);
+      }
+      // A row the caller cannot see (0194), or one deleted since, is no error:
+      // it is zero rows changed, and the words would be stored nowhere.
+      if (data === null) {
+        throw new Error(
+          t(
+            'Not saved: this post was deleted, or it belongs to an alliance you are not viewing. Your text is still here.',
+          ),
+        );
       }
       return { ...draft, published_at: row.published_at };
     },

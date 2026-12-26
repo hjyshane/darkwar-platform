@@ -2842,6 +2842,8 @@ export const fr: Catalog = {
   'Notice categories': "Catégories d'annonces",
   'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
     'Laissez les dates vides pour une annonce permanente. Les heures sont en UTC, la même horloge que la réinitialisation de la semaine de jeu.',
+  'Not saved: this post was deleted, or it belongs to an alliance you are not viewing. Your text is still here.':
+    'Non enregistré : cette publication a été supprimée ou appartient à une alliance que vous ne consultez pas. Votre texte est toujours ici.',
   'Leave without saving? What you changed here will be lost.':
     'Quitter sans enregistrer ? Vos modifications ici seront perdues.',
   'Move down': 'Descendre',

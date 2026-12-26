@@ -2823,6 +2823,8 @@ export const de: Catalog = {
   'Notice categories': 'Hinweis-Kategorien',
   'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
     'Lass die Daten leer für einen dauerhaften Hinweis. Zeiten sind UTC, dieselbe Uhr, nach der die Spielwoche zurückgesetzt wird.',
+  'Not saved: this post was deleted, or it belongs to an alliance you are not viewing. Your text is still here.':
+    'Nicht gespeichert: Dieser Post wurde gelöscht oder gehört zu einer Allianz, die du gerade nicht ansiehst. Dein Text ist noch hier.',
   'Leave without saving? What you changed here will be lost.':
     'Ohne Speichern verlassen? Deine Änderungen hier gehen verloren.',
   'Move down': 'Nach unten',

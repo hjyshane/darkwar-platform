@@ -2720,6 +2720,8 @@ export const zh: Catalog = {
   'Notice categories': '公告类别',
   'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
     '常驻公告请把日期留空。时间为 UTC，与游戏周重置使用同一时钟。',
+  'Not saved: this post was deleted, or it belongs to an alliance you are not viewing. Your text is still here.':
+    '未保存：此帖子已被删除，或属于你当前未查看的联盟。你的文字仍在这里。',
   'Leave without saving? What you changed here will be lost.':
     '不保存就离开？在这里所做的更改将会丢失。',
   'Move down': '下移',
