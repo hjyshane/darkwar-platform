@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import pytest
 
 from dw_collector.normalize import al_rank
 from dw_collector.storage.journal import _TALLY_SQL, Journal, OutboxTally
@@ -233,3 +234,43 @@ def test_heartbeat_loop_beats_on_its_own_and_survives_failures(tmp_path: Path) -
 
     assert not thread.is_alive()
     assert len(beats) >= 4
+
+
+def test_the_beat_carries_a_nearly_full_disk_and_nothing_otherwise(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    from dw_collector import disk_space
+    from dw_collector.sync.__main__ import heartbeat_loop
+
+    db = tmp_path / "j.db"
+    Journal(db).init_db()
+    low = {"free_bytes": 5, "total_bytes": 100}
+    answers = [low, None]
+    asked: list[Path] = []
+
+    def fake_low(folder: Path) -> dict[str, int] | None:
+        asked.append(folder)
+        return answers[min(len(asked), len(answers)) - 1]
+
+    monkeypatch.setattr(disk_space, "low", fake_low)
+    details: list[dict[str, Any]] = []
+    stop = threading.Event()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST":
+            details.append(json.loads(request.content)["details"])
+            if len(details) == 2:
+                stop.set()
+        return httpx.Response(201, json=[])
+
+    client = httpx.Client(base_url="http://fake.local", transport=httpx.MockTransport(handler))
+    thread = threading.Thread(target=heartbeat_loop, args=(db, client, "cid", 0.01, stop))
+    thread.start()
+    thread.join(timeout=5)
+
+    assert not thread.is_alive()
+    assert asked[0] == tmp_path
+    assert details[0]["disk"] == low
+    assert "disk" not in details[1]

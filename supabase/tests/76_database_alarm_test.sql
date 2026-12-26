@@ -86,7 +86,7 @@ select is(
   array['sync_stalled', 'player_claim', 'new_signup', 'schedule_reminder', 'disk_high',
         'shield_alert', 'gift_key_expired', 'gift_key_expired_officers',
         'member_attacked', 'message_test', 'job_failed', 'sync_rejected',
-        'automation_stopped']::text[],
+        'automation_stopped', 'collector_disk_low']::text[],
   'the database owns exactly the events dw-notify skips');
 
 select * from finish();

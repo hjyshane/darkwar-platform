@@ -17,23 +17,38 @@ const EDITOR = '#/guides/new';
 
 let routed: string[] = [];
 const router = () => routed.push(window.location.hash);
+let heard: ((value: unknown) => void)[] = [];
+const hear = () => {
+  for (const tell of heard) tell(null);
+  heard = [];
+};
 
 beforeEach(() => {
   window.history.replaceState(null, '', EDITOR);
   routed = [];
+  window.addEventListener('popstate', hear, true);
   window.addEventListener('popstate', router);
   window.addEventListener('hashchange', router);
 });
 
 afterEach(() => {
   cleanup();
+  window.removeEventListener('popstate', hear, true);
   window.removeEventListener('popstate', router);
   window.removeEventListener('hashchange', router);
   vi.restoreAllMocks();
 });
 
-/** History traversal is a task, and a refused one never reaches a listener. */
-const traversed = () => new Promise((resolve) => setTimeout(resolve, 50));
+/** Go back, and wait until the browser has: traversal is a task, and on a busy
+ * machine no fixed pause is long enough. `hear` listens ahead of the guard, so
+ * a refused move is heard too. */
+async function goBack() {
+  const arrived = new Promise((resolve) => heard.push(resolve));
+  window.history.back();
+  await arrived;
+  // The hashchange of the same move is a task of its own, after the popstate.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+}
 
 /** A move as the browser reports it: the address changes, popstate fires, and
  * hashchange follows. Back, Forward, a palette jump. */
@@ -71,8 +86,7 @@ test('a refused Back keeps the entry it stepped onto, so Back again lands there'
   renderHook(() => useLeaveGuard(true, ASK));
   const before = window.history.length;
 
-  window.history.back();
-  await traversed();
+  await goBack();
   expect(confirm).toHaveBeenCalledTimes(1);
   expect(window.location.hash).toBe(EDITOR);
   expect(routed).toEqual([]);
@@ -80,8 +94,7 @@ test('a refused Back keeps the entry it stepped onto, so Back again lands there'
   expect(window.history.length).toBe(before);
 
   confirm.mockReturnValue(true);
-  window.history.back();
-  await traversed();
+  await goBack();
   expect(window.location.hash).toBe('#/guides');
 });
 
