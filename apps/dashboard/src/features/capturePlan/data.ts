@@ -1,4 +1,4 @@
-// Reading and writing capture plans (0448). Creating a plan is a direct insert;
+// Reading and writing capture plans (0452). Creating a plan is a direct insert;
 // every change after that is a function that locks the plan and checks its
 // version, as the Trade Shop's plans do (tradeShop/data.ts).
 

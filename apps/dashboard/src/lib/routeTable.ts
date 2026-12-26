@@ -149,7 +149,7 @@ export const ROUTE_DEFS = {
     section: 'alliance',
     tabKey: null,
   },
-  // Which Ragnarok sites to take, and when (0448). Beside the Merchant builder.
+  // Which Ragnarok sites to take, and when (0452). Beside the Merchant builder.
   capturePlan: {
     hash: '#/capture-plan',
     title: 'Capture plan',

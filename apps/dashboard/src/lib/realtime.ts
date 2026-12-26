@@ -72,7 +72,7 @@ const TOPIC_QUERY_KEYS: Record<string, readonly (readonly string[])[]> = {
     ['tradeWar', 'detail'],
     ['tradeWar', 'absences'],
   ],
-  // Capture plans (0448): one topic for a plan, its steps, their people and
+  // Capture plans (0452): one topic for a plan, its steps, their people and
   // the groups.
   capture_plans: [
     ['capturePlan', 'plans'],

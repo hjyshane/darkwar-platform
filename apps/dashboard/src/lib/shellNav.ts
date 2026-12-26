@@ -226,7 +226,7 @@ function calculatorChildren(ctx: NavContext): NavChild[] {
             current: ctx.route === 'tradeShop',
             screen: true,
           },
-          // The season map's capture plan (0448).
+          // The season map's capture plan (0452).
           {
             key: '#/capture-plan',
             href: '#/capture-plan',

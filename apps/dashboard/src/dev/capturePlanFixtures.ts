@@ -1,4 +1,4 @@
-// The Capture plan page (0448) for the local look-around: a full live plan, a
+// The Capture plan page (0452) for the local look-around: a full live plan, a
 // draft whose steps fail the checks, and a deleted one. Names are invented.
 
 import type { Group, Step } from '../features/capturePlan/checks';

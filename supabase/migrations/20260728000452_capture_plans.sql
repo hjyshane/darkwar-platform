@@ -1,4 +1,4 @@
--- 0448: capture_plans - which sites of the Season 4 map the alliance takes, on
+-- 0452: capture_plans - which sites of the Ragnarok map the alliance takes, on
 -- which day, who goes, and which group each member is in.
 --
 -- Design: docs/superpowers/specs/2026-12-26-ragnarok-capture-plan-design.md
@@ -46,7 +46,7 @@ create table public.capture_plans (
 
 comment on table public.capture_plans is
   'A capture plan for one season and camp: its steps and groups. Several '
-  'drafts, at most one live per alliance (0448).';
+  'drafts, at most one live per alliance (0452).';
 comment on column public.capture_plans.version is
   'Moves with every save. A save names the version it was made from and is '
   'refused (PT409) if it moved on.';
@@ -87,7 +87,7 @@ create table public.capture_plan_members (
 );
 
 comment on table public.capture_plan_members is
-  'Which group each member is in, per capture plan (0448). Written only by '
+  'Which group each member is in, per capture plan (0452). Written only by '
   'save_capture_plan.';
 
 -- ---------------------------------------------------------------------------

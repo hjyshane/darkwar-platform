@@ -1,4 +1,4 @@
--- 0448: capture plans. Who may write one, what a save refuses and in what
+-- 0452: capture plans. Who may write one, what a save refuses and in what
 -- order, that a member reads the live plan and nothing else, and that one plan
 -- per alliance is live whatever its season.
 begin;

@@ -78,7 +78,7 @@ test('a Trade Shop plan or absence reaches the members and the planner', () => {
 });
 
 test('a saved or live capture plan reaches the list and the open plan', () => {
-  // One topic for the plan, its steps, their people and the groups (0448).
+  // One topic for the plan, its steps, their people and the groups (0452).
   expect(queryKeysForTopic('capture_plans')).toEqual([
     ['capturePlan', 'plans'],
     ['capturePlan', 'detail'],
