@@ -50,6 +50,9 @@ a reviewed change to the list and to the table below, with no new ADR needed.
 | `shadow_calls_dispatch` | 2026-12-24 | Screen automation; sends missions of grade S and A, on Wednesday and Saturday only S, claims the finished and refreshes the others with Operation Orders. Never Plunder | While missions, heroes and orders last |
 | `unit_training_chests` | 2026-12-24 | Screen automation; finishes each camp's training once with the speedups the account has, starts T10 again, the shooters once more if the third chest is still shut, and takes the three chests and the box beside them. Never Complete or Finish Now, which cost rubies | While Survival Preparedness is Unit Training, four hours in twenty |
 | `camp_training` | 2026-12-24 | Screen automation; Train, with T10 and the number the window offers, for resources. Never Finish Now | When a camp has finished; looked at every 3 h |
+| `daily_task_claim` | 2026-12-25 | Screen automation; Quick Claim on the clipboard's Daily Tasks, which takes the finished tasks and the chests their points reach. Never Go, never the other tabs' rewards | Every 3 h, and 35 min before the reset |
+| `workshop_gear_claim` | 2026-12-25 | Screen automation; one press on the hero's face over the Modding Workshop, a free daily ability that gives gears. Nothing in the gears' "Get More" list is used | Once a day |
+| `vehicle_free_upgrade` | 2026-12-25 | Screen automation; one press on the vehicle's button in the Modding Workshop, only while it says Free and is green. Never Upgrade, which stands in the same place and costs gears, nor the multiplier beside it | Once a day, after the gears |
 | `game_restart` | 2026-12-23 | adb: stop and start the game | It is not running, after the daily reset, after maintenance |
 
 Since 2026-12-23 `alliance_tech_donate`, `alliance_gift_claim` and

@@ -75,7 +75,13 @@ MIASMA = Look("chore_miasma", (100, 880, 980, 1150))
 #: The same window once the event runs: no "Alert", a countdown and a Go.
 MIASMA_ON = Look("auto_miasma_on", (100, 960, 980, 1150))
 _POPUP_X = (700, 100, 1080, 900)
-CLOSE_BUTTONS = (Look("chore_popup_x_white", _POPUP_X), Look("chore_popup_x_gold", _POPUP_X))
+#: The clipboard's cross is red, and alone in that.
+TASKS_X = Look("auto_tasks_x", _POPUP_X)
+CLOSE_BUTTONS = (
+    Look("chore_popup_x_white", _POPUP_X),
+    Look("chore_popup_x_gold", _POPUP_X),
+    TASKS_X,
+)
 
 #: Closes a "tap anywhere" window. Tapped only while one is on screen, and
 #: chosen so that a window gone a moment earlier leaves no button under it.
@@ -85,6 +91,14 @@ TAP_AWAY = (540, 1050)
 #: spot, below View Details and Go, closes it (2026-12-23). The "empty click" macro
 #: closes it for the scan macros, which cannot see it.
 BELOW_MIASMA = (540, 1520)
+#: What the first login of a day opens (yesterday's duel, an event's theme): no
+#: cross, only these words. Nothing could close them on 2026-12-25. The two lie
+#: half a pixel apart, which is enough to make one's words 0.78 of the other's.
+_CLOSE_WORDS = (400, 1410, 680, 1560)
+TAP_TO_CLOSE = (
+    Look("auto_tap_to_close", _CLOSE_WORDS),
+    Look("auto_tap_to_close_low", _CLOSE_WORDS),
+)
 #: What a tap on the map opens has no button to close it: the card of a place
 #: (its Share button) and the squad window (its gear). Bare ground left of both.
 MAP_TARGET = Look("chore_map_target", (180, 200, 1080, 1100))
@@ -113,6 +127,7 @@ TAP_AWAY_POPUPS: tuple[tuple[Look, tuple[int, int] | tuple[int, int, int, int, i
     (QUICK_DEPLOY, ABOVE_MISSION),
     (HEAL, ABOVE_MISSION),
     (CONGRATS, TAP_AWAY),
+    *((words, BELOW_MIASMA) for words in TAP_TO_CLOSE),
     (MIASMA, BELOW_MIASMA),
     (MIASMA_ON, BELOW_MIASMA),
     (SQUADS_UP, BARE_GROUND),

@@ -50,6 +50,7 @@ COLLECTOR = Account(
             "auto_rally_join",
             "camp_training",
             "chat_packet_open",
+            "daily_task_claim",
             "duel_scan",
             "duel_score",
             "energy_claim",
@@ -64,8 +65,10 @@ COLLECTOR = Account(
             "survivor_act_use",
             "treasure_scout",
             "unit_training_chests",
+            "vehicle_free_upgrade",
             "vip_claim",
             "warehouse_gift_claim",
+            "workshop_gear_claim",
             "wounded_heal",
             "zombie_rally",
         }
