@@ -124,8 +124,12 @@ def _players() -> list[tuple[int, str]]:
     if shutil.which("tasklist") is None:  # pragma: no cover - Windows only
         return []
     result = _run(["tasklist", "/fi", "IMAGENAME eq HD-Player.exe", "/v", "/fo", "csv"])
+    return _parse_players(result.stdout)
+
+
+def _parse_players(csv: str) -> list[tuple[int, str]]:
     found: list[tuple[int, str]] = []
-    for line in result.stdout.splitlines():
+    for line in csv.splitlines():
         parts = [p.strip('" ') for p in line.split('","')]
         if len(parts) < 2 or not parts[1].isdigit():
             continue
@@ -137,6 +141,28 @@ def _players() -> list[tuple[int, str]]:
 def running_titles() -> list[str]:
     """The windows open now, as the operator sees them."""
     return [title for _, title in _players()]
+
+
+#: What `tasklist` calls a window without a title: one that is starting, or hidden.
+_UNTITLED = "n/a"
+
+
+def is_closed(title: str) -> bool:
+    """Whether the window `title` names is surely not open.
+
+    False where that cannot be told: no `tasklist`, no answer from it, or a
+    player without a title, which may be this one starting.
+    """
+    if shutil.which("tasklist") is None:
+        return False
+    try:
+        result = _run(["tasklist", "/fi", "IMAGENAME eq HD-Player.exe", "/v", "/fo", "csv"])
+    except subprocess.TimeoutExpired:
+        return False
+    if result.returncode != 0 or not result.stdout.strip():
+        return False
+    titles = {name.strip().lower() for _, name in _parse_players(result.stdout)}
+    return title.strip().lower() not in titles and not titles & {_UNTITLED, ""}
 
 
 def player_pid(title: str) -> int | None:
