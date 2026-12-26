@@ -177,3 +177,34 @@ describe('Ctrl K for a member', () => {
     expect(await screen.findByText('Nothing by that name.')).toBeTruthy();
   });
 });
+
+describe('the keyboard in Ctrl K', () => {
+  it('stays inside, says which row is chosen, and closes from any row', () => {
+    const { onClose, box } = open(false);
+    const rankings = screen.getByRole('link', { name: 'Rankings' });
+    expect(screen.getByRole('dialog').getAttribute('aria-modal')).toBe('true');
+    fireEvent.keyDown(box, { key: 'ArrowDown' });
+    expect(box.getAttribute('aria-activedescendant')).toBe(rankings.id);
+
+    // Round at both ends.
+    fireEvent.keyDown(box, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(rankings);
+    fireEvent.keyDown(rankings, { key: 'Tab' });
+    expect(document.activeElement).toBe(box);
+
+    rankings.focus();
+    fireEvent.keyDown(rankings, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives the focus back to what opened it', () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    open(false);
+    expect(document.activeElement).not.toBe(opener);
+    cleanup();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+});

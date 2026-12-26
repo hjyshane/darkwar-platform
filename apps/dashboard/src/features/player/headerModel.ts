@@ -10,7 +10,8 @@ import type { CellTone } from '../../components/console/Cell';
 import type { LedTone } from '../../components/console/Led';
 import type { Tick } from '../../components/console/Ticks';
 import { compactNumber } from '../../lib/compactNumber';
-import { formatAge, formatLastOnline } from '../../lib/freshness';
+import { formatAge } from '../../lib/freshness';
+import { type Translate, english } from '../../lib/i18n/core';
 import { TERMS } from '../../lib/terms';
 import { arenaSummary } from './arenaSummary';
 import { type BoardRow, composeBoards, rankedBoards } from './composition';
@@ -40,6 +41,9 @@ export interface HeaderPlayer {
   isOwnAlliance: boolean;
   onlineState: string | null;
   offlineSince: string | null;
+  /** Why presence could not be read. Set, the light must not claim that nobody
+   * ever looked. */
+  presenceError?: string | null;
   /** When presence was read. */
   observedAt: string | null;
   /** When the newest power reading was taken. */
@@ -50,6 +54,9 @@ export interface HeaderInputs {
   player: HeaderPlayer;
   rank: ServerRankFacts | null;
   location: PlayerLocation | null;
+  /** Why the position could not be read. Set, nothing may claim that nobody
+   * swept the ground. */
+  locationError?: string | null;
   boardRows: readonly BoardRow[];
   history: readonly HistoryRow[];
   firstSeenInAlliance: string | null;
@@ -102,82 +109,112 @@ const compact2 = compactNumber(2);
 
 const day = (iso: string): string => iso.slice(0, 10);
 
-function shieldLed(location: PlayerLocation | null, now: Date): LedModel {
+/** `formatLastOnline` in the reader's language: null is unknown, never offline. */
+export function lastOnlineText(
+  onlineState: string | null,
+  lastOnlineAt: string | null,
+  now: Date,
+  t: Translate = english,
+): string {
+  if (onlineState === null) return '—';
+  if (onlineState === 'online') return t('Online now');
+  return lastOnlineAt === null ? t('Offline') : formatAge(lastOnlineAt, now, t);
+}
+
+function shieldLed(
+  location: PlayerLocation | null,
+  error: string | null,
+  now: Date,
+  t: Translate,
+): LedModel {
   const at = now.getTime();
+  if (location === null && error !== null) {
+    return {
+      key: 'shield',
+      tone: 'neutral',
+      text: t('NOT LOADED'),
+      title: t('Could not load this part: {error}', { error }),
+    };
+  }
   if (location === null) {
     return {
       key: 'shield',
       tone: 'neutral',
-      text: 'NO MAP READ',
-      title: 'Nobody has swept this player’s ground, so the shield is unknown.',
+      text: t('NO MAP READ'),
+      title: t('Nobody has swept this player’s ground, so the shield is unknown.'),
     };
   }
-  const read = formatAge(location.capturedAt, now);
+  const age = formatAge(location.capturedAt, now, t);
   if (at - new Date(location.capturedAt).getTime() > SHIELD_READ_MAX_AGE_MS) {
     return {
       key: 'shield',
       tone: 'neutral',
-      text: 'NO MAP READ',
-      title: `The last map read was ${read}, too old to say anything about the shield.`,
+      text: t('NO MAP READ'),
+      title: t('The last map read was {age}, too old to say anything about the shield.', { age }),
     };
   }
   if (shieldedWhenSeen(location.shieldEndAt, location.capturedAt)) {
     return {
       key: 'shield',
       tone: 'ok',
-      text: `SHIELDED ${read}`,
-      title: `Shield up as of the map read ${read}. When it ends cannot be known.`,
+      text: t('SHIELDED {age}', { age }),
+      title: t('Shield up as of the map read {age}. When it ends cannot be known.', { age }),
     };
   }
   return {
     key: 'shield',
     tone: 'bad',
-    text: `NO SHIELD ${read}`,
-    title: `Shield down as of the map read ${read}. It may have been raised since.`,
+    text: t('NO SHIELD {age}', { age }),
+    title: t('Shield down as of the map read {age}. It may have been raised since.', { age }),
   };
 }
 
-function onlineLed(player: HeaderPlayer, now: Date): LedModel {
+function onlineLed(player: HeaderPlayer, now: Date, t: Translate): LedModel {
   if (player.onlineState === null) {
     return {
       key: 'online',
       tone: 'neutral',
-      text: 'PRESENCE UNKNOWN',
-      title: 'Presence has never been read for this player.',
+      text: t('PRESENCE UNKNOWN'),
+      title: player.presenceError
+        ? t('Could not load this part: {error}', { error: player.presenceError })
+        : t('Presence has never been read for this player.'),
     };
   }
   const title =
     player.observedAt === null
-      ? 'Presence as last read.'
-      : `Presence as read ${formatAge(player.observedAt, now)}.`;
+      ? t('Presence as last read.')
+      : t('Presence as read {age}.', { age: formatAge(player.observedAt, now, t) });
   if (player.onlineState === 'online') {
-    return { key: 'online', tone: 'ok', text: 'ONLINE', title };
+    return { key: 'online', tone: 'ok', text: t('ONLINE'), title };
   }
   return {
     key: 'online',
     tone: 'neutral',
-    text: player.offlineSince === null ? 'OFFLINE' : `SEEN ${formatAge(player.offlineSince, now)}`,
+    text:
+      player.offlineSince === null
+        ? t('OFFLINE')
+        : t('SEEN {age}', { age: formatAge(player.offlineSince, now, t) }),
     title,
   };
 }
 
-function dataLed(powerAt: string | null, now: Date): LedModel {
+function dataLed(powerAt: string | null, now: Date, t: Translate): LedModel {
   if (powerAt === null) {
     return {
       key: 'data',
       tone: 'neutral',
-      text: 'NO POWER READ',
-      title: 'No power reading is held for this player.',
+      text: t('NO POWER READ'),
+      title: t('No power reading is held for this player.'),
     };
   }
   const stale = now.getTime() - new Date(powerAt).getTime() > DATA_STALE_AFTER_MS;
   return {
     key: 'data',
     tone: stale ? 'warn' : 'ok',
-    text: `DATA ${formatAge(powerAt, now)}`,
+    text: t('DATA {age}', { age: formatAge(powerAt, now, t) }),
     title: stale
-      ? 'The newest power reading is more than 48 hours old.'
-      : 'The newest power reading is recent.',
+      ? t('The newest power reading is more than 48 hours old.')
+      : t('The newest power reading is recent.'),
   };
 }
 
@@ -190,31 +227,35 @@ function signed(change: number): string {
 function deltaContext(
   delta: Delta,
   fallbackAt: string | null,
+  t: Translate,
 ): Pick<CellModel, 'context' | 'tone'> {
   if (delta === null) {
-    return fallbackAt === null ? {} : { context: `as of ${day(fallbackAt)}` };
+    return fallbackAt === null ? {} : { context: t('as of {date}', { date: day(fallbackAt) }) };
   }
   if (delta.kind === 'asOf') {
-    return { context: `as of ${day(delta.at)}` };
+    return { context: t('as of {date}', { date: day(delta.at) }) };
   }
   return {
-    context: `${signed(delta.change)} · ${delta.windowDays}d`,
+    context: t('{change} · {days}d', { change: signed(delta.change), days: delta.windowDays }),
     tone: delta.change > 0 ? 'up' : delta.change < 0 ? 'down' : 'neutral',
   };
 }
 
-function rankCell(rank: ServerRankFacts | null): CellModel {
-  if (rank === null) return { label: TERMS.serverRank, value: null };
+function rankCell(rank: ServerRankFacts | null, t: Translate): CellModel {
+  if (rank === null) return { label: t(TERMS.serverRank), value: null };
   const context =
     rank.rank === 1
       ? rank.leadOverBelow === null
         ? undefined
-        : `${compact1.format(rank.leadOverBelow)} over #2`
+        : t('{power} over #2', { power: compact1.format(rank.leadOverBelow) })
       : rank.gapToAbove === null
         ? undefined
-        : `${compact1.format(rank.gapToAbove)} to #${rank.rank - 1}`;
+        : t('{power} to #{rank}', {
+            power: compact1.format(rank.gapToAbove),
+            rank: rank.rank - 1,
+          });
   return {
-    label: TERMS.serverRank,
+    label: t(TERMS.serverRank),
     value: `#${exact.format(rank.rank)}`,
     // "Of the players we have read", which is what the total counts.
     unit: `/${exact.format(rank.total)}`,
@@ -222,44 +263,58 @@ function rankCell(rank: ServerRankFacts | null): CellModel {
   };
 }
 
-function positionCell(location: PlayerLocation | null, now: Date): PositionModel {
+function positionCell(
+  location: PlayerLocation | null,
+  error: string | null,
+  now: Date,
+  t: Translate,
+): PositionModel {
   const state = stateOf(location, now);
   if (state.kind === 'unknown') {
     return {
-      label: TERMS.location,
+      label: t(TERMS.location),
       value: null,
-      context: 'not scanned',
+      context: error === null ? t('not scanned') : t('not loaded'),
       serverId: null,
       stale: false,
     };
   }
   const stale = state.kind === 'stale';
+  const server = t('server {server}', { server: state.at.serverId });
   return {
-    label: TERMS.location,
+    label: t(TERMS.location),
     value: formatCoordinate(state.at),
-    context: stale
-      ? `server ${state.at.serverId} · ${formatAge(state.at.capturedAt, now)}`
-      : `server ${state.at.serverId}`,
+    context: stale ? `${server} · ${formatAge(state.at.capturedAt, now, t)}` : server,
     serverId: state.at.serverId,
     stale,
   };
 }
 
-function sixthCell(firstSeenInAlliance: string | null, hqLevel: number | null, now: Date) {
+function sixthCell(
+  firstSeenInAlliance: string | null,
+  hqLevel: number | null,
+  now: Date,
+  t: Translate,
+): CellModel {
   const cell = tenureCell(firstSeenInAlliance, hqLevel, now);
-  if (cell === null) return { label: TERMS.hq, value: null };
-  if (cell.kind === 'hq') return { label: TERMS.hq, value: String(cell.level) };
-  return { label: 'In alliance', value: `${cell.days}d`, context: `since ${day(cell.since)}` };
+  if (cell === null) return { label: t(TERMS.hq), value: null };
+  if (cell.kind === 'hq') return { label: t(TERMS.hq), value: String(cell.level) };
+  return {
+    label: t('In alliance'),
+    value: t('{days}d', { days: cell.days }),
+    context: t('since {date}', { date: day(cell.since) }),
+  };
 }
 
-export function buildHeaderModel(inputs: HeaderInputs): HeaderModel {
+export function buildHeaderModel(inputs: HeaderInputs, t: Translate = english): HeaderModel {
   const { player, rank, location, now } = inputs;
+  const locationError = inputs.locationError ?? null;
   const windowDays = retentionWindowDays(player.isOwnAlliance);
   const boards = composeBoards(inputs.boardRows, player.power);
 
   const ticks: Tick[] = boards.map((board) => ({
     key: board.metric,
-    label: board.noun,
+    label: t(board.noun),
     value: compact2.format(board.value),
     share: board.share ?? undefined,
     rank: board.rank ?? undefined,
@@ -270,37 +325,47 @@ export function buildHeaderModel(inputs: HeaderInputs): HeaderModel {
   );
 
   return {
-    leds: [shieldLed(location, now), onlineLed(player, now), dataLed(player.powerAt, now)],
-    verdict: composeVerdict({
-      serverId: player.serverId,
-      rank,
-      shield:
-        location === null
-          ? null
-          : { readAt: location.capturedAt, shieldEndAt: location.shieldEndAt },
-      boards: rankedBoards(boards),
-      now,
-    }),
+    leds: [
+      shieldLed(location, locationError, now, t),
+      onlineLed(player, now, t),
+      dataLed(player.powerAt, now, t),
+    ],
+    verdict: composeVerdict(
+      {
+        serverId: player.serverId,
+        rank,
+        shield:
+          location === null
+            ? null
+            : { readAt: location.capturedAt, shieldEndAt: location.shieldEndAt },
+        boards: rankedBoards(boards),
+        now,
+      },
+      t,
+    ),
     power: {
-      label: TERMS.power,
+      label: t(TERMS.power),
       value: player.power === null ? null : exact.format(player.power),
-      ...deltaContext(powerDelta(inputs.history, windowDays), player.powerAt),
+      ...deltaContext(powerDelta(inputs.history, windowDays), player.powerAt, t),
     },
-    rank: rankCell(rank),
-    position: positionCell(location, now),
+    rank: rankCell(rank, t),
+    position: positionCell(location, locationError, now, t),
     kills: {
-      label: TERMS.kills,
+      label: t(TERMS.kills),
       value: player.kills === null ? null : exact.format(player.kills),
       // No fallback date: the kills figure on the player row carries no
       // reading time of its own.
-      ...deltaContext(killsDelta(inputs.history, windowDays), null),
+      ...deltaContext(killsDelta(inputs.history, windowDays), null, t),
     },
     lastSeen: {
-      label: TERMS.lastOnline,
-      value: formatLastOnline(player.onlineState, player.offlineSince, now),
-      context: player.observedAt === null ? undefined : `read ${formatAge(player.observedAt, now)}`,
+      label: t(TERMS.lastOnline),
+      value: lastOnlineText(player.onlineState, player.offlineSince, now, t),
+      context:
+        player.observedAt === null
+          ? undefined
+          : t('read {age}', { age: formatAge(player.observedAt, now, t) }),
     },
-    sixth: sixthCell(inputs.firstSeenInAlliance, player.hqLevel, now),
+    sixth: sixthCell(inputs.firstSeenInAlliance, player.hqLevel, now, t),
     ticks,
     boardsAsOf: boardsAsOf === null ? null : day(boardsAsOf),
     lineups: arenaSummary(inputs.arena),

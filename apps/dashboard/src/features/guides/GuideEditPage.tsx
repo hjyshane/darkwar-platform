@@ -180,7 +180,9 @@ export function GuideEditPage({ guideId }: { guideId: string | null }) {
     return (
       <main>
         {stored.error ? (
-          <p className="error">{stored.error.message}</p>
+          <p className="error" role="alert">
+            {stored.error.message}
+          </p>
         ) : stored.data === null ? (
           <p className="empty">{t('Nothing here with that address.')}</p>
         ) : (

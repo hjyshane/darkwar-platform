@@ -79,7 +79,12 @@ export function ShieldAlertSetting() {
   }
 
   if (rows.isPending) return <p className="muted">{t('Loading…')}</p>;
-  if (rows.error) return <p className="error">{rows.error.message}</p>;
+  if (rows.error)
+    return (
+      <p className="error" role="alert">
+        {rows.error.message}
+      </p>
+    );
 
   const now = new Date();
   // The database decides whom a mention reaches; the identity list only names it.
@@ -133,7 +138,7 @@ export function ShieldAlertSetting() {
                 </p>
               ))}
               {row.last_error && row.last_delivered_at === null && (
-                <p className="error">
+                <p className="error" role="alert">
                   {t('Last alert failed: {error}', { error: row.last_error })}
                 </p>
               )}
@@ -153,7 +158,11 @@ export function ShieldAlertSetting() {
           ))}
         </ul>
       )}
-      {problem && <p className="error">{problem}</p>}
+      {problem && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
     </>
   );
 }

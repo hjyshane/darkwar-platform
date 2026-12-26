@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { fetchAllPages } from '../../lib/fetchAllPages';
 import { formatAge } from '../../lib/freshness';
+import { type Translate, rich, useT } from '../../lib/i18n';
 import {
   type HistoryRow,
   collapseHistory,
@@ -8,6 +10,7 @@ import {
   observedOnlineState,
 } from '../../lib/memberHistory';
 import { supabase } from '../../lib/supabase';
+import { TERMS } from '../../lib/terms';
 import { useSession } from '../../lib/useSession';
 
 /** One member's roster history, for that member and for officers (0066).
@@ -28,26 +31,33 @@ import { useSession } from '../../lib/useSession';
  * That last one is the whole point of the migration and is the one a bare
  * empty table would misreport as "we have never observed this member".
  */
-async function fetchHistory(playerId: string): Promise<HistoryRow[]> {
-  const { data, error } = await supabase
-    .from('alliance_member_snapshots')
-    // No offline_since: 0024 added the column and never granted it, so
-    // naming it here would 42501 the whole query rather than that column.
-    // No month_card_expires_at or raw either — admin-only by column grant
-    // since 0016, and the pass has its own screen.
-    .select('snapshot_id, captured_at, power, kills, member_rank, presence_redacted, online_state')
-    .eq('player_id', playerId)
-    // Oldest first: collapseHistory reasons forwards, because "when did this
-    // become true" is a question about the earliest row of a run.
-    // Newest first, then reversed: `asc + limit` keeps the OLDEST rows, so a
-    // long history froze the chart's recent end in the past. 1000 is
-    // PostgREST's own ceiling — a larger limit is silently ignored.
-    .order('captured_at', { ascending: false })
-    .limit(1000);
-  if (error) {
-    throw new Error(`history query failed: ${error.message}`);
-  }
-  return ((data ?? []) as HistoryRow[]).reverse();
+export async function fetchHistory(playerId: string): Promise<HistoryRow[]> {
+  const rows = await fetchAllPages<HistoryRow>(async (from, to) => {
+    const { data, error } = await supabase
+      .from('alliance_member_snapshots')
+      // No offline_since: 0024 added the column and never granted it, so
+      // naming it here would 42501 the whole query rather than that column.
+      // No month_card_expires_at or raw either — admin-only by column grant
+      // since 0016, and the pass has its own screen.
+      .select(
+        'snapshot_id, captured_at, power, kills, member_rank, presence_redacted, online_state',
+      )
+      .eq('player_id', playerId)
+      // Paged: PostgREST stops at 1,000 rows and ignores a larger limit, and a
+      // member captured every half hour passes that in three weeks. Newest
+      // first, so the page limit could only ever cost the oldest rows; the id
+      // breaks ties, so no row falls between two pages.
+      .order('captured_at', { ascending: false })
+      .order('snapshot_id', { ascending: false })
+      .range(from, to);
+    if (error) {
+      throw new Error(`history query failed: ${error.message}`);
+    }
+    return { data, error: null };
+  });
+  // Oldest first: collapseHistory reasons forwards, because "when did this
+  // become true" is a question about the earliest row of a run.
+  return rows.reverse();
 }
 
 /** How many changes the section shows before it needs asking. Enough to see a
@@ -69,7 +79,14 @@ function signed(value: number | null): string {
   return value === 0 ? '' : `${value > 0 ? '+' : '−'}${plain.format(Math.abs(value))}`;
 }
 
+/** The collector writes exactly these two words (normalize/al_rank.py). */
+function presenceText(state: string | null, t: Translate): string | null {
+  if (state === 'online') return t('online');
+  return state === 'offline' ? t('offline') : state;
+}
+
 export function MemberHistory({ playerId, now }: { playerId: string; now?: Date }) {
+  const t = useT();
   const current = now ?? new Date();
   // Before the early returns: a hook cannot be called conditionally, and the
   // three empty cases below all return before the table exists.
@@ -83,16 +100,22 @@ export function MemberHistory({ playerId, now }: { playerId: string; now?: Date 
   if (session?.email == null) {
     return (
       <p className="empty">
-        Roster history is for the member it is about, and for officers.{' '}
-        <a href="#/login">Sign in</a> to see yours.
+        {rich(
+          t(
+            'Roster history is for the member it is about, and for officers. {signin} to see yours.',
+          ),
+          { signin: <a href="#/login">{t('Sign in')}</a> },
+        )}
       </p>
     );
   }
   if (isPending) {
-    return <p className="empty loading">Loading…</p>;
+    return <p className="empty loading">{t('Loading…')}</p>;
   }
   if (error) {
-    return <p className="error">Could not load the history: {error.message}</p>;
+    return (
+      <p className="error">{t('Could not load the history: {error}', { error: error.message })}</p>
+    );
   }
 
   const rows = data ?? [];
@@ -100,12 +123,13 @@ export function MemberHistory({ playerId, now }: { playerId: string; now?: Date 
     const isOfficer = session.role === 'officer' || session.role === 'admin';
     if (isOfficer) {
       // An officer may read every row, so empty here really is empty.
-      return <p className="empty">No roster snapshot has ever recorded this member.</p>;
+      return <p className="empty">{t('No roster snapshot has ever recorded this member.')}</p>;
     }
     return (
       <p className="empty">
-        This is somebody else's history, or your account has not been linked to a player yet. An
-        admin sets that link on the Members screen.
+        {t(
+          "This is somebody else's history, or your account has not been linked to a player yet. An admin sets that link on the Members screen.",
+        )}
       </p>
     );
   }
@@ -120,30 +144,37 @@ export function MemberHistory({ playerId, now }: { playerId: string; now?: Date 
   // lately"; the rest is an archive somebody asks for.
   const display = expanded ? ordered : ordered.slice(0, COLLAPSED_ROWS);
   const hidden = ordered.length - display.length;
+  const counts = { changes: kept.length, captures: rows.length };
+  // Never more changes than captures, so "changes across 1 capture" cannot be.
+  const summary =
+    rows.length === 1
+      ? t('{changes} change across {captures} capture.', counts)
+      : kept.length === 1
+        ? t('{changes} change across {captures} captures.', counts)
+        : t('{changes} changes across {captures} captures.', counts);
 
   return (
     <>
       <p className="subtle">
-        {kept.length} change{kept.length === 1 ? '' : 's'} across {rows.length} capture
-        {rows.length === 1 ? '' : 's'}. Captures that repeated the previous reading are not listed.
+        {summary} {t('Captures that repeated the previous reading are not listed.')}
       </p>
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
               <th className="label" scope="col">
-                When
+                {t('When')}
               </th>
               <th className="num" scope="col">
-                Power
+                {t(TERMS.power)}
               </th>
               <th className="num" scope="col">
-                Kills
+                {t(TERMS.kills)}
               </th>
               <th className="num" scope="col">
-                Rank
+                {t(TERMS.rank)}
               </th>
-              <th scope="col">Presence</th>
+              <th scope="col">{t('Presence')}</th>
             </tr>
           </thead>
           <tbody>
@@ -155,7 +186,7 @@ export function MemberHistory({ playerId, now }: { playerId: string; now?: Date 
               return (
                 <tr key={entry.snapshot_id}>
                   <td className="label" title={entry.captured_at}>
-                    {formatAge(entry.captured_at, current)}
+                    {formatAge(entry.captured_at, current, t)}
                   </td>
                   <td className="num">
                     {num(entry.power)}
@@ -175,9 +206,9 @@ export function MemberHistory({ playerId, now }: { playerId: string; now?: Date 
                         the alliance, where the game reports everyone online,
                         so nobody observed this member's presence at all. */}
                     {entry.presence_redacted ? (
-                      <span className="badge badge-missing">Not observed</span>
+                      <span className="badge badge-missing">{t('Not observed')}</span>
                     ) : (
-                      (state ?? '—')
+                      (presenceText(state, t) ?? '—')
                     )}
                   </td>
                 </tr>
@@ -192,8 +223,10 @@ export function MemberHistory({ playerId, now }: { playerId: string; now?: Date 
       {(hidden > 0 || expanded) && (
         <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)} type="button">
           {expanded
-            ? `Show only the latest ${COLLAPSED_ROWS}`
-            : `Show ${hidden} older change${hidden === 1 ? '' : 's'}`}
+            ? t('Show only the latest {count}', { count: COLLAPSED_ROWS })
+            : hidden === 1
+              ? t('Show {count} older change', { count: hidden })
+              : t('Show {count} older changes', { count: hidden })}
         </button>
       )}
     </>

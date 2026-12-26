@@ -140,7 +140,9 @@ export function BoardBrowser({
       {view.board.isPending ? (
         <p className="empty loading">{t('Loading…')}</p>
       ) : view.board.error ? (
-        <p className="error">{view.board.error.message}</p>
+        <p className="error" role="alert">
+          {view.board.error.message}
+        </p>
       ) : view.board.data === undefined ? null : (
         <BoardList
           categoryLabel={labelLookup(categories, t)}
@@ -385,8 +387,16 @@ function BulkBar({
           </button>
         )}
       </div>
-      {update.error && <p className="error">{update.error.message}</p>}
-      {remove.error && <p className="error">{remove.error.message}</p>}
+      {update.error && (
+        <p className="error" role="alert">
+          {update.error.message}
+        </p>
+      )}
+      {remove.error && (
+        <p className="error" role="alert">
+          {remove.error.message}
+        </p>
+      )}
     </fieldset>
   );
 }

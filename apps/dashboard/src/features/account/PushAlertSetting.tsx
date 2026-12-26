@@ -49,7 +49,7 @@ export function PushAlertSetting() {
       }
     },
   });
-  const turnOff = useMutation({ mutationFn: disablePush, ...settle });
+  const turnOff = useMutation({ mutationFn: () => disablePush(), ...settle });
   const test = useMutation({
     mutationFn: testPush,
     ...settle,
@@ -77,7 +77,9 @@ export function PushAlertSetting() {
       ) : status.isPending ? (
         <p className="muted">{t('Loading…')}</p>
       ) : status.error ? (
-        <p className="error">{status.error.message}</p>
+        <p className="error" role="alert">
+          {status.error.message}
+        </p>
       ) : (
         <>
           <Characters status={status.data} />
@@ -99,7 +101,7 @@ export function PushAlertSetting() {
               </p>
               {status.data.muted !== undefined && <Topics muted={status.data.muted} />}
               {status.data.last_error && (
-                <p className="error">
+                <p className="error" role="alert">
                   {t('Last alert failed: {error}', { error: status.data.last_error })}
                 </p>
               )}
@@ -166,7 +168,11 @@ function Topics({ muted }: { muted: readonly PushTopic[] }) {
           </label>
         ))}
       </div>
-      {change.error && <p className="error">{change.error.message}</p>}
+      {change.error && (
+        <p className="error" role="alert">
+          {change.error.message}
+        </p>
+      )}
     </fieldset>
   );
 }

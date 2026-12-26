@@ -61,13 +61,14 @@ export function useMyBlackGold(playerId: string | null) {
       const row = mine ?? null;
       if (row?.team_index == null || row.state !== 1) return { readAt, row, objective: null };
 
-      const { data: plan } = await supabase
+      const { data: plan, error: planError } = await supabase
         .from('bgb_plans')
         .select('name, bgb_plan_assignments(objective_key, role, player_id)')
         .eq('team_index', row.team_index)
         .eq('is_live', true)
         .is('deleted_at', null)
         .maybeSingle();
+      if (planError) throw new Error(`plan query failed: ${planError.message}`);
       const placed = plan?.bgb_plan_assignments.find((a) => a.player_id === playerId);
       return {
         readAt,

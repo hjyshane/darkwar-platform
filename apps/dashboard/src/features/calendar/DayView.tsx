@@ -4,7 +4,8 @@
 // its Survival Preparedness theme (the weekday order is still to be entered)
 // and lists the events that start or end inside it.
 
-import { useT } from '../../lib/i18n';
+import { dateFormat } from '../../lib/dateFormat';
+import { useLanguage, useT } from '../../lib/i18n';
 import { useCalendarConfig } from './categories';
 import {
   type CalendarEvent,
@@ -49,12 +50,12 @@ export function DayView({
   const running = events.filter((event) => runsOn(event, day));
   const blocks = dayBlocks(day);
   const rotation = PREP_ROTATION[weekdayOf(day)];
-  const title = new Date(`${day}T00:00:00Z`).toLocaleString('en', {
-    weekday: 'long',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
+  const { language } = useLanguage();
+  const title = dateFormat(
+    language,
+    { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' },
+    'en-US',
+  ).format(new Date(`${day}T00:00:00Z`));
 
   return (
     <section aria-label={t('Day')}>
@@ -92,7 +93,7 @@ export function DayView({
                       <button
                         className={`calendar-bar calendar-bar-start calendar-bar-end ${config.className(category)}`}
                         onClick={() => onOpen(event)}
-                        title={`${serverWhen(event.starts_at, now)} → ${serverWhen(event.ends_at, now)}`}
+                        title={`${serverWhen(event.starts_at, now, language)} → ${serverWhen(event.ends_at, now, language)}`}
                         type="button"
                       >
                         {labelOf(event, t)}

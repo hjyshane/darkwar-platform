@@ -13,7 +13,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(11);
+select plan(12);
 
 -- ------------------------------------------------------------------ the bucket
 select is(
@@ -101,11 +101,23 @@ select throws_ok(
   NULL,
   'a member without guide.write cannot upload at all');
 
+-- Not until a post shows it (0453): what is uploaded and not published yet is
+-- its uploader's.
+select is_empty(
+  $$ select name from storage.objects where bucket_id = 'post-images' $$,
+  'a picture no post shows is not a member''s to read');
+reset role;
+insert into public.guides (title, body, published_at)
+values ('With a picture',
+        '![x](https://x.test/post-images/00000000-0000-4000-8000-0000000af082/aaaa1111.png)', now());
+set local role authenticated;
+select pg_temp.act_as('00000000-0000-4000-8000-0000000bf082');
+
 -- Members may READ, and since 0083 this policy is what decides it — while the
 -- bucket was public, reads went through the public endpoint and never reached RLS.
 select isnt_empty(
   $$ select name from storage.objects where bucket_id = 'post-images' $$,
-  'a member can read what is there');
+  'a member can read what a post shows');
 
 -- The other half, and the whole point of 0083: somebody who is not a member gets
 -- nothing. `anon` is what an unauthenticated storage request arrives as, and this

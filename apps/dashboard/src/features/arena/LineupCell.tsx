@@ -7,12 +7,11 @@ import {
   heroName,
   useHeroCatalogue,
 } from '../../lib/heroes';
+import { type Translate, useT } from '../../lib/i18n';
 import {
   type LineupHero,
   bySlot,
-  composition,
   gearRank,
-  gearRankLabel,
   isMaxStar,
   isWeaponAwakened,
   starsShown,
@@ -20,48 +19,49 @@ import {
   troopClassInitial,
   troopClassName,
   weaponRank,
-  weaponRankLabel,
 } from '../../lib/troops';
 import { CLASS_GLYPHS, Glyph, gearSlot } from './Glyphs';
 import { Rank } from './RankIcons';
+import { compositionLabel, gearLabel, heroStarLabel, weaponLabel } from './labels';
 
 const numberFormat = new Intl.NumberFormat('ko-KR');
 
 /** The class as the game draws it, or null for a class with no glyph — an
  * unrecognised class keeps its letter, because there is no honest shape for
  * something we have never seen. */
-function classGlyph(troopClass: number | null) {
+function classGlyph(troopClass: number | null, t: Translate) {
   const name = troopClass === null ? undefined : CLASS_GLYPHS[troopClass];
-  return name === undefined ? null : <Glyph label={troopClassName(troopClass)} name={name} />;
+  return name === undefined ? null : <Glyph label={t(troopClassName(troopClass))} name={name} />;
 }
 
 /** Which slot a piece of gear sits in. Four numbers in a column say nothing
  * about which is which. */
-function slotGlyph(equipmentId: number) {
+function slotGlyph(equipmentId: number, t: Translate) {
   const slot = gearSlot(equipmentId);
   return slot === null ? null : (
-    <Glyph className="gear-slot" label={slot.label} name={slot.glyph} />
+    <Glyph className="gear-slot" label={t(slot.label)} name={slot.glyph} />
   );
 }
 
-function detail(hero: LineupHero, catalogue: HeroCatalogue | undefined): string {
+function detail(hero: LineupHero, catalogue: HeroCatalogue | undefined, t: Translate): string {
   const stars = starsShown(hero.star);
   const grade = catalogue?.get(hero.hero_id)?.grade ?? null;
+  const weapon = weaponLabel(hero.weapon_level, t);
   return [
-    hero.slot === null ? 'Slot ?' : `Slot ${hero.slot}`,
+    t('Slot {slot}', { slot: hero.slot ?? '?' }),
     heroName(catalogue, hero.hero_id),
     // Named, not just coloured. The bar under the chip is the only place a
     // grade is visible without expanding, and a colour on its own is not a
     // readable answer to "which grade is that".
-    grade === null ? null : heroGradeName(grade),
-    troopClassName(hero.troop_class),
-    hero.hero_level === null ? null : `Lv ${hero.hero_level}`,
+    grade === null ? null : t(heroGradeName(grade)),
+    t(troopClassName(hero.troop_class)),
+    hero.hero_level === null ? null : t('Lv {level}', { level: hero.hero_level }),
     stars === null ? null : `${stars}★`,
     // Only present below the cap, which is where it means anything.
-    hero.stage === null ? null : `step ${hero.stage}`,
+    hero.stage === null ? null : t('step {step}', { step: hero.stage }),
     // The dot on the chip says a weapon exists and whether it has gone past
     // five stars into 각; the tooltip is where the actual figure lives.
-    hero.weapon_level === null ? null : `전용무기 ${weaponRankLabel(hero.weapon_level)}`,
+    weapon === null ? null : t('exclusive weapon {rank}', { rank: weapon }),
     hero.hero_power === null ? null : numberFormat.format(hero.hero_power),
   ]
     .filter((part) => part !== null)
@@ -91,6 +91,7 @@ export function LineupCell({
    * disclosure opened below the fold with no scroll to follow it. */
   defaultOpen?: boolean;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(defaultOpen);
   const { data: catalogue } = useHeroCatalogue();
   const heroIcons = useIcons('hero');
@@ -113,7 +114,7 @@ export function LineupCell({
       open={defaultOpen}
     >
       <summary>
-        <span className="lineup" title={composition(heroes)}>
+        <span className="lineup" title={compositionLabel(heroes, t)}>
           {ordered.map((hero) => (
             <span
               className={[
@@ -133,7 +134,7 @@ export function LineupCell({
                 .filter(Boolean)
                 .join(' ')}
               key={`${hero.slot}-${hero.hero_id}`}
-              title={detail(hero, catalogue)}
+              title={detail(hero, catalogue, t)}
             >
               {/* The game draws an axe, a bow and a gear for these three, so
                   the chip does too — the letter was a translation the reader
@@ -152,11 +153,11 @@ export function LineupCell({
                     width={22}
                   />
                   <span className="chip-class">
-                    {classGlyph(hero.troop_class) ?? troopClassInitial(hero.troop_class)}
+                    {classGlyph(hero.troop_class, t) ?? troopClassInitial(hero.troop_class)}
                   </span>
                 </>
               ) : (
-                (classGlyph(hero.troop_class) ?? troopClassInitial(hero.troop_class))
+                (classGlyph(hero.troop_class, t) ?? troopClassInitial(hero.troop_class))
               )}
             </span>
           ))}
@@ -164,17 +165,21 @@ export function LineupCell({
         {bonus !== null && (
           <span className="synergy">
             <strong>
-              {bonus.count} {troopClassName(bonus.troopClass)}
+              {bonus.count} {t(troopClassName(bonus.troopClass))}
             </strong>
             {/* The numbers, not just "has a bonus" — the whole point is
                 comparing one opponent against another. */}
-            <span>×{bonus.statMultiplier} atk/def</span>
-            <span>+{Math.round(bonus.counterDamageBonus * 100)}% counter</span>
+            <span>{t('×{multiplier} atk/def', { multiplier: bonus.statMultiplier })}</span>
+            <span>
+              {t('+{percent}% counter', { percent: Math.round(bonus.counterDamageBonus * 100) })}
+            </span>
             {/* Both directions. A reader looking at someone else's defence
                 wants the second one at least as much as the first. */}
             <span>
-              beats {troopClassName(bonus.strongAgainst)} · loses to{' '}
-              {troopClassName(bonus.weakAgainst)}
+              {t('beats {strong} · loses to {weak}', {
+                strong: t(troopClassName(bonus.strongAgainst)),
+                weak: t(troopClassName(bonus.weakAgainst)),
+              })}
             </span>
           </span>
         )}
@@ -186,24 +191,22 @@ export function LineupCell({
           <table className="lineup-detail">
             <thead>
               <tr>
-                <th scope="col">Slot</th>
-                <th scope="col">Hero</th>
+                <th scope="col">{t('Slot')}</th>
+                <th scope="col">{t('Hero')}</th>
                 {/* Grade gets a column of its own rather than only tinting the
                   name: the word is what makes the colour legible, and it is
-                  what a reader searching for "Gold" needs on the page.
-                  The header is English like every other header here; only the
-                  VALUES stay in the game's words, same rule as the labels. */}
-                <th scope="col">Grade</th>
-                <th scope="col">Class</th>
-                <th scope="col">Lv</th>
+                  what a reader searching for "Gold" needs on the page. */}
+                <th scope="col">{t('Grade')}</th>
+                <th scope="col">{t('Class')}</th>
+                <th scope="col">{t('Lv')}</th>
                 {/* Star and step were two columns of numbers that only meant
                   anything read together. One row of five outlines, the next
                   one part-filled, says it the way the game does. */}
-                <th scope="col">Stars</th>
-                <th scope="col">Weapon</th>
-                <th scope="col">Gear</th>
-                <th scope="col">Skills</th>
-                <th scope="col">Power</th>
+                <th scope="col">{t('Stars')}</th>
+                <th scope="col">{t('Weapon')}</th>
+                <th scope="col">{t('Gear')}</th>
+                <th scope="col">{t('Skills')}</th>
+                <th scope="col">{t('Power')}</th>
               </tr>
             </thead>
             <tbody>
@@ -213,7 +216,7 @@ export function LineupCell({
                   {/* The id stays in the tooltip even when a name is shown:
                     it is what the payload carried and what a bug report
                     needs to name. */}
-                  <td className="label" title={`Hero ${hero.hero_id}`}>
+                  <td className="label" title={t('Hero {id}', { id: hero.hero_id })}>
                     <GameIcon size={24} src={heroIcons.data?.get(String(hero.hero_id))} />
                     {heroName(catalogue, hero.hero_id)}
                   </td>
@@ -230,7 +233,7 @@ export function LineupCell({
                       <span className="grade-dot" />
                     )}
                   </td>
-                  <td>{classGlyph(hero.troop_class) ?? troopClassName(hero.troop_class)}</td>
+                  <td>{classGlyph(hero.troop_class, t) ?? t(troopClassName(hero.troop_class))}</td>
                   {/* Unqualified. A hero raised by the training centre really
                     is this level — the effect applies in combat — so marking
                     it would suggest the number is somehow provisional. */}
@@ -245,11 +248,7 @@ export function LineupCell({
                         full={starsShown(hero.star) ?? 0}
                         idPrefix={`s${hero.slot}-${hero.hero_id}`}
                         kind="star"
-                        label={
-                          hero.stage === null
-                            ? `${starsShown(hero.star)}★`
-                            : `${starsShown(hero.star)}★ step ${hero.stage}`
-                        }
+                        label={heroStarLabel(hero, t) ?? ''}
                         step={hero.stage ?? 0}
                         total={5}
                       />
@@ -260,7 +259,13 @@ export function LineupCell({
                   {/* Stars while it is climbing them, pentagons once it is in
                     각 — the weapon stops at five stars like its hero, so a
                     sixth star would be a grade the game does not have. */}
-                  <td title={`Lv ${hero.weapon_level} · ${weaponRankLabel(hero.weapon_level)}`}>
+                  <td
+                    title={
+                      hero.weapon_level === null
+                        ? undefined
+                        : `${t('Lv {level}', { level: hero.weapon_level })} · ${weaponLabel(hero.weapon_level, t)}`
+                    }
+                  >
                     {hero.weapon_level === null ? (
                       '—'
                     ) : isWeaponAwakened(hero.weapon_level) ? (
@@ -268,7 +273,7 @@ export function LineupCell({
                         full={weaponRank(hero.weapon_level)?.awakening ?? 0}
                         idPrefix={`w${hero.slot}-${hero.hero_id}`}
                         kind="pentagon"
-                        label={weaponRankLabel(hero.weapon_level) ?? ''}
+                        label={weaponLabel(hero.weapon_level, t) ?? ''}
                         step={weaponRank(hero.weapon_level)?.step ?? 0}
                         total={5}
                       />
@@ -277,7 +282,7 @@ export function LineupCell({
                         full={weaponRank(hero.weapon_level)?.star ?? 0}
                         idPrefix={`w${hero.slot}-${hero.hero_id}`}
                         kind="star"
-                        label={weaponRankLabel(hero.weapon_level) ?? ''}
+                        label={weaponLabel(hero.weapon_level, t) ?? ''}
                         step={weaponRank(hero.weapon_level)?.step ?? 0}
                         total={5}
                       />
@@ -297,7 +302,7 @@ export function LineupCell({
                               {/* Which slot the piece is in, from its id. Four
                                 numbers in a column say nothing about which
                                 is which. */}
-                              {slotGlyph(piece.equipment_id)}
+                              {slotGlyph(piece.equipment_id, t)}
                               {rank === null ? (
                                 (piece.level ?? '?')
                               ) : (
@@ -305,7 +310,7 @@ export function LineupCell({
                                   full={rank.awakening}
                                   idPrefix={`g${hero.slot}-${hero.hero_id}-${piece.equipment_id}`}
                                   kind="pentagon"
-                                  label={gearRankLabel(piece.level, piece.step)}
+                                  label={gearLabel(piece.level, piece.step, t)}
                                   step={rank.step}
                                   total={5}
                                 />

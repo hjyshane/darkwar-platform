@@ -215,7 +215,11 @@ function ClientSection({
           </tbody>
         </table>
       </div>
-      {message && <p className="error">{message}</p>}
+      {message && (
+        <p className="error" role="alert">
+          {message}
+        </p>
+      )}
     </>
   );
 }
@@ -377,7 +381,9 @@ function UnreadableSection({
       <div className="eg-section-head">
         <strong>{title ?? t('Untitled section')}</strong>
       </div>
-      <p className="error">{t('This section cannot be read.')}</p>
+      <p className="error" role="alert">
+        {t('This section cannot be read.')}
+      </p>
       <p className="eg-reason">
         {t(
           'Its data does not match its kind, so the guide leaves it out. Delete it and write it again.',

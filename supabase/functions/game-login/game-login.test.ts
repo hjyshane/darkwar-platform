@@ -88,25 +88,47 @@ describe('store answers', () => {
 
 describe('start', () => {
   it('asks the store for a token and keeps it as a ticket', async () => {
-    const f = fake({ store: () => answer({ token: SAMPLE_QR }) });
+    const f = fake({
+      store: () => answer({ token: SAMPLE_QR }),
+      rpc: { game_login_admit: { data: true } },
+    });
     assert.deepEqual(await start('vn', f.deps, 'caller-hash'), {
       state: 'started',
       token: SAMPLE_QR,
       store: 'vn',
     });
-    assert.ok(f.calls[0]?.startsWith('fetch https://store-vn.darkwar-survival.com/getindex.php'));
+    assert.equal(f.calls[0], 'rpc game_login_admit {"p_source":"caller-hash"}');
+    assert.ok(f.calls[1]?.startsWith('fetch https://store-vn.darkwar-survival.com/getindex.php'));
     assert.equal(
-      f.calls[1],
+      f.calls[2],
       `rpc game_login_issue {"p_token":"${SAMPLE_QR}","p_store":"vn","p_source":"caller-hash"}`,
     );
   });
 
   it('says so when the store will not', async () => {
-    const f = fake({ store: () => answer('', 502) });
+    const f = fake({
+      store: () => answer('', 502),
+      rpc: { game_login_admit: { data: true } },
+    });
     assert.deepEqual(await start('global', f.deps, null), {
       state: 'failed',
       problem: 'the store answered HTTP 502',
     });
+  });
+
+  it('does not ask the store for a caller over the limit, or when it cannot tell', async () => {
+    for (const admit of [
+      { data: false },
+      { data: null },
+      { error: { message: 'no such function' } },
+    ]) {
+      const f = fake({
+        store: () => answer({ token: SAMPLE_QR }),
+        rpc: { game_login_admit: admit },
+      });
+      assert.equal((await start('global', f.deps, 'caller-hash')).state, 'failed');
+      assert.equal(f.calls.length, 1);
+    }
   });
 });
 

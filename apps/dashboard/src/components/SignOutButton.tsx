@@ -1,7 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { disablePush } from '../features/account/push';
 import { useT } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
+
+const PUSH_OFF_MS = 3_000;
 
 /** Sign out, from the header, wherever you are.
  *
@@ -23,6 +26,13 @@ export function SignOutButton({ email }: { email: string }) {
 
   async function signOut(): Promise<void> {
     setBusy(true);
+    // While there is still a session to ask with: this device would go on showing
+    // the account's alerts to whoever uses it next. Signing out does not wait on
+    // it for long, or depend on it.
+    await Promise.race([
+      disablePush({ forGood: false }).catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, PUSH_OFF_MS)),
+    ]);
     await supabase.auth.signOut();
     queryClient.clear();
     setBusy(false);

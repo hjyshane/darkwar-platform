@@ -128,7 +128,11 @@ export function UnnamedTab({ mayEdit }: { mayEdit: boolean }) {
 
   const failed = packs.error ?? listings.error ?? values.error;
   if (failed)
-    return <p className="error">{t('Could not load: {message}', { message: failed.message })}</p>;
+    return (
+      <p className="error" role="alert">
+        {t('Could not load: {message}', { message: failed.message })}
+      </p>
+    );
   if (items === null) return <p className="empty loading">{t('Loading…')}</p>;
   if (items.length === 0) return <p className="empty">{t('Every item has a name.')}</p>;
 

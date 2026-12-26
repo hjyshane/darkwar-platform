@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(17);
+select plan(19);
 
 insert into public.players (player_id, server_id, game_uid, current_name, power)
 select ('00000000-0000-4000-8000-000000438b0' || i)::uuid, 580, 9437000000000000 + i, 'P' || i, 90
@@ -27,6 +27,12 @@ insert into public.gift_player_keys (alliance_id, game_uid, player_uuid, added_b
   -- Somebody else linked this one: it says nothing about account 1.
   ('00000000-0000-4000-8000-000000438a01', 9437000000000001, gen_random_uuid(),
    '00000000-0000-4000-8000-000000438d06');
+-- The store took both keys (0453).
+insert into public.gift_codes (code, status) values ('CONFIRM438', 'working');
+insert into public.gift_code_claims (code_id, alliance_id, game_uid, status, started_at)
+select c.code_id, k.alliance_id, k.game_uid, 'done', k.updated_at + interval '1 minute'
+  from public.gift_player_keys k cross join public.gift_codes c
+ where c.code = 'CONFIRM438' and k.game_uid between 9437000000000001 and 9437000000000006;
 insert into public.player_claims (user_id, player_id, status, decided_at, decided_by, alliance_id) values
   ('00000000-0000-4000-8000-000000438d03', '00000000-0000-4000-8000-000000438b03', 'approved', now(),
    '00000000-0000-4000-8000-000000438d06', '00000000-0000-4000-8000-000000438a01'),
@@ -73,7 +79,14 @@ select pg_temp.act_as(3);
 select is((select enabled from public.my_game_sign_ins()), true, 'a confirmed member sees it on');
 select pg_temp.act_as(1);
 select is((select enabled from public.my_game_sign_ins()), false, 'one who only picked sees it off');
-select lives_ok($$ select public.set_game_sign_in(9437000000000001, true) $$, 'and turns it on');
+select throws_ok($$ select public.set_game_sign_in(9437000000000001, true) $$, '55000', null,
+  'NEGATIVE: and cannot turn it on (0453)');
+reset role;
+update public.gift_player_keys set added_by = '00000000-0000-4000-8000-000000438d01'
+ where game_uid = 9437000000000001;
+set local role authenticated;
+select lives_ok($$ select public.set_game_sign_in(9437000000000001, true) $$,
+  'until it links the key itself');
 select is((select enabled from public.my_game_sign_ins()), true, 'then sees it on');
 reset role;
 select is(pg_temp.scan(1), 'existing/1', 'and it signs in');
@@ -89,7 +102,13 @@ insert into internal.game_logins (game_uid, user_id) values
 insert into public.gift_player_keys (alliance_id, game_uid, player_uuid, added_by) values
   ('00000000-0000-4000-8000-000000438a01', 9437000000000004, gen_random_uuid(),
    '00000000-0000-4000-8000-000000438d04');
-select is(pg_temp.scan(4), 'existing/4', 'a key linked later confirms it');
+select isnt(pg_temp.scan(4), 'existing/4', 'NEGATIVE: a key linked later says nothing by itself (0453)');
+insert into public.gift_codes (code, status) values ('LATER438', 'working');
+insert into public.gift_code_claims (code_id, alliance_id, game_uid, status, started_at)
+select c.code_id, k.alliance_id, k.game_uid, 'done', k.updated_at + interval '1 minute'
+  from public.gift_player_keys k cross join public.gift_codes c
+ where c.code = 'LATER438' and k.game_uid = 9437000000000004;
+select is(pg_temp.scan(4), 'existing/4', 'and confirms it once a code was claimed with it');
 
 select * from finish();
 rollback;

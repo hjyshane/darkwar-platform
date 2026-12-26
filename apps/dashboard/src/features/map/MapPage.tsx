@@ -16,7 +16,9 @@ import { defaultMapServer, useScannedServers } from './mapLocations';
 export function MapPage({ serverId }: { serverId: number | null }) {
   const t = useT();
   const { data: servers, isPending, error, refetch } = useScannedServers();
-  const { isPending: alliancesPending } = useMyAlliances();
+  // Settled either way: `isPending` is true again while a failed read is asked
+  // again, which took the map away and mounted it anew every time.
+  const { isFetched: alliancesAsked } = useMyAlliances();
   const { active: viewing } = useActiveAlliance();
   const [chosen, setChosen] = useState<number | null>(serverId);
   // A base picked from the every-map search: the map it is on opens on it.
@@ -29,7 +31,7 @@ export function MapPage({ serverId }: { serverId: number | null }) {
 
   // Without an address, wait for the alliance: opening the newest sweep first
   // and then jumping would ask for a map nobody wanted.
-  if (isPending || (chosen === null && serverId === null && alliancesPending)) {
+  if (isPending || (chosen === null && serverId === null && !alliancesAsked)) {
     return <p className="empty loading">{t('Loading…')}</p>;
   }
   if (error) {

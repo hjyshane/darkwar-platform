@@ -12,6 +12,7 @@ import { useFoldedBar } from './useFoldedBar';
 import { useShellNav } from './useShellNav';
 
 const KEY = 'dw-sidebar';
+const SITE_NAME = 'Dark War dashboard';
 
 function readCollapsed(): boolean {
   try {
@@ -83,6 +84,7 @@ export function AppShell({
   const bar = useRef<HTMLElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   // The controls fold behind ⋯ whenever they do not fit; coming back into the
   // bar, an open panel has nothing left to be.
   useFoldedBar(bar, () => setMore(false));
@@ -93,6 +95,28 @@ export function AppShell({
   // The whole address: another setting is the same route.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the address is the trigger
   useEffect(() => setDrawer(false), [hash, allianceId]);
+
+  // The keyboard goes with the drawer: into it when it opens, and back to its
+  // button when it closes, unless the reader has moved on by then.
+  useEffect(() => {
+    if (!drawer) return;
+    const side = frame.current?.querySelector<HTMLElement>('.shell-sidebar');
+    side?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
+    return () => {
+      if (side?.contains(document.activeElement)) {
+        menuButton.current?.focus({ preventScroll: true });
+      }
+    };
+  }, [drawer]);
+
+  // The tab, the history list and a screen reader all name the page by this.
+  const title = [...crumbs].reverse().join(' · ');
+  useEffect(() => {
+    document.title = title === '' ? SITE_NAME : `${title} · ${SITE_NAME}`;
+    return () => {
+      document.title = SITE_NAME;
+    };
+  }, [title]);
 
   // So has the ⋯ panel, including when the change came from a link inside it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the address is the trigger
@@ -204,6 +228,7 @@ export function AppShell({
             className="shell-menu"
             data-tour="menu-button"
             onClick={() => setDrawer((open) => !open)}
+            ref={menuButton}
             type="button"
           >
             <Icon name="menu" size={18} />
@@ -315,7 +340,13 @@ function FindButton({
   tour: string;
 }) {
   return (
-    <button className="shell-find" data-tour={tour} onClick={onOpen} type="button">
+    <button
+      aria-label={label}
+      className="shell-find"
+      data-tour={tour}
+      onClick={onOpen}
+      type="button"
+    >
       <Icon name="search" />
       <span className="shell-find-text">{label}</span>
       <kbd>Ctrl K</kbd>

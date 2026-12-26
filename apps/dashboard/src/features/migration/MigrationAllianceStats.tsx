@@ -39,7 +39,12 @@ export function MigrationAllianceStats() {
   const [descending, setDescending] = useState(true);
 
   if (stats.isPending) return <p className="empty loading">Loading…</p>;
-  if (stats.error) return <p className="error">{stats.error.message}</p>;
+  if (stats.error)
+    return (
+      <p className="error" role="alert">
+        {stats.error.message}
+      </p>
+    );
   if (stats.data.length === 0) {
     return (
       <p className="empty">

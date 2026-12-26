@@ -571,7 +571,11 @@ function SavedTexts({ code, onLoad }: { code: string; onLoad: (body: string) => 
       <p className="subtle">
         {t('Kept for the alliance’s officers. Pressing one puts it in the box.')}
       </p>
-      {snippets.isError && <p className="error">{snippets.error.message}</p>}
+      {snippets.isError && (
+        <p className="error" role="alert">
+          {snippets.error.message}
+        </p>
+      )}
       {(snippets.data?.length ?? 0) > 5 && (
         <input
           aria-label={t('Find a saved text')}
@@ -639,7 +643,11 @@ function SavedTexts({ code, onLoad }: { code: string; onLoad: (body: string) => 
           })}
         </p>
       )}
-      {error !== null && <p className="error">{error.message}</p>}
+      {error !== null && (
+        <p className="error" role="alert">
+          {error.message}
+        </p>
+      )}
     </section>
   );
 }

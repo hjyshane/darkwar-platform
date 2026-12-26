@@ -6,7 +6,7 @@
 // A bar that carries on past the week edge is drawn square on that side;
 // only a real start or end is rounded.
 
-import { useT } from '../../lib/i18n';
+import { useLanguage, useT } from '../../lib/i18n';
 import { useCalendarConfig } from './categories';
 import {
   type CalendarEvent,
@@ -27,6 +27,7 @@ function Bar({
   onOpen: (event: CalendarEvent) => void;
 }) {
   const t = useT();
+  const { language } = useLanguage();
   const config = useCalendarConfig();
   const category = categoryOf(bar.event, config.knownKeys);
   const classes = [
@@ -43,7 +44,7 @@ function Bar({
       onClick={() => onOpen(bar.event)}
       type="button"
       style={{ gridColumn: `${bar.start + 1} / ${bar.end + 2}`, gridRow: row }}
-      title={`${labelOf(bar.event, t)} (${config.label(category, t)}): ${serverWhen(bar.event.starts_at)} → ${serverWhen(bar.event.ends_at)}`}
+      title={`${labelOf(bar.event, t)} (${config.label(category, t)}): ${serverWhen(bar.event.starts_at, undefined, language)} → ${serverWhen(bar.event.ends_at, undefined, language)}`}
     >
       {!bar.startsHere && <span aria-hidden="true">◀ </span>}
       {labelOf(bar.event, t)}

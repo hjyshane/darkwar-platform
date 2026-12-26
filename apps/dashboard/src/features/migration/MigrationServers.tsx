@@ -81,8 +81,18 @@ export function MigrationServers({ eventId }: { eventId: string }) {
   });
 
   if (servers.isPending || flows.isPending) return <p className="empty loading">Loading…</p>;
-  if (servers.error) return <p className="error">{servers.error.message}</p>;
-  if (flows.error) return <p className="error">{flows.error.message}</p>;
+  if (servers.error)
+    return (
+      <p className="error" role="alert">
+        {servers.error.message}
+      </p>
+    );
+  if (flows.error)
+    return (
+      <p className="error" role="alert">
+        {flows.error.message}
+      </p>
+    );
   if (servers.data.length === 0) {
     return (
       <p className="empty">

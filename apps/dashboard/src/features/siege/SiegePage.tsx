@@ -231,7 +231,7 @@ export function SiegePage() {
 
       {siege.isPending && <p className="empty loading">{t('Loading…')}</p>}
       {siege.error && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the siege: {error}', { error: siege.error.message })}
         </p>
       )}
@@ -266,7 +266,7 @@ export function SiegePage() {
             value={query}
           />
           {hours.error && (
-            <p className="error">
+            <p className="error" role="alert">
               {t('Could not load who was online: {error}', { error: hours.error.message })}
             </p>
           )}

@@ -239,7 +239,11 @@ function HiddenEntries({ entries, zone }: { entries: readonly HiddenEntry[]; zon
         ))}
       </ul>
       <p className="subtle">Shown again, it sends the alarms it has left.</p>
-      {problem !== null && <p className="error">{problem}</p>}
+      {problem !== null && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
     </details>
   );
 }
@@ -320,9 +324,13 @@ export function AlarmsPage() {
           <UnplacedPicks mayManage={mayManage} picks={unplaced} zone={zone} />
         )}
 
-        {entries.error !== null && <p className="error">The alarms could not be read.</p>}
+        {entries.error !== null && (
+          <p className="error" role="alert">
+            The alarms could not be read.
+          </p>
+        )}
         {deliveries.error !== null && (
-          <p className="error">
+          <p className="error" role="alert">
             What the alarms have sent could not be read, so an alarm that is due shows "…" or may be
             out of date.
           </p>

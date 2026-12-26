@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { ArrangedTable, type Column } from '../../components/ArrangedTable';
 import { FreshnessBadge } from '../../components/FreshnessBadge';
 import { TableSearch } from '../../components/TableSearch';
-import { leagueLabel } from '../../lib/arenaLeague';
+import { leagueText } from '../../lib/arenaLeague';
+import { useT } from '../../lib/i18n';
 import { playerHash, serverHash } from '../../lib/route';
 import type { ColumnSpec } from '../../lib/tableLayout';
 import { TERMS } from '../../lib/terms';
@@ -11,6 +12,7 @@ import { useTableView } from '../../lib/useTableView';
 import { allianceLabel } from '../season/boards';
 import { LineupCell } from './LineupCell';
 import { LineupLegend } from './LineupLegend';
+import { compositionLabel } from './labels';
 
 export interface ArenaHeader {
   snapshot_id: string;
@@ -85,8 +87,19 @@ export function ArenaTable({
   entries: ArenaEntryRow[];
   now?: Date;
 }) {
+  const t = useT();
+  // Searched in the reader's words as well as the English ones: the board shows
+  // the class names translated, so those are what gets typed.
+  const searchable = useMemo(
+    () =>
+      entries.map((entry) => ({
+        ...entry,
+        composition: `${entry.composition} ${compositionLabel(entry.lineup, t)}`,
+      })),
+    [entries, t],
+  );
   const { query, setQuery, sort, onSort, view, shown, total } = useTableView(
-    entries,
+    searchable,
     SEARCH_FIELDS,
     // ArenaPanel asks for rank asc.
     { key: 'rank', direction: 'asc' },
@@ -97,14 +110,14 @@ export function ArenaTable({
     () => [
       {
         id: 'rank',
-        label: TERMS.rank,
+        label: t(TERMS.rank),
         sortKey: 'rank',
         numeric: true,
         cell: (entry) => entry.rank,
       },
       {
         id: 'name',
-        label: TERMS.name,
+        label: t(TERMS.name),
         sortKey: 'name',
         className: 'label',
         fixed: true,
@@ -119,7 +132,7 @@ export function ArenaTable({
       },
       {
         id: 'alliance',
-        label: TERMS.alliance,
+        label: t(TERMS.alliance),
         sortKey: 'alliance_code',
         // Tag first because that is what people say out loud; the full name is
         // there for the ones nobody knows by tag. Unallied stays an em dash, like
@@ -128,21 +141,21 @@ export function ArenaTable({
       },
       {
         id: 'server',
-        label: TERMS.server,
+        label: t(TERMS.server),
         sortKey: 'server_id',
         numeric: true,
         cell: (entry) => <a href={serverHash(entry.server_id)}>{entry.server_id}</a>,
       },
       {
         id: 'score',
-        label: TERMS.score,
+        label: t(TERMS.score),
         sortKey: 'score',
         numeric: true,
         cell: (entry) => (entry.score === null ? '—' : numberFormat.format(entry.score)),
       },
       {
         id: 'defense',
-        label: TERMS.defensePower,
+        label: t(TERMS.defensePower),
         sortKey: 'defense_power',
         numeric: true,
         cell: (entry) =>
@@ -152,23 +165,23 @@ export function ArenaTable({
         // No sortKey: an ordering over compositions would be invented, and this
         // column is for scanning and searching.
         id: 'lineup',
-        label: TERMS.lineup,
+        label: t(TERMS.lineup),
         cell: (entry) => <LineupCell heroes={entry.lineup} />,
       },
     ],
-    [],
+    [t],
   );
   return (
     <>
       <p>
         <span>
-          {leagueLabel(header.league)} · Week {weekLabel}
+          {t('{league} · Week {date}', { league: leagueText(header.league, t), date: weekLabel })}
         </span>{' '}
         <FreshnessBadge capturedAt={header.captured_at} now={now} />
       </p>
       <TableSearch
-        label="Search arena"
-        unit="entries"
+        label={t('Search arena')}
+        unit={t('entries')}
         onChange={setQuery}
         shown={shown}
         total={total}
@@ -183,7 +196,9 @@ export function ArenaTable({
         sort={sort}
         tableId={TABLE_ID}
       />
-      {view.length === 0 && <p className="empty">No arena entry matches “{query}”.</p>}
+      {view.length === 0 && (
+        <p className="empty">{t('No arena entry matches “{query}”.', { query })}</p>
+      )}
     </>
   );
 }

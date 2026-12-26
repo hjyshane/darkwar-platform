@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { LineChart } from '../../components/LineChart';
 import { compactNumber } from '../../lib/compactNumber';
+import { type Translate, useT } from '../../lib/i18n';
 import { type Series, assignAxes } from '../../lib/series';
 import { supabase } from '../../lib/supabase';
 
@@ -48,6 +49,21 @@ interface ComponentRow {
    * both), and this column is what tells them apart. */
   source_command: string;
 }
+
+/** The labels the registry was seeded with (0086, 0109), so a reader gets them
+ * in their language. A label an admin changed or added is not a key and shows
+ * as it was written, like every other admin text. */
+export const SEEDED_METRIC_LABELS: readonly string[] = [
+  'Hero power',
+  'Pet power',
+  'Strongest hero',
+  'Strongest pet',
+  'Migration power',
+  'Building power',
+  'Tech power',
+  'Troop power',
+  'Vehicle power',
+];
 
 async function fetchComponents(playerId: string): Promise<ComponentRow[]> {
   const { data, error } = await supabase
@@ -128,6 +144,7 @@ function lineFrom(
   pick: (row: ComponentRow) => number | null,
   slot: number,
   axis: 'left' | 'right',
+  t: Translate,
   invert = false,
 ): Series | null {
   const points = group.rows
@@ -136,7 +153,7 @@ function lineFrom(
   if (points.length === 0) {
     return null;
   }
-  return { name: group.label, slot, axis, invert, points };
+  return { name: t(group.label), slot, axis, invert, points };
 }
 
 /** How big the boards behind these ranks are, said once.
@@ -146,7 +163,7 @@ function lineFrom(
  * times. A rank without its denominator is what 0081 and 0084 exist to fix, so it
  * has to be said somewhere.
  */
-function boardSizeNote(rows: readonly ComponentRow[]): string {
+function boardSizeNote(rows: readonly ComponentRow[], t: Translate): string | null {
   const sizes = [
     ...new Set(
       rows
@@ -155,12 +172,15 @@ function boardSizeNote(rows: readonly ComponentRow[]): string {
     ),
   ].sort((a, b) => a - b);
   if (sizes.length === 0) {
-    return '';
+    return null;
   }
   if (sizes.length === 1) {
-    return ` Each board held ${sizes[0]} players when it was last read.`;
+    return t('Each board held {count} players when it was last read.', { count: sizes[0] ?? 0 });
   }
-  return ` The boards differ in size — ${sizes.join(', ')} entries — so a rank on one is not comparable with a rank on another.`;
+  return t(
+    'The boards differ in size — {sizes} entries — so a rank on one is not comparable with a rank on another.',
+    { sizes: sizes.join(', ') },
+  );
 }
 
 /** The named hero or pet behind a "best" figure, from the newest reading that had
@@ -177,24 +197,30 @@ function namedUnits(rows: readonly ComponentRow[]): { label: string; row: Compon
 }
 
 export function ComponentTrend({ playerId }: { playerId: string }) {
+  const t = useT();
   const { data, error, isPending } = useQuery({
     queryKey: ['component-trend', playerId],
     queryFn: () => fetchComponents(playerId),
   });
 
   if (isPending) {
-    return <p className="empty loading">Loading…</p>;
+    return <p className="empty loading">{t('Loading…')}</p>;
   }
   if (error) {
-    return <p className="error">Could not load the hero and pet history: {error.message}</p>;
+    return (
+      <p className="error">
+        {t('Could not load the hero and pet history: {error}', { error: error.message })}
+      </p>
+    );
   }
 
   const rows = data ?? [];
   if (rows.length === 0) {
     return (
       <p className="empty">
-        Nothing has reported this player's hero or pet figures yet. The boards list only the top
-        150, and a profile has to have been opened at least once.
+        {t(
+          "Nothing has reported this player's hero or pet figures yet. The boards list only the top 150, and a profile has to have been opened at least once.",
+        )}
       </p>
     );
   }
@@ -213,17 +239,26 @@ export function ComponentTrend({ playerId }: { playerId: string }) {
   // do not.
   const powers = assignAxes(
     present
-      .map((group, index) => lineFrom(group, (row) => row.power, index, 'left'))
+      .map((group, index) => lineFrom(group, (row) => row.power, index, 'left', t))
       .filter((line): line is Series => line !== null),
   );
 
   // Every metric that has a rank, on one inverted axis. Small integers where the
   // powers are millions, so they were never going to share a chart with them.
   const ranks = present
-    .map((group, index) => lineFrom(group, (row) => row.rank, index, 'left', true))
+    .map((group, index) => lineFrom(group, (row) => row.rank, index, 'left', t, true))
     .filter((line): line is Series => line !== null);
 
   const named = namedUnits(rows);
+  const rankNote = [
+    t('The axis is inverted — a line going UP is them climbing.'),
+    boardSizeNote(rows, t),
+    t(
+      'These boards cover every server the game puts on them, not server 580 alone. A figure read from a profile rather than a board has no rank, so it is absent here.',
+    ),
+  ]
+    .filter((part) => part !== null)
+    .join(' ');
 
   return (
     <>
@@ -232,25 +267,31 @@ export function ComponentTrend({ playerId }: { playerId: string }) {
           {named.map(({ label, row }, index) => (
             <span key={label}>
               {index > 0 && ' · '}
-              {label}: <strong>{row.unit_name}</strong>
+              {t(label)}: <strong>{row.unit_name}</strong>
               {/* Grade only where the catalogue has one. Heroes carry it; pets have
                   no grade column yet, and printing a number nobody assigned would be
                   worse than printing none. */}
-              {row.unit_grade !== null && ` (grade ${row.unit_grade})`}
+              {row.unit_grade !== null && ` ${t('(grade {grade})', { grade: row.unit_grade })}`}
             </span>
           ))}
         </p>
       )}
 
       {powers.length === 0 ? (
-        <p className="empty">These readings listed the player but carried no power figure.</p>
+        <p className="empty">
+          {t('These readings listed the player but carried no power figure.')}
+        </p>
       ) : (
         <LineChart
           formatRight={bigValue}
           formatTime={moment}
           formatValue={bigValue}
-          label="Hero, pet and account figures over time, split across two scales so no line is squashed"
-          note="The two axes are split where the figures separate, because a total is about ten times its own best and on one scale the smaller lines lie along the floor. Steps rather than slopes are normal: hero power moves when a threshold is crossed."
+          label={t(
+            'Hero, pet and account figures over time, split across two scales so no line is squashed',
+          )}
+          note={t(
+            'The two axes are split where the figures separate, because a total is about ten times its own best and on one scale the smaller lines lie along the floor. Steps rather than slopes are normal: hero power moves when a threshold is crossed.',
+          )}
           series={powers}
         />
       )}
@@ -260,8 +301,8 @@ export function ComponentTrend({ playerId }: { playerId: string }) {
           formatTime={moment}
           formatValue={wholeValue}
           height={180}
-          label="Rank on each board that listed this player, inverted so climbing is up"
-          note={`The axis is inverted — a line going UP is them climbing.${boardSizeNote(rows)} These boards cover every server the game puts on them, not server 580 alone. A figure read from a profile rather than a board has no rank, so it is absent here.`}
+          label={t('Rank on each board that listed this player, inverted so climbing is up')}
+          note={rankNote}
           series={ranks}
         />
       )}

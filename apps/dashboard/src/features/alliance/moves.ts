@@ -3,6 +3,7 @@
 // filter and label; the window and the visibility live in the database.
 
 import type { Database } from '@dw/shared-types';
+import { type Translate, english } from '../../lib/i18n/core';
 import { supabase } from '../../lib/supabase';
 
 export type AllianceMove = Database['public']['Functions']['alliance_moves']['Returns'][number];
@@ -32,11 +33,11 @@ export async function fetchAllianceMoves(allianceId: string, since: Date): Promi
 }
 
 /** `[TAG] on 571`, `on 571` for an uncatalogued alliance, `no alliance` otherwise. */
-export function otherAllianceLabel(move: OtherSide): string {
-  if (move.other_server_id === null) return 'no alliance';
+export function otherAllianceLabel(move: OtherSide, t: Translate = english): string {
+  if (move.other_server_id === null) return t('no alliance');
   return move.other_alliance_tag
-    ? `[${move.other_alliance_tag}] on ${move.other_server_id}`
-    : `on ${move.other_server_id}`;
+    ? t('[{tag}] on {server}', { tag: move.other_alliance_tag, server: move.other_server_id })
+    : t('on {server}', { server: move.other_server_id });
 }
 
 export function filterMoves<T extends Pick<AllianceMove, 'direction'>>(

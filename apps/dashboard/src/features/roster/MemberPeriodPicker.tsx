@@ -1,4 +1,5 @@
 import { Select } from '../../components/ui/Select';
+import { type Translate, useT } from '../../lib/i18n';
 import { type RankPeriod, rankPeriodLastDay } from '../../lib/rankPeriod';
 import { type PeriodStatus, periodKey } from './periodRanks';
 
@@ -15,18 +16,40 @@ function minute(at: Date): string {
  * Said every time rather than only when something is off: "final" is the
  * thing an officer needs before demoting anybody, and silence reads the same
  * as "not checked". */
-function statusLine(period: RankPeriod, status: PeriodStatus): string {
-  const lastDay = day(rankPeriodLastDay(period.end));
+function statusLine(period: RankPeriod, status: PeriodStatus, t: Translate): string {
   switch (status.state) {
     case 'unbuilt':
-      return 'Nobody has worked this period out yet — build it under Settings › Rank Rebuild. Ranks are blank until then.';
+      return t(
+        'Nobody has worked this period out yet — build it under Settings › Rank Rebuild. Ranks are blank until then.',
+      );
     case 'running':
-      return `Still running until ${lastDay}: worked out ${minute(status.builtAt as Date)}, before all its weekly readings, so these ranks are partial.`;
+      return t(
+        'Still running until {day}: worked out {built}, before all its weekly readings, so these ranks are partial.',
+        { day: day(rankPeriodLastDay(period.end)), built: minute(status.builtAt as Date) },
+      );
     case 'partial':
-      return `Worked out ${minute(status.builtAt as Date)}, before its last weekly reading (${minute(status.lastReading as Date)}), so that week counts as nothing. Rebuild it under Settings › Rank Rebuild to settle it.`;
+      return t(
+        'Worked out {built}, before its last weekly reading ({reading}), so that week counts as nothing. Rebuild it under Settings › Rank Rebuild to settle it.',
+        {
+          built: minute(status.builtAt as Date),
+          reading: minute(status.lastReading as Date),
+        },
+      );
     case 'final':
-      return `Final — worked out ${minute(status.builtAt as Date)}, after every weekly reading.`;
+      return t('Final — worked out {built}, after every weekly reading.', {
+        built: minute(status.builtAt as Date),
+      });
   }
+}
+
+/** One period as the picker names it: its days, then what sets it apart. */
+function periodLabel(period: RankPeriod, isNewestFinished: boolean, t: Translate): string {
+  return [
+    t('{from} to {to}', { from: day(period.start), to: day(rankPeriodLastDay(period.end)) }),
+    isNewestFinished ? ` · ${t('latest finished')}` : '',
+    period.overridden ? ` (${t('set by hand')})` : '',
+    period.inProgress ? ` (${t('in progress')})` : '',
+  ].join('');
 }
 
 export interface MemberPeriodPickerProps {
@@ -47,20 +70,18 @@ export function MemberPeriodPicker({
   status,
   onChange,
 }: MemberPeriodPickerProps) {
+  const t = useT();
   const period = options.find((entry) => periodKey(entry.start) === value);
   return (
     <div className="member-period">
       <label className="row">
-        <span>Ranking period</span>
+        <span>{t('Ranking period')}</span>
         <Select onChange={onChange} value={value}>
           {options.map((entry) => {
             const key = periodKey(entry.start);
             return (
               <option key={key} value={key}>
-                {day(entry.start)} to {day(rankPeriodLastDay(entry.end))}
-                {key === newestFinished ? ' · latest finished' : ''}
-                {entry.overridden ? ' (set by hand)' : ''}
-                {entry.inProgress ? ' (in progress)' : ''}
+                {periodLabel(entry, key === newestFinished, t)}
               </option>
             );
           })}
@@ -68,7 +89,7 @@ export function MemberPeriodPicker({
       </label>
       {period !== undefined && status !== null && (
         <p className={status.state === 'final' ? 'subtle' : 'empty'}>
-          {statusLine(period, status)}
+          {statusLine(period, status, t)}
         </p>
       )}
     </div>

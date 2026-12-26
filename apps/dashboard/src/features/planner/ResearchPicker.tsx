@@ -43,7 +43,12 @@ export function ResearchPicker({ account, levels, tiers, targets, onSet, onCurre
   const [showHidden, setShowHidden] = useState(false);
 
   if (tabs.isPending) return <p className="empty">{t('Loading research…')}</p>;
-  if (tabs.isError) return <p className="error">{tabs.error.message}</p>;
+  if (tabs.isError)
+    return (
+      <p className="error" role="alert">
+        {tabs.error.message}
+      </p>
+    );
 
   // Started research first, then by name: what the account is working on
   // is what it plans next.
@@ -80,7 +85,11 @@ export function ResearchPicker({ account, levels, tiers, targets, onSet, onCurre
         </label>
       )}
       {subjects.isPending && <p className="empty loading">{t('Loading…')}</p>}
-      {subjects.isError && <p className="error">{subjects.error.message}</p>}
+      {subjects.isError && (
+        <p className="error" role="alert">
+          {subjects.error.message}
+        </p>
+      )}
       {subjects.data && (
         <div className="table-wrap" role="tabpanel">
           <table className="compact planner-pick">

@@ -139,7 +139,11 @@ export function EventName({
           {t('Cancel')}
         </button>
       </form>
-      {save.error && <p className="error">{save.error.message}</p>}
+      {save.error && (
+        <p className="error" role="alert">
+          {save.error.message}
+        </p>
+      )}
       <p className="subtle">
         {t(
           "Leave the name empty and save to remove it. Your edit is kept when the game's names are refreshed.",

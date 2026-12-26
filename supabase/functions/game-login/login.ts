@@ -69,6 +69,12 @@ function problem(e: unknown): string {
 /** `source` is who asked, as a hash (index.ts), so one visitor's loop meets its own
  * limit and not everybody's (0436). Null when nothing says who it is. */
 export async function start(store: Store, deps: Deps, source: string | null): Promise<Answer> {
+  // Counted before the store is asked, so refusing a caller costs it nothing (0453).
+  const admitted = await deps.rpc('game_login_admit', { p_source: source });
+  if (admitted.error) return { state: 'failed', problem: admitted.error.message };
+  if (admitted.data !== true) {
+    return { state: 'failed', problem: 'too many sign-ins just now; try again in a minute' };
+  }
   let token: string;
   try {
     token = await requestQrToken(deps.fetch, store);

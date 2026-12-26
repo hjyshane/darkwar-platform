@@ -245,7 +245,7 @@ export function AttendanceRecorder({
       {stored.isPending ? (
         <p className="empty loading">{t('Loading…')}</p>
       ) : stored.error ? (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load this day: {error}', { error: stored.error.message })}
         </p>
       ) : (
@@ -324,7 +324,7 @@ export function AttendanceRecorder({
       )}
 
       {badScores.length > 0 && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('A score is a whole number, 0 or more. Fix:')}{' '}
           {badScores
             .map(

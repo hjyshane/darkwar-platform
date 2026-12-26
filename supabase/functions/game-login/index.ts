@@ -12,7 +12,7 @@
 // GAME_LOGIN_EMAIL_DOMAIN) that is never written to: no mail is sent for them,
 // and they sign in with the game. Auth checks only its format (login.ts).
 //
-// Deploy (owner's step, after `supabase db push` has applied 0436):
+// Deploy (owner's step, after `supabase db push` has applied 0453):
 //   supabase functions deploy game-login
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { type Deps, placeholderEmail, poll, start } from './login.ts';

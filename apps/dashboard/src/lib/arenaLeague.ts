@@ -1,3 +1,5 @@
+import { type Translate, english } from './i18n/core';
+
 /** The arena's two boards.
  *
  * `user.get.arena.info` answers for either one and says which only through
@@ -34,6 +36,16 @@ export function leagueLabel(league: number | null): string {
     return 'Unknown league';
   }
   return ARENA_LEAGUES.find((entry) => entry.value === league)?.label ?? `League ${league}`;
+}
+
+/** `leagueLabel` in the reader's language. The two names carry a context because
+ * "Gold" elsewhere on the site is a colour. */
+export function leagueText(league: number | null, t: Translate = english): string {
+  if (league === null) return t('Unknown league');
+  const label = leagueLabel(league);
+  if (label === 'Gold') return t('[league] Gold');
+  if (label === 'Silver') return t('[league] Silver');
+  return t('League {league}', { league });
 }
 
 export function leagueScope(league: number | null): string | null {

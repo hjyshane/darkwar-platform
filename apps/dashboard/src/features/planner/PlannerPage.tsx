@@ -227,7 +227,7 @@ export function PlannerPage() {
   if (accounts.isError)
     return (
       <main>
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load accounts: {message}', { message: accounts.error.message })}
         </p>
       </main>
@@ -626,14 +626,14 @@ export function PlannerPage() {
           <h3 id="planner-result">{t('What it takes')}</h3>
           {book.isPending && <p className="empty">{t('Adding it up…')}</p>}
           {book.isError && (
-            <p className="error">
+            <p className="error" role="alert">
               {t('Could not load costs: {message}', { message: book.error.message })}
             </p>
           )}
           {planned && buffs && (
             <>
               {planned.gaps.length > 0 && (
-                <p className="error">
+                <p className="error" role="alert">
                   {t("Past the game's maximum or not in the catalogue: {list}.", {
                     list: planned.gaps
                       .map((g) =>

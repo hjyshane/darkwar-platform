@@ -28,12 +28,18 @@ insert into public.app_users (user_id, role, display_name, player_id) values
 insert into public.user_players (player_id, user_id) values
   ('00000000-0000-4000-8000-000000403b02', '00000000-0000-4000-8000-000000403d01');
 
--- Both linked their own keys: since 0438 a picked character alone is not enough.
+-- Both linked their own keys and claimed with them: since 0438 a picked character
+-- alone is not enough, nor a key the store never took (0453).
 insert into public.alliances (alliance_id, server_id, external_id, current_name)
 values ('00000000-0000-4000-8000-000000403a01', 580, 'keys-403', 'Keys');
 insert into public.gift_player_keys (alliance_id, game_uid, player_uuid, added_by) values
   ('00000000-0000-4000-8000-000000403a01', 9403000000000001, gen_random_uuid(), '00000000-0000-4000-8000-000000403d01'),
   ('00000000-0000-4000-8000-000000403a01', 9403000000000004, gen_random_uuid(), '00000000-0000-4000-8000-000000403d03');
+insert into public.gift_codes (code, status) values ('KEYS403', 'working');
+insert into public.gift_code_claims (code_id, alliance_id, game_uid, status, started_at)
+select c.code_id, k.alliance_id, k.game_uid, 'done', k.updated_at + interval '1 minute'
+  from public.gift_player_keys k cross join public.gift_codes c
+ where c.code = 'KEYS403' and k.alliance_id = '00000000-0000-4000-8000-000000403a01';
 
 create function pg_temp.act_as(who uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', who)::text, true);

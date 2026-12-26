@@ -630,13 +630,17 @@ button.shell-link {
     position: fixed;
     top: 0;
     transform: translateX(-100%);
-    transition: transform var(--dur-fast) var(--ease);
+    transition: transform var(--dur-fast) var(--ease), visibility 0s var(--dur-fast);
+    /* Closed, it is off the screen: the Tab key must not walk through it. */
+    visibility: hidden;
     width: min(18rem, 85vw);
     z-index: 60;
   }
 
   .shell-drawer-open .shell-sidebar {
     transform: none;
+    transition: transform var(--dur-fast) var(--ease);
+    visibility: visible;
   }
 
   .shell-collapsed .shell-link-label,
@@ -1033,8 +1037,13 @@ button.shell-link {
     font-size: var(--text-lg);
   }
 
+  .entity--line {
+    min-width: 0;
+  }
+
   .entity--line .strip {
     display: flex;
+    min-width: 0;
     overflow-x: auto;
     overscroll-behavior-x: contain;
   }

@@ -14096,6 +14096,7 @@ export type Database = {
           won: boolean
         }[]
       }
+      game_login_admit: { Args: { p_source: string }; Returns: boolean }
       game_login_attach: {
         Args: {
           p_key: string

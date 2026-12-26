@@ -4,7 +4,7 @@ import { Explain } from '../../components/Explain';
 import { FreshnessBadge } from '../../components/FreshnessBadge';
 import { StatTile } from '../../components/StatTile';
 import { Tabs } from '../../components/ui/Tabs';
-import { rich, useT } from '../../lib/i18n';
+import { rich, useLanguage, useT } from '../../lib/i18n';
 import { floorsFor, useSeasonBuildingAlert } from '../../lib/seasonBuildingAlert';
 import { FALLBACK_SEASONS, currentSeason, sinceSeasonStart, useSeasons } from '../../lib/seasons';
 import { TERMS } from '../../lib/terms';
@@ -34,6 +34,7 @@ const STALE_TIME = 10 * 60_000;
 
 export function SeasonPanel() {
   const t = useT();
+  const { language } = useLanguage();
   // NO useRecordActivity HERE, deliberately.
   //
   // The activity kinds are fixed by a CHECK constraint in 0114 and consumed
@@ -119,7 +120,8 @@ export function SeasonPanel() {
         : boardId === 'player_force' && playerRows.length > 0
           ? playerStrip(playerRows, t)
           : [];
-  const day = (iso: string | null) => (iso === null ? null : serverWhen(iso).split(' · ')[0]);
+  const day = (iso: string | null) =>
+    iso === null ? null : serverWhen(iso, undefined, language).split(' · ')[0];
   const over = season?.endsAt != null && Date.parse(season.endsAt) <= Date.now();
 
   return (
@@ -180,7 +182,7 @@ export function SeasonPanel() {
       <div className="panel season-board" data-tour="season-board">
         {active?.isPending && <p className="empty loading">{t('Loading…')}</p>}
         {active?.error && (
-          <p className="error">
+          <p className="error" role="alert">
             {t('Could not load season board: {error}', { error: active.error.message })}
           </p>
         )}

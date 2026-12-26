@@ -1,4 +1,5 @@
 import { compareLeagues } from '../../lib/arenaLeague';
+import { type Translate, english } from '../../lib/i18n/core';
 import type { LineupHero } from '../../lib/troops';
 
 /** One arena board this player appears on.
@@ -118,9 +119,12 @@ export function growthTone(value: number | null | undefined): 'up' | 'down' | 'f
  * real capture time, not "yesterday" — a day the collector missed shifts it,
  * and saying so is the difference between a figure and a guess.
  */
-export function growthNote(anchoredAt: string | null | undefined): string | undefined {
+export function growthNote(
+  anchoredAt: string | null | undefined,
+  t: Translate = english,
+): string | undefined {
   if (anchoredAt === null || anchoredAt === undefined) {
     return undefined;
   }
-  return `since ${new Date(anchoredAt).toISOString().slice(0, 10)}`;
+  return t('since {date}', { date: new Date(anchoredAt).toISOString().slice(0, 10) });
 }

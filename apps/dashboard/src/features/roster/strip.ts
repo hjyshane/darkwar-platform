@@ -6,6 +6,7 @@
 // counted rather than letting the total pass for the whole roster.
 
 import { compactNumber } from '../../lib/compactNumber';
+import { type Translate, english } from '../../lib/i18n/core';
 import type { RosterRow } from './RosterTable';
 
 export interface StripCell {
@@ -43,7 +44,7 @@ function percent(value: number): string {
 /** Members, their power, how a typical member's moved in a week, who is under
  * the minimum, who is online. Rows without a figure are left out of that figure and counted in
  * its note. */
-export function rosterStrip(rows: readonly RosterRow[]): StripCell[] {
+export function rosterStrip(rows: readonly RosterRow[], t: Translate = english): StripCell[] {
   const power = known(rows.map((row) => row.power));
   const growth = known(rows.map((row) => row.growth_7d));
   const onlineKnown = rows.filter((row) => row.online_state !== null);
@@ -51,19 +52,22 @@ export function rosterStrip(rows: readonly RosterRow[]): StripCell[] {
   const middle = growth.length === 0 ? 0 : median(growth);
 
   const cells: StripCell[] = [
-    { label: 'Members', value: plain.format(rows.length) },
+    { label: t('Members'), value: plain.format(rows.length) },
     {
-      label: 'Power',
+      label: t('Power'),
       value: power.length === 0 ? null : compact.format(power.reduce((sum, v) => sum + v, 0)),
-      note: power.length === rows.length ? undefined : `${power.length} of ${rows.length} counted`,
+      note:
+        power.length === rows.length
+          ? undefined
+          : t('{count} of {total} counted', { count: power.length, total: rows.length }),
     },
     {
-      label: 'Typical growth, 7 days',
+      label: t('Typical growth, 7 days'),
       value: growth.length === 0 ? null : percent(middle),
       note:
         growth.length === rows.length
-          ? 'median member'
-          : `median of ${growth.length} of ${rows.length}`,
+          ? t('median member')
+          : t('median of {count} of {total}', { count: growth.length, total: rows.length }),
       tone:
         growth.length === 0
           ? undefined
@@ -76,14 +80,14 @@ export function rosterStrip(rows: readonly RosterRow[]): StripCell[] {
   ];
   if (below > 0) {
     cells.push({
-      label: 'Under the minimum',
+      label: t('Under the minimum'),
       value: plain.format(below),
-      note: 'rank stepped down once',
+      note: t('rank stepped down once'),
     });
   }
   if (onlineKnown.length > 0) {
     cells.push({
-      label: 'Online now',
+      label: t('Online now'),
       value: plain.format(onlineKnown.filter((row) => row.online_state === 'online').length),
     });
   }

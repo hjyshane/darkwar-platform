@@ -93,8 +93,18 @@ function Observed() {
   });
 
   if (movers.isPending || board.isPending) return <p className="empty loading">Loading…</p>;
-  if (movers.error) return <p className="error">{movers.error.message}</p>;
-  if (board.error) return <p className="error">{board.error.message}</p>;
+  if (movers.error)
+    return (
+      <p className="error" role="alert">
+        {movers.error.message}
+      </p>
+    );
+  if (board.error)
+    return (
+      <p className="error" role="alert">
+        {board.error.message}
+      </p>
+    );
 
   const flows = serverFlows(movers.data);
   const shift = boardShift(board.data);
@@ -368,9 +378,24 @@ function BeforeAfter({ eventId }: { eventId: string }) {
   if (servers.isPending || alliances.isPending || people.isPending) {
     return <p className="empty loading">Loading…</p>;
   }
-  if (servers.error) return <p className="error">{servers.error.message}</p>;
-  if (alliances.error) return <p className="error">{alliances.error.message}</p>;
-  if (people.error) return <p className="error">{people.error.message}</p>;
+  if (servers.error)
+    return (
+      <p className="error" role="alert">
+        {servers.error.message}
+      </p>
+    );
+  if (alliances.error)
+    return (
+      <p className="error" role="alert">
+        {alliances.error.message}
+      </p>
+    );
+  if (people.error)
+    return (
+      <p className="error" role="alert">
+        {people.error.message}
+      </p>
+    );
 
   const serverRows = servers.data
     .filter((s) => serverPowerChange(s) !== null)

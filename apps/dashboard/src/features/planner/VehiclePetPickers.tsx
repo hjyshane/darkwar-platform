@@ -38,8 +38,18 @@ export function VehiclePicker({ account, targets, onSet }: PickerProps) {
   const parts = useMaxima('vehicle_part');
   if (vehicle.isPending || parts.isPending)
     return <p className="empty">{t('Loading the vehicle…')}</p>;
-  if (vehicle.isError) return <p className="error">{vehicle.error.message}</p>;
-  if (parts.isError) return <p className="error">{parts.error.message}</p>;
+  if (vehicle.isError)
+    return (
+      <p className="error" role="alert">
+        {vehicle.error.message}
+      </p>
+    );
+  if (parts.isError)
+    return (
+      <p className="error" role="alert">
+        {parts.error.message}
+      </p>
+    );
   if (account.vehicle.level === undefined) {
     return (
       <p className="empty">
@@ -120,7 +130,12 @@ export function PetPicker({ account, targets, onSet }: PickerProps) {
   const catalogue = usePetCatalogue();
   const icons = useIcons('pet');
   if (maxima.isPending || catalogue.isPending) return <p className="empty">{t('Loading pets…')}</p>;
-  if (maxima.isError) return <p className="error">{maxima.error.message}</p>;
+  if (maxima.isError)
+    return (
+      <p className="error" role="alert">
+        {maxima.error.message}
+      </p>
+    );
   if (account.pets.length === 0) {
     return (
       <p className="empty">

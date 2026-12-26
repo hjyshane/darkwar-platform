@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useDateFormat } from '../../lib/dates';
 import { rich, useT } from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
 import { GiftKeyQr, type ScannedLogin } from './GiftKeyQr';
@@ -7,7 +8,7 @@ import { extractGiftKey, pasteProblem } from './giftKey';
 import { type MyKey, useMyGiftKeys } from './myGiftKeys';
 import type { Store } from './storeQr';
 
-const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+const DATE_FORMAT = { dateStyle: 'medium', timeZone: 'UTC' } as const;
 
 /** Save the Gift Center key of your own character (0273), by scanning the
  * official store's login QR with the game (0357) or by pasting the link.
@@ -20,6 +21,7 @@ const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'U
  */
 export function GiftKeyForm() {
   const t = useT();
+  const day = useDateFormat(DATE_FORMAT);
   const client = useQueryClient();
   const { data, error, isPending } = useMyGiftKeys();
   const [drafts, setDrafts] = useState<Record<number, string>>({});
@@ -139,12 +141,20 @@ export function GiftKeyForm() {
       </p>
 
       {isPending && <p className="empty loading">{t('Loading…')}</p>}
-      {error && <p className="error">{error.message}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error.message}
+        </p>
+      )}
       {data !== undefined && data.length === 0 && (
         <p className="empty">{t('No character is linked to this account yet.')}</p>
       )}
       {notice && <p className="note">{notice}</p>}
-      {problem && <p className="error">{t('Not saved: {problem}', { problem })}</p>}
+      {problem && (
+        <p className="error" role="alert">
+          {t('Not saved: {problem}', { problem })}
+        </p>
+      )}
 
       {data !== undefined && data.length > 0 && (
         <>

@@ -53,7 +53,7 @@ export function NoticesPanel() {
         <div className="entity-foot">
           <p>{t('The landing screen shows only the pinned ones.')}</p>
           {whole.error && (
-            <p className="error">
+            <p className="error" role="alert">
               {t('Could not load the notices: {message}', { message: whole.error.message })}
             </p>
           )}

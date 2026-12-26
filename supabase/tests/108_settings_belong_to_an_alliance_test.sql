@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(19);
 
 insert into public.alliances (alliance_id, server_id, external_id, current_name, current_code)
 values
@@ -84,7 +84,16 @@ select is(
     where alliance_id = '00000000-0000-4000-8000-0000000b8001'),
   0, 'Bravo''s officer cannot read Alpha''s grid');
 
--- 6-7. They edit Bravo's grid; Alpha's is untouched.
+-- 6-8. The grid is an admin's to edit (0453), members.manage or not, and only
+-- the alliance on screen's: Alpha's is untouched.
+update public.role_permissions set allowed = true
+ where role = 'member' and capability = 'settings.write';
+select is(
+  (select allowed from public.role_permissions
+    where role = 'member' and capability = 'settings.write'
+      and alliance_id = '00000000-0000-4000-8000-0000000b8002'),
+  false, 'NEGATIVE: an officer cannot edit even their own alliance''s grid');
+select pg_temp.as_user('00000000-0000-4000-8000-0000000b8102', '00000000-0000-4000-8000-0000000b8002');
 update public.role_permissions set allowed = true
  where role = 'member' and capability = 'settings.write';
 reset role;
@@ -92,7 +101,7 @@ select is(
   (select allowed from public.role_permissions
     where role = 'member' and capability = 'settings.write'
       and alliance_id = '00000000-0000-4000-8000-0000000b8002'),
-  true, 'an officer edits their own alliance''s grid');
+  true, 'an admin edits the grid of the alliance on screen');
 select is(
   (select bool_or(allowed) from public.role_permissions
     where role = 'member' and capability = 'settings.write'

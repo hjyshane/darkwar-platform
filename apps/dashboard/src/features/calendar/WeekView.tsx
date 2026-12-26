@@ -1,15 +1,13 @@
 // One server week, Monday first, with room to read every bar: each category
 // under its own label, nothing folded. The default view.
 
+import { useDateFormat } from '../../lib/dates';
 import { useT } from '../../lib/i18n';
 import { WEEKDAYS, mondayOf } from './MonthView';
 import { WeekGrid } from './WeekGrid';
 import { type CalendarEvent, addDays } from './data';
 
-function short(day: string): string {
-  const date = new Date(`${day}T00:00:00Z`);
-  return date.toLocaleString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-}
+const SHORT = { month: 'short', day: 'numeric', timeZone: 'UTC' } as const;
 
 export function WeekView({
   events,
@@ -27,6 +25,8 @@ export function WeekView({
   onOpen: (event: CalendarEvent) => void;
 }) {
   const t = useT();
+  const format = useDateFormat(SHORT, 'en-US');
+  const short = (of: string) => format.format(new Date(`${of}T00:00:00Z`));
   const monday = mondayOf(day);
   const keys = WEEKDAYS.map((_, index) => addDays(monday, index));
   const sunday = keys[6] ?? monday;

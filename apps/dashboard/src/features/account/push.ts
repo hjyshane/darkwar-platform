@@ -114,6 +114,14 @@ export function markIntroDone(): void {
   }
 }
 
+function forgetIntro(): void {
+  try {
+    window.localStorage.removeItem(INTRO_KEY);
+  } catch {
+    // The account page still offers alerts.
+  }
+}
+
 export async function currentSubscription(): Promise<PushSubscription | null> {
   if (pushSupport() !== 'ready') return null;
   const registration = await navigator.serviceWorker.getRegistration('/');
@@ -170,17 +178,22 @@ export async function enablePush(t: Translate, userId: string): Promise<'on' | '
   return 'on';
 }
 
-export async function disablePush(): Promise<void> {
+/** Turn alerts off here. `forGood` is the member's own choice; signing out is
+ * not one, so it brings the card that offers them back at the next sign-in. */
+export async function disablePush({ forGood = true }: { forGood?: boolean } = {}): Promise<void> {
   const subscription = await currentSubscription();
   writeOwner(null);
-  // Someone who turned them off knows about them.
-  markIntroDone();
+  if (forGood) markIntroDone();
+  else if (subscription !== null) forgetIntro();
   if (subscription === null) return;
+  // Signing out drops the browser's side first and whatever the server answers:
+  // the next person on this device must not get these alerts.
+  if (!forGood) await subscription.unsubscribe();
   const { error } = await supabase.rpc('delete_push_subscription', {
     p_endpoint: subscription.endpoint,
   });
   if (error) throw new Error(error.message);
-  await subscription.unsubscribe();
+  if (forGood) await subscription.unsubscribe();
 }
 
 export async function setPushTopic(topic: PushTopic, on: boolean): Promise<void> {

@@ -100,7 +100,11 @@ export function MigrationPage() {
 
       <div className="panel">
         {events.isPending && <p className="empty loading">Loading…</p>}
-        {events.error && <p className="error">{events.error.message}</p>}
+        {events.error && (
+          <p className="error" role="alert">
+            {events.error.message}
+          </p>
+        )}
         {events.data && list.length === 0 && (
           <>
             <p className="empty">

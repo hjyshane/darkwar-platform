@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { type Translate, english } from '../../lib/i18n/core';
 import { type RankPeriod, rankPeriodReadingEnds, useRecentRankPeriods } from '../../lib/rankPeriod';
 import { supabase } from '../../lib/supabase';
 import type { RosterRow } from './RosterTable';
@@ -113,18 +114,26 @@ export function overlayPeriodRanks(
  * — a failed refresh, React Query keeps the old data beside the error — the
  * figures ARE the chosen period's, only possibly stale, and claiming they
  * came from another period would be the false statement (#691 review).
+ *
+ * `fallback` is a whole sentence the caller has already translated.
  */
 export function periodFailureNote(
   error: Error | null,
   cached: boolean,
   fallback: string,
+  t: Translate = english,
 ): string | null {
   if (error === null) {
     return null;
   }
   return cached
-    ? `Could not refresh that period's ranks: ${error.message}. Showing what was loaded for it earlier.`
-    : `Could not load that period's ranks: ${error.message}. ${fallback}`;
+    ? t("Could not refresh that period's ranks: {error}. Showing what was loaded for it earlier.", {
+        error: error.message,
+      })
+    : t("Could not load that period's ranks: {error}. {fallback}", {
+        error: error.message,
+        fallback,
+      });
 }
 
 /** What the chosen period's answer is worth.

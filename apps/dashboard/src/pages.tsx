@@ -21,6 +21,7 @@ import { EventsTabs, useFirstEventsRoute } from './features/events/EventsTabs';
 import { HomePage } from './features/home/HomePage';
 import { mayOpenSettings } from './lib/adminAccess';
 import { CommunityGate, useIsCommunity } from './lib/communityAccess';
+import { rich, useT } from './lib/i18n';
 import { Loading, lazyPage } from './lib/lazyPage';
 import {
   type Route,
@@ -220,6 +221,7 @@ function Fallback() {
 }
 
 function MembersScreen() {
+  const t = useT();
   // Typing the address gets the same answer as the missing tab. Not a
   // security boundary — RLS is, and every figure on that screen that is
   // actually alliance-internal is member-only on its own table (0063's
@@ -230,7 +232,9 @@ function MembersScreen() {
   if (!mayViewMembers) {
     return (
       <p className="empty">
-        The roster is for alliance members. <a href="#/login">Sign in</a> to see it.
+        {rich(t('The roster is for alliance members. {signin} to see it.'), {
+          signin: <a href="#/login">{t('Sign in')}</a>,
+        })}
       </p>
     );
   }
@@ -238,6 +242,7 @@ function MembersScreen() {
 }
 
 function MigrationScreen() {
+  const t = useT();
   // Officers and admins only (0195), as a role, like the roster history the
   // board folds (0066): who moved is read off the alliance rosters, and those
   // are own-or-officer. RLS returns a member nothing; this says why rather
@@ -247,7 +252,7 @@ function MigrationScreen() {
   if (role !== 'officer' && role !== 'admin' && role !== 'community') {
     return (
       <p className="empty">
-        The migration board is kept for officers: it is read off the alliance rosters.
+        {t('The migration board is kept for officers: it is read off the alliance rosters.')}
       </p>
     );
   }
@@ -255,35 +260,39 @@ function MigrationScreen() {
 }
 
 function BasePlacementScreen() {
+  const t = useT();
   // Officers and admins (owner, 2026-11-20), not community. Client-side only,
   // so this hides the page; there is no policy underneath to match.
   const { data: session } = useSession();
   if (session?.role !== 'officer' && session?.role !== 'admin') {
-    return <p className="empty">The Merchant tester is for officers.</p>;
+    return <p className="empty">{t('The Merchant tester is for officers.')}</p>;
   }
   return <BasePlacementPage />;
 }
 
 function GiftCodesScreen() {
+  const t = useT();
   // The tab is hidden from anyone without `giftcodes.manage`, and the tables
   // and functions under it refuse them too (0251) - hiding a tab hides it from
   // the eye, not from the address bar. This says why.
   const mayManage = useMayView('giftcodes.manage');
   if (mayManage === undefined) return <Loading />;
-  if (!mayManage) return <p className="empty">Gift codes are kept for officers.</p>;
+  if (!mayManage) return <p className="empty">{t('Gift codes are kept for officers.')}</p>;
   return <GiftCodesPage />;
 }
 
 function SheetsScreen() {
+  const t = useT();
   // Officers and admins (owner, 2026-12-14), by `sheets.manage`: the tables and
   // functions refuse everybody else too (0402). This says why.
   const mayManage = useMayView('sheets.manage');
   if (mayManage === undefined) return <Loading />;
-  if (!mayManage) return <p className="empty">Sheets are kept for officers.</p>;
+  if (!mayManage) return <p className="empty">{t('Sheets are kept for officers.')}</p>;
   return <SheetsPage />;
 }
 
 function ArenaScreen() {
+  const t = useT();
   // Here the tab and the data agree: 0064 made all four arena tables
   // member-only, so an ungated reader would get an empty board rather than a
   // board. Saying why beats rendering nothing.
@@ -292,7 +301,9 @@ function ArenaScreen() {
   if (!mayViewArena) {
     return (
       <p className="empty">
-        Arena boards are for alliance members. <a href="#/login">Sign in</a> to see them.
+        {rich(t('Arena boards are for alliance members. {signin} to see them.'), {
+          signin: <a href="#/login">{t('Sign in')}</a>,
+        })}
       </p>
     );
   }
@@ -309,6 +320,7 @@ function EventsScreen({ hash }: PageProps) {
 }
 
 function AdminScreen({ hash }: PageProps) {
+  const t = useT();
   const { data: session } = useSession();
   const group = adminGroupFromHash(hash);
   if (group === null) return <Fallback />;
@@ -323,11 +335,17 @@ function AdminScreen({ hash }: PageProps) {
   return (
     <main>
       <section aria-labelledby="admin-closed-heading">
-        <h2 id="admin-closed-heading">Nothing here is yours</h2>
+        <h2 id="admin-closed-heading">{t('Nothing here is yours')}</h2>
         <p className="empty">
-          Settings are for alliance members. You are signed in as{' '}
-          <strong>{session?.role ?? 'viewer'}</strong>. <a href="#/login">Redeem a join code</a> to
-          be admitted.
+          {rich(
+            t(
+              'Settings are for alliance members. You are signed in as {role}. {redeem} to be admitted.',
+            ),
+            {
+              role: <strong>{session?.role ?? 'viewer'}</strong>,
+              redeem: <a href="#/login">{t('Redeem a join code')}</a>,
+            },
+          )}
         </p>
       </section>
     </main>

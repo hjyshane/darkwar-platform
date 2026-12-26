@@ -162,7 +162,11 @@ export function CategoryPicker({
         ))}
         {!known && value !== null && <option value={value}>{t('(removed category)')}</option>}
       </Select>
-      {error && <p className="error">{error.message}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error.message}
+        </p>
+      )}
       {mayManage &&
         (adding === null ? (
           <button className="linklike" onClick={() => setAdding('')} type="button">
@@ -193,7 +197,11 @@ export function CategoryPicker({
             </button>
           </div>
         ))}
-      {create.error && <p className="error">{create.error.message}</p>}
+      {create.error && (
+        <p className="error" role="alert">
+          {create.error.message}
+        </p>
+      )}
     </div>
   );
 }

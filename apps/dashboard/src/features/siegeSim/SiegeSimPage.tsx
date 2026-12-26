@@ -157,7 +157,7 @@ export function SiegeSimPage() {
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const { data: permissions } = usePermissions();
-  const { active } = useActiveAlliance();
+  const { active, error: alliancesError } = useActiveAlliance();
   const mayEdit = isAllowed(permissions?.grants, session?.role, 'data.enter');
   // Keyed by the alliance on screen. Switching alliance changes the header at
   // once but only invalidates the cache, so a key without the alliance would
@@ -218,28 +218,33 @@ export function SiegeSimPage() {
   // Members' own squads too: the plan is pruned against members with them
   // laid over, so mounting before they arrive would drop their assignments
   // from the next save. A failed read is not waited for.
-  if (simQuery.isPending || waitingForGame || coming(ownQuery)) {
-    return <p className="empty loading">{t('Loading…')}</p>;
-  }
-  if (simQuery.error) {
+  // Without the alliance none of the reads above starts, so its failure is this
+  // screen's too, and not a wait.
+  // With members already on screen a failed refresh takes nothing away.
+  const failed =
+    data === undefined ? (simQuery.error ?? (allianceId === null ? alliancesError : null)) : null;
+  if (failed) {
     return (
-      <p className="error">
-        {t('Could not load the siege simulator: {error}', { error: simQuery.error.message })}
+      <p className="error" role="alert">
+        {t('Could not load the siege simulator: {error}', { error: failed.message })}
       </p>
     );
   }
+  if (data === undefined || waitingForGame || coming(ownQuery)) {
+    return <p className="empty loading">{t('Loading…')}</p>;
+  }
   // A row read for another alliance is never saved over this one's.
-  const rowAlliance = simQuery.data.allianceId;
-  const fromGame = simQuery.data.members.length === 0 && (game?.length ?? 0) > 0;
+  const rowAlliance = data.allianceId;
+  const fromGame = data.members.length === 0 && (game?.length ?? 0) > 0;
   return (
     <SiegeSim
       allianceId={rowAlliance === null || rowAlliance === allianceId ? allianceId : null}
-      data={simQuery.data}
+      data={data}
       catalogue={catalogue.data}
       game={game}
       gameRows={gameQuery.data ?? []}
       gameError={gameQuery.error ? gameQuery.error.message : null}
-      key={`${allianceId}:${simQuery.data.updatedAt ?? 'empty'}:${fromGame ? 'game' : 'saved'}`}
+      key={`${allianceId}:${data.updatedAt ?? 'empty'}:${fromGame ? 'game' : 'saved'}`}
       mayEdit={mayEdit}
       mine={mineQuery.data ?? []}
       onOwnSaved={() => void queryClient.invalidateQueries({ queryKey: ['siege-own'] })}
@@ -854,7 +859,11 @@ function PlanView({
         type="search"
         value={search}
       />
-      {problem && <p className="error">{problem}</p>}
+      {problem && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
       {scoresReadAt && (
         <p className="note">
           {t("Board: the score on the server's siege board, last read {at}.", {
@@ -1569,7 +1578,11 @@ function MembersEditor({
           type="file"
         />
       </label>
-      {problem && <p className="error">{problem}</p>}
+      {problem && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
       {members.length > 0 && (
         <>
           <p>

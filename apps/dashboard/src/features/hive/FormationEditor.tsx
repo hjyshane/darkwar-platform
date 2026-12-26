@@ -2108,7 +2108,7 @@ export function FormationEditor({
                   </label>
                 </div>
                 {leaveOutChange.isError && (
-                  <p className="error">
+                  <p className="error" role="alert">
                     {t('Could not change the leave-out list: {error}', {
                       error: leaveOutChange.error.message,
                     })}
@@ -2173,7 +2173,9 @@ export function FormationEditor({
                     )}
                   </p>
                   {features.isError ? (
-                    <p className="error">{t('Could not load the list of map features.')}</p>
+                    <p className="error" role="alert">
+                      {t('Could not load the list of map features.')}
+                    </p>
                   ) : null}
                   <div className="hive-features">
                     {(features.data ?? []).map((feature) => (
@@ -2251,7 +2253,9 @@ export function FormationEditor({
                     )}
                   </p>
                   {templates.isError ? (
-                    <p className="error">{t('Could not load the saved shapes.')}</p>
+                    <p className="error" role="alert">
+                      {t('Could not load the saved shapes.')}
+                    </p>
                   ) : null}
                   <div className="hive-features">
                     {(templates.data ?? []).map((template) => (
@@ -2400,7 +2404,11 @@ export function FormationEditor({
         </p>
       </div>
 
-      {refusal !== null && <p className="error">{refusal}</p>}
+      {refusal !== null && (
+        <p className="error" role="alert">
+          {refusal}
+        </p>
+      )}
 
       {seat !== undefined && (
         <SeatPicker
@@ -2474,7 +2482,7 @@ export function FormationEditor({
             </div>
             {!leaveOutReady &&
               (leaveOutQuery.isError ? (
-                <p className="error">
+                <p className="error" role="alert">
                   {t(
                     'Could not load the leave-out list, so the fills are off: {error}. Placing members by hand still works.',
                     { error: leaveOutQuery.error.message },

@@ -5,6 +5,8 @@
 // every count says so. "Strongest" is the top of each board by power; a row
 // without a power figure is not a candidate, because null is not zero.
 
+import { type Translate, english } from '../../lib/i18n/core';
+
 export interface StripCell {
   label: string;
   value: string | null;
@@ -36,32 +38,39 @@ function strongest<T extends { power: number | null }>(rows: readonly T[]): T | 
 export function serverStrip(
   alliances: readonly AllianceLike[],
   players: readonly PlayerLike[],
+  t: Translate = english,
 ): StripCell[] {
   const topAlliance = strongest(alliances);
   const topPlayer = strongest(players);
   return [
-    { label: 'Alliances seen', value: plain.format(alliances.length) },
+    { label: t('Alliances seen'), value: plain.format(alliances.length) },
     {
-      label: 'Players seen',
+      label: t('Players seen'),
       value: plain.format(players.length),
-      note: 'the newest capture of the board',
+      note: t('the newest capture of the board'),
     },
     {
-      label: 'Strongest alliance',
+      label: t('Strongest alliance'),
       value:
         topAlliance === null
           ? null
-          : `${topAlliance.code ? `[${topAlliance.code}] ` : ''}${topAlliance.name ?? 'Unnamed'}`,
-      note: topAlliance?.power == null ? undefined : `${plain.format(topAlliance.power)} power`,
+          : `${topAlliance.code ? `[${topAlliance.code}] ` : ''}${topAlliance.name ?? t('Unnamed')}`,
+      note:
+        topAlliance?.power == null
+          ? undefined
+          : t('{power} power', { power: plain.format(topAlliance.power) }),
     },
     {
-      label: 'Strongest player',
+      label: t('Strongest player'),
       value:
         topPlayer === null
           ? null
           : (topPlayer.name ??
-            (topPlayer.game_uid != null ? `UID ${topPlayer.game_uid}` : 'Unnamed')),
-      note: topPlayer?.power == null ? undefined : `${plain.format(topPlayer.power)} power`,
+            (topPlayer.game_uid != null ? `UID ${topPlayer.game_uid}` : t('Unnamed'))),
+      note:
+        topPlayer?.power == null
+          ? undefined
+          : t('{power} power', { power: plain.format(topPlayer.power) }),
     },
   ];
 }

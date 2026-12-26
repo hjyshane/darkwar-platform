@@ -1,3 +1,4 @@
+import { useDateFormat } from '../lib/dates';
 import { rich, useT } from '../lib/i18n';
 import { useMarkAlertsRead, useReplyAlerts } from '../lib/replyAlerts';
 import { guideHash, noticeHash } from '../lib/route';
@@ -16,14 +17,15 @@ import { guideHash, noticeHash } from '../lib/route';
  * Opening the post marks that alert read — following the link IS reading it,
  * and a badge that survives the click would have to be dismissed twice.
  */
-const when = new Intl.DateTimeFormat('en-GB', {
+const DATE_FORMAT = {
   dateStyle: 'medium',
   timeStyle: 'short',
   timeZone: 'UTC',
-});
+} as const;
 
 export function ReplyAlerts() {
   const t = useT();
+  const when = useDateFormat(DATE_FORMAT);
   const { data } = useReplyAlerts();
   const markRead = useMarkAlertsRead();
 

@@ -96,8 +96,18 @@ export function MigrationMovers() {
   const [filters, setFilters] = useState(NO_MOVER_FILTERS);
 
   if (movers.isPending || fresh.isPending) return <p className="empty loading">Loading…</p>;
-  if (movers.error) return <p className="error">{movers.error.message}</p>;
-  if (fresh.error) return <p className="error">{fresh.error.message}</p>;
+  if (movers.error)
+    return (
+      <p className="error" role="alert">
+        {movers.error.message}
+      </p>
+    );
+  if (fresh.error)
+    return (
+      <p className="error" role="alert">
+        {fresh.error.message}
+      </p>
+    );
 
   const all: Mover[] = movers.data;
   const rows = filterMovers(all, filters, tierOf);

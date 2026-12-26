@@ -144,7 +144,7 @@ export function HivePage() {
   }
   if (allPlans.error) {
     return (
-      <p className="error">
+      <p className="error" role="alert">
         {t('Could not load formations: {message}', { message: (allPlans.error as Error).message })}
       </p>
     );
@@ -241,11 +241,18 @@ export function HivePage() {
       ) : (
         <>
           {deletedUnderUs && <DeletedUnderYou formation={formation} />}
-          <MyTile
-            board={board.data ?? []}
-            formation={formation}
-            playerId={session?.playerId ?? null}
-          />
+          {board.data === undefined && board.error && (
+            <p className="error" role="alert">
+              {t('Could not load this formation: {message}', { message: board.error.message })}
+            </p>
+          )}
+          {!(board.data === undefined && board.error) && (
+            <MyTile
+              board={board.data ?? []}
+              formation={formation}
+              playerId={session?.playerId ?? null}
+            />
+          )}
           <div className="hive-picker" data-tour="hive-picker">
             <label>
               <span>{t('Server')}</span>
@@ -334,7 +341,7 @@ export function HivePage() {
               </span>
             </p>
           )}
-          {(!mayPlan || tab === 'plan') && (
+          {(!mayPlan || tab === 'plan') && !(board.data === undefined && board.error) && (
             <Overview
               board={board.data ?? []}
               formation={formation}
@@ -362,14 +369,16 @@ export function HivePage() {
           HIDDEN, NOT UNMOUNTED, on the plan tab: the editor holds the unsaved
           draft, and looking at the live plan for a moment must not throw away
           twenty minutes of drawing. */}
-      {mayPlan && formation !== null && !board.isPending && (
+      {/* Only on a board that was read. Opened empty after a failed read, a save
+          would have written that emptiness over the real plan. */}
+      {mayPlan && formation !== null && board.data !== undefined && (
         <div hidden={creating || tab === 'plan'}>
           <FormationEditor
             formation={formation}
             key={formation.formationId}
             members={members.data ?? []}
             ownPlayerId={session?.playerId ?? null}
-            slots={board.data ?? []}
+            slots={board.data}
             half={tab === 'people' ? 'people' : 'shape'}
           />
         </div>
@@ -642,8 +651,16 @@ function Overview({
           />
           {/* Refusals are answers, not silence: these two used to fail with
               nothing on screen at all. */}
-          {stand.error && <p className="error">{(stand.error as Error).message}</p>}
-          {remove.error && <p className="error">{(remove.error as Error).message}</p>}
+          {stand.error && (
+            <p className="error" role="alert">
+              {(stand.error as Error).message}
+            </p>
+          )}
+          {remove.error && (
+            <p className="error" role="alert">
+              {(remove.error as Error).message}
+            </p>
+          )}
           {board.length > 0 && <pre className="hive-list">{text}</pre>}
           {!mayPlan && (
             <p className="subtle">

@@ -213,7 +213,7 @@ export function AlliancePage({ allianceId, now }: { allianceId: string; now?: Da
   if (error) {
     return (
       <main>
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the alliance: {error}', { error: error.message })}
         </p>
       </main>

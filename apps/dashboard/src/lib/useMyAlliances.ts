@@ -42,7 +42,7 @@ export function useMyAlliances() {
  */
 export function useActiveAlliance() {
   const queryClient = useQueryClient();
-  const { data: alliances } = useMyAlliances();
+  const { data: alliances, error, refetch } = useMyAlliances();
   const stored = useSyncExternalStore(subscribeActiveAlliance, getActiveAlliance, () => null);
   const active = alliances?.find((a) => a.alliance_id === stored) ?? alliances?.[0] ?? null;
 
@@ -67,5 +67,12 @@ export function useActiveAlliance() {
     void queryClient.invalidateQueries();
   };
 
-  return { alliances: alliances ?? [], active, switchTo };
+  return {
+    alliances: alliances ?? [],
+    active,
+    switchTo,
+    /** Why there is no list, when asking for it failed: not the same as having none. */
+    error: alliances === undefined ? error : null,
+    retry: () => void refetch(),
+  };
 }

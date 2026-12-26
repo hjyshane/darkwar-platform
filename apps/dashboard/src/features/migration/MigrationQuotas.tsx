@@ -80,7 +80,11 @@ function Tiers() {
         </tbody>
       </table>
       {board.isPending && <p className="empty loading">Loading…</p>}
-      {board.error && <p className="error">{board.error.message}</p>}
+      {board.error && (
+        <p className="error" role="alert">
+          {board.error.message}
+        </p>
+      )}
     </div>
   );
 }
@@ -179,7 +183,11 @@ export function MigrationQuotas() {
 
       <h3>Seats</h3>
       {quotas.isPending && <p className="empty loading">Loading…</p>}
-      {quotas.error && <p className="error">{quotas.error.message}</p>}
+      {quotas.error && (
+        <p className="error" role="alert">
+          {quotas.error.message}
+        </p>
+      )}
       {quotas.data &&
         (quotas.data.length === 0 ? (
           <p className="empty">

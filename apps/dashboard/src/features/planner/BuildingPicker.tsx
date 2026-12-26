@@ -68,7 +68,12 @@ export function BuildingPicker({ levels, tiers, targets, onSet, onCurrent }: Pic
   );
 
   if (subjects.isPending) return <p className="empty">{t('Loading buildings…')}</p>;
-  if (subjects.isError) return <p className="error">{subjects.error.message}</p>;
+  if (subjects.isError)
+    return (
+      <p className="error" role="alert">
+        {subjects.error.message}
+      </p>
+    );
 
   const upgradable = subjects.data.filter(
     (s) => s.maxLevel > 1 && !NOT_UPGRADED.has(s.subject) && !seasonIds.has(s.subject),

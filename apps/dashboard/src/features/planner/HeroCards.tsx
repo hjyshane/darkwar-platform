@@ -75,8 +75,18 @@ export function HeroCards({ account, targets, onSet, onEdit }: HeroCardsProps) {
   });
 
   if (info.isPending || maxima.isPending) return <p className="empty">{t('Loading heroes…')}</p>;
-  if (info.isError) return <p className="error">{info.error.message}</p>;
-  if (maxima.isError) return <p className="error">{maxima.error.message}</p>;
+  if (info.isError)
+    return (
+      <p className="error" role="alert">
+        {info.error.message}
+      </p>
+    );
+  if (maxima.isError)
+    return (
+      <p className="error" role="alert">
+        {maxima.error.message}
+      </p>
+    );
 
   const ids = editing ? [...info.data.names.keys()] : Object.keys(account.heroLevels);
   // By the hero catalogue's grade (heroes.grade, the admin page; 3 yellow,

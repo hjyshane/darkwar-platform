@@ -14,8 +14,8 @@ import { supabase } from '../lib/supabase';
  * Polled rather than pushed. dw-sync beats every ten seconds and the app's
  * realtime channel carries data changes, not health; a subscription would
  * mean a notification row six times a minute forever for a badge nobody is
- * watching most of the time. Twenty seconds of poll is cheaper and late by
- * at most that.
+ * watching most of the time. A minute of poll is cheaper and late by at most
+ * that.
  *
  * The threshold lives in the view (0060), not here, so "live" means one
  * thing whoever asks.
@@ -55,7 +55,7 @@ export function SyncStatus({ now }: { now?: Date }) {
   const { data } = useQuery({
     queryKey: ['sync-status'],
     queryFn: fetchSyncStatus,
-    refetchInterval: 20_000,
+    refetchInterval: 60_000,
   });
 
   // Nothing known yet, and nothing to claim. A badge that guesses "stopped"

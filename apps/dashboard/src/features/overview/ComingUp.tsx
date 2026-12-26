@@ -1,4 +1,4 @@
-import { rich, useT } from '../../lib/i18n';
+import { rich, useLanguage, useT } from '../../lib/i18n';
 import { humanUntil, nextUp } from '../../lib/shellNav';
 import { serverWhen } from '../calendar/data';
 import { useCapturedTimes } from '../eventGuide/data';
@@ -14,6 +14,7 @@ const SHOWN = 5;
  * has logged in on the collector. */
 export function ComingUp() {
   const t = useT();
+  const { language } = useLanguage();
   const { data } = useCapturedTimes();
   const now = new Date();
   const ahead = (data ?? []).filter((entry) => Date.parse(entry.startsAt) > now.getTime());
@@ -29,14 +30,17 @@ export function ComingUp() {
           title: first.title,
           time: <strong className="gold">{humanUntil(first.inMs, t)}</strong>,
         })}
-        <span className="subtle"> · {serverWhen(ahead[0]?.startsAt ?? null)}</span>
+        <span className="subtle">
+          {' '}
+          · {serverWhen(ahead[0]?.startsAt ?? null, undefined, language)}
+        </span>
       </p>
       {ahead.length > 1 && (
         <ul className="panel-list">
           {ahead.slice(1, SHOWN).map((entry) => (
             <li key={entry.id}>
               <span>{entry.title}</span>
-              <span className="num">{serverWhen(entry.startsAt)}</span>
+              <span className="num">{serverWhen(entry.startsAt, undefined, language)}</span>
             </li>
           ))}
         </ul>

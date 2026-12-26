@@ -40,6 +40,13 @@ export function GameSignInSetting() {
         p_game_uid: uid,
         p_enabled: on,
       });
+      if (rpcError?.code === '55000') {
+        throw new Error(
+          t(
+            "This can be turned on once the character's Gift Center key has claimed a code, or an officer has approved the character.",
+          ),
+        );
+      }
       if (rpcError) throw new Error(rpcError.message);
     },
     onSuccess: async () => {
@@ -50,7 +57,12 @@ export function GameSignInSetting() {
   });
 
   if (isPending) return <p className="muted">{t('Loading…')}</p>;
-  if (error) return <p className="error">{error.message}</p>;
+  if (error)
+    return (
+      <p className="error" role="alert">
+        {error.message}
+      </p>
+    );
 
   return (
     <>
@@ -61,7 +73,7 @@ export function GameSignInSetting() {
       </p>
       <p className="muted">
         {t(
-          'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.',
+          'Your main character turns on by itself once its Gift Center key has claimed a code, or an officer has approved it. Any other character can be turned on here after the same. Turned off, it stays off.',
         )}{' '}
         {t(
           'For officers and admins every character is off, the main one too, until you turn it on here.',
@@ -92,7 +104,11 @@ export function GameSignInSetting() {
           ))}
         </ul>
       )}
-      {problem && <p className="error">{problem}</p>}
+      {problem && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
     </>
   );
 }

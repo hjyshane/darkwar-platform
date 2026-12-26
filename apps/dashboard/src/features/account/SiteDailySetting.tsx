@@ -62,7 +62,9 @@ export function SiteDailySetting() {
       {rows.isPending ? (
         <p className="muted">{t('Loading…')}</p>
       ) : rows.error ? (
-        <p className="error">{rows.error.message}</p>
+        <p className="error" role="alert">
+          {rows.error.message}
+        </p>
       ) : rows.data.length === 0 ? (
         <p className="empty">{t('No character is linked to this account yet.')}</p>
       ) : (
@@ -96,7 +98,11 @@ export function SiteDailySetting() {
           ))}
         </ul>
       )}
-      {problem && <p className="error">{problem}</p>}
+      {problem && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
     </section>
   );
 }

@@ -71,7 +71,11 @@ export function AlarmBoardsPanel({
         "Back to board defaults" is pressed on them.
       </p>
       {adding && <NewBoardForm boards={boards} onDone={() => setAdding(false)} />}
-      {failed && <p className="error">The boards could not be read.</p>}
+      {failed && (
+        <p className="error" role="alert">
+          The boards could not be read.
+        </p>
+      )}
       <ul className="alarm-board-list">
         {boards.map((board) => (
           <li className="alarm-entry" key={board.category}>
@@ -182,7 +186,11 @@ function RestoreGameBoards({ offered }: { offered: readonly GameBoardToRestore[]
         lost it, each with the alarms it has. A board made again starts with the usual alarms, the
         alliance reminder channel and no ping: set those with Edit.
       </p>
-      {problem !== null && <p className="error">{problem}</p>}
+      {problem !== null && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
     </fieldset>
   );
 }

@@ -80,7 +80,7 @@ export function FavouritesBlock() {
     <section aria-labelledby="favourites-heading">
       <h2 id="favourites-heading">{t('My favourites')}</h2>
       {error && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load favourites: {message}', { message: error.message })}
         </p>
       )}

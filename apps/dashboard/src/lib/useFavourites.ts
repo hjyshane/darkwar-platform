@@ -2,6 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { useSession } from './useSession';
 
+/** Named so the shell can say when the last press of a star was not saved
+ * (components/FavouriteProblem.tsx): the star itself has no room to. */
+export const FAVOURITE_TOGGLE = ['favourite-toggle'] as const;
+
 export type FavouriteKind = 'player' | 'alliance' | 'server';
 
 const COLUMN: Record<FavouriteKind, 'player_id' | 'alliance_id' | 'server_id'> = {
@@ -49,6 +53,7 @@ export function useFavourites() {
   };
 
   const toggle = useMutation({
+    mutationKey: FAVOURITE_TOGGLE,
     mutationFn: async ({ kind, id }: { kind: FavouriteKind; id: string | number }) => {
       const existing = rows.find((row) => row[COLUMN[kind]] === id);
       if (existing) {

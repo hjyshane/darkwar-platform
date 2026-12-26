@@ -10,7 +10,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { useT } from '../../lib/i18n';
+import { useLanguage, useT } from '../../lib/i18n';
 import { EventName } from './EventName';
 import { useCalendarConfig } from './categories';
 import {
@@ -38,6 +38,7 @@ export function EventCard({
   onClose: () => void;
 }) {
   const t = useT();
+  const { language } = useLanguage();
   const config = useCalendarConfig();
   const dialog = useRef<HTMLDialogElement>(null);
   const unidentified = isUnidentified(event);
@@ -112,11 +113,11 @@ export function EventCard({
       <dl className="calendar-card-facts">
         <div>
           <dt>{t('Starts')}</dt>
-          <dd>{serverWhen(event.starts_at, now)}</dd>
+          <dd>{serverWhen(event.starts_at, now, language)}</dd>
         </div>
         <div>
           <dt>{t('Ends')}</dt>
-          <dd>{serverWhen(event.ends_at, now)}</dd>
+          <dd>{serverWhen(event.ends_at, now, language)}</dd>
         </div>
         <div>
           <dt>{t('HQ level')}</dt>
@@ -146,7 +147,7 @@ export function EventCard({
       ) : text.isPending ? (
         <p className="empty">{t('Loading what the game says…')}</p>
       ) : text.isError ? (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the description: {error}', { error: text.error.message })}
         </p>
       ) : text.data.summary === null && text.data.rules === null ? (

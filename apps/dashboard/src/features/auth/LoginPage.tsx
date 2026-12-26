@@ -317,7 +317,11 @@ export function LoginPage() {
             {busy ? t('Signing in…') : t(TERMS.signIn)}
           </button>
         </form>
-        {error && <p className="error">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         {/* The reason this page existed and could not be reached: an
             invitation code needs an account to redeem it, and nothing made
             one. */}

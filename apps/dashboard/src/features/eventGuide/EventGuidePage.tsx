@@ -1,7 +1,7 @@
 import { StatTile } from '../../components/StatTile';
 import { Tabs } from '../../components/ui/Tabs';
 import { useIsCommunity } from '../../lib/communityAccess';
-import { rich, useT } from '../../lib/i18n';
+import { rich, useLanguage, useT } from '../../lib/i18n';
 import {
   EVENT_GUIDE_TABS,
   type EventGuideTab,
@@ -91,7 +91,7 @@ export function EventGuidePage({ tab: asked }: { tab: EventGuideTab }) {
 
       {needsGuide && guide.isPending && <p className="empty loading">{t('Loading…')}</p>}
       {needsGuide && guide.error && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load the guide: {error}', { error: guide.error.message })}
         </p>
       )}
@@ -126,6 +126,7 @@ function OurTimes({
   ours: boolean;
 }) {
   const t = useT();
+  const { language } = useLanguage();
   const howMany = useSiteSetting(GAME_GUIDE_UPCOMING_TIMES);
   const now = Date.now();
   const ahead = rows.filter((row) => Date.parse(row.startsAt) > now).slice(0, howMany);
@@ -148,7 +149,9 @@ function OurTimes({
       </header>
       {loading && <p className="empty loading">{t('Loading…')}</p>}
       {error && (
-        <p className="error">{t('Could not load the times: {error}', { error: error.message })}</p>
+        <p className="error" role="alert">
+          {t('Could not load the times: {error}', { error: error.message })}
+        </p>
       )}
       {ours && !loading && !error && ahead.length === 0 && (
         <p className="empty">
@@ -164,7 +167,7 @@ function OurTimes({
               hero={index === 0}
               key={row.id}
               label={row.title}
-              note={`${serverWhen(row.startsAt).split(' · ')[0]} · ${t('in {time}', { time: humanUntil(Date.parse(row.startsAt) - now, t) })}${bracket(localHint(row.startsAt, browserZone()))}`}
+              note={`${serverWhen(row.startsAt, undefined, language).split(' · ')[0]} · ${t('in {time}', { time: humanUntil(Date.parse(row.startsAt) - now, t) })}${bracket(localHint(row.startsAt, browserZone()))}`}
               value={zonedTime(row.startsAt, SERVER_ZONE)}
             />
           ))}
@@ -179,6 +182,7 @@ function OurTimes({
  * has room for the next few. */
 function AllianceTimes({ rows }: { rows: readonly CapturedTime[] }) {
   const t = useT();
+  const { language } = useLanguage();
   const now = new Date();
   const zone = browserZone();
   if (rows.length === 0) {
@@ -201,7 +205,7 @@ function AllianceTimes({ rows }: { rows: readonly CapturedTime[] }) {
             <li data-state={state} key={row.id}>
               <span>{row.title}</span>
               <span className="subtle">
-                {serverWhen(row.startsAt)}
+                {serverWhen(row.startsAt, undefined, language)}
                 {bracket(localHint(row.startsAt, zone))}
               </span>
               <strong>
@@ -278,6 +282,7 @@ function ScoreList({
  * and every theme are the tabs after this one. */
 function Now({ guide, rows }: { guide: EventGuide; rows: readonly CapturedTime[] }) {
   const t = useT();
+  const { language } = useLanguage();
   const now = new Date();
   const zone = browserZone();
   const here = serverNow(now);
@@ -361,7 +366,7 @@ function Now({ guide, rows }: { guide: EventGuide; rows: readonly CapturedTime[]
                 <li data-state={state} key={row.id}>
                   <span>{row.title}</span>
                   <span className="subtle">
-                    {serverWhen(row.startsAt)}
+                    {serverWhen(row.startsAt, undefined, language)}
                     {bracket(localHint(row.startsAt, zone))}
                   </span>
                   <strong>

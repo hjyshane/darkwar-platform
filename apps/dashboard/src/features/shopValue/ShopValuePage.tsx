@@ -586,7 +586,7 @@ function PacksTab({ now, mayEdit }: { now: Date; mayEdit: boolean }) {
   if (packs.isPending) return <p className="empty">{t('Loading packs…')}</p>;
   if (packs.isError)
     return (
-      <p className="error">
+      <p className="error" role="alert">
         {t('Could not load packs: {message}', { message: packs.error.message })}
       </p>
     );
@@ -759,7 +759,7 @@ function ShopTab() {
   if (listings.isPending) return <p className="empty">{t('Loading the shop…')}</p>;
   if (listings.isError) {
     return (
-      <p className="error">
+      <p className="error" role="alert">
         {t('Could not load the shop: {message}', { message: listings.error.message })}
       </p>
     );
@@ -987,7 +987,7 @@ function ValuesTab({ mayEdit }: { mayEdit: boolean }) {
   if (values.isPending) return <p className="empty">{t('Loading values…')}</p>;
   if (values.isError) {
     return (
-      <p className="error">
+      <p className="error" role="alert">
         {t('Could not load values: {message}', { message: values.error.message })}
       </p>
     );

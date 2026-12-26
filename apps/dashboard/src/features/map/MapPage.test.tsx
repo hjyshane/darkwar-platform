@@ -20,7 +20,7 @@ const mock = vi.hoisted(() => ({
 
 vi.mock('../../lib/supabase', () => ({ supabase: {} }));
 vi.mock('../../lib/useMyAlliances', () => ({
-  useMyAlliances: () => ({ isPending: mock.alliancesPending }),
+  useMyAlliances: () => ({ isFetched: !mock.alliancesPending }),
   useActiveAlliance: () => ({ active: mock.viewing, alliances: [], switchTo: () => undefined }),
 }));
 vi.mock('./mapLocations', async (original) => ({

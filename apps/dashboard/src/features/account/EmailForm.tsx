@@ -62,7 +62,11 @@ export function EmailForm() {
         />
       </label>
 
-      {problem !== null && <p className="error">{problem}</p>}
+      {problem !== null && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
 
       <div>
         <button disabled={!ready || change.isPending} type="submit">
@@ -70,7 +74,11 @@ export function EmailForm() {
         </button>
       </div>
 
-      {change.error !== null && <p className="error">{change.error.message}</p>}
+      {change.error !== null && (
+        <p className="error" role="alert">
+          {change.error.message}
+        </p>
+      )}
       {sent && change.error === null && (
         <p className="hint">
           {t(

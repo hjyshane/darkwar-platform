@@ -4,6 +4,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useDateFormat } from '../../lib/dates';
 import { rich, useT } from '../../lib/i18n';
 import { chipLabel } from '../calculator/chips';
 import { fetchTiers } from './data';
@@ -11,7 +12,7 @@ import { levelText } from './levels';
 import { type SavedPlan, deletePlan, fetchPlans, planHash, targetText } from './plans';
 import type { Target } from './targets';
 
-const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+const DATE_FORMAT = { dateStyle: 'medium', timeZone: 'UTC' } as const;
 
 export function useSavedPlans(enabled = true) {
   return useQuery({
@@ -24,6 +25,7 @@ export function useSavedPlans(enabled = true) {
 
 export function SavedPlans() {
   const t = useT();
+  const day = useDateFormat(DATE_FORMAT);
   const plans = useSavedPlans();
   // A building's level is drawn as the game names it (a tier past 30).
   const tiers = useQuery({
@@ -44,7 +46,7 @@ export function SavedPlans() {
   if (plans.isPending) return <p className="empty loading">{t('Loading…')}</p>;
   if (plans.isError)
     return (
-      <p className="error">
+      <p className="error" role="alert">
         {t('Could not load plans: {message}', { message: plans.error.message })}
       </p>
     );
@@ -114,7 +116,7 @@ export function SavedPlans() {
             )}
           </div>
           {remove.isError && asking === plan.planId && (
-            <p className="error">
+            <p className="error" role="alert">
               {t('Could not delete it: {message}', { message: remove.error.message })}
             </p>
           )}

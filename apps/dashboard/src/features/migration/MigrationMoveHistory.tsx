@@ -158,7 +158,9 @@ export function MigrationMoveHistory() {
       </div>
 
       {tally.error ? (
-        <p className="error">{tally.error.message}</p>
+        <p className="error" role="alert">
+          {tally.error.message}
+        </p>
       ) : tally.isPending ? (
         <p className="empty loading">Loading…</p>
       ) : tally.data.length === 0 ? (
@@ -213,7 +215,9 @@ export function MigrationMoveHistory() {
 
       <h3>Server {server}</h3>
       {flow.error ? (
-        <p className="error">{flow.error.message}</p>
+        <p className="error" role="alert">
+          {flow.error.message}
+        </p>
       ) : flow.isPending ? (
         <p className="empty loading">Loading…</p>
       ) : (

@@ -5,6 +5,7 @@
 // value claims — in that order. VIP Points count as 0. A ruby is $0.0099:
 // every ruby-only pack is 100 rubies for $0.99.
 
+import { fetchAllPages } from '../../lib/fetchAllPages';
 import { type Translate, english } from '../../lib/i18n/core';
 import { supabase } from '../../lib/supabase';
 
@@ -320,24 +321,26 @@ export function catalogSets(
 
 export async function fetchPacks(): Promise<PackValue[]> {
   const [packs, fixes, catalogs] = await Promise.all([
-    supabase.from('shop_pack_value').select('*'),
-    supabase.from('game_pack_names').select('pack_key, name'),
+    // Every pack ever seen on every server, so past 1,000 rows sooner or later.
+    fetchAllPages((from, to) =>
+      supabase
+        .from('shop_pack_value')
+        .select('*')
+        .order('server_id')
+        .order('pack_id')
+        .range(from, to),
+    ),
+    fetchAllPages((from, to) =>
+      supabase.from('game_pack_names').select('pack_key, name').order('pack_key').range(from, to),
+    ),
     supabase.from('shop_pack_catalog_latest').select('server_id, pack_ids'),
   ]);
   if (catalogs.error) {
     throw new Error(catalogs.error.message);
   }
   const listedOn = catalogSets(catalogs.data ?? []);
-  if (packs.error) {
-    throw new Error(packs.error.message);
-  }
-  if (fixes.error) {
-    throw new Error(fixes.error.message);
-  }
-  const renamed = new Map((fixes.data ?? []).map((f) => [f.pack_key, f.name]));
-  return (
-    (packs.data ?? []) as unknown as Omit<PackValue, 'game_name' | 'renamed' | 'listed'>[]
-  ).map((pack) => {
+  const renamed = new Map(fixes.map((f) => [f.pack_key, f.name]));
+  return (packs as unknown as Omit<PackValue, 'game_name' | 'renamed' | 'listed'>[]).map((pack) => {
     const fixed = renamed.get(packKey(pack));
     const catalog = listedOn.get(pack.server_id);
     return {
@@ -354,11 +357,16 @@ export async function fetchPacks(): Promise<PackValue[]> {
 }
 
 export async function fetchListings(): Promise<ListingValue[]> {
-  const { data, error } = await supabase.from('shop_listing_value').select('*');
-  if (error) {
-    throw new Error(error.message);
-  }
-  return (data ?? []) as unknown as ListingValue[];
+  const rows = await fetchAllPages((from, to) =>
+    supabase
+      .from('shop_listing_value')
+      .select('*')
+      .order('server_id')
+      .order('shop_type')
+      .order('listing_id')
+      .range(from, to),
+  );
+  return rows as unknown as ListingValue[];
 }
 
 /** Every valued item with its name. Names come in a second query, by id, so

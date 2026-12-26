@@ -7,12 +7,17 @@
 import type { StripCell } from '../../components/Strip';
 import { compactNumber } from '../../lib/compactNumber';
 import { formatAge } from '../../lib/freshness';
+import { type Translate, english } from '../../lib/i18n/core';
 import type { AllianceRankingRow } from './AllianceRankingTable';
 
 const compact = compactNumber(1);
 const plain = new Intl.NumberFormat('en');
 
-export function allianceStrip(rows: readonly AllianceRankingRow[], now: Date): StripCell[] {
+export function allianceStrip(
+  rows: readonly AllianceRankingRow[],
+  now: Date,
+  t: Translate = english,
+): StripCell[] {
   if (rows.length === 0) return [];
   const servers = new Set(rows.map((row) => row.server_id)).size;
   let strongest: AllianceRankingRow | null = null;
@@ -28,26 +33,32 @@ export function allianceStrip(rows: readonly AllianceRankingRow[], now: Date): S
     .at(-1);
   return [
     {
-      label: 'Alliances',
+      label: t('Alliances'),
       value: plain.format(rows.length),
-      note: `on ${plain.format(servers)} ${servers === 1 ? 'server' : 'servers'}`,
+      note:
+        servers === 1
+          ? t('on {count} server', { count: plain.format(servers) })
+          : t('on {count} servers', { count: plain.format(servers) }),
     },
     {
-      label: 'Strongest',
+      label: t('Strongest'),
       value:
         strongest === null
           ? null
-          : `${strongest.code ? `[${strongest.code}] ` : ''}${strongest.name ?? 'Unnamed'}`,
-      note: strongest?.power == null ? undefined : `${compact.format(strongest.power)} power`,
+          : `${strongest.code ? `[${strongest.code}] ` : ''}${strongest.name ?? t('Unnamed')}`,
+      note:
+        strongest?.power == null
+          ? undefined
+          : t('{power} power', { power: compact.format(strongest.power) }),
     },
     {
-      label: 'Combined power',
+      label: t('Combined power'),
       value: total === null ? null : compact.format(total),
-      note: 'as the game reports it',
+      note: t('as the game reports it'),
     },
     {
-      label: 'Newest capture',
-      value: newest === undefined ? null : formatAge(newest, now),
+      label: t('Newest capture'),
+      value: newest === undefined ? null : formatAge(newest, now, t),
     },
   ];
 }

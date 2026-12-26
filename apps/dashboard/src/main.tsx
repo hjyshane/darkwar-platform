@@ -5,6 +5,7 @@ import { TooltipLayer } from './components/ui/TooltipLayer';
 import './index.css';
 import './shell.css';
 import { followAllianceLinks } from './lib/allianceLink';
+import { preloadCatalog } from './lib/i18n';
 import { pointAtIosManifest } from './lib/iosManifest';
 import { applyTheme, readTheme } from './lib/theme';
 
@@ -12,6 +13,7 @@ import { applyTheme, readTheme } from './lib/theme';
 // painted, so a saved light theme would show one frame of the machine's dark
 // one first — the flash every themed site gets wrong once.
 applyTheme(readTheme());
+preloadCatalog();
 pointAtIosManifest();
 followAllianceLinks(() => void queryClient.invalidateQueries());
 

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { FavouriteButton } from '../../components/FavouriteButton';
 import { StatTile } from '../../components/StatTile';
+import { useT } from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
 import { TERMS } from '../../lib/terms';
 import { useFavourites } from '../../lib/useFavourites';
@@ -59,6 +60,7 @@ async function fetchServer(serverId: number): Promise<ServerData> {
 }
 
 export function ServerPage({ serverId }: { serverId: number }) {
+  const t = useT();
   const { data, error, isPending } = useQuery({
     queryKey: ['server', serverId],
     queryFn: () => fetchServer(serverId),
@@ -79,20 +81,20 @@ export function ServerPage({ serverId }: { serverId: number }) {
                   id={serverId}
                   isFavourite={isFavourite('server', serverId)}
                   kind="server"
-                  label={`server ${serverId}`}
+                  label={t('server {server}', { server: serverId })}
                   onToggle={toggle}
                 />
               )}
-              {TERMS.server} {serverId}
+              {t('Server {server}', { server: serverId })}
             </h2>
             <p className="entity-meta">
-              <a href="#/cross-server">← {TERMS.crossServerRanking}</a>
+              <a href="#/cross-server">← {t(TERMS.crossServerRanking)}</a>
             </p>
           </div>
         </header>
         {data && (
           <div className="strip">
-            {serverStrip(data.alliances, data.players).map((cell, index) => (
+            {serverStrip(data.alliances, data.players, t).map((cell, index) => (
               <StatTile
                 hero={index === 0}
                 key={cell.label}
@@ -103,10 +105,13 @@ export function ServerPage({ serverId }: { serverId: number }) {
             ))}
           </div>
         )}
-        {isPending && <p className="empty loading">Loading…</p>}
+        {isPending && <p className="empty loading">{t('Loading…')}</p>}
         {error && (
-          <p className="error">
-            Could not load server {serverId}: {error.message}
+          <p className="error" role="alert">
+            {t('Could not load server {server}: {error}', {
+              server: serverId,
+              error: error.message,
+            })}
           </p>
         )}
       </section>
@@ -114,15 +119,17 @@ export function ServerPage({ serverId }: { serverId: number }) {
       {data && (
         <>
           <section aria-labelledby="server-alliances-heading">
-            <h2 id="server-alliances-heading">{TERMS.allianceRanking}</h2>
+            <h2 id="server-alliances-heading">{t(TERMS.allianceRanking)}</h2>
             {data.alliances.length === 0 ? (
-              <p className="empty">No alliance seen on server {serverId} yet.</p>
+              <p className="empty">
+                {t('No alliance seen on server {server} yet.', { server: serverId })}
+              </p>
             ) : (
               <AllianceRankingTable rows={data.alliances} />
             )}
           </section>
           <section aria-labelledby="server-players-heading">
-            <h2 id="server-players-heading">{TERMS.members}</h2>
+            <h2 id="server-players-heading">{t(TERMS.members)}</h2>
             <ServerPlayerTable rows={data.players} serverId={serverId} />
           </section>
         </>

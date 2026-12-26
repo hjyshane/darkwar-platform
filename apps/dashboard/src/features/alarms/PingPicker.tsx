@@ -88,7 +88,9 @@ export function PingPicker<M extends EntryPingMode>({
         <p className="subtle">Every member of the server who can see the channel is notified.</p>
       )}
       {value.mode === 'role' && value.role.trim() !== '' && roleIsBad(value) && (
-        <p className="error">A role ID is 17 to 20 digits.</p>
+        <p className="error" role="alert">
+          A role ID is 17 to 20 digits.
+        </p>
       )}
     </>
   );

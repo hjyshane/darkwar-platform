@@ -24,6 +24,7 @@ const page = (posts: BoardPost[], pinned: BoardPost[] = [], read: string[] = [],
   pinned,
   total,
   read: new Set(read),
+  incomplete: false,
 });
 
 const cell = (p: ReturnType<typeof page>, label: string, noun: 'notice' | 'guide' = 'notice') =>

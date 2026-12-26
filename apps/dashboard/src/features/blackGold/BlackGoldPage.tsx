@@ -89,7 +89,7 @@ export function BlackGoldPage() {
       <div className="panel" data-tour="bg-history">
         {battles.isPending && <p className="empty loading">{t('Loading…')}</p>}
         {battles.error && (
-          <p className="error">
+          <p className="error" role="alert">
             {t('Could not load the battles: {error}', { error: battles.error.message })}
           </p>
         )}

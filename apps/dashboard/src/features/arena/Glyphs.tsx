@@ -76,12 +76,15 @@ export const CLASS_GLYPHS: Record<number, GlyphName> = {
  * thing separating them is the order the user listed them in — body before
  * legs — against the order the payload listed them. That is one weak signal,
  * and if any two of these are swapped it is these two.
+ *
+ * The labels are translation keys, drawn with t(): "Body" alone is already the
+ * text of a post, which is another word in most languages.
  */
 export const GEAR_SLOT_GLYPHS: Record<number, { glyph: GlyphName; label: string }> = {
-  1: { glyph: 'hand', label: 'Hand' },
-  2: { glyph: 'foot', label: 'Foot' },
-  3: { glyph: 'head', label: 'Head' },
-  4: { glyph: 'body', label: 'Body' },
+  1: { glyph: 'hand', label: '[gear] Hand' },
+  2: { glyph: 'foot', label: '[gear] Foot' },
+  3: { glyph: 'head', label: '[gear] Head' },
+  4: { glyph: 'body', label: '[gear] Body' },
 };
 
 export function gearSlot(equipmentId: number): { glyph: GlyphName; label: string } | null {

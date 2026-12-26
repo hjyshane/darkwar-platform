@@ -86,7 +86,11 @@ export function PasswordForm() {
           old password, so the only guard against a typo is the reader — and a
           mistyped password on an account whose reset mail does not arrive
           locks somebody out of the alliance. */}
-      {problem !== null && <p className="error">{problem}</p>}
+      {problem !== null && (
+        <p className="error" role="alert">
+          {problem}
+        </p>
+      )}
 
       <div>
         <button disabled={!ready || change.isPending} type="submit">
@@ -94,7 +98,11 @@ export function PasswordForm() {
         </button>
       </div>
 
-      {change.error !== null && <p className="error">{change.error.message}</p>}
+      {change.error !== null && (
+        <p className="error" role="alert">
+          {change.error.message}
+        </p>
+      )}
       {done && change.error === null && (
         <p className="hint">
           {t(

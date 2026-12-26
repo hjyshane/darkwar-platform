@@ -311,9 +311,13 @@ export function StoreQr<T>({ source, onDone, startLabel, intro }: StoreQrProps<T
         </p>
       )}
 
-      {view.phase === 'stopped' && <p className="error">{view.message}</p>}
+      {view.phase === 'stopped' && (
+        <p className="error" role="alert">
+          {view.message}
+        </p>
+      )}
       {view.phase === 'failed' && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not get a QR from the store: {problem}', { problem: view.problem })}
         </p>
       )}

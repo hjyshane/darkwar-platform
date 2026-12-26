@@ -96,7 +96,11 @@ export function ItemPicker({
         type="search"
         value={text}
       />
-      {error && <p className="error">{t('Search failed: {error}', { error })}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {t('Search failed: {error}', { error })}
+        </p>
+      )}
       {results.length > 0 && (
         <ul className="eg-pick-results">
           {results.map((result) => (

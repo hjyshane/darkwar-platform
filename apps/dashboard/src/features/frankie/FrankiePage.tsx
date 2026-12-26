@@ -202,7 +202,7 @@ export function FrankiePage() {
 
       {query.isPending && <p className="empty loading">{t('Loading…')}</p>}
       {query.error && (
-        <p className="error">
+        <p className="error" role="alert">
           {t('Could not load Frankie: {error}', { error: query.error.message })}
         </p>
       )}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { TranslateControl, useContentTranslation } from '../../lib/contentTranslation';
+import { useDateFormat } from '../../lib/dates';
 import { useT } from '../../lib/i18n';
 import type { Translate } from '../../lib/i18n/core';
 import { isAllowed, usePermissions } from '../../lib/permissions';
@@ -35,11 +36,11 @@ function addError(error: Error | null, t: Translate): string | null {
  * was reworked onto. A comment is a smaller version of the thing it hangs off,
  * so it should not invent a third way of printing who and when.
  */
-const when = new Intl.DateTimeFormat('en-GB', {
+const DATE_FORMAT = {
   dateStyle: 'medium',
   timeStyle: 'short',
   timeZone: 'UTC',
-});
+} as const;
 
 /** The commenter's character.
  *
@@ -123,7 +124,11 @@ function Composer({
           </button>
         )}
       </div>
-      {error !== null && <p className="error">{error}</p>}
+      {error !== null && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   );
 }
@@ -150,6 +155,7 @@ function Comment({
   onReply?: () => void;
 }) {
   const t = useT();
+  const when = useDateFormat(DATE_FORMAT);
   const [editing, setEditing] = useState(false);
   // Keyed to the body: an edit drops the translation of the old text.
   const translation = useContentTranslation(`comment:${comment.id}`, { body: comment.body });
@@ -226,7 +232,11 @@ function Comment({
           )}
         </div>
       )}
-      {remove.error !== null && <p className="error">{remove.error.message}</p>}
+      {remove.error !== null && (
+        <p className="error" role="alert">
+          {remove.error.message}
+        </p>
+      )}
       {children}
     </li>
   );
@@ -329,7 +339,9 @@ export function Comments({ config, postId }: { config: BoardConfig; postId: stri
     return (
       <section className="comments">
         <h3>{t('Comments')}</h3>
-        <p className="error">{t('Could not load them: {message}', { message: error.message })}</p>
+        <p className="error" role="alert">
+          {t('Could not load them: {message}', { message: error.message })}
+        </p>
       </section>
     );
   }

@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Strip } from '../../components/Strip';
 import { Tabs } from '../../components/ui/Tabs';
-import { compareLeagues, leagueLabel, leagueScope } from '../../lib/arenaLeague';
+import { compareLeagues, leagueScope, leagueText } from '../../lib/arenaLeague';
 import { formatAge } from '../../lib/freshness';
+import { useT } from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
 import { TERMS } from '../../lib/terms';
 import { composition } from '../../lib/troops';
@@ -72,6 +73,7 @@ async function fetchBoardEntries(snapshotId: string): Promise<ArenaEntryRow[]> {
 }
 
 export function ArenaPanel({ now }: { now?: Date }) {
+  const t = useT();
   const [chosen, setChosen] = useState<number | null | undefined>(undefined);
   const boards = useQuery({ queryKey: ['arena', 'boards'], queryFn: fetchBoards });
 
@@ -88,6 +90,8 @@ export function ArenaPanel({ now }: { now?: Date }) {
     enabled: selected !== null,
   });
 
+  const scope = selected === null ? null : leagueScope(selected.league);
+
   return (
     <section aria-labelledby="arena-heading" className="board-screen">
       <div className="entity">
@@ -96,40 +100,44 @@ export function ArenaPanel({ now }: { now?: Date }) {
             AN
           </span>
           <div>
-            <h2 id="arena-heading">{TERMS.arena}</h2>
+            <h2 id="arena-heading">{t(TERMS.arena)}</h2>
             <p className="entity-meta">
-              {selected && <span>{leagueLabel(selected.league)}</span>}
-              {selected && leagueScope(selected.league) && (
-                <span>{leagueScope(selected.league)}</span>
-              )}
+              {selected && <span>{leagueText(selected.league, t)}</span>}
+              {scope && <span>{t(scope)}</span>}
             </p>
           </div>
         </header>
         {selected && entries.data && (
-          <Strip cells={arenaStrip(selected, entries.data, now ?? new Date())} />
+          <Strip cells={arenaStrip(selected, entries.data, now ?? new Date(), t)} />
         )}
       </div>
-      {boards.isPending && <p className="empty loading">Loading…</p>}
-      {boards.error && <p className="error">Could not load arena: {boards.error.message}</p>}
-      {boards.data && boards.data.length === 0 && <p className="empty">No arena snapshot yet.</p>}
+      {boards.isPending && <p className="empty loading">{t('Loading…')}</p>}
+      {boards.error && (
+        <p className="error" role="alert">
+          {t('Could not load arena: {error}', { error: boards.error.message })}
+        </p>
+      )}
+      {boards.data && boards.data.length === 0 && (
+        <p className="empty">{t('No arena snapshot yet.')}</p>
+      )}
 
       {boards.data && boards.data.length > 0 && (
         <>
           <Tabs
             tour="arena-leagues"
-            label="Arena league"
+            label={t('Arena league')}
             items={boards.data.map((board) => ({
               id: board.snapshot_id,
               label: (
                 <>
-                  {leagueLabel(board.league)}
+                  {leagueText(board.league, t)}
                   {/* The age rides on the tab because the two boards are
                       captured separately and can drift apart. A league nobody
                       has captured this week still gets its tab and its data —
                       it says how old it is instead of vanishing. */}
                   <span className="subtle">
                     {' '}
-                    · {formatAge(board.captured_at, now ?? new Date())}
+                    · {formatAge(board.captured_at, now ?? new Date(), t)}
                   </span>
                 </>
               ),
@@ -140,9 +148,11 @@ export function ArenaPanel({ now }: { now?: Date }) {
             }
           />
           <div className="panel">
-            {entries.isPending && <p className="empty loading">Loading…</p>}
+            {entries.isPending && <p className="empty loading">{t('Loading…')}</p>}
             {entries.error && (
-              <p className="error">Could not load arena: {entries.error.message}</p>
+              <p className="error" role="alert">
+                {t('Could not load arena: {error}', { error: entries.error.message })}
+              </p>
             )}
             {selected && entries.data && (
               <ArenaTable header={selected} entries={entries.data} now={now} />

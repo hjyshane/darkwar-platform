@@ -114,7 +114,11 @@ export function ClaimDialog({
       {codes.length > 0 && queueable.length === 0 && (
         <p className="muted">Nothing left to claim: every live code is received or on its way.</p>
       )}
-      {error && <p className="error">Not done: {error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          Not done: {error}
+        </p>
+      )}
       <div className="migration-bar">
         <button
           type="button"

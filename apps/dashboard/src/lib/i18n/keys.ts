@@ -6,6 +6,8 @@
 import { GROUPS as EMOJI_GROUPS } from '../../components/EmojiPalette';
 import { COLOUR_TITLES, GROUPS as MARKUP_GROUPS } from '../../components/MarkupEditor';
 import { TABS as ACCOUNT_TABS } from '../../features/account/AccountPage';
+import { MOVES_CAVEAT } from '../../features/alliance/moves';
+import { GEAR_SLOT_GLYPHS } from '../../features/arena/Glyphs';
 import { OBJECTIVES, OBJECTIVE_FACTS, SCATTERED_NOTE } from '../../features/blackGold/battlefield';
 import { PLAN_OBJECTIVES } from '../../features/blackGold/bgbPlan';
 import { SEEDED_LABELS as GUIDE_CATEGORIES } from '../../features/board/categories';
@@ -26,6 +28,10 @@ import { MARKS } from '../../features/participation/AttendanceRecorder';
 import { BOARDS, REST_KINDS } from '../../features/participation/ParticipationPage';
 import { SECTIONS as PLANNER_SECTIONS } from '../../features/planner/PlannerPage';
 import { GROUPS as STOCK_GROUPS } from '../../features/planner/StockPanel';
+import { SEEDED_METRIC_LABELS } from '../../features/player/ComponentTrend';
+import { BOARD_LABELS } from '../../features/player/PlayerPage';
+import { BOARD_NOUN } from '../../features/player/composition';
+import { columnSpecs } from '../../features/roster/RosterTable';
 import { TABS as SHOP_TABS } from '../../features/shopValue/ShopValuePage';
 import { PACK_CATEGORIES, SHOP_LABELS } from '../../features/shopValue/data';
 import { BADGES } from '../../features/textStudio/StylePanels';
@@ -38,6 +44,8 @@ import { SCENES } from '../../features/textStudio/art/scenes';
 import { BACKGROUNDS } from '../../features/textStudio/background';
 import { ICONS } from '../../features/textStudio/icons';
 import { EFFECTS, FADES, FONTS } from '../../features/textStudio/letters';
+import { ARENA_LEAGUES } from '../arenaLeague';
+import { HERO_GRADES } from '../heroes';
 import { ORDER_LABELS } from '../hiveFormation';
 import { METRIC_CATALOGUE } from '../overviewMetrics';
 import {
@@ -73,6 +81,10 @@ export const NAMES: ReadonlySet<string> = new Set([
   'Season 2',
   'Season 3',
   'Arena',
+  // Troop classes: the siege simulator and the planner show them so too.
+  'Fighter',
+  'Shooter',
+  'Rider',
 ]);
 
 export function dynamicKeys(): Set<string> {
@@ -149,6 +161,15 @@ export function dynamicKeys(): Set<string> {
         metric.label,
         ...(metric.note ? [metric.note] : []),
       ]),
+      // The member screens (2026-12-26).
+      ...columnSpecs().map((column) => column.label),
+      ...Object.values(GEAR_SLOT_GLYPHS).map((slot) => slot.label),
+      MOVES_CAVEAT,
+      ...ARENA_LEAGUES.map((league) => league.scope),
+      ...Object.values(HERO_GRADES),
+      ...Object.values(BOARD_NOUN),
+      ...BOARD_LABELS,
+      ...SEEDED_METRIC_LABELS,
     ]
       // A dash or a symbol is not a word to translate.
       .filter((key) => /\p{L}/u.test(key)),
