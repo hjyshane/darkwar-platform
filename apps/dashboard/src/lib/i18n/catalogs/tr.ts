@@ -3378,6 +3378,9 @@ export const tr: Catalog = {
   'Automation stopped': 'Otomasyon durdu',
   'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
     'Bir toplayıcının bilgisayarındaki otomasyon yarım saattir oyun penceresine ulaşamıyor, bu yüzden kendiliğinden yaptığı hiçbir şey yapılmıyor. Genellikle BlueStacks penceresi kapalıdır. Sürdüğü sürece her toplayıcı için günde bir mesaj.',
+  'Collector disk nearly full': 'Toplayıcı diski neredeyse dolu',
+  'A collector’s PC has less than 20 GB free on the disk it writes to. When the disk is full, nothing more is collected there. One message a day for each collector while it lasts.':
+    'Bir toplayıcının bilgisayarında, yazdığı diskte 20 GB’tan az boş yer var. Disk dolunca orada artık hiçbir şey toplanmaz. Sürdüğü sürece toplayıcı başına günde bir mesaj.',
   'Refused rows': 'Reddedilen satırlar',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     'Veritabanındaki zamanlanmış bir görev ya da bir uyarı algılayıcısı son çalışmasında başarısız oldu. On dakikada bir denetlenir, her biri için günde bir mesaj gönderilir. Bu olmadan bir görev haftalarca başarısız olabilir ve sitede hiçbir şey görünmez.',

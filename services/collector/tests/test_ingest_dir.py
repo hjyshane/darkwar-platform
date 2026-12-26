@@ -284,6 +284,6 @@ def test_a_nearly_full_disk_is_said(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     usage = shutil._ntuple_diskusage(100, 99, 1)
-    monkeypatch.setattr(cli.shutil, "disk_usage", lambda path: usage)
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: usage)
     cli._warn_low_disk(tmp_path)
     assert "LOW DISK" in capsys.readouterr().err

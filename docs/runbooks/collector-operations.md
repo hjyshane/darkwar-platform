@@ -516,6 +516,14 @@ uv run --no-sync dw-collector archive-journal --archive-dir "D:/DW_archive" --db
 - 옮긴 뒤 원본 기록은 **그 드라이브 한 곳에만** 있다.
 - 로그: `C:\DW_data\logs\archive-journal.log`
 
+같은 작업이 이어서 `archive-captures`로 **원본 캡처**(`cap_*.pcapng`)도 옮긴다.
+
+- 끝난 지 24시간이 지난 UTC 날짜를 통째로, 하루에 `captures-YYYY-MM-DD.zip` 하나.
+- 저널이 읽었다고 기록한 파일만 옮긴다. 읽지 않은 파일은 남기고 개수를 로그에 쓴다.
+- zip을 다시 읽어 원본과 맞는지 본 뒤에만 지운다. 드라이브가 빠져 있으면 아무것도 안 지우고 실패한다.
+- 캡처에는 세션 서명이 들어 있다. zip도 저장소나 남에게 보내지 않는다.
+- 끄려면 등록할 때 `-Captures ''`를 준다. `ingest-dir --drop-after-hours`는 옮기지 않고 지우므로 함께 쓰지 않는다.
+
 ---
 
 ## 5-3. 이미 모은 것으로 무엇을 채울 수 있나 (`survey`)

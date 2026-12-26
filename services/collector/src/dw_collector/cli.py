@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import sqlite3
 import time
 import uuid
@@ -18,8 +17,8 @@ import httpx
 import typer
 from pydantic import ValidationError
 
+from dw_collector import disk_space, pipeline, registry
 from dw_collector import normalize as _normalize  # noqa: F401  (registers normalizers)
-from dw_collector import pipeline, registry
 from dw_collector.envfile import load_env_file
 from dw_collector.ingest import ServerFollower, _ingest_capture, _ready_captures
 from dw_collector.models import Observation
@@ -34,6 +33,7 @@ from dw_collector.protocol.pcapng import (
 )
 from dw_collector.request_log import with_request
 from dw_collector.storage.archive import archive_journal
+from dw_collector.storage.capture_archive import MIN_KEEP_HOURS, archive_captures
 from dw_collector.storage.journal import Journal, is_locked
 from dw_collector.sync.worker import DrainStats, SyncConfig, SyncWorker
 
@@ -522,6 +522,42 @@ def archive_journal_command(
     typer.echo("finished" if report.finished else "stopped at --max-minutes; more is left")
 
 
+@app.command("archive-captures")
+def archive_captures_command(
+    directory: Annotated[Path, typer.Option("--dir", exists=True, file_okay=False)],
+    archive_dir: Annotated[Path, typer.Option(help="existing directory on another drive")],
+    db: Annotated[Path | None, _DB_OPTION] = None,
+    keep_hours: Annotated[
+        float, typer.Option(help="keep a day this long after it ended (at least 24)")
+    ] = MIN_KEEP_HOURS,
+    max_minutes: Annotated[
+        float, typer.Option(help="start no further day after this long; the next run carries on")
+    ] = 60,
+) -> None:
+    """Move raw captures that were read to another drive, one zip per UTC day.
+
+    Zips, reads the zip back, then deletes, so it runs beside the collector. A
+    file the journal has no record of reading stays. Exits 1 without deleting
+    the day in hand when the drive is missing or the copy does not match.
+    """
+    path = _db_path(db)
+    typer.echo(f"captures={directory} archive={archive_dir} journal={path}")
+    try:
+        report = archive_captures(
+            path, directory, archive_dir, keep_hours=keep_hours, max_seconds=max_minutes * 60
+        )
+    except (OSError, RuntimeError, sqlite3.Error) as exc:
+        typer.echo(f"FAILED: {type(exc).__name__}: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(
+        f"moved: {report.files} captures, {report.bytes / 1024**2:.0f} MB,"
+        f" to {len(report.zips)} zip(s)"
+    )
+    if report.unread:
+        typer.echo(f"kept: {report.unread} old captures that were never read")
+    typer.echo("finished" if report.finished else "stopped at --max-minutes; more is left")
+
+
 @app.command("journal-summary")
 def journal_summary(db: Annotated[Path | None, _DB_OPTION] = None) -> None:
     """What the local journal holds: commands, target tables, outbox state."""
@@ -891,7 +927,6 @@ def _discard_capture(pcap: Path, *, wanted: bool) -> None:
 _MIN_KEEP_HOURS = 24.0
 #: How often the directory is swept and the disk looked at.
 _UPKEEP_SECONDS = 3600.0
-_LOW_DISK_BYTES = 20 * 1024**3
 
 
 def _drop_old_captures(directory: Path, done: Collection[str], keep_hours: float) -> int:
@@ -920,12 +955,10 @@ def _drop_old_captures(directory: Path, done: Collection[str], keep_hours: float
 
 
 def _warn_low_disk(directory: Path) -> None:
-    try:
-        free = shutil.disk_usage(directory).free
-    except OSError:
-        return
-    if free < _LOW_DISK_BYTES:
-        typer.echo(f"LOW DISK {free / 1024**3:.1f} GB free under {directory}", err=True)
+    low = disk_space.low(directory)
+    if low:
+        free = low["free_bytes"] / 1024**3
+        typer.echo(f"LOW DISK {free:.1f} GB free under {directory}", err=True)
 
 
 @app.command("ingest-dir")

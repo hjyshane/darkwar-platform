@@ -3371,6 +3371,9 @@ export const vi: Catalog = {
   'Automation stopped': 'Tự động hóa đã dừng',
   'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
     'Tự động hóa trên PC của bộ thu thập không tới được cửa sổ trò chơi trong nửa giờ, nên không việc tự động nào được làm. Thường là do cửa sổ BlueStacks đã đóng. Mỗi bộ thu thập một tin nhắn mỗi ngày khi tình trạng còn kéo dài.',
+  'Collector disk nearly full': 'Ổ đĩa của bộ thu thập gần đầy',
+  'A collector’s PC has less than 20 GB free on the disk it writes to. When the disk is full, nothing more is collected there. One message a day for each collector while it lasts.':
+    'PC của một bộ thu thập còn chưa đến 20 GB trống trên ổ đĩa mà nó ghi vào. Khi ổ đĩa đầy, ở đó không thu thập được gì nữa. Mỗi ngày một tin cho mỗi bộ thu thập khi còn kéo dài.',
   'Refused rows': 'Dòng bị từ chối',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     'Một tác vụ định kỳ trong cơ sở dữ liệu, hoặc một bộ phát hiện cảnh báo, đã thất bại ở lần chạy gần nhất. Kiểm tra mười phút một lần, mỗi tác vụ một tin nhắn mỗi ngày. Không có cảnh báo này, một tác vụ có thể thất bại hàng tuần mà trang web không cho thấy gì.',
