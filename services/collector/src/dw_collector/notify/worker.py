@@ -100,6 +100,8 @@ DATABASE_OWNED = (
     # A failed cron job or detector, and rows a collector could not deliver (0433).
     "job_failed",
     "sync_rejected",
+    # Automation that cannot reach its window (0439).
+    "automation_stopped",
 )
 # How long a collector may go without checking in before it is announced.
 #

@@ -246,6 +246,7 @@ export const MESSAGE_GROUPS: readonly { id: string; events: readonly string[] }[
       'data_stalled',
       'sync_stalled',
       'sync_rejected',
+      'automation_stopped',
       'phone_relay',
       'disk_high',
       'job_failed',

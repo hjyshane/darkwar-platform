@@ -77,7 +77,9 @@ def report(
     *,
     version: str,
     now: datetime | None = None,
+    automation: dict[str, Any] | None = None,
 ) -> None:
+    """`automation`: see automation_state.stopped; left out while nothing is wrong."""
     current = (now or datetime.now(tz=UTC)).isoformat()
     body = {
         "collector_id": collector_id,
@@ -85,7 +87,11 @@ def report(
         "version": version,
         "last_packet_at": health.last_packet_at.isoformat() if health.last_packet_at else None,
         "outbox_depth": health.outbox_depth,
-        "details": {"dead_letters": health.dead_letters, "queue": health.queue},
+        "details": {
+            "dead_letters": health.dead_letters,
+            "queue": health.queue,
+            **({"automation": automation} if automation else {}),
+        },
         "reported_at": current,
     }
     resp = client.post("/rest/v1/collector_heartbeats", json=body)

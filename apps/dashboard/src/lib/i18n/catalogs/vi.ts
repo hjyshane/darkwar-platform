@@ -3372,6 +3372,9 @@ export const vi: Catalog = {
   'Phone tunnel address': 'Địa chỉ đường hầm điện thoại',
   'Database disk': 'Ổ đĩa cơ sở dữ liệu',
   'Database job failed': 'Tác vụ cơ sở dữ liệu thất bại',
+  'Automation stopped': 'Tự động hóa đã dừng',
+  'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
+    'Tự động hóa trên PC của bộ thu thập không tới được cửa sổ trò chơi trong nửa giờ, nên không việc tự động nào được làm. Thường là do cửa sổ BlueStacks đã đóng. Mỗi bộ thu thập một tin nhắn mỗi ngày khi tình trạng còn kéo dài.',
   'Refused rows': 'Dòng bị từ chối',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     'Một tác vụ định kỳ trong cơ sở dữ liệu, hoặc một bộ phát hiện cảnh báo, đã thất bại ở lần chạy gần nhất. Kiểm tra mười phút một lần, mỗi tác vụ một tin nhắn mỗi ngày. Không có cảnh báo này, một tác vụ có thể thất bại hàng tuần mà trang web không cho thấy gì.',

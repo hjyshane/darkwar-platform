@@ -546,6 +546,13 @@ const DISCORD_CATALOG = [
     'Rows the site refused',
     160,
   ],
+  [
+    'automation_stopped',
+    'database',
+    ['title', 'body', 'collector', 'windows', 'since', 'reason'],
+    'Automation stopped',
+    170,
+  ],
 ].map(([event, sender, placeholders, sampleTitle, order]) => ({
   event,
   sender,

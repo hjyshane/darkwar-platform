@@ -3354,6 +3354,9 @@ export const ko: Catalog = {
   'Phone tunnel address': '폰 터널 주소',
   'Database disk': '데이터베이스 디스크',
   'Database job failed': '데이터베이스 작업 실패',
+  'Automation stopped': '자동화 멈춤',
+  'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
+    '수집기 PC의 자동화가 30분째 게임 창을 찾지 못해 자동으로 하던 일이 멈춘 상태예요. 대개 BlueStacks 창이 닫혀 있을 때예요. 계속되는 동안 수집기마다 하루에 한 번 보내요.',
   'Refused rows': '거부된 행',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     '데이터베이스의 예약 작업이나 알림 탐지기 하나가 가장 최근 실행에서 실패했어요. 10분마다 확인하고, 작업마다 하루에 한 번 보내요. 이 알림이 없으면 작업이 몇 주 동안 실패해도 사이트에서는 알 수 없어요.',

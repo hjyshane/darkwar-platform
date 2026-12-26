@@ -24,6 +24,7 @@ export function eventLabel(t: Translate, event: string): string {
     disk_high: t('Database disk'),
     job_failed: t('Database job failed'),
     sync_rejected: t('Refused rows'),
+    automation_stopped: t('Automation stopped'),
     test: t('Channel test'),
     message_test: t('Message test'),
   };
@@ -103,6 +104,10 @@ export function deliveryNote(t: Translate, event: string): string | null {
     case 'sync_rejected':
       return t(
         'Rows a collector sent that the database refused after every retry. They stay on the collector’s PC and are not sent again by themselves. One message a day for each collector while any are held.',
+      );
+    case 'automation_stopped':
+      return t(
+        'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.',
       );
     case 'data_stalled':
       return t(

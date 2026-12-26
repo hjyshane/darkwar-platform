@@ -3413,6 +3413,9 @@ export const it: Catalog = {
   'Phone tunnel address': 'Indirizzo del tunnel del telefono',
   'Database disk': 'Disco del database',
   'Database job failed': 'Operazione del database non riuscita',
+  'Automation stopped': 'Automazione ferma',
+  'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
+    'L’automazione sul PC di un collettore non raggiunge la sua finestra di gioco da mezz’ora, quindi nulla di automatico viene fatto. Di solito la finestra di BlueStacks è chiusa. Un messaggio al giorno per collettore finché dura.',
   'Refused rows': 'Righe rifiutate',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     'Un’operazione pianificata del database, o un rilevatore di avvisi, non è riuscita nell’ultima esecuzione. Controllo ogni dieci minuti, un messaggio al giorno per ciascuna. Senza, un’operazione può fallire per settimane senza che il sito lo mostri.',

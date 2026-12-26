@@ -26,6 +26,7 @@ from typing import Annotated, Any, Literal
 import httpx
 import typer
 
+from dw_collector import automation_state
 from dw_collector import normalize as _normalize  # noqa: F401  (registers normalizers)
 from dw_collector.cloud.schedule import Schedule
 from dw_collector.envfile import load_env_file
@@ -1648,6 +1649,8 @@ def auto(
     if _instance is None and only is None and enable is None:
         if (why := profiles.resting(settings, profiles.state_dir())) is not None:
             typer.echo(why)
+            for known in {COLLECTOR_WINDOW, *settings.profiles}:
+                automation_state.clear(profiles.state_dir(), known)
             return
         windows = profiles.windows_to_run(settings, installed())
         if windows != [COLLECTOR_WINDOW]:
@@ -1674,7 +1677,7 @@ def auto(
         typer.echo(why, err=True)
         raise typer.Exit(code=2)
     account = profile.account
-    state_dir = Path(os.environ.get("DW_SQLITE_PATH", "./data/collector.db")).parent
+    state_dir = profiles.state_dir()
     # On the kill day this scans the maps itself, so the hourly scan's minutes
     # are not left to it.
     scanning = only is None and DUEL_SCAN in account.routines and is_kill_day(datetime.now(UTC))
@@ -1690,7 +1693,7 @@ def auto(
             raise typer.Exit(code=1)
         return
     time.sleep(random.uniform(0.0, jitter))
-    policy, target = _resolve(adb)
+    policy, target = _resolve_noted(adb, window, state_dir)
     client = AdbClient(policy=policy, serial=target, executable=adb)
     try:
         with _one_chore_at_a_time(_screen_lock(state_dir), wait):
@@ -1699,6 +1702,7 @@ def auto(
             if not left and only is not None:
                 raise typer.Exit(code=1)
             state, ok = _do_auto(client, profile, state_dir, only, enable, scanning, left)
+        automation_state.clear(state_dir, window)
         if state is not None and only is None:
             _due_scan(settings, window, adb, state_dir, tasks=not without_tasks)
         if scanning and state is not None:
@@ -1709,6 +1713,8 @@ def auto(
             raise typer.Exit(code=1) from exc
         return
     except (AdbGuardError, AdbError, OSError, subprocess.TimeoutExpired) as exc:
+        if only is None:
+            automation_state.note(state_dir, window, str(exc))
         typer.echo(f"STOPPED: {exc}", err=True)
         raise typer.Exit(code=1) from exc
     if not ok:
@@ -1721,6 +1727,19 @@ def _every_window(windows: list[str], adb: str, jitter: float, without_tasks: bo
     running = [subprocess.Popen([*_SELF, "--instance", window, "auto", *how]) for window in windows]
     if any([child.wait() for child in running]):
         raise typer.Exit(code=1)
+
+
+def _resolve_noted(adb: str, window: str, state_dir: Path) -> tuple[AdbPolicy, str]:
+    """`_resolve`, leaving word for the heartbeat when the window is not there."""
+    try:
+        return _resolve(adb)
+    except typer.Exit as exc:
+        # The kill switch is somebody's decision, not a fault to announce.
+        if AdbPolicy.from_env().kill_switch_engaged():
+            automation_state.clear(state_dir, window)
+        else:
+            automation_state.note(state_dir, window, str(exc.__cause__ or "no window"))
+        raise
 
 
 def _due_scan(settings: Settings, window: str, adb: str, state_dir: Path, *, tasks: bool) -> None:
@@ -1899,7 +1918,7 @@ def _requested_scans(adb: str, state_dir: Path) -> bool:
         while (server := _wanted_map(history)) is not None and server not in done:
             typer.echo(f"  scan {server}: a member asked for it")
             if client is None:
-                policy, target = _resolve(adb)
+                policy, target = _resolve_noted(adb, COLLECTOR_WINDOW, state_dir)
                 client = AdbClient(policy=policy, serial=target, executable=adb)
             if _duel_map(client, server, history, state_dir, asked=True) != "read":
                 break  # the routines come next, and with them a restart of the game
