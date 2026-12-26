@@ -5546,7 +5546,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
 const GAME_TABLE_METAS = [
   {
     name: 'gift',
-    client_version: '1645,22513,4220439827',
+    client_version: '1645,22513,4220438827',
     columns: ['id', 'name', 'good_id', 'show_type', 'order', 'chat_text'],
     loc_columns: ['name', 'chat_text'],
     row_count: 2,
@@ -5556,7 +5556,7 @@ const GAME_TABLE_METAS = [
   },
   {
     name: 'goods',
-    client_version: '1645,22513,4220439827',
+    client_version: '1645,22513,4220438827',
     columns: ['id', 'name', 'icon', 'description', 'type', 'lv', 'color', 'use', 'unused'],
     loc_columns: ['name', 'description'],
     row_count: 4,
@@ -5566,7 +5566,7 @@ const GAME_TABLE_METAS = [
   },
   {
     name: 'skill',
-    client_version: '1645,22513,4220439827',
+    client_version: '1645,22513,4220438827',
     columns: ['id', 'type', 'level', 'name', 'des'],
     loc_columns: ['name', 'des'],
     row_count: 2527,
