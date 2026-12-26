@@ -9326,55 +9326,47 @@ button.server-link {
   box-shadow: 0 0 0 1.5px var(--dot);
 }
 
+/* A base has three tiles by two and a quarter of ground in a hive. Its picture and
+ * its dome keep to that and are not see-through onto each other: at twice the row they
+ * piled up three deep, and nobody could tell whose was whose (owner, 2026-12-25). */
 .atlas-dot__tower {
   position: absolute;
   left: 50%;
-  bottom: 22%;
-  width: 100%;
+  bottom: 30%;
+  width: 58%;
   max-width: none;
   height: auto;
-  opacity: var(--tower-alpha, 0.82);
   transform: translateX(-50%);
   pointer-events: none;
 }
 
-/* A skin's picture is square where a tower's is twice as tall as it is wide. Wider, it
- * stands nearly as tall, so the name tag over its foot leaves it readable. */
+/* A skin's picture is square where a tower's is twice as tall as it is wide, so it is
+ * twice as wide at the same height. */
 .atlas-dot__tower--skin {
-  width: 160%;
+  bottom: 14%;
+  width: 112%;
 }
 
-.atlas-dot--sprite:hover .atlas-dot__tower,
-.atlas-dot--sprite.atlas-dot--on .atlas-dot__tower {
-  opacity: 1;
-}
-
-/* The dome the game draws over a shielded base (owner, 2026-12-24): see-through, so
- * the tower's level is still read under it, and brightest along its edge. As wide as a
- * base has room for in a hive, and a little more. Not in Plan mode, which is not
- * about who a base is. */
+/* The dome the game draws over a shielded base (owner, 2026-12-24): an edge, and clear
+ * inside, so the picture is still read under it when a whole hive is shielded. Not in
+ * Plan mode, which is not about who a base is. */
 .atlas-dot--sprite.atlas-dot--shield:not(.atlas-dot--plan)::before {
   --dome: color-mix(in srgb, var(--map-shield) 65%, white);
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -12%;
+  bottom: 0;
   z-index: 1;
-  width: 165%;
-  aspect-ratio: 1 / 1.45;
+  width: 122%;
+  aspect-ratio: 1 / 1.08;
   transform: translateX(-50%);
   border: 1.5px solid color-mix(in srgb, var(--dome) 85%, transparent);
-  border-radius: 50% 50% 46% 46% / 62% 62% 22% 22%;
+  border-radius: 50% 50% 46% 46% / 58% 58% 30% 30%;
   background: radial-gradient(
-      ellipse 42% 26% at 50% 10%,
-      color-mix(in srgb, white 32%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      ellipse at 50% 62%,
-      color-mix(in srgb, var(--dome) 12%, transparent) 30%,
-      color-mix(in srgb, var(--dome) 46%, transparent) 100%
-    );
+    ellipse at 50% 60%,
+    transparent 55%,
+    color-mix(in srgb, var(--dome) 26%, transparent) 100%
+  );
   pointer-events: none;
 }
 
