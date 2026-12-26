@@ -1086,7 +1086,11 @@ def may_run(history: Schedule, name: str, rule: Rule, now: float) -> bool:
 
 
 def run_due(
-    turn: Turn, history: Schedule, clock: Callable[[], float], only: str | None = None
+    turn: Turn,
+    history: Schedule,
+    clock: Callable[[], float],
+    only: str | None = None,
+    game_is_up: Callable[[], bool] = lambda: True,
 ) -> list[Outcome]:
     """Do each allowed routine that is due, from the map and back to it."""
     outcomes: list[Outcome] = []
@@ -1136,6 +1140,10 @@ def run_due(
             over(Outcome(name, False, f"the emulator did not answer: {exc}"))
             break
         except ScreenError as exc:
+            if not game_is_up():
+                # It went away under the routine, which stays due.
+                over(Outcome(name, False, f"the game is not running: {exc}", exc.shot))
+                break
             over(Outcome(name, False, str(exc), exc.shot))
             if history.failed(name, clock(), str(exc)):
                 log.warning("auto.switched_off", name=name)

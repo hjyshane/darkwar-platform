@@ -9,7 +9,7 @@ import pytest
 import dw_collector.normalize  # noqa: F401  (registers normalizers)
 from dw_collector.models import Observation
 from dw_collector.storage.journal import Journal
-from dw_collector.ui_worker import scan_requests
+from dw_collector.ui_worker import instances, scan_requests
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = REPO_ROOT / "protocol-fixtures"
@@ -28,6 +28,12 @@ def load_observation(relative: str) -> Observation:
 def _ask_no_real_database(monkeypatch: pytest.MonkeyPatch) -> None:
     """`auto` loads the machine's own .env, and asking says that we are listening."""
     monkeypatch.setattr(scan_requests, "open_client", lambda: None)
+
+
+@pytest.fixture(autouse=True)
+def _look_for_no_real_window(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Whether BlueStacks is open on this PC is nothing to a test."""
+    monkeypatch.setattr(instances, "is_closed", lambda title: False)
 
 
 @pytest.fixture
