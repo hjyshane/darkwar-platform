@@ -1,7 +1,7 @@
 # 백업과 복구
 
-작성 2026-11-24. **이 문서의 절차는 아직 한 번도 돌려 보지 않았다.** 처음 돌린 사람이
-날짜와 결과를 §5에 적고, 틀린 줄을 고친다.
+작성 2026-11-24, 주간 백업 추가 2026-12-26. §3의 수동 덤프는 아직 돌려 보지 않았다. 처음 돌린
+사람이 날짜와 결과를 §5에 적고, 틀린 줄을 고친다.
 
 ## 1. 무엇을 잃을 수 있나
 
@@ -13,14 +13,40 @@
 | **사람이 입력한 것** | `app_users`(역할), `role_permissions`, `tab_visibility`, `ui_overrides`, `app_settings`, `alliance_settings`, `join_codes`, `player_claims`, `player_ranks`(사람이 정한 등급), `announcements`, `guides`, `post_comments`, `event_guides`, `hive_formations`, `schedule_reminders`, `gift_codes`, `heroes`(영웅 이름), `seasons` | **어떤 캡처로도 복원되지 않는다.** 백업이 유일한 사본이다 |
 
 `run-dashboard` 스킬이 기록한 대로, 로컬 `db reset` 한 번에 영웅 이름을 입력한 세션 하나
-분량이 날아간 적이 있다. 프로덕션에서 같은 일이 나면 되돌릴 사본이 지금은 없다.
+분량이 날아간 적이 있다. 프로덕션에서 같은 일이 나면 §2의 두 사본에서 되돌린다.
 
-## 2. 지금 상태 (미확인)
+## 2. 지금 있는 사본 (2026-12-26 확인)
 
-- 2026-08-05 기준 프로젝트는 **무료 티어**였다(`retention.md`). Supabase 무료 플랜은
-  관리형 일일 백업과 PITR을 주지 않는 것으로 알고 있다 — **주인 확인 필요**:
-  Supabase 대시보드 › Project › Database › Backups에 백업 목록이 있는지 본다.
-- 목록이 비어 있으면 §3의 수동 덤프가 유일한 백업이다.
+1. **Supabase 일일 백업.** 매일 06:10 UTC쯤, PITR은 꺼져 있다. 같은 프로젝트 안에 있으므로
+   프로젝트나 계정을 잃으면 함께 없어진다.
+2. **주간 백업 (`DarkWar-WeeklyBackup`).** 일요일 06:10에 `backup-tables`가 사람이 입력한 표를
+   외장 드라이브의 `backup-YYYY-MM-DD.zip`에 저장한다. 최근 8개만 남긴다. 이어서
+   `restore_backup.py`가 그 zip을 일회용 PostgreSQL에 넣고 행 수와 값을 비교한다.
+
+등록은 드라이브가 있는 PC **한 대**에서, 관리자 PowerShell로 한다(0449가 운영에 적용된 뒤):
+
+```powershell
+.\scripts\windows\register-weekly-backup.ps1 -TargetDir D:\DW_archive -PgBin <PostgreSQL 17의 bin>
+```
+
+- 무엇을 담는지는 `public.backup_tables()`(0449)가 정한다. **새 표는 저절로 들어간다.** 스냅샷,
+  다시 만들 수 있는 표, 사용 기록은 빠진다.
+- **비밀값이 든 표는 담지 않는다:** `gift_player_keys`, `join_codes`, `notification_channels`.
+  복구한 뒤 QR 로그인, 가입 코드, Discord 웹훅은 다시 만든다.
+- 계정 이메일(`auth.users`)도 담지 않는다. 새 프로젝트로 옮기면 사람들이 다시 가입하고,
+  `app_users.display_name`을 보고 역할을 다시 준다.
+- 드라이브가 빠져 있거나 하나라도 못 읽으면 실패하고, 앞의 백업은 그대로 둔다.
+- 로그는 `C:\DW_data\logs\weekly-backup.log`. **실패해도 Discord 알림은 없다.** 작업의 마지막 결과가
+  0이 아니면 실패다.
+- zip에는 멤버 이름과 게임 UID가 있다. 공유 드라이브에 올리지 않는다.
+
+손으로 확인할 때:
+
+```bash
+python scripts/pgtap/restore_backup.py <백업 zip이나 폴더>
+```
+
+`without a parent`는 담지 않은 표를 가리키는 행이거나, 읽는 사이에 추가된 행이다.
 
 ## 3. 덤프 뜨기
 
@@ -77,4 +103,4 @@ PostgreSQL 17에서 한다.
 
 | 날짜 | 누가 | 무엇을 | 결과 |
 |---|---|---|---|
-| — | — | 아직 없음 | — |
+| 2026-12-26 | Claude | 운영에서 읽은 103개 표로 만든 zip을 `restore_backup.py`로 복원 | 118,870행이 값까지 같음. 한 행을 뺀 zip은 실패로 잡음 |
