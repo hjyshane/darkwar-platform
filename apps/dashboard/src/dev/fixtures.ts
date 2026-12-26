@@ -924,7 +924,11 @@ function atlasFixture() {
         index,
         Math.floor(Date.now() / 1000) - Math.floor(random() * 200_000),
         n % 3 === 1 ? `${names[n % names.length]}` : `${code} ${n + 1}`,
-        random() < 0.06 ? Math.floor(Date.now() / 1000) + 7200 : null,
+        // The first hive is on its shields, as every one is on Kill day: at one base in
+        // sixteen the domes never met, and a real hive could not be read (2026-12-25).
+        random() < (index === 0 ? 0.92 : 0.06)
+          ? Math.floor(Date.now() / 1000) + 7200 + (n % 9) * 80_000
+          : null,
       ]);
     }
   });
