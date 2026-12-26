@@ -199,6 +199,28 @@ describe('CapturePlanPage while a new plan is on its way', () => {
   });
 });
 
+describe('CapturePlanPage while a plan is being deleted', () => {
+  it('stays on another plan opened meanwhile, with its edits and its question', async () => {
+    const land = held(mocks.deletePlan);
+    const plans = [plan('one', 'Opening', { isLive: true }), plan('three', 'Third')];
+    listed(...plans, plan('two', 'Fallback'));
+    const view = show();
+    const reread = onReread(view, ...plans);
+    choose('two');
+    fireEvent.click(button('Delete plan'));
+    fireEvent.click(button('Delete'));
+    await waitFor(() => expect(mocks.deletePlan).toHaveBeenCalled());
+    choose('three');
+    rename('Edited');
+    fireEvent.click(button('Delete plan'));
+    await land();
+    await waitFor(() => expect(button('Delete').disabled).toBe(false));
+    expect(reread).toHaveBeenCalled();
+    expect(openPlan()).toBe('three');
+    expect(planName().value).toBe('Edited');
+  });
+});
+
 describe('CapturePlanPage questions', () => {
   it('drops the question once the edits are gone', () => {
     show();

@@ -109,6 +109,15 @@ describe('MyStepsTab', () => {
     expect(line(1).getByText('With Group A, Kim')).toBeTruthy();
   });
 
+  it('names the character that goes when another linked one has no steps', () => {
+    show({
+      players: [player('p1'), player('p2')],
+      draft: draft([ours(3, 1048, { groups: ['A'] })]),
+    });
+    expect(lines()).toHaveLength(1);
+    expect(line(0).getByText('Kim')).toBeTruthy();
+  });
+
   it('calls a character with no name unnamed rather than drawing an empty tag', () => {
     show({ players: [{ playerId: 'p1', gameUid: 1, name: '' }, player('p2')] });
     expect(line(0).getByText('unnamed')).toBeTruthy();

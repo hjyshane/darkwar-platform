@@ -167,7 +167,7 @@ export function MyStepsTab({
             {lines.map(({ step, place, person }) => (
               <li key={`${step.siteId} ${person.playerId}`}>
                 <StepLine
-                  character={going.length > 1 ? person.name || t('unnamed') : null}
+                  character={shown.length > 1 ? person.name || t('unnamed') : null}
                   launch={launchAt(startsAt, day)}
                   // Their own name is not somebody else going.
                   others={goingTo(
