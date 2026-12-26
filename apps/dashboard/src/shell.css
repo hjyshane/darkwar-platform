@@ -1747,19 +1747,25 @@ button.shell-sublink {
   outline-offset: 2px;
 }
 
-/* Touch: the sidebar's entries at a finger's 44px, like every other control
- * (index.css, "touch targets"). They were 32 and 29: a drawer of thin rows,
- * one beside the next, opened by the same thumb that has to pick one. A sub
- * link is a block holding only its label, so flex here only centres it. */
+/* Touch: a screen's entry is a finger's 44px, like every other control
+ * (index.css, "touch targets"); a sub link is 36px, because the owner found the
+ * open list too loose to scan (2026-12-26). border-box because an anchor is
+ * content-box where a button is not: its padding went on top of the minimum, so
+ * links stood 57 and 54px tall beside 44px buttons. `button.shell-sublink` is
+ * named to outrank the 44px index.css gives every button. A sub link is a block
+ * holding only its label, so flex here only centres it. */
 @media (pointer: coarse) {
   .shell-link,
   .shell-sublink {
+    box-sizing: border-box;
     min-height: 2.75rem;
   }
 
-  .shell-sublink {
+  .shell-sublink,
+  button.shell-sublink {
     align-items: center;
     display: flex;
+    min-height: 2.25rem;
   }
 }
 
