@@ -127,10 +127,10 @@ def test_the_game_area_leaves_the_title_bar_out() -> None:
 
 def test_the_watched_window_is_the_scanned_one(monkeypatch: pytest.MonkeyPatch) -> None:
     open_now = [(1, "Pagoda"), (2, "collector"), (3, "wonderedoffduck")]
-    monkeypatch.setattr(instances, "_players", lambda: open_now)
+    monkeypatch.setattr(instances, "players", lambda: open_now)
     assert instances.player_pid("collector") == 2
     assert instances.player_pid("lostidas") is None
-    monkeypatch.setattr(instances, "_players", lambda: [(1, "collector"), (2, "collector")])
+    monkeypatch.setattr(instances, "players", lambda: [(1, "collector"), (2, "collector")])
     assert instances.player_pid("collector") is None
 
 

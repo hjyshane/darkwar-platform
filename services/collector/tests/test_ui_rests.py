@@ -114,6 +114,9 @@ class Emulator:
             raise AdbError("device offline")
         return now
 
+    def screencap_raw(self) -> tuple[int, int, bytes]:
+        return 1, 1, b"\x50\x50\x50\xff"
+
 
 def _chore(
     folder: Path, monkeypatch: pytest.MonkeyPatch, emulator: Emulator, enable: bool = False
@@ -175,7 +178,7 @@ def test_a_routine_whose_game_went_away_stays_due(
         return auto.run_due(turn, history, now.timestamp, "mail_claim", game_is_up)[0].detail
 
     for _ in range(4):
-        assert "the game is not running" in run(lambda: False)
+        assert "the game cannot be seen" in run(lambda: False)
     assert history.is_due("mail_claim", now.timestamp())
     for _ in range(3):
         assert run(lambda: True) == "lost"

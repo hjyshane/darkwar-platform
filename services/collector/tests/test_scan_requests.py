@@ -85,6 +85,7 @@ def scanned(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[int]:
     monkeypatch.setenv("DW_SQLITE_PATH", str(tmp_path / "live.db"))
     monkeypatch.setattr(cli, "installed", lambda: ("collector",))
     monkeypatch.setattr(cli, "_resolve", lambda _adb: (None, "127.0.0.1:5555"))
+    monkeypatch.setattr(cli.emulator, "looks_black", lambda _client: False)
     monkeypatch.setattr(planner, "is_kill_day", lambda _now: False)
     maps: list[int] = []
 

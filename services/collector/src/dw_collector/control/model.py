@@ -460,7 +460,11 @@ def label_of(name: str) -> str:
     return t(job.label) if job is not None else name
 
 
-OTHERS = {"restart": "게임 다시 시작", "getting to the map": "지도 화면으로 가기"}
+OTHERS = {
+    "restart": "게임 다시 시작",
+    "emulator_restart": "BlueStacks 창 다시 시작",
+    "getting to the map": "지도 화면으로 가기",
+}
 
 #: The endings that say nothing needed doing, which is most of them. The
 #: runs write them in English, so only Korean needs a table.

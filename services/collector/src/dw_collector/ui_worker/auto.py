@@ -1173,7 +1173,7 @@ def run_due(
         except ScreenError as exc:
             if not game_is_up():
                 # It went away under the routine, which stays due.
-                over(Outcome(name, False, f"the game is not running: {exc}", exc.shot))
+                over(Outcome(name, False, f"the game cannot be seen: {exc}", exc.shot))
                 break
             over(Outcome(name, False, str(exc), exc.shot))
             if history.failed(name, clock(), str(exc)):
