@@ -3436,7 +3436,7 @@ export const vi: Catalog = {
   'Roles and channels of {server}, read': 'Vai trò và kênh của {server}, đọc lúc',
   'the Discord server': 'máy chủ Discord',
   'Invite the bot': 'Mời bot',
-  'Read again': 'Đọc lại',
+  'Read roles and channels again': 'Đọc lại vai trò và kênh',
   'Pick a role…': 'Chọn vai trò…',
   'Paste a role ID instead': 'Dán ID vai trò thay thế',
   'Paste a role': 'Dán vai trò',

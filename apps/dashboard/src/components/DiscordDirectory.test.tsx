@@ -63,7 +63,7 @@ describe('DiscordDirectoryNotice', () => {
     wrap(<DiscordDirectoryNotice directory={READ} />);
     expect(screen.getByText(/Roles and channels of CBFW Discord, read/)).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Invite the bot' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Read again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Read roles and channels again' }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith('refresh_discord_directory', undefined));
   });
 
@@ -78,7 +78,7 @@ describe('DiscordDirectoryNotice', () => {
   it('before any webhook, asks for one pasted URL and can still read again', () => {
     wrap(<DiscordDirectoryNotice directory={{ ...READ, guild: null, problem: 'no-webhook' }} />);
     expect(screen.getByText(/Add one Discord channel by pasting its webhook URL/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Read again' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Read roles and channels again' })).toBeTruthy();
   });
 
   it('while answers are out, says it is reading', () => {

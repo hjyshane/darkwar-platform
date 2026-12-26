@@ -3418,7 +3418,7 @@ export const ko: Catalog = {
   'Roles and channels of {server}, read': '{server}의 역할·채널, 읽은 때:',
   'the Discord server': '디스코드 서버',
   'Invite the bot': '봇 초대하기',
-  'Read again': '다시 읽기',
+  'Read roles and channels again': '역할·채널 다시 읽기',
   'Pick a role…': '역할 고르기…',
   'Paste a role ID instead': '대신 역할 ID 붙여 넣기',
   'Paste a role': '역할 붙여 넣기',

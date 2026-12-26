@@ -3443,7 +3443,7 @@ export const tr: Catalog = {
   'Roles and channels of {server}, read': '{server} rolleri ve kanalları, okundu:',
   'the Discord server': 'Discord sunucusu',
   'Invite the bot': 'Botu davet et',
-  'Read again': 'Yeniden oku',
+  'Read roles and channels again': 'Rolleri ve kanalları yeniden oku',
   'Pick a role…': 'Bir rol seçin…',
   'Paste a role ID instead': 'Bunun yerine rol kimliği yapıştır',
   'Paste a role': 'Rol yapıştır',
