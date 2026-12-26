@@ -68,6 +68,14 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     heading: 'Members',
     requires: capability('members.manage'),
   },
+  // discord_tag_board(), set_discord_tag() -> members.manage (0437).
+  {
+    group: 'access',
+    id: 'discord-tags-heading',
+    heading: 'Discord tags',
+    keywords: 'mention link account user id',
+    requires: capability('members.manage'),
+  },
   // join_codes still keys on the role directly (0021), not a capability.
   { group: 'access', id: 'join-codes-heading', heading: 'Invitations', requires: adminOnly },
   { group: 'access', id: 'departed-heading', heading: 'Left the alliance', requires: null },

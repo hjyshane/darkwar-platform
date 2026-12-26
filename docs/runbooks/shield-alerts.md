@@ -2,7 +2,7 @@
 
 멤버가 자기 캐릭터에 켜 두면, 그 기지의 쉴드가 끝나기 전에 연맹 Discord 채널이 **그 사람을 태그**한다.
 주인 요청 2026-12-04. 설계는 `docs/superpowers/specs/2026-12-04-shield-expiry-alerts-design.md`(PR 1 = 이것, PR 2 =
-관리자 매칭, 아직 없음).
+관리자 매칭 — 손으로 짝짓기만 0437으로 들어감, `discord-bot.md` 「Who is who」).
 
 ## 무엇을 하나
 
@@ -10,7 +10,8 @@
   기본 1시간·10분, 최대 4개). 캐릭터마다 "쉴드 ~까지 · 마지막 확인 N시간 전"을 보여 준다. 우리 명단에 없거나
   채널이 정해지지 않았으면 그 이유가 한 줄 뜬다.
 - **Discord 연결**: 태그에는 Discord가 확인한 사용자 ID가 필요하다. Discord로 로그인한 계정은 이미 있다. 게임·이메일·
-  구글 계정은 **Discord 연결** 버튼(Supabase `linkIdentity`)으로 붙인다. ID를 직접 입력받는 곳은 없다.
+  구글 계정은 **Discord 연결** 버튼(Supabase `linkIdentity`)으로 붙인다. 연결하지 않은 사람은 관리자가 Settings › Access ›
+  **Discord tags**에서 정한다(0437). 본인이 연결한 Discord가 있으면 그쪽이 이긴다.
 - **탐지**: `alerts-detect`(매분) 안의 `internal.detect_shield_alerts()`. 켜진 캐릭터마다 지도에서 마지막으로 본
   기지(`world_city_snapshots` 최신 행)의 `shield_end_at`을 보고, 최근 15분 안에 때가 된 단계 중 **가장 늦은 하나**만
   outbox에 넣는다. 키는 캐릭터·단계·종료 시각 — 쉴드를 다시 써서 종료가 바뀌면 다시 울리고, 2분 안의 흔들림은 같은
