@@ -25,6 +25,7 @@ export function eventLabel(t: Translate, event: string): string {
     job_failed: t('Database job failed'),
     sync_rejected: t('Refused rows'),
     automation_stopped: t('Automation stopped'),
+    collector_disk_low: t('Collector disk nearly full'),
     test: t('Channel test'),
     message_test: t('Message test'),
   };
@@ -108,6 +109,10 @@ export function deliveryNote(t: Translate, event: string): string | null {
     case 'automation_stopped':
       return t(
         'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.',
+      );
+    case 'collector_disk_low':
+      return t(
+        'A collector’s PC has less than 20 GB free on the disk it writes to. When the disk is full, nothing more is collected there. One message a day for each collector while it lasts.',
       );
     case 'data_stalled':
       return t(

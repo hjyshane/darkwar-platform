@@ -12,7 +12,7 @@ from pathlib import Path
 import httpx
 import structlog
 
-from dw_collector import __version__, automation_state
+from dw_collector import __version__, automation_state, disk_space
 from dw_collector.envfile import load_env_file
 from dw_collector.storage.journal import Journal, OutboxTally, is_locked
 from dw_collector.sync.heartbeat import assess, report
@@ -116,6 +116,7 @@ def heartbeat_loop(
                 health,
                 version=__version__,
                 automation=automation_state.stopped(db_path.parent),
+                disk=disk_space.low(db_path.parent),
             )
         except httpx.HTTPError as exc:
             log.warning("sync.heartbeat_failed", error=str(exc))
