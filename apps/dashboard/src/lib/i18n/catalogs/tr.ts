@@ -4020,5 +4020,5 @@ export const tr: Catalog = {
   Group: 'Grup',
   'Group of {name}': '{name} için grup',
   'Group totals': 'Grup toplamları',
-  '{people} people · {power}': '{people} kişi · {power}',
+  'People: {people} · {power}': 'Kişi sayısı: {people} · {power}',
 };

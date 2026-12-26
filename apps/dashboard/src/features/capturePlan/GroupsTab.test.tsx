@@ -1,11 +1,18 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AssignableMember } from '../../lib/hiveFormation';
+import { LanguageProvider } from '../../lib/i18n';
 import { GroupsTab } from './GroupsTab';
 // The kit's mocks are for the editor tests at the end; GroupsTab alone needs none.
 import { button, detailOf, loaded, mocks, press, reset, show, step } from './PlanEditor.kit';
 import type { Group } from './checks';
 import type { Draft } from './draft';
+
+// The site's default language comes from the settings registry; never set here.
+vi.mock('../../lib/settings/useSiteSetting', () => ({
+  useSiteSetting: (setting: { defaultValue: unknown }) => setting.defaultValue,
+}));
 
 const member = (
   playerId: string,
@@ -116,10 +123,10 @@ describe('GroupsTab', () => {
     tab();
     const before = totals();
     expect(before).toEqual([
-      'Group A1 people · 5M',
-      'Group B2 people · 4M',
-      'Group C0 people · 0',
-      'Group D0 people · 0',
+      'Group APeople: 1 · 5M',
+      'Group BPeople: 2 · 4M',
+      'Group CPeople: 0 · 0',
+      'Group DPeople: 0 · 0',
     ]);
     fireEvent.click(chip('No group'));
     expect(totals()).toEqual(before);
@@ -127,7 +134,7 @@ describe('GroupsTab', () => {
 
   it('counts unknown power as nothing in a total', () => {
     tab({ draft: draft({ groupOf: new Map<string, Group>([['p5', 'C']]) }) });
-    expect(totals()[2]).toBe('Group C1 people · 0');
+    expect(totals()[2]).toBe('Group CPeople: 1 · 0');
   });
 
   it('counts a step once for a member in its group and also named', () => {
@@ -140,6 +147,24 @@ describe('GroupsTab', () => {
     expect(cells('Juno').at(-1)).toBe('2');
     expect(cells('Lark').at(-1)).toBe('1');
     expect(cells('Kim').at(-1)).toBe('0');
+  });
+
+  it('heads the rank column with the word for an alliance rank, not a standing', async () => {
+    // Compiled first, so the wait below is React's and not Vite's.
+    await import('../../lib/i18n/catalogs/ko');
+    window.localStorage.setItem('dw-language', 'ko');
+    try {
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <LanguageProvider>
+            <GroupsTab draft={draft()} members={MEMBERS} onSetGroup={vi.fn()} readOnly />
+          </LanguageProvider>
+        </QueryClientProvider>,
+      );
+      expect(await screen.findByRole('columnheader', { name: /^등급/ })).toBeTruthy();
+    } finally {
+      window.localStorage.clear();
+    }
   });
 
   it('shows the group as text when read-only', () => {

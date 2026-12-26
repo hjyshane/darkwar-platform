@@ -3902,5 +3902,5 @@ export const zh: Catalog = {
   Group: '组',
   'Group of {name}': '{name}的组',
   'Group totals': '各组合计',
-  '{people} people · {power}': '{people}人 · {power}',
+  'People: {people} · {power}': '人数：{people} · {power}',
 };

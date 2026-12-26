@@ -3991,5 +3991,5 @@ export const ko: Catalog = {
   Group: '조',
   'Group of {name}': '{name}의 조',
   'Group totals': '조별 합계',
-  '{people} people · {power}': '{people}명 · {power}',
+  'People: {people} · {power}': '인원: {people} · {power}',
 };

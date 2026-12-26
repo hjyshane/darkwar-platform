@@ -70,7 +70,7 @@ export function GroupsTab({
         {totals.map(({ group, people, power }) => (
           <li key={group}>
             <strong>{groupLabel(group, t)}</strong>
-            <span>{t('{people} people · {power}', { people, power: compact.format(power) })}</span>
+            <span>{t('People: {people} · {power}', { people, power: compact.format(power) })}</span>
           </li>
         ))}
       </ul>
@@ -101,14 +101,14 @@ export function GroupsTab({
         <p className="empty">{t('No member matches these filters.')}</p>
       )}
       <div className="table-wrap">
-        <table className="compact">
+        <table className="compact capture-members">
           <thead>
             <tr>
               <SortableTh className="label" onSort={onSort} sort={sort} sortKey="name">
                 {t('Member')}
               </SortableTh>
               <SortableTh numeric onSort={onSort} sort={sort} sortKey="rank">
-                {t('Rank')}
+                {t('[activity] Rank')}
               </SortableTh>
               <SortableTh numeric onSort={onSort} sort={sort} sortKey="hq">
                 {t('HQ')}

@@ -4056,5 +4056,5 @@ export const de: Catalog = {
   Group: 'Gruppe',
   'Group of {name}': 'Gruppe von {name}',
   'Group totals': 'Gruppensummen',
-  '{people} people · {power}': '{people} Personen · {power}',
+  'People: {people} · {power}': 'Personen: {people} · {power}',
 };

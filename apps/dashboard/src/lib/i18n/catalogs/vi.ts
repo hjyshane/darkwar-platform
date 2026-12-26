@@ -4011,5 +4011,5 @@ export const vi: Catalog = {
   Group: 'Nhóm',
   'Group of {name}': 'Nhóm của {name}',
   'Group totals': 'Tổng theo nhóm',
-  '{people} people · {power}': '{people} người · {power}',
+  'People: {people} · {power}': 'Số người: {people} · {power}',
 };

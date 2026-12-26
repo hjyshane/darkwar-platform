@@ -16,6 +16,15 @@
   margin-right: var(--space-2);
 }
 
+/* A member's row header carries a name, not a column label: not small caps. */
+.capture-members tbody th.label {
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 .capture-deleted {
   display: flex;
   flex-direction: column;

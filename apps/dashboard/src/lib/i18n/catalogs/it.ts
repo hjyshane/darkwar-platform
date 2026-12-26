@@ -4060,5 +4060,5 @@ export const it: Catalog = {
   Group: 'Gruppo',
   'Group of {name}': 'Gruppo di {name}',
   'Group totals': 'Totali dei gruppi',
-  '{people} people · {power}': '{people} persone · {power}',
+  'People: {people} · {power}': 'Persone: {people} · {power}',
 };
