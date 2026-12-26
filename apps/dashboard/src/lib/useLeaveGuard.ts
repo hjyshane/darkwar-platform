@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useRef } from 'react';
 
+/** The question of every editor that holds unsaved edits right now. */
+const questions = new Set<() => boolean>();
+
+/** For a control that takes the page's data away without moving the address,
+ * so that no event tells the guard: call it first, and do nothing on false.
+ * True at once when nothing is unsaved. */
+export function mayDropEdits(): boolean {
+  return [...questions].every((ask) => ask());
+}
+
 /** Unsaved words survive every way out of an editor, not only closing the tab.
  *
  * The dashboard moves by hash, and a hash change fires no `beforeunload`: the
  * back link, the sidebar, the command palette and the browser's Back button all
  * dropped a half-written post without a word (Codex on #738). While `dirty`,
- * this asks first, three ways:
+ * this asks first, four ways:
  *
  * - closing or reloading the tab: `beforeunload`, the browser's own prompt;
  * - clicking an in-app link: asked before the click lands, so a "no" changes
@@ -16,7 +26,9 @@ import { useCallback, useEffect, useRef } from 'react';
  *   `hashchange`: on Back the browser fires popstate at once but hashchange as
  *   a later task, and any render in between already reads the new address —
  *   in Chrome the editor was gone before hashchange arrived. Both listen in
- *   the capture phase, so they run before the router's listeners on `window`.
+ *   the capture phase, so they run before the router's listeners on `window`;
+ * - switching the alliance in the header, which moves no address at all:
+ *   `useActiveAlliance` asks through `mayDropEdits`.
  *
  * One answer covers a move: the popstate and the hashchange of the same move,
  * or the click and the address change after it, ask once between them.
@@ -42,6 +54,7 @@ export function useLeaveGuard(dirty: boolean, message: string): (hash: string) =
       }
       return false;
     };
+    const ask = () => window.confirm(message);
     const onUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
     };
@@ -87,11 +100,13 @@ export function useLeaveGuard(dirty: boolean, message: string): (hash: string) =
       }
       entries = window.history.length;
     };
+    questions.add(ask);
     window.addEventListener('beforeunload', onUnload);
     document.addEventListener('click', onClick, true);
     window.addEventListener('popstate', onMove, true);
     window.addEventListener('hashchange', onMove, true);
     return () => {
+      questions.delete(ask);
       window.removeEventListener('beforeunload', onUnload);
       document.removeEventListener('click', onClick, true);
       window.removeEventListener('popstate', onMove, true);
