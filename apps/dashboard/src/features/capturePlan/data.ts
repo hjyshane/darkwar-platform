@@ -159,6 +159,13 @@ export const makeLive = (planId: string) => call('make_capture_plan_live', planI
 export const deletePlan = (planId: string) => call('delete_capture_plan', planId);
 export const restorePlan = (planId: string) => call('restore_capture_plan', planId);
 
+/** The seasons a plan may be moved to or made for: running and coming ones. */
+export function openSeasons(seasons: readonly Season[], now: Date): Season[] {
+  return seasons.filter(
+    (s) => s.startsAt !== null && (s.endsAt === null || Date.parse(s.endsAt) > now.getTime()),
+  );
+}
+
 /** The season a new plan is for: the running one if a plan already belongs to
  * it, else the next one with a start date. Never the running season silently. */
 export function defaultSeason(

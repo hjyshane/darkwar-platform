@@ -147,3 +147,160 @@
   fill: var(--map-bg-deep);
   font-size: 13px;
 }
+
+/* The colour key: the same colours the marks use, on the map's dark ground. */
+.capture-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  list-style: none;
+  font-size: var(--text-sm);
+  background: var(--map-bg);
+  color: var(--map-fg-muted);
+}
+
+.capture-key i {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: var(--space-1);
+}
+
+.capture-key__us {
+  background: var(--accent-fill);
+}
+
+.capture-key__ally {
+  background: #7fa3c9;
+}
+
+.capture-key__attackable {
+  border: 2px solid var(--map-ring);
+}
+
+.capture-key__open {
+  background: #6cc38a;
+}
+
+.capture-key__shut {
+  background: #b4433f;
+}
+
+/* Days, then the map, then the list; the last two sit side by side when wide. */
+.capture-week {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.capture-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.capture-days button {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  font-size: var(--text-sm);
+}
+
+.capture-days em {
+  font-style: normal;
+  color: var(--bad);
+}
+
+.capture-days button[aria-pressed="true"],
+.capture-days button[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-fill-fg);
+}
+
+.capture-days button[aria-pressed="true"] em {
+  color: inherit;
+}
+
+.capture-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  margin-top: var(--space-3);
+}
+
+.capture-panel {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.capture-day {
+  margin: 0;
+}
+
+.capture-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.capture-step {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) fit-content(50%);
+  gap: var(--space-1) var(--space-2);
+  width: 100%;
+  text-align: left;
+}
+
+.capture-step__number {
+  font-weight: 700;
+}
+
+.capture-step__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.capture-tag {
+  border: 1px solid currentColor;
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.capture-step small {
+  grid-column: 2 / -1;
+}
+
+.capture-step--problem small {
+  color: var(--bad);
+}
+
+.capture-edit {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 var(--space-3) var(--space-4);
+}
+
+@media (max-width: 860px) {
+  .capture-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .capture-days button {
+    padding: var(--space-1) 2px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .capture-days__date {
+    display: none;
+  }
+}

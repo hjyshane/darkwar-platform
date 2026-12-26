@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { english } from '../../lib/i18n/core';
 import type { Verdict } from './checks';
-import { campLabel, siteAt, siteLabel, verdictText } from './labels';
+import type { Draft } from './draft';
+import { campLabel, chatText, siteAt, siteLabel, verdictText } from './labels';
 import { SITES, type Site, type SiteKind } from './sites';
 
 const first = (kind: SiteKind, level?: number): Site => {
@@ -56,5 +57,40 @@ describe('verdictText', () => {
 describe('campLabel', () => {
   it('says where the camp is', () => {
     expect(campLabel(1, english)).toBe('Camp 1 (top left)');
+  });
+});
+
+describe('chatText', () => {
+  const idAt = (x: number, y: number) => {
+    const site = [...SITES.values()].find((s) => s.x === x && s.y === y);
+    if (!site) throw new Error(`no site at ${x}:${y}`);
+    return site.id;
+  };
+  const draft: Draft = {
+    name: 'Opening',
+    seasonId: 5,
+    camp: 1,
+    steps: [
+      { siteId: idAt(26, 926), day: 3, takenBy: 'us', groups: ['D'], people: [] },
+      { siteId: idAt(76, 876), day: 3, takenBy: 'ally', groups: [], people: [] },
+      { siteId: idAt(102, 902), day: 3, takenBy: 'us', groups: ['A', 'B'], people: ['p1'] },
+      { siteId: idAt(76, 926), day: 4, takenBy: 'us', groups: [], people: [] },
+    ],
+    groupOf: new Map(),
+  };
+  const nameOf = () => 'Juno';
+  const lines = [
+    '1. Outpost Lv.2 26:926: Group D',
+    '2. Fortress Lv.3 102:902: Group A, Group B, Juno',
+  ];
+
+  it('writes a line per step of ours, leaving the allied ones out', () => {
+    const text = chatText(draft, 3, SITES, '2027-04-05T02:00:00Z', nameOf, english);
+    expect(text).toBe(['Day 3, Wed Apr 7, 12:00 server', ...lines].join('\n'));
+  });
+
+  it('gives no date while the season has no start', () => {
+    const text = chatText(draft, 3, SITES, null, nameOf, english);
+    expect(text).toBe(['Day 3, 12:00 server', ...lines].join('\n'));
   });
 });

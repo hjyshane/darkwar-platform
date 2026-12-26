@@ -1,140 +1,23 @@
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 // The page shell and the plan bar: what each reader sees, and that the buttons
 // reach the right write. The writes themselves are pinned in data.test.ts.
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CapturePlanPage } from './CapturePlanPage';
-import type { CapturePlan, PlanDetail } from './data';
+import {
+  WITH_DEPARTED,
+  button,
+  choose,
+  listed,
+  mocks,
+  onReread,
+  openPlan,
+  plan,
+  reset,
+  season,
+  show,
+  tab,
+} from './CapturePlanPage.kit';
 
-const mocks = vi.hoisted(() => ({
-  role: 'officer',
-  mayPlan: true,
-  plans: { data: [] as unknown[], isPending: false, error: null as Error | null },
-  detail: { data: undefined as unknown, isPending: false, error: null as Error | null },
-  seasons: { data: [] as unknown[], isPending: false, error: null as Error | null },
-  createPlan: vi.fn(),
-  copyPlan: vi.fn(),
-  makeLive: vi.fn(),
-  deletePlan: vi.fn(),
-  restorePlan: vi.fn(),
-}));
-
-vi.mock('./data', async (original) => ({
-  ...(await original<typeof import('./data')>()),
-  usePlans: () => mocks.plans,
-  usePlanDetail: () => mocks.detail,
-  createPlan: mocks.createPlan,
-  copyPlan: mocks.copyPlan,
-  makeLive: mocks.makeLive,
-  deletePlan: mocks.deletePlan,
-  restorePlan: mocks.restorePlan,
-}));
-vi.mock('../../lib/useSession', () => ({ useSession: () => ({ data: { role: mocks.role } }) }));
-vi.mock('../../lib/permissions', () => ({
-  usePermissions: () => ({ data: { grants: [] } }),
-  isAllowed: () => mocks.mayPlan,
-}));
-vi.mock('../../lib/useMyAlliances', () => ({
-  useActiveAlliance: () => ({ active: { alliance_id: 'a1' } }),
-}));
-vi.mock('../../lib/seasons', async (original) => ({
-  ...(await original<typeof import('../../lib/seasons')>()),
-  useSeasons: () => mocks.seasons,
-}));
-vi.mock('../hive/hiveFormations', () => ({
-  useAssignableMembers: () => ({ data: [{ playerId: 'p1', name: 'Kim' }], error: null }),
-}));
-
-const DAY = 86_400_000;
-const season = (id: number, days: number) => ({
-  id,
-  name: `Season ${id}`,
-  startsAt: new Date(Date.now() + days * DAY).toISOString(),
-  endsAt: null,
-  buildings: [],
-});
-
-function plan(planId: string, name: string, over: Partial<CapturePlan> = {}): CapturePlan {
-  return {
-    planId,
-    name,
-    seasonId: 5,
-    camp: 1,
-    isLive: false,
-    version: 1,
-    editedAt: '2026-12-20T00:00:00Z',
-    editedByName: 'Mira',
-    deletedAt: null,
-    ...over,
-  };
-}
-
-const DETAIL: PlanDetail = {
-  version: 1,
-  draft: {
-    name: 'Opening',
-    seasonId: 5,
-    camp: 1,
-    steps: [{ siteId: 7, day: 1, takenBy: 'us', groups: [], people: ['p1', 'gone'] }],
-    groupOf: new Map(),
-  },
-  names: new Map(),
-};
-
-function show() {
-  const client = new QueryClient();
-  const page = () => (
-    <QueryClientProvider client={client}>
-      <CapturePlanPage />
-    </QueryClientProvider>
-  );
-  const view = render(page());
-  /** Renders again, as a refetch that changed what a hook returns would. */
-  return { ...view, client, again: () => view.rerender(page()) };
-}
-
-/** The list the page reads from now on. */
-function listed(...data: CapturePlan[]) {
-  mocks.plans = { data, isPending: false, error: null };
-}
-
-/** `data` appears only when the page re-reads the list, as after a write; the
- * read takes a moment, so the page renders before it lands. */
-function onReread(view: ReturnType<typeof show>, ...data: CapturePlan[]) {
-  return vi.spyOn(view.client, 'invalidateQueries').mockImplementation(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 10));
-    listed(...data);
-    act(view.again);
-  });
-}
-
-const openPlan = () => (screen.getByLabelText('Plan') as HTMLSelectElement).value;
-const choose = (planId: string) =>
-  fireEvent.change(screen.getByLabelText('Plan'), { target: { value: planId } });
-
-const tab = (name: string) => screen.getByRole('tab', { name });
-const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
-
-beforeEach(() => {
-  mocks.role = 'officer';
-  mocks.mayPlan = true;
-  mocks.plans = {
-    data: [
-      plan('one', 'Opening', { isLive: true }),
-      plan('two', 'Fallback', { camp: 3 }),
-      plan('old', 'Scrapped', { deletedAt: '2026-12-21T00:00:00Z' }),
-    ],
-    isPending: false,
-    error: null,
-  };
-  mocks.detail = { data: DETAIL, isPending: false, error: null };
-  mocks.seasons = { data: [season(4, -30), season(5, 60)], isPending: false, error: null };
-  for (const write of [mocks.makeLive, mocks.deletePlan, mocks.restorePlan]) {
-    write.mockReset().mockResolvedValue(undefined);
-  }
-  mocks.createPlan.mockReset().mockResolvedValue('new');
-  mocks.copyPlan.mockReset().mockResolvedValue('new');
-});
+beforeEach(reset);
 afterEach(cleanup);
 
 describe('CapturePlanPage for a member', () => {
@@ -239,8 +122,11 @@ describe('CapturePlanPage for a planner', () => {
   });
 
   it('copies the plan without the people who left', async () => {
+    mocks.detail.data = WITH_DEPARTED;
     show();
     fireEvent.click(button('Copy plan'));
+    // Dropping them is an edit of the open plan, so it asks first.
+    fireEvent.click(button('Discard changes'));
     await waitFor(() => expect(mocks.copyPlan).toHaveBeenCalled());
     const [source, name] = mocks.copyPlan.mock.calls[0] ?? [];
     expect(source.steps[0].people).toEqual(['p1']);
@@ -327,7 +213,7 @@ describe('CapturePlanPage keeps a plan open', () => {
 });
 
 describe('CapturePlanPage when a refetch fails', () => {
-  const summary = 'Opening · Season 5 · Camp 1 (top left) · Steps: 1';
+  const summary = '0 outposts, 0 fortresses planned · 1 to fix';
   const failed = new Error('offline');
 
   it.each([

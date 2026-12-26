@@ -28,10 +28,10 @@ export type SavedStep = {
 const GROUPS: readonly Group[] = ['A', 'B', 'C', 'D'];
 
 /** A saved plan as loaded, without the players who have left the roster. */
-export function draftFrom(
-  saved: Draft,
+export function draftFrom<T extends Pick<Draft, 'steps' | 'groupOf'>>(
+  saved: T,
   rosterIds: ReadonlySet<string> | null,
-): { draft: Draft; dropped: string[] } {
+): { draft: T; dropped: string[] } {
   const dropped = new Set<string>();
   const stays = (playerId: string): boolean => {
     // An unread or empty roster is unknown, not an alliance with nobody in it.

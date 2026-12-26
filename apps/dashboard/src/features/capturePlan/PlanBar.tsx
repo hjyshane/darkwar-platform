@@ -14,6 +14,7 @@ import {
   defaultSeason,
   deletePlan,
   makeLive,
+  openSeasons,
   restorePlan,
 } from './data';
 import { draftFrom } from './draft';
@@ -26,6 +27,9 @@ export function PlanBar({
   detail,
   seasons,
   onChoose,
+  unsaved,
+  gone,
+  onRemoving,
 }: {
   /** Deleted ones included. */
   plans: readonly CapturePlan[];
@@ -35,6 +39,12 @@ export function PlanBar({
   seasons: readonly Season[];
   /** Null goes back to the page's own choice. */
   onChoose: (planId: string | null) => void;
+  /** The open plan has edits that are not saved. */
+  unsaved: boolean;
+  /** The open plan was deleted by somebody else and only its draft is left. */
+  gone: boolean;
+  /** The plan being deleted here, so the page does not take it for somebody else's. */
+  onRemoving: (planId: string | null) => void;
 }) {
   const t = useT();
   const queryClient = useQueryClient();
@@ -44,6 +54,9 @@ export function PlanBar({
   const [camp, setCamp] = useState<Camp>(1);
   // The plan a delete was asked for, so choosing another one drops the question.
   const [deleting, setDeleting] = useState<string | null>(null);
+  // What was asked for while the open plan had edits that would be lost.
+  const [asked, setAsked] = useState<(() => void) | null>(null);
+  const leaving = (go: () => void) => (unsaved ? setAsked(() => go) : go());
 
   const kept = plans.filter((p) => p.deletedAt === null);
   const deleted = plans.filter((p) => p.deletedAt !== null);
@@ -51,12 +64,7 @@ export function PlanBar({
   const now = new Date();
   const offered = defaultSeason(seasons, plans, now);
   // The running or a coming season may be chosen; a finished one may not.
-  const choices =
-    offered === null
-      ? []
-      : seasons.filter(
-          (s) => s.startsAt !== null && (s.endsAt === null || Date.parse(s.endsAt) > now.getTime()),
-        );
+  const choices = offered === null ? [] : openSeasons(seasons, now);
   const seasonId = pickedSeason ?? offered?.id ?? null;
 
   // After a failed write too: a failed copy may still have made a plan.
@@ -95,9 +103,11 @@ export function PlanBar({
     // Re-read first: choosing again from the old list would pin the deleted plan.
     onSettled: async (_, error) => {
       await refresh();
-      if (error) return;
-      setDeleting(null);
-      onChoose(null);
+      if (!error) {
+        setDeleting(null);
+        onChoose(null);
+      }
+      onRemoving(null);
     },
   });
   const restore = useMutation({
@@ -106,6 +116,7 @@ export function PlanBar({
     onError: refresh,
   });
   const failures = Object.entries({ create, copy, live, remove, restore });
+  const opening = create.isPending || copy.isPending || restore.isPending;
 
   return (
     <>
@@ -114,8 +125,15 @@ export function PlanBar({
           <div className="hive-picker">
             <label>
               <span>{t('Plan')}</span>
-              <select onChange={(event) => onChoose(event.target.value)} value={plan.planId}>
-                {kept.map((p) => (
+              <select
+                disabled={opening}
+                onChange={(event) => {
+                  const planId = event.target.value;
+                  leaving(() => onChoose(planId));
+                }}
+                value={plan.planId}
+              >
+                {(gone ? [plan, ...kept] : kept).map((p) => (
                   <option key={p.planId} value={p.planId}>
                     {p.name}
                     {p.isLive ? ` · ${t('live')}` : ''}
@@ -124,18 +142,18 @@ export function PlanBar({
               </select>
             </label>
             <button
-              disabled={detail === null || roster.data === undefined || copy.isPending}
+              disabled={gone || detail === null || roster.data === undefined || copy.isPending}
               onClick={() => {
                 if (detail === null || roster.data === undefined) return;
                 const rosterIds = new Set(roster.data.map((m) => m.playerId));
-                copy.mutate({ detail, rosterIds, name: plan.name });
+                leaving(() => copy.mutate({ detail, rosterIds, name: plan.name }));
               }}
               type="button"
             >
               {t('Copy plan')}
             </button>
             <button
-              disabled={plan.isLive || live.isPending}
+              disabled={gone || plan.isLive || live.isPending}
               onClick={() => live.mutate(plan.planId)}
               type="button"
             >
@@ -146,7 +164,10 @@ export function PlanBar({
                 <span>{t('Delete this plan? It can be restored for 30 days.')}</span>
                 <button
                   disabled={remove.isPending}
-                  onClick={() => remove.mutate(plan.planId)}
+                  onClick={() => {
+                    onRemoving(plan.planId);
+                    remove.mutate(plan.planId);
+                  }}
                   type="button"
                 >
                   {t('Delete')}
@@ -156,7 +177,7 @@ export function PlanBar({
                 </button>
               </>
             ) : (
-              <button onClick={() => setDeleting(plan.planId)} type="button">
+              <button disabled={gone} onClick={() => setDeleting(plan.planId)} type="button">
                 {t('Delete plan')}
               </button>
             )}
@@ -206,13 +227,30 @@ export function PlanBar({
         <button
           disabled={seasonId === null || create.isPending}
           onClick={() => {
-            if (seasonId !== null) create.mutate(seasonId);
+            if (seasonId !== null) leaving(() => create.mutate(seasonId));
           }}
           type="button"
         >
           {create.isPending ? t('Creating…') : t('Start a new plan')}
         </button>
       </div>
+      {asked !== null && (
+        <div className="hive-picker">
+          <span>{t('Leave without saving? What you changed here will be lost.')}</span>
+          <button
+            onClick={() => {
+              setAsked(null);
+              asked();
+            }}
+            type="button"
+          >
+            {t('Discard changes')}
+          </button>
+          <button onClick={() => setAsked(null)} type="button">
+            {t('Cancel')}
+          </button>
+        </div>
+      )}
       {offered === null && (
         <p className="note">{t('Add the next season with its start date in Settings first.')}</p>
       )}
@@ -238,7 +276,11 @@ export function PlanBar({
                 {p.name}{' '}
                 <button
                   disabled={restore.isPending}
-                  onClick={() => restore.mutate(p.planId)}
+                  onClick={() => {
+                    // Restoring the open plan keeps its draft.
+                    if (p.planId === plan?.planId) restore.mutate(p.planId);
+                    else leaving(() => restore.mutate(p.planId));
+                  }}
                   type="button"
                 >
                   {t('Restore')}

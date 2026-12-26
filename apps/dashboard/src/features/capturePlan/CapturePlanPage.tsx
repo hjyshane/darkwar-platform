@@ -6,11 +6,13 @@ import { Tabs } from '../../components/ui/Tabs';
 import { useT } from '../../lib/i18n';
 import { isAllowed, usePermissions } from '../../lib/permissions';
 import { useSeasons } from '../../lib/seasons';
+import { useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import { PlanBar } from './PlanBar';
-import { usePlanDetail, usePlans } from './data';
-import { campLabel } from './labels';
+import { PlanEditor } from './PlanEditor';
+import { PlanSummary } from './PlanSummary';
+import { type CapturePlan, usePlanDetail, usePlans } from './data';
 import './capturePlan.css';
 
 type CaptureTab = 'plan' | 'groups' | 'mine';
@@ -27,10 +29,30 @@ export function CapturePlanPage() {
   // Null until somebody picks: permissions arrive after the first render.
   const [pickedTab, setPickedTab] = useState<CaptureTab | null>(null);
   const tab = pickedTab ?? (mayPlan ? 'plan' : 'mine');
+  const [unsaved, setUnsaved] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
+  // The open plan as the list last had it, to keep it on screen with its draft.
+  const [last, setLast] = useState<{ allianceId: string | null; plan: CapturePlan } | null>(null);
+  useLeaveGuard(unsaved, t('Leave without saving? What you changed here will be lost.'));
 
   const kept = (plans.data ?? []).filter((p) => p.deletedAt === null);
   const live = kept.find((p) => p.isLive) ?? null;
-  const plan = mayPlan ? (kept.find((p) => p.planId === chosen) ?? live ?? kept[0] ?? null) : live;
+  const found = kept.find((p) => p.planId === chosen);
+  const allianceId = active?.alliance_id ?? null;
+  // Somebody else deleted the open plan while it held unsaved edits.
+  const held =
+    mayPlan &&
+    unsaved &&
+    found === undefined &&
+    removing !== chosen &&
+    last?.allianceId === allianceId &&
+    last.plan.planId === chosen
+      ? last.plan
+      : null;
+  const plan = mayPlan ? (found ?? held ?? live ?? kept[0] ?? null) : live;
+  useEffect(() => {
+    if (found) setLast({ allianceId, plan: found });
+  }, [allianceId, found]);
   // Pin whatever plan is on screen, again after the pinned one is gone. Left
   // unpinned, a refetch that brings a newly live plan would swap an open editor
   // for another plan without a word. Whoever chooses a new plan re-reads the
@@ -74,18 +96,12 @@ export function CapturePlanPage() {
       if (detail.isPending) return <p className="empty loading">{t('Loading…')}</p>;
       return <p className="empty">{t('This plan is no longer there.')}</p>;
     }
-    const season = seasons.data?.find((s) => s.id === plan.seasonId);
     return (
-      <p className="capture-summary">
-        {[
-          plan.name,
-          season?.name,
-          campLabel(plan.camp, t),
-          t('Steps: {count}', { count: detail.data.draft.steps.length }),
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-      </p>
+      <PlanSummary
+        plan={plan}
+        seasons={seasons.data ?? []}
+        steps={detail.data.draft.steps.length}
+      />
     );
   };
 
@@ -100,10 +116,13 @@ export function CapturePlanPage() {
         {mayPlan && (
           <PlanBar
             detail={detail.data ?? null}
+            gone={held !== null}
             onChoose={setChosen}
+            onRemoving={setRemoving}
             plan={plan}
             plans={plans.data}
             seasons={seasons.data}
+            unsaved={unsaved}
           />
         )}
         <Tabs
@@ -116,7 +135,22 @@ export function CapturePlanPage() {
           onChange={setPickedTab}
           value={tab}
         />
-        {summary()}
+        {plan !== null && (
+          // Stays mounted behind My steps, so switching tabs loses no edit.
+          <div hidden={tab === 'mine'}>
+            <PlanEditor
+              deleted={held !== null}
+              key={plan.planId}
+              onDiscard={() => setChosen(null)}
+              onUnsaved={setUnsaved}
+              plan={plan}
+              readOnly={!mayPlan}
+              seasons={seasons.data}
+              tab={tab === 'groups' ? 'groups' : 'plan'}
+            />
+          </div>
+        )}
+        {(plan === null || tab === 'mine') && summary()}
       </>
     );
   };
