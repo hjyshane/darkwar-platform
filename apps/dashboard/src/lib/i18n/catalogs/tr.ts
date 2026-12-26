@@ -4011,6 +4011,7 @@ export const tr: Catalog = {
   'Move a day later': 'Bir gün sonraya al',
   'We take it': 'Biz alırız',
   '[capture] Look': 'Sadece bak',
+  '[capture] Groups': 'Gruplar',
   'We take it (day)': 'Biz alırız (gün)',
   'Pass open': 'Geçit açık',
   'Pass closed': 'Geçit kapalı',

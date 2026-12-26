@@ -4051,6 +4051,7 @@ export const it: Catalog = {
   'Move a day later': 'Posticipa di un giorno',
   'We take it': 'Lo prendiamo noi',
   '[capture] Look': 'Guarda',
+  '[capture] Groups': 'Gruppi',
   'We take it (day)': 'Lo prendiamo noi (giorno)',
   'Pass open': 'Passo aperto',
   'Pass closed': 'Passo chiuso',

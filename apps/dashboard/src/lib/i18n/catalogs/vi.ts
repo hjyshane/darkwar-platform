@@ -4002,6 +4002,7 @@ export const vi: Catalog = {
   'Move a day later': 'Muộn hơn một ngày',
   'We take it': 'Ta chiếm',
   '[capture] Look': 'Chỉ xem',
+  '[capture] Groups': 'Nhóm',
   'We take it (day)': 'Ta chiếm (ngày)',
   'Pass open': 'Cửa ải mở',
   'Pass closed': 'Cửa ải đóng',

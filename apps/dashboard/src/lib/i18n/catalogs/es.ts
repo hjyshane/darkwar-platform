@@ -4040,6 +4040,7 @@ export const es: Catalog = {
   'Move a day later': 'Retrasar un día',
   'We take it': 'Lo tomamos nosotros',
   '[capture] Look': 'Mirar',
+  '[capture] Groups': 'Grupos',
   'We take it (day)': 'Lo tomamos nosotros (día)',
   'Pass open': 'Paso abierto',
   'Pass closed': 'Paso cerrado',

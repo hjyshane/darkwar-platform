@@ -3982,6 +3982,7 @@ export const ko: Catalog = {
   'Move a day later': '하루 뒤로',
   'We take it': '우리가 점령',
   '[capture] Look': '보기만',
+  '[capture] Groups': '조',
   'We take it (day)': '우리가 점령 (일차)',
   'Pass open': '관문 열림',
   'Pass closed': '관문 닫힘',

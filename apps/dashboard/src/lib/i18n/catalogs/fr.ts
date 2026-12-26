@@ -4061,6 +4061,7 @@ export const fr: Catalog = {
   'Move a day later': "Reculer d'un jour",
   'We take it': 'Nous le prenons',
   '[capture] Look': 'Regarder',
+  '[capture] Groups': 'Groupes',
   'We take it (day)': 'Nous le prenons (jour)',
   'Pass open': 'Passe ouverte',
   'Pass closed': 'Passe fermée',

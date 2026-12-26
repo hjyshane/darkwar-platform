@@ -3893,6 +3893,7 @@ export const zh: Catalog = {
   'Move a day later': '推后一天',
   'We take it': '我方占领',
   '[capture] Look': '仅查看',
+  '[capture] Groups': '组',
   'We take it (day)': '我方占领（天数）',
   'Pass open': '关隘开放',
   'Pass closed': '关隘关闭',

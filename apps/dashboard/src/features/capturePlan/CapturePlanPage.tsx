@@ -140,7 +140,7 @@ export function CapturePlanPage() {
         <Tabs
           items={[
             { id: 'plan', label: t('Plan') },
-            { id: 'groups', label: t('Groups') },
+            { id: 'groups', label: t('[capture] Groups') },
             { id: 'mine', label: t('My steps') },
           ]}
           label={t('Capture plan sections')}
