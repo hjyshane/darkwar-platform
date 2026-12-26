@@ -11,6 +11,7 @@ const mock = vi.hoisted(() => ({
   plans: [] as unknown[],
   detail: null as unknown,
   savePlan: vi.fn(),
+  starters: [] as unknown[],
 }));
 
 vi.mock('../../lib/supabase', () => ({ supabase: {} }));
@@ -41,10 +42,7 @@ vi.mock('./bgbPlanData', () => ({
   useStarters: () => ({
     data: {
       readAt: '2026-11-16T13:00:00Z',
-      starters: [
-        { playerId: 'p1', name: 'Ann', power: 9 },
-        { playerId: 'p2', name: 'Ben', power: 8 },
-      ],
+      starters: mock.starters,
     },
     isPending: false,
     error: null,
@@ -72,11 +70,13 @@ const livePlan = {
 
 function show() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const tree = () => (
     <QueryClientProvider client={client}>
       <BgbPlanPanel />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const view = render(tree());
+  return { ...view, again: () => view.rerender(tree()) };
 }
 
 beforeEach(() => {
@@ -84,6 +84,10 @@ beforeEach(() => {
   mock.role = 'member';
   mock.playerId = 'p1';
   mock.plans = [livePlan];
+  mock.starters = [
+    { playerId: 'p1', name: 'Ann', power: 9 },
+    { playerId: 'p2', name: 'Ben', power: 8 },
+  ];
   mock.detail = {
     version: 3,
     assignments: [
@@ -125,5 +129,41 @@ describe('BgbPlanPanel', () => {
         { objective_key: 'oil-2', player_id: 'p2', role: '', ordinal: 1 },
       ],
     });
+  });
+});
+
+describe('BgbPlanPanel with unsaved edits', () => {
+  /** Whether closing the tab, leaving the page or switching the alliance asks. */
+  const leavingAsks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+
+  it('asks before they are left, and not before there are any', () => {
+    mock.role = 'officer';
+    show();
+    expect(leavingAsks()).toBe(false);
+    fireEvent.change(screen.getByLabelText('Objective for Ben'), { target: { value: 'oil-2' } });
+    expect(leavingAsks()).toBe(true);
+    fireEvent.change(screen.getByLabelText('Objective for Ben'), { target: { value: 'factory' } });
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it('does not ask over somebody who only dropped off the signup list', () => {
+    mock.role = 'officer';
+    mock.detail = {
+      version: 3,
+      assignments: [
+        { playerId: 'gone', playerName: 'Cid', objectiveKey: 'oil-2', role: '', ordinal: 0 },
+      ],
+    };
+    show();
+    expect(screen.getByRole('button', { name: 'Save plan' })).toBeTruthy();
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it('does not ask over a starter who drops off while the untouched plan is open', () => {
+    mock.role = 'officer';
+    const { again } = show();
+    mock.starters = mock.starters.slice(0, 1);
+    again();
+    expect(leavingAsks()).toBe(false);
   });
 });

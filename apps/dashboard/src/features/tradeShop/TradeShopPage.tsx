@@ -23,6 +23,7 @@ import {
 } from '../../lib/tableControls';
 import { TILE_H, TILE_W } from '../../lib/tileShape';
 import { SERVER_ZONE, zonedDayKey } from '../../lib/timezone';
+import { useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import { PlanDeletedError, StaleSaveError, draftStatus } from '../hive/hiveSafety';
@@ -786,6 +787,7 @@ function DraftEditor({
   // The open team, clamped: removing a team moves the rest up.
   const shown = Math.max(0, Math.min(picked, draft.teams.length - 1));
   const unsaved = isUnsaved(draft, base.draft);
+  useLeaveGuard(unsaved, t('Leave without saving? What you changed here will be lost.'));
   const status = draftStatus({ unsaved, baseVersion: base.version, boardVersion: latestVersion });
   useEffect(() => {
     if (status === 'behind') onAdopt();

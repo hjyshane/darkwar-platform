@@ -4,6 +4,7 @@ import { Tabs } from '../../components/ui/Tabs';
 import { formatAge } from '../../lib/freshness';
 import { rich, useT } from '../../lib/i18n';
 import { isAllowed, usePermissions } from '../../lib/permissions';
+import { useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import { PlanDeletedError, StaleSaveError, draftStatus } from '../hive/hiveSafety';
@@ -356,11 +357,19 @@ function DraftEditor({
   const t = useT();
   const queryClient = useQueryClient();
   const initial = draftFrom(base.assignments, starters, t);
-  const [draft, setDraft] = useState<Draft>(initial.draft);
+  // As it was opened: `initial` moves when the signup list is read again.
+  const [opened] = useState<Draft>(initial.draft);
+  const [draft, setDraft] = useState<Draft>(opened);
   const [flipped, setFlipped] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [copied, setCopied] = useState(false);
   const unsaved = isUnsaved(draft, initial.draft) || initial.dropped.length > 0;
+  // Only what somebody changed by hand: a starter who dropped off the signup
+  // list is dropped again the next time the plan is opened.
+  useLeaveGuard(
+    isUnsaved(draft, opened),
+    t('Leave without saving? What you changed here will be lost.'),
+  );
 
   const status = draftStatus({ unsaved, baseVersion: base.version, boardVersion: latestVersion });
   // Somebody else saved and nothing here is unsaved: take theirs quietly.

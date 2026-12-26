@@ -2807,6 +2807,8 @@ export const tr: Catalog = {
   'Notice categories': 'Duyuru kategorileri',
   'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
     "Kalıcı bir duyuru için tarihleri boş bırak. Saatler UTC'dir; oyun haftasının sıfırlandığı saatle aynı.",
+  'Not saved: this post was deleted, or it belongs to an alliance you are not viewing. Your text is still here.':
+    'Kaydedilmedi: Bu gönderi silinmiş ya da şu anda görüntülemediğin bir ittifaka ait. Metnin hâlâ burada.',
   'Leave without saving? What you changed here will be lost.':
     'Kaydetmeden çıkılsın mı? Burada yaptığın değişiklikler kaybolacak.',
   'Move down': 'Aşağı taşı',

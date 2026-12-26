@@ -2797,6 +2797,8 @@ export const vi: Catalog = {
   'Notice categories': 'Danh mục thông báo',
   'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
     'Để trống ngày cho thông báo cố định. Giờ tính theo UTC, cùng đồng hồ với lúc tuần game được đặt lại.',
+  'Not saved: this post was deleted, or it belongs to an alliance you are not viewing. Your text is still here.':
+    'Chưa lưu: bài viết này đã bị xóa hoặc thuộc về một liên minh bạn không đang xem. Nội dung của bạn vẫn còn ở đây.',
   'Leave without saving? What you changed here will be lost.':
     'Rời đi mà không lưu? Những gì bạn đã thay đổi ở đây sẽ mất.',
   'Move down': 'Chuyển xuống',

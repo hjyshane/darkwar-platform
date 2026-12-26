@@ -2781,6 +2781,8 @@ export const ko: Catalog = {
   'Notice categories': '공지 카테고리',
   'Leave the dates empty for a standing notice. Times are UTC, the same clock the game week resets on.':
     '상시 공지라면 날짜를 비워 두세요. 시간은 게임 주간 리셋과 같은 UTC 기준이에요.',
+  'Not saved: this post was deleted, or it belongs to an alliance you are not viewing. Your text is still here.':
+    '저장되지 않았어요. 삭제된 글이거나 지금 보고 있는 연맹의 글이 아니에요. 쓴 내용은 여기 그대로 있어요.',
   'Leave without saving? What you changed here will be lost.':
     '저장하지 않고 나갈까요? 여기서 바꾼 내용은 사라져요.',
   'Move down': '아래로',
