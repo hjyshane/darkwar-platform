@@ -1,4 +1,4 @@
--- 0443: the end time a map tile carries is said to nobody. The detectors that went by it
+-- 0444: the end time a map tile carries is said to nobody. The detectors that went by it
 -- are gone from the database and from the ticks; what is left tells a loss that was seen.
 -- The kept ones are tested where they were: 367, 398, 412, 418, 423, 426.
 begin;

@@ -34,7 +34,7 @@ export interface AtlasBase {
   alliance: number;
   seenAt: Date;
   name: string | null;
-  /** The end the map tile carries, which is days later than the real one (0443):
+  /** The end the map tile carries, which is days later than the real one (0444):
    * only for `isShielded`, never for a time to show. Null when never shielded. */
   shieldEnd: Date | null;
   /** The skin it wore at the sighting (0428); null is the plain HQ tower. */
@@ -130,7 +130,7 @@ export function isStale(base: Pick<AtlasBase, 'seenAt'>, now: Date): boolean {
 }
 
 /** Shielded when it was seen, which is all the map says: how long a shield has
- * left cannot be known (0443), so show this with the age of the sighting. */
+ * left cannot be known (0444), so show this with the age of the sighting. */
 export function isShielded(base: Pick<AtlasBase, 'shieldEnd' | 'seenAt'>): boolean {
   return base.shieldEnd !== null && base.shieldEnd.getTime() > base.seenAt.getTime();
 }

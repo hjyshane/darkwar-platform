@@ -50,7 +50,7 @@ and the roster's own `hq_level`.
              2026-12-26 against the real end the game sends each account about
              itself: 8 of 8 shields were late, by 38 to 161 hours, each by a
              different amount, and no rule was found to undo it. Compare it
-             with the capture time only, never with the clock (0443).
+             with the capture time only, never with the clock (0444).
              What follows is how it read before; the 21.6h to 212.9h spread
              of 2026-11-18 was probably this already.
              Confirmed 2026-10-08 against a screen

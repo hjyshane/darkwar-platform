@@ -1,4 +1,4 @@
--- 0426, 0443: an alarm on one enemy base's shield. It rings once, on any day, when a later
+-- 0426, 0444: an alarm on one enemy base's shield. It rings once, on any day, when a later
 -- scan has seen the base without it; never from the end the map carries.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -92,7 +92,7 @@ select is((select count(*)::int from internal.kill_day_shield_alarms), 0, 'the a
 select is(internal.detect_kill_day_alarms(now()), 0, 'and rang once');
 
 -- A shield the map has outlasting the kill day is as good as any other. A page from
--- before 0443 still sends its third answer.
+-- before 0444 still sends its third answer.
 set local role authenticated;
 select pg_temp.act_as(1);
 select is(public.set_kill_day_alarm(pg_temp.uid(4), true), 'on', 'none is refused for lasting too long');

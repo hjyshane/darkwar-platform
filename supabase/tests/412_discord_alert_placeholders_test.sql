@@ -61,7 +61,7 @@ select ok(
 select is(
   (select placeholders from internal.discord_message_catalog() where event = 'shield_alert'),
   array['title', 'body', 'name', 'status', 'coords', 'seen'],
-  'shield_alert offers no end time (0443)');
+  'shield_alert offers no end time (0444)');
 
 select is(
   (select placeholders from internal.discord_message_catalog() where event = 'departures'),
@@ -87,7 +87,7 @@ select is(
                    || 'Seen <t:1797847200:R>.',
     'color', 255),
   'a template fills from the detector''s values, the name escaped as the body escapes it; an '
-  'end asked for before 0443 is blank, not {ends_in}');
+  'end asked for before 0444 is blank, not {ends_in}');
 
 select is(
   public.discord_payload(pg_temp.row_('member_attacked', 'Under attack — Ann', 'sender text',

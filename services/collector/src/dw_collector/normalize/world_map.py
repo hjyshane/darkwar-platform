@@ -375,7 +375,7 @@ def normalize(observation: Observation) -> list[NormalizedRow]:
                     "hq_level": city.hq_level,
                     # Epoch SECONDS; in the past once the shield is down, absent when
                     # the base was never shielded. NOT when the shield really ends:
-                    # only `> captured_at`, "up when seen", is true (0443).
+                    # only `> captured_at`, "up when seen", is true (0444).
                     "shield_end_at": _shield_end(city.shield_end),
                     # The client's `decoration` id; null is the plain HQ tower. Its
                     # end is null for a skin that never does.

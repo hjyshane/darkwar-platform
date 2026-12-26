@@ -192,7 +192,7 @@ select is(internal.detect_push_attacks('2026-12-08T12:01:00Z'), 1, 'a Tuesday at
 
 -- ------------------------------------------------------------------ shields
 
--- An end inside the kill day is not a time anybody is told (0443).
+-- An end inside the kill day is not a time anybody is told (0444).
 select pg_temp.seen(9418000000000004, '2026-12-05T00:00:00Z', '2026-12-05T02:10:00Z');
 select is(internal.detect_push_shield_down('2026-12-05T02:11:00Z'), 0,
   'a shield whose end on the map has passed is not down until it is seen down');

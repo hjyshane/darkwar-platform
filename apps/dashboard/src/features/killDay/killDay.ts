@@ -47,7 +47,7 @@ export interface EnemyBase {
   code: string | null;
   power: number | null;
   seenAt: Date;
-  /** What the map tile carries, not the real end (0443): only for `isShielded`. */
+  /** What the map tile carries, not the real end (0444): only for `isShielded`. */
   shieldEnd: Date | null;
   /** First seen without the shield it had. */
   openSince: Date | null;
@@ -416,7 +416,7 @@ export async function setAlarm(gameUid: string, on: boolean): Promise<AlarmAnswe
   const { data, error } = await supabase.rpc('set_kill_day_alarm', {
     p_game_uid: gameUid,
     p_on: on,
-    // Before 0443 the database refused a shield that outlasts the kill day without this.
+    // Before 0444 the database refused a shield that outlasts the kill day without this.
     p_late: true,
   });
   if (error) throw new Error(error.message);

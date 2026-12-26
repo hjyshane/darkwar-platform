@@ -193,7 +193,7 @@ reset role;
 
 select is(internal.kill_day_track(now() - interval '12 min'), 6, 'the first look records each base');
 select is(internal.detect_kill_day_pushes(now() - interval '12 min'), 0,
-  'and tells nothing: an end six minutes off on the map is no time to go by (0443)');
+  'and tells nothing: an end six minutes off on the map is no time to go by (0444)');
 
 select pg_temp.city(1, 566, interval '-5 min', 100, interval '8 min');
 select pg_temp.city(2, 566, interval '-5 min', 200, interval '-7 min');   -- broken

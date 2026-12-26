@@ -19,7 +19,7 @@ export interface ShieldAlertRow {
 }
 
 /** How the base looked the last time the map saw it, and how long ago that was.
- * When a shield ends cannot be known (0443). */
+ * When a shield ends cannot be known (0444). */
 export function shieldLine(row: ShieldAlertRow, now: Date, t: Translate = english): string {
   if (row.seen_at === null) {
     return t('Not seen on the map yet');

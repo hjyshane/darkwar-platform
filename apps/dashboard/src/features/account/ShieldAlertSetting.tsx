@@ -26,7 +26,7 @@ async function fetchDiscordIdentity(): Promise<{ linked: boolean; name: string |
 /** Your own characters' shield alerts (0367).
  *
  * On the kill day, when your base is seen without the shield it had, the alliance
- * channel picked for these mentions you (0398; nothing before a shield ends, 0443).
+ * channel picked for these mentions you (0398; nothing before a shield ends, 0444).
  * The mention needs the Discord account Discord itself proved is yours: signing
  * in with Discord gives it, and so does "Connect Discord" (Supabase identity
  * linking, which the owner turns on in the Auth settings). Nobody types an id

@@ -1,6 +1,6 @@
 -- 0367: a member's own shield alert: the setting, whom it mentions and the test
 -- message. Only their own character, only with a Discord id Discord proved, only while a
--- roster of ours holds it. The alerts before a shield's end are gone (0443); the one that
+-- roster of ours holds it. The alerts before a shield's end are gone (0444); the one that
 -- is left, "seen without it", is 398's.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -232,7 +232,7 @@ reset role;
 select internal.alerts_tick();
 select is(
   (select count(*)::int from public.notification_outbox where event = 'shield_alert'), 0,
-  'the minute''s tick says nothing before a shield''s end, nor at it (0443)');
+  'the minute''s tick says nothing before a shield''s end, nor at it (0444)');
 insert into public.notification_outbox
   (channel, event, idempotency_key, title, body, ping_user_id, player_id, alarm_step)
 values ('t367', 'shield_alert', 'test:367:down', 'Shield down — Ended', 'x',

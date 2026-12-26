@@ -207,7 +207,7 @@ select is(
     || ':R>, on the kill day.' || chr(10)
     || 'Base: #580 X:426 Y:434' || chr(10)
     || 'If you dropped it yourself by attacking, ignore this.',
-  'when it was first seen open; not the end its tile had carried (0443)');
+  'when it was first seen open; not the end its tile had carried (0444)');
 select is(
   (select o.vars from public.notification_outbox o
     where o.player_id = '00000000-0000-4000-8000-000000398b01'),
@@ -216,7 +216,7 @@ select is(
     'ends_in', null, 'ends_at', null,
     'coords', '#580 X:426 Y:434',
     'seen', '<t:' || pg_temp.epoch(pg_temp.t0() - interval '5 minutes') || ':R>'),
-  'its parts for a template: down, first seen open, and no end (0412, 0443)');
+  'its parts for a template: down, first seen open, and no end (0412, 0444)');
 select ok(
   (select o.body like '%seen without its shield <t:'
                        || pg_temp.epoch(pg_temp.t0() - interval '10 minutes') || ':R>%'

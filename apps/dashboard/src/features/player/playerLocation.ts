@@ -98,7 +98,7 @@ export function formatCoordinate(at: PlayerLocation): string {
 }
 
 /** Whether the base was shielded when it was seen: all a sighting says. The end the
- * map carries is days later than the real one, so it is no time to show (0443). */
+ * map carries is days later than the real one, so it is no time to show (0444). */
 export function shieldedWhenSeen(shieldEndAt: string | null, seenAt: string): boolean {
   return shieldEndAt !== null && new Date(shieldEndAt) > new Date(seenAt);
 }

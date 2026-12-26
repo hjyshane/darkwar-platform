@@ -1,4 +1,4 @@
--- 0443: no_shield_countdown - nothing is said from a shield's end time any more.
+-- 0444: no_shield_countdown - nothing is said from a shield's end time any more.
 --
 -- WHY. shield_end_at (0262) is the end the map tile carries, and it is not the end.
 -- At login the game tells an account its own real one; against that, all eight shields
@@ -384,15 +384,15 @@ end;
 $$;
 
 comment on column public.kill_day_watches.told_ending_at is
-  'Not written since 0443: the ten minutes'' warning it was for is gone.';
+  'Not written since 0444: the ten minutes'' warning it was for is gone.';
 
 -- ------------------------------------------------------- the one-base alarm
 
 comment on table internal.kill_day_shield_alarms is
   'Alarms members set for one enemy base being seen without its shield. Gone once it rang, '
-  'or after eight days (0426, 0443).';
+  'or after eight days (0426, 0444).';
 comment on column internal.kill_day_shield_alarms.told_ending_at is
-  'Not written since 0443.';
+  'Not written since 0444.';
 
 -- 0426's. A shield is one that was up when the base was seen, however long ago; how long
 -- it lasts is not known, so nothing is refused for lasting too long. p_late is ignored.
@@ -439,7 +439,7 @@ $$;
 
 comment on function public.set_kill_day_alarm(text, boolean, boolean) is
   'Sets or clears an alarm for an enemy base being seen without its shield: on, off, no_shield, '
-  'full or not_there (0426, 0443).';
+  'full or not_there (0426, 0444).';
 
 -- Rings once, when a later scan has seen the base without its shield: at once when the
 -- tile says the shield is over, at the second in a row when the field is only missing.
@@ -497,8 +497,8 @@ end;
 $$;
 
 comment on column public.shield_alerts.steps is
-  'Minutes before the shield''s end. Read by nothing since 0443: the end is not known.';
+  'Minutes before the shield''s end. Read by nothing since 0444: the end is not known.';
 comment on column public.world_city_snapshots.shield_end_at is
   'The shield end the map tile carries. NOT the real end, which is not known: later than it by '
-  'days (0443). Good only for "up when seen" (shield_end_at > captured_at) and to tell one '
+  'days (0444). Good only for "up when seen" (shield_end_at > captured_at) and to tell one '
   'shield from the next.';
