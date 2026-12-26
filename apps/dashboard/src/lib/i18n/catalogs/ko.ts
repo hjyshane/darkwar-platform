@@ -2572,6 +2572,8 @@ export const ko: Catalog = {
     '게임으로 만든 계정: 항상 게임으로 로그인해요.',
   'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
     '주 캐릭터는 기프트 센터 키를 연결하거나 간부가 승인하면 저절로 켜져요. 그전에는 여기서 직접 켜세요. 한 번 끄면 꺼진 채로 있어요.',
+  'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
+    '이 링크로는 여기서 로그인할 수 없어요. 링크는 요청한 브라우저에서 한 번만 쓸 수 있어요. 이메일 확인 링크였다면 확인은 끝났으니 아래에서 로그인하세요.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     '간부와 관리자는 주 캐릭터를 포함해 모든 캐릭터가 꺼져 있고, 여기서 직접 켜야 해요.',
   'This account was made with the game: sign in with the game to open it.':

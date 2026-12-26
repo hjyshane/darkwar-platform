@@ -2586,6 +2586,8 @@ export const vi: Catalog = {
     'Tạo bằng trò chơi: luôn đăng nhập bằng trò chơi.',
   'Your main character turns on by itself once you link its Gift Center key or an officer approves it; until then, turn it on here. Turned off, it stays off.':
     'Nhân vật chính tự bật khi bạn liên kết khóa Gift Center của nó hoặc một sĩ quan phê duyệt; trước đó, hãy bật tại đây. Đã tắt thì vẫn tắt.',
+  'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
+    'Liên kết đó không thể đăng nhập cho bạn ở đây. Nó chỉ dùng được một lần, trong trình duyệt mà bạn đã yêu cầu. Nếu bạn đang xác nhận email thì đã xong: hãy đăng nhập bên dưới.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     'Với sĩ quan và quản trị viên, mọi nhân vật đều tắt, kể cả nhân vật chính, cho đến khi bạn bật tại đây.',
   'This account was made with the game: sign in with the game to open it.':
