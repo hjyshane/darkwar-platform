@@ -1,6 +1,6 @@
 """Copy the tables no capture can bring back to another drive, as one zip.
 
-Which tables those are is the database's answer (`backup_tables()`, 0449). A
+Which tables those are is the database's answer (`backup_tables()`, 0450). A
 table is one line of JSON in the zip, as the database wrote it: parsing and
 rewriting would round the numbers. `manifest.json` holds the row counts.
 `scripts/pgtap/restore_backup.py` loads a backup into a throwaway database and
@@ -31,7 +31,6 @@ class BackupError(RuntimeError):
 class BackupReport:
     path: Path
     tables: dict[str, int] = field(default_factory=dict)
-    removed: list[str] = field(default_factory=list)
 
 
 def _call(client: httpx.Client, function: str, body: dict[str, str]) -> str:
@@ -42,14 +41,12 @@ def _call(client: httpx.Client, function: str, body: dict[str, str]) -> str:
 
 
 def backup_tables(
-    client: httpx.Client, target_dir: Path, *, keep: int = 8, now: datetime | None = None
+    client: httpx.Client, target_dir: Path, *, now: datetime | None = None
 ) -> BackupReport:
-    """Write `backup-<today>.zip`, read it back, then drop all but the newest `keep`."""
+    """Write `backup-<today>.zip` and read it back. Earlier backups are not touched."""
     if not target_dir.is_dir():
         # Never created here: with the drive unplugged that would fill C: instead.
         raise FileNotFoundError(f"backup directory is missing: {target_dir}")
-    if keep < 1:
-        raise ValueError("keep at least one backup")
     taken_at = now or datetime.now(tz=UTC)
     tables = json.loads(_call(client, "backup_tables", {}))
     if not tables:
@@ -88,9 +85,16 @@ def backup_tables(
         raise BackupError(str(exc)) from exc
     finally:
         part.unlink(missing_ok=True)
+    return report
 
+
+def prune_backups(target_dir: Path, keep: int) -> list[str]:
+    """Delete all but the newest `keep`. Apart from the backup itself, so that it
+    can wait until the new one has been restored: otherwise backups that do not
+    restore would push out the last one that did."""
+    if keep < 1:
+        raise ValueError("keep at least one backup")
     ours = sorted(p for p in target_dir.iterdir() if _NAME.fullmatch(p.name))
     for old in ours[:-keep]:
         old.unlink()
-        report.removed.append(old.name)
-    return report
+    return [old.name for old in ours[:-keep]]

@@ -12,7 +12,7 @@ import pytest
 from typer.testing import CliRunner
 
 from dw_collector.cli import app
-from dw_collector.storage.table_backup import BackupError, backup_tables
+from dw_collector.storage.table_backup import BackupError, backup_tables, prune_backups
 
 NOW = datetime(2026, 12, 27, 11, tzinfo=UTC)
 #: As json_agg writes it: a line break between rows, and one escaped in a value.
@@ -45,8 +45,10 @@ def test_only_the_newest_backups_stay(tmp_path: Path) -> None:
         (tmp_path / f"backup-2026-12-{day}.zip").write_bytes(b"old")
     (tmp_path / "journal-2026-12-10.db").write_bytes(b"not ours")
 
-    backup_tables(_client({"guides": GUIDES}), tmp_path, keep=3, now=NOW)
+    backup_tables(_client({"guides": GUIDES}), tmp_path, now=NOW)
+    assert len(list(tmp_path.iterdir())) == 12  # nothing goes before the new one is proved
 
+    assert len(prune_backups(tmp_path, 3)) == 8
     assert sorted(p.name for p in tmp_path.iterdir()) == [
         "backup-2026-12-18.zip",
         "backup-2026-12-19.zip",
@@ -72,7 +74,7 @@ def test_a_failure_leaves_the_earlier_backups(
     earlier.write_bytes(b"good")
 
     with pytest.raises((BackupError, httpx.HTTPError, ValueError)):
-        backup_tables(_client(tables, status), tmp_path, keep=1, now=NOW)
+        backup_tables(_client(tables, status), tmp_path, now=NOW)
     assert [p.name for p in tmp_path.iterdir()] == [earlier.name]
 
 

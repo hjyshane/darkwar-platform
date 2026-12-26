@@ -21,7 +21,7 @@ from pathlib import Path
 import run as harness
 
 COLUMNS = """select string_agg(quote_ident(attname), ',' order by attnum)
-  from pg_attribute where attrelid = 'public.{0}'::regclass and attnum > 0
+  from pg_attribute where attrelid = '{0}'::regclass and attnum > 0
    and not attisdropped and attgenerated = ''"""
 
 ORPHANS = """do $$
@@ -35,8 +35,8 @@ begin
       cross join lateral unnest(c.conkey, c.confkey) k(child_col, parent_col)
       join pg_attribute ca on ca.attrelid = c.conrelid and ca.attnum = k.child_col
       join pg_attribute pa on pa.attrelid = c.confrelid and pa.attnum = k.parent_col
-      join saved s on c.conrelid = ('public.' || quote_ident(s.name))::regclass
-     where c.contype = 'f' and c.connamespace = 'public'::regnamespace
+      join saved s on c.conrelid = s.name::regclass
+     where c.contype = 'f' and c.connamespace in ('public'::regnamespace, 'internal'::regnamespace)
        and c.confrelid::regclass::text not like 'auth.%'
      group by 1, 2, 3
   loop
@@ -79,11 +79,16 @@ def restore(backup: Path):
             return 1
 
         with zipfile.ZipFile(backup) as saved:
-            tables: dict[str, int] = json.loads(saved.read("manifest.json"))["tables"]
+            named: dict[str, int] = json.loads(saved.read("manifest.json"))["tables"]
+            tables = {t if "." in t else f"public.{t}": n for t, n in named.items()}
             here = set(
                 run(
-                    [*db, "-c", "select relname from pg_class where relkind in ('r', 'p')"
-                     " and relnamespace = 'public'::regnamespace"]
+                    [
+                        *db,
+                        "-c",
+                        "select relnamespace::regnamespace || '.' || relname from pg_class"
+                        " where relkind in ('r', 'p')",
+                    ]
                 ).stdout.split()
             )
             unknown = sorted(set(tables) - here)
@@ -96,22 +101,24 @@ def restore(backup: Path):
                 "set timezone = 'UTC';",
                 "create temp table saved (name text);",
                 "create temp table result (name text, loaded bigint, changed bigint);",
-                f"truncate {', '.join(f'public.{t}' for t in tables)} cascade;",
+                f"truncate {', '.join(tables)} cascade;",
             ]
             for table in tables:
                 pages = work / f"{table}.copy"
-                pages.write_bytes(saved.read(f"{table}.json").replace(b"\\", b"\\\\"))
+                pages.write_bytes(
+                    saved.read(f"{table.removeprefix('public.')}.json").replace(b"\\", b"\\\\")
+                )
                 columns = run([*db, "-c", COLUMNS.format(table)]).stdout.strip()
                 script += [
                     "create temp table page (rows jsonb);",
                     f"\\copy page from '{pages.as_posix()}'",
-                    f"insert into public.{table} ({columns}) overriding system value"
+                    f"insert into {table} ({columns}) overriding system value"
                     f" select {columns} from page,"
-                    f" jsonb_populate_recordset(null::public.{table}, page.rows);",
+                    f" jsonb_populate_recordset(null::{table}, page.rows);",
                     f"insert into saved values ('{table}');",
-                    f"insert into result select '{table}', (select count(*) from public.{table}),"
+                    f"insert into result select '{table}', (select count(*) from {table}),"
                     " (select count(*) from (select jsonb_array_elements(rows) from page"
-                    f" except all select to_jsonb(t) from public.{table} t) x);",
+                    f" except all select to_jsonb(t) from {table} t) x);",
                     "drop table page;",
                 ]
         script += [ORPHANS, "select name || ' ' || loaded || ' ' || changed from result;"]

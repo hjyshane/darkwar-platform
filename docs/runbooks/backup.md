@@ -23,19 +23,22 @@
    외장 드라이브의 `backup-YYYY-MM-DD.zip`에 저장한다. 최근 8개만 남긴다. 이어서
    `restore_backup.py`가 그 zip을 일회용 PostgreSQL에 넣고 행 수와 값을 비교한다.
 
-등록은 드라이브가 있는 PC **한 대**에서, 관리자 PowerShell로 한다(0449가 운영에 적용된 뒤):
+등록은 드라이브가 있는 PC **한 대**에서, 관리자 PowerShell로 한다(0450가 운영에 적용된 뒤):
 
 ```powershell
 .\scripts\windows\register-weekly-backup.ps1 -TargetDir D:\DW_archive -PgBin <PostgreSQL 17의 bin>
 ```
 
-- 무엇을 담는지는 `public.backup_tables()`(0449)가 정한다. **새 표는 저절로 들어간다.** 스냅샷,
-  다시 만들 수 있는 표, 사용 기록은 빠진다.
+- 무엇을 담는지는 `public.backup_tables()`(0450)가 정한다. **새 표는 저절로 들어간다.** 스냅샷,
+  다시 만들 수 있는 표, 사용 기록은 빠진다. 스냅샷 중 임원이 손으로 넣은 행(`manual.*`)은 담는다.
+- `internal` 스키마는 함수에 이름을 적은 표만 담는다(Discord 연결, 게임 로그인 연결 등). 사람이 입력하는
+  표를 `internal`에 새로 만들면 `backup_tables()`에도 적는다.
+- **멤버끼리 주고받은 메시지는 담지 않는다.** 사적인 내용이라 드라이브에 사본을 두지 않는다.
 - **비밀값이 든 표는 담지 않는다:** `gift_player_keys`, `join_codes`, `notification_channels`.
   복구한 뒤 QR 로그인, 가입 코드, Discord 웹훅은 다시 만든다.
 - 계정 이메일(`auth.users`)도 담지 않는다. 새 프로젝트로 옮기면 사람들이 다시 가입하고,
   `app_users.display_name`을 보고 역할을 다시 준다.
-- 드라이브가 빠져 있거나 하나라도 못 읽으면 실패하고, 앞의 백업은 그대로 둔다.
+- 드라이브가 빠져 있거나 하나라도 못 읽으면 실패한다. 옛 백업은 새 백업이 복원까지 된 뒤에만 지운다.
 - 로그는 `C:\DW_data\logs\weekly-backup.log`. **실패해도 Discord 알림은 없다.** 작업의 마지막 결과가
   0이 아니면 실패다.
 - zip에는 멤버 이름과 게임 UID가 있다. 공유 드라이브에 올리지 않는다.

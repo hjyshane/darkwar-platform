@@ -2,7 +2,8 @@
 #
 # ASCII only: Windows PowerShell 5.1 reads a .ps1 without a BOM as ANSI.
 #
-#   DarkWar-WeeklyBackup   backup-tables, then restore_backup.py   Sunday 06:10
+#   DarkWar-WeeklyBackup   Sunday 06:10
+#     backup-tables, restore_backup.py, and only if both went well prune-backups
 #
 # One PC is enough: the one that has the drive.
 #
@@ -53,7 +54,7 @@ $body = @(
     ('echo [%date% %time%] backup-tables >> "' + $log + '"')
     ('cd /d "' + $collector + '"')
     ('"' + $uv + '" run --no-sync dw-collector backup-tables --target-dir "' + $TargetDir +
-        '" --keep ' + $Keep + $to)
+        '"' + $to)
     'if errorlevel 1 exit /b 1'
 )
 if ($PgBin) {
@@ -62,6 +63,10 @@ if ($PgBin) {
         '\scripts\pgtap\restore_backup.py" "' + $TargetDir + '"' + $to
     $body += 'if errorlevel 1 exit /b 1'
 }
+# Last: backups that do not restore must not push out the ones that did.
+$body += '"' + $uv + '" run --no-sync dw-collector prune-backups --target-dir "' + $TargetDir +
+    '" --keep ' + $Keep + $to
+$body += 'exit /b %ERRORLEVEL%'
 [IO.File]::WriteAllLines($script, $body, [Text.UTF8Encoding]::new($false))
 
 # StartWhenAvailable: a Sunday the PC was off is made up when it is back.

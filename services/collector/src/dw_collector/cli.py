@@ -35,7 +35,7 @@ from dw_collector.request_log import with_request
 from dw_collector.storage.archive import archive_journal
 from dw_collector.storage.capture_archive import MIN_KEEP_HOURS, archive_captures
 from dw_collector.storage.journal import Journal, is_locked
-from dw_collector.storage.table_backup import backup_tables
+from dw_collector.storage.table_backup import backup_tables, prune_backups
 from dw_collector.sync.worker import DrainStats, SyncConfig, SyncWorker
 
 app = typer.Typer(no_args_is_help=True)
@@ -562,15 +562,14 @@ def archive_captures_command(
 @app.command("backup-tables")
 def backup_tables_command(
     target_dir: Annotated[Path, typer.Option(help="existing directory on another drive")],
-    keep: Annotated[int, typer.Option(min=1, help="how many backups stay")] = 8,
     url: Annotated[str | None, typer.Option(envvar="SUPABASE_URL")] = None,
     secret_key: Annotated[str | None, typer.Option(envvar="SUPABASE_SECRET_KEY")] = None,
 ) -> None:
     """Copy what people typed in (roles, ranks, guides, settings) to another drive.
 
-    One zip a day, read back before older ones go. No sign-in keys, join codes or
-    webhook addresses. Exits 1 with the earlier backups untouched when anything
-    is missing.
+    One zip a day, read back. No sign-in keys, join codes, webhook addresses or
+    messages. Exits 1 when anything is missing. Earlier backups stay until
+    `prune-backups`.
     """
     if not url or not secret_key:
         typer.echo("SUPABASE_URL and SUPABASE_SECRET_KEY are required", err=True)
@@ -578,7 +577,7 @@ def backup_tables_command(
     headers = {"apikey": secret_key, "Authorization": f"Bearer {secret_key}"}
     try:
         with httpx.Client(base_url=url.rstrip("/"), headers=headers, timeout=60.0) as client:
-            report = backup_tables(client, target_dir, keep=keep)
+            report = backup_tables(client, target_dir)
     except (OSError, RuntimeError, ValueError, httpx.HTTPError) as exc:
         typer.echo(f"FAILED: {type(exc).__name__}: {exc}", err=True)
         raise typer.Exit(1) from exc
@@ -586,7 +585,15 @@ def backup_tables_command(
         f"saved {report.path}: {len(report.tables)} tables, {sum(report.tables.values())} rows,"
         f" {report.path.stat().st_size / 1024**2:.1f} MB"
     )
-    for name in report.removed:
+
+
+@app.command("prune-backups")
+def prune_backups_command(
+    target_dir: Annotated[Path, typer.Option(exists=True, file_okay=False)],
+    keep: Annotated[int, typer.Option(min=1, help="how many backups stay")] = 8,
+) -> None:
+    """Delete all but the newest backups. Run it once the newest has been restored."""
+    for name in prune_backups(target_dir, keep):
         typer.echo(f"removed {name}")
 
 
