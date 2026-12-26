@@ -3379,6 +3379,9 @@ export const tr: Catalog = {
   'Phone tunnel address': 'Telefon tüneli adresi',
   'Database disk': 'Veritabanı diski',
   'Database job failed': 'Veritabanı görevi başarısız',
+  'Automation stopped': 'Otomasyon durdu',
+  'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
+    'Bir toplayıcının bilgisayarındaki otomasyon yarım saattir oyun penceresine ulaşamıyor, bu yüzden kendiliğinden yaptığı hiçbir şey yapılmıyor. Genellikle BlueStacks penceresi kapalıdır. Sürdüğü sürece her toplayıcı için günde bir mesaj.',
   'Refused rows': 'Reddedilen satırlar',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     'Veritabanındaki zamanlanmış bir görev ya da bir uyarı algılayıcısı son çalışmasında başarısız oldu. On dakikada bir denetlenir, her biri için günde bir mesaj gönderilir. Bu olmadan bir görev haftalarca başarısız olabilir ve sitede hiçbir şey görünmez.',

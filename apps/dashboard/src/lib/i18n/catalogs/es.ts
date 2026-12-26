@@ -3402,6 +3402,9 @@ export const es: Catalog = {
   'Phone tunnel address': 'Dirección del túnel del móvil',
   'Database disk': 'Disco de la base de datos',
   'Database job failed': 'Falló una tarea de la base de datos',
+  'Automation stopped': 'Automatización detenida',
+  'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
+    'La automatización del PC de un recolector lleva media hora sin alcanzar su ventana del juego, así que no se está haciendo nada de lo automático. Normalmente la ventana de BlueStacks está cerrada. Un mensaje al día por recolector mientras dure.',
   'Refused rows': 'Filas rechazadas',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     'Una tarea programada de la base de datos, o un detector de alertas, falló en su última ejecución. Se comprueba cada diez minutos, un mensaje al día por cada una. Sin esto, una tarea puede fallar durante semanas sin que el sitio lo muestre.',
