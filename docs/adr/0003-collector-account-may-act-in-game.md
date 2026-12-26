@@ -54,6 +54,7 @@ a reviewed change to the list and to the table below, with no new ADR needed.
 | `workshop_gear_claim` | 2026-12-25 | Screen automation; one press on the hero's face over the Modding Workshop, a free daily ability that gives gears. Nothing in the gears' "Get More" list is used | Once a day |
 | `vehicle_free_upgrade` | 2026-12-25 | Screen automation; one press on the vehicle's button in the Modding Workshop, only while it says Free and is green. Never Upgrade, which stands in the same place and costs gears, nor the multiplier beside it | Once a day, after the gears |
 | `game_restart` | 2026-12-23 | adb: stop and start the game | It is not running, after the daily reset, after maintenance |
+| `emulator_restart` | 2026-12-26 | Closes and opens the BlueStacks window `auto` runs on, and no other: the process ended must carry that title and own the adb port the guard accepted, and one installed instance alone may have the title. In any doubt nothing is ended. Never the main account's window | Six screenshots in 25 s are all black, which is what a hang of the graphics driver leaves. At most every 30 min and four times a day; after that the heartbeat reports it. Not while somebody uses the emulator |
 
 Since 2026-12-23 `alliance_tech_donate`, `alliance_gift_claim` and
 `adventure_camp_claim` also run on the collector's BlueStacks instance

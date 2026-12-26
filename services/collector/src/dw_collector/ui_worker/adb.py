@@ -158,6 +158,10 @@ class AdbClient:
         out = self._run(["shell", f"pidof {package} || true"], capture=True)
         return bool(out.strip())
 
+    def flush(self) -> None:
+        """Have Android write out what it holds, before its window is ended."""
+        self._run(["shell", "sync"])
+
     def force_stop(self, package: str) -> None:
         """End the app's process so the next `launch` is a cold start."""
         self._run(["shell", "am", "force-stop", package])

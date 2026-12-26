@@ -105,8 +105,11 @@ class Schedule:
         return datetime.fromtimestamp(at) if at > 0 else datetime.min
 
     def forget(self) -> None:
-        """Everything is due and nothing has failed, as on the first run."""
-        self._db.execute("delete from routine_state")
+        """Everything is due and nothing has failed, as on the first run.
+
+        But for the emulator's restarts: they are the PC's, not the account's.
+        """
+        self._db.execute("delete from routine_state where name not glob '_emulator_*'")
         self._db.execute("delete from last_run")
         self._db.execute("delete from run_log")
         self._db.commit()

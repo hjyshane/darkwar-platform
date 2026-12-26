@@ -153,6 +153,13 @@ MAX_SCROLLS = 6
 #: What the macro did in a run. Still finding ~8 new trucks in ten at the end:
 #: 53 lists held 391 to 457 different trucks (2026-12-22/23).
 TRUCK_REFRESHES = 55
+#: The graphics driver of the mini PC hung three times in three days, each time
+#: in the middle of these 55 in a row and never in another job. A guess at a
+#: cure: a rest after every so many, and no looking while the button is away
+#: for certain, since each look has the emulator copy its whole picture.
+TRUCK_BATCH = 11
+TRUCK_REST = 15.0
+REFRESH_AWAY = 1.0
 #: Extra time, once a run is out of time, to put the game back on the map. The
 #: scan macro starts a minute after the runs must end.
 GRACE = 40.0
@@ -436,6 +443,8 @@ class ChoreScreen(GotoScreen):
             # still there did not get the tap yet; a spare refresh does no harm.
             if self.locate(REFRESH) is None:
                 self._refreshes += 1
+                resting = self._refreshes % TRUCK_BATCH == 0 and self._refreshes < TRUCK_REFRESHES
+                self._sleep(TRUCK_REST if resting else REFRESH_AWAY)
                 answered = self._clock()
             elif self._clock() - answered >= PATIENCE:
                 raise self.fail(f"the refresh button stopped answering after {self._refreshes}")
