@@ -110,6 +110,17 @@ describe.each([
         [1046, ok],
       ],
     ],
+    [
+      'an allied mark on a site that is not on the map',
+      [ally(999999, 1)],
+      [[999999, problem('unknown-site')]],
+    ],
+    ['an allied mark on a pass', [ally(1076, 1)], [[1076, problem('unknown-site')]]],
+    [
+      'an unknown allied mark does not start the camp',
+      [ally(999999, 1), us(1026, 2)],
+      [[1026, problem('first-capture')]],
+    ],
   ])('%s', (_case, steps, expected) => {
     const result = verdicts(steps);
     for (const [siteId, verdict] of expected) expect(result.get(siteId)).toEqual(verdict);

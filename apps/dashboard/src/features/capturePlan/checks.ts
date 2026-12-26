@@ -147,8 +147,7 @@ function walk(context: Context, steps: readonly Step[]) {
   const taken = new Map<string, number>();
 
   /** One of our steps: judged, then counted against its day's limit. */
-  const judge = (step: Step, site: Site | null): Verdict => {
-    if (!site) return { level: 'problem', reason: 'unknown-site' };
+  const judge = (step: Step, site: Site): Verdict => {
     const verdict = reach(context, site, step.day, held);
     if (verdict.level === 'problem') return verdict;
     const outpost = site.kind === 'outpost';
@@ -161,8 +160,13 @@ function walk(context: Context, steps: readonly Step[]) {
 
   for (const step of inOrder(steps)) {
     const site = plannableSite(context.input.sites, step.siteId);
-    // An allied mark is trusted: we do not plan the ally's route.
-    const verdict = step.takenBy === 'ally' ? OK : judge(step, site);
+    // A site that is not on the map is flagged, whoever takes it. Otherwise an
+    // allied mark is trusted: we do not plan the ally's route.
+    const verdict: Verdict = !site
+      ? { level: 'problem', reason: 'unknown-site' }
+      : step.takenBy === 'ally'
+        ? OK
+        : judge(step, site);
     if (site && verdict.level !== 'problem') {
       held.set(site.id, { day: step.day, takenBy: step.takenBy });
     }
