@@ -2628,6 +2628,8 @@ export const fr: Catalog = {
     'Créé avec le jeu : il se connecte toujours avec le jeu.',
   'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
     'Votre personnage principal est activé sauf si vous le désactivez : scanner avec lui dans le jeu vous connecte ici.',
+  'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
+    'Ce lien n’a pas pu vous connecter ici. Il ne sert qu’une fois, dans le navigateur où vous l’avez demandé. Si vous confirmiez votre e-mail, c’est fait : connectez-vous ci-dessous.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     "Pour les officiers et les administrateurs, tous les personnages sont désactivés, le principal aussi, jusqu'à ce que vous les activiez ici.",
   'This account was made with the game: sign in with the game to open it.':

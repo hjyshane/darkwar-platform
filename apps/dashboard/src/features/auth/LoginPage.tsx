@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { withoutUnspentCode } from '../../lib/authReturn';
 import { rich, useT } from '../../lib/i18n';
 import { takeReturnTo } from '../../lib/returnTo';
 import { supabase } from '../../lib/supabase';
@@ -44,6 +45,7 @@ export function LoginPage() {
   // Set by this page's own sign-in and sign-up, so the effect below can tell
   // "just got in" from "was already signed in and came here on purpose".
   const [arriving, setArriving] = useState(false);
+  const [unspentLink, setUnspentLink] = useState(false);
   // Back from the game on a phone with a game sign-in QR still to finish: open
   // where that QR is, so the wait it picks up is not hidden.
   const [resuming] = useState(
@@ -63,6 +65,13 @@ export function LoginPage() {
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
       setSessionEmail(data.session?.user.email ?? null);
+      // getSession answers after the address was read, so a code still on it
+      // was not taken. Off it goes, or a reload would say this again.
+      const rest = withoutUnspentCode(window.location.href);
+      if (rest !== null) {
+        window.history.replaceState(window.history.state, '', rest);
+        if (data.session === null) setUnspentLink(true);
+      }
     });
   }, []);
 
@@ -275,6 +284,13 @@ export function LoginPage() {
     <main>
       <section aria-labelledby="login-heading" className="signin-card">
         <h2 id="login-heading">{t(TERMS.signIn)}</h2>
+        {unspentLink && (
+          <p className="empty">
+            {t(
+              'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.',
+            )}
+          </p>
+        )}
         <form onSubmit={(event) => void signIn(event)}>
           <label>
             {t('Email')}

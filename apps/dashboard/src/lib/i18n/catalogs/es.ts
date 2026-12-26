@@ -2615,6 +2615,8 @@ export const es: Catalog = {
     'Creada con el juego: siempre inicia sesión con el juego.',
   'Your main character is on unless you turn it off: scanning with it in the game signs in here.':
     'Tu personaje principal está activado salvo que lo desactives: escanear con él en el juego inicia sesión aquí.',
+  'That link could not sign you in here. It works once, in the browser where you asked for it. If you were confirming your email, that is done: sign in below.':
+    'Ese enlace no pudo iniciar tu sesión aquí. Sirve una sola vez, en el navegador donde lo pediste. Si estabas confirmando tu correo, ya está hecho: inicia sesión abajo.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     'Para oficiales y administradores, todos los personajes están desactivados, también el principal, hasta que los actives aquí.',
   'This account was made with the game: sign in with the game to open it.':
