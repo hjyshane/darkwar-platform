@@ -44,13 +44,15 @@ export function DrawPad({
   // The one finger, pen or mouse that is signing; a resting palm is not.
   const pointer = useRef<number | null>(null);
 
+  // A new height empties the canvas, so a change of `rows` redraws as well.
   useEffect(() => {
     const context = canvas.current?.getContext('2d');
     if (!context) return;
-    const { width, height } = context.canvas;
+    const width = COLUMNS * CELL.width;
+    const height = rows * CELL.height;
     context.clearRect(0, 0, width, height);
     paintStrokes(context, width, height, strokes);
-  }, [strokes]);
+  }, [rows, strokes]);
 
   function pointOf(event: PointerEvent<HTMLCanvasElement>) {
     const box = event.currentTarget.getBoundingClientRect();
