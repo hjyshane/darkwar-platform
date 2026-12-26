@@ -306,6 +306,36 @@
   color: var(--bad);
 }
 
+/* My steps: read on a phone, so one column that wraps. */
+.capture-mine {
+  display: grid;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.capture-mine__step {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.capture-mine__step p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: var(--space-1) 0;
+}
+
+.capture-mine__step .capture-tag {
+  margin-left: var(--space-2);
+}
+
+.capture-mine__step output {
+  margin-left: var(--space-2);
+}
+
 .capture-edit {
   display: grid;
   gap: var(--space-2);

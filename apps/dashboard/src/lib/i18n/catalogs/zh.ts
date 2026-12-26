@@ -3903,4 +3903,11 @@ export const zh: Catalog = {
   'Group of {name}': '{name}的组',
   'Group totals': '各组合计',
   'People: {people} · {power}': '人数：{people} · {power}',
+  'Link your account to a character to see your steps.': '将账号关联到角色即可查看你的步骤。',
+  'You have no steps in this plan.': '此计划中没有你的步骤。',
+  '{name} has no steps in this plan.': '此计划中没有 {name} 的步骤。',
+  'With {names}': '同行：{names}',
+  Myself: '我自己',
+  'Could not load your characters: {error}': '无法加载你的角色：{error}',
+  'Your unsaved changes are not shown here.': '此处不显示你未保存的更改。',
 };

@@ -4021,4 +4021,12 @@ export const tr: Catalog = {
   'Group of {name}': '{name} için grup',
   'Group totals': 'Grup toplamları',
   'People: {people} · {power}': 'Kişi sayısı: {people} · {power}',
+  'Link your account to a character to see your steps.':
+    'Adımlarını görmek için hesabını bir karaktere bağla.',
+  'You have no steps in this plan.': 'Bu planda hiç adımın yok.',
+  '{name} has no steps in this plan.': '{name} için bu planda hiç adım yok.',
+  'With {names}': 'Birlikte: {names}',
+  Myself: 'Kendim',
+  'Could not load your characters: {error}': 'Karakterlerin yüklenemedi: {error}',
+  'Your unsaved changes are not shown here.': 'Kaydedilmemiş değişikliklerin burada gösterilmiyor.',
 };

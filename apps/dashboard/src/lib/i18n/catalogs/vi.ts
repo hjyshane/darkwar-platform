@@ -4012,4 +4012,12 @@ export const vi: Catalog = {
   'Group of {name}': 'Nhóm của {name}',
   'Group totals': 'Tổng theo nhóm',
   'People: {people} · {power}': 'Số người: {people} · {power}',
+  'Link your account to a character to see your steps.':
+    'Liên kết tài khoản với một nhân vật để xem các bước của bạn.',
+  'You have no steps in this plan.': 'Bạn không có bước nào trong kế hoạch này.',
+  '{name} has no steps in this plan.': '{name} không có bước nào trong kế hoạch này.',
+  'With {names}': 'Cùng với {names}',
+  Myself: 'Chính tôi',
+  'Could not load your characters: {error}': 'Không tải được nhân vật của bạn: {error}',
+  'Your unsaved changes are not shown here.': 'Các thay đổi chưa lưu của bạn không hiển thị ở đây.',
 };

@@ -39,12 +39,21 @@ export const CAPTURE_MEMBERS = NAMES.map((name, index) => ({
   memberRank: index < 2 ? 4 : 2,
 }));
 
-const names = new Map(CAPTURE_MEMBERS.map((m) => [m.playerId, m.name]));
+/** The signed-in character of fixtures.ts, so that My steps has steps. */
+export const CAPTURE_READER = '11111111-1111-4111-8111-111111111101';
+
+const names = new Map([
+  [CAPTURE_READER, 'Shane'],
+  ...CAPTURE_MEMBERS.map((m) => [m.playerId, m.name] as const),
+]);
 const GROUPS: readonly Group[] = ['A', 'B', 'C', 'D'];
 // The last two are in no group, so some steps can name them alone.
-const groupOf = new Map<string, Group>(
-  CAPTURE_MEMBERS.slice(0, 10).map((m, index) => [m.playerId, GROUPS[index % 4] ?? 'A']),
-);
+const groupOf = new Map<string, Group>([
+  [CAPTURE_READER, 'A'],
+  ...CAPTURE_MEMBERS.slice(0, 10).map(
+    (m, index) => [m.playerId, GROUPS[index % 4] ?? 'A'] as const,
+  ),
+]);
 
 function ours(day: number, siteId: number, groups: Group[], people: number[] = []): Step {
   return { day, siteId, takenBy: 'us', groups, people: people.map(playerId) };

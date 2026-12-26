@@ -3,8 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import { checkPlan } from '../features/capturePlan/checks';
 import type { PlanDetail } from '../features/capturePlan/data';
+import { stepsFor } from '../features/capturePlan/draft';
 import { SITES } from '../features/capturePlan/sites';
 import { CAPTURE_PLAN_FIXTURES, CAPTURE_SEASON } from './capturePlanFixtures';
+import { SESSION } from './fixtures';
 
 function detail(planId: string): PlanDetail {
   const found = CAPTURE_PLAN_FIXTURES.find(([key]) => key[2] === planId);
@@ -34,6 +36,11 @@ describe('capture plan fixtures', () => {
     expect(new Set(steps.flatMap((s) => s.groups))).toEqual(new Set(['A', 'B', 'C', 'D']));
     expect(steps.some((s) => s.people.length > 0)).toBe(true);
     expect(steps.map((s) => s.day)).toEqual(steps.map((s) => s.day).sort((a, b) => a - b));
+  });
+
+  it('gives the signed-in character steps of their own', () => {
+    const { draft } = detail('capture-live');
+    expect(stepsFor(draft, SESSION.playerId ?? '').length).toBeGreaterThan(3);
   });
 
   it('has a draft with problems', () => {

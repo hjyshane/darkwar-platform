@@ -4061,4 +4061,12 @@ export const it: Catalog = {
   'Group of {name}': 'Gruppo di {name}',
   'Group totals': 'Totali dei gruppi',
   'People: {people} · {power}': 'Persone: {people} · {power}',
+  'Link your account to a character to see your steps.':
+    'Collega il tuo account a un personaggio per vedere i tuoi passi.',
+  'You have no steps in this plan.': 'Non hai passi in questo piano.',
+  '{name} has no steps in this plan.': '{name} non ha passi in questo piano.',
+  'With {names}': 'Con {names}',
+  Myself: 'Io',
+  'Could not load your characters: {error}': 'Impossibile caricare i tuoi personaggi: {error}',
+  'Your unsaved changes are not shown here.': 'Le modifiche non salvate non sono mostrate qui.',
 };

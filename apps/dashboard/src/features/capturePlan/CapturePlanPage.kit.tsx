@@ -18,6 +18,8 @@ const mocks = vi.hoisted(() => ({
   deletePlan: vi.fn(),
   restorePlan: vi.fn(),
   savePlan: vi.fn(),
+  fetchMyPlayers: vi.fn(),
+  roster: { data: [] as unknown[] | undefined, error: null as Error | null },
 }));
 
 vi.mock('./data', async (original) => ({
@@ -31,7 +33,13 @@ vi.mock('./data', async (original) => ({
   restorePlan: mocks.restorePlan,
   savePlan: mocks.savePlan,
 }));
-vi.mock('../../lib/useSession', () => ({ useSession: () => ({ data: { role: mocks.role } }) }));
+vi.mock('../../lib/useSession', () => ({
+  useSession: () => ({ data: { role: mocks.role, userId: 'u1' } }),
+}));
+vi.mock('../siegeSim/data', async (original) => ({
+  ...(await original<typeof import('../siegeSim/data')>()),
+  fetchMyPlayers: mocks.fetchMyPlayers,
+}));
 vi.mock('../../lib/permissions', () => ({
   usePermissions: () => ({ data: { grants: [] } }),
   isAllowed: () => mocks.mayPlan,
@@ -43,12 +51,7 @@ vi.mock('../../lib/seasons', async (original) => ({
   ...(await original<typeof import('../../lib/seasons')>()),
   useSeasons: () => mocks.seasons,
 }));
-vi.mock('../hive/hiveFormations', () => ({
-  useAssignableMembers: () => ({
-    data: [{ playerId: 'p1', name: 'Kim', power: 1, hqLevel: 30, memberRank: 2 }],
-    error: null,
-  }),
-}));
+vi.mock('../hive/hiveFormations', () => ({ useAssignableMembers: () => mocks.roster }));
 
 const DAY = 86_400_000;
 export const season = (id: number, days: number) => ({
@@ -96,7 +99,7 @@ export const WITH_DEPARTED: PlanDetail = {
 };
 
 export function show() {
-  const client = new QueryClient();
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const page = () => (
     <QueryClientProvider client={client}>
       <CapturePlanPage />
@@ -133,6 +136,11 @@ export const button = (name: string) => screen.getByRole('button', { name }) as 
 export function reset() {
   mocks.role = 'officer';
   mocks.mayPlan = true;
+  mocks.fetchMyPlayers.mockReset().mockResolvedValue([{ playerId: 'p1', gameUid: 1, name: 'Kim' }]);
+  mocks.roster = {
+    data: [{ playerId: 'p1', name: 'Kim', power: 1, hqLevel: 30, memberRank: 2 }],
+    error: null,
+  };
   mocks.plans = {
     data: [
       plan('one', 'Opening', { isLive: true }),

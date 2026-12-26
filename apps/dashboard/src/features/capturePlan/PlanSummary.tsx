@@ -1,4 +1,5 @@
-// A plan in one line, for the tabs that do not yet have their own screen.
+// A plan in one line: what My steps names above the steps, and what stands in
+// for the editor when there is no plan to edit.
 
 import { useT } from '../../lib/i18n';
 import type { Season } from '../../lib/seasons';

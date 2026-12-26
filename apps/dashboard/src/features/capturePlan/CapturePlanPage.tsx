@@ -9,6 +9,7 @@ import { useSeasons } from '../../lib/seasons';
 import { useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
+import { MySteps } from './MyStepsTab';
 import { PlanBar } from './PlanBar';
 import { PlanEditor } from './PlanEditor';
 import { PlanSummary } from './PlanSummary';
@@ -162,6 +163,17 @@ export function CapturePlanPage() {
           </div>
         )}
         {(plan === null || tab === 'mine') && summary()}
+        {tab === 'mine' && plan !== null && detail.data && (
+          <MySteps
+            detail={detail.data}
+            key={plan.planId}
+            mayPlan={mayPlan}
+            startsAt={
+              seasons.data.find((s) => s.id === detail.data?.draft.seasonId)?.startsAt ?? null
+            }
+            unsaved={unsaved}
+          />
+        )}
       </>
     );
   };

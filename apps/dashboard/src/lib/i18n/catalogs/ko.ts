@@ -3992,4 +3992,12 @@ export const ko: Catalog = {
   'Group of {name}': '{name}의 조',
   'Group totals': '조별 합계',
   'People: {people} · {power}': '인원: {people} · {power}',
+  'Link your account to a character to see your steps.':
+    '계정을 캐릭터에 연결하면 내 단계를 볼 수 있어요.',
+  'You have no steps in this plan.': '이 계획에는 내 단계가 없어요.',
+  '{name} has no steps in this plan.': '이 계획에는 {name}의 단계가 없어요.',
+  'With {names}': '함께: {names}',
+  Myself: '나',
+  'Could not load your characters: {error}': '내 캐릭터를 불러오지 못했어요: {error}',
+  'Your unsaved changes are not shown here.': '저장하지 않은 변경 사항은 여기에 보이지 않아요.',
 };

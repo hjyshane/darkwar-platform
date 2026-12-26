@@ -4071,4 +4071,13 @@ export const fr: Catalog = {
   'Group of {name}': 'Groupe de {name}',
   'Group totals': 'Totaux des groupes',
   'People: {people} · {power}': 'Personnes : {people} · {power}',
+  'Link your account to a character to see your steps.':
+    'Associez votre compte à un personnage pour voir vos étapes.',
+  'You have no steps in this plan.': 'Vous n’avez aucune étape dans ce plan.',
+  '{name} has no steps in this plan.': '{name} n’a aucune étape dans ce plan.',
+  'With {names}': 'Avec {names}',
+  Myself: 'Moi',
+  'Could not load your characters: {error}': 'Impossible de charger vos personnages : {error}',
+  'Your unsaved changes are not shown here.':
+    'Vos modifications non enregistrées ne sont pas affichées ici.',
 };
