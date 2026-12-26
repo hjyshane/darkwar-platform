@@ -110,7 +110,7 @@ export function DiscordTagsSetting() {
           }}
           type="button"
         >
-          {data?.read_at ? 'Read again' : 'Read members from Discord'}
+          {data?.read_at ? 'Read members again' : 'Read members from Discord'}
         </button>
         {members.length > 0 && (
           <>

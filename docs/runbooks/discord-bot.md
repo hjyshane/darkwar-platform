@@ -123,7 +123,7 @@ the screens fall back to pasting an ID or a webhook URL, as before.
   name, roles (no managed integration roles in the pickers), text, announcement
   and category channels, and which Discord channel each named webhook posts
   into. Asked on opening a picker when the last read is over an hour old, or on
-  "Read again"; answers settle when the screen polls and, as a backstop, every
+  "Read roles and channels again"; answers settle when the screen polls and, as a backstop, every
   minute (`discord-directory-settle` cron).
 - **Who.** Reading: officers and admins (`discord.messages` or
   `schedule.manage`). Making a webhook writes `notification_channels`, so it is

@@ -3339,7 +3339,7 @@ export const zh: Catalog = {
   'Roles and channels of {server}, read': '{server} 的角色和频道，读取于',
   'the Discord server': 'Discord 服务器',
   'Invite the bot': '邀请机器人',
-  'Read again': '重新读取',
+  'Read roles and channels again': '重新读取角色和频道',
   'Pick a role…': '选择角色…',
   'Paste a role ID instead': '改为粘贴角色 ID',
   'Paste a role': '粘贴角色',

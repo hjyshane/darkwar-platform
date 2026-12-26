@@ -3478,7 +3478,7 @@ export const it: Catalog = {
   'Roles and channels of {server}, read': 'Ruoli e canali di {server}, letti',
   'the Discord server': 'il server Discord',
   'Invite the bot': 'Invita il bot',
-  'Read again': 'Rileggi',
+  'Read roles and channels again': 'Rileggi ruoli e canali',
   'Pick a role…': 'Scegli un ruolo…',
   'Paste a role ID instead': 'Incolla invece un ID di ruolo',
   'Paste a role': 'Incolla un ruolo',

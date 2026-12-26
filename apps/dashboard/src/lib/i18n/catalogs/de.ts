@@ -3466,7 +3466,7 @@ export const de: Catalog = {
   'Roles and channels of {server}, read': 'Rollen und Kanäle von {server}, gelesen',
   'the Discord server': 'der Discord-Server',
   'Invite the bot': 'Bot einladen',
-  'Read again': 'Neu lesen',
+  'Read roles and channels again': 'Rollen und Kanäle neu lesen',
   'Pick a role…': 'Rolle wählen…',
   'Paste a role ID instead': 'Stattdessen eine Rollen-ID einfügen',
   'Paste a role': 'Rolle einfügen',
