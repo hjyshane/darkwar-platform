@@ -813,8 +813,6 @@ export const it: Catalog = {
   'Keep typing — {count} characters or more.': 'Continua a scrivere: {count} caratteri o più.',
   Key: 'Legenda',
   'Key removed.': 'Chiave rimossa.',
-  'Key saved. Gift codes sent for you will use it.':
-    'Chiave salvata. I codici regalo inviati per te la useranno.',
   Kills: 'Uccisioni',
   Kind: 'Tipo',
   'Kind of thing to raise': 'Tipo di cosa da aumentare',
@@ -4500,4 +4498,16 @@ export const it: Catalog = {
   'Your main character turns on by itself once its Gift Center key has claimed a code, or an officer has approved it. Any other character can be turned on here after the same. Turned off, it stays off.':
     "Il tuo personaggio principale si attiva da solo dopo che la sua chiave Gift Center ha riscattato un codice, o dopo l'approvazione di un ufficiale. Ogni altro personaggio si può attivare qui alle stesse condizioni. Una volta disattivato, resta disattivato.",
   '[unit] heroes': 'eroi',
+  // A pasted gift key is checked with the store (2026-12-26).
+  'nobody is logged in to the store with this key, so no code could be sent with it. Use the "Link with the game" button above instead.':
+    'nessuno ha effettuato l’accesso allo store con questa chiave, quindi non si potrebbe inviare alcun codice. Usa invece il pulsante «Collega con il gioco» qui sopra.',
+  'the store did not answer, so the key could not be checked. Try again in a few minutes.':
+    'lo store non ha risposto, quindi non è stato possibile verificare la chiave. Riprova tra qualche minuto.',
+  'this key logs in {name} ({uid}), not {mine}.':
+    'questa chiave fa accedere {name} ({uid}), non {mine}.',
+  'key refused by the Gift Center {date}: link again with the QR':
+    'chiave rifiutata dal Gift Center {date}: collega di nuovo con il QR',
+  'Gift Center key refused': 'Chiave Gift Center rifiutata',
+  'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
+    'I codici regalo per {names} sono in attesa: il Gift Center ha rifiutato la chiave poco dopo il salvataggio. Collega di nuovo con il QR, non incollando un link.',
 };

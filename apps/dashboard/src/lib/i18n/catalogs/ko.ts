@@ -792,8 +792,6 @@ export const ko: Catalog = {
   'Keep typing — {count} characters or more.': '계속 입력하세요 — {count}자 이상.',
   Key: '범례',
   'Key removed.': '키를 삭제했어요.',
-  'Key saved. Gift codes sent for you will use it.':
-    '키를 저장했어요. 앞으로 보내는 기프트 코드에 사용돼요.',
   Kills: '처치',
   Kind: '종류',
   'Kind of thing to raise': '올릴 대상 종류',
@@ -4418,4 +4416,16 @@ export const ko: Catalog = {
   'Your main character turns on by itself once its Gift Center key has claimed a code, or an officer has approved it. Any other character can be turned on here after the same. Turned off, it stays off.':
     '주 캐릭터는 Gift Center 키로 코드를 한 번 받았거나 간부가 승인하면 자동으로 켜져요. 다른 캐릭터도 같은 조건이 되면 여기서 켤 수 있어요. 한번 끄면 꺼진 상태로 유지돼요.',
   '[unit] heroes': '영웅',
+  // A pasted gift key is checked with the store (2026-12-26).
+  'nobody is logged in to the store with this key, so no code could be sent with it. Use the "Link with the game" button above instead.':
+    '이 키로 스토어에 로그인된 계정이 없어서 코드를 보낼 수 없어요. 대신 위의 "게임으로 연결" 버튼을 쓰세요.',
+  'the store did not answer, so the key could not be checked. Try again in a few minutes.':
+    '스토어가 응답하지 않아 키를 확인하지 못했어요. 몇 분 뒤에 다시 시도하세요.',
+  'this key logs in {name} ({uid}), not {mine}.':
+    '이 키는 {mine}이(가) 아니라 {name} ({uid})의 로그인이에요.',
+  'key refused by the Gift Center {date}: link again with the QR':
+    '{date} Gift Center가 키를 거절함: QR로 다시 연결하세요',
+  'Gift Center key refused': 'Gift Center 키가 거절됐어요',
+  'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
+    '{names}의 기프트 코드가 대기 중이에요. 저장한 지 얼마 안 된 키를 Gift Center가 거절했어요. 링크를 붙여 넣지 말고 QR로 다시 연결하세요.',
 };

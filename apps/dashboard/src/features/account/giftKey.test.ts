@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { extractGiftKey, pasteProblem } from './giftKey';
+import { extractGiftKey, pasteProblem, refusedWhenNew } from './giftKey';
 
 const sample = '3f2b8c1e-5a47-4d9e-8b6a-0c1d2e3f4a5b';
 const other = '11111111-2222-4333-8444-555555555555';
@@ -31,5 +31,20 @@ describe('extractGiftKey', () => {
     expect(extractGiftKey('')).toEqual({ ok: false, reason: 'empty' });
     expect(extractGiftKey('1135062125000580')).toEqual({ ok: false, reason: 'none' });
     expect(pasteProblem({ ok: false, reason: 'none' })).toContain('No key found');
+  });
+});
+
+describe('refusedWhenNew', () => {
+  const saved = '2026-12-20T01:46:56Z';
+
+  test('is a refusal within a day of saving', () => {
+    expect(refusedWhenNew(saved, '2026-12-20T01:47:01Z')).toBe(true);
+    expect(refusedWhenNew(saved, '2026-12-21T01:46:55Z')).toBe(true);
+    expect(refusedWhenNew(saved, '2026-12-21T01:46:56Z')).toBe(false);
+  });
+
+  test('is not said of a key that works, or when a date is missing', () => {
+    expect(refusedWhenNew(saved, null)).toBe(false);
+    expect(refusedWhenNew(null, saved)).toBe(false);
   });
 });

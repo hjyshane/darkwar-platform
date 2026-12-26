@@ -799,8 +799,6 @@ export const vi: Catalog = {
   'Keep typing — {count} characters or more.': 'Gõ tiếp — từ {count} ký tự trở lên.',
   Key: 'Chú thích',
   'Key removed.': 'Đã gỡ khóa.',
-  'Key saved. Gift codes sent for you will use it.':
-    'Đã lưu khóa. Mã quà tặng gửi cho bạn sẽ dùng nó.',
   Kills: 'Tiêu diệt',
   Kind: 'Loại',
   'Kind of thing to raise': 'Loại cần nâng',
@@ -4445,4 +4443,16 @@ export const vi: Catalog = {
   'Your main character turns on by itself once its Gift Center key has claimed a code, or an officer has approved it. Any other character can be turned on here after the same. Turned off, it stays off.':
     'Nhân vật chính tự bật sau khi khóa Gift Center của nó đã nhận được một mã, hoặc sau khi một sĩ quan duyệt. Các nhân vật khác có thể bật tại đây với cùng điều kiện. Đã tắt thì sẽ giữ nguyên tắt.',
   '[unit] heroes': 'anh hùng',
+  // A pasted gift key is checked with the store (2026-12-26).
+  'nobody is logged in to the store with this key, so no code could be sent with it. Use the "Link with the game" button above instead.':
+    'không có ai đăng nhập cửa hàng bằng khóa này, nên không thể gửi mã bằng nó. Hãy dùng nút "Liên kết bằng game" ở trên.',
+  'the store did not answer, so the key could not be checked. Try again in a few minutes.':
+    'cửa hàng không trả lời nên không kiểm tra được khóa. Hãy thử lại sau vài phút.',
+  'this key logs in {name} ({uid}), not {mine}.':
+    'khóa này đăng nhập {name} ({uid}), không phải {mine}.',
+  'key refused by the Gift Center {date}: link again with the QR':
+    'khóa bị Gift Center từ chối {date}: hãy liên kết lại bằng mã QR',
+  'Gift Center key refused': 'Khóa Gift Center bị từ chối',
+  'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
+    'Mã quà tặng cho {names} đang chờ: Gift Center đã từ chối khóa ngay sau khi lưu. Hãy liên kết lại bằng mã QR, đừng dán liên kết.',
 };

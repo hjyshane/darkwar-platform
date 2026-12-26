@@ -151,6 +151,10 @@ describe('expiredKeys', () => {
 
   test('leaves out players left out: nothing is claimed for them', () => {
     expect(expiredKeys([person('Gone', { key_expired: true, excluded: true })])).toBeNull();
+    // A key that never worked is told apart from one that ran out.
+    const refused = person('Ed', { key_expired: true, key_refused: true });
+    expect(expiredKeys([refused])?.names).toEqual(['Ed (refused, never worked)']);
+    expect(playerClaim({ ...refused, key_store: 'global' }, 1).reason).toContain('Key refused');
   });
 
   test('prints the first few and counts the rest', () => {

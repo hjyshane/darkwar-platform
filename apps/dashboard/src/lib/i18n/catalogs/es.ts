@@ -809,8 +809,6 @@ export const es: Catalog = {
   'Keep typing — {count} characters or more.': 'Sigue escribiendo: {count} caracteres o más.',
   Key: 'Leyenda',
   'Key removed.': 'Clave eliminada.',
-  'Key saved. Gift codes sent for you will use it.':
-    'Clave guardada. Los códigos de regalo que se envíen por ti la usarán.',
   Kills: 'Bajas',
   Kind: 'Tipo',
   'Kind of thing to raise': 'Tipo de cosa a subir',
@@ -4486,4 +4484,16 @@ export const es: Catalog = {
   'Your main character turns on by itself once its Gift Center key has claimed a code, or an officer has approved it. Any other character can be turned on here after the same. Turned off, it stays off.':
     'Tu personaje principal se activa solo cuando su clave de Gift Center ha canjeado un código, o cuando un oficial lo ha aprobado. Cualquier otro personaje se puede activar aquí con la misma condición. Si lo desactivas, sigue desactivado.',
   '[unit] heroes': 'héroes',
+  // A pasted gift key is checked with the store (2026-12-26).
+  'nobody is logged in to the store with this key, so no code could be sent with it. Use the "Link with the game" button above instead.':
+    'nadie ha iniciado sesión en la tienda con esta clave, así que no se podría enviar ningún código. Usa el botón «Vincular con el juego» de arriba.',
+  'the store did not answer, so the key could not be checked. Try again in a few minutes.':
+    'la tienda no respondió, así que no se pudo comprobar la clave. Inténtalo de nuevo en unos minutos.',
+  'this key logs in {name} ({uid}), not {mine}.':
+    'esta clave inicia sesión como {name} ({uid}), no como {mine}.',
+  'key refused by the Gift Center {date}: link again with the QR':
+    'clave rechazada por el Gift Center {date}: vuelve a vincular con el QR',
+  'Gift Center key refused': 'Clave del Gift Center rechazada',
+  'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
+    'Los códigos de regalo para {names} están esperando: el Gift Center rechazó la clave poco después de guardarla. Vuelve a vincular con el QR, no pegando un enlace.',
 };
