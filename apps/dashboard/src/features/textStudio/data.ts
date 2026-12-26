@@ -12,6 +12,9 @@ export interface Snippet {
   updatedAt: string;
 }
 
+/** The longest text the shelf takes (0416's check), in characters. */
+export const SNIPPET_MAX = 4000;
+
 export const SNIPPETS_KEY = ['textSnippets'] as const;
 
 export function snippetsKey(allianceId: string | null) {

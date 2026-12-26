@@ -6,13 +6,30 @@
 // code is the text in the box, and the buttons only put tags around what is
 // selected in it. Pasting a code from the game shows it, and lists what the
 // game would trip over.
+//
+// Fades, effects, letter styles, backgrounds and undo came on 2026-12-25 (from
+// a look at atlantisdws.com's generator): StylePanels.tsx, letters.ts,
+// background.ts, useHistory.ts.
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type Translate, useT } from '../../lib/i18n';
 import { useMayView } from '../../lib/useMayView';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
+import { Preview } from './Preview';
+import { StylePanels } from './StylePanels';
 import {
+  type Background,
+  type Chosen,
+  type Edit,
+  FIRST_DESIGN,
+  onBody,
+  restyle,
+  setBackground,
+  splitBackground,
+} from './background';
+import {
+  SNIPPET_MAX,
   type Snippet,
   deleteSnippet,
   saveNewSnippet,
@@ -20,16 +37,8 @@ import {
   updateSnippet,
   useSnippets,
 } from './data';
-import {
-  BASE_SIZE,
-  type Line,
-  type Problem,
-  type Style,
-  parseRich,
-  repair,
-  stripTags,
-  wrap,
-} from './richText';
+import { BASE_SIZE, type Problem, parseRich, repair, stripTags, wrap } from './richText';
+import { useHistory } from './useHistory';
 import './textStudio.css';
 
 const DRAFT_KEY = 'dw.textStudio.draft';
@@ -76,23 +85,6 @@ function readDraft(): string {
   }
 }
 
-function styleCss(style: Style): CSSProperties {
-  const decorations = [style.underline ? 'underline' : '', style.strike ? 'line-through' : '']
-    .filter(Boolean)
-    .join(' ');
-  return {
-    color: style.color ?? undefined,
-    fontSize:
-      style.size === null
-        ? undefined
-        : `${Math.min(4, Math.max(0.3, style.size / BASE_SIZE)).toFixed(3)}em`,
-    fontWeight: style.bold ? 700 : undefined,
-    fontStyle: style.italic ? 'italic' : undefined,
-    textDecoration: decorations === '' ? undefined : decorations,
-    fontVariant: style.smallcaps ? 'small-caps' : undefined,
-  };
-}
-
 function problemText(problem: Problem, t: Translate): string {
   switch (problem.kind) {
     case 'unclosed':
@@ -107,6 +99,10 @@ function problemText(problem: Problem, t: Translate): string {
       return t('{tag}: the game does not read that size, and shows the tag as text.', {
         tag: problem.tag,
       });
+    case 'bad-number':
+      return t('{tag}: the game does not read that number, and shows the tag as text.', {
+        tag: problem.tag,
+      });
     case 'bad-align':
       return t('{tag}: use left, center, right or justified.', { tag: problem.tag });
     default:
@@ -114,37 +110,19 @@ function problemText(problem: Problem, t: Translate): string {
   }
 }
 
-export function Preview({ lines }: { lines: readonly Line[] }) {
-  return (
-    <div className="text-studio__preview">
-      {lines.map((line, index) => (
-        // Lines have no identity of their own; the index is what they are.
-        // biome-ignore lint/suspicious/noArrayIndexKey: lines are positional.
-        <p className={`text-studio__line text-studio__line--${line.align}`} key={index}>
-          {line.runs.length === 0
-            ? '\u00a0'
-            : line.runs.map((run, at) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: runs are positional.
-                <span key={at} style={styleCss(run.style)}>
-                  {run.text}
-                </span>
-              ))}
-        </p>
-      ))}
-    </div>
-  );
-}
-
 export function TextStudioPage() {
   const t = useT();
   const { active } = useActiveAlliance();
-  const [code, setCode] = useState(readDraft);
+  const history = useHistory(readDraft);
+  const code = history.text;
   const [colour, setColour] = useState('#ff7e30');
   const [size, setSize] = useState('30');
   const [copied, setCopied] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
   // The selection to put back once the new code is on screen.
-  const [restore, setRestore] = useState<{ start: number; end: number } | null>(null);
+  const [restore, setRestore] = useState<{ start: number; end: number; focus: boolean } | null>(
+    null,
+  );
 
   useEffect(() => {
     try {
@@ -156,12 +134,16 @@ export function TextStudioPage() {
 
   useLayoutEffect(() => {
     if (restore !== null && box.current !== null) {
-      box.current.focus();
+      if (restore.focus) box.current.focus({ preventScroll: true });
       box.current.setSelectionRange(restore.start, restore.end);
       setRestore(null);
     }
   }, [restore]);
 
+  const [picked, setPicked] = useState<Background>(FIRST_DESIGN);
+  const [unplaced, setUnplaced] = useState(false);
+  const chosen = useMemo<Chosen>(() => ({ ...picked, unplaced }), [picked, unplaced]);
+  const { background, wordless } = useMemo(() => splitBackground(code, chosen), [code, chosen]);
   const parsed = useMemo(() => parseRich(code), [code]);
   const fixable = parsed.problems.some(
     (problem) => problem.kind === 'unclosed' || problem.kind === 'stray-close',
@@ -174,20 +156,71 @@ export function TextStudioPage() {
       : { start: el.selectionStart, end: el.selectionEnd };
   }
 
+  function setCode(text: string) {
+    history.set(text);
+    setUnplaced(false);
+  }
+
+  function put(next: Edit, focus = true) {
+    setCode(next.code);
+    setRestore({ start: next.start, end: next.end, focus });
+    setCopied(false);
+  }
+
   function apply(open: string, close: string) {
     const { start, end } = selection();
-    const next = wrap(code, start, end, open, close);
-    setCode(next.code);
-    setRestore({ start: next.start, end: next.end });
-    setCopied(false);
+    put(onBody(code, start, end, (body, from, to) => wrap(body, from, to, open, close), chosen));
   }
 
   function clearCodes() {
     const { start, end } = selection();
-    const next = stripTags(code, start, end);
-    setCode(next.code);
-    setRestore({ start: next.start, end: next.end });
+    // All of it selected means the background too.
+    const all = start === 0 && end === code.length;
+    put(
+      all
+        ? stripTags(splitBackground(code).body, 0, code.length)
+        : onBody(code, start, end, stripTags, chosen),
+    );
+  }
+
+  /** From a drawer. On a phone the box is not focused: that would raise the
+   * keyboard over the preview the reader is looking at. The selection is kept
+   * either way, so the next press styles the same words. */
+  function putStyle(next: Edit) {
+    put(next, !window.matchMedia?.('(pointer: coarse)').matches);
+  }
+
+  function step(move: () => void) {
+    move();
+    setUnplaced(false);
     setCopied(false);
+  }
+
+  /** Lines typed inside a background have no ornaments or height yet. They get
+   * them on the way out of the box, not key by key: rewriting the text in the
+   * middle of a Korean or Chinese syllable would break it off. */
+  function tidy() {
+    if (background === null) return;
+    const { start, end } = selection();
+    const next = onBody(
+      code,
+      start,
+      end,
+      (body, from, to) => ({ code: body, start: from, end: to }),
+      chosen,
+    );
+    if (next.code === code) return;
+    history.amend(next.code);
+    setUnplaced(false);
+    setRestore({ start: next.start, end: next.end, focus: false });
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'z' && !(key === 'y' && event.ctrlKey)) return;
+    event.preventDefault();
+    step(key === 'y' || event.shiftKey ? history.redo : history.undo);
   }
 
   async function copy() {
@@ -211,7 +244,7 @@ export function TextStudioPage() {
         <h2 id="text-studio-title">{t('Text studio')}</h2>
         <p className="subtle">
           {t(
-            'Write an alliance description or notice with the game’s colour and size codes. Select some text, press a button, and the code goes around it; paste a code from the game to see it and to find what is wrong with it. Copy the result into the game.',
+            'Write an alliance description, a notice or a profile bio with the game’s colour and size codes. Select some text, press a button, and the code goes around it; paste a code from the game to see it and to find what is wrong with it. Copy the result into the game.',
           )}
         </p>
       </header>
@@ -275,6 +308,13 @@ export function TextStudioPage() {
             <button onClick={clearCodes} type="button">
               {t('Clear codes')}
             </button>
+            <span className="text-studio__sep" />
+            <button disabled={!history.canUndo} onClick={() => step(history.undo)} type="button">
+              {t('Undo')}
+            </button>
+            <button disabled={!history.canRedo} onClick={() => step(history.redo)} type="button">
+              {t('Redo')}
+            </button>
           </div>
           <div aria-label={t('Colour')} className="text-studio__toolbar" role="toolbar">
             {SWATCHES.map((hex) => (
@@ -305,9 +345,12 @@ export function TextStudioPage() {
             aria-label={t('Code')}
             className="text-studio__code"
             onChange={(event) => {
-              setCode(event.target.value);
+              history.nudge(event.target.value, 'keys');
+              if (wordless) setUnplaced(true);
               setCopied(false);
             }}
+            onBlur={tidy}
+            onKeyDown={onKeyDown}
             ref={box}
             rows={10}
             spellCheck={false}
@@ -338,7 +381,15 @@ export function TextStudioPage() {
               {fixable && (
                 <button
                   onClick={() => {
-                    setCode(repair(code));
+                    setCode(
+                      onBody(
+                        code,
+                        0,
+                        0,
+                        (body) => ({ code: repair(body), start: 0, end: 0 }),
+                        chosen,
+                      ).code,
+                    );
                     setCopied(false);
                   }}
                   type="button"
@@ -348,11 +399,37 @@ export function TextStudioPage() {
               )}
             </div>
           )}
+
+          <StylePanels
+            background={background}
+            insert={(icon) => apply(icon, '')}
+            chosen={picked}
+            onBackground={(next, dragging) => {
+              const { start, end } = selection();
+              const styled = setBackground(code, start, end, next);
+              setPicked(next ?? background ?? picked);
+              if (dragging) {
+                // One undo step for the whole drag, and the focus left alone:
+                // taking it would shut the picker.
+                history.nudge(styled.code, 'picker');
+                setUnplaced(false);
+                setRestore({ start: styled.start, end: styled.end, focus: false });
+                setCopied(false);
+                return;
+              }
+              putStyle(styled);
+            }}
+            onChoose={setPicked}
+            restyle={(change) => {
+              const { start, end } = selection();
+              putStyle(restyle(code, start, end, change, chosen));
+            }}
+          />
         </div>
 
         <div className="text-studio__side">
           <h3>{t('Preview')}</h3>
-          <Preview lines={parsed.lines} />
+          <Preview background={parsed.background} lines={parsed.lines} />
           <p className="subtle">
             {t(
               'Close to the game, not exact: the game’s own font and the width of its box are not reproduced. Size {base} is drawn as this box’s normal size.',
@@ -425,6 +502,7 @@ function SavedTexts({ code, onLoad }: { code: string; onLoad: (body: string) => 
     (snippet) => query === '' || snippet.name.toLocaleLowerCase().includes(query),
   );
   const changed = loaded !== null && (loaded.body !== code || loaded.name !== name.trim());
+  const tooLong = [...code].length > SNIPPET_MAX;
   const error = saveNew.error ?? saveChanges.error ?? remove.error;
 
   function load(snippet: Snippet) {
@@ -478,7 +556,7 @@ function SavedTexts({ code, onLoad }: { code: string; onLoad: (body: string) => 
           <input maxLength={80} onChange={(event) => setName(event.target.value)} value={name} />
         </label>
         <button
-          disabled={name.trim() === '' || code === '' || saveNew.isPending}
+          disabled={name.trim() === '' || code === '' || tooLong || saveNew.isPending}
           onClick={() => saveNew.mutate({ name, body: code })}
           type="button"
         >
@@ -487,7 +565,7 @@ function SavedTexts({ code, onLoad }: { code: string; onLoad: (body: string) => 
         {loaded !== null && (
           <>
             <button
-              disabled={!changed || name.trim() === '' || saveChanges.isPending}
+              disabled={!changed || name.trim() === '' || tooLong || saveChanges.isPending}
               onClick={() => saveChanges.mutate({ snippet: loaded, name, body: code })}
               type="button"
             >
@@ -507,6 +585,13 @@ function SavedTexts({ code, onLoad }: { code: string; onLoad: (body: string) => 
           </>
         )}
       </div>
+      {tooLong && (
+        <p className="subtle">
+          {t('Too long to save here: {max} characters with the codes at most.', {
+            max: SNIPPET_MAX,
+          })}
+        </p>
+      )}
       {error !== null && <p className="error">{error.message}</p>}
     </section>
   );
