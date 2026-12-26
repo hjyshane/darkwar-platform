@@ -31,13 +31,31 @@ export function CapturePlanPage() {
   const kept = (plans.data ?? []).filter((p) => p.deletedAt === null);
   const live = kept.find((p) => p.isLive) ?? null;
   const plan = mayPlan ? (kept.find((p) => p.planId === chosen) ?? live ?? kept[0] ?? null) : live;
-  // Pin whatever plan is on screen. Left unpinned, a refetch that brings a
-  // newly live plan would swap an open editor for another plan without a word.
+  // Pin whatever plan is on screen, again after the pinned one is gone. Left
+  // unpinned, a refetch that brings a newly live plan would swap an open editor
+  // for another plan without a word. Whoever chooses a new plan re-reads the
+  // list first, or this would pin the old one straight back.
   const shownPlanId = plan?.planId ?? null;
   useEffect(() => {
-    if (chosen === null && shownPlanId !== null) setChosen(shownPlanId);
+    if (shownPlanId !== null && chosen !== shownPlanId) setChosen(shownPlanId);
   }, [chosen, shownPlanId]);
   const detail = usePlanDetail(shownPlanId);
+
+  // A failed refetch keeps what was read before, so each error is its own line:
+  // the screen below it stays mounted, and with it anything unsaved.
+  const plansError = plans.error && (
+    <p className="error">{t('Could not load plans: {error}', { error: plans.error.message })}</p>
+  );
+  const seasonsError = seasons.error && (
+    <p className="error">
+      {t('Could not load the seasons: {error}', { error: seasons.error.message })}
+    </p>
+  );
+  const detailError = detail.error && (
+    <p className="error">
+      {t('Could not load the plan: {error}', { error: detail.error.message })}
+    </p>
+  );
 
   const summary = () => {
     if (plan === null) {
@@ -51,14 +69,11 @@ export function CapturePlanPage() {
         </p>
       );
     }
-    if (detail.error)
-      return (
-        <p className="error">
-          {t('Could not load the plan: {error}', { error: detail.error.message })}
-        </p>
-      );
-    if (detail.isPending) return <p className="empty loading">{t('Loading…')}</p>;
-    if (!detail.data) return <p className="empty">{t('This plan is no longer there.')}</p>;
+    if (!detail.data) {
+      if (detail.error) return detailError;
+      if (detail.isPending) return <p className="empty loading">{t('Loading…')}</p>;
+      return <p className="empty">{t('This plan is no longer there.')}</p>;
+    }
     const season = seasons.data?.find((s) => s.id === plan.seasonId);
     return (
       <p className="capture-summary">
@@ -75,22 +90,13 @@ export function CapturePlanPage() {
   };
 
   const body = () => {
-    if (plans.error)
-      return (
-        <p className="error">
-          {t('Could not load plans: {error}', { error: plans.error.message })}
-        </p>
-      );
-    if (seasons.error)
-      return (
-        <p className="error">
-          {t('Could not load the seasons: {error}', { error: seasons.error.message })}
-        </p>
-      );
-    if (plans.isPending || seasons.isPending)
-      return <p className="empty loading">{t('Loading…')}</p>;
+    if (!plans.data || !seasons.data)
+      return plansError ?? seasonsError ?? <p className="empty loading">{t('Loading…')}</p>;
     return (
       <>
+        {plansError}
+        {seasonsError}
+        {detail.data && detailError}
         {mayPlan && (
           <PlanBar
             detail={detail.data ?? null}

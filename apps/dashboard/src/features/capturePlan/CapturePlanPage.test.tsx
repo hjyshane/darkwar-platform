@@ -1,7 +1,7 @@
 // The page shell and the plan bar: what each reader sees, and that the buttons
 // reach the right write. The writes themselves are pinned in data.test.ts.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CapturePlanPage } from './CapturePlanPage';
 import type { CapturePlan, PlanDetail } from './data';
@@ -83,12 +83,34 @@ const DETAIL: PlanDetail = {
 
 function show() {
   const client = new QueryClient();
-  return render(
+  const page = () => (
     <QueryClientProvider client={client}>
       <CapturePlanPage />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const view = render(page());
+  /** Renders again, as a refetch that changed what a hook returns would. */
+  return { ...view, client, again: () => view.rerender(page()) };
 }
+
+/** The list the page reads from now on. */
+function listed(...data: CapturePlan[]) {
+  mocks.plans = { data, isPending: false, error: null };
+}
+
+/** `data` appears only when the page re-reads the list, as after a write; the
+ * read takes a moment, so the page renders before it lands. */
+function onReread(view: ReturnType<typeof show>, ...data: CapturePlan[]) {
+  return vi.spyOn(view.client, 'invalidateQueries').mockImplementation(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    listed(...data);
+    act(view.again);
+  });
+}
+
+const openPlan = () => (screen.getByLabelText('Plan') as HTMLSelectElement).value;
+const choose = (planId: string) =>
+  fireEvent.change(screen.getByLabelText('Plan'), { target: { value: planId } });
 
 const tab = (name: string) => screen.getByRole('tab', { name });
 const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
@@ -175,20 +197,10 @@ describe('CapturePlanPage for a planner', () => {
   });
 
   it('keeps the plan on screen when another one is made live elsewhere', () => {
-    const client = new QueryClient();
-    const page = () => (
-      <QueryClientProvider client={client}>
-        <CapturePlanPage />
-      </QueryClientProvider>
-    );
-    const { rerender } = render(page());
-    mocks.plans = {
-      data: [plan('one', 'Opening'), plan('two', 'Fallback', { isLive: true })],
-      isPending: false,
-      error: null,
-    };
-    rerender(page());
-    expect((screen.getByLabelText('Plan') as HTMLSelectElement).value).toBe('one');
+    const view = show();
+    listed(plan('one', 'Opening'), plan('two', 'Fallback', { isLive: true }));
+    view.again();
+    expect(openPlan()).toBe('one');
   });
 
   it('names where each camp is', () => {
@@ -264,5 +276,83 @@ describe('CapturePlanPage for a planner', () => {
     show();
     fireEvent.click(button('Start a new plan'));
     expect(await screen.findByText('not allowed')).toBeTruthy();
+  });
+});
+
+describe('CapturePlanPage keeps a plan open', () => {
+  it('stays on the plan it moved to after the open one was deleted elsewhere', () => {
+    const view = show();
+    choose('two');
+    listed(plan('one', 'Opening', { isLive: true }), plan('three', 'Third'));
+    view.again();
+    expect(openPlan()).toBe('one');
+    listed(plan('one', 'Opening'), plan('three', 'Third', { isLive: true }));
+    view.again();
+    expect(openPlan()).toBe('one');
+  });
+
+  const opening = plan('one', 'Opening', { isLive: true });
+  const fallback = plan('two', 'Fallback');
+
+  it.each([
+    ['created', 'Start a new plan'],
+    ['copied', 'Copy plan'],
+    ['restored', 'Restore'],
+  ])('opens the %s plan once the list has it, though another is live', async (_, action) => {
+    const view = show();
+    const id = action === 'Restore' ? 'old' : 'new';
+    const reread = onReread(view, opening, fallback, plan(id, 'Arrived'));
+    fireEvent.click(button(action));
+    await waitFor(() => expect(reread).toHaveBeenCalled());
+    await screen.findByRole('option', { name: /Arrived/ });
+    await waitFor(() => expect(openPlan()).toBe(id));
+  });
+
+  it.each([
+    ['the live plan', true, 'two'],
+    ['the first kept plan when none is live', false, 'one'],
+  ])('opens %s after a delete here', async (_, hasLive, next) => {
+    const one = plan('one', 'Opening');
+    const two = plan('two', 'Fallback', { isLive: hasLive });
+    const three = plan('three', 'Third');
+    listed(one, two, three);
+    const view = show();
+    choose('three');
+    const gone = { ...three, deletedAt: '2026-12-22T00:00:00Z' };
+    onReread(view, one, two, gone);
+    fireEvent.click(button('Delete plan'));
+    fireEvent.click(button('Delete'));
+    await waitFor(() => expect(openPlan()).toBe(next));
+  });
+});
+
+describe('CapturePlanPage when a refetch fails', () => {
+  const summary = 'Opening · Season 5 · Camp 1 (top left) · Steps: 1';
+  const failed = new Error('offline');
+
+  it.each([
+    ['plans', 'Could not load plans: offline'],
+    ['seasons', 'Could not load the seasons: offline'],
+    ['detail', 'Could not load the plan: offline'],
+  ] as const)('keeps the screen and says so when %s fail', (read, message) => {
+    const view = show();
+    const before = screen.getByText(summary);
+    Object.assign(mocks[read], { error: failed });
+    view.again();
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(tab('Plan')).toBeTruthy();
+    // The same node: nothing below was unmounted.
+    expect(screen.getByText(summary)).toBe(before);
+    Object.assign(mocks[read], { error: null });
+    view.again();
+    expect(screen.queryByText(message)).toBeNull();
+    expect(screen.getByText(summary)).toBe(before);
+  });
+
+  it('shows only the error when the seasons were never read', () => {
+    mocks.seasons = { data: undefined as unknown as unknown[], isPending: false, error: failed };
+    show();
+    expect(screen.getByText('Could not load the seasons: offline')).toBeTruthy();
+    expect(screen.queryByRole('tab')).toBeNull();
   });
 });

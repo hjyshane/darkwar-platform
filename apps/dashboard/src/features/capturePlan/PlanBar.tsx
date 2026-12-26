@@ -59,10 +59,11 @@ export function PlanBar({
         );
   const seasonId = pickedSeason ?? offered?.id ?? null;
 
-  // A settled write of either outcome: a failed copy may still have made a plan.
+  // After a failed write too: a failed copy may still have made a plan.
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['capturePlan'] });
-  const opened = (planId: string) => {
-    setName('');
+  // Re-read first: the page pins back a plan that its list does not have yet.
+  const open = async (planId: string) => {
+    await refresh();
     onChoose(planId);
   };
   const create = useMutation({
@@ -72,8 +73,11 @@ export function PlanBar({
         seasonId: season,
         camp,
       }),
-    onSuccess: opened,
-    onSettled: refresh,
+    onSuccess: async (planId) => {
+      await open(planId);
+      setName('');
+    },
+    onError: refresh,
   });
   const copy = useMutation({
     mutationFn: (from: { detail: PlanDetail; rosterIds: ReadonlySet<string>; name: string }) =>
@@ -82,8 +86,8 @@ export function PlanBar({
         draftFrom(from.detail.draft, from.rosterIds).draft,
         t('{name} (copy)', { name: from.name }),
       ),
-    onSuccess: opened,
-    onSettled: refresh,
+    onSuccess: open,
+    onError: refresh,
   });
   const live = useMutation({ mutationFn: makeLive, onSettled: refresh });
   const remove = useMutation({
@@ -98,8 +102,8 @@ export function PlanBar({
   });
   const restore = useMutation({
     mutationFn: restorePlan,
-    onSuccess: (_, planId) => onChoose(planId),
-    onSettled: refresh,
+    onSuccess: (_, planId) => open(planId),
+    onError: refresh,
   });
   const failures = Object.entries({ create, copy, live, remove, restore });
 
