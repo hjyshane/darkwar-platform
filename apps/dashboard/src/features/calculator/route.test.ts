@@ -54,6 +54,7 @@ describe('the calculator route', () => {
       'Siege simulator',
       // Moved here from Events on 2026-12-11.
       'Merchant builder',
+      'Capture plan',
       'Kill day radar',
       'Text studio',
     ]);

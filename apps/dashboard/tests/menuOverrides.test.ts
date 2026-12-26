@@ -72,6 +72,7 @@ describe('the admin arranging the menu', () => {
       'Planner',
       'Siege simulator',
       'Merchant builder',
+      'Capture plan',
       'Kill day radar',
       'Text studio',
     ]);

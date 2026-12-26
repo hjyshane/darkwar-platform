@@ -1,0 +1,390 @@
+.capture-summary {
+  margin: var(--space-3) 0;
+}
+
+/* The Groups tab: what each of the four groups adds up to. */
+.capture-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.capture-totals strong {
+  margin-right: var(--space-2);
+}
+
+/* A member's row header carries a name, not a column label: not small caps. */
+.capture-members tbody th.label {
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.capture-deleted {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+}
+
+/* The season map: dark in both themes, as the other maps are. Its drawing is
+ * square, and so is the window on it. */
+.capture-map .pan-map__window {
+  aspect-ratio: 1;
+}
+
+.capture-map > .row {
+  margin-bottom: var(--space-2);
+}
+
+/* The sheet stops at its own edge, so a button laid over the picture can sit on
+ * a base that no drag will move out from under it. The buttons take a row above
+ * the picture, where they also come in the document. */
+.capture-map .pan-map__tools {
+  position: static;
+  flex-direction: row;
+  margin-bottom: var(--space-2);
+}
+
+/* In full screen only the map is shown, so they lie over it again. */
+.capture-map .pan-map:fullscreen .pan-map__tools {
+  position: absolute;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+.capture-map .pan-map:fullscreen .pan-map__window {
+  width: min(100vw, 100vh);
+}
+
+.capture-map svg {
+  display: block;
+  width: 100%;
+  --capture-ally: #7fa3c9;
+  --capture-open: #6cc38a;
+  --capture-shut: #b4433f;
+  --capture-problem: #ff6b66;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.capture-map__ground {
+  fill: var(--map-bg);
+}
+
+.capture-map__guild {
+  fill: #4a4d57;
+}
+
+.capture-temple {
+  fill: #22242b;
+  stroke: #6a5578;
+  stroke-width: 2;
+}
+
+.capture-pass {
+  fill: var(--capture-shut);
+}
+
+.capture-pass--open {
+  fill: var(--capture-open);
+}
+
+.capture-camp {
+  fill: var(--map-fg-muted);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.capture-camp--ours {
+  fill: var(--accent-fill);
+}
+
+.capture-site {
+  cursor: pointer;
+  outline: none;
+}
+
+.capture-site__shape {
+  fill: #3d414d;
+  stroke: var(--map-bg-deep);
+  stroke-width: 1.6;
+}
+
+.capture-site--fortress .capture-site__shape {
+  fill: #59506b;
+}
+
+.capture-site--altar .capture-site__shape {
+  fill: #6a5578;
+}
+
+.capture-site--us .capture-site__shape {
+  fill: var(--accent-fill);
+}
+
+.capture-site--ally .capture-site__shape {
+  fill: var(--capture-ally);
+}
+
+.capture-site__ally {
+  fill: none;
+  stroke: var(--accent-fill-fg);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.capture-site__number {
+  fill: #a9abb3;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.capture-site--us .capture-site__number,
+.capture-site--ally .capture-site__number {
+  fill: var(--accent-fill-fg);
+  font-size: 14px;
+}
+
+.capture-site--later .capture-site__body {
+  opacity: 0.45;
+}
+
+/* The focus outline is drawn on the shape, so it must not be faded with it. */
+.capture-site--later:focus-visible .capture-site__body {
+  opacity: 1;
+}
+
+.capture-site--attackable .capture-site__shape {
+  stroke: var(--map-ring);
+  stroke-width: 3;
+}
+
+.capture-site--problem .capture-site__shape {
+  stroke: var(--capture-problem);
+  stroke-width: 4;
+}
+
+.capture-site--selected .capture-site__shape {
+  stroke: var(--map-ring);
+  stroke-width: 4;
+}
+
+.capture-site:focus-visible .capture-site__shape {
+  stroke: var(--map-ring);
+  stroke-width: 6;
+}
+
+.capture-site__problem circle {
+  fill: var(--capture-problem);
+}
+
+.capture-site__problem text {
+  fill: var(--map-bg-deep);
+  font-size: 13px;
+}
+
+/* The colour key: the same colours the marks use, on the map's dark ground. */
+.capture-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  list-style: none;
+  font-size: var(--text-sm);
+  background: var(--map-bg);
+  color: var(--map-fg-muted);
+}
+
+.capture-key i {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: var(--space-1);
+}
+
+.capture-key__us {
+  background: var(--accent-fill);
+}
+
+.capture-key__ally {
+  background: #7fa3c9;
+}
+
+.capture-key__attackable {
+  border: 2px solid var(--map-ring);
+}
+
+.capture-key__open {
+  background: #6cc38a;
+}
+
+.capture-key__shut {
+  background: #b4433f;
+}
+
+/* Days, then the map, then the list; the last two sit side by side when wide. */
+.capture-week {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.capture-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.capture-days button {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  font-size: var(--text-sm);
+}
+
+.capture-days em {
+  font-style: normal;
+  color: var(--bad);
+}
+
+.capture-days button[aria-pressed="true"],
+.capture-days button[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-fill-fg);
+}
+
+.capture-days button[aria-pressed="true"] em {
+  color: inherit;
+}
+
+.capture-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  margin-top: var(--space-3);
+}
+
+.capture-panel {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.capture-day {
+  margin: 0;
+}
+
+.capture-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.capture-step {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) fit-content(50%);
+  gap: var(--space-1) var(--space-2);
+  width: 100%;
+  text-align: left;
+}
+
+.capture-step__number {
+  font-weight: 700;
+}
+
+.capture-step__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.capture-tag {
+  border: 1px solid currentColor;
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.capture-step small {
+  grid-column: 2 / -1;
+}
+
+.capture-step--problem small {
+  color: var(--bad);
+}
+
+/* My steps: read on a phone, so one column that wraps. */
+.capture-mine {
+  display: grid;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.capture-mine__step {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.capture-mine__step p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: var(--space-1) 0;
+}
+
+/* The site, whose line it is and the copy button; wraps where they do not fit. */
+.capture-mine__site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.capture-mine__site > * {
+  min-width: 0;
+}
+
+.capture-mine__site button {
+  min-height: 24px;
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.capture-edit {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 var(--space-3) var(--space-4);
+}
+
+@media (max-width: 860px) {
+  .capture-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .capture-days button {
+    padding: var(--space-1) 2px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .capture-days__date {
+    display: none;
+  }
+}

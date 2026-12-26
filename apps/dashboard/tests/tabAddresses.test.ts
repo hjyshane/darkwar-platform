@@ -193,6 +193,7 @@ describe('sidebar tabs for the alliance screens', () => {
         ['Planner', '#/planner', true],
         ['Siege simulator', '#/siege-sim', false],
         ['Merchant builder', '#/merchant-builder', false],
+        ['Capture plan', '#/capture-plan', false],
         ['Kill day radar', '#/kill-day', false],
         ['Text studio', '#/text-studio', false],
       ]);

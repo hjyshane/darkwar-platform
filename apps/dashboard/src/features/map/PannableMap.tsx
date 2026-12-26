@@ -8,7 +8,9 @@ import {
   useRef,
   useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { useT } from '../../lib/i18n';
+import { shiftToShow, useKeyboardFocus } from './focusInView';
 
 export const MIN_ZOOM = 1;
 /** Deep enough that one base fills a few hundred pixels and its name has room. */
@@ -104,8 +106,14 @@ export function pictureFraction(at: Coordinate): { fx: number; fy: number } {
 }
 
 /** The view that puts `at` in the middle of a w x h window at `zoom`. */
-export function centreOn(at: Coordinate, zoom: number, w: number, h: number): View {
-  const { fx, fy } = pictureFraction(at);
+export function centreOn(
+  at: Coordinate,
+  zoom: number,
+  w: number,
+  h: number,
+  locate = pictureFraction,
+): View {
+  const { fx, fy } = locate(at);
   return clampView({ zoom, x: w / 2 - fx * w * zoom, y: h / 2 - fy * h * zoom }, w, h);
 }
 
@@ -118,10 +126,17 @@ export function centreOn(at: Coordinate, zoom: number, w: number, h: number): Vi
 export function PannableMap({
   children,
   focus,
+  locate = pictureFraction,
+  focusZoom = FOCUS_ZOOM,
 }: {
   children: ReactNode;
-  /** Change `nonce` to send the window to `at` again, even to the same tile. */
-  focus: { at: Coordinate; nonce: number } | null;
+  /** Change `nonce` to send the window to `at` again, even to the same tile.
+   * A null `at` sends it back to the whole map. */
+  focus: { at: Coordinate | null; nonce: number } | null;
+  /** Where a tile sits in what is drawn, if that is not the server map's picture. */
+  locate?: (at: Coordinate) => { fx: number; fy: number };
+  /** The least zoom a `focus` lands on. */
+  focusZoom?: number;
 }) {
   const t = useT();
   const frame = useRef<HTMLDivElement>(null);
@@ -135,6 +150,7 @@ export function PannableMap({
   const latest = useRef(view);
   latest.current = view;
   const justDragged = useRef(false);
+  const focusFrom = useKeyboardFocus();
 
   const size = useCallback(() => {
     const el = frame.current;
@@ -176,9 +192,13 @@ export function PannableMap({
   const target = focus?.at;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new nonce is the trigger; `target` is read with it
   useEffect(() => {
-    if (!target) return;
+    if (target === undefined) return;
+    if (target === null) {
+      setView(HOME);
+      return;
+    }
     const { w, h } = size();
-    setView((v) => centreOn(target, Math.max(v.zoom, FOCUS_ZOOM), w, h));
+    setView((v) => centreOn(target, Math.max(v.zoom, focusZoom), w, h, locate));
   }, [nonce, size]);
 
   const step = (factor: number) => {
@@ -233,6 +253,7 @@ export function PannableMap({
             // A fresh press clears a drag whose click never came (it ended on
             // empty ground), so it cannot swallow this press's click.
             justDragged.current = false;
+            focusFrom.pressed();
             if ((event.target as Element).closest('.pan-map__tools')) return;
             const point = { x: event.clientX, y: event.clientY };
             down.current.set(event.pointerId, point);
@@ -314,6 +335,37 @@ export function PannableMap({
             className={
               view.zoom > 1 ? 'pan-map__window pan-map__window--zoomed' : 'pan-map__window'
             }
+            onScroll={(event) => {
+              // The browser scrolls even a hidden overflow to show what is
+              // focused; take that into the view, or the two drift apart.
+              const el = event.currentTarget;
+              const { scrollLeft, scrollTop, clientWidth, clientHeight } = el;
+              if (scrollLeft === 0 && scrollTop === 0) return;
+              el.scrollLeft = 0;
+              el.scrollTop = 0;
+              setView((v) =>
+                clampView(
+                  { ...v, x: v.x - scrollLeft, y: v.y - scrollTop },
+                  clientWidth,
+                  clientHeight,
+                ),
+              );
+            }}
+            onFocus={(event) => {
+              const el = event.currentTarget;
+              const by = focusFrom.byPress() ? null : shiftToShow(event.target, el);
+              if (!by) return;
+              // Moved before the browser looks, so it has nothing left to scroll.
+              flushSync(() =>
+                setView((v) =>
+                  clampView(
+                    { ...v, x: v.x + by.x, y: v.y + by.y },
+                    el.clientWidth,
+                    el.clientHeight,
+                  ),
+                ),
+              );
+            }}
             ref={frame}
           >
             <div

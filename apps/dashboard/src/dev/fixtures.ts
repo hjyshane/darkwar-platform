@@ -44,6 +44,7 @@ import {
   warDatesOf,
 } from '../features/tradeShop/tradeShop';
 import { SERVER_ZONE, zonedDayKey } from '../lib/timezone';
+import { CAPTURE_MEMBERS, CAPTURE_PLAN_FIXTURES, CAPTURE_SEASON } from './capturePlanFixtures';
 
 const PLAYER = {
   shane: '11111111-1111-4111-8111-111111111101',
@@ -1254,6 +1255,7 @@ const HIVE_MEMBERS = [
   // No power read yet, which is the case the ordering is most likely to get
   // wrong — it must sort LAST rather than first.
   { playerId: PLAYER.dex, name: 'Dex', power: null, hqLevel: null, memberRank: 1 },
+  ...CAPTURE_MEMBERS,
 ];
 
 // A ring around Frankie rather than a block: the centre four-by-three is its
@@ -3096,6 +3098,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         endsAt: null,
         buildings: [],
       },
+      CAPTURE_SEASON,
     ],
   ],
   // Frankie damage per member per event (0277): a grid, null where no damage.
@@ -5359,6 +5362,8 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
       hours: index % 3 === 2 ? { '2026-12-10': 1 << 9 } : { '2026-12-10': 1 << 16 },
     })),
   ],
+
+  ...CAPTURE_PLAN_FIXTURES,
 
   // One alliance's trends. The board readings come in PAIRS — a server board and
   // a cross-server board three minutes apart, same power, different rank — which

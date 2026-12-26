@@ -352,6 +352,7 @@ describe('buildNav', () => {
     expect(current('hive', admin)).toEqual(['CBFW']);
     expect(current('basePlacement')).toEqual([]);
     expect(current('tradeShop')).toEqual(['Tools']);
+    expect(current('capturePlan')).toEqual(['Tools']);
     expect(current('calculator')).toEqual(['Tools']);
     expect(current('map')).toEqual(['Map']);
     // Filed under Tools (then Calculator) since 2026-11-20.
@@ -416,6 +417,7 @@ describe('buildFooter and breadcrumb', () => {
     // archived Merchant tester is in no group, so it is just its own name.
     expect(at('hive')).toEqual(['Menu', 'CBFW', 'Hive']);
     expect(at('tradeShop')).toEqual(['Menu', 'Tools', 'Merchant builder']);
+    expect(at('capturePlan')).toEqual(['Menu', 'Tools', 'Capture plan']);
     expect(at('basePlacement')).toEqual(['Merchant tester']);
     expect(
       breadcrumb(buildNav(base({ route: 'alliance', allianceId: 'a1' })), [], 'alliance'),

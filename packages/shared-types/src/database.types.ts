@@ -3375,6 +3375,214 @@ export type Database = {
         }
         Relationships: []
       }
+      capture_plan_members: {
+        Row: {
+          group_code: string
+          plan_id: string
+          player_id: string
+        }
+        Insert: {
+          group_code: string
+          plan_id: string
+          player_id: string
+        }
+        Update: {
+          group_code?: string
+          plan_id?: string
+          player_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capture_plan_members_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "capture_plans"
+            referencedColumns: ["plan_id"]
+          },
+          {
+            foreignKeyName: "capture_plan_members_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_id"]
+          },
+        ]
+      }
+      capture_plan_step_people: {
+        Row: {
+          player_id: string
+          step_id: string
+        }
+        Insert: {
+          player_id: string
+          step_id: string
+        }
+        Update: {
+          player_id?: string
+          step_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capture_plan_step_people_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["player_id"]
+          },
+          {
+            foreignKeyName: "capture_plan_step_people_step_id_fkey"
+            columns: ["step_id"]
+            isOneToOne: false
+            referencedRelation: "capture_plan_steps"
+            referencedColumns: ["step_id"]
+          },
+        ]
+      }
+      capture_plan_steps: {
+        Row: {
+          day: number
+          groups: string[]
+          ordinal: number
+          plan_id: string
+          site_id: number
+          step_id: string
+          taken_by: string
+        }
+        Insert: {
+          day: number
+          groups?: string[]
+          ordinal: number
+          plan_id: string
+          site_id: number
+          step_id?: string
+          taken_by: string
+        }
+        Update: {
+          day?: number
+          groups?: string[]
+          ordinal?: number
+          plan_id?: string
+          site_id?: number
+          step_id?: string
+          taken_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capture_plan_steps_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "capture_plans"
+            referencedColumns: ["plan_id"]
+          },
+        ]
+      }
+      capture_plans: {
+        Row: {
+          alliance_id: string | null
+          camp: number
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          deleted_by: string | null
+          deleted_by_name: string | null
+          edited_at: string
+          edited_by: string | null
+          edited_by_name: string | null
+          is_live: boolean
+          name: string
+          plan_id: string
+          season_id: number
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          alliance_id?: string | null
+          camp: number
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deleted_by_name?: string | null
+          edited_at?: string
+          edited_by?: string | null
+          edited_by_name?: string | null
+          is_live?: boolean
+          name: string
+          plan_id?: string
+          season_id: number
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          alliance_id?: string | null
+          camp?: number
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          deleted_by_name?: string | null
+          edited_at?: string
+          edited_by?: string | null
+          edited_by_name?: string | null
+          is_live?: boolean
+          name?: string
+          plan_id?: string
+          season_id?: number
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capture_plans_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_daily_contribution"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "capture_plans_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliance_departures"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "capture_plans_alliance_id_fkey"
+            columns: ["alliance_id"]
+            isOneToOne: false
+            referencedRelation: "alliances"
+            referencedColumns: ["alliance_id"]
+          },
+          {
+            foreignKeyName: "capture_plans_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "capture_plans_deleted_by_fkey"
+            columns: ["deleted_by"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "capture_plans_edited_by_fkey"
+            columns: ["edited_by"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "capture_plans_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["season_id"]
+          },
+        ]
+      }
       collector_heartbeats: {
         Row: {
           collector_id: string
@@ -13744,6 +13952,7 @@ export type Database = {
         Returns: undefined
       }
       delete_bgb_plan: { Args: { p_plan_id: string }; Returns: undefined }
+      delete_capture_plan: { Args: { p_plan_id: string }; Returns: undefined }
       delete_gift_code: { Args: { p_code_id: string }; Returns: number }
       delete_hive_formation: {
         Args: { p_formation_id: string }
@@ -14024,6 +14233,10 @@ export type Database = {
       linked_player_id: { Args: never; Returns: string }
       linked_player_ids: { Args: never; Returns: string[] }
       make_bgb_plan_live: { Args: { p_plan_id: string }; Returns: undefined }
+      make_capture_plan_live: {
+        Args: { p_plan_id: string }
+        Returns: undefined
+      }
       make_hive_formation_live: {
         Args: { p_formation_id: string }
         Returns: undefined
@@ -14754,6 +14967,7 @@ export type Database = {
       reset_week_start: { Args: { ts: string }; Returns: string }
       resolve_own_alliance: { Args: never; Returns: undefined }
       restore_bgb_plan: { Args: { p_plan_id: string }; Returns: Json }
+      restore_capture_plan: { Args: { p_plan_id: string }; Returns: Json }
       restore_hive_formation: {
         Args: { p_formation_id: string }
         Returns: Json
@@ -14794,6 +15008,18 @@ export type Database = {
           p_name: string
           p_note: string
           p_plan_id: string
+          p_version: number
+        }
+        Returns: Json
+      }
+      save_capture_plan: {
+        Args: {
+          p_camp: number
+          p_members: Json
+          p_name: string
+          p_plan_id: string
+          p_season_id: number
+          p_steps: Json
           p_version: number
         }
         Returns: Json
