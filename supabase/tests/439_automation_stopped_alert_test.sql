@@ -1,4 +1,4 @@
--- 0438: a collector whose automation has not reached its window for half an hour
+-- 0439: a collector whose automation has not reached its window for half an hour
 -- is announced once a day.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -10,14 +10,14 @@ values ('alarm-438', 'https://discord.test/webhooks/alarm438');
 delete from public.app_settings where key = 'discord_notifications';
 insert into public.app_settings (key, value) values ('discord_notifications', '{}'::jsonb);
 insert into public.collectors (collector_id, name, status, version)
-select ('00000000-0000-4000-8000-0000000438c' || i)::uuid, 'pc-' || i, 'healthy', 'test'
+select ('00000000-0000-4000-8000-0000000439c' || i)::uuid, 'pc-' || i, 'healthy', 'test'
   from generate_series(1, 4) i;
 
 create function pg_temp.beat(i int, stopped_for interval, ago interval default '10 seconds')
 returns void language sql as $$
   insert into public.collector_heartbeats
     (collector_id, status, version, outbox_depth, details, reported_at)
-  values (('00000000-0000-4000-8000-0000000438c' || i)::uuid, 'healthy', 'test', 0,
+  values (('00000000-0000-4000-8000-0000000439c' || i)::uuid, 'healthy', 'test', 0,
           case when stopped_for is null then '{}'::jsonb
                else jsonb_build_object('automation', jsonb_build_object(
                  'since', extract(epoch from now() - stopped_for)::bigint,
@@ -51,7 +51,7 @@ select is(internal.detect_automation_stopped(), 0, 'once a day');
 
 insert into public.collector_heartbeats
   (collector_id, status, version, outbox_depth, details, reported_at)
-values ('00000000-0000-4000-8000-0000000438c2', 'healthy', 'test', 0,
+values ('00000000-0000-4000-8000-0000000439c2', 'healthy', 'test', 0,
         '{"automation": {"since": "yesterday"}}', now());
 select lives_ok($$ select internal.detect_automation_stopped() $$, 'a since it cannot read is passed over');
 delete from internal.step_failures;

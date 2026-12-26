@@ -1,4 +1,4 @@
--- 0438: automation_stopped_alert - say so when a collector's automation cannot
+-- 0439: automation_stopped_alert - say so when a collector's automation cannot
 -- reach its game window
 --
 -- On 2026-12-24 it stopped 136 times in five and a half hours, because its
