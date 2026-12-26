@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(82);
+select plan(85);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures: two alliances of ours (the second for the "viewing the other
@@ -412,6 +412,28 @@ select results_eq(
   $$ select pg_temp.seen('00000000-0000-4000-8000-0000004480d2') $$,
   $$ values (array[1, 2, 0, 0]) $$,
   'with its steps');
+
+-- ---------------------------------------------------------------------------
+-- An explicit null alliance is the alliance being viewed, as if omitted.
+
+select public.make_capture_plan_live('00000000-0000-4000-8000-0000004480d1');
+insert into public.capture_plans (plan_id, season_id, camp, name, alliance_id)
+values ('00000000-0000-4000-8000-0000004480d3', 448, 1, 'Plan C', null);
+select is((select count(*)::int from public.capture_plans
+            where plan_id in ('00000000-0000-4000-8000-0000004480d1',
+                              '00000000-0000-4000-8000-0000004480d3')),
+  2, 'both plans exist');
+select is((select alliance_id from public.capture_plans
+            where plan_id = '00000000-0000-4000-8000-0000004480d3'),
+  '00000000-0000-4000-8000-0000004480a1'::uuid,
+  'a plan inserted with a null alliance stores the alliance being viewed');
+select public.make_capture_plan_live('00000000-0000-4000-8000-0000004480d3');
+select results_eq(
+  $$ select plan_id from public.capture_plans
+      where coalesce(alliance_id, '00000000-0000-4000-8000-0000004480a1')
+            = '00000000-0000-4000-8000-0000004480a1' and is_live $$,
+  $$ values ('00000000-0000-4000-8000-0000004480d3'::uuid) $$,
+  'and going live leaves exactly one live plan, this one');
 reset role;
 
 -- The purge drops what was deleted more than thirty days ago, and only that.

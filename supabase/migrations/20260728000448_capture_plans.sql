@@ -92,7 +92,9 @@ comment on table public.capture_plan_members is
 
 -- ---------------------------------------------------------------------------
 -- The actor trigger: what a forged insert says about version, live, deletion
--- and who made it is overwritten (as 0393).
+-- and who made it is overwritten (as 0393). An explicit null alliance gets the
+-- same value as an omitted one, the column's default, so the one-live index and
+-- the take-down see one id per alliance.
 
 create function public.capture_plans_set_actor()
 returns trigger
@@ -101,6 +103,7 @@ security definer
 set search_path = ''
 as $$
 begin
+  new.alliance_id := coalesce(new.alliance_id, public.active_alliance());
   new.created_by := auth.uid();
   new.version := 1;
   new.is_live := false;
