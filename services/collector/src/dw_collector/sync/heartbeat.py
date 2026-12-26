@@ -78,8 +78,10 @@ def report(
     version: str,
     now: datetime | None = None,
     automation: dict[str, Any] | None = None,
+    disk: dict[str, int] | None = None,
 ) -> None:
-    """`automation`: see automation_state.stopped; left out while nothing is wrong."""
+    """`automation`: automation_state.stopped, `disk`: disk_space.low; each is
+    left out while nothing is wrong."""
     current = (now or datetime.now(tz=UTC)).isoformat()
     body = {
         "collector_id": collector_id,
@@ -91,6 +93,7 @@ def report(
             "dead_letters": health.dead_letters,
             "queue": health.queue,
             **({"automation": automation} if automation else {}),
+            **({"disk": disk} if disk else {}),
         },
         "reported_at": current,
     }

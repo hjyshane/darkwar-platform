@@ -87,6 +87,7 @@ export const DELIVERY_EVENTS: readonly string[] = [
   'job_failed',
   'sync_rejected',
   'automation_stopped',
+  'collector_disk_low',
   'data_stalled',
   'phone_relay',
   'treasure_spots',

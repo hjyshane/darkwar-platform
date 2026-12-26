@@ -1058,6 +1058,17 @@ LONG_DUE = 1800.0
 #: One that a whole run was not enough for lets the others go first for so long.
 TOO_LONG = 1800.0
 A_WHOLE_RUN = 120.0
+#: Not begun with less time than their walk takes. On one PC 33 of them were cut
+#: off in two days, each after a minute that was then lost to the others.
+SHELTER_WALKS = frozenset(
+    {
+        "warehouse_gift_claim",
+        "radio_recruit",
+        "survivor_act_use",
+        "workshop_gear_claim",
+        "vehicle_free_upgrade",
+    }
+)
 
 
 def _in_turn(history: Schedule, now: float) -> list[str]:
@@ -1107,6 +1118,9 @@ def run_due(
         if only is None and not may_run(history, name, rule, clock()):
             continue
         if only is None and not history.is_due(name, clock()):
+            continue
+        if only is None and name in SHELTER_WALKS and turn.screen.time_left() < shelter.A_WALK:
+            # It stays due, and once it has waited LONG_DUE it goes first.
             continue
         try:
             to_map(turn.screen)
