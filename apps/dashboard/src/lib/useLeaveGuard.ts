@@ -33,19 +33,28 @@ export function mayDropEdits(): boolean {
  * One answer covers a move: the popstate and the hashchange of the same move,
  * or the click and the address change after it, ask once between them.
  *
+ * `staysOpen` names the addresses the editor stays mounted under, for a page
+ * whose own tabs have addresses: moving to one loses nothing and asks nothing.
+ * Declare it outside the component, or every render sets the guard up again.
+ *
  * Returns `settle(hash)`, for the page's own exits that need no question — it
  * just saved, or it already asked: a move to that hash goes through.
  */
-export function useLeaveGuard(dirty: boolean, message: string): (hash: string) => void {
+export function useLeaveGuard(
+  dirty: boolean,
+  message: string,
+  staysOpen?: (hash: string) => boolean,
+): (hash: string) => void {
   const settled = useRef<string | null>(null);
 
   useEffect(() => {
     if (!dirty) return;
     // Where the editor is: a refused move puts the address back to this.
-    const here = window.location.href;
+    let here = window.location.href;
     // How long the history was, to tell a refused move that ADDED an entry (a
     // link, a palette jump) from one that stepped along it (Back, Forward).
     let entries = window.history.length;
+    let refused = false;
     const mayGo = (hash: string): boolean => {
       if (settled.current === hash) return true;
       if (window.confirm(message)) {
@@ -74,6 +83,7 @@ export function useLeaveGuard(dirty: boolean, message: string): (hash: string) =
       if (!(link instanceof HTMLAnchorElement) || link.target === '_blank') return;
       const href = link.getAttribute('href') ?? '';
       if (!href.startsWith('#') || href === window.location.hash) return;
+      if (staysOpen?.(href)) return;
       if (!mayGo(href)) {
         event.preventDefault();
         event.stopPropagation();
@@ -82,11 +92,19 @@ export function useLeaveGuard(dirty: boolean, message: string): (hash: string) =
     const onMove = (event: Event) => {
       // Back where it was: the tail of a refused move (its hashchange, after the
       // popstate put the address back). Nothing to ask, nothing for the router.
+      // The tail of a move within the page looks the same, and is let through.
       if (window.location.href === here) {
-        event.stopImmediatePropagation();
+        if (refused) event.stopImmediatePropagation();
+        return;
+      }
+      if (staysOpen?.(window.location.hash)) {
+        here = window.location.href;
+        entries = window.history.length;
+        refused = false;
         return;
       }
       if (mayGo(window.location.hash)) return;
+      refused = true;
       event.stopImmediatePropagation();
       // Put back at once, before anything renders the new address. A move that
       // added an entry has it replaced, so the refusal leaves nothing behind.
@@ -114,7 +132,7 @@ export function useLeaveGuard(dirty: boolean, message: string): (hash: string) =
       // Nothing is guarded any more, so nothing is waiting to be let through.
       settled.current = null;
     };
-  }, [dirty, message]);
+  }, [dirty, message, staysOpen]);
 
   return useCallback((hash: string) => {
     settled.current = hash;
