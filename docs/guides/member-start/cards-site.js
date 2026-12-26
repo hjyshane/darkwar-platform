@@ -74,7 +74,7 @@ function homeCard() {
   const c = S.c2;
   const head = `<div class="screen grow">
       <div class="home-h">${esc(label('Home'))}</div>
-      <div class="meta">${esc(T.sample)} · ${esc(fill('Server {server}', { server: '580' }))} · ${esc(fill('{time} server time', { time: '14:05' }))} · ${esc(fill('{time} your time', { time: '23:05' }))}</div>
+      <div class="meta">${esc(T.sample)} · ${esc(fill('Server {server}', { server: '580' }))} · 14:05 ${esc(label('server time, UTC−2'))} · ${esc(fill('{time} your time', { time: '23:05' }))}</div>
     </div>`;
   const hive = `<div class="screen grow hive">
       <div class="hive-top">${esc(label('Hive move'))} · ${grey(5)} <span class="badge">${esc(label('Plan live'))}</span></div>
