@@ -176,6 +176,13 @@ ROUTINE_JOBS = (
         "하루 한 번, 리셋 5분 뒤",
     ),
     Job(
+        "daily_task_claim",
+        "일일 과제 보상",
+        "끝난 일일 과제의 보상과 점수가 찬 상자를 Quick Claim으로 받습니다."
+        " 과제를 대신 하지는 않습니다.",
+        "3시간마다, 리셋 35분 전에 한 번 더",
+    ),
+    Job(
         "season_dailies",
         "시즌 일일",
         "시즌 화면에서 매일 하는 것: 사당 뽑기(월~금), 오니킹에 부적 기부, 기부 상자,"
@@ -250,6 +257,21 @@ ROUTINE_JOBS = (
         "쉘터의 개더링 그라운드에서 act 1·3·4·6번을 씁니다(1번과 4번은 함께 못 씀)."
         " 아픈 주민이 있으면 2번도 씁니다.",
         "1시간마다 확인",
+        by_layout=True,
+    ),
+    Job(
+        "workshop_gear_claim",
+        "작업장 기어",
+        "쉘터의 Modding Workshop 위에 영웅 얼굴이 뜨면 눌러 오늘의 기어를 받습니다.",
+        "하루 한 번, 리셋 5분 뒤",
+        by_layout=True,
+    ),
+    Job(
+        "vehicle_free_upgrade",
+        "차량 무료 업그레이드",
+        "Modding Workshop에서 버튼에 Free라고 쓰여 있을 때만 차량을 업그레이드합니다."
+        " 기어 가격이 보이면 누르지 않습니다.",
+        "하루 한 번, 기어를 받은 뒤",
         by_layout=True,
     ),
     Job(
