@@ -1,6 +1,6 @@
 # Ragnarok capture plan — design
 
-2026-12-26. Status: waiting for the owner's approval.
+2026-12-26. Status: approved by the owner on 2026-12-26 and built.
 
 The owner wants a planner for the next season, with the AtlantisHUB Ragnarok map
 as a reference (https://atlantisdws.com/ragnarok-map). Narrowed the same day:
