@@ -517,11 +517,19 @@ export const zh: Catalog = {
   'Down {count} places since the previous board': '较上期榜单下降 {count} 名',
   Draft: '草稿',
   'Draft — members do not see it.': '草稿——成员看不到。',
-  'Drag a base to carry it somewhere else. A click places or removes a tile in every mode.':
-    '拖动基地可将其移到别处。在任何模式下，点击都会放置或移除地块。',
+  'What the colours mean': '颜色含义',
+  'Who goes on this base?': '谁进驻这个基地？',
+  'Who goes on base {number}?': '谁进驻 {number} 号基地？',
+  'Nobody is on it yet.': '目前还没有人。',
+  '{name} is on it now.': '目前是 {name}。',
+  'moves from #{number}': '从 #{number} 移来',
+  'Empty this base': '清空此基地',
+  'Remove the base': '移除基地',
+  'Drag a base to carry it somewhere else. Click a base to choose who goes on it, or free ground to place one.':
+    '拖动基地可将其移到别处。点击基地可选择由谁进驻，点击空地可放置基地。',
   'Drag a box around tiles': '框选地块',
-  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to take it away (with whoever is on it). Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
-    '从“成员”标签页将名称拖到地图上：拖到空地会在那里绘制其基地，拖到基地上则将其放到该基地。若要移除某人但保留基地，点击其所在行的 ×。点击空地放置基地，点击基地则将其移除（连同其上的人）。每个基地占 {size} 格，坐标为中心点。从空地拖动可平移地图——或按住 {key}，在区域工具开启时也有效。按住 {key} 并滚动滚轮或双指缩放可缩放地图；角落的房子图标跳到锚点，边框图标显示整个布局。锚点为高亮方块，绘制在其上任何内容之上：拖动它可移动全部内容。拖动角落手柄可调整地图大小，拖动面板旁的竖条可加宽面板。阴影方块是地图最后一次看到某人的位置——被摧毁或护盾失效的基地会被随机传送，因此仅作参考，不代表障碍。',
+  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to choose who goes on it, empty it or remove it. Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
+    '从“成员”标签页将名称拖到地图上：拖到空地会在那里绘制其基地，拖到基地上则将其放到该基地。若要移除某人但保留基地，点击其所在行的 ×。点击空地放置基地，点击基地可选择由谁进驻、清空或移除该基地。每个基地占 {size} 格，坐标为中心点。从空地拖动可平移地图——或按住 {key}，在区域工具开启时也有效。按住 {key} 并滚动滚轮或双指缩放可缩放地图；角落的房子图标跳到锚点，边框图标显示整个布局。锚点为高亮方块，绘制在其上任何内容之上：拖动它可移动全部内容。拖动角落手柄可调整地图大小，拖动面板旁的竖条可加宽面板。阴影方块是地图最后一次看到某人的位置——被摧毁或护盾失效的基地会被随机传送，因此仅作参考，不代表障碍。',
   'Drag from empty ground, or hold ctrl, to slide the map.':
     '从空地拖动，或按住 ctrl，可平移地图。',
   'Drag out a rectangle and fill every free tile in it with a 1x1 marker, in the brush colour. Goes around what is drawn.':
@@ -767,7 +775,7 @@ export const zh: Catalog = {
   'Just ended': '刚结束',
   'Keep it': '保留',
   'Keep typing — {count} characters or more.': '继续输入——至少 {count} 个字符。',
-  Key: '密钥',
+  Key: '图例',
   'Key removed.': '密钥已删除。',
   'Key saved. Gift codes sent for you will use it.': '密钥已保存。为你发送的礼包码将使用它。',
   Kills: '击杀',

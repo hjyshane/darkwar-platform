@@ -5743,7 +5743,12 @@ button.tile-grid:hover:not(:disabled) {
 
 .map-key__switch {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
+}
+
+.map-key__choices {
+  margin-top: 4px;
 }
 
 .map-key__legend {
@@ -5760,22 +5765,6 @@ button.tile-grid:hover:not(:disabled) {
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-}
-
-/* The Key button exists only for a map too small to keep the list open.
- * Two classes, to beat `.map-key button` above. */
-.map-key .map-key__more {
-  display: none;
-}
-
-@container (max-width: 26rem) {
-  .map-key .map-key__more {
-    display: inline-flex;
-  }
-
-  .map-key:not(.map-key--open) .map-key__legend {
-    display: none;
-  }
 }
 
 .map-nav button[aria-pressed="true"],
@@ -6296,6 +6285,78 @@ button.tile-grid:hover:not(:disabled) {
 .hive-count {
   font-size: var(--text-sm);
   color: var(--fg-muted);
+}
+
+/* The window a click on a base opens. The list scrolls, not the window, so the
+ * search and the two buttons stay in reach of eighty names. */
+.seat-picker {
+  box-sizing: border-box;
+  width: min(28rem, 92vw);
+  padding: var(--space-4);
+  overflow: hidden;
+}
+
+.seat-picker[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.seat-picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.seat-picker__head h3,
+.seat-picker__now {
+  margin: 0;
+}
+
+.seat-picker__list {
+  flex: 0 1 auto;
+  min-height: 6rem;
+  max-height: 24rem;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  list-style: none;
+}
+
+.seat-picker__empty {
+  padding: var(--space-2);
+}
+
+.seat-picker__member {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 2.5rem;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+  user-select: none;
+}
+
+.seat-picker__member:hover {
+  background: var(--bg-hover);
+}
+
+.seat-picker__from {
+  flex: none;
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+}
+
+.seat-picker__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 /* The one line a member came for. Loud on purpose: this is read once, on a

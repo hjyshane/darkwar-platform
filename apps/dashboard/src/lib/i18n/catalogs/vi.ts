@@ -528,11 +528,19 @@ export const vi: Catalog = {
   'Down {count} places since the previous board': 'Tụt {count} hạng so với bảng trước',
   Draft: 'Bản nháp',
   'Draft — members do not see it.': 'Bản nháp — thành viên không thấy.',
-  'Drag a base to carry it somewhere else. A click places or removes a tile in every mode.':
-    'Kéo một căn cứ để mang nó đi chỗ khác. Mỗi lần nhấp đặt hoặc gỡ một ô ở mọi chế độ.',
+  'What the colours mean': 'Ý nghĩa của các màu',
+  'Who goes on this base?': 'Ai vào căn cứ này?',
+  'Who goes on base {number}?': 'Ai vào căn cứ {number}?',
+  'Nobody is on it yet.': 'Chưa có ai ở đây.',
+  '{name} is on it now.': '{name} đang ở đây.',
+  'moves from #{number}': 'chuyển từ #{number}',
+  'Empty this base': 'Để trống căn cứ này',
+  'Remove the base': 'Gỡ căn cứ',
+  'Drag a base to carry it somewhere else. Click a base to choose who goes on it, or free ground to place one.':
+    'Kéo một căn cứ để mang nó đi chỗ khác. Nhấp một căn cứ để chọn ai vào đó, hoặc nhấp đất trống để đặt căn cứ.',
   'Drag a box around tiles': 'Kéo khung quanh các ô',
-  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to take it away (with whoever is on it). Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
-    'Kéo một tên từ thẻ Thành viên lên bản đồ: trên đất trống sẽ vẽ căn cứ của họ ở đó, trên một căn cứ sẽ đặt họ vào căn cứ đó. Để gỡ ai đó mà không mất căn cứ, nhấn × trên hàng của họ. Nhấp đất trống để đặt căn cứ, nhấp một căn cứ để gỡ nó (cùng người đang ở đó). Mỗi căn cứ rộng {size} ô và tọa độ là điểm giữa. Kéo từ đất trống để trượt bản đồ — hoặc giữ {key}, cách này vẫn dùng được khi đang bật công cụ vùng. Giữ {key} và lăn chuột, hoặc chụm ngón tay, để thu phóng; biểu tượng ngôi nhà ở góc đưa về điểm neo và khung hiển thị toàn bộ bố cục. Điểm neo là ô sáng, vẽ đè lên mọi thứ: kéo nó để di chuyển tất cả. Kéo tay cầm ở góc để đổi kích thước bản đồ, và thanh cạnh bảng điều khiển để mở rộng bảng. Ô tô bóng là nơi bản đồ lần cuối THẤY ai đó — căn cứ bị phá hủy hoặc mất khiên đã bị dịch chuyển ngẫu nhiên, nên hãy coi đó là gợi ý chứ không phải vật cản.',
+  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to choose who goes on it, empty it or remove it. Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
+    'Kéo một tên từ thẻ Thành viên lên bản đồ: trên đất trống sẽ vẽ căn cứ của họ ở đó, trên một căn cứ sẽ đặt họ vào căn cứ đó. Để gỡ ai đó mà không mất căn cứ, nhấn × trên hàng của họ. Nhấp đất trống để đặt căn cứ, nhấp một căn cứ để chọn ai vào đó, để trống hoặc gỡ nó. Mỗi căn cứ rộng {size} ô và tọa độ là điểm giữa. Kéo từ đất trống để trượt bản đồ — hoặc giữ {key}, cách này vẫn dùng được khi đang bật công cụ vùng. Giữ {key} và lăn chuột, hoặc chụm ngón tay, để thu phóng; biểu tượng ngôi nhà ở góc đưa về điểm neo và khung hiển thị toàn bộ bố cục. Điểm neo là ô sáng, vẽ đè lên mọi thứ: kéo nó để di chuyển tất cả. Kéo tay cầm ở góc để đổi kích thước bản đồ, và thanh cạnh bảng điều khiển để mở rộng bảng. Ô tô bóng là nơi bản đồ lần cuối THẤY ai đó — căn cứ bị phá hủy hoặc mất khiên đã bị dịch chuyển ngẫu nhiên, nên hãy coi đó là gợi ý chứ không phải vật cản.',
   'Drag from empty ground, or hold ctrl, to slide the map.':
     'Kéo từ đất trống, hoặc giữ ctrl, để trượt bản đồ.',
   'Drag out a rectangle and fill every free tile in it with a 1x1 marker, in the brush colour. Goes around what is drawn.':
@@ -785,7 +793,7 @@ export const vi: Catalog = {
   'Just ended': 'Vừa kết thúc',
   'Keep it': 'Giữ lại',
   'Keep typing — {count} characters or more.': 'Gõ tiếp — từ {count} ký tự trở lên.',
-  Key: 'Khóa',
+  Key: 'Chú thích',
   'Key removed.': 'Đã gỡ khóa.',
   'Key saved. Gift codes sent for you will use it.':
     'Đã lưu khóa. Mã quà tặng gửi cho bạn sẽ dùng nó.',

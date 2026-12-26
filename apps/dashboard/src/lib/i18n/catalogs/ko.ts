@@ -524,11 +524,19 @@ export const ko: Catalog = {
   'Down {count} places since the previous board': '이전 보드보다 {count}계단 하락',
   Draft: '초안',
   'Draft — members do not see it.': '초안 — 멤버에게는 보이지 않아요.',
-  'Drag a base to carry it somewhere else. A click places or removes a tile in every mode.':
-    '기지를 드래그하면 다른 곳으로 옮겨요. 모든 모드에서 클릭하면 타일을 놓거나 제거해요.',
+  'What the colours mean': '색상 의미',
+  'Who goes on this base?': '이 기지에 누구를 배정할까요?',
+  'Who goes on base {number}?': '{number}번 기지에 누구를 배정할까요?',
+  'Nobody is on it yet.': '아직 아무도 없어요.',
+  '{name} is on it now.': '지금 배정: {name}',
+  'moves from #{number}': '#{number}에서 이동',
+  'Empty this base': '자리 비우기',
+  'Remove the base': '기지 삭제',
+  'Drag a base to carry it somewhere else. Click a base to choose who goes on it, or free ground to place one.':
+    '기지를 드래그하면 다른 곳으로 옮겨요. 기지를 클릭하면 누구를 배정할지 고르고, 빈 땅을 클릭하면 기지를 놓아요.',
   'Drag a box around tiles': '타일 주위로 상자 드래그',
-  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to take it away (with whoever is on it). Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
-    '멤버 탭에서 이름을 지도로 드래그하세요. 빈 땅에 놓으면 그 자리에 기지가 그려지고, 기지 위에 놓으면 그 기지에 배정돼요. 기지는 남기고 사람만 빼려면 해당 행의 ×를 누르세요. 빈 땅을 클릭하면 기지를 놓고, 기지를 클릭하면 (배정된 사람과 함께) 제거해요. 기지 하나는 {size} 타일이며 좌표는 중앙이에요. 빈 땅에서 드래그하면 지도가 움직여요. {key}를 누른 채 드래그해도 되며, 영역 도구가 켜져 있을 때도 작동해요. {key}를 누른 채 휠을 굴리거나 핀치하면 확대/축소돼요. 모서리의 집 아이콘은 앵커로 이동하고, 액자 아이콘은 포메이션 전체를 보여 줘요. 앵커는 밝은 사각형으로, 위에 무엇이 있든 그 위에 그려져요. 드래그하면 전체가 함께 움직여요. 모서리 핸들을 드래그하면 지도 크기가, 패널 옆 막대를 드래그하면 패널 너비가 바뀌어요. 음영 칸은 지도에서 누군가를 마지막으로 본 위치예요. 파괴되었거나 보호막이 풀린 기지는 무작위 위치로 텔레포트되므로, 벽이 아니라 참고용으로만 보세요.',
+  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to choose who goes on it, empty it or remove it. Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
+    '멤버 탭에서 이름을 지도로 드래그하세요. 빈 땅에 놓으면 그 자리에 기지가 그려지고, 기지 위에 놓으면 그 기지에 배정돼요. 기지는 남기고 사람만 빼려면 해당 행의 ×를 누르세요. 빈 땅을 클릭하면 기지를 놓고, 기지를 클릭하면 누구를 배정할지 고르거나 자리를 비우거나 기지를 삭제할 수 있어요. 기지 하나는 {size} 타일이며 좌표는 중앙이에요. 빈 땅에서 드래그하면 지도가 움직여요. {key}를 누른 채 드래그해도 되며, 영역 도구가 켜져 있을 때도 작동해요. {key}를 누른 채 휠을 굴리거나 핀치하면 확대/축소돼요. 모서리의 집 아이콘은 앵커로 이동하고, 액자 아이콘은 포메이션 전체를 보여 줘요. 앵커는 밝은 사각형으로, 위에 무엇이 있든 그 위에 그려져요. 드래그하면 전체가 함께 움직여요. 모서리 핸들을 드래그하면 지도 크기가, 패널 옆 막대를 드래그하면 패널 너비가 바뀌어요. 음영 칸은 지도에서 누군가를 마지막으로 본 위치예요. 파괴되었거나 보호막이 풀린 기지는 무작위 위치로 텔레포트되므로, 벽이 아니라 참고용으로만 보세요.',
   'Drag from empty ground, or hold ctrl, to slide the map.':
     '빈 땅에서 드래그하거나 ctrl을 누른 채 드래그하면 지도가 움직여요.',
   'Drag out a rectangle and fill every free tile in it with a 1x1 marker, in the brush colour. Goes around what is drawn.':
@@ -778,7 +786,7 @@ export const ko: Catalog = {
   'Just ended': '방금 종료',
   'Keep it': '유지',
   'Keep typing — {count} characters or more.': '계속 입력하세요 — {count}자 이상.',
-  Key: '키',
+  Key: '범례',
   'Key removed.': '키를 삭제했어요.',
   'Key saved. Gift codes sent for you will use it.':
     '키를 저장했어요. 앞으로 보내는 기프트 코드에 사용돼요.',

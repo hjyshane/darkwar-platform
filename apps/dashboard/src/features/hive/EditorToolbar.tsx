@@ -25,7 +25,7 @@ export const TOOLS: readonly { tool: Tool; label: string; hint: string; icon: st
   {
     tool: 'draw',
     label: 'Move a base',
-    hint: 'Drag a base to carry it somewhere else. A click places or removes a tile in every mode.',
+    hint: 'Drag a base to carry it somewhere else. Click a base to choose who goes on it, or free ground to place one.',
     icon: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
   },
   {

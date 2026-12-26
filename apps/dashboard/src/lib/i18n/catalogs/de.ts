@@ -532,11 +532,19 @@ export const de: Catalog = {
   'Down {count} places since the previous board': '{count} Plätze runter seit der vorigen Tafel',
   Draft: 'Entwurf',
   'Draft — members do not see it.': 'Entwurf — Mitglieder sehen ihn nicht.',
-  'Drag a base to carry it somewhere else. A click places or removes a tile in every mode.':
-    'Zieh eine Basis, um sie woandershin zu bringen. Ein Klick setzt oder entfernt in jedem Modus ein Feld.',
+  'What the colours mean': 'Was die Farben bedeuten',
+  'Who goes on this base?': 'Wer kommt auf diese Basis?',
+  'Who goes on base {number}?': 'Wer kommt auf Basis {number}?',
+  'Nobody is on it yet.': 'Noch niemand darauf.',
+  '{name} is on it now.': '{name} ist jetzt darauf.',
+  'moves from #{number}': 'zieht von #{number} um',
+  'Empty this base': 'Basis leeren',
+  'Remove the base': 'Basis entfernen',
+  'Drag a base to carry it somewhere else. Click a base to choose who goes on it, or free ground to place one.':
+    'Zieh eine Basis, um sie woandershin zu bringen. Klick auf eine Basis, um zu wählen, wer darauf kommt, oder auf freien Boden, um eine zu setzen.',
   'Drag a box around tiles': 'Zieh einen Rahmen um Felder',
-  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to take it away (with whoever is on it). Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
-    'Zieh einen Namen aus dem Mitglieder-Tab auf die Karte: Auf freiem Boden zeichnet das dort seine Basis, auf einer Basis setzt es ihn darauf. Um jemanden zu entfernen, ohne die Basis zu verlieren, drück × in seiner Zeile. Klick auf freien Boden, um eine Basis zu setzen, klick auf eine Basis, um sie zu entfernen (mit dem, der darauf steht). Jede ist {size} Felder groß und die Koordinate ist die Mitte. Zieh von leerem Boden aus, um die Karte zu verschieben — oder halte {key}, das geht auch, während ein Bereichswerkzeug aktiv ist. Halte {key} und nutze das Mausrad oder zieh mit zwei Fingern, um zu zoomen; das Haus in der Ecke springt zum Anker und der Rahmen zeigt die ganze Formation. Der Anker ist das helle Quadrat, über alles darauf gezeichnet: Zieh ihn, um alles zu verschieben. Zieh am Eckgriff, um die Kartengröße zu ändern, und an der Leiste neben dem Panel, um das Panel zu verbreitern. Schattierte Felder zeigen, wo die Karte zuletzt jemanden GESEHEN hat — eine zerstörte oder schildlose Basis wurde zufällig wegteleportiert, also nimm sie als Hinweis, nicht als Mauer.',
+  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to choose who goes on it, empty it or remove it. Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
+    'Zieh einen Namen aus dem Mitglieder-Tab auf die Karte: Auf freiem Boden zeichnet das dort seine Basis, auf einer Basis setzt es ihn darauf. Um jemanden zu entfernen, ohne die Basis zu verlieren, drück × in seiner Zeile. Klick auf freien Boden, um eine Basis zu setzen, klick auf eine Basis, um zu wählen, wer darauf kommt, sie zu leeren oder zu entfernen. Jede ist {size} Felder groß und die Koordinate ist die Mitte. Zieh von leerem Boden aus, um die Karte zu verschieben — oder halte {key}, das geht auch, während ein Bereichswerkzeug aktiv ist. Halte {key} und nutze das Mausrad oder zieh mit zwei Fingern, um zu zoomen; das Haus in der Ecke springt zum Anker und der Rahmen zeigt die ganze Formation. Der Anker ist das helle Quadrat, über alles darauf gezeichnet: Zieh ihn, um alles zu verschieben. Zieh am Eckgriff, um die Kartengröße zu ändern, und an der Leiste neben dem Panel, um das Panel zu verbreitern. Schattierte Felder zeigen, wo die Karte zuletzt jemanden GESEHEN hat — eine zerstörte oder schildlose Basis wurde zufällig wegteleportiert, also nimm sie als Hinweis, nicht als Mauer.',
   'Drag from empty ground, or hold ctrl, to slide the map.':
     'Zieh von leerem Boden aus oder halte Ctrl, um die Karte zu verschieben.',
   'Drag out a rectangle and fill every free tile in it with a 1x1 marker, in the brush colour. Goes around what is drawn.':
@@ -794,7 +802,7 @@ export const de: Catalog = {
   'Just ended': 'Gerade beendet',
   'Keep it': 'Behalten',
   'Keep typing — {count} characters or more.': 'Weitertippen — {count} Zeichen oder mehr.',
-  Key: 'Schlüssel',
+  Key: 'Legende',
   'Key removed.': 'Schlüssel entfernt.',
   'Key saved. Gift codes sent for you will use it.':
     'Schlüssel gespeichert. Geschenkcodes für dich nutzen ihn.',
