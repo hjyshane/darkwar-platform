@@ -553,6 +553,13 @@ const DISCORD_CATALOG = [
     'Automation stopped',
     170,
   ],
+  [
+    'collector_disk_low',
+    'database',
+    ['title', 'body', 'collector', 'free', 'total'],
+    'Collector disk nearly full',
+    180,
+  ],
 ].map(([event, sender, placeholders, sampleTitle, order]) => ({
   event,
   sender,
