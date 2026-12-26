@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(26);
 
 update public.alliances set is_own = false where is_own;
 insert into public.alliances (alliance_id, server_id, external_id, current_name, is_own) values
@@ -62,6 +62,17 @@ create function pg_temp.act_as(who uuid) returns void language sql as $$
                     json_build_object('sub', who, 'role', 'authenticated')::text, true);
 $$;
 
+-- Whether this transaction holds the lock that tagging a character and linking
+-- it to an account both take. One session cannot race itself, so this pins the lock.
+create function pg_temp.holds_lock(who uuid) returns boolean language sql as $$
+  select exists (
+    select 1 from pg_locks l,
+           hashtextextended('internal.discord_character_links:' || who, 0) k
+     where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.granted
+       and l.classid = ((k >> 32) & 4294967295)::oid
+       and l.objid = (k & 4294967295)::oid);
+$$;
+
 -- pg_net where the suite runs without it (0411's stub): the board settles answers.
 do $$
 begin
@@ -74,7 +85,11 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- 1-6. Who may not.
+-- 1-7. Who may not.
+
+select ok(pg_temp.holds_lock('00000000-0000-4000-8000-0000004400b1')
+      and not pg_temp.holds_lock('00000000-0000-4000-8000-0000004400b2'),
+  'linking a character to an account holds that character''s lock');
 
 select ok(not has_table_privilege('authenticated', 'internal.discord_character_links', 'select')
       and not has_table_privilege('anon', 'internal.discord_character_links', 'select'),
@@ -96,7 +111,7 @@ reset role;
 select is((select count(*)::int from internal.discord_character_links), 0, 'and nothing was written');
 
 -- ---------------------------------------------------------------------------
--- 7-17. An officer WITH members.manage.
+-- 8-19. An officer WITH members.manage.
 
 insert into public.role_permissions (role, capability, allowed) values
   ('officer', 'members.manage', true);
@@ -127,6 +142,8 @@ select is(
 select is(public.set_discord_character_tag('00000000-0000-4000-8000-0000004400b4', ''),
   'cleared', 'blank takes it back');
 reset role;
+select ok(pg_temp.holds_lock('00000000-0000-4000-8000-0000004400b2'),
+  'and so does tagging it');
 select ok(internal.discord_player_id('00000000-0000-4000-8000-0000004400b2') = '440000000000000002'
   and internal.discord_player_id('00000000-0000-4000-8000-0000004400b4') is null,
   'alerts mention the tagged one, and not the one taken back');
@@ -136,7 +153,7 @@ select is((select count(*)::int from public.audit_logs
   'each change is in the audit log, refusals are not');
 
 -- ---------------------------------------------------------------------------
--- 18-24. The character gets an account.
+-- 20-26. The character gets an account.
 
 insert into public.user_players (player_id, user_id) values
   ('00000000-0000-4000-8000-0000004400b2', '00000000-0000-4000-8000-0000004400c3');

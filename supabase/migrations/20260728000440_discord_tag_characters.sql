@@ -75,6 +75,10 @@ as $$
 declare
   l internal.discord_character_links;
 begin
+  -- set_discord_character_tag takes the same lock: a tag being given right now is
+  -- waited for and moved, not left behind on a character nothing lists any more.
+  perform pg_advisory_xact_lock(
+    hashtextextended('internal.discord_character_links:' || new.player_id, 0));
   delete from internal.discord_character_links where player_id = new.player_id returning * into l;
   if l.discord_user_id is not null
      and not exists (select 1 from auth.identities i
@@ -419,6 +423,10 @@ begin
   if v_id is not null and v_id !~ '^[0-9]{17,20}$' then
     raise exception 'a Discord user ID is 17 to 20 digits' using errcode = '22023';
   end if;
+  -- Before the look for an account: one being linked right now is waited for
+  -- (discord_character_link_joins_account holds this until it commits).
+  perform pg_advisory_xact_lock(
+    hashtextextended('internal.discord_character_links:' || p_player, 0));
   if exists (select 1 from public.user_players up where up.player_id = p_player) then
     return 'account';
   end if;
