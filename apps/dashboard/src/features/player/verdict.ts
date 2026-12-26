@@ -6,6 +6,8 @@
 // style — the composition is pure and tested here, the markup is phase B.
 
 import { compactNumber } from '../../lib/compactNumber';
+import { formatAge } from '../../lib/freshness';
+import { shieldedWhenSeen } from './playerLocation';
 import type { ServerRankFacts } from './serverRank';
 
 /** How old the newest world read may be before "shield off" stops being an
@@ -16,7 +18,7 @@ export const SHIELD_READ_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 /** The newest `world_city_snapshots` sighting, as the verdict needs it. */
 export interface ShieldFacts {
   readAt: string;
-  /** When the shield ends, as of that sighting; null when never shielded. */
+  /** As the map tile carries it, only for `shieldedWhenSeen`. */
   shieldEndAt: string | null;
 }
 
@@ -40,9 +42,6 @@ export type VerdictSegment = { kind: 'text'; text: string } | { kind: 'figure'; 
 const text = (value: string): VerdictSegment => ({ kind: 'text', text: value });
 const figure = (value: string): VerdictSegment => ({ kind: 'figure', text: value });
 const power = compactNumber(1);
-
-const day = (iso: string): string => iso.slice(0, 10);
-const minute = (iso: string): string => `${iso.slice(0, 16).replace('T', ' ')} UTC`;
 
 function rankClause(facts: VerdictFacts): VerdictSegment[] | null {
   const rank = facts.rank;
@@ -77,12 +76,12 @@ function shieldClause(facts: VerdictFacts): VerdictSegment[] | null {
   if (shield === null) return null;
   const now = facts.now.getTime();
   if (now - new Date(shield.readAt).getTime() > SHIELD_READ_MAX_AGE_MS) return null;
-  if (shield.shieldEndAt === null) return [text('Shield off.')];
-  const end = new Date(shield.shieldEndAt);
-  if (end.getTime() > now) {
-    return [text('Shield up until '), figure(minute(end.toISOString())), text('.')];
-  }
-  return [text('Shield off since '), figure(day(end.toISOString())), text('.')];
+  const up = shieldedWhenSeen(shield.shieldEndAt, shield.readAt);
+  return [
+    text(up ? 'Shielded when seen ' : 'No shield when seen '),
+    figure(formatAge(shield.readAt, facts.now)),
+    text('.'),
+  ];
 }
 
 function capitalise(noun: string): string {

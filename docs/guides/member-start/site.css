@@ -259,16 +259,9 @@ kbd {
   display: inline-flex;
   margin-top: 0.5rem;
 }
-.nested .ticks {
-  margin-left: 1.9rem;
-}
-.ticks {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  justify-content: start;
-  gap: 0 0.8rem;
-  margin: 0.45rem 0;
-  font-size: 0.9rem;
+.nested .s-btn {
+  display: inline-block;
+  margin: 0.6rem 0 0 1.9rem;
 }
 
 /* Calculator. */

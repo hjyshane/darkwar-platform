@@ -1,0 +1,14 @@
+{
+  "observation_id": "00000000-0000-4000-8000-000000000a02",
+  "collector_id": "00000000-0000-4000-8000-00000000c777",
+  "source_command": "get.ghost.king.activity.info",
+  "captured_at": "2026-12-26T04:01:24+00:00",
+  "collected_from_server_id": 580,
+  "payload": {
+    "_id": 41,
+    "_time": 6,
+    "battleStartTime": 0,
+    "battleEndTime": 0,
+    "result": 0
+  }
+}

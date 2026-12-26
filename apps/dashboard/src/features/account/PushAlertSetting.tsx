@@ -65,7 +65,7 @@ export function PushAlertSetting() {
       <h2 id="push-alerts-heading">{t('Attack and shield alerts on this device')}</h2>
       <p>
         {t(
-          'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.',
+          'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your base is seen without its shield. No Discord needed.',
         )}
       </p>
       {support === 'ios-install' ? (

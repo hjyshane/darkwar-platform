@@ -8,29 +8,29 @@ import {
   visibleBases,
 } from './layers';
 
-const now = new Date('2026-11-20T12:00:00Z');
-const shielded = { shieldEnd: new Date('2026-11-21T00:00:00Z'), name: 'up' };
-const lapsed = { shieldEnd: new Date('2026-11-19T00:00:00Z'), name: 'lapsed' };
-const never = { shieldEnd: null, name: 'none' };
+const seenAt = new Date('2026-11-20T12:00:00Z');
+const shielded = { seenAt, shieldEnd: new Date('2026-11-21T00:00:00Z'), name: 'up' };
+const lapsed = { seenAt, shieldEnd: new Date('2026-11-19T00:00:00Z'), name: 'lapsed' };
+const never = { seenAt, shieldEnd: null, name: 'none' };
 
 describe('visibleBases', () => {
   it('keeps every base while both base layers are on', () => {
-    expect(visibleBases([shielded, lapsed, never], ALL_LAYERS, now)).toHaveLength(3);
+    expect(visibleBases([shielded, lapsed, never], ALL_LAYERS)).toHaveLength(3);
   });
 
   it('drops shielded bases when that layer is off', () => {
-    const shown = visibleBases([shielded, lapsed, never], { ...ALL_LAYERS, shielded: false }, now);
+    const shown = visibleBases([shielded, lapsed, never], { ...ALL_LAYERS, shielded: false });
     expect(shown.map((b) => b.name)).toEqual(['lapsed', 'none']);
   });
 
   it('treats a lapsed shield as no shield', () => {
-    const shown = visibleBases([shielded, lapsed, never], { ...ALL_LAYERS, open: false }, now);
+    const shown = visibleBases([shielded, lapsed, never], { ...ALL_LAYERS, open: false });
     expect(shown.map((b) => b.name)).toEqual(['up']);
   });
 
   it('draws nothing when both base layers are off', () => {
     expect(
-      visibleBases([shielded, never], { ...ALL_LAYERS, shielded: false, open: false }, now),
+      visibleBases([shielded, never], { ...ALL_LAYERS, shielded: false, open: false }),
     ).toEqual([]);
   });
 });

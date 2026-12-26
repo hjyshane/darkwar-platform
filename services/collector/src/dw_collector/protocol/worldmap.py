@@ -44,7 +44,16 @@ and the roster's own `hq_level`.
     3.4      HQ LEVEL. Equals the roster's `hq_level` exactly in 349/394
              players; the remainder differ by 1-2, which is a player
              levelling between the roster snapshot and the pan
-    3.11     SHIELD END, epoch seconds. Confirmed 2026-10-08 against a screen
+    3.11     SHIELD UP OR NOT, and no longer when it ends. Still epoch
+             seconds, and past the capture time exactly while a shield is up,
+             but the time itself is DAYS LATER than the real end. Checked
+             2026-12-26 against the real end the game sends each account about
+             itself: 8 of 8 shields were late, by 38 to 161 hours, each by a
+             different amount, and no rule was found to undo it. Compare it
+             with the capture time only, never with the clock (0444).
+             What follows is how it read before; the 21.6h to 212.9h spread
+             of 2026-11-18 was probably this already.
+             Confirmed 2026-10-08 against a screen
              reading: one test account's shield read 7:54:51 and the tile's 3.11
              minus the viewport clock was 7:54:43. Of eight players whose
              detail was opened, exactly the three the operator counted as

@@ -109,6 +109,11 @@
       "verdict": "보류 — Capital Clash"
     },
     {
+      "command": "get.ghost.king.activity.info",
+      "status": "promoted",
+      "verdict": "승격 — 오니 킹 전투 시각, 서버마다 (2026-12-26 · 파서 1.0.0, 0446)"
+    },
+    {
       "command": "get.king.info",
       "status": "hold",
       "verdict": "보류 — Capital Clash"

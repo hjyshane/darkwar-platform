@@ -537,11 +537,19 @@ export const it: Catalog = {
     'Sceso di {count} posizioni rispetto alla classifica precedente',
   Draft: 'Bozza',
   'Draft — members do not see it.': 'Bozza: i membri non la vedono.',
-  'Drag a base to carry it somewhere else. A click places or removes a tile in every mode.':
-    'Trascina una base per portarla altrove. Un clic posiziona o rimuove una posizione in ogni modalità.',
+  'What the colours mean': 'Cosa significano i colori',
+  'Who goes on this base?': 'Chi va su questa base?',
+  'Who goes on base {number}?': 'Chi va sulla base {number}?',
+  'Nobody is on it yet.': "Non c'è ancora nessuno.",
+  '{name} is on it now.': "Ora c'è {name}.",
+  'moves from #{number}': 'si sposta da #{number}',
+  'Empty this base': 'Svuota questa base',
+  'Remove the base': 'Togli la base',
+  'Drag a base to carry it somewhere else. Click a base to choose who goes on it, or free ground to place one.':
+    'Trascina una base per portarla altrove. Clicca su una base per scegliere chi ci va, o su terreno libero per posizionarne una.',
   'Drag a box around tiles': 'Trascina un riquadro attorno alle posizioni',
-  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to take it away (with whoever is on it). Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
-    "Trascina un nome dalla scheda Membri sulla mappa: su terreno libero disegna lì la sua base, su una base lo assegna a quella. Per togliere qualcuno senza perdere la base, premi × sulla sua riga. Clicca su terreno libero per posizionare una base, clicca su una base per toglierla (con chi c'è sopra). Ognuna occupa {size} caselle e la coordinata è il centro. Trascina da terreno vuoto per far scorrere la mappa, oppure tieni premuto {key}, che funziona anche con uno strumento area attivo. Tieni premuto {key} e usa la rotella, o pizzica, per lo zoom; la casetta nell'angolo porta all'ancora e la cornice mostra l'intera formazione. L'ancora è il quadrato luminoso, disegnato sopra qualsiasi cosa: trascinala per spostare tutto. Trascina la maniglia nell'angolo per ridimensionare la mappa, e la barra accanto al pannello per allargarlo. I quadrati ombreggiati sono dove la mappa ha VISTO qualcuno l'ultima volta: una base distrutta o rimasta senza scudo è stata teletrasportata in un punto casuale, quindi considerali un indizio e non un muro.",
+  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to choose who goes on it, empty it or remove it. Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
+    "Trascina un nome dalla scheda Membri sulla mappa: su terreno libero disegna lì la sua base, su una base lo assegna a quella. Per togliere qualcuno senza perdere la base, premi × sulla sua riga. Clicca su terreno libero per posizionare una base, clicca su una base per scegliere chi ci va, svuotarla o toglierla. Ognuna occupa {size} caselle e la coordinata è il centro. Trascina da terreno vuoto per far scorrere la mappa, oppure tieni premuto {key}, che funziona anche con uno strumento area attivo. Tieni premuto {key} e usa la rotella, o pizzica, per lo zoom; la casetta nell'angolo porta all'ancora e la cornice mostra l'intera formazione. L'ancora è il quadrato luminoso, disegnato sopra qualsiasi cosa: trascinala per spostare tutto. Trascina la maniglia nell'angolo per ridimensionare la mappa, e la barra accanto al pannello per allargarlo. I quadrati ombreggiati sono dove la mappa ha VISTO qualcuno l'ultima volta: una base distrutta o rimasta senza scudo è stata teletrasportata in un punto casuale, quindi considerali un indizio e non un muro.",
   'Drag from empty ground, or hold ctrl, to slide the map.':
     'Trascina da terreno vuoto, o tieni premuto ctrl, per far scorrere la mappa.',
   'Drag out a rectangle and fill every free tile in it with a 1x1 marker, in the brush colour. Goes around what is drawn.':
@@ -799,7 +807,7 @@ export const it: Catalog = {
   'Just ended': 'Appena terminato',
   'Keep it': 'Mantieni',
   'Keep typing — {count} characters or more.': 'Continua a scrivere: {count} caratteri o più.',
-  Key: 'Chiave',
+  Key: 'Legenda',
   'Key removed.': 'Chiave rimossa.',
   'Key saved. Gift codes sent for you will use it.':
     'Chiave salvata. I codici regalo inviati per te la useranno.',
@@ -2111,7 +2119,6 @@ export const it: Catalog = {
   unlit: 'spenta',
   'unlit lantern': 'lanterna spenta',
   unnamed: 'senza nome',
-  'until {time} UTC': 'fino alle {time} UTC',
   'vs {enemy}': 'vs {enemy}',
   'who played is known only from a report': 'chi ha giocato si sa solo da un rapporto',
   wk: 'sett.',
@@ -2310,7 +2317,6 @@ export const it: Catalog = {
   '{taken} would land on tiles already drawn and {offmap} would run off the map':
     '{taken} finirebbero su caselle già disegnate e {offmap} uscirebbero dalla mappa',
   '{time} UTC': '{time} UTC',
-  '{time} left': '{time} rimanenti',
   '{time} server': '{time} server',
   '{title} in {time}': '{title} tra {time}',
   '{title} — click a base or structure to put the anchor on it. Nothing moves.':
@@ -2643,26 +2649,17 @@ export const it: Catalog = {
     "Premi Ctrl K (⌘ K su Mac), o questa casella, e scrivi il nome di una schermata, di un giocatore o di un'alleanza per andarci subito. Un giocatore si trova anche con un vecchio nome o con il suo UID di gioco.",
   // Shield alerts (0367)
   'Shield alerts': 'Avvisi scudo',
-  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
-    "Prima che lo scudo di uno dei tuoi personaggi finisca, il canale Discord dell'alleanza ti menziona. L'orario dello scudo viene letto dalla mappa, quindi è aggiornato solo all'ultima volta che la base è stata vista.",
-  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
-    'Durante il Kill Day (sabato 02:00 – domenica 02:00 UTC) ti menziona anche quando la tua base viene vista senza lo scudo che aveva.',
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) the alliance Discord channel mentions you when your base is seen without the shield it had.':
+    'Durante il Kill Day (sabato 02:00 – domenica 02:00 UTC) il canale Discord dell’alleanza ti menziona quando la tua base viene vista senza lo scudo che aveva.',
+  'A shield is shown as it was when the base was last seen. When it ends cannot be known.':
+    'Lo scudo è mostrato com’era l’ultima volta che la base è stata vista. Non si può sapere quando finisce.',
   'Discord: {name}': 'Discord: {name}',
   connected: 'collegato',
   'Connect Discord': 'Collega Discord',
   'Not connected to Discord. Alerts mention you by your Discord account.':
     'Discord non collegato. Gli avvisi ti menzionano tramite il tuo account Discord.',
-  'When to mention you': 'Quando menzionarti',
-  '3 h before': '3 h prima',
-  '1 h before': '1 h prima',
-  '30 min before': '30 min prima',
-  '10 min before': '10 min prima',
-  'When it ends': 'Alla fine',
   'Not seen on the map yet': 'Non ancora visto sulla mappa',
   'Last seen {ago}': 'Visto {ago}',
-  'Shield until {time}': 'Scudo fino alle {time}',
-  'Shield ended {time}': 'Scudo terminato alle {time}',
-  'No shield when last seen': "Nessuno scudo all'ultimo avvistamento",
   'Not on our alliance roster: no alert can go out.':
     "Non è nell'elenco della nostra alleanza: nessun avviso può partire.",
   'Your alliance has not picked a Discord channel for these yet.':
@@ -2683,10 +2680,7 @@ export const it: Catalog = {
   '{by} sets off in {minutes} min': '{by} parte tra {minutes} min',
   'Under attack: {name}': 'Sotto attacco: {name}',
   'Hits: {count}. Latest: {by}': 'Attacchi: {count}. Ultimo: {by}',
-  'Shield ending: {name}': 'Scudo in scadenza: {name}',
-  'It ends in {minutes} min.': 'Finisce tra {minutes} min.',
   'Shield down: {name}': 'Scudo caduto: {name}',
-  'It has just run out.': 'È appena scaduto.',
   'Your base was seen without its shield.': 'La tua base è stata vista senza lo scudo.',
   'Alerts work': 'Gli avvisi funzionano',
   'This is how an alert looks on this device.': 'Ecco come appare un avviso su questo dispositivo.',
@@ -2695,8 +2689,8 @@ export const it: Catalog = {
   'Notifications are blocked for this site. Allow them in the browser or phone settings, then try again.':
     'Le notifiche sono bloccate per questo sito. Consentile nelle impostazioni del browser o del telefono, poi riprova.',
   'Attack and shield alerts on this device': 'Avvisi di attacco e scudo su questo dispositivo',
-  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.':
-    'Ogni giorno questo dispositivo viene avvisato quando la tua base è attaccata o un raduno è diretto verso di essa. Nel Kill Day (da sabato 02:00 a domenica 02:00 UTC) anche quando il tuo scudo sta per finire o cade. Discord non serve.',
+  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your base is seen without its shield. No Discord needed.':
+    'Ogni giorno questo dispositivo viene avvisato quando la tua base è attaccata o un raduno è diretto verso di essa. Nel Kill Day (da sabato 02:00 a domenica 02:00 UTC) anche quando la tua base viene vista senza lo scudo. Discord non serve.',
   'Alerts need iOS 16.4 or later. Update the iPhone, then open this page again.':
     'Gli avvisi richiedono iOS 16.4 o successivo. Aggiorna l’iPhone, poi riapri questa pagina.',
   'This browser cannot show alerts. Try Chrome, Edge, Firefox or Safari.':
@@ -2723,8 +2717,8 @@ export const it: Catalog = {
     'Apri la nuova icona, accedi e torna su questa pagina per attivare gli avvisi.',
   // Push alerts: the card that introduces them
   'Get base alerts on your phone': 'Ricevi gli avvisi della base sul telefono',
-  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
-    'Il telefono ti avvisa quando la tua base è attaccata o arriva un raduno e, nel Kill Day, quando il tuo scudo sta per finire o cade. Discord non serve.',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your base is seen without its shield. No Discord needed.':
+    'Il telefono ti avvisa quando la tua base è attaccata o arriva un raduno e, nel Kill Day, quando la tua base viene vista senza lo scudo. Discord non serve.',
   'Open this site on your phone and sign in. This card shows there too.':
     'Apri questo sito sul telefono e accedi. Questa scheda compare anche lì.',
   'Tap Share in your browser. If you do not see it, open the browser menu first.':
@@ -3418,6 +3412,9 @@ export const it: Catalog = {
   'Automation stopped': 'Automazione ferma',
   'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
     'L’automazione sul PC di un collettore non raggiunge la sua finestra di gioco da mezz’ora, quindi nulla di automatico viene fatto. Di solito la finestra di BlueStacks è chiusa. Un messaggio al giorno per collettore finché dura.',
+  'Collector disk nearly full': 'Disco del collector quasi pieno',
+  'A collector’s PC has less than 20 GB free on the disk it writes to. When the disk is full, nothing more is collected there. One message a day for each collector while it lasts.':
+    'Sul disco in cui scrive il PC di un collector restano meno di 20 GB liberi. Quando è pieno, lì non si raccoglie più nulla. Un messaggio al giorno per collector finché dura.',
   'Refused rows': 'Righe rifiutate',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     'Un’operazione pianificata del database, o un rilevatore di avvisi, non è riuscita nell’ultima esecuzione. Controllo ogni dieci minuti, un messaggio al giorno per ciascuna. Senza, un’operazione può fallire per settimane senza che il sito lo mostri.',
@@ -3569,8 +3566,8 @@ export const it: Catalog = {
   'not in the recent log': 'non nel registro recente',
   'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.':
     'Un accesso con Discord che non ha usato alcun codice di adesione, quindi non vede nulla e nessuna tabella lo registra. Un solo messaggio per account, per sempre — accedere di nuovo non lo ripete, e usare un codice lo chiude. Non contiene nome né e-mail: non ha ancora dimostrato di appartenere a questo posto.',
-  'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.':
-    'Un membro che lo ha attivato per il proprio personaggio, nella pagina del suo account, viene menzionato qui un’ora e dieci minuti prima che finisca lo scudo di quella base (orari a sua scelta). Solo finché un elenco membri di questa alleanza contiene il personaggio, e solo per un account collegato a Discord. Lo scudo è come la mappa l’ha visto l’ultima volta, quindi una base riscudata nel frattempo riceve un avviso che non le serve più; il messaggio dice quanto è vecchia la lettura. Nel giorno dell’uccisione lo menziona anche quando la sua base, vista con lo scudo, viene vista due volte senza — una volta per scudo, al massimo ogni dieci minuti. Inviato dal database, come i promemoria del calendario.',
+  'A member who turned it on for their own character, on their account page, is mentioned here on the kill day when that base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Only while a roster of this alliance holds the character, and only for an account with Discord linked. Nothing goes out before a shield ends: the map does not show when that is. Sent by the database, like calendar reminders.':
+    'Un membro che lo ha attivato per il proprio personaggio, nella pagina del suo account, viene menzionato qui nel giorno dell’uccisione quando quella base, vista con lo scudo, viene vista due volte senza — una volta per scudo, al massimo ogni dieci minuti. Solo finché un elenco membri di questa alleanza contiene il personaggio, e solo per un account collegato a Discord. Prima che uno scudo finisca non viene inviato nulla: la mappa non mostra quando accadrà. Inviato dal database, come i promemoria del calendario.',
   'A notice, once it is live — one with a start date next Saturday waits until then. Fixing a typo does not post again; moving the start date does. Switching this on reaches back one week only, so it cannot empty months of standing notices into the channel.':
     'Un avviso, appena è attivo — uno che inizia sabato prossimo aspetta fino ad allora. Correggere un refuso non ripubblica; spostare la data di inizio sì. Attivarlo risale solo di una settimana, così non riversa nel canale mesi di avvisi permanenti.',
   'Each channel is a webhook: anybody holding its URL can post there, so it is stored where only an admin can read it. Channel names are unique across alliances, so name them apart (for example ace-reports). A newly added alliance starts with everything off. Collector alerts follow the primary alliance’s routing.':
@@ -3652,6 +3649,76 @@ export const it: Catalog = {
   Size: 'Dimensione',
   'Set size': 'Applica dimensione',
   'Clear codes': 'Rimuovi i codici',
+  '16 rows, up to 17,376 characters.': '16 righe, fino a 17.376 caratteri.',
+  '23 rows, up to 17,376 characters.': '23 righe, fino a 17.376 caratteri.',
+  '26 rows, up to 32,000 characters. A profile may not show all of it.':
+    '26 righe, fino a 32.000 caratteri. Un profilo potrebbe non mostrarle tutte.',
+  'Alliance tag': 'Tag dell’alleanza',
+  Amethyst: 'Ametista',
+  'Animated banner': 'Banner animato',
+  Aurora: 'Aurora boreale',
+  Brightness: 'Luminosità',
+  'Choose a picture': 'Scegli un’immagine',
+  'Choose a picture to begin.': 'Scegli un’immagine per iniziare.',
+  Cyan: 'Ciano',
+  Detailed: 'Dettagliato',
+  'Draw it': 'Disegnala',
+  Embers: 'Braci',
+  Emblem: 'Emblema',
+  Fast: 'Veloce',
+  'Fill the frame': 'Riempi il riquadro',
+  Finish: 'Finitura',
+  Fit: 'Adattamento',
+  Flicker: 'Sfarfallio',
+  'For a profile bio, and not yet tried in the game. Keep a copy of the bio you have now, paste all of this in, and look before you save. The colours of the lights are close, not exact.':
+    'Per la bio del profilo, e non ancora provato nel gioco. Tieni una copia della bio che hai ora, incolla tutto questo e guarda prima di salvare. I colori delle luci sono simili, non esatti.',
+  Frost: 'Brina',
+  'Full height': 'Altezza piena',
+  Handwriting: 'Corsivo a mano',
+  Heavy: 'Molto spesso',
+  'It stays on this device: nothing is uploaded.':
+    'Resta su questo dispositivo: non viene caricato nulla.',
+  Jade: 'Giada',
+  'Left to right': 'Da sinistra a destra',
+  'Letter height': 'Altezza delle lettere',
+  Lettering: 'Stile delle lettere',
+  Lights: 'Luci',
+  Medium: 'Medio',
+  Molten: 'Fuso',
+  'Neon sign': 'Insegna al neon',
+  'Night city': 'Città di notte',
+  Picture: 'Immagine',
+  Plain: 'Semplice',
+  'Play the lights': 'Anima le luci',
+  'Save as a file': 'Salva come file',
+  Scene: 'Scena',
+  Serif: 'Con grazie',
+  'Sign here': 'Firma qui',
+  Signature: 'Firma',
+  Slow: 'Lento',
+  Speed: 'Velocità',
+  'Starry night': 'Notte stellata',
+  Steady: 'Fisse',
+  'Stop the lights': 'Ferma le luci',
+  'Strength of colour': 'Intensità del colore',
+  'Sunset sea': 'Mare al tramonto',
+  'Take back a stroke': 'Annulla un tratto',
+  'That file could not be opened as a picture.':
+    'Non è stato possibile aprire quel file come immagine.',
+  'That picture is over 25 MB.': 'Quell’immagine supera i 25 MB.',
+  'Too long for this size: use fewer or smaller letters, or steady lights.':
+    'Troppo lungo per questa dimensione: usa meno lettere, lettere più piccole o luci fisse.',
+  'Top to bottom': 'Dall’alto in basso',
+  'Travelling shine': 'Bagliore in movimento',
+  'Type it': 'Scrivila',
+  'Whole picture': 'Immagine intera',
+  'With no tag, the emblem stands at both ends.':
+    'Senza tag, l’emblema sta a entrambe le estremità.',
+  'Words on the sign': 'Testo dell’insegna',
+  'Your mark': 'Il tuo segno',
+  'Your own': 'Il tuo',
+  'Your own picture': 'La tua immagine',
+  '{count} of {max} characters': '{count} caratteri su {max}',
   'Colour: {name}': 'Colore: {name}',
   'Pick a colour': 'Scegli un colore',
   'Set colour {hex}': 'Applica il colore {hex}',
@@ -3769,7 +3836,6 @@ export const it: Catalog = {
   'Could not save the mark. Try again.': 'Impossibile salvare il segno. Riprova.',
   Marked: 'Segnate',
   Mark: 'Segno',
-  'Shield ends within 1 h': 'Scudo finisce entro 1 h',
   Moved: 'Spostate',
   'Moved {age}': 'Spostata {age}',
   'from {place}': 'da {place}',
@@ -3777,8 +3843,8 @@ export const it: Catalog = {
   'Map never scanned': 'Mappa mai scansionata',
   'Map scanned {age}': 'Mappa scansionata {age}',
   'Open the map': 'Apri la mappa',
-  'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
-    'Segna una base con ☆ per ricevere un avviso 10 minuti prima che finisca lo scudo, quando viene vista senza scudo e quando si sposta. Spostamenti e scudi persi sono seguiti da un’ora prima del kill day. Una base scacciata da un attacco e una teletrasportata sembrano uguali: per entrambe si legge “spostata”.',
+  'Mark a base with ☆ to get an alert when it is seen without its shield and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
+    'Segna una base con ☆ per ricevere un avviso quando viene vista senza lo scudo e quando si sposta. Spostamenti e scudi persi sono seguiti da un’ora prima del kill day. Una base scacciata da un attacco e una teletrasportata sembrano uguali: per entrambe si legge “spostata”.',
   'Nobody has scanned #{server} yet, so there are no bases to show.':
     'Nessuno ha ancora scansionato #{server}: non ci sono basi da mostrare.',
   'Search by name, tag or UID': 'Cerca per nome, tag o UID',
@@ -3808,24 +3874,16 @@ export const it: Catalog = {
     'Scansione già richiesta {age}. Richiedila anche tu per ricevere un avviso alla fine.',
   'You get an alert when it is done.': 'Riceverai un avviso alla fine.',
   'Turn on alerts on this device?': 'Attivare gli avvisi su questo dispositivo?',
-  'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.':
-    'Il telefono ti avvisa quando una scansione richiesta è finita, quando termina uno scudo con allarme e, nel Kill Day, quando una base segnata si sposta.',
-  'That base has no shield left to wait for.': 'Quella base non ha più uno scudo attivo.',
-  'That shield ends after the kill day, so no alarm was set.':
-    'Quello scudo termina dopo il Kill Day, quindi non è stato impostato alcun allarme.',
+  'Your phone tells you when a scan you asked for is done, when a base you set an alarm on is seen without its shield, and on the kill day when a marked base moves.':
+    'Il telefono ti avvisa quando una scansione richiesta è finita, quando una base con allarme viene vista senza lo scudo e, nel Kill Day, quando una base segnata si sposta.',
+  'That base had no shield when it was last seen.':
+    'Quella base non aveva lo scudo l’ultima volta che è stata vista.',
   'You have 50 shield alarms already. Clear one first.':
     'Hai già 50 allarmi scudo. Rimuovine prima uno.',
-  'Alarm set: 10 minutes before the shield of {name} ends, and when it has.':
-    'Allarme impostato: 10 minuti prima che finisca lo scudo di {name} e quando finisce.',
   'Could not set the alarm. Try again.': 'Impossibile impostare l’allarme. Riprova.',
-  'Alarm for the end of the shield of {name}': 'Allarme per la fine dello scudo di {name}',
+  'Alarm for {name} losing its shield': 'Allarme se {name} perde lo scudo',
   'Alarm on': 'Allarme attivo',
   'Set alarm': 'Imposta allarme',
-  'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?':
-    'Questo scudo termina dopo il Kill Day, quindi la fine non viene segnalata. Avvisarti se una scansione successiva non lo vede più?',
-  'Yes, tell me': 'Sì, avvisami',
-  No: 'No',
-  'Alarm if it is lost': 'Allarme se cade',
   'Alarm set: when a later scan sees {name} without its shield.':
     'Allarme impostato: quando una scansione successiva vedrà {name} senza scudo.',
   'Tap a coordinate to copy it for the game chat.':
@@ -3837,13 +3895,8 @@ export const it: Catalog = {
   'No base matches.': 'Nessuna base corrisponde.',
   'Alert me about {name}': 'Avvisami per {name}',
   'lost {age}': 'perso {age}',
-  'Ran out {age}': 'Scaduto {age}',
-  'not seen since': 'non più vista da allora',
-  'Enemy shield ending: {name}': 'Scudo nemico in scadenza: {name}',
   'Enemy shield down: {name}': 'Scudo nemico caduto: {name}',
   'Enemy base moved: {name}': 'Base nemica spostata: {name}',
-  'It ends in {minutes} min. {by}': 'Finisce tra {minutes} min. {by}',
-  'It should have just run out. {by}': 'Dovrebbe essere appena scaduto. {by}',
   'Seen without its shield. {by}': 'Vista senza scudo. {by}',
   'It is now at {by}': 'Ora si trova a {by}',
   'Enemy bases I marked on the Kill day radar': 'Basi nemiche segnate sul radar del kill day',

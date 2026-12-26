@@ -34,7 +34,8 @@ export interface AtlasBase {
   alliance: number;
   seenAt: Date;
   name: string | null;
-  /** When the shield ends, as of the sighting; null when never shielded. */
+  /** The end the map tile carries, which is days later than the real one (0444):
+   * only for `isShielded`, never for a time to show. Null when never shielded. */
   shieldEnd: Date | null;
   /** The skin it wore at the sighting (0428); null is the plain HQ tower. */
   skin: number | null;
@@ -128,10 +129,10 @@ export function isStale(base: Pick<AtlasBase, 'seenAt'>, now: Date): boolean {
   return now.getTime() - base.seenAt.getTime() > STALE_AFTER_MS;
 }
 
-/** Shielded at the moment of the sighting. A base last seen long ago with a
- * shield that had already ended may be shielded now; nothing here can know. */
-export function isShielded(base: Pick<AtlasBase, 'shieldEnd'>, now: Date): boolean {
-  return base.shieldEnd !== null && base.shieldEnd.getTime() > now.getTime();
+/** Shielded when it was seen, which is all the map says: how long a shield has
+ * left cannot be known (0444), so show this with the age of the sighting. */
+export function isShielded(base: Pick<AtlasBase, 'shieldEnd' | 'seenAt'>): boolean {
+  return base.shieldEnd !== null && base.shieldEnd.getTime() > base.seenAt.getTime();
 }
 
 /** The skin a base is drawn in now: null without one, or once it has run out. */
@@ -139,8 +140,8 @@ export function activeSkin(base: Pick<AtlasBase, 'skin' | 'skinEnd'>, now: Date)
   return base.skinEnd !== null && base.skinEnd.getTime() <= now.getTime() ? null : base.skin;
 }
 
-/** Time left on a shield as `23h 5m`, `42m` or `<1m`; null when it has ended. */
-export function shieldLeft(end: Date, now: Date): string | null {
+/** Time left until `end` as `23h 5m`, `42m` or `<1m`; null once it has passed. */
+export function timeLeft(end: Date, now: Date): string | null {
   const minutes = Math.floor((end.getTime() - now.getTime()) / 60_000);
   if (end.getTime() <= now.getTime()) return null;
   if (minutes < 1) return '<1m';
@@ -250,8 +251,8 @@ export function matchesFilter(base: AtlasBase, filter: BaseFilter, now: Date): b
     return false;
   }
   if (filter.hideStale && isStale(base, now)) return false;
-  if (filter.shield === 'shielded' && !isShielded(base, now)) return false;
-  if (filter.shield === 'open' && isShielded(base, now)) return false;
+  if (filter.shield === 'shielded' && !isShielded(base)) return false;
+  if (filter.shield === 'open' && isShielded(base)) return false;
   return true;
 }
 
@@ -332,11 +333,11 @@ export function clusters(atlas: Atlas): Cluster[] {
   return found;
 }
 
-/** Bases shielded right now, per alliance index: the "2 shielded" under a ranking row. */
-export function shieldedCounts(atlas: Atlas, now: Date): number[] {
+/** Bases shielded when seen, per alliance index: the "2 shielded" under a ranking row. */
+export function shieldedCounts(atlas: Atlas): number[] {
   const counts = atlas.alliances.map(() => 0);
   for (const base of atlas.bases) {
-    if (base.alliance >= 0 && isShielded(base, now))
+    if (base.alliance >= 0 && isShielded(base))
       counts[base.alliance] = (counts[base.alliance] ?? 0) + 1;
   }
   return counts;
@@ -397,7 +398,7 @@ export const CLUMP_NAME_HIDE_ZOOM = 12;
  * where the towers would be specks standing on each other. */
 export const TOWER_TILE_PX = 7;
 
-/** The same for the shield timers, which are read across the map. */
+/** The same for the shield tags, which are read across the map. */
 const TIMER_TILE_PX = 2.8;
 
 /** A tile is 4 wide and 3 tall (lib/tileShape.ts). */
@@ -448,7 +449,7 @@ export interface NameTag {
  * and a name over each would bury the alliances that matter. The clicked base is
  * always named in full, and the tags it covers are dropped.
  *
- * `timers` puts the figure before the name (the Shield filter: the time left is
+ * `timers` puts the figure before the name (the Shield filter: the shield tag is
  * what is being read). */
 export function nameTags(
   atlas: Pick<Atlas, 'bases'>,
@@ -543,17 +544,12 @@ export interface AllianceSummary {
 }
 
 /** The figures on an alliance's detail panel, from its bases on this map. */
-export function allianceSummary(
-  atlas: Atlas,
-  index: number,
-  now: Date,
-  strongestCount = 12,
-): AllianceSummary {
+export function allianceSummary(atlas: Atlas, index: number, strongestCount = 12): AllianceSummary {
   const members = atlas.bases.filter((base) => base.alliance === index);
   const read = members.filter((base) => base.power !== null);
   return {
     bases: members.length,
-    shielded: members.filter((base) => isShielded(base, now)).length,
+    shielded: members.filter((base) => isShielded(base)).length,
     realPower: read.reduce((sum, base) => sum + (base.power ?? 0), 0),
     profilesRead: read.length,
     strongest: byPower(read).slice(0, strongestCount),

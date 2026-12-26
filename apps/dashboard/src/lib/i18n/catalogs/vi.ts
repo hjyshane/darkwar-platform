@@ -528,11 +528,19 @@ export const vi: Catalog = {
   'Down {count} places since the previous board': 'Tụt {count} hạng so với bảng trước',
   Draft: 'Bản nháp',
   'Draft — members do not see it.': 'Bản nháp — thành viên không thấy.',
-  'Drag a base to carry it somewhere else. A click places or removes a tile in every mode.':
-    'Kéo một căn cứ để mang nó đi chỗ khác. Mỗi lần nhấp đặt hoặc gỡ một ô ở mọi chế độ.',
+  'What the colours mean': 'Ý nghĩa của các màu',
+  'Who goes on this base?': 'Ai vào căn cứ này?',
+  'Who goes on base {number}?': 'Ai vào căn cứ {number}?',
+  'Nobody is on it yet.': 'Chưa có ai ở đây.',
+  '{name} is on it now.': '{name} đang ở đây.',
+  'moves from #{number}': 'chuyển từ #{number}',
+  'Empty this base': 'Để trống căn cứ này',
+  'Remove the base': 'Gỡ căn cứ',
+  'Drag a base to carry it somewhere else. Click a base to choose who goes on it, or free ground to place one.':
+    'Kéo một căn cứ để mang nó đi chỗ khác. Nhấp một căn cứ để chọn ai vào đó, hoặc nhấp đất trống để đặt căn cứ.',
   'Drag a box around tiles': 'Kéo khung quanh các ô',
-  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to take it away (with whoever is on it). Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
-    'Kéo một tên từ thẻ Thành viên lên bản đồ: trên đất trống sẽ vẽ căn cứ của họ ở đó, trên một căn cứ sẽ đặt họ vào căn cứ đó. Để gỡ ai đó mà không mất căn cứ, nhấn × trên hàng của họ. Nhấp đất trống để đặt căn cứ, nhấp một căn cứ để gỡ nó (cùng người đang ở đó). Mỗi căn cứ rộng {size} ô và tọa độ là điểm giữa. Kéo từ đất trống để trượt bản đồ — hoặc giữ {key}, cách này vẫn dùng được khi đang bật công cụ vùng. Giữ {key} và lăn chuột, hoặc chụm ngón tay, để thu phóng; biểu tượng ngôi nhà ở góc đưa về điểm neo và khung hiển thị toàn bộ bố cục. Điểm neo là ô sáng, vẽ đè lên mọi thứ: kéo nó để di chuyển tất cả. Kéo tay cầm ở góc để đổi kích thước bản đồ, và thanh cạnh bảng điều khiển để mở rộng bảng. Ô tô bóng là nơi bản đồ lần cuối THẤY ai đó — căn cứ bị phá hủy hoặc mất khiên đã bị dịch chuyển ngẫu nhiên, nên hãy coi đó là gợi ý chứ không phải vật cản.',
+  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to choose who goes on it, empty it or remove it. Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
+    'Kéo một tên từ thẻ Thành viên lên bản đồ: trên đất trống sẽ vẽ căn cứ của họ ở đó, trên một căn cứ sẽ đặt họ vào căn cứ đó. Để gỡ ai đó mà không mất căn cứ, nhấn × trên hàng của họ. Nhấp đất trống để đặt căn cứ, nhấp một căn cứ để chọn ai vào đó, để trống hoặc gỡ nó. Mỗi căn cứ rộng {size} ô và tọa độ là điểm giữa. Kéo từ đất trống để trượt bản đồ — hoặc giữ {key}, cách này vẫn dùng được khi đang bật công cụ vùng. Giữ {key} và lăn chuột, hoặc chụm ngón tay, để thu phóng; biểu tượng ngôi nhà ở góc đưa về điểm neo và khung hiển thị toàn bộ bố cục. Điểm neo là ô sáng, vẽ đè lên mọi thứ: kéo nó để di chuyển tất cả. Kéo tay cầm ở góc để đổi kích thước bản đồ, và thanh cạnh bảng điều khiển để mở rộng bảng. Ô tô bóng là nơi bản đồ lần cuối THẤY ai đó — căn cứ bị phá hủy hoặc mất khiên đã bị dịch chuyển ngẫu nhiên, nên hãy coi đó là gợi ý chứ không phải vật cản.',
   'Drag from empty ground, or hold ctrl, to slide the map.':
     'Kéo từ đất trống, hoặc giữ ctrl, để trượt bản đồ.',
   'Drag out a rectangle and fill every free tile in it with a 1x1 marker, in the brush colour. Goes around what is drawn.':
@@ -785,7 +793,7 @@ export const vi: Catalog = {
   'Just ended': 'Vừa kết thúc',
   'Keep it': 'Giữ lại',
   'Keep typing — {count} characters or more.': 'Gõ tiếp — từ {count} ký tự trở lên.',
-  Key: 'Khóa',
+  Key: 'Chú thích',
   'Key removed.': 'Đã gỡ khóa.',
   'Key saved. Gift codes sent for you will use it.':
     'Đã lưu khóa. Mã quà tặng gửi cho bạn sẽ dùng nó.',
@@ -2078,7 +2086,6 @@ export const vi: Catalog = {
   unlit: 'chưa thắp',
   'unlit lantern': 'đèn lồng chưa thắp',
   unnamed: 'chưa đặt tên',
-  'until {time} UTC': 'đến {time} UTC',
   'vs {enemy}': 'vs {enemy}',
   'who played is known only from a report': 'ai đã chơi chỉ biết được từ báo cáo',
   wk: 'tuần',
@@ -2274,7 +2281,6 @@ export const vi: Catalog = {
   '{taken} would land on tiles already drawn and {offmap} would run off the map':
     '{taken} sẽ rơi vào ô đã vẽ và {offmap} sẽ tràn ra ngoài bản đồ',
   '{time} UTC': '{time} UTC',
-  '{time} left': 'còn {time}',
   '{time} server': '{time} máy chủ',
   '{title} in {time}': '{title} sau {time}',
   '{title} — click a base or structure to put the anchor on it. Nothing moves.':
@@ -2606,26 +2612,17 @@ export const vi: Catalog = {
     'Nhấn Ctrl K (⌘ K trên Mac), hoặc dùng ô này, rồi gõ tên màn hình, người chơi hoặc liên minh để tới thẳng đó. Người chơi còn tìm được bằng tên cũ hoặc UID trong game.',
   // Shield alerts (0367)
   'Shield alerts': 'Cảnh báo khiên',
-  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
-    'Trước khi khiên của một nhân vật của bạn hết, kênh Discord của liên minh sẽ nhắc bạn. Thời gian khiên được đọc từ bản đồ, nên chỉ mới bằng lần cuối căn cứ được nhìn thấy.',
-  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
-    'Vào Kill Day (thứ Bảy 02:00 đến Chủ nhật 02:00 UTC), kênh cũng nhắc bạn khi căn cứ của bạn được nhìn thấy mà không còn khiên đã có.',
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) the alliance Discord channel mentions you when your base is seen without the shield it had.':
+    'Vào Kill Day (thứ Bảy 02:00 đến Chủ nhật 02:00 UTC), kênh Discord của liên minh nhắc bạn khi căn cứ của bạn được nhìn thấy mà không còn khiên đã có.',
+  'A shield is shown as it was when the base was last seen. When it ends cannot be known.':
+    'Khiên được hiển thị đúng như khi căn cứ được thấy lần cuối. Không thể biết khi nào khiên hết.',
   'Discord: {name}': 'Discord: {name}',
   connected: 'đã kết nối',
   'Connect Discord': 'Kết nối Discord',
   'Not connected to Discord. Alerts mention you by your Discord account.':
     'Chưa kết nối Discord. Cảnh báo nhắc bạn qua tài khoản Discord của bạn.',
-  'When to mention you': 'Khi nào nhắc bạn',
-  '3 h before': 'Trước 3 giờ',
-  '1 h before': 'Trước 1 giờ',
-  '30 min before': 'Trước 30 phút',
-  '10 min before': 'Trước 10 phút',
-  'When it ends': 'Khi hết',
   'Not seen on the map yet': 'Chưa thấy trên bản đồ',
   'Last seen {ago}': 'Thấy lần cuối {ago}',
-  'Shield until {time}': 'Khiên đến {time}',
-  'Shield ended {time}': 'Khiên đã hết lúc {time}',
-  'No shield when last seen': 'Không có khiên khi thấy lần cuối',
   'Not on our alliance roster: no alert can go out.':
     'Không có trong danh sách liên minh của chúng ta: không thể gửi cảnh báo.',
   'Your alliance has not picked a Discord channel for these yet.':
@@ -2646,10 +2643,7 @@ export const vi: Catalog = {
   '{by} sets off in {minutes} min': '{by} xuất phát sau {minutes} phút',
   'Under attack: {name}': 'Đang bị tấn công: {name}',
   'Hits: {count}. Latest: {by}': 'Số lần bị đánh: {count}. Gần nhất: {by}',
-  'Shield ending: {name}': 'Khiên sắp hết: {name}',
-  'It ends in {minutes} min.': 'Khiên hết sau {minutes} phút.',
   'Shield down: {name}': 'Khiên đã mất: {name}',
-  'It has just run out.': 'Khiên vừa hết.',
   'Your base was seen without its shield.': 'Căn cứ của bạn được thấy không có khiên.',
   'Alerts work': 'Cảnh báo hoạt động',
   'This is how an alert looks on this device.': 'Đây là cách một cảnh báo hiện trên thiết bị này.',
@@ -2658,8 +2652,8 @@ export const vi: Catalog = {
   'Notifications are blocked for this site. Allow them in the browser or phone settings, then try again.':
     'Thông báo của trang này đang bị chặn. Hãy cho phép trong cài đặt trình duyệt hoặc điện thoại rồi thử lại.',
   'Attack and shield alerts on this device': 'Cảnh báo tấn công và khiên trên thiết bị này',
-  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.':
-    'Bất kỳ ngày nào, thiết bị này được báo khi căn cứ của bạn bị tấn công hoặc có tập kết đang kéo đến. Vào Kill Day (02:00 thứ Bảy đến 02:00 Chủ nhật UTC), cả khi khiên sắp hết hoặc đã mất. Không cần Discord.',
+  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your base is seen without its shield. No Discord needed.':
+    'Bất kỳ ngày nào, thiết bị này được báo khi căn cứ của bạn bị tấn công hoặc có tập kết đang kéo đến. Vào Kill Day (02:00 thứ Bảy đến 02:00 Chủ nhật UTC), cả khi căn cứ của bạn được thấy không có khiên. Không cần Discord.',
   'Alerts need iOS 16.4 or later. Update the iPhone, then open this page again.':
     'Cảnh báo cần iOS 16.4 trở lên. Hãy cập nhật iPhone rồi mở lại trang này.',
   'This browser cannot show alerts. Try Chrome, Edge, Firefox or Safari.':
@@ -2686,8 +2680,8 @@ export const vi: Catalog = {
     'Mở biểu tượng mới, đăng nhập, rồi quay lại trang này để bật cảnh báo.',
   // Push alerts: the card that introduces them
   'Get base alerts on your phone': 'Nhận cảnh báo căn cứ trên điện thoại',
-  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
-    'Điện thoại báo cho bạn khi căn cứ bị tấn công hoặc có tập kết kéo đến, và vào Kill Day khi khiên sắp hết hoặc đã mất. Không cần Discord.',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your base is seen without its shield. No Discord needed.':
+    'Điện thoại báo cho bạn khi căn cứ bị tấn công hoặc có tập kết kéo đến, và vào Kill Day khi căn cứ của bạn được thấy không có khiên. Không cần Discord.',
   'Open this site on your phone and sign in. This card shows there too.':
     'Mở trang này trên điện thoại và đăng nhập. Thẻ này cũng hiện ở đó.',
   'Tap Share in your browser. If you do not see it, open the browser menu first.':
@@ -3377,6 +3371,9 @@ export const vi: Catalog = {
   'Automation stopped': 'Tự động hóa đã dừng',
   'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
     'Tự động hóa trên PC của bộ thu thập không tới được cửa sổ trò chơi trong nửa giờ, nên không việc tự động nào được làm. Thường là do cửa sổ BlueStacks đã đóng. Mỗi bộ thu thập một tin nhắn mỗi ngày khi tình trạng còn kéo dài.',
+  'Collector disk nearly full': 'Ổ đĩa của bộ thu thập gần đầy',
+  'A collector’s PC has less than 20 GB free on the disk it writes to. When the disk is full, nothing more is collected there. One message a day for each collector while it lasts.':
+    'PC của một bộ thu thập còn chưa đến 20 GB trống trên ổ đĩa mà nó ghi vào. Khi ổ đĩa đầy, ở đó không thu thập được gì nữa. Mỗi ngày một tin cho mỗi bộ thu thập khi còn kéo dài.',
   'Refused rows': 'Dòng bị từ chối',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     'Một tác vụ định kỳ trong cơ sở dữ liệu, hoặc một bộ phát hiện cảnh báo, đã thất bại ở lần chạy gần nhất. Kiểm tra mười phút một lần, mỗi tác vụ một tin nhắn mỗi ngày. Không có cảnh báo này, một tác vụ có thể thất bại hàng tuần mà trang web không cho thấy gì.',
@@ -3527,8 +3524,8 @@ export const vi: Catalog = {
   'not in the recent log': 'không có trong nhật ký gần đây',
   'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.':
     'Một lần đăng nhập Discord chưa dùng mã tham gia nào, nên không xem được gì và không bảng nào ghi lại. Mỗi tài khoản chỉ một tin nhắn, mãi mãi — đăng nhập lại không lặp lại, và dùng mã sẽ kết thúc nó. Không kèm tên hay email: họ chưa chứng minh mình thuộc về đây.',
-  'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.':
-    'Thành viên đã bật mục này cho nhân vật của mình trên trang tài khoản sẽ được nhắc ở đây một giờ và mười phút trước khi khiên của căn cứ đó hết (thời điểm do họ chọn). Chỉ khi danh sách thành viên của liên minh này còn có nhân vật đó, và chỉ cho tài khoản đã liên kết Discord. Khiên là trạng thái bản đồ thấy lần cuối, nên căn cứ đã bật khiên lại sau đó vẫn có thể nhận cảnh báo không còn cần; tin nhắn ghi rõ dữ liệu cũ bao lâu. Vào ngày tàn sát, nó cũng nhắc họ khi căn cứ từng thấy có khiên bị thấy hai lần không có khiên — mỗi khiên một lần, tối đa mười phút một lần. Do cơ sở dữ liệu gửi, giống nhắc lịch.',
+  'A member who turned it on for their own character, on their account page, is mentioned here on the kill day when that base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Only while a roster of this alliance holds the character, and only for an account with Discord linked. Nothing goes out before a shield ends: the map does not show when that is. Sent by the database, like calendar reminders.':
+    'Thành viên đã bật mục này cho nhân vật của mình trên trang tài khoản sẽ được nhắc ở đây vào ngày tàn sát khi căn cứ đó, từng thấy có khiên, bị thấy hai lần không có khiên — mỗi khiên một lần, tối đa mười phút một lần. Chỉ khi danh sách thành viên của liên minh này còn có nhân vật đó, và chỉ cho tài khoản đã liên kết Discord. Không gửi gì trước khi khiên hết: bản đồ không cho biết khi nào. Do cơ sở dữ liệu gửi, giống nhắc lịch.',
   'A notice, once it is live — one with a start date next Saturday waits until then. Fixing a typo does not post again; moving the start date does. Switching this on reaches back one week only, so it cannot empty months of standing notices into the channel.':
     'Một thông báo, ngay khi nó có hiệu lực — thông báo bắt đầu vào thứ Bảy tới sẽ chờ đến lúc đó. Sửa lỗi chính tả không đăng lại; dời ngày bắt đầu thì có. Bật mục này chỉ lùi lại một tuần, để không đổ hàng tháng thông báo vào kênh.',
   'Each channel is a webhook: anybody holding its URL can post there, so it is stored where only an admin can read it. Channel names are unique across alliances, so name them apart (for example ace-reports). A newly added alliance starts with everything off. Collector alerts follow the primary alliance’s routing.':
@@ -3612,6 +3609,73 @@ export const vi: Catalog = {
   Size: 'Cỡ chữ',
   'Set size': 'Áp dụng cỡ chữ',
   'Clear codes': 'Xóa mã',
+  '16 rows, up to 17,376 characters.': '16 hàng, tối đa 17.376 ký tự.',
+  '23 rows, up to 17,376 characters.': '23 hàng, tối đa 17.376 ký tự.',
+  '26 rows, up to 32,000 characters. A profile may not show all of it.':
+    '26 hàng, tối đa 32.000 ký tự. Hồ sơ có thể không hiện hết.',
+  'Alliance tag': 'Thẻ liên minh',
+  Amethyst: 'Thạch anh tím',
+  'Animated banner': 'Biểu ngữ động',
+  Aurora: 'Cực quang',
+  Brightness: 'Độ sáng',
+  'Choose a picture': 'Chọn ảnh',
+  'Choose a picture to begin.': 'Chọn một ảnh để bắt đầu.',
+  Cyan: 'Xanh lơ',
+  Detailed: 'Chi tiết',
+  'Draw it': 'Vẽ tay',
+  Embers: 'Tàn lửa',
+  Emblem: 'Biểu tượng',
+  Fast: 'Nhanh',
+  'Fill the frame': 'Lấp đầy khung',
+  Finish: 'Kiểu hoàn thiện',
+  Fit: 'Cách khớp',
+  Flicker: 'Nhấp nháy',
+  'For a profile bio, and not yet tried in the game. Keep a copy of the bio you have now, paste all of this in, and look before you save. The colours of the lights are close, not exact.':
+    'Dành cho phần giới thiệu hồ sơ và chưa được thử trong game. Hãy giữ một bản sao phần giới thiệu hiện tại, dán toàn bộ mã này vào rồi xem trước khi lưu. Màu của đèn chỉ gần đúng, không chính xác.',
+  Frost: 'Băng giá',
+  'Full height': 'Cao tối đa',
+  Handwriting: 'Chữ viết tay',
+  Heavy: 'Rất đậm',
+  'It stays on this device: nothing is uploaded.': 'Ảnh ở lại trên thiết bị này: không tải gì lên.',
+  Jade: 'Ngọc bích',
+  'Left to right': 'Trái sang phải',
+  'Letter height': 'Chiều cao chữ',
+  Lettering: 'Kiểu chữ',
+  Lights: 'Đèn',
+  Medium: 'Vừa',
+  Molten: 'Nóng chảy',
+  'Neon sign': 'Biển đèn neon',
+  'Night city': 'Thành phố đêm',
+  Picture: 'Ảnh',
+  Plain: 'Đơn giản',
+  'Play the lights': 'Bật đèn chạy',
+  'Save as a file': 'Lưu thành tệp',
+  Scene: 'Khung cảnh',
+  Serif: 'Có chân',
+  'Sign here': 'Ký ở đây',
+  Signature: 'Chữ ký',
+  Slow: 'Chậm',
+  Speed: 'Tốc độ',
+  'Starry night': 'Đêm đầy sao',
+  Steady: 'Đứng yên',
+  'Stop the lights': 'Dừng đèn',
+  'Strength of colour': 'Độ đậm màu',
+  'Sunset sea': 'Biển hoàng hôn',
+  'Take back a stroke': 'Bỏ một nét',
+  'That file could not be opened as a picture.': 'Không mở được tệp đó dưới dạng ảnh.',
+  'That picture is over 25 MB.': 'Ảnh đó lớn hơn 25 MB.',
+  'Too long for this size: use fewer or smaller letters, or steady lights.':
+    'Quá dài so với cỡ này: hãy dùng ít chữ hơn, chữ nhỏ hơn hoặc đèn đứng yên.',
+  'Top to bottom': 'Trên xuống dưới',
+  'Travelling shine': 'Ánh sáng chạy',
+  'Type it': 'Gõ chữ',
+  'Whole picture': 'Toàn bộ ảnh',
+  'With no tag, the emblem stands at both ends.': 'Nếu không có thẻ, biểu tượng đứng ở cả hai đầu.',
+  'Words on the sign': 'Chữ trên biển',
+  'Your mark': 'Dấu ấn của bạn',
+  'Your own': 'Tự chọn',
+  'Your own picture': 'Ảnh của bạn',
+  '{count} of {max} characters': '{count}/{max} ký tự',
   'Colour: {name}': 'Màu: {name}',
   'Pick a colour': 'Chọn màu',
   'Set colour {hex}': 'Áp dụng màu {hex}',
@@ -3726,7 +3790,6 @@ export const vi: Catalog = {
   'Could not save the mark. Try again.': 'Không lưu được dấu. Hãy thử lại.',
   Marked: 'Đã đánh dấu',
   Mark: 'Dấu',
-  'Shield ends within 1 h': 'Khiên hết trong 1 giờ',
   Moved: 'Đã di chuyển',
   'Moved {age}': 'Di chuyển {age}',
   'from {place}': 'từ {place}',
@@ -3734,8 +3797,8 @@ export const vi: Catalog = {
   'Map never scanned': 'Bản đồ chưa từng được quét',
   'Map scanned {age}': 'Bản đồ quét {age}',
   'Open the map': 'Mở bản đồ',
-  'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
-    'Đánh dấu căn cứ bằng ☆ để được báo 10 phút trước khi khiên hết, khi căn cứ được thấy không có khiên và khi nó di chuyển. Việc di chuyển và mất khiên được theo dõi từ một giờ trước Kill Day. Căn cứ bị đánh bay và căn cứ tự dịch chuyển trông giống nhau nên đều ghi “di chuyển”.',
+  'Mark a base with ☆ to get an alert when it is seen without its shield and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
+    'Đánh dấu căn cứ bằng ☆ để được báo khi căn cứ được thấy không còn khiên và khi nó di chuyển. Việc di chuyển và mất khiên được theo dõi từ một giờ trước Kill Day. Căn cứ bị đánh bay và căn cứ tự dịch chuyển trông giống nhau nên đều ghi “di chuyển”.',
   'Nobody has scanned #{server} yet, so there are no bases to show.':
     'Chưa ai quét #{server} nên chưa có căn cứ nào để hiện.',
   'Search by name, tag or UID': 'Tìm theo tên, thẻ hoặc UID',
@@ -3764,24 +3827,16 @@ export const vi: Catalog = {
     'Đã có người yêu cầu quét {age}. Hãy cùng yêu cầu để được báo khi xong.',
   'You get an alert when it is done.': 'Bạn sẽ được báo khi xong.',
   'Turn on alerts on this device?': 'Bật thông báo trên thiết bị này?',
-  'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.':
-    'Điện thoại báo khi lần quét bạn yêu cầu xong, khi khiên bạn đặt báo thức hết hạn, và trong Kill Day khi căn cứ đã đánh dấu di chuyển.',
-  'That base has no shield left to wait for.': 'Căn cứ đó không còn khiên.',
-  'That shield ends after the kill day, so no alarm was set.':
-    'Khiên đó hết hạn sau Kill Day nên không đặt báo thức.',
+  'Your phone tells you when a scan you asked for is done, when a base you set an alarm on is seen without its shield, and on the kill day when a marked base moves.':
+    'Điện thoại báo khi lần quét bạn yêu cầu xong, khi căn cứ bạn đặt báo thức được thấy không còn khiên, và trong Kill Day khi căn cứ đã đánh dấu di chuyển.',
+  'That base had no shield when it was last seen.':
+    'Căn cứ đó không có khiên khi được thấy lần cuối.',
   'You have 50 shield alarms already. Clear one first.':
     'Bạn đã có 50 báo thức khiên. Hãy bỏ bớt một cái trước.',
-  'Alarm set: 10 minutes before the shield of {name} ends, and when it has.':
-    'Đã đặt báo thức: 10 phút trước khi khiên của {name} hết và khi đã hết.',
   'Could not set the alarm. Try again.': 'Không thể đặt báo thức. Hãy thử lại.',
-  'Alarm for the end of the shield of {name}': 'Báo thức khi khiên của {name} hết',
+  'Alarm for {name} losing its shield': 'Báo thức khi {name} mất khiên',
   'Alarm on': 'Đã bật báo thức',
   'Set alarm': 'Đặt báo thức',
-  'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?':
-    'Khiên này hết hạn sau Kill Day nên sẽ không báo lúc hết. Có báo cho bạn nếu lần quét sau thấy khiên đã mất không?',
-  'Yes, tell me': 'Có, báo cho tôi',
-  No: 'Không',
-  'Alarm if it is lost': 'Báo nếu mất khiên',
   'Alarm set: when a later scan sees {name} without its shield.':
     'Đã đặt báo thức: khi lần quét sau thấy {name} không còn khiên.',
   'Tap a coordinate to copy it for the game chat.': 'Chạm vào tọa độ để chép cho chat trong game.',
@@ -3792,13 +3847,8 @@ export const vi: Catalog = {
   'No base matches.': 'Không có căn cứ nào khớp.',
   'Alert me about {name}': 'Báo cho tôi về {name}',
   'lost {age}': 'mất {age}',
-  'Ran out {age}': 'Hết {age}',
-  'not seen since': 'chưa thấy lại',
-  'Enemy shield ending: {name}': 'Khiên địch sắp hết: {name}',
   'Enemy shield down: {name}': 'Khiên địch đã mất: {name}',
   'Enemy base moved: {name}': 'Căn cứ địch di chuyển: {name}',
-  'It ends in {minutes} min. {by}': 'Khiên hết sau {minutes} phút. {by}',
-  'It should have just run out. {by}': 'Khiên hẳn vừa hết. {by}',
   'Seen without its shield. {by}': 'Được thấy không có khiên. {by}',
   'It is now at {by}': 'Hiện ở {by}',
   'Enemy bases I marked on the Kill day radar': 'Căn cứ địch tôi đánh dấu trên radar Kill Day',

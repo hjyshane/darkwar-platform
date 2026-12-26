@@ -36,23 +36,18 @@ describe('composeVerdict — rank clause', () => {
 });
 
 describe('composeVerdict — shield clause', () => {
-  it('shield up names the time it ends', () => {
+  it('says how it was when seen, and when that was', () => {
     expect(
       say({
         rank: mid,
         shield: { readAt: '2026-11-08T10:00:00Z', shieldEndAt: '2026-11-08T20:30:00Z' },
       }),
-    ).toBe('#12 on 580, 1.2M behind #11. Shield up until 2026-11-08 20:30 UTC.');
-  });
-  it('shield down names the day it ended', () => {
-    expect(
-      say({ shield: { readAt: '2026-11-06T08:00:00Z', shieldEndAt: '2026-11-05T22:00:00Z' } }),
-    ).toBe('Shield off since 2026-11-05.');
-  });
-  it('never shielded is simply off', () => {
-    expect(say({ shield: { readAt: '2026-11-07T08:00:00Z', shieldEndAt: null } })).toBe(
-      'Shield off.',
-    );
+    ).toBe('#12 on 580, 1.2M behind #11. Shielded when seen 2h ago.');
+    for (const shieldEndAt of ['2026-11-05T22:00:00Z', null]) {
+      expect(say({ shield: { readAt: '2026-11-08T10:00:00Z', shieldEndAt } })).toBe(
+        'No shield when seen 2h ago.',
+      );
+    }
   });
   it('a read older than seven days says nothing about the shield', () => {
     expect(say({ shield: { readAt: '2026-10-30T08:00:00Z', shieldEndAt: null } })).toBe('');

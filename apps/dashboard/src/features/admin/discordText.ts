@@ -25,6 +25,7 @@ export function eventLabel(t: Translate, event: string): string {
     job_failed: t('Database job failed'),
     sync_rejected: t('Refused rows'),
     automation_stopped: t('Automation stopped'),
+    collector_disk_low: t('Collector disk nearly full'),
     test: t('Channel test'),
     message_test: t('Message test'),
   };
@@ -71,7 +72,7 @@ export function deliveryNote(t: Translate, event: string): string | null {
       );
     case 'shield_alert':
       return t(
-        'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.',
+        'A member who turned it on for their own character, on their account page, is mentioned here on the kill day when that base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Only while a roster of this alliance holds the character, and only for an account with Discord linked. Nothing goes out before a shield ends: the map does not show when that is. Sent by the database, like calendar reminders.',
       );
     case 'member_attacked':
       return t(
@@ -108,6 +109,10 @@ export function deliveryNote(t: Translate, event: string): string | null {
     case 'automation_stopped':
       return t(
         'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.',
+      );
+    case 'collector_disk_low':
+      return t(
+        'A collector’s PC has less than 20 GB free on the disk it writes to. When the disk is full, nothing more is collected there. One message a day for each collector while it lasts.',
       );
     case 'data_stalled':
       return t(

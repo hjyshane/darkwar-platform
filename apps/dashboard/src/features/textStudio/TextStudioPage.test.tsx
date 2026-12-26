@@ -184,6 +184,35 @@ describe('Text studio', () => {
     expect(box.value).toBe(empty);
   });
 
+  it('keeps the ornaments when words typed into a background are undone and redone', () => {
+    const box = draw();
+    fireEvent.click(screen.getByRole('button', { name: /^Background/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Royal/ }));
+    const empty = box.value;
+    type(box, empty.replace('<#ffffff>', '<#ffffff>One'));
+    fireEvent.keyDown(box, { key: 'z', ctrlKey: true });
+    expect(box.value).toBe(empty);
+    fireEvent.keyDown(box, { key: 'y', ctrlKey: true });
+    fireEvent.blur(box);
+    expect(box.value.match(/>\*<\/color>/g)).toHaveLength(2);
+  });
+
+  it('turns a flag as one letter in the preview', () => {
+    const box = draw();
+    type(box, '<rotate=10>🇰🇷</rotate>');
+    expect(screen.getByText('🇰🇷')).toBeTruthy();
+  });
+
+  it('keeps the text while another tool is open', () => {
+    const box = draw();
+    type(box, '<b>kept</b>');
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    fireEvent.click(screen.getByRole('tab', { name: 'Neon sign' }));
+    expect(screen.getByLabelText('Words on the sign')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Text' }));
+    expect(box.value).toBe('<b>kept</b>');
+  });
+
   it('closes an open tag inside the background, not after it', () => {
     const box = draw();
     type(box, '<b>CBFW');

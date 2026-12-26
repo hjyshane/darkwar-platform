@@ -524,11 +524,19 @@ export const ko: Catalog = {
   'Down {count} places since the previous board': '이전 보드보다 {count}계단 하락',
   Draft: '초안',
   'Draft — members do not see it.': '초안 — 멤버에게는 보이지 않아요.',
-  'Drag a base to carry it somewhere else. A click places or removes a tile in every mode.':
-    '기지를 드래그하면 다른 곳으로 옮겨요. 모든 모드에서 클릭하면 타일을 놓거나 제거해요.',
+  'What the colours mean': '색상 의미',
+  'Who goes on this base?': '이 기지에 누구를 배정할까요?',
+  'Who goes on base {number}?': '{number}번 기지에 누구를 배정할까요?',
+  'Nobody is on it yet.': '아직 아무도 없어요.',
+  '{name} is on it now.': '지금 배정: {name}',
+  'moves from #{number}': '#{number}에서 이동',
+  'Empty this base': '자리 비우기',
+  'Remove the base': '기지 삭제',
+  'Drag a base to carry it somewhere else. Click a base to choose who goes on it, or free ground to place one.':
+    '기지를 드래그하면 다른 곳으로 옮겨요. 기지를 클릭하면 누구를 배정할지 고르고, 빈 땅을 클릭하면 기지를 놓아요.',
   'Drag a box around tiles': '타일 주위로 상자 드래그',
-  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to take it away (with whoever is on it). Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
-    '멤버 탭에서 이름을 지도로 드래그하세요. 빈 땅에 놓으면 그 자리에 기지가 그려지고, 기지 위에 놓으면 그 기지에 배정돼요. 기지는 남기고 사람만 빼려면 해당 행의 ×를 누르세요. 빈 땅을 클릭하면 기지를 놓고, 기지를 클릭하면 (배정된 사람과 함께) 제거해요. 기지 하나는 {size} 타일이며 좌표는 중앙이에요. 빈 땅에서 드래그하면 지도가 움직여요. {key}를 누른 채 드래그해도 되며, 영역 도구가 켜져 있을 때도 작동해요. {key}를 누른 채 휠을 굴리거나 핀치하면 확대/축소돼요. 모서리의 집 아이콘은 앵커로 이동하고, 액자 아이콘은 포메이션 전체를 보여 줘요. 앵커는 밝은 사각형으로, 위에 무엇이 있든 그 위에 그려져요. 드래그하면 전체가 함께 움직여요. 모서리 핸들을 드래그하면 지도 크기가, 패널 옆 막대를 드래그하면 패널 너비가 바뀌어요. 음영 칸은 지도에서 누군가를 마지막으로 본 위치예요. 파괴되었거나 보호막이 풀린 기지는 무작위 위치로 텔레포트되므로, 벽이 아니라 참고용으로만 보세요.',
+  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to choose who goes on it, empty it or remove it. Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
+    '멤버 탭에서 이름을 지도로 드래그하세요. 빈 땅에 놓으면 그 자리에 기지가 그려지고, 기지 위에 놓으면 그 기지에 배정돼요. 기지는 남기고 사람만 빼려면 해당 행의 ×를 누르세요. 빈 땅을 클릭하면 기지를 놓고, 기지를 클릭하면 누구를 배정할지 고르거나 자리를 비우거나 기지를 삭제할 수 있어요. 기지 하나는 {size} 타일이며 좌표는 중앙이에요. 빈 땅에서 드래그하면 지도가 움직여요. {key}를 누른 채 드래그해도 되며, 영역 도구가 켜져 있을 때도 작동해요. {key}를 누른 채 휠을 굴리거나 핀치하면 확대/축소돼요. 모서리의 집 아이콘은 앵커로 이동하고, 액자 아이콘은 포메이션 전체를 보여 줘요. 앵커는 밝은 사각형으로, 위에 무엇이 있든 그 위에 그려져요. 드래그하면 전체가 함께 움직여요. 모서리 핸들을 드래그하면 지도 크기가, 패널 옆 막대를 드래그하면 패널 너비가 바뀌어요. 음영 칸은 지도에서 누군가를 마지막으로 본 위치예요. 파괴되었거나 보호막이 풀린 기지는 무작위 위치로 텔레포트되므로, 벽이 아니라 참고용으로만 보세요.',
   'Drag from empty ground, or hold ctrl, to slide the map.':
     '빈 땅에서 드래그하거나 ctrl을 누른 채 드래그하면 지도가 움직여요.',
   'Drag out a rectangle and fill every free tile in it with a 1x1 marker, in the brush colour. Goes around what is drawn.':
@@ -778,7 +786,7 @@ export const ko: Catalog = {
   'Just ended': '방금 종료',
   'Keep it': '유지',
   'Keep typing — {count} characters or more.': '계속 입력하세요 — {count}자 이상.',
-  Key: '키',
+  Key: '범례',
   'Key removed.': '키를 삭제했어요.',
   'Key saved. Gift codes sent for you will use it.':
     '키를 저장했어요. 앞으로 보내는 기프트 코드에 사용돼요.',
@@ -2065,7 +2073,6 @@ export const ko: Catalog = {
   unlit: '미점화',
   'unlit lantern': '꺼진 랜턴',
   unnamed: '이름 없음',
-  'until {time} UTC': 'UTC {time}까지',
   'vs {enemy}': 'vs {enemy}',
   'who played is known only from a report': '참전자는 보고서로만 알 수 있어요',
   wk: '주',
@@ -2260,7 +2267,6 @@ export const ko: Catalog = {
   '{taken} would land on tiles already drawn and {offmap} would run off the map':
     '{taken}개는 이미 그려진 타일에 겹치고 {offmap}개는 지도 밖으로 나가요',
   '{time} UTC': 'UTC {time}',
-  '{time} left': '{time} 남음',
   '{time} server': '서버 {time}',
   '{title} in {time}': '{title} {time} 후',
   '{title} — click a base or structure to put the anchor on it. Nothing moves.':
@@ -2592,26 +2598,17 @@ export const ko: Catalog = {
     'Ctrl K(Mac은 ⌘ K)를 누르거나 이 상자를 눌러 화면, 플레이어, 연맹 이름을 입력하면 바로 그곳으로 가요. 플레이어는 예전 이름이나 게임 UID로도 찾아요.',
   // Shield alerts (0367)
   'Shield alerts': '쉴드 알림',
-  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
-    '캐릭터의 쉴드가 끝나기 전에 연맹 Discord 채널에서 태그해 드려요. 쉴드 시각은 지도에서 읽기 때문에, 그 기지를 마지막으로 본 때만큼만 정확해요.',
-  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
-    '킬데이(토요일 02:00 ~ 일요일 02:00 UTC)에는 기지가 쓰고 있던 쉴드 없이 보일 때도 태그해 드려요.',
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) the alliance Discord channel mentions you when your base is seen without the shield it had.':
+    '킬데이(토요일 02:00 ~ 일요일 02:00 UTC)에 기지가 쓰고 있던 쉴드 없이 보이면 연맹 Discord 채널에서 태그해 드려요.',
+  'A shield is shown as it was when the base was last seen. When it ends cannot be known.':
+    '쉴드는 그 기지를 마지막으로 봤을 때의 상태예요. 언제 끝나는지는 알 수 없어요.',
   'Discord: {name}': 'Discord: {name}',
   connected: '연결됨',
   'Connect Discord': 'Discord 연결',
   'Not connected to Discord. Alerts mention you by your Discord account.':
     'Discord가 연결되지 않았어요. 알림은 Discord 계정으로 태그해요.',
-  'When to mention you': '태그할 시점',
-  '3 h before': '3시간 전',
-  '1 h before': '1시간 전',
-  '30 min before': '30분 전',
-  '10 min before': '10분 전',
-  'When it ends': '끝날 때',
   'Not seen on the map yet': '아직 지도에서 본 적 없음',
   'Last seen {ago}': '마지막 확인 {ago}',
-  'Shield until {time}': '쉴드 {time}까지',
-  'Shield ended {time}': '쉴드 {time}에 끝남',
-  'No shield when last seen': '마지막 확인 때 쉴드 없음',
   'Not on our alliance roster: no alert can go out.':
     '우리 연맹 명단에 없어서 알림을 보낼 수 없어요.',
   'Your alliance has not picked a Discord channel for these yet.':
@@ -2631,10 +2628,7 @@ export const ko: Catalog = {
   '{by} sets off in {minutes} min': '{by}, {minutes}분 뒤 출발',
   'Under attack: {name}': '공격받는 중: {name}',
   'Hits: {count}. Latest: {by}': '공격 {count}번. 최근: {by}',
-  'Shield ending: {name}': '쉴드 곧 끝남: {name}',
-  'It ends in {minutes} min.': '{minutes}분 뒤에 끝나요.',
   'Shield down: {name}': '쉴드 꺼짐: {name}',
-  'It has just run out.': '방금 끝났어요.',
   'Your base was seen without its shield.': '기지가 쉴드 없이 보였어요.',
   'Alerts work': '알림이 작동해요',
   'This is how an alert looks on this device.': '이 기기에서 알림이 이렇게 보여요.',
@@ -2643,8 +2637,8 @@ export const ko: Catalog = {
   'Notifications are blocked for this site. Allow them in the browser or phone settings, then try again.':
     '이 사이트의 알림이 차단돼 있어요. 브라우저나 폰 설정에서 허용한 뒤 다시 해 보세요.',
   'Attack and shield alerts on this device': '이 기기로 공격·쉴드 알림 받기',
-  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.':
-    '요일과 상관없이 내 기지가 공격받거나 집결이 오고 있으면 이 기기로 알려 드려요. 킬데이(토요일 02:00 ~ 일요일 02:00 UTC)에는 쉴드가 곧 끝나거나 꺼질 때도 알려 드려요. Discord는 필요 없어요.',
+  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your base is seen without its shield. No Discord needed.':
+    '요일과 상관없이 내 기지가 공격받거나 집결이 오고 있으면 이 기기로 알려 드려요. 킬데이(토요일 02:00 ~ 일요일 02:00 UTC)에는 기지가 쉴드 없이 보일 때도 알려 드려요. Discord는 필요 없어요.',
   'Alerts need iOS 16.4 or later. Update the iPhone, then open this page again.':
     '알림은 iOS 16.4 이상에서만 돼요. iPhone을 업데이트한 뒤 이 페이지를 다시 열어 주세요.',
   'This browser cannot show alerts. Try Chrome, Edge, Firefox or Safari.':
@@ -2671,8 +2665,8 @@ export const ko: Catalog = {
     '새 아이콘으로 열어 로그인한 뒤, 이 페이지로 돌아와 알림을 켜세요.',
   // Push alerts: the card that introduces them
   'Get base alerts on your phone': '기지 알림을 폰으로 받으세요',
-  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
-    '내 기지가 공격받거나 집결이 오면 폰으로 알려 드려요. 킬데이에는 쉴드가 곧 끝나거나 꺼질 때도 알려 드려요. Discord는 필요 없어요.',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your base is seen without its shield. No Discord needed.':
+    '내 기지가 공격받거나 집결이 오면 폰으로 알려 드려요. 킬데이에는 기지가 쉴드 없이 보일 때도 알려 드려요. Discord는 필요 없어요.',
   'Open this site on your phone and sign in. This card shows there too.':
     '폰에서 이 사이트를 열고 로그인하세요. 거기에도 이 안내가 나와요.',
   'Tap Share in your browser. If you do not see it, open the browser menu first.':
@@ -3359,6 +3353,9 @@ export const ko: Catalog = {
   'Automation stopped': '자동화 멈춤',
   'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
     '수집기 PC의 자동화가 30분째 게임 창을 찾지 못해 자동으로 하던 일이 멈춘 상태예요. 대개 BlueStacks 창이 닫혀 있을 때예요. 계속되는 동안 수집기마다 하루에 한 번 보내요.',
+  'Collector disk nearly full': '수집기 디스크 부족',
+  'A collector’s PC has less than 20 GB free on the disk it writes to. When the disk is full, nothing more is collected there. One message a day for each collector while it lasts.':
+    '수집기 PC가 기록하는 디스크의 남은 공간이 20 GB보다 적어요. 디스크가 가득 차면 그 PC에서는 더 이상 수집되지 않아요. 계속되는 동안 수집기마다 하루에 한 번 보내요.',
   'Refused rows': '거부된 행',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     '데이터베이스의 예약 작업이나 알림 탐지기 하나가 가장 최근 실행에서 실패했어요. 10분마다 확인하고, 작업마다 하루에 한 번 보내요. 이 알림이 없으면 작업이 몇 주 동안 실패해도 사이트에서는 알 수 없어요.',
@@ -3509,8 +3506,8 @@ export const ko: Catalog = {
   'not in the recent log': '최근 기록에 없음',
   'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.':
     '디스코드로 로그인했지만 가입 코드를 쓰지 않은 계정이에요. 그래서 아무것도 볼 수 없고 어느 표에도 남지 않아요. 계정마다 딱 한 번만 보내요. 다시 로그인해도 반복하지 않고, 코드를 쓰면 끝나요. 이름이나 이메일은 담지 않아요. 아직 여기 사람인지 확인되지 않았으니까요.',
-  'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.':
-    '계정 페이지에서 자기 캐릭터에 이 알림을 켠 멤버를 그 기지의 쉴드가 끝나기 1시간 전과 10분 전에 여기서 태그해요(시간은 멤버가 골라요). 이 연맹의 명단에 그 캐릭터가 있고, 계정에 디스코드가 연결된 경우에만 보내요. 쉴드는 지도에서 마지막으로 본 상태라서, 그 뒤 쉴드를 다시 켠 기지도 필요 없는 알림을 받을 수 있어요. 메시지에 그 정보가 얼마나 오래됐는지 나와요. 킬데이에는 쉴드가 켜진 채로 보였던 기지가 쉴드 없이 두 번 보이면 태그해요. 쉴드마다 한 번, 많아야 10분마다예요. 캘린더 알림처럼 데이터베이스가 보내요.',
+  'A member who turned it on for their own character, on their account page, is mentioned here on the kill day when that base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Only while a roster of this alliance holds the character, and only for an account with Discord linked. Nothing goes out before a shield ends: the map does not show when that is. Sent by the database, like calendar reminders.':
+    '계정 페이지에서 자기 캐릭터에 이 알림을 켠 멤버를, 킬데이에 쉴드가 켜진 채로 보였던 그 기지가 쉴드 없이 두 번 보이면 여기서 태그해요. 쉴드마다 한 번, 많아야 10분마다예요. 이 연맹의 명단에 그 캐릭터가 있고, 계정에 디스코드가 연결된 경우에만 보내요. 쉴드가 끝나기 전에는 알리지 않아요. 언제 끝나는지 지도에 나오지 않기 때문이에요. 캘린더 알림처럼 데이터베이스가 보내요.',
   'A notice, once it is live — one with a start date next Saturday waits until then. Fixing a typo does not post again; moving the start date does. Switching this on reaches back one week only, so it cannot empty months of standing notices into the channel.':
     '공지가 게시되는 시점에 보내요. 시작일이 다음 주 토요일인 공지는 그날까지 기다려요. 오타를 고쳐도 다시 올리지 않지만, 시작일을 옮기면 다시 올려요. 이걸 켜면 일주일 전 것까지만 거슬러 올라가서, 몇 달 치 공지가 한꺼번에 채널에 쏟아지지 않아요.',
   'Each channel is a webhook: anybody holding its URL can post there, so it is stored where only an admin can read it. Channel names are unique across alliances, so name them apart (for example ace-reports). A newly added alliance starts with everything off. Collector alerts follow the primary alliance’s routing.':
@@ -3593,6 +3590,74 @@ export const ko: Catalog = {
   Size: '크기',
   'Set size': '크기 적용',
   'Clear codes': '코드 지우기',
+  '16 rows, up to 17,376 characters.': '16줄, 최대 17,376자.',
+  '23 rows, up to 17,376 characters.': '23줄, 최대 17,376자.',
+  '26 rows, up to 32,000 characters. A profile may not show all of it.':
+    '26줄, 최대 32,000자. 프로필에 다 보이지 않을 수도 있습니다.',
+  'Alliance tag': '연맹 태그',
+  Amethyst: '자수정',
+  'Animated banner': '움직이는 배너',
+  Aurora: '오로라',
+  Brightness: '밝기',
+  'Choose a picture': '그림 고르기',
+  'Choose a picture to begin.': '그림을 고르면 시작합니다.',
+  Cyan: '청록',
+  Detailed: '자세하게',
+  'Draw it': '직접 그리기',
+  Embers: '불씨',
+  Emblem: '문양',
+  Fast: '빠르게',
+  'Fill the frame': '화면 가득',
+  Finish: '마감',
+  Fit: '맞춤',
+  Flicker: '깜빡임',
+  'For a profile bio, and not yet tried in the game. Keep a copy of the bio you have now, paste all of this in, and look before you save. The colours of the lights are close, not exact.':
+    '프로필 소개용이며, 아직 게임에서 시험해 보지 않았습니다. 지금 쓰는 소개를 따로 복사해 두고, 이 코드를 전부 붙여 넣은 뒤 저장하기 전에 확인하세요. 불빛 색은 비슷할 뿐 똑같지는 않습니다.',
+  Frost: '서리',
+  'Full height': '전체 높이',
+  Handwriting: '손글씨',
+  Heavy: '아주 굵게',
+  'It stays on this device: nothing is uploaded.':
+    '이 기기 안에서만 처리하고, 어디에도 올리지 않습니다.',
+  Jade: '비취',
+  'Left to right': '왼쪽 ↔ 오른쪽',
+  'Letter height': '글자 높이',
+  Lettering: '글씨체',
+  Lights: '불빛',
+  Medium: '보통',
+  Molten: '용암',
+  'Neon sign': '네온사인',
+  'Night city': '밤의 도시',
+  Picture: '그림',
+  Plain: '기본체',
+  'Play the lights': '불빛 켜기',
+  'Save as a file': '파일로 저장',
+  Scene: '배경 장면',
+  Serif: '세리프체',
+  'Sign here': '여기에 서명',
+  Signature: '서명',
+  Slow: '느리게',
+  Speed: '속도',
+  'Starry night': '별이 빛나는 밤',
+  Steady: '켜진 채로',
+  'Stop the lights': '불빛 멈추기',
+  'Strength of colour': '색 진하기',
+  'Sunset sea': '노을 지는 바다',
+  'Take back a stroke': '한 획 되돌리기',
+  'That file could not be opened as a picture.': '그 파일은 그림으로 열 수 없습니다.',
+  'That picture is over 25 MB.': '그 그림은 25MB가 넘습니다.',
+  'Too long for this size: use fewer or smaller letters, or steady lights.':
+    '이 크기에는 너무 깁니다. 글자를 줄이거나 작게 하고, 아니면 불빛을 켜진 채로 두세요.',
+  'Top to bottom': '위 ↕ 아래',
+  'Travelling shine': '흐르는 빛',
+  'Type it': '입력하기',
+  'Whole picture': '그림 전체',
+  'With no tag, the emblem stands at both ends.': '태그가 없으면 양쪽 끝에 문양이 들어갑니다.',
+  'Words on the sign': '간판 글자',
+  'Your mark': '서명 방식',
+  'Your own': '직접 고르기',
+  'Your own picture': '내 그림',
+  '{count} of {max} characters': '{max}자 중 {count}자',
   'Colour: {name}': '색: {name}',
   'Pick a colour': '색 고르기',
   'Set colour {hex}': '{hex} 색 적용',
@@ -3707,7 +3772,6 @@ export const ko: Catalog = {
   'Could not save the mark. Try again.': '표시를 저장하지 못했어요. 다시 시도해 주세요.',
   Marked: '표시함',
   Mark: '표시',
-  'Shield ends within 1 h': '1시간 안에 쉴드 끝남',
   Moved: '이동함',
   'Moved {age}': '{age} 이동',
   'from {place}': '이전 {place}',
@@ -3715,8 +3779,8 @@ export const ko: Catalog = {
   'Map never scanned': '맵을 스캔한 적 없음',
   'Map scanned {age}': '맵 스캔 {age}',
   'Open the map': '맵 열기',
-  'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
-    '☆로 표시한 기지는 쉴드가 끝나기 10분 전, 쉴드 없이 보였을 때, 위치가 바뀌었을 때 알려 드려요. 이동과 쉴드 꺼짐은 킬데이 한 시간 전부터 추적해요. 맞고 날아간 기지와 직접 텔레포트한 기지는 구별할 수 없어서 둘 다 “이동”으로 나와요.',
+  'Mark a base with ☆ to get an alert when it is seen without its shield and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
+    '☆로 표시한 기지는 쉴드 없이 보였을 때와 위치가 바뀌었을 때 알려 드려요. 이동과 쉴드 꺼짐은 킬데이 한 시간 전부터 추적해요. 맞고 날아간 기지와 직접 텔레포트한 기지는 구별할 수 없어서 둘 다 “이동”으로 나와요.',
   'Nobody has scanned #{server} yet, so there are no bases to show.':
     '아직 #{server}를 스캔하지 않아서 보여 줄 기지가 없어요.',
   'Search by name, tag or UID': '이름, 연맹 태그, UID로 검색',
@@ -3745,24 +3809,15 @@ export const ko: Catalog = {
     '{age} 다른 멤버가 스캔을 요청했어요. 같이 요청하면 끝났을 때 알려 드려요.',
   'You get an alert when it is done.': '끝나면 알림을 보내 드려요.',
   'Turn on alerts on this device?': '이 기기에서 알림을 켤까요?',
-  'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.':
-    '요청한 스캔이 끝났을 때, 알람을 켠 쉴드가 끝날 때, 킬데이에 표시한 기지가 이동했을 때 폰으로 알려 드려요.',
-  'That base has no shield left to wait for.': '그 기지는 남은 쉴드가 없어요.',
-  'That shield ends after the kill day, so no alarm was set.':
-    '쉴드가 킬데이가 지난 뒤에 끝나서 알람을 켜지 않았어요.',
+  'Your phone tells you when a scan you asked for is done, when a base you set an alarm on is seen without its shield, and on the kill day when a marked base moves.':
+    '요청한 스캔이 끝났을 때, 알람을 켠 기지가 쉴드 없이 보였을 때, 킬데이에 표시한 기지가 이동했을 때 폰으로 알려 드려요.',
+  'That base had no shield when it was last seen.': '그 기지는 마지막으로 봤을 때 쉴드가 없었어요.',
   'You have 50 shield alarms already. Clear one first.':
     '쉴드 알람이 이미 50개예요. 먼저 하나를 꺼 주세요.',
-  'Alarm set: 10 minutes before the shield of {name} ends, and when it has.':
-    '알람을 켰어요. {name}의 쉴드가 끝나기 10분 전과 끝났을 때 알려 드려요.',
   'Could not set the alarm. Try again.': '알람을 저장하지 못했어요. 다시 시도해 주세요.',
-  'Alarm for the end of the shield of {name}': '{name} 쉴드 만료 알람',
+  'Alarm for {name} losing its shield': '{name} 쉴드 꺼짐 알람',
   'Alarm on': '알람 켜짐',
   'Set alarm': '알람 받기',
-  'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?':
-    '이 쉴드는 킬데이가 지난 뒤에 끝나서 만료 알람은 보내지 않아요. 나중 스캔에서 쉴드가 풀린 게 보이면 알려 드릴까요?',
-  'Yes, tell me': '알려 주세요',
-  No: '아니요',
-  'Alarm if it is lost': '풀리면 알람',
   'Alarm set: when a later scan sees {name} without its shield.':
     '알람을 켰어요. 나중 스캔에서 {name}의 쉴드가 풀린 게 보이면 알려 드려요.',
   'Tap a coordinate to copy it for the game chat.': '좌표를 누르면 게임 채팅용으로 복사돼요.',
@@ -3773,13 +3828,8 @@ export const ko: Catalog = {
   'No base matches.': '맞는 기지가 없어요.',
   'Alert me about {name}': '{name} 알림 받기',
   'lost {age}': '{age} 꺼짐',
-  'Ran out {age}': '{age} 끝남',
-  'not seen since': '그 뒤로 못 봄',
-  'Enemy shield ending: {name}': '적 쉴드 곧 끝남: {name}',
   'Enemy shield down: {name}': '적 쉴드 꺼짐: {name}',
   'Enemy base moved: {name}': '적 기지 이동: {name}',
-  'It ends in {minutes} min. {by}': '{minutes}분 뒤에 끝나요. {by}',
-  'It should have just run out. {by}': '방금 끝났을 거예요. {by}',
   'Seen without its shield. {by}': '쉴드 없이 보였어요. {by}',
   'It is now at {by}': '지금 위치: {by}',
   'Enemy bases I marked on the Kill day radar': '킬데이 레이더에서 표시한 적 기지',

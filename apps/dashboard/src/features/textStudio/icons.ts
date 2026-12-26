@@ -1,6 +1,6 @@
-// The game's own icons a text can carry, `<sprite index=N>`. The two numbers
-// are the ones atlantisdws.com's generator writes (read 2026-12-25); the
-// client's icon sheet has not been read here, so no others are offered.
+// The game's own icons a text can carry, `<sprite index=N>`. The numbers are
+// places in the client's emoji sheet, `ds_emoji` (142 of them, read from build
+// 1.250.672 on 2026-12-26). The other 140 are ordinary emoji.
 
 export interface GameIcon {
   index: number;

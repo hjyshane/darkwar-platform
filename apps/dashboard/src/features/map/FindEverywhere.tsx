@@ -2,7 +2,7 @@ import { formatCoordinate } from '@dw/ui';
 import { useMemo } from 'react';
 import { formatAge } from '../../lib/freshness';
 import { useT } from '../../lib/i18n';
-import { formatPower, isShielded, isStale, shieldLeft } from './atlas';
+import { formatPower, isShielded, isStale } from './atlas';
 import {
   CELLS_PER_SIDE,
   type FoundBase,
@@ -72,9 +72,7 @@ export function FindEverywhere({
                 {formatCoordinate(base.at)}
                 {base.hq !== null && ` · ${t('HQ {level}', { level: base.hq })}`} ·{' '}
                 {formatPower(base.power)} · {formatAge(base.seenAt.toISOString(), now, t)}
-                {base.shieldEnd !== null && isShielded(base, now)
-                  ? ` · 🛡 ${t('{time} left', { time: shieldLeft(base.shieldEnd, now) ?? '' })}`
-                  : ` · ${t('no shield')}`}
+                {isShielded(base) ? ` · 🛡 ${t('Shielded')}` : ` · ${t('no shield')}`}
                 {isStale(base, now) && ` (${t('may have moved')})`}
               </span>
             </button>

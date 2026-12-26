@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  STEP_CHOICES,
   type ShieldAlertRow,
   discordName,
   rowProblems,
   shieldLine,
   testMessage,
-  toggleStep,
 } from './shieldAlerts';
 
 const NOW = new Date('2026-12-05T12:00:00Z');
@@ -17,7 +15,6 @@ function row(over: Partial<ShieldAlertRow> = {}): ShieldAlertRow {
     game_uid: 936600000001,
     name: 'Shieldy',
     enabled: true,
-    steps: [60, 10],
     shield_end_at: '2026-12-05T15:00:00Z',
     seen_at: '2026-12-05T09:00:00Z',
     alliance_code: 'CBFW',
@@ -30,56 +27,24 @@ function row(over: Partial<ShieldAlertRow> = {}): ShieldAlertRow {
   };
 }
 
-describe('toggleStep', () => {
-  it('adds a step in the order the database keeps, latest first', () => {
-    expect(toggleStep([60, 10], 180)).toEqual([180, 60, 10]);
-    expect(toggleStep([60, 10], 0)).toEqual([60, 10, 0]);
-    expect(toggleStep([60, 10], 30)).toEqual([60, 30, 10]);
-  });
-
-  it('removes a step', () => {
-    expect(toggleStep([60, 10], 60)).toEqual([10]);
-  });
-
-  it('keeps the last step: an alert with no time is what the checkbox is for', () => {
-    expect(toggleStep([10], 10)).toEqual([10]);
-  });
-
-  it('offers no more than the database takes', () => {
-    expect(STEP_CHOICES.length).toBeLessThanOrEqual(5);
-    expect(STEP_CHOICES.every((step) => step >= 0 && step <= 1440)).toBe(true);
-  });
-});
-
 describe('shieldLine', () => {
-  it('gives the end in the reader’s zone and how old the reading is', () => {
-    expect(shieldLine(row(), NOW, 'UTC')).toBe('Shield until 15:00 · Last seen 3h ago');
-  });
-
-  it('keeps the end of a shield that was up when seen and has run out since', () => {
-    expect(shieldLine(row({ shield_end_at: '2026-12-05T11:00:00Z' }), NOW, 'UTC')).toBe(
-      'Shield ended 11:00 · Last seen 3h ago',
+  it('says it was shielded when seen, and how old that is, never when it ends', () => {
+    expect(shieldLine(row(), NOW)).toBe('Shielded · seen 3h ago');
+    // The end the map carries has passed: still only what the sighting showed.
+    expect(shieldLine(row({ shield_end_at: '2026-12-05T11:00:00Z' }), NOW)).toBe(
+      'Shielded · seen 3h ago',
     );
   });
 
   it('says there was no shield when the end had passed before the sighting', () => {
-    expect(shieldLine(row({ shield_end_at: '2026-12-05T08:00:00Z' }), NOW, 'UTC')).toBe(
-      'No shield when last seen · Last seen 3h ago',
-    );
-    expect(shieldLine(row({ shield_end_at: null }), NOW, 'UTC')).toBe(
-      'No shield when last seen · Last seen 3h ago',
-    );
+    for (const shield_end_at of ['2026-12-05T08:00:00Z', null]) {
+      expect(shieldLine(row({ shield_end_at }), NOW)).toBe('No shield · seen 3h ago');
+    }
   });
 
   it('says when the base was never seen, rather than "no shield"', () => {
-    expect(shieldLine(row({ seen_at: null, shield_end_at: null }), NOW, 'UTC')).toBe(
+    expect(shieldLine(row({ seen_at: null, shield_end_at: null }), NOW)).toBe(
       'Not seen on the map yet',
-    );
-  });
-
-  it('dates an end on another day', () => {
-    expect(shieldLine(row({ shield_end_at: '2026-12-07T01:00:00Z' }), NOW, 'UTC')).toBe(
-      'Shield until 7 Dec 01:00 · Last seen 3h ago',
     );
   });
 });

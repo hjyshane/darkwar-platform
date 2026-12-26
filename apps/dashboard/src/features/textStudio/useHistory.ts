@@ -15,16 +15,22 @@ interface Run {
   at: number;
 }
 
+interface Entry {
+  text: string;
+  /** Typed into an empty background: its ornaments are still to be put on. */
+  loose: boolean;
+}
+
 interface History {
-  past: readonly string[];
-  now: string;
-  future: readonly string[];
+  past: readonly Entry[];
+  now: Entry;
+  future: readonly Entry[];
   /** The run the last change belongs to, or null if a button made it. */
   run: Run | null;
 }
 
 type Action =
-  | { kind: 'set'; text: string; run: Run | null }
+  | { kind: 'set'; text: string; loose: boolean; run: Run | null }
   | { kind: 'amend'; text: string }
   | { kind: 'undo' }
   | { kind: 'redo' };
@@ -33,20 +39,22 @@ export function reduce(history: History, action: Action): History {
   const { past, now, future, run } = history;
   switch (action.kind) {
     case 'set': {
-      if (action.text === now) return history;
+      if (action.text === now.text) return history;
       const continues =
         action.run !== null &&
         run?.source === action.run.source &&
         action.run.at - run.at < TYPING_MS;
       return {
         past: continues ? past : [...past, now].slice(-LIMIT),
-        now: action.text,
+        now: { text: action.text, loose: action.loose },
         future: [],
         run: action.run,
       };
     }
     case 'amend':
-      return action.text === now ? history : { ...history, now: action.text };
+      return action.text === now.text
+        ? history
+        : { ...history, now: { text: action.text, loose: false } };
     case 'undo': {
       const previous = past[past.length - 1];
       if (previous === undefined) return history;
@@ -63,20 +71,24 @@ export function reduce(history: History, action: Action): History {
 export function useHistory(first: () => string) {
   const [history, dispatch] = useReducer(reduce, null, () => ({
     past: [],
-    now: first(),
+    now: { text: first(), loose: false },
     future: [],
     run: null,
   }));
   return {
-    text: history.now,
+    text: history.now.text,
+    loose: history.now.loose,
     canUndo: history.past.length > 0,
     canRedo: history.future.length > 0,
     /** A change made by a button: always a step of its own. */
-    set: useCallback((text: string) => dispatch({ kind: 'set', text, run: null }), []),
+    set: useCallback(
+      (text: string) => dispatch({ kind: 'set', text, loose: false, run: null }),
+      [],
+    ),
     /** One of a run of small changes. */
     nudge: useCallback(
-      (text: string, source: Run['source']) =>
-        dispatch({ kind: 'set', text, run: { source, at: Date.now() } }),
+      (text: string, source: Run['source'], loose = false) =>
+        dispatch({ kind: 'set', text, loose, run: { source, at: Date.now() } }),
       [],
     ),
     /** The same step, written tidier: nothing new to undo. */

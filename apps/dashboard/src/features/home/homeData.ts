@@ -112,3 +112,29 @@ export function useWarTimes() {
     },
   });
 }
+
+/** When our server fights the Oni King (0446), the newest pick first: a fight
+ * moved to another hour is a row of its own. None is "nobody has picked". */
+export function useOniKingTimes(serverId: number | null) {
+  return useQuery({
+    queryKey: ['home', 'oni-king', serverId],
+    enabled: serverId !== null,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const since = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await supabase
+        .from('oni_king_times')
+        .select('starts_at, ends_at')
+        .eq('server_id', serverId ?? 0)
+        .gte('starts_at', since)
+        .order('captured_at', { ascending: false })
+        .limit(10);
+      if (error) {
+        // The table is newer than this page's deploy: nothing has been read yet.
+        if (error.code === '42P01' || error.code === 'PGRST205') return [];
+        throw new Error(`Oni King query failed: ${error.message}`);
+      }
+      return data.map((row) => ({ startsAt: row.starts_at, endsAt: row.ends_at }));
+    },
+  });
+}

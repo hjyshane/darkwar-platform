@@ -529,11 +529,19 @@ export const tr: Catalog = {
   'Down {count} places since the previous board': 'Önceki tablodan bu yana {count} sıra düştü',
   Draft: 'Taslak',
   'Draft — members do not see it.': 'Taslak — üyeler görmez.',
-  'Drag a base to carry it somewhere else. A click places or removes a tile in every mode.':
-    'Bir üssü başka bir yere taşımak için sürükle. Tıklama her modda bir yer koyar veya kaldırır.',
+  'What the colours mean': 'Renklerin anlamı',
+  'Who goes on this base?': 'Bu üsse kim gelecek?',
+  'Who goes on base {number}?': '{number} numaralı üsse kim gelecek?',
+  'Nobody is on it yet.': 'Henüz kimse yok.',
+  '{name} is on it now.': 'Şu anda {name} burada.',
+  'moves from #{number}': '#{number} yerinden taşınır',
+  'Empty this base': 'Bu üssü boşalt',
+  'Remove the base': 'Üssü kaldır',
+  'Drag a base to carry it somewhere else. Click a base to choose who goes on it, or free ground to place one.':
+    'Bir üssü başka bir yere taşımak için sürükle. Kimin geleceğini seçmek için bir üsse, üs koymak için boş zemine tıkla.',
   'Drag a box around tiles': 'Yerlerin etrafına bir kutu çiz',
-  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to take it away (with whoever is on it). Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
-    "Üyeler sekmesinden bir adı haritaya sürükle: boş zeminde orada üssünü çizer, bir üssün üzerinde onu o üsse yerleştirir. Birini üssü kaybetmeden kaldırmak için satırındaki ×'e bas. Üs koymak için boş zemine, bir üssü (üzerindeki kişiyle birlikte) kaldırmak için üsse tıkla. Her biri {size} yerdir ve koordinat ortadır. Haritayı kaydırmak için boş zeminden sürükle — ya da {key} tuşunu basılı tut; bu, bir alan aracı açıkken de çalışır. Yakınlaştırmak için {key} tuşunu basılı tutup tekerleği kullan ya da iki parmakla sıkıştır; köşedeki ev çapaya gider, çerçeve tüm dizilimi gösterir. Çapa, üzerindeki her şeyin üstüne çizilen parlak karedir: her şeyi taşımak için onu sürükle. Haritayı yeniden boyutlandırmak için köşe tutamacını, paneli genişletmek için panelin yanındaki çubuğu sürükle. Gölgeli kareler, haritanın birini en son GÖRDÜĞÜ yerlerdir — yok edilen veya kalkanını kaybeden bir üs rastgele bir yere ışınlanmıştır, bu yüzden onları duvar değil ipucu olarak gör.",
+  'Drag a name from the Members tab onto the map: on free ground it draws their base there, on a base it puts them on it. To take somebody off without losing the base, press × on their row. Click free ground to place a base, click a base to choose who goes on it, empty it or remove it. Each one is {size} tiles and the coordinate is the middle. Drag from empty ground to slide the map — or hold {key}, which works while an area tool is on too. Hold {key} and use the wheel, or pinch, to zoom; the house in the corner goes to the anchor and the frame shows the whole formation. The anchor is the bright square, drawn over anything on it: drag it to move everything. Drag the corner handle to resize the map, and the bar beside the panel to widen the panel. Shaded squares are where the map last SAW somebody — a base that was destroyed or lost its shield has been teleported somewhere random, so treat them as a hint and not as a wall.':
+    "Üyeler sekmesinden bir adı haritaya sürükle: boş zeminde orada üssünü çizer, bir üssün üzerinde onu o üsse yerleştirir. Birini üssü kaybetmeden kaldırmak için satırındaki ×'e bas. Üs koymak için boş zemine; kimin geleceğini seçmek, boşaltmak veya kaldırmak için bir üsse tıkla. Her biri {size} yerdir ve koordinat ortadır. Haritayı kaydırmak için boş zeminden sürükle — ya da {key} tuşunu basılı tut; bu, bir alan aracı açıkken de çalışır. Yakınlaştırmak için {key} tuşunu basılı tutup tekerleği kullan ya da iki parmakla sıkıştır; köşedeki ev çapaya gider, çerçeve tüm dizilimi gösterir. Çapa, üzerindeki her şeyin üstüne çizilen parlak karedir: her şeyi taşımak için onu sürükle. Haritayı yeniden boyutlandırmak için köşe tutamacını, paneli genişletmek için panelin yanındaki çubuğu sürükle. Gölgeli kareler, haritanın birini en son GÖRDÜĞÜ yerlerdir — yok edilen veya kalkanını kaybeden bir üs rastgele bir yere ışınlanmıştır, bu yüzden onları duvar değil ipucu olarak gör.",
   'Drag from empty ground, or hold ctrl, to slide the map.':
     "Haritayı kaydırmak için boş zeminden sürükle ya da ctrl'yi basılı tut.",
   'Drag out a rectangle and fill every free tile in it with a 1x1 marker, in the brush colour. Goes around what is drawn.':
@@ -788,7 +796,7 @@ export const tr: Catalog = {
   'Keep it': 'Kalsın',
   'Keep typing — {count} characters or more.':
     'Yazmaya devam et — {count} karakter veya daha fazla.',
-  Key: 'Anahtar',
+  Key: 'Gösterge',
   'Key removed.': 'Anahtar kaldırıldı.',
   'Key saved. Gift codes sent for you will use it.':
     'Anahtar kaydedildi. Senin için gönderilen hediye kodları bunu kullanacak.',
@@ -2085,7 +2093,6 @@ export const tr: Catalog = {
   unlit: 'yanmamış',
   'unlit lantern': 'yanmamış fener',
   unnamed: 'adsız',
-  'until {time} UTC': "{time} UTC'ye kadar",
   'vs {enemy}': 'karşı: {enemy}',
   'who played is known only from a report': 'kimin oynadığı yalnızca bir rapordan bilinir',
   wk: 'hf',
@@ -2285,7 +2292,6 @@ export const tr: Catalog = {
   '{taken} would land on tiles already drawn and {offmap} would run off the map':
     '{taken} tanesi zaten çizilmiş yerlere düşer ve {offmap} tanesi haritanın dışına taşar',
   '{time} UTC': '{time} UTC',
-  '{time} left': '{time} kaldı',
   '{time} server': '{time} sunucu',
   '{title} in {time}': '{title}: {time} sonra',
   '{title} — click a base or structure to put the anchor on it. Nothing moves.':
@@ -2617,26 +2623,17 @@ export const tr: Catalog = {
     "Ctrl K tuşlarına bas (Mac'te ⌘ K) ya da bu kutuya tıkla; bir ekranın, oyuncunun veya ittifakın adını yazıp doğrudan oraya git. Oyuncu eski bir adıyla veya oyun UID'siyle de bulunur.",
   // Shield alerts (0367)
   'Shield alerts': 'Kalkan uyarıları',
-  'Before one of your characters’ shield ends, the alliance Discord channel mentions you. The shield time is read from the map, so it is only as fresh as the last time the base was seen.':
-    'Karakterlerinden birinin kalkanı bitmeden önce ittifakın Discord kanalı seni etiketler. Kalkan süresi haritadan okunur; bu yüzden üssün en son görüldüğü an kadar günceldir.',
-  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) it also mentions you when your base is seen without the shield it had.':
-    "Kill Day'de (cumartesi 02:00 – pazar 02:00 UTC) üssün sahip olduğu kalkan olmadan görüldüğünde de seni etiketler.",
+  'On the kill day (Saturday 02:00 to Sunday 02:00 UTC) the alliance Discord channel mentions you when your base is seen without the shield it had.':
+    'Kill Day’de (cumartesi 02:00 – pazar 02:00 UTC) üssün sahip olduğu kalkan olmadan görüldüğünde ittifakın Discord kanalı seni etiketler.',
+  'A shield is shown as it was when the base was last seen. When it ends cannot be known.':
+    'Kalkan, üssün en son görüldüğü andaki haliyle gösterilir. Ne zaman biteceği bilinemez.',
   'Discord: {name}': 'Discord: {name}',
   connected: 'bağlı',
   'Connect Discord': "Discord'u bağla",
   'Not connected to Discord. Alerts mention you by your Discord account.':
     'Discord bağlı değil. Uyarılar seni Discord hesabınla etiketler.',
-  'When to mention you': 'Ne zaman etiketlensin',
-  '3 h before': '3 sa önce',
-  '1 h before': '1 sa önce',
-  '30 min before': '30 dk önce',
-  '10 min before': '10 dk önce',
-  'When it ends': 'Bittiğinde',
   'Not seen on the map yet': 'Haritada henüz görülmedi',
   'Last seen {ago}': 'Son görülme {ago}',
-  'Shield until {time}': 'Kalkan {time} zamanına kadar',
-  'Shield ended {time}': 'Kalkan {time} zamanında bitti',
-  'No shield when last seen': 'Son görüldüğünde kalkan yoktu',
   'Not on our alliance roster: no alert can go out.':
     'İttifak listemizde değil: uyarı gönderilemez.',
   'Your alliance has not picked a Discord channel for these yet.':
@@ -2656,10 +2653,7 @@ export const tr: Catalog = {
   '{by} sets off in {minutes} min': '{by}, {minutes} dk sonra yola çıkıyor',
   'Under attack: {name}': 'Saldırı altında: {name}',
   'Hits: {count}. Latest: {by}': 'Saldırı: {count}. Son: {by}',
-  'Shield ending: {name}': 'Kalkan bitiyor: {name}',
-  'It ends in {minutes} min.': '{minutes} dk sonra bitiyor.',
   'Shield down: {name}': 'Kalkan düştü: {name}',
-  'It has just run out.': 'Az önce bitti.',
   'Your base was seen without its shield.': 'Üssün kalkansız görüldü.',
   'Alerts work': 'Uyarılar çalışıyor',
   'This is how an alert looks on this device.': 'Bu cihazda bir uyarı böyle görünür.',
@@ -2668,8 +2662,8 @@ export const tr: Catalog = {
   'Notifications are blocked for this site. Allow them in the browser or phone settings, then try again.':
     'Bu site için bildirimler engellenmiş. Tarayıcı veya telefon ayarlarından izin ver, sonra tekrar dene.',
   'Attack and shield alerts on this device': 'Bu cihazda saldırı ve kalkan uyarıları',
-  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your shield is ending or down. No Discord needed.':
-    'Her gün, üssüne saldırıldığında veya üssüne bir toplanma geldiğinde bu cihaza haber verilir. Kill Day’de (Cumartesi 02:00 - Pazar 02:00 UTC) kalkanın bitmek üzereyken ya da düştüğünde de haber verilir. Discord gerekmez.',
+  'Any day, this device is told when your base is attacked or a rally is on its way to it. On the kill day (Saturday 02:00 to Sunday 02:00 UTC), also when your base is seen without its shield. No Discord needed.':
+    'Her gün, üssüne saldırıldığında veya üssüne bir toplanma geldiğinde bu cihaza haber verilir. Kill Day’de (Cumartesi 02:00 - Pazar 02:00 UTC) üssün kalkansız görüldüğünde de haber verilir. Discord gerekmez.',
   'Alerts need iOS 16.4 or later. Update the iPhone, then open this page again.':
     'Uyarılar için iOS 16.4 veya üstü gerekir. iPhone’u güncelle, sonra bu sayfayı yeniden aç.',
   'This browser cannot show alerts. Try Chrome, Edge, Firefox or Safari.':
@@ -2695,8 +2689,8 @@ export const tr: Catalog = {
     'Yeni simgeyi aç, giriş yap ve uyarıları açmak için bu sayfaya dön.',
   // Push alerts: the card that introduces them
   'Get base alerts on your phone': 'Üs uyarılarını telefonuna al',
-  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your shield is ending or down. No Discord needed.':
-    'Üssüne saldırıldığında veya bir toplanma geldiğinde, Kill Day’de de kalkanın bitmek üzereyken ya da düştüğünde telefonun haber verir. Discord gerekmez.',
+  'Your phone tells you when your base is attacked or a rally is coming, and on the kill day when your base is seen without its shield. No Discord needed.':
+    'Üssüne saldırıldığında veya bir toplanma geldiğinde, Kill Day’de de üssün kalkansız görüldüğünde telefonun haber verir. Discord gerekmez.',
   'Open this site on your phone and sign in. This card shows there too.':
     'Bu siteyi telefonunda aç ve giriş yap. Bu kart orada da çıkar.',
   'Tap Share in your browser. If you do not see it, open the browser menu first.':
@@ -3384,6 +3378,9 @@ export const tr: Catalog = {
   'Automation stopped': 'Otomasyon durdu',
   'The automation on a collector’s PC has not reached its game window for half an hour, so nothing it does by itself is being done. Usually the BlueStacks window is closed. One message a day for each collector while it lasts.':
     'Bir toplayıcının bilgisayarındaki otomasyon yarım saattir oyun penceresine ulaşamıyor, bu yüzden kendiliğinden yaptığı hiçbir şey yapılmıyor. Genellikle BlueStacks penceresi kapalıdır. Sürdüğü sürece her toplayıcı için günde bir mesaj.',
+  'Collector disk nearly full': 'Toplayıcı diski neredeyse dolu',
+  'A collector’s PC has less than 20 GB free on the disk it writes to. When the disk is full, nothing more is collected there. One message a day for each collector while it lasts.':
+    'Bir toplayıcının bilgisayarında, yazdığı diskte 20 GB’tan az boş yer var. Disk dolunca orada artık hiçbir şey toplanmaz. Sürdüğü sürece toplayıcı başına günde bir mesaj.',
   'Refused rows': 'Reddedilen satırlar',
   'A scheduled job in the database, or one alert detector, whose latest run failed. Checked every ten minutes, one message a day for each. Without this a job can fail for weeks with nothing on the site to show it.':
     'Veritabanındaki zamanlanmış bir görev ya da bir uyarı algılayıcısı son çalışmasında başarısız oldu. On dakikada bir denetlenir, her biri için günde bir mesaj gönderilir. Bu olmadan bir görev haftalarca başarısız olabilir ve sitede hiçbir şey görünmez.',
@@ -3534,8 +3531,8 @@ export const tr: Catalog = {
   'not in the recent log': 'son kayıtlarda yok',
   'A Discord sign-in that redeemed no join code, so it can see nothing and no table records it. One message per account, ever — signing in again does not repeat it, and redeeming a code ends it. Carries no name or email: they have not proved they belong here yet.':
     'Katılım kodu kullanmamış bir Discord girişi; bu yüzden hiçbir şey göremez ve hiçbir tablo onu kaydetmez. Her hesap için yalnızca bir kez mesaj — yeniden giriş yapmak tekrarlamaz, kod kullanmak bitirir. Ad veya e-posta taşımaz: kişi henüz buraya ait olduğunu kanıtlamadı.',
-  'A member who turned it on for their own character, on their account page, is mentioned here an hour and ten minutes before that base’s shield ends (their choice of times). Only while a roster of this alliance holds the character, and only for an account with Discord linked. The shield is as the map last saw it, so a base shielded again since gets an alert it no longer needs; the message says how old the reading is. On the kill day it also mentions them when their base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Sent by the database, like calendar reminders.':
-    'Hesap sayfasında kendi karakteri için bunu açan üye, o üssün kalkanı bitmeden bir saat ve on dakika önce burada etiketlenir (saatleri kendisi seçer). Yalnızca bu ittifakın bir listesi karakteri içerdiği sürece ve yalnızca Discord bağlı bir hesap için. Kalkan, haritanın en son gördüğü haldir; o yüzden sonradan yeniden kalkan açan bir üs artık gerekmeyen bir uyarı alır; mesaj okumanın ne kadar eski olduğunu söyler. Ölüm gününde, kalkanlı görülen üssü iki kez kalkansız görülürse de etiketlenir — kalkan başına bir kez, en fazla on dakikada bir. Takvim hatırlatmaları gibi veritabanı tarafından gönderilir.',
+  'A member who turned it on for their own character, on their account page, is mentioned here on the kill day when that base, seen with a shield, is seen twice without it — once per shield, at most every ten minutes. Only while a roster of this alliance holds the character, and only for an account with Discord linked. Nothing goes out before a shield ends: the map does not show when that is. Sent by the database, like calendar reminders.':
+    'Hesap sayfasında kendi karakteri için bunu açan üye, ölüm gününde kalkanlı görülen o üs iki kez kalkansız görülürse burada etiketlenir — kalkan başına bir kez, en fazla on dakikada bir. Yalnızca bu ittifakın bir listesi karakteri içerdiği sürece ve yalnızca Discord bağlı bir hesap için. Kalkan bitmeden önce hiçbir şey gönderilmez: harita bunun ne zaman olacağını göstermez. Takvim hatırlatmaları gibi veritabanı tarafından gönderilir.',
   'A notice, once it is live — one with a start date next Saturday waits until then. Fixing a typo does not post again; moving the start date does. Switching this on reaches back one week only, so it cannot empty months of standing notices into the channel.':
     'Bir duyuru, yayına girdiği anda — başlangıç tarihi gelecek cumartesi olan bir duyuru o güne kadar bekler. Yazım hatasını düzeltmek yeniden göndermez; başlangıç tarihini değiştirmek gönderir. Bunu açmak yalnızca bir hafta geriye gider, böylece aylarca süren duyurular kanala dökülmez.',
   'Each channel is a webhook: anybody holding its URL can post there, so it is stored where only an admin can read it. Channel names are unique across alliances, so name them apart (for example ace-reports). A newly added alliance starts with everything off. Collector alerts follow the primary alliance’s routing.':
@@ -3619,6 +3616,73 @@ export const tr: Catalog = {
   Size: 'Boyut',
   'Set size': 'Boyutu uygula',
   'Clear codes': 'Kodları temizle',
+  '16 rows, up to 17,376 characters.': '16 satır, en fazla 17.376 karakter.',
+  '23 rows, up to 17,376 characters.': '23 satır, en fazla 17.376 karakter.',
+  '26 rows, up to 32,000 characters. A profile may not show all of it.':
+    '26 satır, en fazla 32.000 karakter. Bir profil bunun tamamını göstermeyebilir.',
+  'Alliance tag': 'İttifak etiketi',
+  Amethyst: 'Ametist',
+  'Animated banner': 'Hareketli afiş',
+  Aurora: 'Kutup ışıkları',
+  Brightness: 'Parlaklık',
+  'Choose a picture': 'Resim seçin',
+  'Choose a picture to begin.': 'Başlamak için bir resim seçin.',
+  Cyan: 'Camgöbeği',
+  Detailed: 'Ayrıntılı',
+  'Draw it': 'Çizin',
+  Embers: 'Kor',
+  Emblem: 'Amblem',
+  Fast: 'Hızlı',
+  'Fill the frame': 'Çerçeveyi doldur',
+  Finish: 'Görünüm',
+  Fit: 'Yerleşim',
+  Flicker: 'Titreme',
+  'For a profile bio, and not yet tried in the game. Keep a copy of the bio you have now, paste all of this in, and look before you save. The colours of the lights are close, not exact.':
+    'Profil biyografisi içindir ve henüz oyunda denenmedi. Şimdiki biyografinizin bir kopyasını saklayın, bunun tamamını yapıştırın ve kaydetmeden önce bakın. Işıkların renkleri yakındır, birebir değildir.',
+  Frost: 'Ayaz',
+  'Full height': 'Tam yükseklik',
+  Handwriting: 'El yazısı',
+  Heavy: 'Çok kalın',
+  'It stays on this device: nothing is uploaded.': 'Bu cihazda kalır: hiçbir şey yüklenmez.',
+  Jade: 'Yeşim',
+  'Left to right': 'Soldan sağa',
+  'Letter height': 'Harf yüksekliği',
+  Lettering: 'Yazı stili',
+  Lights: 'Işıklar',
+  Medium: 'Orta',
+  Molten: 'Erimiş',
+  'Neon sign': 'Neon tabela',
+  'Night city': 'Gece şehri',
+  Picture: 'Resim',
+  Plain: 'Sade',
+  'Play the lights': 'Işıkları oynat',
+  'Save as a file': 'Dosya olarak kaydet',
+  Scene: 'Sahne',
+  Serif: 'Serifli',
+  'Sign here': 'Buraya imza atın',
+  Signature: 'İmza',
+  Slow: 'Yavaş',
+  Speed: 'Hız',
+  'Starry night': 'Yıldızlı gece',
+  Steady: 'Sabit',
+  'Stop the lights': 'Işıkları durdur',
+  'Strength of colour': 'Renk yoğunluğu',
+  'Sunset sea': 'Gün batımında deniz',
+  'Take back a stroke': 'Bir çizgiyi geri al',
+  'That file could not be opened as a picture.': 'Bu dosya resim olarak açılamadı.',
+  'That picture is over 25 MB.': 'Bu resim 25 MB’tan büyük.',
+  'Too long for this size: use fewer or smaller letters, or steady lights.':
+    'Bu boyut için çok uzun: daha az ya da daha küçük harf veya sabit ışık kullanın.',
+  'Top to bottom': 'Yukarıdan aşağıya',
+  'Travelling shine': 'Akan parıltı',
+  'Type it': 'Yazın',
+  'Whole picture': 'Resmin tamamı',
+  'With no tag, the emblem stands at both ends.': 'Etiket yoksa amblem iki uçta da durur.',
+  'Words on the sign': 'Tabeladaki yazı',
+  'Your mark': 'İşaretiniz',
+  'Your own': 'Kendi renginiz',
+  'Your own picture': 'Kendi resminiz',
+  '{count} of {max} characters': '{max} karakterden {count}',
   'Colour: {name}': 'Renk: {name}',
   'Pick a colour': 'Renk seç',
   'Set colour {hex}': '{hex} rengini uygula',
@@ -3735,7 +3799,6 @@ export const tr: Catalog = {
   'Could not save the mark. Try again.': 'İşaret kaydedilemedi. Tekrar dene.',
   Marked: 'İşaretli',
   Mark: 'İşaret',
-  'Shield ends within 1 h': 'Kalkan 1 saat içinde bitiyor',
   Moved: 'Taşınmış',
   'Moved {age}': '{age} taşındı',
   'from {place}': 'önceki yer {place}',
@@ -3743,8 +3806,8 @@ export const tr: Catalog = {
   'Map never scanned': 'Harita hiç taranmadı',
   'Map scanned {age}': 'Harita {age} tarandı',
   'Open the map': 'Haritayı aç',
-  'Mark a base with ☆ to get an alert 10 minutes before its shield ends, when it is seen without one, and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
-    'Bir üssü ☆ ile işaretle: kalkanı bitmeden 10 dakika önce, kalkansız görüldüğünde ve yer değiştirdiğinde uyarı alırsın. Taşınmalar ve düşen kalkanlar kill day’den bir saat önce izlenmeye başlar. Saldırıyla savrulan üs ile ışınlanan üs aynı görünür, ikisi de “taşındı” yazar.',
+  'Mark a base with ☆ to get an alert when it is seen without its shield and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.':
+    'Bir üssü ☆ ile işaretle: kalkansız görüldüğünde ve yer değiştirdiğinde uyarı alırsın. Taşınmalar ve düşen kalkanlar kill day’den bir saat önce izlenmeye başlar. Saldırıyla savrulan üs ile ışınlanan üs aynı görünür, ikisi de “taşındı” yazar.',
   'Nobody has scanned #{server} yet, so there are no bases to show.':
     '#{server} henüz taranmadı, gösterilecek üs yok.',
   'Search by name, tag or UID': 'Ad, etiket veya UID ile ara',
@@ -3773,24 +3836,15 @@ export const tr: Catalog = {
     'Bir tarama istendi: {age}. Bitince bildirim almak için sen de iste.',
   'You get an alert when it is done.': 'Bitince bildirim alırsın.',
   'Turn on alerts on this device?': 'Bu cihazda bildirimler açılsın mı?',
-  'Your phone tells you when a scan you asked for is done, when a shield you set an alarm on ends, and on the kill day when a marked base moves.':
-    'Telefonun, istediğin tarama bitince, alarm kurduğun kalkan bitince ve Kill Day’de işaretli bir üs taşınınca haber verir.',
-  'That base has no shield left to wait for.': 'O üssün süren bir kalkanı yok.',
-  'That shield ends after the kill day, so no alarm was set.':
-    'O kalkan Kill Day’den sonra bitiyor, bu yüzden alarm kurulmadı.',
+  'Your phone tells you when a scan you asked for is done, when a base you set an alarm on is seen without its shield, and on the kill day when a marked base moves.':
+    'Telefonun, istediğin tarama bitince, alarm kurduğun üs kalkansız görülünce ve Kill Day’de işaretli bir üs taşınınca haber verir.',
+  'That base had no shield when it was last seen.': 'O üssün son görüldüğünde kalkanı yoktu.',
   'You have 50 shield alarms already. Clear one first.':
     'Zaten 50 kalkan alarmın var. Önce birini kaldır.',
-  'Alarm set: 10 minutes before the shield of {name} ends, and when it has.':
-    'Alarm kuruldu: {name} kalkanı bitmeden 10 dakika önce ve bitince.',
   'Could not set the alarm. Try again.': 'Alarm kurulamadı. Tekrar dene.',
-  'Alarm for the end of the shield of {name}': '{name} kalkanının bitiş alarmı',
+  'Alarm for {name} losing its shield': '{name} kalkanını kaybederse alarm',
   'Alarm on': 'Alarm açık',
   'Set alarm': 'Alarm kur',
-  'This shield ends after the kill day, so its end is not told. Tell you if a later scan sees it gone?':
-    'Bu kalkan Kill Day’den sonra bitiyor, bu yüzden bitişi bildirilmez. Sonraki bir tarama kalkanın gittiğini görürse haber verilsin mi?',
-  'Yes, tell me': 'Evet, haber ver',
-  No: 'Hayır',
-  'Alarm if it is lost': 'Düşerse alarm',
   'Alarm set: when a later scan sees {name} without its shield.':
     'Alarm kuruldu: sonraki bir tarama {name} üssünü kalkansız görünce.',
   'Tap a coordinate to copy it for the game chat.':
@@ -3802,13 +3856,8 @@ export const tr: Catalog = {
   'No base matches.': 'Eşleşen üs yok.',
   'Alert me about {name}': '{name} için beni uyar',
   'lost {age}': '{age} düştü',
-  'Ran out {age}': '{age} bitti',
-  'not seen since': 'o zamandan beri görülmedi',
-  'Enemy shield ending: {name}': 'Düşman kalkanı bitiyor: {name}',
   'Enemy shield down: {name}': 'Düşman kalkanı düştü: {name}',
   'Enemy base moved: {name}': 'Düşman üssü taşındı: {name}',
-  'It ends in {minutes} min. {by}': '{minutes} dk sonra bitiyor. {by}',
-  'It should have just run out. {by}': 'Az önce bitmiş olmalı. {by}',
   'Seen without its shield. {by}': 'Kalkansız görüldü. {by}',
   'It is now at {by}': 'Şimdi burada: {by}',
   'Enemy bases I marked on the Kill day radar': 'Kill day radarında işaretlediğim düşman üsleri',
