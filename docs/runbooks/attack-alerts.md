@@ -29,6 +29,9 @@ Discord가 연결돼 있으면 **태그**한다. 주인 요청 2026-12-12.
 - **메시지 예**: 제목 `Under attack — Nâdïnê` / `Rally incoming — Nâdïnê`, 본문
   `… was attacked 4 times, last <t:…:R>.` · `A rally on … by Leader [WKD] #585 sets off <t:…:R>.` · `Scouted 2 times.` ·
   `By: 小霖•Lin [WKD] #585 ×3, …` · `Base: #580 X:426 Y:434`. 10분 뒤 만료(`expires_at`).
+- **`Base:` 좌표 (0456)**: 메시지에 담긴 가장 새 공격·집결이 닿은 칸(`target_pos`, x = pos % 1000 − 1, y = pos / 1000)을
+  지도에서 마지막으로 본 기지와 견준다. 같은 서버에서 3칸 안이면 기지가 그대로 있는 것이라 **본 좌표**(정확함)를,
+  아니면 그새 텔레포트한 것이라 **맞은 칸**을 적는다(기지 중심에서 3칸까지 어긋난다). 정찰은 맞은 것이 아니라 쓰지 않는다.
 - **발송**: DB가 pg_net으로(`database_owned_events`에 `member_attacked`). `dw-notify`는 이 이벤트를 건너뛴다(`DATABASE_OWNED`).
 
 **알 수 있는 한계**
@@ -76,6 +79,11 @@ select title, ping_user_id is not null as pinged, created_at, delivered_at, last
  order by created_at desc limit 20;
 ```
 
+## 헷갈리기 쉬운 것
+
+수도·터렛 공격은 행군 종류가 달라 알림에 안 들어온다(2026-12-26 저널: 수도·터렛 id를 노린 행군 종류가 `KINDS`에 하나도
+없다). 수도전 중 수도 근처에서 울리는 알림은 **거기 세워 둔 기지**가 맞은 것이다. 주인 결정(12-26): 이 알림은 유지한다.
+
 ## 문제가 생기면
 
 - 메시지가 없다 → ① 오늘이 킬데이인가(UTC 02:00 경계) ② 채널이 켜졌나 ③ `world_attack_marches`에 행이 들어오나
@@ -87,7 +95,7 @@ select title, ping_user_id is not null as pinged, created_at, delivered_at, last
 
 - 파서: `services/collector/src/dw_collector/normalize/city_attacks.py`(world_trucks가 부름), 테스트
   `tests/test_normalize_city_attacks.py`, 픽스처 `protocol-fixtures/decoded/push.world.march.world.get.new/city_attacks_*.json`.
-- DB: `supabase/migrations/20260728000397_member_attack_alerts.sql`, `supabase/tests/397_member_attack_alerts_test.sql`
+- DB(지금 탐지 함수는 `…0456_attack_alert_hit_place.sql`, 테스트 `456_…`): `supabase/migrations/20260728000397_member_attack_alerts.sql`, `supabase/tests/397_member_attack_alerts_test.sql`
   (76번 테스트의 소유 이벤트 목록도 갱신).
 - `services/collector/src/dw_collector/notify/worker.py` `DATABASE_OWNED`(+ 테스트).
 - 대시보드: `features/admin/NotificationsSetting.tsx` 한 줄, `packages/shared-types/src/database.types.ts`(손으로 — Docker 없음).
