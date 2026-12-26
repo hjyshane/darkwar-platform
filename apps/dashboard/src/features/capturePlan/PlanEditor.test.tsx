@@ -22,6 +22,7 @@ import {
   unsavedNow,
 } from './PlanEditor.kit';
 import { type Draft, payloadOf } from './draft';
+import { FAR_FORTRESS } from './fewSites.kit';
 
 beforeEach(reset);
 afterEach(cleanup);
@@ -135,7 +136,7 @@ describe('PlanEditor edits and saves', () => {
     tap(view, FIRST);
     press('We take it');
     // A fortress nowhere near the two sites held.
-    tap(view, 1012);
+    tap(view, FAR_FORTRESS);
     expect(screen.getByText(/· 1 to fix/)).toBeTruthy();
     expect(button('Save').disabled).toBe(false);
   });

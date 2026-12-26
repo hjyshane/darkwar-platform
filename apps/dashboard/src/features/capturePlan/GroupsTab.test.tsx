@@ -3,6 +3,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AssignableMember } from '../../lib/hiveFormation';
 import { LanguageProvider } from '../../lib/i18n';
+// Loaded with this file: compiling it inside the test used up the test's time.
+import '../../lib/i18n/catalogs/ko';
 import { GroupsTab } from './GroupsTab';
 // The kit's mocks are for the editor tests at the end; GroupsTab alone needs none.
 import { button, detailOf, loaded, mocks, press, reset, show, step } from './PlanEditor.kit';
@@ -150,8 +152,6 @@ describe('GroupsTab', () => {
   });
 
   it('heads the rank column with the word for an alliance rank, not a standing', async () => {
-    // Compiled first, so the wait below is React's and not Vite's.
-    await import('../../lib/i18n/catalogs/ko');
     window.localStorage.setItem('dw-language', 'ko');
     try {
       render(
