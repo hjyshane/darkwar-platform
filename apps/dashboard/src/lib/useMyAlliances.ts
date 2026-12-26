@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useSyncExternalStore } from 'react';
 import { getActiveAlliance, setActiveAlliance, subscribeActiveAlliance } from './activeAlliance';
 import { supabase } from './supabase';
+import { mayDropEdits } from './useLeaveGuard';
 import { type AppRole, useSession } from './useSession';
 
 export interface MyAlliance {
@@ -38,7 +39,9 @@ export function useMyAlliances() {
  *
  * Switching changes the header on every later request, so everything cached
  * was fetched as the other alliance: all of it is invalidated at once rather
- * than trusting each query key to have mentioned the alliance.
+ * than trusting each query key to have mentioned the alliance. Unsaved
+ * edits belong to the alliance being left, so an editor that holds some asks
+ * first (useLeaveGuard), and a no leaves everything as it was.
  */
 export function useActiveAlliance() {
   const queryClient = useQueryClient();
@@ -60,7 +63,7 @@ export function useActiveAlliance() {
   }, [alliances, active, stored, queryClient]);
 
   const switchTo = (allianceId: string) => {
-    if (allianceId === getActiveAlliance()) {
+    if (allianceId === getActiveAlliance() || !mayDropEdits()) {
       return;
     }
     setActiveAlliance(allianceId);
