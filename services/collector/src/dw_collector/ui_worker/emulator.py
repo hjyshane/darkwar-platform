@@ -163,10 +163,20 @@ def settle(history: Schedule) -> None:
         history.succeeded(OWED, 0.0, 0.0)
 
 
+def _game_is_due(history: Schedule) -> None:
+    """The next run is to start the game in the new window, however lately it was
+    started in the old one."""
+    from dw_collector.ui_worker.auto import LOST
+
+    history.succeeded("_restart", 0.0, 0.0)
+    history.succeeded(LOST, 0.0, 0.0)
+
+
 def reopen(window: str, history: Schedule, now: float, *, player: Path = HD_PLAYER) -> None:
     """Open a window that `restart` closed and that did not come back: the run was
     cut off, or BlueStacks ended again. Given up after three tries in a row."""
     history.failed(OWED, now, "did not come back")
+    _game_is_due(history)
     _open(_openable(window, player), player)
 
 
@@ -191,6 +201,7 @@ def restart(
         client.flush()
     # Before it is closed: this run may not live to open it again.
     history.succeeded(OWED, time.time(), 0.0)
+    _game_is_due(history)
     _taskkill(pid)
     if not _gone(pid, CLOSES_IN, sleep):
         _taskkill(pid, "/F")

@@ -185,14 +185,10 @@ def test_a_black_screen_brings_the_window_back_and_the_game_soon_after(
     monkeypatch.setattr(emulator, "BETWEEN_LOOKS", 0.0)
     monkeypatch.setattr(emulator, "restart", lambda client, window, _: restarted.append(window))
     history = Schedule(tmp_path / "a.db")
-    history.succeeded("_restart", datetime.now(UTC).timestamp(), 0.0)
-
     assert not cli._brought_back(Client(PICTURE), "collector", history, tmp_path)
     assert restarted == []
     assert cli._brought_back(Client(BLACK), "collector", history, tmp_path)
     assert restarted == ["collector"]
-    # The game's own half hour does not keep it closed.
-    assert history.ready_at("_restart") == 0.0
     assert history.last_runs()["emulator_restart"][1]
     # Still black two minutes later: said, not done again.
     with pytest.raises(AdbError, match="is black, and it was restarted"):
@@ -237,14 +233,20 @@ def test_a_window_closed_here_is_opened_again_by_a_later_run(
         raise OSError("no")
 
     monkeypatch.setattr(emulator.subprocess, "Popen", cut_off)
+    history.succeeded("_restart", 1_800_000_000.0, 0.0)
     with pytest.raises(OSError, match="no"):
         emulator.restart(Client(BLACK), "collector", history, player=player, sleep=lambda _: None)
     assert "collector" not in pc.windows.values()
+    # The game's own half hour does not keep it closed in the new window...
+    assert history.ready_at("_restart") == 0.0
+    # ...nor when it was started in between.
+    history.succeeded("_restart", 1_800_000_000.0, 0.0)
 
     monkeypatch.setattr(emulator.subprocess, "Popen", pc.start)
     # It does not stay open: three tries, and then a person has to look.
     assert [cli._reopened("collector", tmp_path) for _ in range(4)] == [True, True, True, False]
     assert pc.started == [[str(player), "--instance", "Pie64"]] * 3
+    assert history.ready_at("_restart") == 0.0
     history.close()
 
 

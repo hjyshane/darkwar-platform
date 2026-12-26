@@ -1909,8 +1909,6 @@ def _brought_back(client: AdbClient, window: str, history: Schedule, state_dir: 
     Raises BlackScreenError where it is black and has to stay so: the run then
     ends as one that never reached its window, which the heartbeat reports.
     """
-    from dw_collector.ui_worker.auto import LOST
-
     if not emulator.stays_black(client):
         emulator.settle(history)
         return False
@@ -1931,9 +1929,6 @@ def _brought_back(client: AdbClient, window: str, history: Schedule, state_dir: 
     except Exception as exc:
         history.record("emulator_restart", time.time(), ok=False, detail=str(exc))
         raise
-    # The next run finds the game closed and starts it, however lately it was.
-    history.succeeded("_restart", 0.0, 0.0)
-    history.succeeded(LOST, 0.0, 0.0)
     detail = f"the screen was black; {before}"
     history.record("emulator_restart", time.time(), ok=True, detail=detail)
     typer.echo(f"  ok   restarted the BlueStacks window {window!r}: {detail}")
