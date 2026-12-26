@@ -3976,4 +3976,29 @@ export const it: Catalog = {
   Levels: 'Livelli',
   'Tower level on each base: dark for a plain level, red for i1 to i10':
     'Livello della torre su ogni base: scuro per un livello normale, rosso da i1 a i10',
+  'Capture plan': 'Piano di conquista',
+  'Capture plan sections': 'Sezioni del piano di conquista',
+  'Capture plan {number}': 'Piano di conquista {number}',
+  'Which sites of the Ragnarok map we take, on which day, and who goes':
+    'Quali siti della mappa Ragnarok prendiamo, in quale giorno e chi ci va',
+  'My steps': 'I miei passi',
+  Camp: 'Accampamento',
+  'Camp 1 (top left)': 'Accampamento 1 (in alto a sinistra)',
+  'Camp 2 (top middle)': 'Accampamento 2 (in alto al centro)',
+  'Camp 3 (right upper)': 'Accampamento 3 (a destra, in alto)',
+  'Camp 4 (right lower)': 'Accampamento 4 (a destra, in basso)',
+  'Camp 5 (bottom right)': 'Accampamento 5 (in basso a destra)',
+  'Camp 6 (bottom middle)': 'Accampamento 6 (in basso al centro)',
+  'Camp 7 (left lower)': 'Accampamento 7 (a sinistra, in basso)',
+  'Camp 8 (left upper)': 'Accampamento 8 (a sinistra, in alto)',
+  'Copy plan': 'Copia il piano',
+  '{name} (copy)': '{name} (copia)',
+  'Steps: {count}': 'Passi: {count}',
+  'No capture plan yet. Start one above.':
+    'Nessun piano di conquista per ora. Iniziane uno qui sopra.',
+  'No capture plan is live yet. Your steps will appear here when officers make one live.':
+    'Nessun piano di conquista è ancora attivo. I tuoi passi compariranno qui quando gli ufficiali ne pubblicheranno uno.',
+  'Add the next season with its start date in Settings first.':
+    'Aggiungi prima nelle Impostazioni la prossima stagione con la sua data di inizio.',
+  'Could not load the seasons: {error}': 'Impossibile caricare le stagioni: {error}',
 };

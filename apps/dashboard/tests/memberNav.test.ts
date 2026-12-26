@@ -82,6 +82,7 @@ describe('the member menu', () => {
       'Planner',
       'Siege simulator',
       'Merchant builder',
+      'Capture plan',
       // The duel opponent's bases (2026-12-23).
       'Kill day radar',
       // The game's text codes (2026-12-21).
@@ -90,6 +91,7 @@ describe('the member menu', () => {
     // Both plan with our members: a community account is offered neither.
     expect(children(member({ isCommunity: true }), 'Tools')).not.toContain('Siege simulator');
     expect(children(member({ isCommunity: true }), 'Tools')).not.toContain('Merchant builder');
+    expect(children(member({ isCommunity: true }), 'Tools')).not.toContain('Capture plan');
     // Nor the radar: they may live on the opponent's server.
     expect(children(member({ isCommunity: true }), 'Tools')).not.toContain('Kill day radar');
     // Home and Map have nothing under them.

@@ -3821,4 +3821,28 @@ export const zh: Catalog = {
   Levels: '等级',
   'Tower level on each base: dark for a plain level, red for i1 to i10':
     '在每个基地上显示塔等级：普通等级为深色，i1 至 i10 为红色',
+  'Capture plan': '占领规划',
+  'Capture plan sections': '占领规划分区',
+  'Capture plan {number}': '占领规划 {number}',
+  'Which sites of the Ragnarok map we take, on which day, and who goes':
+    '我们在哪一天占领 Ragnarok 地图上的哪些据点、由谁前往',
+  'My steps': '我的步骤',
+  Camp: '阵营',
+  'Camp 1 (top left)': '阵营 1（左上）',
+  'Camp 2 (top middle)': '阵营 2（上方中间）',
+  'Camp 3 (right upper)': '阵营 3（右侧偏上）',
+  'Camp 4 (right lower)': '阵营 4（右侧偏下）',
+  'Camp 5 (bottom right)': '阵营 5（右下）',
+  'Camp 6 (bottom middle)': '阵营 6（下方中间）',
+  'Camp 7 (left lower)': '阵营 7（左侧偏下）',
+  'Camp 8 (left upper)': '阵营 8（左侧偏上）',
+  'Copy plan': '复制规划',
+  '{name} (copy)': '{name}（副本）',
+  'Steps: {count}': '步骤数：{count}',
+  'No capture plan yet. Start one above.': '还没有占领规划。请在上方新建。',
+  'No capture plan is live yet. Your steps will appear here when officers make one live.':
+    '目前还没有已发布的占领规划。干部发布后，你的步骤会显示在这里。',
+  'Add the next season with its start date in Settings first.':
+    '请先在设置中添加下一个赛季及其开始日期。',
+  'Could not load the seasons: {error}': '无法加载赛季：{error}',
 };

@@ -264,6 +264,7 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
     expect(item({ ...withOwn, route: 'basePlacement' }, 'CBFW')?.current).toBe(false);
     expect(item({ ...withOwn, route: 'tradeShop' }, 'Tools')?.current).toBe(true);
     expect(item({ ...withOwn, route: 'tradeShop' }, 'CBFW')?.current).toBe(false);
+    expect(item({ ...withOwn, route: 'capturePlan' }, 'Tools')?.current).toBe(true);
     expect(item({ ...adminOwn, route: 'members' }, 'CBFW')?.current).toBe(false);
     expect(item({ ...adminOwn, route: 'members' }, 'Roster')?.current).toBe(true);
     expect(item({ ...withOwn, route: 'planner' }, 'CBFW')?.current).toBe(false);

@@ -137,6 +137,9 @@ const SiegePage = lazyPage(() => import('./features/siege/SiegePage').then((m) =
 const TradeShopPage = lazyPage(() =>
   import('./features/tradeShop/TradeShopPage').then((m) => m.TradeShopPage),
 );
+const CapturePlanPage = lazyPage(() =>
+  import('./features/capturePlan/CapturePlanPage').then((m) => m.CapturePlanPage),
+);
 const SheetsPage = lazyPage(() => import('./features/sheets/SheetsPage').then((m) => m.SheetsPage));
 const TextStudioPage = lazyPage(() =>
   import('./features/textStudio/TextStudioPage').then((m) => m.TextStudioPage),
@@ -421,6 +424,8 @@ export const PAGES = {
   zombieSiege: screen(() => <SiegePage />),
   // Member-only (0391); planning is hive.plan, the candidates read officers'.
   tradeShop: screen(() => <TradeShopPage />),
+  // Members read the live plan; planning is hive.plan (0448).
+  capturePlan: screen(() => <CapturePlanPage />),
   // Officers and admins (0402), filed under Tools.
   sheets: screen(() => <SheetsScreen />),
   textStudio: screen(() => <TextStudioPage />),

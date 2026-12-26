@@ -226,6 +226,14 @@ function calculatorChildren(ctx: NavContext): NavChild[] {
             current: ctx.route === 'tradeShop',
             screen: true,
           },
+          // The season map's capture plan (0448).
+          {
+            key: '#/capture-plan',
+            href: '#/capture-plan',
+            label: t('Capture plan'),
+            current: ctx.route === 'capturePlan',
+            screen: true,
+          },
           // The duel opponent's bases on the kill day (0423).
           {
             key: '#/kill-day',
@@ -390,6 +398,7 @@ function buildCommunityNav(ctx: NavContext): NavGroup[] {
       ctx.route === 'planner' ||
       ctx.route === 'siegeSim' ||
       ctx.route === 'tradeShop' ||
+      ctx.route === 'capturePlan' ||
       ctx.route === 'sheets' ||
       ctx.route === 'killDay' ||
       ctx.route === 'textStudio',
@@ -621,6 +630,7 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
                 route === 'planner' ||
                 route === 'siegeSim' ||
                 route === 'tradeShop' ||
+                route === 'capturePlan' ||
                 route === 'sheets' ||
                 route === 'killDay' ||
                 route === 'textStudio',

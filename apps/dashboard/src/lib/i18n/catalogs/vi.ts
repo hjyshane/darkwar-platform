@@ -3928,4 +3928,29 @@ export const vi: Catalog = {
   Levels: 'Cấp',
   'Tower level on each base: dark for a plain level, red for i1 to i10':
     'Cấp tháp trên mỗi căn cứ: màu tối cho cấp thường, màu đỏ cho i1 đến i10',
+  'Capture plan': 'Kế hoạch chiếm đóng',
+  'Capture plan sections': 'Các mục của kế hoạch chiếm đóng',
+  'Capture plan {number}': 'Kế hoạch chiếm đóng {number}',
+  'Which sites of the Ragnarok map we take, on which day, and who goes':
+    'Chiếm điểm nào trên bản đồ Ragnarok, vào ngày nào và ai đi',
+  'My steps': 'Các bước của tôi',
+  Camp: 'Phe',
+  'Camp 1 (top left)': 'Phe 1 (trên bên trái)',
+  'Camp 2 (top middle)': 'Phe 2 (trên ở giữa)',
+  'Camp 3 (right upper)': 'Phe 3 (bên phải, phía trên)',
+  'Camp 4 (right lower)': 'Phe 4 (bên phải, phía dưới)',
+  'Camp 5 (bottom right)': 'Phe 5 (dưới bên phải)',
+  'Camp 6 (bottom middle)': 'Phe 6 (dưới ở giữa)',
+  'Camp 7 (left lower)': 'Phe 7 (bên trái, phía dưới)',
+  'Camp 8 (left upper)': 'Phe 8 (bên trái, phía trên)',
+  'Copy plan': 'Sao chép kế hoạch',
+  '{name} (copy)': '{name} (bản sao)',
+  'Steps: {count}': 'Số bước: {count}',
+  'No capture plan yet. Start one above.':
+    'Chưa có kế hoạch chiếm đóng nào. Hãy bắt đầu một kế hoạch ở trên.',
+  'No capture plan is live yet. Your steps will appear here when officers make one live.':
+    'Chưa có kế hoạch chiếm đóng nào được áp dụng. Các bước của bạn sẽ hiện ở đây khi sĩ quan công bố một kế hoạch.',
+  'Add the next season with its start date in Settings first.':
+    'Trước tiên hãy thêm mùa giải tiếp theo cùng ngày bắt đầu trong Cài đặt.',
+  'Could not load the seasons: {error}': 'Không tải được các mùa giải: {error}',
 };

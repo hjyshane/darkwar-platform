@@ -3974,4 +3974,28 @@ export const de: Catalog = {
   Levels: 'Stufen',
   'Tower level on each base: dark for a plain level, red for i1 to i10':
     'Turmstufe auf jeder Basis: dunkel für eine normale Stufe, rot für i1 bis i10',
+  'Capture plan': 'Eroberungsplan',
+  'Capture plan sections': 'Bereiche des Eroberungsplans',
+  'Capture plan {number}': 'Eroberungsplan {number}',
+  'Which sites of the Ragnarok map we take, on which day, and who goes':
+    'Welche Orte der Ragnarok-Karte wir an welchem Tag einnehmen und wer hingeht',
+  'My steps': 'Meine Schritte',
+  Camp: 'Lager',
+  'Camp 1 (top left)': 'Lager 1 (oben links)',
+  'Camp 2 (top middle)': 'Lager 2 (oben Mitte)',
+  'Camp 3 (right upper)': 'Lager 3 (rechts oben)',
+  'Camp 4 (right lower)': 'Lager 4 (rechts unten)',
+  'Camp 5 (bottom right)': 'Lager 5 (unten rechts)',
+  'Camp 6 (bottom middle)': 'Lager 6 (unten Mitte)',
+  'Camp 7 (left lower)': 'Lager 7 (links unten)',
+  'Camp 8 (left upper)': 'Lager 8 (links oben)',
+  'Copy plan': 'Plan kopieren',
+  '{name} (copy)': '{name} (Kopie)',
+  'Steps: {count}': 'Schritte: {count}',
+  'No capture plan yet. Start one above.': 'Noch kein Eroberungsplan. Beginne oben einen.',
+  'No capture plan is live yet. Your steps will appear here when officers make one live.':
+    'Noch ist kein Eroberungsplan aktiv. Deine Schritte erscheinen hier, sobald Offiziere einen veröffentlichen.',
+  'Add the next season with its start date in Settings first.':
+    'Lege zuerst in den Einstellungen die nächste Saison mit Startdatum an.',
+  'Could not load the seasons: {error}': 'Saisons konnten nicht geladen werden: {error}',
 };

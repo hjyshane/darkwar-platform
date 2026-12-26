@@ -1,0 +1,11 @@
+.capture-summary {
+  margin: var(--space-3) 0;
+}
+
+.capture-deleted {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+}

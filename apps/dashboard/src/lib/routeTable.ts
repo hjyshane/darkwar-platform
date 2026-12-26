@@ -149,6 +149,14 @@ export const ROUTE_DEFS = {
     section: 'alliance',
     tabKey: null,
   },
+  // Which Ragnarok sites to take, and when (0448). Beside the Merchant builder.
+  capturePlan: {
+    hash: '#/capture-plan',
+    title: 'Capture plan',
+    icon: 'planner',
+    section: 'alliance',
+    tabKey: null,
+  },
   // The alliance's sheets: lists and checklists kept like a spreadsheet (0402).
   sheets: {
     hash: '#/sheets',

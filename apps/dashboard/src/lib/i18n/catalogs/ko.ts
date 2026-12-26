@@ -3909,4 +3909,28 @@ export const ko: Catalog = {
   Levels: '레벨',
   'Tower level on each base: dark for a plain level, red for i1 to i10':
     '기지마다 타워 레벨 표시: 일반 레벨은 어두운색, i1~i10은 빨간색',
+  'Capture plan': '점령 계획',
+  'Capture plan sections': '점령 계획 구역',
+  'Capture plan {number}': '점령 계획 {number}',
+  'Which sites of the Ragnarok map we take, on which day, and who goes':
+    '라그나로크 지도의 어느 거점을, 어느 날, 누가 점령하는지',
+  'My steps': '내 단계',
+  Camp: '진영',
+  'Camp 1 (top left)': '진영 1 (왼쪽 위)',
+  'Camp 2 (top middle)': '진영 2 (위쪽 가운데)',
+  'Camp 3 (right upper)': '진영 3 (오른쪽의 위)',
+  'Camp 4 (right lower)': '진영 4 (오른쪽의 아래)',
+  'Camp 5 (bottom right)': '진영 5 (오른쪽 아래)',
+  'Camp 6 (bottom middle)': '진영 6 (아래쪽 가운데)',
+  'Camp 7 (left lower)': '진영 7 (왼쪽의 아래)',
+  'Camp 8 (left upper)': '진영 8 (왼쪽의 위)',
+  'Copy plan': '계획 복사',
+  '{name} (copy)': '{name} (복사본)',
+  'Steps: {count}': '단계: {count}',
+  'No capture plan yet. Start one above.': '아직 점령 계획이 없어요. 위에서 시작하세요.',
+  'No capture plan is live yet. Your steps will appear here when officers make one live.':
+    '아직 공개된 점령 계획이 없어요. 간부가 계획을 공개하면 내 단계가 여기에 나타나요.',
+  'Add the next season with its start date in Settings first.':
+    '먼저 설정에서 다음 시즌을 시작 날짜와 함께 추가하세요.',
+  'Could not load the seasons: {error}': '시즌을 불러오지 못했어요: {error}',
 };

@@ -3937,4 +3937,29 @@ export const tr: Catalog = {
   Levels: 'Seviyeler',
   'Tower level on each base: dark for a plain level, red for i1 to i10':
     'Her üste kule seviyesi: normal seviye koyu, i1–i10 kırmızı',
+  'Capture plan': 'Ele geçirme planı',
+  'Capture plan sections': 'Ele geçirme planı bölümleri',
+  'Capture plan {number}': 'Ele geçirme planı {number}',
+  'Which sites of the Ragnarok map we take, on which day, and who goes':
+    'Ragnarok haritasında hangi noktaları, hangi gün alacağız ve kim gidecek',
+  'My steps': 'Adımlarım',
+  Camp: 'Kamp',
+  'Camp 1 (top left)': 'Kamp 1 (sol üst)',
+  'Camp 2 (top middle)': 'Kamp 2 (üst orta)',
+  'Camp 3 (right upper)': 'Kamp 3 (sağ, üstte)',
+  'Camp 4 (right lower)': 'Kamp 4 (sağ, altta)',
+  'Camp 5 (bottom right)': 'Kamp 5 (sağ alt)',
+  'Camp 6 (bottom middle)': 'Kamp 6 (alt orta)',
+  'Camp 7 (left lower)': 'Kamp 7 (sol, altta)',
+  'Camp 8 (left upper)': 'Kamp 8 (sol, üstte)',
+  'Copy plan': 'Planı kopyala',
+  '{name} (copy)': '{name} (kopya)',
+  'Steps: {count}': 'Adım sayısı: {count}',
+  'No capture plan yet. Start one above.':
+    'Henüz ele geçirme planı yok. Yukarıdan bir tane başlatın.',
+  'No capture plan is live yet. Your steps will appear here when officers make one live.':
+    'Henüz canlı bir ele geçirme planı yok. Yetkililer bir planı yayına aldığında adımlarınız burada görünecek.',
+  'Add the next season with its start date in Settings first.':
+    'Önce Ayarlar bölümünde sonraki sezonu başlangıç tarihiyle ekleyin.',
+  'Could not load the seasons: {error}': 'Sezonlar yüklenemedi: {error}',
 };
