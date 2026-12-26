@@ -2,8 +2,8 @@
 // the alliance has, packed round him — so a new plan starts as a whole hive
 // instead of eighty clicks.
 //
-// GENERATED, NOT STORED. A preset is a rule (round, square, diamond; gaps or
-// none) applied to a count, so the same choice fits a roster of 60 or of 100
+// GENERATED, NOT STORED. A preset is a rule (an outline; gaps or none)
+// applied to a count, so the same choice fits a roster of 60 or of 100
 // without anybody drawing either.
 //
 // THE LATTICE IS SYMMETRIC ABOUT FRANKIE'S MIDDLE, which is not the anchor.
@@ -23,15 +23,17 @@
 import { BASE_SPAN, FRANKIE, type SizedOffset, canPlace, ringOf } from '../../lib/hiveFormation';
 import type { ShapeTile } from './shapeStamp';
 
-export type PresetShape = 'round' | 'square' | 'diamond';
-export const PRESET_SHAPES: readonly PresetShape[] = ['round', 'square', 'diamond'];
-
-/** How the shapes are named on screen. English here; translated where drawn. */
-export const PRESET_SHAPE_LABELS: Record<PresetShape, string> = {
-  round: 'Round',
-  square: 'Square',
-  diamond: 'Diamond',
-};
+/** The outline a hive is filled out to. `wide` is twice as far east to west as
+ * north to south, `tall` the other way; `triangle` points north. */
+export type PresetShape = 'round' | 'square' | 'diamond' | 'wide' | 'tall' | 'triangle';
+export const PRESET_SHAPES: readonly PresetShape[] = [
+  'round',
+  'square',
+  'diamond',
+  'wide',
+  'tall',
+  'triangle',
+];
 
 /** The widest gap a preset opens, in tiles. */
 export const MAX_GAP = 2;
@@ -63,6 +65,68 @@ export interface GapLine {
   at: number;
   width: number;
 }
+
+/** Lines a lane pattern is written out to: past the edge of the largest hive a
+ * preset draws, so a pattern never runs out before the bases do. */
+const LANE_LINES = 24;
+
+/** A lane on line `first` and every `step` lines after it, `width` wide. */
+function lanes(first: number, step: number, width: number): readonly number[] {
+  return Array.from({ length: LANE_LINES }, (_, line) =>
+    line >= first && (line - first) % step === 0 ? width : 0,
+  );
+}
+
+/** A ready-made layout: an outline and where its lanes run. Only a starting
+ * point: every gap can still be changed on the preview. */
+export interface PresetLayout {
+  id: string;
+  /** English here; translated where drawn. */
+  label: string;
+  shape: PresetShape;
+  gapsX: readonly number[];
+  gapsY: readonly number[];
+}
+
+/** The layouts offered, simplest first.
+ *
+ * NO LANE IS WIDER THAN TWO TILES (MAX_GAP): boomers spawn in one and two
+ * tiles, while three would be room for a stranger's base. */
+export const PRESET_LAYOUTS: readonly [PresetLayout, ...PresetLayout[]] = [
+  { id: 'round', label: '[hive] Round', shape: 'round', gapsX: [], gapsY: [] },
+  { id: 'square', label: 'Square', shape: 'square', gapsX: [], gapsY: [] },
+  { id: 'diamond', label: 'Diamond', shape: 'diamond', gapsX: [], gapsY: [] },
+  { id: 'triangle', label: 'Triangle', shape: 'triangle', gapsX: [], gapsY: [] },
+  // Four columns by three rows round Frankie, and a block on every side.
+  { id: 'nine-blocks', label: 'Nine blocks', shape: 'square', gapsX: [0, 0, 2], gapsY: [0, 2] },
+  // Six columns by five rows round Frankie, and a frame round those.
+  { id: 'big-middle', label: 'Big middle', shape: 'square', gapsX: [0, 0, 0, 2], gapsY: [0, 0, 2] },
+  {
+    id: 'small-blocks',
+    label: 'Small blocks',
+    shape: 'square',
+    gapsX: lanes(0, 2, 2),
+    gapsY: lanes(1, 2, 1),
+  },
+  { id: 'crossroads', label: 'Crossroads', shape: 'square', gapsX: [2], gapsY: [1] },
+  {
+    id: 'round-blocks',
+    label: 'Round blocks',
+    shape: 'round',
+    gapsX: [0, 0, 2],
+    gapsY: [0, 2],
+  },
+  {
+    id: 'split-diamond',
+    label: 'Split diamond',
+    shape: 'diamond',
+    gapsX: [2],
+    gapsY: [1],
+  },
+  { id: 'rows', label: 'Rows', shape: 'wide', gapsX: [], gapsY: lanes(0, 2, 1) },
+  { id: 'columns', label: 'Columns', shape: 'tall', gapsX: lanes(1, 2, 1), gapsY: [] },
+  { id: 'tree', label: '[hive] Tree', shape: 'triangle', gapsX: [], gapsY: lanes(0, 2, 1) },
+];
 
 /** Frankie, on the anchor. The tile every preset is built round. */
 export const FRANKIE_TILE: ShapeTile = {
@@ -151,6 +215,13 @@ function distance(shape: PresetShape, tile: SizedOffset): number {
       // Whole rings of bases first (the editor's own measure), and inside a
       // ring the middle of each side before its corners.
       return ringOf(tile, [FRANKIE_TILE]) * 1e6 + Math.hypot(x, y);
+    case 'wide':
+      return Math.max(Math.abs(x), 2 * Math.abs(y));
+    case 'tall':
+      return Math.max(2 * Math.abs(x), Math.abs(y));
+    case 'triangle':
+      // A flat south side and two slopes that meet twice as far north.
+      return Math.max(-y, y / 2 + Math.abs(x));
     default:
       return Math.hypot(x, y);
   }

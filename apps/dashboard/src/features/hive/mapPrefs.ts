@@ -1,6 +1,7 @@
 // How the hive maps are shown in THIS browser: how big the map is drawn,
 // whether bases are coloured by the plan or by the member's alliance rank,
-// and how wide the editor's side panel is.
+// whether they carry the member's tower level, and how wide the editor's side
+// panel is.
 //
 // PER BROWSER, NOT PER PLAN. Both are about the reader's screen and eyes, not
 // about the formation — an officer on a laptop and the same officer on a 4K
@@ -24,6 +25,8 @@ export interface MapPrefs {
    * 720px cap that shipped before the map could be resized). */
   size: number | null;
   colourBy: ColourBy;
+  /** Whether each base carries its member's tower level. */
+  levels: boolean;
   /** The editor's side panel (members and tools) in CSS pixels, or null for
    * its default. Widened by whoever has members with long names. */
   panelWidth: number | null;
@@ -41,7 +44,12 @@ export const PANEL_WIDTH_DEFAULT = 320;
 export const PANEL_WIDTH_MIN = 240;
 export const PANEL_WIDTH_MAX = 640;
 
-export const DEFAULT_PREFS: MapPrefs = { size: null, colourBy: 'plan', panelWidth: null };
+export const DEFAULT_PREFS: MapPrefs = {
+  size: null,
+  colourBy: 'plan',
+  levels: true,
+  panelWidth: null,
+};
 
 export function clampMapSize(size: number): number {
   return Math.round(Math.min(MAP_SIZE_MAX, Math.max(MAP_SIZE_MIN, size)));
@@ -63,10 +71,12 @@ export function parsePrefs(raw: string | null): MapPrefs {
     if (typeof value !== 'object' || value === null) {
       return DEFAULT_PREFS;
     }
-    const { size, colourBy, panelWidth } = value as Record<string, unknown>;
+    const { size, colourBy, levels, panelWidth } = value as Record<string, unknown>;
     return {
       size: typeof size === 'number' && Number.isFinite(size) ? clampMapSize(size) : null,
       colourBy: colourBy === 'rank' ? 'rank' : 'plan',
+      // On unless turned off: a choice stored before levels existed has none.
+      levels: levels !== false,
       panelWidth:
         typeof panelWidth === 'number' && Number.isFinite(panelWidth)
           ? clampPanelWidth(panelWidth)

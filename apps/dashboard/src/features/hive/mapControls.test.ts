@@ -72,7 +72,12 @@ describe('the rank legend', () => {
 describe('what this browser remembers', () => {
   test('nothing stored is the page as it shipped', () => {
     expect(parsePrefs(null)).toEqual(DEFAULT_PREFS);
-    expect(DEFAULT_PREFS).toEqual({ size: null, colourBy: 'plan', panelWidth: null });
+    expect(DEFAULT_PREFS).toEqual({
+      size: null,
+      colourBy: 'plan',
+      levels: true,
+      panelWidth: null,
+    });
   });
 
   test('garbage reads as the defaults rather than throwing', () => {
@@ -88,8 +93,16 @@ describe('what this browser remembers', () => {
     expect(parsePrefs('{"size":901.6,"colourBy":"rank"}')).toEqual({
       size: 902,
       colourBy: 'rank',
+      levels: true,
       panelWidth: null,
     });
+  });
+
+  test('tower levels are on until somebody turns them off', () => {
+    // Stored before the choice existed: on, like a browser that stored nothing.
+    expect(parsePrefs('{"size":800,"colourBy":"plan"}').levels).toBe(true);
+    expect(parsePrefs('{"levels":false}').levels).toBe(false);
+    expect(parsePrefs('{"levels":"no"}').levels).toBe(true);
   });
 
   test('the editor panel width is held inside its range, and garbage is the default', () => {

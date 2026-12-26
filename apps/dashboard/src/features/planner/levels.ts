@@ -4,6 +4,9 @@
 // comes from game_upgrade_steps.tier, never from a rule in this file — the
 // game may add tiers to other buildings, and then they appear by themselves.
 
+/** The main building, whose level is a member's tower (HQ) level. */
+export const WATCHTOWER = '400000';
+
 /** subject -> level -> tier, for the subjects that have tiers at all. */
 export type Tiers = ReadonlyMap<string, ReadonlyMap<number, number>>;
 

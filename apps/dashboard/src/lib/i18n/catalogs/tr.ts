@@ -3812,4 +3812,18 @@ export const tr: Catalog = {
   'Seen without its shield. {by}': 'Kalkansız görüldü. {by}',
   'It is now at {by}': 'Şimdi burada: {by}',
   'Enemy bases I marked on the Kill day radar': 'Kill day radarında işaretlediğim düşman üsleri',
+  '[hive] Round': 'Yuvarlak',
+  '[hive] Tree': 'Ağaç',
+  Triangle: 'Üçgen',
+  'Nine blocks': 'Dokuz blok',
+  'Big middle': 'Büyük orta',
+  'Small blocks': 'Küçük bloklar',
+  Crossroads: 'Kavşak',
+  'Round blocks': 'Yuvarlak bloklar',
+  'Split diamond': 'Bölünmüş elmas',
+  Rows: 'Satırlar',
+  Columns: 'Sütunlar',
+  Levels: 'Seviyeler',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    'Her üste kule seviyesi: normal seviye koyu, i1–i10 kırmızı',
 };

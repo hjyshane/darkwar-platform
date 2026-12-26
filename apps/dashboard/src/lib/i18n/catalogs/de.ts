@@ -3847,4 +3847,18 @@ export const de: Catalog = {
   'It is now at {by}': 'Sie steht jetzt bei {by}',
   'Enemy bases I marked on the Kill day radar':
     'Feindliche Basen, die ich im Kill-Day-Radar markiert habe',
+  '[hive] Round': 'Rund',
+  '[hive] Tree': 'Baum',
+  Triangle: 'Dreieck',
+  'Nine blocks': 'Neun Blöcke',
+  'Big middle': 'Große Mitte',
+  'Small blocks': 'Kleine Blöcke',
+  Crossroads: 'Kreuzung',
+  'Round blocks': 'Runde Blöcke',
+  'Split diamond': 'Geteilte Raute',
+  Rows: 'Reihen',
+  Columns: 'Spalten',
+  Levels: 'Stufen',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    'Turmstufe auf jeder Basis: dunkel für eine normale Stufe, rot für i1 bis i10',
 };

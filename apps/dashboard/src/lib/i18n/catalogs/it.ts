@@ -3847,4 +3847,18 @@ export const it: Catalog = {
   'Seen without its shield. {by}': 'Vista senza scudo. {by}',
   'It is now at {by}': 'Ora si trova a {by}',
   'Enemy bases I marked on the Kill day radar': 'Basi nemiche segnate sul radar del kill day',
+  '[hive] Round': 'Rotondo',
+  '[hive] Tree': 'Albero',
+  Triangle: 'Triangolo',
+  'Nine blocks': 'Nove blocchi',
+  'Big middle': 'Centro grande',
+  'Small blocks': 'Blocchi piccoli',
+  Crossroads: 'Incrocio',
+  'Round blocks': 'Blocchi in cerchio',
+  'Split diamond': 'Rombo diviso',
+  Rows: 'Righe',
+  Columns: 'Colonne',
+  Levels: 'Livelli',
+  'Tower level on each base: dark for a plain level, red for i1 to i10':
+    'Livello della torre su ogni base: scuro per un livello normale, rosso da i1 a i10',
 };
