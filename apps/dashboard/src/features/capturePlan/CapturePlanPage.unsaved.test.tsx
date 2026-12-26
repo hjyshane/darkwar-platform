@@ -6,6 +6,7 @@ import {
   choose,
   listed,
   mocks,
+  onReread,
   openPlan,
   plan,
   reset,
@@ -138,5 +139,91 @@ describe('CapturePlanPage with unsaved edits', () => {
     await waitFor(() => expect(reread).toHaveBeenCalled());
     expect(screen.queryByText(DELETED)).toBeNull();
     await waitFor(() => expect(openPlan()).toBe('two'));
+  });
+});
+
+/** A write that lands only when told to. */
+function held(write: { mockReturnValue: (value: Promise<unknown>) => unknown }) {
+  let land: (planId: string) => void = () => {};
+  write.mockReturnValue(
+    new Promise((resolve) => {
+      land = resolve;
+    }),
+  );
+  return (planId = 'new') => act(async () => land(planId));
+}
+
+const WRITES = [
+  ['Start a new plan', () => mocks.createPlan, 'new'],
+  ['Copy plan', () => mocks.copyPlan, 'new'],
+  ['Restore', () => mocks.restorePlan, 'old'],
+] as const;
+
+describe('CapturePlanPage while a new plan is on its way', () => {
+  it.each(WRITES)('holds the picker during %s', async (action, write) => {
+    held(write());
+    show();
+    fireEvent.click(button(action));
+    await waitFor(() =>
+      expect((screen.getByLabelText('Plan') as HTMLSelectElement).disabled).toBe(true),
+    );
+  });
+
+  it.each(WRITES)('asks before leaving edits made during %s', async (action, write, id) => {
+    const land = held(write());
+    const view = show();
+    onReread(view, plan('one', 'Opening'), plan('two', 'Fallback'), plan(id, 'Arrived'));
+    fireEvent.click(button(action));
+    await waitFor(() => expect(write()).toHaveBeenCalled());
+    rename('Edited');
+    await land(id);
+    await screen.findByText(QUESTION);
+    expect(openPlan()).toBe('one');
+    expect(planName().value).toBe('Edited');
+    fireEvent.click(button('Cancel'));
+    expect(planName().value).toBe('Edited');
+    expect(within(screen.getByLabelText('Plan')).getByText('Arrived')).toBeTruthy();
+    choose(id);
+    fireEvent.click(button('Discard changes'));
+    expect(openPlan()).toBe(id);
+  });
+
+  it('does not ask twice about edits already given up', async () => {
+    const view = show();
+    onReread(view, plan('one', 'Opening'), plan('new', 'Arrived'));
+    rename('Edited');
+    fireEvent.click(button('Start a new plan'));
+    fireEvent.click(button('Discard changes'));
+    await waitFor(() => expect(openPlan()).toBe('new'));
+    expect(screen.queryByText(QUESTION)).toBeNull();
+  });
+});
+
+describe('CapturePlanPage questions', () => {
+  it('drops the question once the edits are gone', () => {
+    show();
+    rename('Edited');
+    choose('two');
+    fireEvent.click(button('Undo'));
+    expect(screen.queryByText(QUESTION)).toBeNull();
+  });
+
+  it('drops the question when another plan is opened', () => {
+    const view = show();
+    rename('Edited');
+    choose('two');
+    fireEvent.click(button('Delete plan'));
+    onReread(view, plan('two', 'Fallback'));
+    fireEvent.click(button('Delete'));
+    return waitFor(() => expect(screen.queryByText(QUESTION)).toBeNull());
+  });
+
+  it('says that deleting loses the unsaved edits, only when there are some', () => {
+    const warning = 'Your unsaved edits will be lost.';
+    show();
+    fireEvent.click(button('Delete plan'));
+    expect(screen.queryByText(warning)).toBeNull();
+    rename('Edited');
+    expect(screen.getByText(warning)).toBeTruthy();
   });
 });

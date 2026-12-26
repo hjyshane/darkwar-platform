@@ -24,6 +24,7 @@ function planned(draft: Draft): { outposts: number; fortresses: number } {
 
 export function EditorBar({
   draft,
+  savedSeasonId,
   seasons,
   verdicts,
   readOnly,
@@ -33,22 +34,28 @@ export function EditorBar({
   onChange,
   onUndo,
   onSave,
+  onTypingEnd,
 }: {
   draft: Draft;
+  savedSeasonId: number | null;
   seasons: readonly Season[];
   verdicts: ReadonlyMap<number, Verdict>;
   readOnly: boolean;
   canUndo: boolean;
   canSave: boolean;
   saving: boolean;
-  onChange: (next: (draft: Draft) => Draft) => void;
+  /** `typing` joins the change to the typing before it, as one undo step. */
+  onChange: (next: (draft: Draft) => Draft, typing?: boolean) => void;
+  onTypingEnd: () => void;
   onUndo: () => void;
   onSave: () => void;
 }) {
   const t = useT();
   const open = new Set(openSeasons(seasons, new Date()).map((s) => s.id));
-  // The plan's own season is listed though it is over.
-  const choices = seasons.filter((s) => open.has(s.id) || s.id === draft.seasonId);
+  // The plan's own season, picked or saved, is listed though it is over.
+  const choices = seasons.filter(
+    (s) => open.has(s.id) || s.id === draft.seasonId || s.id === savedSeasonId,
+  );
   const toFix = [...verdicts.values()].filter((v) => v.level === 'problem').length;
 
   return (
@@ -58,9 +65,10 @@ export function EditorBar({
           <label>
             <span>{t('Plan name')}</span>
             <input
+              onBlur={onTypingEnd}
               onChange={(event) => {
                 const name = event.target.value;
-                onChange((d) => ({ ...d, name }));
+                onChange((d) => ({ ...d, name }), true);
               }}
               value={draft.name}
             />

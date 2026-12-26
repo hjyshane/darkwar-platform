@@ -4005,4 +4005,5 @@ export const vi: Catalog = {
     'Người khác đã xóa kế hoạch này. Các chỉnh sửa của bạn chưa được lưu.',
   'No longer in the alliance, so they are taken off when you save: {names}':
     'Không còn trong liên minh, sẽ được gỡ khi bạn lưu: {names}',
+  'Your unsaved edits will be lost.': 'Các chỉnh sửa chưa lưu của bạn sẽ bị mất.',
 };

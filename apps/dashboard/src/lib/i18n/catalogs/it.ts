@@ -4054,4 +4054,5 @@ export const it: Catalog = {
     'Qualcun altro ha eliminato questo piano. Le tue modifiche non sono salvate.',
   'No longer in the alliance, so they are taken off when you save: {names}':
     "Non più nell'alleanza, verranno tolti al salvataggio: {names}",
+  'Your unsaved edits will be lost.': 'Le tue modifiche non salvate andranno perse.',
 };

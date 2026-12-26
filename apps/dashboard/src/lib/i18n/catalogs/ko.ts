@@ -3985,4 +3985,5 @@ export const ko: Catalog = {
     '다른 사람이 이 계획을 삭제했어요. 수정한 내용은 저장되지 않았어요.',
   'No longer in the alliance, so they are taken off when you save: {names}':
     '연맹에 없어서 저장할 때 빠져요: {names}',
+  'Your unsaved edits will be lost.': '저장하지 않은 변경 사항은 사라져요.',
 };

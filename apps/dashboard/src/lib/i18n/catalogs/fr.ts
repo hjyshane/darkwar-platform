@@ -4064,4 +4064,5 @@ export const fr: Catalog = {
     "Quelqu'un d'autre a supprimé ce plan. Vos modifications ne sont pas enregistrées.",
   'No longer in the alliance, so they are taken off when you save: {names}':
     "Plus dans l'alliance, retirés à l'enregistrement : {names}",
+  'Your unsaved edits will be lost.': 'Vos modifications non enregistrées seront perdues.',
 };

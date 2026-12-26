@@ -27,7 +27,8 @@ export type SavedStep = {
 
 const GROUPS: readonly Group[] = ['A', 'B', 'C', 'D'];
 
-/** A saved plan as loaded, without the players who have left the roster. */
+/** A saved plan as loaded, without the players who have left the roster; with
+ * nobody to drop, `saved` itself, so what is keyed on its arrays stays valid. */
 export function draftFrom<T extends Pick<Draft, 'steps' | 'groupOf'>>(
   saved: T,
   rosterIds: ReadonlySet<string> | null,
@@ -41,6 +42,7 @@ export function draftFrom<T extends Pick<Draft, 'steps' | 'groupOf'>>(
   };
   const steps = saved.steps.map((step) => ({ ...step, people: step.people.filter(stays) }));
   const groupOf = new Map([...saved.groupOf].filter(([playerId]) => stays(playerId)));
+  if (dropped.size === 0) return { draft: saved, dropped: [] };
   return { draft: { ...saved, steps, groupOf }, dropped: [...dropped] };
 }
 

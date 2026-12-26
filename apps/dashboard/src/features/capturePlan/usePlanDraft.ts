@@ -13,6 +13,8 @@ interface Edit {
   saved: Draft;
   draft: Draft;
   undo: readonly Draft[];
+  /** The last edit was typing in the name, so more of it joins that undo step. */
+  typing: boolean;
 }
 
 const opened = (detail: PlanDetail): Edit => ({
@@ -20,6 +22,7 @@ const opened = (detail: PlanDetail): Edit => ({
   saved: detail.draft,
   draft: detail.draft,
   undo: [],
+  typing: false,
 });
 
 export function usePlanDraft({
@@ -41,7 +44,7 @@ export function usePlanDraft({
       savePlan(planId, sent.version, sent.draft),
     // `draft` is left alone: it may have been edited while the save was away.
     onSuccess: (version, sent) =>
-      setEdit((was) => was && { ...was, version, saved: sent.draft, undo: [] }),
+      setEdit((was) => was && { ...was, version, saved: sent.draft, undo: [], typing: false }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['capturePlan'] }),
   });
 
@@ -66,23 +69,45 @@ export function usePlanDraft({
   );
   const draft: Draft | null = edit && kept ? { ...edit.draft, ...kept } : null;
 
+  // Every edit works from the newest state, not from the last render's: a save
+  // may have landed since, and writing over it would put the old version back.
+  const change = (next: (draft: Draft) => Draft, typing = false) =>
+    setEdit((was) => {
+      if (!was) return was;
+      // The very arrays on screen when nothing has changed them since: cleaning
+      // them again would make new ones, and the checks would run again.
+      const from =
+        was.draft.steps === steps && was.draft.groupOf === groupOf
+          ? { ...was.draft, ...kept }
+          : draftFrom(was.draft, roster).draft;
+      const changed = next(from);
+      if (!isUnsaved(changed, from)) return was;
+      const undo = typing && was.typing ? was.undo : [...was.undo, from].slice(-UNDO_LIMIT);
+      return { ...was, draft: changed, undo, typing };
+    });
+
   return {
     draft,
+    /** Changes with every edit, so a new edit can be told from an old one. */
+    revision: edit?.draft ?? null,
+    savedSeasonId: edit?.saved.seasonId ?? null,
     dropped: edit ? draftFrom(edit.saved, roster).dropped : [],
     version: edit?.version ?? 0,
     unsaved: !readOnly && draft !== null && edit !== null && isUnsaved(draft, edit.saved),
     conflict: status === 'conflict' && !save.isPending,
     save,
     canUndo: (edit?.undo.length ?? 0) > 0,
-    change(next: (draft: Draft) => Draft) {
-      if (!edit || !draft) return;
-      const changed = next(draft);
-      if (!isUnsaved(changed, draft)) return;
-      setEdit({ ...edit, draft: changed, undo: [...edit.undo, draft].slice(-UNDO_LIMIT) });
+    change,
+    /** The name field was left: typing again is a new undo step. */
+    endTyping() {
+      setEdit((was) => was && { ...was, typing: false });
     },
     undo() {
-      const back = edit?.undo.at(-1);
-      if (edit && back) setEdit({ ...edit, draft: back, undo: edit.undo.slice(0, -1) });
+      setEdit((was) => {
+        const back = was?.undo.at(-1);
+        if (!was || !back) return was;
+        return { ...was, draft: back, undo: was.undo.slice(0, -1), typing: false };
+      });
     },
     /** Drops the edits and takes the plan as it was last read. */
     reload() {

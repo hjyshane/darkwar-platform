@@ -1,7 +1,7 @@
 // The Ragnarok capture plan: planners (hive.plan) keep several plans and make
 // one live; members read the live one.
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Tabs } from '../../components/ui/Tabs';
 import { useT } from '../../lib/i18n';
 import { isAllowed, usePermissions } from '../../lib/permissions';
@@ -30,6 +30,16 @@ export function CapturePlanPage() {
   const [pickedTab, setPickedTab] = useState<CaptureTab | null>(null);
   const tab = pickedTab ?? (mayPlan ? 'plan' : 'mine');
   const [unsaved, setUnsaved] = useState(false);
+  // The same, readable by a write that lands after the render it started in.
+  const edits = useRef<{ unsaved: boolean; revision: unknown }>({
+    unsaved: false,
+    revision: null,
+  });
+  const report = useCallback((isUnsaved: boolean, revision: unknown) => {
+    edits.current = { unsaved: isUnsaved, revision };
+    setUnsaved(isUnsaved);
+  }, []);
+  const latestEdits = useCallback(() => edits.current, []);
   const [removing, setRemoving] = useState<string | null>(null);
   // The open plan as the list last had it, to keep it on screen with its draft.
   const [last, setLast] = useState<{ allianceId: string | null; plan: CapturePlan } | null>(null);
@@ -117,6 +127,7 @@ export function CapturePlanPage() {
           <PlanBar
             detail={detail.data ?? null}
             gone={held !== null}
+            latestEdits={latestEdits}
             onChoose={setChosen}
             onRemoving={setRemoving}
             plan={plan}
@@ -142,7 +153,7 @@ export function CapturePlanPage() {
               deleted={held !== null}
               key={plan.planId}
               onDiscard={() => setChosen(null)}
-              onUnsaved={setUnsaved}
+              onUnsaved={report}
               plan={plan}
               readOnly={!mayPlan}
               seasons={seasons.data}

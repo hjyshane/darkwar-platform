@@ -37,7 +37,8 @@ export function PlanEditor({
   deleted?: boolean;
   /** Leaves a deleted plan, dropping its draft. */
   onDiscard?: () => void;
-  onUnsaved: (unsaved: boolean) => void;
+  /** `revision` changes with every edit. */
+  onUnsaved: (unsaved: boolean, revision: unknown) => void;
 }) {
   const t = useT();
   const detail = usePlanDetail(plan.planId);
@@ -52,7 +53,18 @@ export function PlanEditor({
     rosterIds,
     readOnly,
   });
-  const { draft, change, unsaved } = planDraft;
+  const { draft, change, unsaved, revision, save } = planDraft;
+
+  // A save error is about the version it was sent against, and about the plan
+  // being deleted; it goes when either has passed.
+  useEffect(() => {
+    if (save.error && save.variables && save.variables.version < planDraft.version) save.reset();
+  }, [save.error, save.variables, save.reset, planDraft.version]);
+  const wasDeleted = useRef(deleted);
+  useEffect(() => {
+    if (wasDeleted.current && !deleted) save.reset();
+    wasDeleted.current = deleted;
+  }, [deleted, save.reset]);
 
   const startsAtOf = (seasonId: number) => seasons.find((s) => s.id === seasonId)?.startsAt ?? null;
   const startsAt = startsAtOf(draft?.seasonId ?? plan.seasonId);
@@ -60,8 +72,8 @@ export function PlanEditor({
   const [open, setOpen] = useState<number | null>(null);
   const [brush, setBrush] = useState<Brush>('us');
 
-  useEffect(() => onUnsaved(unsaved), [unsaved, onUnsaved]);
-  useEffect(() => () => onUnsaved(false), [onUnsaved]);
+  useEffect(() => onUnsaved(unsaved, revision), [unsaved, revision, onUnsaved]);
+  useEffect(() => () => onUnsaved(false, null), [onUnsaved]);
 
   const camp = draft?.camp ?? plan.camp;
   const steps = draft?.steps ?? NO_STEPS;
@@ -79,7 +91,7 @@ export function PlanEditor({
       return;
     }
     const next = tapSite(draft, siteId, day, brush);
-    change(() => next);
+    change((d) => tapSite(d, siteId, day, brush));
     setOpen(next.steps.some((s) => s.siteId === siteId) ? siteId : null);
   };
   // The map gets one `onTap` for its whole life; it reads the latest `tap`.
@@ -133,10 +145,12 @@ export function PlanEditor({
             canUndo={planDraft.canUndo}
             draft={draft}
             onChange={change}
-            onSave={() => planDraft.save.mutate({ version: planDraft.version, draft })}
+            onSave={() => save.mutate({ version: planDraft.version, draft })}
+            onTypingEnd={planDraft.endTyping}
             onUndo={planDraft.undo}
             readOnly={readOnly}
-            saving={planDraft.save.isPending}
+            savedSeasonId={planDraft.savedSeasonId}
+            saving={save.isPending}
             seasons={seasons}
             verdicts={verdicts}
           />

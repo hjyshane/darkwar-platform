@@ -45,7 +45,7 @@ export function CaptureList({
     <div className="capture-panel">
       <div className="row">
         <strong>{order}</strong>
-        <CopyDay day={day} text={chatText(draft, day, SITES, startsAt, nameOf, t)} />
+        <CopyDay day={day} key={day} text={chatText(draft, day, SITES, startsAt, nameOf, t)} />
       </div>
       <h3 className="capture-day">{dayTitle(startsAt, day, t)}</h3>
       <p className="subtle">

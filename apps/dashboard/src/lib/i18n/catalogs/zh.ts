@@ -3896,4 +3896,5 @@ export const zh: Catalog = {
     '其他人删除了这个计划。你的修改尚未保存。',
   'No longer in the alliance, so they are taken off when you save: {names}':
     '已不在联盟中，保存时会移除：{names}',
+  'Your unsaved edits will be lost.': '你尚未保存的修改将会丢失。',
 };

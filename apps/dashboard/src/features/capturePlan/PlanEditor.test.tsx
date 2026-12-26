@@ -1,124 +1,28 @@
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { PlanDeletedError, StaleSaveError } from '../hive/hiveSafety';
 // The editor: what a planner's taps and buttons do to the draft, and what
 // reaches savePlan. The draft edits and checks have their own tests.
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { ComponentProps } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PlanDeletedError, StaleSaveError } from '../hive/hiveSafety';
-import { PlanEditor } from './PlanEditor';
-import type { Step } from './checks';
-import type { CapturePlan, PlanDetail } from './data';
+import {
+  FIRST,
+  PLAN,
+  SECOND,
+  UNKNOWN,
+  button,
+  detailOf,
+  loaded,
+  mocks,
+  press,
+  reset,
+  rows,
+  season,
+  show,
+  step,
+  tap,
+  unsavedNow,
+} from './PlanEditor.kit';
 
-const mocks = vi.hoisted(() => ({
-  detail: { data: undefined as unknown, isPending: false, error: null as Error | null },
-  roster: { data: [] as { playerId: string; name: string }[], error: null },
-  savePlan: vi.fn(),
-  copyText: vi.fn(),
-}));
-
-vi.mock('./data', async (original) => ({
-  ...(await original<typeof import('./data')>()),
-  usePlanDetail: () => mocks.detail,
-  savePlan: mocks.savePlan,
-}));
-vi.mock('../hive/hiveFormations', () => ({ useAssignableMembers: () => mocks.roster }));
-
-/** Two Lv.1 outposts of camp 1's base, next to each other. */
-const FIRST = 1046;
-const SECOND = 1047;
-const UNKNOWN = 7;
-
-const season = (id: number, startsAt: string | null, endsAt: string | null = null) => ({
-  id,
-  name: `Season ${id}`,
-  startsAt,
-  endsAt,
-  buildings: [],
-});
-const SEASONS = [
-  season(3, '2020-01-06T02:00:00Z', '2020-03-09T02:00:00Z'),
-  season(4, '2021-01-04T02:00:00Z', '2021-03-08T02:00:00Z'),
-  season(5, '2099-04-06T02:00:00Z'),
-];
-
-const PLAN: CapturePlan = {
-  planId: 'one',
-  name: 'Opening',
-  seasonId: 5,
-  camp: 1,
-  isLive: false,
-  version: 1,
-  editedAt: '2026-12-20T00:00:00Z',
-  editedByName: 'Mira',
-  deletedAt: null,
-};
-
-const step = (siteId: number, over: Partial<Step> = {}): Step => ({
-  siteId,
-  day: 1,
-  takenBy: 'us',
-  groups: [],
-  people: [],
-  ...over,
-});
-
-function detailOf(steps: readonly Step[], version = 1, seasonId = 5): PlanDetail {
-  return {
-    version,
-    draft: { name: 'Opening', seasonId, camp: 1, steps, groupOf: new Map() },
-    names: new Map([['gone', 'Old Hand']]),
-  };
-}
-
-function loaded(data: PlanDetail) {
-  mocks.detail = { data, isPending: false, error: null };
-}
-
-function show(props: Partial<ComponentProps<typeof PlanEditor>> = {}) {
-  const client = new QueryClient();
-  const onUnsaved = vi.fn();
-  const editor = () => (
-    <QueryClientProvider client={client}>
-      <PlanEditor
-        onUnsaved={onUnsaved}
-        plan={PLAN}
-        readOnly={false}
-        seasons={SEASONS}
-        tab="plan"
-        {...props}
-      />
-    </QueryClientProvider>
-  );
-  const view = render(editor());
-  return { ...view, onUnsaved, again: () => view.rerender(editor()) };
-}
-
-const tap = (view: ReturnType<typeof show>, siteId: number) => {
-  const mark = view.container.querySelector(`[data-site="${siteId}"]`);
-  if (!mark) throw new Error(`no mark for ${siteId}`);
-  fireEvent.click(mark);
-};
-const button = (name: string | RegExp) => screen.getByRole('button', { name }) as HTMLButtonElement;
-const rows = () =>
-  within(screen.getByRole('list', { name: 'Capture order' }))
-    .queryAllByRole('listitem')
-    .map((item) => item.querySelector('.capture-step')?.textContent);
-const press = (name: string | RegExp) => fireEvent.click(button(name));
-const unsavedNow = (view: ReturnType<typeof show>) => view.onUnsaved.mock.lastCall?.[0];
-
-beforeEach(() => {
-  loaded(detailOf([]));
-  mocks.roster = {
-    data: [
-      { playerId: 'p1', name: 'Juno' },
-      { playerId: 'p2', name: 'Kim' },
-    ],
-    error: null,
-  };
-  mocks.savePlan.mockReset().mockResolvedValue(2);
-  mocks.copyText.mockReset().mockResolvedValue(undefined);
-  Object.assign(navigator, { clipboard: { writeText: mocks.copyText } });
-});
+beforeEach(reset);
 afterEach(cleanup);
 
 describe('PlanEditor edits and saves', () => {

@@ -4050,4 +4050,5 @@ export const de: Catalog = {
     'Jemand anderes hat diesen Plan gelöscht. Deine Änderungen sind nicht gespeichert.',
   'No longer in the alliance, so they are taken off when you save: {names}':
     'Nicht mehr in der Allianz und werden beim Speichern entfernt: {names}',
+  'Your unsaved edits will be lost.': 'Deine nicht gespeicherten Änderungen gehen verloren.',
 };

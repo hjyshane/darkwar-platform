@@ -8,7 +8,9 @@ import {
   useRef,
   useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { useT } from '../../lib/i18n';
+import { shiftToShow, useKeyboardFocus } from './focusInView';
 
 export const MIN_ZOOM = 1;
 /** Deep enough that one base fills a few hundred pixels and its name has room. */
@@ -148,6 +150,7 @@ export function PannableMap({
   const latest = useRef(view);
   latest.current = view;
   const justDragged = useRef(false);
+  const focusFrom = useKeyboardFocus();
 
   const size = useCallback(() => {
     const el = frame.current;
@@ -250,6 +253,7 @@ export function PannableMap({
             // A fresh press clears a drag whose click never came (it ended on
             // empty ground), so it cannot swallow this press's click.
             justDragged.current = false;
+            focusFrom.pressed();
             if ((event.target as Element).closest('.pan-map__tools')) return;
             const point = { x: event.clientX, y: event.clientY };
             down.current.set(event.pointerId, point);
@@ -344,6 +348,21 @@ export function PannableMap({
                   { ...v, x: v.x - scrollLeft, y: v.y - scrollTop },
                   clientWidth,
                   clientHeight,
+                ),
+              );
+            }}
+            onFocus={(event) => {
+              const el = event.currentTarget;
+              const by = focusFrom.byPress() ? null : shiftToShow(event.target, el);
+              if (!by) return;
+              // Moved before the browser looks, so it has nothing left to scroll.
+              flushSync(() =>
+                setView((v) =>
+                  clampView(
+                    { ...v, x: v.x + by.x, y: v.y + by.y },
+                    el.clientWidth,
+                    el.clientHeight,
+                  ),
                 ),
               );
             }}

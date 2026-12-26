@@ -2,7 +2,7 @@
 // deleting and restoring one.
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useT } from '../../lib/i18n';
 import type { Season } from '../../lib/seasons';
 import { useAssignableMembers } from '../hive/hiveFormations';
@@ -28,6 +28,7 @@ export function PlanBar({
   seasons,
   onChoose,
   unsaved,
+  latestEdits,
   gone,
   onRemoving,
 }: {
@@ -41,6 +42,8 @@ export function PlanBar({
   onChoose: (planId: string | null) => void;
   /** The open plan has edits that are not saved. */
   unsaved: boolean;
+  /** As `unsaved`, but current when a write lands. */
+  latestEdits: () => { unsaved: boolean; revision: unknown };
   /** The open plan was deleted by somebody else and only its draft is left. */
   gone: boolean;
   /** The plan being deleted here, so the page does not take it for somebody else's. */
@@ -55,8 +58,13 @@ export function PlanBar({
   // The plan a delete was asked for, so choosing another one drops the question.
   const [deleting, setDeleting] = useState<string | null>(null);
   // What was asked for while the open plan had edits that would be lost.
-  const [asked, setAsked] = useState<(() => void) | null>(null);
-  const leaving = (go: () => void) => (unsaved ? setAsked(() => go) : go());
+  const [asked, setAsked] = useState<{ planId: string | null; go: () => void } | null>(null);
+  const shownId = useRef<string | null>(null);
+  shownId.current = plan?.planId ?? null;
+  const ask = (go: () => void) => setAsked({ planId: shownId.current, go });
+  const leaving = (go: () => void) => (unsaved ? ask(go) : go());
+  // Nothing left to lose, or another plan on screen: the question has gone by.
+  if (asked !== null && (!unsaved || asked.planId !== shownId.current)) setAsked(null);
 
   const kept = plans.filter((p) => p.deletedAt === null);
   const deleted = plans.filter((p) => p.deletedAt !== null);
@@ -70,31 +78,40 @@ export function PlanBar({
   // After a failed write too: a failed copy may still have made a plan.
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['capturePlan'] });
   // Re-read first: the page pins back a plan that its list does not have yet.
-  const open = async (planId: string) => {
+  // `agreed` is the draft as it was when the write was asked for; anything
+  // edited since has not been given up, so it is asked about.
+  const open = async (planId: string, agreed: unknown) => {
     await refresh();
-    onChoose(planId);
+    const { unsaved: atRisk, revision } = latestEdits();
+    if (atRisk && revision !== agreed && planId !== shownId.current) ask(() => onChoose(planId));
+    else onChoose(planId);
   };
   const create = useMutation({
-    mutationFn: (season: number) =>
+    mutationFn: (from: { season: number; agreed: unknown }) =>
       createPlan({
         name: name.trim() || t('Capture plan {number}', { number: kept.length + 1 }),
-        seasonId: season,
+        seasonId: from.season,
         camp,
       }),
-    onSuccess: async (planId) => {
-      await open(planId);
+    onSuccess: async (planId, from) => {
+      await open(planId, from.agreed);
       setName('');
     },
     onError: refresh,
   });
   const copy = useMutation({
-    mutationFn: (from: { detail: PlanDetail; rosterIds: ReadonlySet<string>; name: string }) =>
+    mutationFn: (from: {
+      detail: PlanDetail;
+      rosterIds: ReadonlySet<string>;
+      name: string;
+      agreed: unknown;
+    }) =>
       // One departed member would make the save fail.
       copyPlan(
         draftFrom(from.detail.draft, from.rosterIds).draft,
         t('{name} (copy)', { name: from.name }),
       ),
-    onSuccess: open,
+    onSuccess: (planId, from) => open(planId, from.agreed),
     onError: refresh,
   });
   const live = useMutation({ mutationFn: makeLive, onSettled: refresh });
@@ -111,8 +128,8 @@ export function PlanBar({
     },
   });
   const restore = useMutation({
-    mutationFn: restorePlan,
-    onSuccess: (_, planId) => open(planId),
+    mutationFn: (from: { planId: string; agreed: unknown }) => restorePlan(from.planId),
+    onSuccess: (_, from) => open(from.planId, from.agreed),
     onError: refresh,
   });
   const failures = Object.entries({ create, copy, live, remove, restore });
@@ -146,7 +163,10 @@ export function PlanBar({
               onClick={() => {
                 if (detail === null || roster.data === undefined) return;
                 const rosterIds = new Set(roster.data.map((m) => m.playerId));
-                leaving(() => copy.mutate({ detail, rosterIds, name: plan.name }));
+                leaving(() => {
+                  const agreed = latestEdits().revision;
+                  copy.mutate({ detail, rosterIds, name: plan.name, agreed });
+                });
               }}
               type="button"
             >
@@ -162,6 +182,7 @@ export function PlanBar({
             {deleting === plan.planId ? (
               <>
                 <span>{t('Delete this plan? It can be restored for 30 days.')}</span>
+                {unsaved && <span>{t('Your unsaved edits will be lost.')}</span>}
                 <button
                   disabled={remove.isPending}
                   onClick={() => {
@@ -227,7 +248,8 @@ export function PlanBar({
         <button
           disabled={seasonId === null || create.isPending}
           onClick={() => {
-            if (seasonId !== null) leaving(() => create.mutate(seasonId));
+            if (seasonId === null) return;
+            leaving(() => create.mutate({ season: seasonId, agreed: latestEdits().revision }));
           }}
           type="button"
         >
@@ -240,7 +262,7 @@ export function PlanBar({
           <button
             onClick={() => {
               setAsked(null);
-              asked();
+              asked.go();
             }}
             type="button"
           >
@@ -277,9 +299,11 @@ export function PlanBar({
                 <button
                   disabled={restore.isPending}
                   onClick={() => {
+                    const go = () =>
+                      restore.mutate({ planId: p.planId, agreed: latestEdits().revision });
                     // Restoring the open plan keeps its draft.
-                    if (p.planId === plan?.planId) restore.mutate(p.planId);
-                    else leaving(() => restore.mutate(p.planId));
+                    if (p.planId === plan?.planId) go();
+                    else leaving(go);
                   }}
                   type="button"
                 >

@@ -4014,4 +4014,5 @@ export const tr: Catalog = {
     'Bu planı başka biri sildi. Değişikliklerin kaydedilmedi.',
   'No longer in the alliance, so they are taken off when you save: {names}':
     'Artık ittifakta değiller, kaydedince çıkarılacaklar: {names}',
+  'Your unsaved edits will be lost.': 'Kaydedilmemiş değişikliklerin kaybolacak.',
 };
