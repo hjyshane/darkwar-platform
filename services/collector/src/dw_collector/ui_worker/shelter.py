@@ -33,6 +33,10 @@ _STEP = 4
 #: In steps: a camera that glides out its last pixels counts as still.
 _STILL = 2
 STILL_PEAK = 0.12
+#: The view is judged in this many strips, one above the other, by most of them.
+STRIPS = 3
+#: Seconds from the corner to a building and its window, on a PC that is not busy.
+A_WALK = 75.0
 #: The camera keeps whatever zoom it was left at: on 2026-12-24 the owner's was
 #: 0.75 of the one these ways were measured at, and every one of them led astray.
 #: So it is zoomed all the way out, which always ends at the same place, and in
@@ -172,16 +176,27 @@ def _same_view(one: Frame, two: Frame) -> bool:
     People, smoke and the evening's light change a still view so much that how
     alike two are says little: 0.63 to 0.99 on 2026-12-24. The shift was 0 to 4 px
     with a peak of 0.21 or more then, and a moved camera's peak 0.06 at most.
+
+    The game's news ("... launched an alliance rally") cross the view on a band.
+    In one of two still views it brought the peak from 0.99 to 0.09, and in both
+    views of a moved camera to 0.69 and more (2026-12-26). It lies in one strip,
+    so the other two outvote it.
     """
     x0, y0, x1, y1 = OPEN_VIEW
     a, b = (f.gray[y0:y1:_STEP, x0:x1:_STEP] for f in (one, two))
+    strips = zip(np.array_split(a, STRIPS), np.array_split(b, STRIPS), strict=True)
+    return sum(_peak_at_rest(*strip) > STILL_PEAK for strip in strips) > STRIPS // 2
+
+
+def _peak_at_rest(a: np.ndarray, b: np.ndarray) -> float:
+    """How surely `b` is `a` not shifted, or by no more than `_STILL` steps."""
     if min(a.std(), b.std()) < 1.0:
-        return False
+        return 0.0
     fade = np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1]))
     cross = np.fft.fft2((a - a.mean()) * fade) * np.conj(np.fft.fft2((b - b.mean()) * fade))
     peaks = np.fft.ifft2(cross / (np.abs(cross) + 1e-9)).real
     near = np.r_[-_STILL : _STILL + 1]
-    return bool(peaks[np.ix_(near, near)].max() > STILL_PEAK)
+    return float(peaks[np.ix_(near, near)].max())
 
 
 def is_cooling(frame: Frame, card: tuple[int, int]) -> bool:
@@ -248,6 +263,9 @@ def use_acts(
             used.append(number)
         # Using one can move the camera, so the board is looked for afresh.
         screen.pause(4.0)
+        if screen.time_left() < A_WALK:
+            # What was used is written down; cut off, it would be a failure.
+            return f"used {used or 'none yet'}, the others next time", 60.0
     detail = f"used {used}" if used else "all resting"
     if refused:
         detail += f", could not use {refused}"
