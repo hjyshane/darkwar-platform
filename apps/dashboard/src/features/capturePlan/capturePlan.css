@@ -39,6 +39,26 @@
   aspect-ratio: 1;
 }
 
+.capture-map > .row {
+  margin-bottom: var(--space-2);
+}
+
+/* The sheet stops at its own edge, so a button laid over the picture can sit on
+ * a base that no drag will move out from under it. The buttons take a row above
+ * the picture, where they also come in the document. */
+.capture-map .pan-map__tools {
+  position: static;
+  flex-direction: row;
+  margin-bottom: var(--space-2);
+}
+
+/* In full screen only the map is shown, so they lie over it again. */
+.capture-map .pan-map:fullscreen .pan-map__tools {
+  position: absolute;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
 .capture-map .pan-map:fullscreen .pan-map__window {
   width: min(100vw, 100vh);
 }

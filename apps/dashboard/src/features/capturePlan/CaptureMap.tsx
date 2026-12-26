@@ -48,10 +48,10 @@ export function CaptureMap(props: CaptureMapProps) {
   return (
     <div className="capture-map">
       <div className="row">
-        <button onClick={() => send(baseCentre(sites, camp))} type="button">
+        <button className="filter-chip" onClick={() => send(baseCentre(sites, camp))} type="button">
           {t('Our base')}
         </button>
-        <button onClick={() => send(null)} type="button">
+        <button className="filter-chip" onClick={() => send(null)} type="button">
           {t('Whole map')}
         </button>
       </div>
