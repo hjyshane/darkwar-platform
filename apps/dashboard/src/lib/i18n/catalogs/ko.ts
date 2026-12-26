@@ -3986,4 +3986,10 @@ export const ko: Catalog = {
   'No longer in the alliance, so they are taken off when you save: {names}':
     '연맹에 없어서 저장할 때 빠져요: {names}',
   'Your unsaved edits will be lost.': '저장하지 않은 변경 사항은 사라져요.',
+  'No group': '조 없음',
+  'Filter by group': '조로 필터',
+  Group: '조',
+  'Group of {name}': '{name}의 조',
+  'Group totals': '조별 합계',
+  '{people} people · {power}': '{people}명 · {power}',
 };

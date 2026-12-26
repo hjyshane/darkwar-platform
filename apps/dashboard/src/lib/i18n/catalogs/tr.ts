@@ -4015,4 +4015,10 @@ export const tr: Catalog = {
   'No longer in the alliance, so they are taken off when you save: {names}':
     'Artık ittifakta değiller, kaydedince çıkarılacaklar: {names}',
   'Your unsaved edits will be lost.': 'Kaydedilmemiş değişikliklerin kaybolacak.',
+  'No group': 'Grup yok',
+  'Filter by group': 'Gruba göre filtrele',
+  Group: 'Grup',
+  'Group of {name}': '{name} için grup',
+  'Group totals': 'Grup toplamları',
+  '{people} people · {power}': '{people} kişi · {power}',
 };

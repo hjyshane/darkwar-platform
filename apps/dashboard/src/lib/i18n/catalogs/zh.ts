@@ -3897,4 +3897,10 @@ export const zh: Catalog = {
   'No longer in the alliance, so they are taken off when you save: {names}':
     '已不在联盟中，保存时会移除：{names}',
   'Your unsaved edits will be lost.': '你尚未保存的修改将会丢失。',
+  'No group': '未分组',
+  'Filter by group': '按组筛选',
+  Group: '组',
+  'Group of {name}': '{name}的组',
+  'Group totals': '各组合计',
+  '{people} people · {power}': '{people}人 · {power}',
 };

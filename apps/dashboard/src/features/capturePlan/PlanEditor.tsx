@@ -1,5 +1,6 @@
-// The Plan tab: one plan's draft, day by day, on the map and as a list. It stays
-// mounted behind the other tabs, so what is not saved yet is not lost.
+// The Plan and Groups tabs: one plan's draft, day by day on the map and as a list,
+// and who is in which group. It stays mounted behind My steps, so what is not
+// saved yet is not lost.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n';
@@ -8,13 +9,13 @@ import { useAssignableMembers } from '../hive/hiveFormations';
 import { CaptureList } from './CaptureList';
 import { EditorBar } from './EditorBar';
 import { EditorNotices } from './EditorNotices';
+import { GroupsTab } from './GroupsTab';
 import { type Brush, MapPanel } from './MapPanel';
-import { PlanSummary } from './PlanSummary';
 import { WeekStrip } from './WeekStrip';
 import { type Step, attackableOn, checkPlan } from './checks';
 import { type CapturePlan, usePlanDetail } from './data';
 import { PLAN_DAYS, dayOn } from './days';
-import { shiftDay, tapSite } from './draft';
+import { setGroup, shiftDay, tapSite } from './draft';
 import { SITES } from './sites';
 import { usePlanDraft } from './usePlanDraft';
 
@@ -136,24 +137,37 @@ export function PlanEditor({
         onDiscard={onDiscard}
         onReload={planDraft.reload}
       />
+      <EditorBar
+        canSave={unsaved && !deleted && !planDraft.save.isPending}
+        canUndo={planDraft.canUndo}
+        draft={draft}
+        onChange={change}
+        onSave={() => save.mutate({ version: planDraft.version, draft })}
+        onTypingEnd={planDraft.endTyping}
+        onUndo={planDraft.undo}
+        readOnly={readOnly}
+        savedSeasonId={planDraft.savedSeasonId}
+        saving={save.isPending}
+        seasons={seasons}
+        verdicts={verdicts}
+      />
       {tab === 'groups' ? (
-        <PlanSummary plan={plan} seasons={seasons} steps={draft.steps.length} />
+        roster.data ? (
+          <GroupsTab
+            draft={draft}
+            members={roster.data}
+            onSetGroup={(playerId, group) => change((d) => setGroup(d, playerId, group))}
+            readOnly={readOnly}
+          />
+        ) : roster.error ? (
+          <p className="error">
+            {t('Could not load the members: {error}', { error: roster.error.message })}
+          </p>
+        ) : (
+          <p className="empty loading">{t('Loading…')}</p>
+        )
       ) : (
         <>
-          <EditorBar
-            canSave={unsaved && !deleted && !planDraft.save.isPending}
-            canUndo={planDraft.canUndo}
-            draft={draft}
-            onChange={change}
-            onSave={() => save.mutate({ version: planDraft.version, draft })}
-            onTypingEnd={planDraft.endTyping}
-            onUndo={planDraft.undo}
-            readOnly={readOnly}
-            savedSeasonId={planDraft.savedSeasonId}
-            saving={save.isPending}
-            seasons={seasons}
-            verdicts={verdicts}
-          />
           <WeekStrip
             day={day}
             onPick={setDay}

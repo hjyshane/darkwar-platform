@@ -121,11 +121,14 @@ describe('PlanEditor copy and roster', () => {
   });
 
   it('drops people who left when the roster arrives after an edit, keeping it', () => {
-    mocks.roster = { data: undefined as never, error: null };
+    mocks.roster = { data: undefined, error: null };
     loaded(detailOf([step(FIRST, { people: ['gone'] })]));
     const view = show();
     tap(view, SECOND);
-    mocks.roster = { data: [{ playerId: 'p1', name: 'Juno' }], error: null };
+    mocks.roster = {
+      data: [{ playerId: 'p1', name: 'Juno', power: 2, hqLevel: 30, memberRank: 2 }],
+      error: null,
+    };
     view.again();
     expect(screen.getByText(/they are taken off when you save: Old Hand/)).toBeTruthy();
     expect(rows()).toHaveLength(2);

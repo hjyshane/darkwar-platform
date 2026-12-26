@@ -4065,4 +4065,10 @@ export const fr: Catalog = {
   'No longer in the alliance, so they are taken off when you save: {names}':
     "Plus dans l'alliance, retirés à l'enregistrement : {names}",
   'Your unsaved edits will be lost.': 'Vos modifications non enregistrées seront perdues.',
+  'No group': 'Aucun groupe',
+  'Filter by group': 'Filtrer par groupe',
+  Group: 'Groupe',
+  'Group of {name}': 'Groupe de {name}',
+  'Group totals': 'Totaux des groupes',
+  '{people} people · {power}': '{people} personnes · {power}',
 };

@@ -4006,4 +4006,10 @@ export const vi: Catalog = {
   'No longer in the alliance, so they are taken off when you save: {names}':
     'Không còn trong liên minh, sẽ được gỡ khi bạn lưu: {names}',
   'Your unsaved edits will be lost.': 'Các chỉnh sửa chưa lưu của bạn sẽ bị mất.',
+  'No group': 'Không có nhóm',
+  'Filter by group': 'Lọc theo nhóm',
+  Group: 'Nhóm',
+  'Group of {name}': 'Nhóm của {name}',
+  'Group totals': 'Tổng theo nhóm',
+  '{people} people · {power}': '{people} người · {power}',
 };

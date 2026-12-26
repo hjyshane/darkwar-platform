@@ -4,13 +4,17 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { vi } from 'vitest';
+import type { AssignableMember } from '../../lib/hiveFormation';
 import { PlanEditor } from './PlanEditor';
 import type { Step } from './checks';
 import type { CapturePlan, PlanDetail } from './data';
 
 const mocks = vi.hoisted(() => ({
   detail: { data: undefined as unknown, isPending: false, error: null as Error | null },
-  roster: { data: [] as { playerId: string; name: string }[], error: null },
+  roster: {
+    data: [] as AssignableMember[] | undefined,
+    error: null as Error | null,
+  },
   savePlan: vi.fn(),
   copyText: vi.fn(),
 }));
@@ -117,8 +121,8 @@ export function reset() {
   loaded(detailOf([]));
   mocks.roster = {
     data: [
-      { playerId: 'p1', name: 'Juno' },
-      { playerId: 'p2', name: 'Kim' },
+      { playerId: 'p1', name: 'Juno', power: 2, hqLevel: 30, memberRank: 2 },
+      { playerId: 'p2', name: 'Kim', power: 1, hqLevel: 30, memberRank: 2 },
     ],
     error: null,
   };

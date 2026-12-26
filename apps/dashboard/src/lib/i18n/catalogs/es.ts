@@ -4044,4 +4044,10 @@ export const es: Catalog = {
   'No longer in the alliance, so they are taken off when you save: {names}':
     'Ya no están en la alianza y se quitarán al guardar: {names}',
   'Your unsaved edits will be lost.': 'Se perderán tus cambios sin guardar.',
+  'No group': 'Sin grupo',
+  'Filter by group': 'Filtrar por grupo',
+  Group: 'Grupo',
+  'Group of {name}': 'Grupo de {name}',
+  'Group totals': 'Totales por grupo',
+  '{people} people · {power}': '{people} personas · {power}',
 };

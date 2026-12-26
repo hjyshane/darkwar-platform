@@ -44,7 +44,10 @@ vi.mock('../../lib/seasons', async (original) => ({
   useSeasons: () => mocks.seasons,
 }));
 vi.mock('../hive/hiveFormations', () => ({
-  useAssignableMembers: () => ({ data: [{ playerId: 'p1', name: 'Kim' }], error: null }),
+  useAssignableMembers: () => ({
+    data: [{ playerId: 'p1', name: 'Kim', power: 1, hqLevel: 30, memberRank: 2 }],
+    error: null,
+  }),
 }));
 
 const DAY = 86_400_000;
