@@ -866,6 +866,7 @@ export const de: Catalog = {
   'Live — members are reading this plan.': 'Aktiv — Mitglieder lesen diesen Plan.',
   'Load the new version': 'Neue Version laden',
   'Load their version': 'Ihre Version laden',
+  'If you save, yours replaces theirs.': 'Wenn du speicherst, ersetzt deine Fassung ihre.',
   'Loading accounts…': 'Lade Konten…',
   'Loading buildings…': 'Lade Gebäude…',
   'Loading chips…': 'Lade Chips…',

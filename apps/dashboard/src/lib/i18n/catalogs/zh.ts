@@ -835,6 +835,7 @@ export const zh: Catalog = {
   'Live — members are reading this plan.': '已发布——成员正在查看此规划。',
   'Load the new version': '加载新版本',
   'Load their version': '加载对方的版本',
+  'If you save, yours replaces theirs.': '如果你保存，你的版本会替换对方的版本。',
   'Loading accounts…': '正在加载账号…',
   'Loading buildings…': '正在加载建筑…',
   'Loading chips…': '正在加载芯片…',

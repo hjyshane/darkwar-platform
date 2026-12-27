@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { PlanDeletedNotice } from '../../components/PlanDeletedNotice';
 import { Tabs } from '../../components/ui/Tabs';
 import { formatAge } from '../../lib/freshness';
 import { rich, useT } from '../../lib/i18n';
@@ -7,6 +8,7 @@ import { isAllowed, usePermissions } from '../../lib/permissions';
 import { mayDropEdits, useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
+import { useShownPlan } from '../../lib/useShownPlan';
 import { PlanDeletedError, StaleSaveError, draftStatus } from '../hive/hiveSafety';
 import { BattlefieldSvg, OrientationToggle } from './BattlefieldMap';
 import {
@@ -166,20 +168,10 @@ function OfficerView({ team }: { team: Team }) {
   const { active } = useActiveAlliance();
   const plans = usePlans(team);
   const starters = useStarters(active?.alliance_id ?? null, team);
-  const [chosen, setChosen] = useState<string | null>(null);
   const [name, setName] = useState('');
 
-  const live = (plans.data ?? []).filter((p) => p.deletedAt === null);
+  const { plan, kept, open, leave } = useShownPlan(plans.data ?? []);
   const deleted = (plans.data ?? []).filter((p) => p.deletedAt !== null);
-  const plan =
-    live.find((p) => p.planId === chosen) ?? live.find((p) => p.isLive) ?? live[0] ?? null;
-  // Pin whatever plan is on screen, as the Merchant builder does: another plan
-  // made live by somebody else would otherwise take the editor's place.
-  const shownPlanId = plan?.planId ?? null;
-  useEffect(() => {
-    // Also when the pinned plan is gone from the list, as after a delete.
-    if (shownPlanId !== null && chosen !== shownPlanId) setChosen(shownPlanId);
-  }, [chosen, shownPlanId]);
 
   const create = useMutation({
     mutationFn: () =>
@@ -188,7 +180,7 @@ function OfficerView({ team }: { team: Team }) {
         name.trim() === ''
           ? t('Team {team} plan {number}', {
               team: team === 1 ? 'A' : 'B',
-              number: live.length + 1,
+              number: kept.length + 1,
             })
           : name.trim(),
       ),
@@ -196,14 +188,14 @@ function OfficerView({ team }: { team: Team }) {
     onSuccess: async (planId) => {
       setName('');
       await queryClient.invalidateQueries({ queryKey: ['bgb'] });
-      setChosen(planId);
+      open(planId);
     },
   });
   const restore = useMutation({
     mutationFn: restorePlan,
     onSuccess: async (_, planId) => {
       await queryClient.invalidateQueries({ queryKey: ['bgb'] });
-      setChosen(planId);
+      open(planId);
     },
   });
 
@@ -224,21 +216,27 @@ function OfficerView({ team }: { team: Team }) {
         </p>
       )}
       <div className="hive-picker">
-        {live.length > 0 && plan !== null && (
+        {plan !== null && (
           <label>
             <span>{t('Plan')}</span>
             <select
               onChange={(event) => {
-                if (mayDropEdits()) setChosen(event.target.value);
+                if (mayDropEdits()) open(event.target.value);
               }}
               value={plan.planId}
             >
-              {live.map((p) => (
+              {kept.map((p) => (
                 <option key={p.planId} value={p.planId}>
                   {p.name}
                   {p.isLive ? ` · ${t('live')}` : ''}
                 </option>
               ))}
+              {/* The plan on screen, though deleted: the picker says which. */}
+              {plan.deletedAt !== null && (
+                <option value={plan.planId}>
+                  {plan.name} · {t('deleted')}
+                </option>
+              )}
             </select>
           </label>
         )}
@@ -281,13 +279,24 @@ function OfficerView({ team }: { team: Team }) {
               {t('Could not load the signup list: {error}', { error: starters.error.message })}
             </p>
           )}
-          <PlanEditor
-            key={plan.planId}
-            onDeleted={() => setChosen(null)}
-            plan={plan}
-            readAt={starters.data?.readAt ?? null}
-            starters={starters.data?.starters ?? []}
-          />
+          {plan.deletedAt !== null && (
+            <PlanDeletedNotice
+              error={restore.variables === plan.planId ? restore.error : null}
+              name={plan.name}
+              onRestore={() => restore.mutate(plan.planId)}
+              restoring={restore.isPending}
+            />
+          )}
+          {/* What opens takes the editor's place, and its edits. */}
+          <div inert={create.isPending || restore.isPending}>
+            <PlanEditor
+              key={plan.planId}
+              onDeleted={() => leave(plan.planId)}
+              plan={plan}
+              readAt={starters.data?.readAt ?? null}
+              starters={starters.data?.starters ?? []}
+            />
+          </div>
         </>
       )}
 
@@ -301,7 +310,8 @@ function OfficerView({ team }: { team: Team }) {
                 <button
                   disabled={restore.isPending}
                   onClick={() => {
-                    if (mayDropEdits()) restore.mutate(p.planId);
+                    // The one on screen comes back under its draft.
+                    if (p.planId === plan?.planId || mayDropEdits()) restore.mutate(p.planId);
                   }}
                   type="button"
                 >
@@ -310,7 +320,8 @@ function OfficerView({ team }: { team: Team }) {
               </li>
             ))}
           </ul>
-          {restore.error && (
+          {/* The plan on screen has its own notice, with its own error. */}
+          {restore.error && !(plan?.deletedAt && restore.variables === plan.planId) && (
             <p className="error" role="alert">
               {restore.error.message}
             </p>
@@ -342,15 +353,18 @@ function PlanEditor({
   if (base === null && detail.data) {
     setBase(detail.data);
   }
-  if (detail.isPending || base === null) return <p className="empty loading">{t('Loading…')}</p>;
-  if (detail.error && detail.data === undefined)
-    return (
-      <p className="error" role="alert">
-        {t('Could not load the plan: {error}', { error: detail.error.message })}
-      </p>
-    );
-  if (detail.data === null) return <p className="empty">{t('This plan is no longer there.')}</p>;
-  const latest = detail.data;
+  // Once there is a draft, no later read takes it away: not one that fails, and
+  // not one without the plan.
+  if (base === null) {
+    if (detail.error)
+      return (
+        <p className="error" role="alert">
+          {t('Could not load the plan: {error}', { error: detail.error.message })}
+        </p>
+      );
+    if (detail.data === null) return <p className="empty">{t('This plan is no longer there.')}</p>;
+    return <p className="empty loading">{t('Loading…')}</p>;
+  }
   return (
     <>
       {detail.error && (
@@ -361,7 +375,7 @@ function PlanEditor({
       <DraftEditor
         base={base}
         key={base.version}
-        latestVersion={latest?.version ?? base.version}
+        latestVersion={detail.data?.version ?? base.version}
         onAdopt={() => {
           // Read the cache at the moment of adopting, not the render's copy:
           // after a refetch the render's copy is the old one.
@@ -431,7 +445,18 @@ function DraftEditor({
       onSaved(version, drafted);
       return queryClient.invalidateQueries({ queryKey: ['bgb'] });
     },
+    // The list says that it is deleted, and offers it back.
+    onError: (error) => {
+      if (error instanceof PlanDeletedError) {
+        return queryClient.invalidateQueries({ queryKey: ['bgb'] });
+      }
+    },
   });
+  const deleted = plan.deletedAt !== null;
+  const forgetSave = save.reset;
+  useEffect(() => {
+    if (deleted) forgetSave();
+  }, [deleted, forgetSave]);
   const live = useMutation({
     mutationFn: () => makeLive(plan.planId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bgb'] }),
@@ -468,7 +493,9 @@ function DraftEditor({
   });
 
   return (
-    <>
+    // Saving starts the editor over from what was sent: an edit made meanwhile
+    // would look saved, and not be.
+    <div inert={save.isPending}>
       <p className="subtle">
         {plan.isLive
           ? t('Live — members are reading this plan.')
@@ -540,11 +567,19 @@ function DraftEditor({
       </div>
 
       <div className="hive-actions">
-        <button disabled={!unsaved || save.isPending} onClick={() => save.mutate()} type="button">
+        <button
+          disabled={!unsaved || save.isPending || deleted}
+          onClick={() => save.mutate()}
+          type="button"
+        >
           {save.isPending ? t('Saving…') : unsaved ? t('Save plan') : t('Saved')}
         </button>
         {!plan.isLive && (
-          <button disabled={live.isPending || unsaved} onClick={() => live.mutate()} type="button">
+          <button
+            disabled={live.isPending || unsaved || deleted}
+            onClick={() => live.mutate()}
+            type="button"
+          >
             {t('Make this the live plan')}
           </button>
         )}
@@ -558,7 +593,7 @@ function DraftEditor({
           {copied ? t('Copied') : t('Copy for chat')}
         </button>
         <button
-          disabled={remove.isPending}
+          disabled={remove.isPending || deleted}
           onClick={() => (confirming ? remove.mutate() : setConfirming(true))}
           type="button"
         >
@@ -630,6 +665,6 @@ function DraftEditor({
           {remove.error.message}
         </p>
       )}
-    </>
+    </div>
   );
 }

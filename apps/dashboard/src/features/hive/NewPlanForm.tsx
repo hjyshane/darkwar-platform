@@ -25,6 +25,7 @@ import { LayoutPicker } from './LayoutPicker';
 import { LayoutPreview } from './LayoutPreview';
 import {
   type Formation,
+  OPENS_A_PLAN,
   createFormation,
   deleteFormation,
   fetchTemplateTiles,
@@ -259,6 +260,7 @@ export function NewPlanForm({
   const baseCount = placed.tiles.filter(isMemberBase).length;
 
   const create = useMutation({
+    mutationKey: OPENS_A_PLAN,
     mutationFn: async (on: number) => {
       const formationId = await createFormation({
         name: name.trim() === '' ? suggested : name.trim(),

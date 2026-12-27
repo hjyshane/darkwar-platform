@@ -850,6 +850,7 @@ export const ko: Catalog = {
   'Live — members are reading this plan.': '공개 중 — 멤버들이 이 계획을 보고 있어요.',
   'Load the new version': '새 버전 불러오기',
   'Load their version': '상대방 버전 불러오기',
+  'If you save, yours replaces theirs.': '저장하면 상대방 버전이 내 버전으로 바뀌어요.',
   'Loading accounts…': '계정 불러오는 중…',
   'Loading buildings…': '건물 불러오는 중…',
   'Loading chips…': '칩 불러오는 중…',

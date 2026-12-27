@@ -857,6 +857,7 @@ export const vi: Catalog = {
   'Live — members are reading this plan.': 'Đang áp dụng — thành viên đang xem kế hoạch này.',
   'Load the new version': 'Tải phiên bản mới',
   'Load their version': 'Tải phiên bản của họ',
+  'If you save, yours replaces theirs.': 'Nếu bạn lưu, bản của bạn sẽ thay thế bản của họ.',
   'Loading accounts…': 'Đang tải tài khoản…',
   'Loading buildings…': 'Đang tải công trình…',
   'Loading chips…': 'Đang tải chip…',
