@@ -2522,6 +2522,17 @@ export const zh: Catalog = {
   'Link again': '重新连接',
   'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
     '这个角色已关联到一个账号。请用平常的方式登录该账号，并在账号页面打开“用游戏登录”。不是你的账号？请询问官员。',
+  'Add another character': '添加其他角色',
+  'Scan the QR in Dark War with another character of yours and it joins this account: its Gift Center key, daily rewards and alerts are then all here. It has to be on the roster of one of our alliances.':
+    '在 Dark War 中用你的另一个角色扫描二维码，它就会加入此账号：它的 Gift Center 密钥、每日奖励和提醒都会在这里。该角色必须在我们某个联盟的成员名单中。',
+  '{name} is already on this account.': '{name} 已在此账号中。',
+  'Added {name} to this account.': '已将 {name} 添加到此账号。',
+  'Another account already has this character. Ask an admin to move it here.':
+    '该角色已属于另一个账号。请管理员把它移到这里。',
+  'Only members of our alliances can add a character.': '只有我们联盟的成员才能添加角色。',
+  'This character is not on the roster of any of our alliances, so it cannot be added. If it joined just now, try again after the next roster update.':
+    '该角色不在我们任何联盟的名单中，因此无法添加。如果刚刚加入，请在名单下次更新后再试。',
+  'Adding the character failed: {problem}': '添加角色失败：{problem}',
   'Signing in with the game failed: {problem}': '用游戏登录失败：{problem}',
   'Show the login QR': '显示登录二维码',
   'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':

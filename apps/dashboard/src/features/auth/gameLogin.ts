@@ -18,6 +18,9 @@ export type GameAnswer =
   | { state: 'expired' }
   | { state: 'taken' }
   | { state: 'signed_in'; tokenHash: string; created: boolean }
+  /** Answers to 'add' (features/account/addSource.ts), never to 'poll'. */
+  | { state: 'added'; name: string; already: boolean }
+  | { state: 'not_added'; why: 'not_on_roster' | 'not_member' }
   | { state: 'failed'; problem: string };
 
 export interface GameSignedIn {
@@ -25,9 +28,9 @@ export interface GameSignedIn {
   created: boolean;
 }
 
-type Invoke = (body: Record<string, unknown>) => Promise<GameAnswer>;
+export type Invoke = (body: Record<string, unknown>) => Promise<GameAnswer>;
 
-async function invokeGameLogin(body: Record<string, unknown>): Promise<GameAnswer> {
+export async function invokeGameLogin(body: Record<string, unknown>): Promise<GameAnswer> {
   const { data, error } = await supabase.functions.invoke('game-login', { body });
   if (error) throw new Error(error.message);
   return data as GameAnswer;
@@ -42,6 +45,8 @@ export function readGameAnswer(answer: GameAnswer, t: Translate): SourcePoll<Gam
     case 'moved':
       return { state: 'moved', token: answer.token, store: answer.store };
     case 'expired':
+    case 'added':
+    case 'not_added':
       return { state: 'refused' };
     case 'taken':
       return {

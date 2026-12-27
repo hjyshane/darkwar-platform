@@ -2591,6 +2591,18 @@ export const vi: Catalog = {
   'Link again': 'Liên kết lại',
   'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
     'Nhân vật này đã được liên kết với một tài khoản. Hãy đăng nhập tài khoản đó như bình thường và bật "Đăng nhập bằng trò chơi" trên trang tài khoản. Không phải tài khoản của bạn? Hãy hỏi một sĩ quan.',
+  'Add another character': 'Thêm nhân vật khác',
+  'Scan the QR in Dark War with another character of yours and it joins this account: its Gift Center key, daily rewards and alerts are then all here. It has to be on the roster of one of our alliances.':
+    'Quét mã QR trong Dark War bằng một nhân vật khác của bạn để thêm vào tài khoản này: khóa Gift Center, phần thưởng hằng ngày và cảnh báo của nhân vật đó sẽ ở đây. Nhân vật phải có trong danh sách của một trong các liên minh của chúng ta.',
+  '{name} is already on this account.': '{name} đã có trong tài khoản này.',
+  'Added {name} to this account.': 'Đã thêm {name} vào tài khoản này.',
+  'Another account already has this character. Ask an admin to move it here.':
+    'Nhân vật này đã thuộc tài khoản khác. Hãy nhờ quản trị viên chuyển sang đây.',
+  'Only members of our alliances can add a character.':
+    'Chỉ thành viên các liên minh của chúng ta mới thêm được nhân vật.',
+  'This character is not on the roster of any of our alliances, so it cannot be added. If it joined just now, try again after the next roster update.':
+    'Nhân vật này không có trong danh sách của liên minh nào của chúng ta nên không thể thêm. Nếu vừa gia nhập, hãy thử lại sau lần cập nhật danh sách tiếp theo.',
+  'Adding the character failed: {problem}': 'Không thêm được nhân vật: {problem}',
   'Signing in with the game failed: {problem}':
     'Đăng nhập bằng trò chơi không thành công: {problem}',
   'Show the login QR': 'Hiện mã QR đăng nhập',

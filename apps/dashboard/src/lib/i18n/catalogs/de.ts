@@ -2616,6 +2616,18 @@ export const de: Catalog = {
   'Link again': 'Erneut verknüpfen',
   'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
     'Dieser Charakter ist bereits mit einem Konto verknüpft. Melde dich wie gewohnt bei diesem Konto an und schalte auf deiner Kontoseite „Mit dem Spiel anmelden“ ein. Nicht dein Konto? Frag einen Offizier.',
+  'Add another character': 'Weiteren Charakter hinzufügen',
+  'Scan the QR in Dark War with another character of yours and it joins this account: its Gift Center key, daily rewards and alerts are then all here. It has to be on the roster of one of our alliances.':
+    'Scanne den QR in Dark War mit einem weiteren deiner Charaktere, dann gehört er zu diesem Konto: Gift-Center-Schlüssel, tägliche Belohnungen und Warnungen sind dann alle hier. Er muss auf der Mitgliederliste einer unserer Allianzen stehen.',
+  '{name} is already on this account.': '{name} gehört bereits zu diesem Konto.',
+  'Added {name} to this account.': '{name} wurde diesem Konto hinzugefügt.',
+  'Another account already has this character. Ask an admin to move it here.':
+    'Dieser Charakter gehört bereits zu einem anderen Konto. Bitte einen Admin, ihn hierher zu verschieben.',
+  'Only members of our alliances can add a character.':
+    'Nur Mitglieder unserer Allianzen können einen Charakter hinzufügen.',
+  'This character is not on the roster of any of our alliances, so it cannot be added. If it joined just now, try again after the next roster update.':
+    'Dieser Charakter steht auf keiner Mitgliederliste unserer Allianzen und kann daher nicht hinzugefügt werden. Ist er gerade erst beigetreten, versuche es nach der nächsten Aktualisierung der Liste erneut.',
+  'Adding the character failed: {problem}': 'Charakter konnte nicht hinzugefügt werden: {problem}',
   'Signing in with the game failed: {problem}': 'Anmeldung mit dem Spiel fehlgeschlagen: {problem}',
   'Show the login QR': 'Anmelde-QR anzeigen',
   'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':

@@ -16,6 +16,7 @@ import { LeaveAllianceForm } from '../auth/LeaveAllianceForm';
 import { FavouritesBlock } from '../overview/FavouritesBlock';
 import { SavedPlans, useSavedPlans } from '../planner/SavedPlans';
 import { PlayerPage } from '../player/PlayerPage';
+import { AddCharacter } from './AddCharacter';
 import { EmailForm } from './EmailForm';
 import { GameSignInSetting } from './GameSignInSetting';
 import { GiftKeyForm } from './GiftKeyForm';
@@ -427,6 +428,17 @@ export function AccountPage() {
                   <PasswordForm />
                 </section>
               </>
+            )}
+
+            {/* Members only, as the database has it (0458); the characters
+                already here are in each list below. */}
+            {(session?.role === 'member' ||
+              session?.role === 'officer' ||
+              session?.role === 'admin') && (
+              <section aria-labelledby="add-character-heading">
+                <h2 id="add-character-heading">{t('Add another character')}</h2>
+                <AddCharacter />
+              </section>
             )}
 
             <section aria-labelledby="game-sign-in-heading">

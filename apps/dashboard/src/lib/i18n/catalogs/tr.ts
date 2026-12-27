@@ -2603,6 +2603,18 @@ export const tr: Catalog = {
   'Link again': 'Yeniden bağla',
   'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
     'Bu karakter zaten bir hesaba bağlı. O hesaba her zamanki gibi giriş yapın ve hesap sayfanızda "Oyunla giriş yap" seçeneğini açın. Hesap sizin değil mi? Bir subaya sorun.',
+  'Add another character': 'Başka bir karakter ekle',
+  'Scan the QR in Dark War with another character of yours and it joins this account: its Gift Center key, daily rewards and alerts are then all here. It has to be on the roster of one of our alliances.':
+    'QR kodunu Dark War’da başka bir karakterinle tara, bu hesaba katılsın: Gift Center anahtarı, günlük ödülleri ve uyarıları burada olur. İttifaklarımızdan birinin üye listesinde olması gerekir.',
+  '{name} is already on this account.': '{name} zaten bu hesapta.',
+  'Added {name} to this account.': '{name} bu hesaba eklendi.',
+  'Another account already has this character. Ask an admin to move it here.':
+    'Bu karakter zaten başka bir hesapta. Buraya taşıması için bir yöneticiye sor.',
+  'Only members of our alliances can add a character.':
+    'Yalnızca ittifaklarımızın üyeleri karakter ekleyebilir.',
+  'This character is not on the roster of any of our alliances, so it cannot be added. If it joined just now, try again after the next roster update.':
+    'Bu karakter hiçbir ittifakımızın listesinde olmadığı için eklenemez. Yeni katıldıysa bir sonraki liste güncellemesinden sonra tekrar dene.',
+  'Adding the character failed: {problem}': 'Karakter eklenemedi: {problem}',
   'Signing in with the game failed: {problem}': 'Oyunla giriş yapılamadı: {problem}',
   'Show the login QR': 'Giriş QR kodunu göster',
   'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':

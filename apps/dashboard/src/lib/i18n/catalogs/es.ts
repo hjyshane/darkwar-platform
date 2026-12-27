@@ -2620,6 +2620,18 @@ export const es: Catalog = {
   'Link again': 'Volver a vincular',
   'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
     'Este personaje ya está vinculado a una cuenta. Inicia sesión en ella como siempre y activa «Iniciar sesión con el juego» en la página de tu cuenta. ¿No es tu cuenta? Pregunta a un oficial.',
+  'Add another character': 'Añadir otro personaje',
+  'Scan the QR in Dark War with another character of yours and it joins this account: its Gift Center key, daily rewards and alerts are then all here. It has to be on the roster of one of our alliances.':
+    'Escanea el QR en Dark War con otro de tus personajes y se unirá a esta cuenta: su clave del Gift Center, sus recompensas diarias y sus alertas estarán aquí. Tiene que estar en la lista de miembros de una de nuestras alianzas.',
+  '{name} is already on this account.': '{name} ya está en esta cuenta.',
+  'Added {name} to this account.': '{name} se ha añadido a esta cuenta.',
+  'Another account already has this character. Ask an admin to move it here.':
+    'Otra cuenta ya tiene este personaje. Pide a un administrador que lo pase aquí.',
+  'Only members of our alliances can add a character.':
+    'Solo los miembros de nuestras alianzas pueden añadir un personaje.',
+  'This character is not on the roster of any of our alliances, so it cannot be added. If it joined just now, try again after the next roster update.':
+    'Este personaje no está en la lista de ninguna de nuestras alianzas, así que no se puede añadir. Si acaba de unirse, inténtalo de nuevo tras la próxima actualización de la lista.',
+  'Adding the character failed: {problem}': 'No se pudo añadir el personaje: {problem}',
   'Signing in with the game failed: {problem}': 'No se pudo iniciar sesión con el juego: {problem}',
   'Show the login QR': 'Mostrar el QR de inicio de sesión',
   'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':

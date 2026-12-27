@@ -2578,6 +2578,18 @@ export const ko: Catalog = {
   'Link again': '다시 연결',
   'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
     '이 캐릭터는 이미 다른 계정에 연결돼 있어요. 평소 방법으로 그 계정에 로그인한 뒤 계정 페이지에서 "게임으로 로그인"을 켜세요. 내 계정이 아니면 오피서에게 문의하세요.',
+  'Add another character': '캐릭터 추가',
+  'Scan the QR in Dark War with another character of yours and it joins this account: its Gift Center key, daily rewards and alerts are then all here. It has to be on the roster of one of our alliances.':
+    '내 다른 캐릭터로 Dark War에서 QR을 스캔하면 이 계정에 들어와요. Gift Center 키, 일일 보상, 알림을 모두 여기서 관리할 수 있어요. 우리 연맹 중 하나의 명단에 있는 캐릭터여야 해요.',
+  '{name} is already on this account.': '{name}은(는) 이미 이 계정에 있어요.',
+  'Added {name} to this account.': '{name}을(를) 이 계정에 추가했어요.',
+  'Another account already has this character. Ask an admin to move it here.':
+    '이 캐릭터는 이미 다른 계정에 있어요. 관리자에게 옮겨 달라고 하세요.',
+  'Only members of our alliances can add a character.':
+    '우리 연맹 멤버만 캐릭터를 추가할 수 있어요.',
+  'This character is not on the roster of any of our alliances, so it cannot be added. If it joined just now, try again after the next roster update.':
+    '이 캐릭터는 우리 연맹 명단에 없어서 추가할 수 없어요. 방금 가입했다면 다음 명단 업데이트 뒤에 다시 해 보세요.',
+  'Adding the character failed: {problem}': '캐릭터를 추가하지 못했어요: {problem}',
   'Signing in with the game failed: {problem}': '게임으로 로그인하지 못했어요: {problem}',
   'Show the login QR': '로그인 QR 보기',
   'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':

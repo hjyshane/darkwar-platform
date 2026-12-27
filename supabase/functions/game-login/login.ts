@@ -6,7 +6,9 @@
 //            database says where the character signs in (game_login_resolve),
 //            an account is made when there is none, and a one-time sign-in
 //            (a magic-link token hash, never sent anywhere) goes back to the
-//            browser, which trades it for a session.
+//            browser, which trades it for a session;
+//   add    - the same wait for somebody already signed in (0458): the scanned
+//            character joins their account, and nobody is signed in.
 
 import { type Store, pollQrLogin, requestQrToken } from './store.ts';
 
@@ -60,6 +62,9 @@ export type Answer =
   /** Linked to an account that has not turned game sign-in on. */
   | { state: 'taken' }
   | { state: 'signed_in'; tokenHash: string; created: boolean }
+  /** Joined to the account that asked; `already` when it was there before. */
+  | { state: 'added'; name: string; already: boolean }
+  | { state: 'not_added'; why: 'not_on_roster' | 'not_member' }
   | { state: 'failed'; problem: string };
 
 function problem(e: unknown): string {
@@ -90,7 +95,13 @@ export async function start(store: Store, deps: Deps, source: string | null): Pr
   return { state: 'started', token, store };
 }
 
-export async function poll(token: string, deps: Deps): Promise<Answer> {
+/** `addTo` is the account a scanned character joins, as index.ts verified it;
+ * without one the scan signs in. */
+export async function poll(
+  token: string,
+  deps: Deps,
+  addTo: string | null = null,
+): Promise<Answer> {
   const ticket = await deps.rpc('game_login_ticket', { p_token: token });
   if (ticket.error) return { state: 'failed', problem: ticket.error.message };
   const store = ticket.data;
@@ -122,7 +133,39 @@ export async function poll(token: string, deps: Deps): Promise<Answer> {
         : { state: 'failed', problem: 'the store answered something this page cannot read' };
     }
     case 'linked':
-      return signIn(token, store, answer, deps);
+      return addTo === null
+        ? signIn(token, store, answer, deps)
+        : addCharacter(token, addTo, answer, deps);
+  }
+}
+
+async function addCharacter(
+  token: string,
+  userId: string,
+  scan: { uid: number; key: string; name: string },
+  deps: Deps,
+): Promise<Answer> {
+  const added = await deps.rpc('game_login_add', {
+    p_token: token,
+    p_game_uid: scan.uid,
+    p_key: scan.key,
+    p_user_id: userId,
+  });
+  if (added.error) return { state: 'failed', problem: added.error.message };
+  const row = (Array.isArray(added.data) ? added.data[0] : added.data) as
+    | { outcome?: string; name?: string | null }
+    | undefined;
+  switch (row?.outcome) {
+    case 'added':
+    case 'already':
+      return { state: 'added', name: row.name || scan.name, already: row.outcome === 'already' };
+    case 'taken':
+      return { state: 'taken' };
+    case 'not_on_roster':
+    case 'not_member':
+      return { state: 'not_added', why: row.outcome };
+    default:
+      return { state: 'expired' };
   }
 }
 
