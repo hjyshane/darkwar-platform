@@ -868,6 +868,16 @@ export const es: Catalog = {
   'Load the new version': 'Cargar la nueva versión',
   'Load their version': 'Cargar su versión',
   'If you save, yours replaces theirs.': 'Si guardas, la tuya sustituye a la suya.',
+  'You started this post in {home}, but you are now viewing {alliance}. Choose where it goes before you save it; your text is still here.':
+    'Empezaste esta publicación en {home}, pero ahora estás viendo {alliance}. Elige dónde va antes de guardarla; tu texto sigue aquí.',
+  'Moving it clears its category and Discord channels.':
+    'Al moverla se borran su categoría y sus canales de Discord.',
+  'Go back to {alliance}': 'Volver a {alliance}',
+  'Move it to {alliance}': 'Mover a {alliance}',
+  'another alliance': 'otra alianza',
+  'Your squads were changed on another device while you were editing them. If you save, what is here replaces that.':
+    'Tus escuadrones se cambiaron en otro dispositivo mientras los editabas. Si guardas, lo que hay aquí sustituye a eso.',
+  'Load the saved squads': 'Cargar los escuadrones guardados',
   'Loading accounts…': 'Cargando cuentas…',
   'Loading buildings…': 'Cargando edificios…',
   'Loading chips…': 'Cargando chips…',

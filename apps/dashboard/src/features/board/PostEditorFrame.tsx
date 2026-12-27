@@ -27,6 +27,8 @@ export function PostEditorFrame({
   main,
   side,
   actions,
+  notice,
+  sideLocked = false,
   onShortcutSave,
 }: {
   heading: string;
@@ -41,6 +43,10 @@ export function PostEditorFrame({
   main: ReactNode;
   side: ReactNode;
   actions: ReactNode;
+  /** What the writer has to know before going on, over the form. */
+  notice?: ReactNode;
+  /** Take no edits to how the post is filed. */
+  sideLocked?: boolean;
   /** Ctrl/⌘ S. Saves without changing whether the post is live: a draft stays
    * a draft and a published post keeps its date. Never publishes. */
   onShortcutSave: () => void;
@@ -61,6 +67,7 @@ export function PostEditorFrame({
           {state === 'published' ? t('Published') : t('Draft')}
         </span>
       </header>
+      {notice}
       <form
         className="post-editor"
         onKeyDown={(event) => {
@@ -72,7 +79,9 @@ export function PostEditorFrame({
         onSubmit={(event) => event.preventDefault()}
       >
         <div className="post-editor-main">{main}</div>
-        <aside className="post-editor-side">{side}</aside>
+        <aside className="post-editor-side" inert={sideLocked}>
+          {side}
+        </aside>
         <div className="post-editor-bar">
           <p aria-live="polite" className="post-editor-status">
             {error !== null ? (
