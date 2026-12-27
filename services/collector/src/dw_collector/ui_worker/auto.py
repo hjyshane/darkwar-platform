@@ -33,12 +33,13 @@ from dw_collector.ui_worker import (
     errands,
     packets,
     radar,
+    research,
     season,
     shelter,
     training,
     workshop,
 )
-from dw_collector.ui_worker.account_state import CAMPS, HERO_GEAR, AccountState
+from dw_collector.ui_worker.account_state import CAMPS, HERO_GEAR, RESEARCH, AccountState
 from dw_collector.ui_worker.accounts import Account, Squad
 from dw_collector.ui_worker.adb import AdbError
 from dw_collector.ui_worker.chores import (
@@ -159,6 +160,7 @@ BAGS_A_RALLY = 2
 A_CAMP = 50.0
 ONCE_MORE = "shooter_again"
 CAMPS_AGAIN = 3 * 3600.0
+RESEARCH_AGAIN = 3 * 3600.0
 TASKS_AGAIN = 3 * 3600.0
 #: Before `_tomorrow`: 35 minutes before the reset, clear of the hourly map scan.
 TASKS_LAST = 40 * 60.0
@@ -246,8 +248,12 @@ def to_map(screen: ChoreScreen) -> None:
     """The map with its icons. Zoomed far out it has the shelter button and no
     icon, as a scan cut short leaves it, and every look for one would then say
     there is nothing to do (2026-12-23). Coming back from the shelter zooms in.
+    A drawer that a routine was stopped at stays open and hides icons as well.
     """
     frame = screen.frame()
+    if screen.sees(frame, research.DRAWER_UP):
+        research.shut_drawer(screen)
+        frame = screen.frame()
     if all(screen.sees(frame, x) for x in (ON_MAP, MAGNIFIER)) and not any(
         screen.sees(frame, x) for x in CLOSE_BUTTONS
     ):
@@ -841,6 +847,15 @@ def camp_training(turn: Turn) -> Done:
     return Done(f"started {', '.join(started) or 'none, all train'}", min(wait, CAMPS_AGAIN))
 
 
+def research_claim(turn: Turn) -> Done:
+    """Take in the research that is finished; what comes next is the owner's choice."""
+    took = research.claim(turn.screen)
+    # Known from the login, as for the camps.
+    ends = [q.ends for q in turn.state.queues if q.kind == RESEARCH and q.ends > turn.now]
+    wait = min(((e - turn.now).total_seconds() + 60 for e in ends), default=RESEARCH_AGAIN)
+    return Done(f"took in {took}" if took else "none is finished", min(wait, RESEARCH_AGAIN))
+
+
 def _tomorrow(now: datetime) -> float:
     """Seconds to a little after the next reset."""
     return (day_start(now) + timedelta(days=1, minutes=5) - now).total_seconds()
@@ -979,6 +994,7 @@ ROUTINES: dict[str, Routine] = {
     "shadow_calls_dispatch": shadow_calls,
     "unit_training_chests": unit_training_chests,
     "camp_training": camp_training,
+    "research_claim": research_claim,
     # These drive the shelter's camera, about a minute each, so they come last.
     "warehouse_gift_claim": warehouse_gift,
     "radio_recruit": radio_recruit,
