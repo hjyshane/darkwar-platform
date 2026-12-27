@@ -871,6 +871,7 @@ export const it: Catalog = {
   'Live — members are reading this plan.': 'Attivo: i membri stanno leggendo questo piano.',
   'Load the new version': 'Carica la nuova versione',
   'Load their version': 'Carica la loro versione',
+  'If you save, yours replaces theirs.': 'Se salvi, la tua sostituisce la loro.',
   'Loading accounts…': 'Caricamento account…',
   'Loading buildings…': 'Caricamento edifici…',
   'Loading chips…': 'Caricamento chip…',

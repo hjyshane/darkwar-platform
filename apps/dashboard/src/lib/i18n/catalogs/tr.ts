@@ -860,6 +860,7 @@ export const tr: Catalog = {
   'Live — members are reading this plan.': 'Canlı — üyeler bu planı okuyor.',
   'Load the new version': 'Yeni sürümü yükle',
   'Load their version': 'Onların sürümünü yükle',
+  'If you save, yours replaces theirs.': 'Kaydedersen seninki onlarınkinin yerine geçer.',
   'Loading accounts…': 'Hesaplar yükleniyor…',
   'Loading buildings…': 'Binalar yükleniyor…',
   'Loading chips…': 'Çipler yükleniyor…',

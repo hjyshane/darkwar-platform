@@ -13,6 +13,7 @@ const mock = vi.hoisted(() => ({
   deletePlan: vi.fn(),
   createPlan: vi.fn(),
   restorePlan: vi.fn(),
+  savePlan: vi.fn(),
 }));
 
 vi.mock('../../lib/useSession', () => ({
@@ -41,6 +42,7 @@ vi.mock('./data', async (original) => {
     createPlan: mock.createPlan,
     restorePlan: mock.restorePlan,
     deletePlan: mock.deletePlan,
+    savePlan: mock.savePlan,
   };
 });
 
@@ -66,6 +68,7 @@ beforeEach(() => {
   mock.detailError = null;
   mock.deletePlan.mockReset().mockResolvedValue(undefined);
   mock.plansError = null;
+  mock.savePlan.mockReset().mockResolvedValue(4);
   mock.createPlan.mockReset().mockResolvedValue('plan-4');
   mock.restorePlan.mockReset().mockResolvedValue(undefined);
 });
@@ -226,4 +229,93 @@ it('stays on the plan opened after a delete when another one is made live', asyn
   again();
   expect(picker().value).toBe('plan-2');
   expect(leavingAsks()).toBe(true);
+});
+
+/** Whether the plan on screen can be edited at the moment. */
+const locked = () =>
+  screen.getByRole('button', { name: 'Add a team', hidden: true }).closest('[inert]') !== null;
+
+it('keeps the edits when somebody else deletes the plan, and saves them once it is back', async () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  const { again } = show();
+  fireEvent.click(await screen.findByRole('button', { name: 'Add a team' }));
+  mock.plans = [{ ...plan, isLive: false, deletedAt: '2026-12-26T00:00:00Z' }, spare];
+  mock.detail = null;
+  again();
+
+  expect(picker().value).toBe('plan-1');
+  expect(leavingAsks()).toBe(true);
+  expect(screen.getByText(/Nothing on it can be saved until it is restored/)).toBeTruthy();
+  const save = () => screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
+  expect(save().disabled).toBe(true);
+  expect((screen.getByRole('button', { name: 'Delete plan' }) as HTMLButtonElement).disabled).toBe(
+    true,
+  );
+
+  // It comes back under the draft, so nothing is dropped and nothing asks.
+  mock.restorePlan.mockImplementation(async () => {
+    mock.plans = [{ ...plan, isLive: false }, spare];
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Restore it' }));
+  await settle();
+  again();
+  expect(mock.restorePlan.mock.calls[0]?.[0]).toBe('plan-1');
+  expect(confirm).not.toHaveBeenCalled();
+  expect(screen.queryByText(/Nothing on it can be saved/)).toBeNull();
+  expect(leavingAsks()).toBe(true);
+  expect(save().disabled).toBe(false);
+});
+
+it('moves on from a plan deleted here, though the list still has it for a moment', async () => {
+  const { again } = show();
+  fireEvent.click(await screen.findByRole('button', { name: 'Delete plan' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+  await settle();
+  expect(picker().value).toBe('plan-2');
+  mock.plans = [{ ...plan, isLive: false, deletedAt: '2026-12-26T00:00:00Z' }, spare];
+  again();
+  expect(picker().value).toBe('plan-2');
+  expect(screen.queryByText(/Nothing on it can be saved/)).toBeNull();
+});
+
+it.each([
+  ['Start a new plan', mock.createPlan],
+  ['Restore', mock.restorePlan],
+  ['Save', mock.savePlan],
+] as const)(
+  'takes no edits while "%s" is on its way, which would lose them',
+  async (name, write) => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    let fail: (error: Error) => void = () => undefined;
+    write.mockImplementation(
+      () =>
+        new Promise((_, reject) => {
+          fail = reject;
+        }),
+    );
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a team' }));
+    // A team needs a server to be saved; it is given the alliance's own.
+    expect(locked()).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name }));
+    await settle();
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(locked()).toBe(true);
+    await act(async () => fail(new Error('offline')));
+    await settle();
+    expect(locked()).toBe(false);
+    expect(leavingAsks()).toBe(true);
+  },
+);
+
+it('says a failed restore beside the plan it was for', async () => {
+  mock.restorePlan.mockRejectedValue(new Error('offline'));
+  const { again } = show();
+  fireEvent.click(await screen.findByRole('button', { name: 'Restore' }));
+  await screen.findByText('offline');
+  mock.plans = [{ ...plan, isLive: false, deletedAt: '2026-12-26T00:00:00Z' }, spare, old];
+  again();
+  const notice = screen.getByText(/Nothing on it can be saved/).closest('[role="alert"]');
+  expect(notice?.textContent).not.toContain('offline');
+  expect(screen.getByText('offline')).toBeTruthy();
 });

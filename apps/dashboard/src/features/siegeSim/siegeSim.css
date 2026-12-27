@@ -325,3 +325,14 @@
 .siege-power {
   text-align: right;
 }
+
+/* The open tab, with the page's own gap between its panels, and like the page
+ * no wider than the screen: its tables scroll by themselves. */
+.siege-work {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.siege-work > * {
+  min-width: 0;
+}

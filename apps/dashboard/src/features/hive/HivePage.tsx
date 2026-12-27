@@ -1,5 +1,5 @@
 import type { Coordinate } from '@dw/ui';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { StatTile } from '../../components/StatTile';
 import { Select } from '../../components/ui/Select';
@@ -39,6 +39,7 @@ import {
 import {
   type BoardSlot,
   type Formation,
+  OPENS_A_PLAN,
   deleteFormation,
   handoutList,
   makeActive,
@@ -134,6 +135,7 @@ export function HivePage() {
   // plans out, and an empty refetch would wipe the draft drawn on it.
   const board = useBoard(formation?.formationId ?? null, deletedUnderUs);
   const members = useAssignableMembers();
+  const opening = useIsMutating({ mutationKey: OPENS_A_PLAN }) > 0;
   // Each member's in-game rank, for colouring the picture by rank. From the
   // roster (one row per member), joined here rather than onto the board view:
   // the board is the plan and its rows are written by the save; a rank is a
@@ -387,7 +389,7 @@ export function HivePage() {
       {/* Only on a board that was read. Opened empty after a failed read, a save
           would have written that emptiness over the real plan. */}
       {mayPlan && formation !== null && board.data !== undefined && (
-        <div hidden={creating || tab === 'plan'}>
+        <div hidden={creating || tab === 'plan'} inert={opening}>
           <FormationEditor
             formation={formation}
             key={formation.formationId}

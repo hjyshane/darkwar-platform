@@ -9,12 +9,13 @@ import { dateFormat } from '../../lib/dateFormat';
 import { rich, useLanguage, useT } from '../../lib/i18n';
 import { readZone } from '../../lib/timezone';
 import { mayDropEdits } from '../../lib/useLeaveGuard';
-import { type Formation, restoreFormation } from './hiveFormations';
+import { type Formation, OPENS_A_PLAN, restoreFormation } from './hiveFormations';
 import { KEEP_DELETED_DAYS, keptUntil, whenText } from './hiveSafety';
 
 function useRestore(onRestored: (formation: Formation) => void) {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: OPENS_A_PLAN,
     mutationFn: (formation: Formation) => restoreFormation(formation.formationId),
     onSuccess: (_, formation) => {
       onRestored(formation);

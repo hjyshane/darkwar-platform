@@ -269,3 +269,36 @@ it('says that a delete takes the unsaved draft too', async () => {
   await askDelete();
   expect(screen.getByText('Your unsaved edits will be lost.')).toBeTruthy();
 });
+
+it.each(['create', 'restore'] as const)(
+  'takes no edits while a %s is on its way, which would lose them',
+  async (what) => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const write = what === 'create' ? mock.createFormation : mock.restoreFormation;
+    let fail: (error: Error) => void = () => undefined;
+    write.mockImplementation(
+      () =>
+        new Promise((_, reject) => {
+          fail = reject;
+        }),
+    );
+    await open();
+    emptyTiles();
+    const button = save();
+    const locked = () => button.closest('[inert]') !== null;
+    expect(locked()).toBe(false);
+    if (what === 'create') {
+      await go('#/hive/new');
+      fireEvent.click(await screen.findByRole('button', { name: 'Nothing' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Create on server 580' }));
+    } else {
+      fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
+    }
+    await settle();
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(locked()).toBe(true);
+    await act(async () => fail(new Error('offline')));
+    await settle();
+    expect(locked()).toBe(false);
+  },
+);
