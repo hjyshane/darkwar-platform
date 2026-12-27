@@ -208,7 +208,7 @@ export function gameLoginLink(token: string, back: string): string {
   return `darkwarapp://login?token=${encodeURIComponent(token)}&url=${encodeURIComponent(back)}`;
 }
 
-const RESUME_KEYS = ['qr', 'qrstore'] as const;
+const RESUME_KEYS = ['qr', 'qrstore', 'qrfor'] as const;
 
 function hashParts(href: string): { url: URL; path: string; params: URLSearchParams } | null {
   let url: URL;
@@ -228,22 +228,25 @@ function withHashParams(url: URL, path: string, params: URLSearchParams): string
 }
 
 /** This page's address with the token being waited for, so the page the game
- * opens again can carry on with it. */
-export function withResume(href: string, token: string, store: Store): string {
+ * opens again can carry on with it. `purpose` names the QR that was waiting, on a
+ * page with more than one (0458). */
+export function withResume(href: string, token: string, store: Store, purpose?: string): string {
   const parts = hashParts(href);
   if (parts === null) return href;
   parts.params.set('qr', token);
   parts.params.set('qrstore', store);
+  if (purpose !== undefined) parts.params.set('qrfor', purpose);
   return withHashParams(parts.url, parts.path, parts.params);
 }
 
 /** The token an address asks this page to carry on with, if any. */
-export function readResume(href: string): { token: string; store: Store } | null {
+export function readResume(href: string): { token: string; store: Store; purpose?: string } | null {
   const parts = hashParts(href);
   const token = parts?.params.get('qr')?.trim() ?? '';
   if (!UUID.test(token)) return null;
   const store = parts?.params.get('qrstore') === 'vn' ? 'vn' : 'global';
-  return { token: token.toLowerCase(), store };
+  const purpose = parts?.params.get('qrfor') ?? undefined;
+  return { token: token.toLowerCase(), store, ...(purpose !== undefined && { purpose }) };
 }
 
 /** The address without the carry-on token: once picked up, a reload must not

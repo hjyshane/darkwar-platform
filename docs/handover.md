@@ -75,7 +75,7 @@
 | 시간 트리거가 죽은 작업을 되살림 | 11-19: 등록·`NextRunTime`까지 확인. 실제로 죽은 작업을 살린 적은 아직 없음 | `register-tasks.ps1` |
 | 기존 스와이프 스윕(`dw-ui-worker sweep`)의 줌 | 11-18: BlueStacks 터치가 프로토콜 B라 `zoom.py` 핀치 무효 | `traps.md` |
 | 아이폰(iOS) 클라이언트의 APS zstd 키 | 모름. Android APK에서만 뽑았다. 맥 `.env`에 `DW_APS_ZSTD_KEY_FILE`이 없으면 그 체인은 압축 응답을 버린다 | `C:\DW_data\aps\README.md` |
-| 게임 로그인 Edge Function(`game-login`) | 12-04: 단위 테스트·pgTAP 365만, 배포는 됨. 실제 스토어·Auth로 미실행(자리표시자 주소는 Auth가 형식만 봄 — 소스 확인) | `runbooks/game-sign-in.md` |
+| 게임 로그인 Edge Function(`game-login`) | 배포됨, 실제 로그인에 쓰이는 중. **0458 「캐릭터 추가」와 일일 실행의 만료 표시는 미확인**: 머지 뒤 `db push` → 함수 재배포 → 부캐로 스캔 한 번 | `runbooks/game-sign-in.md` |
 | 쉴드 알림: 웹훅 **사용자** 멘션 푸시, `linkIdentity` 왕복, 지도 쉴드 값의 신선도 | 12-04: 계정 페이지는 실데이터로 뜸(주인 캐릭터 "쉴드 8 Dec 20:07까지 · 11분 전 확인", Discord 연결 표시 — 주인 스크린샷). 테스트 보내기·실제 알림은 아직 | `runbooks/shield-alerts.md` |
 
 ## 4. 문서가 서로 어긋난 곳

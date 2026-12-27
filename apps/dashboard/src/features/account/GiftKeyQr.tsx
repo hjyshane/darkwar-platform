@@ -21,10 +21,16 @@ function onPhone(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
 }
 
-/** Back from the game: the address carries the token being waited for. */
-function resumedView(): View {
-  if (typeof window === 'undefined') return { phase: 'idle' };
+/** The token the address asks this QR, and not another on the page, to carry on with. */
+function resumeFor(purpose: string | undefined) {
+  if (typeof window === 'undefined') return null;
   const resume = readResume(window.location.href);
+  return resume !== null && resume.purpose === purpose ? resume : null;
+}
+
+/** Back from the game: the address carries the token being waited for. */
+function resumedView(purpose: string | undefined): View {
+  const resume = resumeFor(purpose);
   if (resume === null) return { phase: 'idle' };
   return {
     phase: 'showing',
@@ -90,6 +96,9 @@ interface StoreQrProps<T> {
   startLabel: string;
   /** Said above the QR, before the warning. */
   intro?: ReactNode;
+  /** Names this QR where the page has another, so coming back from the game on a
+   * phone carries on with the right one. */
+  purpose?: string;
 }
 
 type View =
@@ -135,16 +144,16 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
 }
 
 /** The store's login QR, shown until the game scans it, from any source. */
-export function StoreQr<T>({ source, onDone, startLabel, intro }: StoreQrProps<T>) {
+export function StoreQr<T>({ source, onDone, startLabel, intro, purpose }: StoreQrProps<T>) {
   const t = useT();
-  const [view, setView] = useState<View>(resumedView);
+  const [view, setView] = useState<View>(() => resumedView(purpose));
   const [now, setNow] = useState(() => Date.now());
   // Picked up once: take the token out of the address so a reload does not.
   useEffect(() => {
-    if (readResume(window.location.href) !== null) {
+    if (resumeFor(purpose) !== null) {
       window.history.replaceState(null, '', withoutResume(window.location.href));
     }
-  }, []);
+  }, [purpose]);
   // An account from the VN build scans the VN store's QR (0361).
   const [store, setStore] = useState<Store>('global');
   // The latest callback, without restarting the poll whenever the parent renders.
@@ -274,7 +283,7 @@ export function StoreQr<T>({ source, onDone, startLabel, intro }: StoreQrProps<T
                   className="button"
                   href={gameLoginLink(
                     view.token,
-                    withResume(window.location.href, view.token, view.store),
+                    withResume(window.location.href, view.token, view.store, purpose),
                   )}
                 >
                   {t('Open in Dark War on this phone')}

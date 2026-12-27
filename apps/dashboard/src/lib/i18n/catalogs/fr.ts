@@ -2634,6 +2634,18 @@ export const fr: Catalog = {
   'Link again': 'Relier à nouveau',
   'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.':
     "Ce personnage est déjà lié à un compte. Connectez-vous à ce compte comme d'habitude et activez « Se connecter avec le jeu » sur la page de votre compte. Ce n'est pas votre compte ? Demandez à un officier.",
+  'Add another character': 'Ajouter un autre personnage',
+  'Scan the QR in Dark War with another character of yours and it joins this account: its Gift Center key, daily rewards and alerts are then all here. It has to be on the roster of one of our alliances.':
+    'Scannez le QR dans Dark War avec un autre de vos personnages et il rejoint ce compte : sa clé Gift Center, ses récompenses quotidiennes et ses alertes sont alors toutes ici. Il doit figurer dans la liste des membres de l’une de nos alliances.',
+  '{name} is already on this account.': '{name} est déjà sur ce compte.',
+  'Added {name} to this account.': '{name} a été ajouté à ce compte.',
+  'Another account already has this character. Ask an admin to move it here.':
+    'Un autre compte a déjà ce personnage. Demandez à un administrateur de le déplacer ici.',
+  'Only members of our alliances can add a character.':
+    'Seuls les membres de nos alliances peuvent ajouter un personnage.',
+  'This character is not on the roster of any of our alliances, so it cannot be added. If it joined just now, try again after the next roster update.':
+    'Ce personnage ne figure dans la liste d’aucune de nos alliances, il ne peut donc pas être ajouté. S’il vient de rejoindre, réessayez après la prochaine mise à jour de la liste.',
+  'Adding the character failed: {problem}': 'L’ajout du personnage a échoué : {problem}',
   'Signing in with the game failed: {problem}': 'La connexion avec le jeu a échoué : {problem}',
   'Show the login QR': 'Afficher le QR de connexion',
   'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':

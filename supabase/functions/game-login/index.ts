@@ -6,13 +6,16 @@
 //   POST { action: 'start', store: 'global' | 'vn' }  -> { state: 'started', token, store }
 //   POST { action: 'poll', token }                    -> waiting | moved | expired | taken
 //                                                       | signed_in { tokenHash } | failed
+//   POST { action: 'add', token }, signed in          -> as poll, but the character joins
+//                                                       the caller's account (0458):
+//                                                       added { name } | not_added { why }
 //
 // The browser trades `tokenHash` for a session with auth.verifyOtp. Accounts made
 // here have a placeholder address (game-<uid>@game.cbfw.us, or the optional
 // GAME_LOGIN_EMAIL_DOMAIN) that is never written to: no mail is sent for them,
 // and they sign in with the game. Auth checks only its format (login.ts).
 //
-// Deploy (owner's step, after `supabase db push` has applied 0453):
+// Deploy (owner's step, after `supabase db push` has applied 0458):
 //   supabase functions deploy game-login
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { type Deps, placeholderEmail, poll, start } from './login.ts';
@@ -115,5 +118,15 @@ Deno.serve(async (req) => {
   if (body?.action === 'poll' && isUuid(body.token)) {
     return json(200, await poll(body.token.toLowerCase(), deps));
   }
-  return json(400, { state: 'failed', problem: 'ask to start or to poll' });
+  if (body?.action === 'add' && isUuid(body.token)) {
+    // The gateway checks no JWT here, so Auth is asked whose session this is. The
+    // account is never taken from the body.
+    const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+    const { data, error } = await admin.auth.getUser(jwt);
+    if (error || !data.user) {
+      return json(200, { state: 'failed', problem: 'sign in first' });
+    }
+    return json(200, await poll(body.token.toLowerCase(), deps, data.user.id));
+  }
+  return json(400, { state: 'failed', problem: 'ask to start, to poll or to add' });
 });

@@ -241,6 +241,45 @@ describe('poll', () => {
   });
 });
 
+describe('add', () => {
+  const scanned = () => answer({ code: 0, result: { token: String(UID), name: 'Duck' } });
+  const adding = (outcome: string, name: string | null = 'Duck Two') =>
+    fake({
+      store: scanned,
+      rpc: {
+        game_login_ticket: { data: 'global' },
+        game_login_add: { data: [{ outcome, name }] },
+      },
+    });
+
+  it('joins the scanned character to the account that asked, and signs nobody in', async () => {
+    const f = adding('added');
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps, 'old-user'), {
+      state: 'added',
+      name: 'Duck Two',
+      already: false,
+    });
+    assert.ok(
+      f.calls.includes(
+        `rpc game_login_add {"p_token":"${SAMPLE_QR}","p_game_uid":${UID},"p_key":"${SAMPLE_QR}","p_user_id":"old-user"}`,
+      ),
+    );
+    assert.equal(
+      f.calls.some((c) => c.includes('game_login_resolve') || c.startsWith('create')),
+      false,
+    );
+  });
+
+  it('passes on what the database decided', async () => {
+    const outcome = async (o: string) => poll(SAMPLE_QR, adding(o, null).deps, 'old-user');
+    assert.deepEqual(await outcome('already'), { state: 'added', name: 'Duck', already: true });
+    assert.deepEqual(await outcome('taken'), { state: 'taken' });
+    assert.deepEqual(await outcome('not_on_roster'), { state: 'not_added', why: 'not_on_roster' });
+    assert.deepEqual(await outcome('not_member'), { state: 'not_added', why: 'not_member' });
+    assert.deepEqual(await outcome('expired'), { state: 'expired' });
+  });
+});
+
 describe('placeholder address', () => {
   it('passes the only check Supabase Auth makes, for the longest game UID', () => {
     const email = placeholderEmail(9_007_199_254_740_991);
