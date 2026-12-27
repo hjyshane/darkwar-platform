@@ -851,6 +851,16 @@ export const ko: Catalog = {
   'Load the new version': '새 버전 불러오기',
   'Load their version': '상대방 버전 불러오기',
   'If you save, yours replaces theirs.': '저장하면 상대방 버전이 내 버전으로 바뀌어요.',
+  'You started this post in {home}, but you are now viewing {alliance}. Choose where it goes before you save it; your text is still here.':
+    '이 글은 {home}에서 쓰기 시작했는데 지금은 {alliance}을(를) 보고 있어요. 저장하기 전에 어디에 올릴지 골라 주세요. 쓴 내용은 그대로 있어요.',
+  'Moving it clears its category and Discord channels.':
+    '옮기면 카테고리와 Discord 채널 선택이 지워져요.',
+  'Go back to {alliance}': '{alliance}(으)로 돌아가기',
+  'Move it to {alliance}': '{alliance}(으)로 옮기기',
+  'another alliance': '다른 연맹',
+  'Your squads were changed on another device while you were editing them. If you save, what is here replaces that.':
+    '편집하는 동안 다른 기기에서 내 부대가 바뀌었어요. 저장하면 여기 있는 내용으로 바뀌어요.',
+  'Load the saved squads': '저장된 부대 불러오기',
   'Loading accounts…': '계정 불러오는 중…',
   'Loading buildings…': '건물 불러오는 중…',
   'Loading chips…': '칩 불러오는 중…',

@@ -858,6 +858,16 @@ export const vi: Catalog = {
   'Load the new version': 'Tải phiên bản mới',
   'Load their version': 'Tải phiên bản của họ',
   'If you save, yours replaces theirs.': 'Nếu bạn lưu, bản của bạn sẽ thay thế bản của họ.',
+  'You started this post in {home}, but you are now viewing {alliance}. Choose where it goes before you save it; your text is still here.':
+    'Bạn bắt đầu bài này ở {home}, nhưng hiện đang xem {alliance}. Hãy chọn nơi đăng trước khi lưu; nội dung của bạn vẫn còn đây.',
+  'Moving it clears its category and Discord channels.':
+    'Chuyển đi sẽ xóa danh mục và các kênh Discord đã chọn.',
+  'Go back to {alliance}': 'Quay lại {alliance}',
+  'Move it to {alliance}': 'Chuyển sang {alliance}',
+  'another alliance': 'liên minh khác',
+  'Your squads were changed on another device while you were editing them. If you save, what is here replaces that.':
+    'Đội của bạn đã được thay đổi trên thiết bị khác trong lúc bạn đang sửa. Nếu bạn lưu, nội dung ở đây sẽ thay thế nó.',
+  'Load the saved squads': 'Tải đội đã lưu',
   'Loading accounts…': 'Đang tải tài khoản…',
   'Loading buildings…': 'Đang tải công trình…',
   'Loading chips…': 'Đang tải chip…',

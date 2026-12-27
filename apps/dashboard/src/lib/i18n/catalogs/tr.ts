@@ -861,6 +861,16 @@ export const tr: Catalog = {
   'Load the new version': 'Yeni sürümü yükle',
   'Load their version': 'Onların sürümünü yükle',
   'If you save, yours replaces theirs.': 'Kaydedersen seninki onlarınkinin yerine geçer.',
+  'You started this post in {home}, but you are now viewing {alliance}. Choose where it goes before you save it; your text is still here.':
+    'Bu gönderiye {home} içinde başladın ama şu anda {alliance} görüntüleniyor. Kaydetmeden önce nereye gideceğini seç; metnin hâlâ burada.',
+  'Moving it clears its category and Discord channels.':
+    'Taşımak kategorisini ve Discord kanallarını temizler.',
+  'Go back to {alliance}': 'Geri dön: {alliance}',
+  'Move it to {alliance}': 'Taşı: {alliance}',
+  'another alliance': 'başka bir ittifak',
+  'Your squads were changed on another device while you were editing them. If you save, what is here replaces that.':
+    'Sen düzenlerken birliklerin başka bir cihazda değiştirildi. Kaydedersen buradaki onun yerine geçer.',
+  'Load the saved squads': 'Kayıtlı birlikleri yükle',
   'Loading accounts…': 'Hesaplar yükleniyor…',
   'Loading buildings…': 'Binalar yükleniyor…',
   'Loading chips…': 'Çipler yükleniyor…',

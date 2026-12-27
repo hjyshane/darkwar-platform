@@ -260,7 +260,10 @@ export function SiegeSimPage() {
       mine={mineQuery.data ?? []}
       newer={shown.data.updatedAt !== data.updatedAt}
       onLoadNewer={() => setOpened(null)}
-      onOwnSaved={() => queryClient.invalidateQueries({ queryKey: ['siege-own'] })}
+      onOwnSaved={async () => {
+        await queryClient.invalidateQueries({ queryKey: ['siege-own'] });
+        return queryClient.getQueryState(['siege-own', allianceId])?.status === 'success';
+      }}
       onSaved={async () => {
         await queryClient.invalidateQueries({ queryKey: ['siege-sim'] });
         setOpened(null);
@@ -315,8 +318,8 @@ function SiegeSim({
   newer: boolean;
   /** Start over from what they saved. */
   onLoadNewer: () => void;
-  /** Settles once the own squads have been read again. */
-  onOwnSaved: () => Promise<void>;
+  /** Settles once the own squads have been read again, or could not be: false. */
+  onOwnSaved: () => Promise<boolean>;
   /** Settles once the row has been read again; this screen starts over from it. */
   onSaved: () => Promise<void>;
   /** Whether something here would be missed if the page started over. */
@@ -530,9 +533,10 @@ function SiegeSim({
     () =>
       mine.flatMap((p) => {
         const member = members.find((m) => m.gameUid === p.gameUid);
-        return member ? [{ playerId: p.playerId, member }] : [];
+        const savedAt = own.find((o) => o.gameUid === p.gameUid)?.updatedAt ?? null;
+        return member ? [{ playerId: p.playerId, member, savedAt }] : [];
       }),
-    [mine, members],
+    [mine, members, own],
   );
 
   // My best works on one member: the account's own character to begin with.
@@ -772,6 +776,7 @@ function SiegeSim({
             {view === 'me' && ownable.length > 0 && (
               <OwnSquads
                 allianceId={allianceId}
+                holds={ownEdits !== null || typing}
                 mayDrop={mayCloseTab}
                 mine={ownable}
                 onEdits={setOwnEdits}
@@ -1873,6 +1878,7 @@ const MAX_OWN_SQUADS = 5;
  * siege one, so they put in their own and every plan uses it for them. */
 function OwnSquads({
   allianceId,
+  holds,
   mayDrop,
   mine,
   onEdits,
@@ -1881,24 +1887,37 @@ function OwnSquads({
   rounds,
 }: {
   allianceId: string | null;
+  /** Whether something here is unsaved, text still being typed included. */
+  holds: boolean;
   /** Asks, when something here is unsaved, whether it may go. */
   mayDrop: () => boolean;
-  mine: { playerId: string; member: Member }[];
+  /** This account's characters, and when each one's own squads were saved. */
+  mine: { playerId: string; member: Member; savedAt: string | null }[];
   /** Whose edits the form holds and has not saved; null for none. */
   onEdits: (playerId: string | null) => void;
-  onSaved: () => Promise<void>;
+  onSaved: () => Promise<boolean>;
   onTyping: (typing: boolean) => void;
-  /** By character, changes when the squads were replaced from outside the form:
-   * the day they were saved, below, does not on the second save of a day. */
+  /** By character, changes when the squads were replaced from this page but
+   * outside the form, which then starts over whatever it holds. */
   rounds: Readonly<Record<string, number>>;
 }) {
   const t = useT();
   const [who, setWho] = useState(mine[0]?.playerId ?? '');
   const [message, setMessage] = useState<string | null>(null);
+  // The save the form was opened from. The edits live in the form, so a newer
+  // one, from another device, waits while it holds any.
+  const [opened, setOpened] = useState<{ form: string; savedAt: string | null } | null>(null);
   const chosen = mine.find((x) => x.playerId === who) ?? mine[0];
   if (chosen === undefined) {
     return null;
   }
+  const form = `${chosen.playerId}:${rounds[chosen.playerId] ?? 0}`;
+  const newer = opened?.form === form && opened.savedAt !== chosen.savedAt;
+  const waits = newer && holds;
+  if (!waits && (newer || opened?.form !== form)) {
+    setOpened({ form, savedAt: chosen.savedAt });
+  }
+  const savedAt = waits ? opened.savedAt : chosen.savedAt;
   return (
     <div className="panel">
       <h3>{t('My siege squads')}</h3>
@@ -1928,9 +1947,27 @@ function OwnSquads({
           </select>
         </p>
       )}
+      {waits && (
+        <p className="error" role="alert">
+          {t(
+            'Your squads were changed on another device while you were editing them. If you save, what is here replaces that.',
+          )}{' '}
+          <button
+            onClick={() => {
+              if (mayDrop()) {
+                setOpened(null);
+                setMessage(null);
+              }
+            }}
+            type="button"
+          >
+            {t('Load the saved squads')}
+          </button>
+        </p>
+      )}
       <OwnSquadsForm
         allianceId={allianceId}
-        key={`${chosen.playerId}:${chosen.member.own ?? 'saved'}:${rounds[chosen.playerId] ?? 0}`}
+        key={`${form}:${savedAt ?? 'none'}`}
         mayDrop={mayDrop}
         member={chosen.member}
         onEdits={onEdits}
@@ -1960,7 +1997,7 @@ function OwnSquadsForm({
   member: Member;
   onEdits: (playerId: string | null) => void;
   onMessage: (message: string | null) => void;
-  onSaved: () => Promise<void>;
+  onSaved: () => Promise<boolean>;
   onTyping: (typing: boolean) => void;
 }) {
   const t = useT();
@@ -1992,9 +2029,12 @@ function OwnSquadsForm({
     setBusy(true);
     try {
       await saveOwnSquads(allianceId, playerId, draft);
-      setDirty(false);
       onMessage(t('Your squads are saved: plans now use them for you.'));
-      await onSaved();
+      // Unsaved until it has been read back: the form then starts over from it,
+      // and not from what another device saved before it.
+      if (await onSaved()) {
+        setDirty(false);
+      }
     } catch (error) {
       fail(error);
     } finally {
@@ -2009,7 +2049,9 @@ function OwnSquadsForm({
     try {
       await deleteOwnSquads(allianceId, playerId);
       onMessage(t('Your squads are taken out: plans use the saved ones for you again.'));
-      await onSaved();
+      if (await onSaved()) {
+        setDirty(false);
+      }
     } catch (error) {
       fail(error);
     } finally {

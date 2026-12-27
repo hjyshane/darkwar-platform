@@ -20,6 +20,7 @@ const mock = vi.hoisted(() => ({
   save: vi.fn(),
   /** Members' own squads (0390), and the signed-in account's characters. */
   own: [] as OwnEntry[],
+  ownFails: false,
   mine: [] as MyPlayer[],
   saveOwn: vi.fn(),
   deleteOwn: vi.fn(),
@@ -62,7 +63,8 @@ vi.mock('./data', async (original) => ({
     byUid: new Map([[1001, 1_844_728]]),
   }),
   saveSimData: mock.save,
-  fetchOwnSquads: () => Promise.resolve(mock.own),
+  fetchOwnSquads: () =>
+    mock.ownFails ? Promise.reject(new Error('offline')) : Promise.resolve(mock.own),
   fetchMyPlayers: () => Promise.resolve(mock.mine),
   saveOwnSquads: mock.saveOwn,
   deleteOwnSquads: mock.deleteOwn,
@@ -186,7 +188,8 @@ function show() {
   );
   const view = render(tree());
   const readAgain = () => act(() => client.refetchQueries({ queryKey: ['siege-sim'] }));
-  return { ...view, readAgain, again: () => view.rerender(tree()) };
+  const readOwnAgain = () => act(() => client.refetchQueries({ queryKey: ['siege-own'] }));
+  return { ...view, readAgain, readOwnAgain, again: () => view.rerender(tree()) };
 }
 
 /** Open a member's row: its squads are drawn only while it is open. */
@@ -211,6 +214,7 @@ beforeEach(() => {
   mock.save.mockResolvedValue(undefined);
   mock.own = [];
   mock.mine = [];
+  mock.ownFails = false;
   mock.saveOwn.mockReset();
   mock.saveOwn.mockResolvedValue(undefined);
   mock.deleteOwn.mockReset();
@@ -1121,15 +1125,121 @@ describe('the siege simulator with unsaved edits', () => {
   });
   /** My best open, with an edit to the own squads that is not saved. */
   const editOwn = async () => {
-    show();
+    const shown = show();
     await screen.findByText('Predicted alliance score');
     fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
     const garrison = (await screen.findAllByRole('textbox', { name: 'Garrison' }))[0];
     fireEvent.change(garrison as HTMLElement, { target: { value: '7.7' } });
     fireEvent.blur(garrison as HTMLElement);
+    return shown;
   };
   const garrisonNow = () =>
     (screen.getAllByRole('textbox', { name: 'Garrison' })[0] as HTMLInputElement).value;
+
+  /** The same character's squads, as another device has just saved them. */
+  const elsewhere = (updatedAt: string, gFull: number): OwnEntry => ({
+    ...ownEntry('p-strong', {}),
+    updatedAt,
+    gFull,
+  });
+  const CHANGED = /Your squads were changed on another device/;
+
+  it('keeps an edit to their own squads when another device saves them', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { readOwnAgain } = await editOwn();
+    mock.own = [elsewhere('2026-12-26T09:00:00Z', 3.3)];
+    await readOwnAgain();
+    await settle();
+    expect(garrisonNow()).toBe('7.7');
+    expect(leavingAsks()).toBe(true);
+    expect(screen.getByText(CHANGED)).toBeTruthy();
+
+    fireEvent.click(screen.getByText('Load the saved squads'));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(garrisonNow()).toBe('7.7');
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getByText('Load the saved squads'));
+    await settle();
+    expect(garrisonNow()).toBe('3.3');
+    expect(screen.queryByText(CHANGED)).toBeNull();
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it('keeps text still being typed into their own squads through another save', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    const { readOwnAgain } = show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    const garrison = (await screen.findAllByRole('textbox', { name: 'Garrison' }))[0];
+    fireEvent.change(garrison as HTMLElement, { target: { value: '6.6' } });
+    mock.own = [elsewhere('2026-12-26T09:00:00Z', 3.3)];
+    await readOwnAgain();
+    await settle();
+    expect(garrisonNow()).toBe('6.6');
+  });
+
+  // The key held only the day, so a second save of the day went unseen: the
+  // form kept the first, and saving it put the first back.
+  it('shows a second save of the same day when nothing here is unsaved', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    mock.own = [elsewhere('2026-12-26T09:00:00Z', 3.3)];
+    const { readOwnAgain } = show();
+    await screen.findByText('Predicted alliance score');
+    fireEvent.click(screen.getByRole('tab', { name: 'My best' }));
+    await screen.findAllByRole('textbox', { name: 'Garrison' });
+    expect(garrisonNow()).toBe('3.3');
+    mock.own = [elsewhere('2026-12-26T10:00:00Z', 4.4)];
+    await readOwnAgain();
+    await settle();
+    expect(garrisonNow()).toBe('4.4');
+    expect(screen.queryByText(CHANGED)).toBeNull();
+  });
+
+  it('saves their edit over what another device saved, and the notice goes', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    const { readOwnAgain } = await editOwn();
+    mock.own = [elsewhere('2026-12-26T09:00:00Z', 3.3)];
+    await readOwnAgain();
+    await settle();
+    mock.saveOwn.mockImplementation(async () => {
+      mock.own = [elsewhere('2026-12-26T10:00:00Z', 7.7)];
+    });
+    fireEvent.click(screen.getByText('Save my squads'));
+    await screen.findByText(/Your squads are saved/);
+    await waitFor(() => expect(screen.queryByText(CHANGED)).toBeNull());
+    expect(mock.saveOwn.mock.calls[0]?.[2].gFull).toBe(7.7);
+    expect(garrisonNow()).toBe('7.7');
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it("does not show another device's squads as saved when they cannot be read back", async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    const { readOwnAgain } = await editOwn();
+    mock.own = [elsewhere('2026-12-26T09:00:00Z', 3.3)];
+    await readOwnAgain();
+    await settle();
+    mock.ownFails = true;
+    fireEvent.click(screen.getByText('Save my squads'));
+    await screen.findByText(/Your squads are saved/);
+    await settle();
+    expect(garrisonNow()).toBe('7.7');
+  });
+
+  it('takes their squads out even with an edit in the form', async () => {
+    mock.mine = [{ playerId: 'p-strong', gameUid: 1001, name: 'Strong' }];
+    mock.own = [elsewhere('2026-12-26T09:00:00Z', 3.3)];
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    mock.deleteOwn.mockImplementation(async () => {
+      mock.own = [];
+    });
+    await editOwn();
+    fireEvent.click(screen.getByText('Use the saved squads again'));
+    await screen.findByText(/Your squads are taken out/);
+    await waitFor(() => expect(leavingAsks()).toBe(false));
+    expect(garrisonNow()).not.toBe('7.7');
+    expect(screen.queryByText(CHANGED)).toBeNull();
+  });
 
   it('keeps their own squads when another character or tab is refused', async () => {
     mock.mine = [

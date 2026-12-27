@@ -10,6 +10,7 @@ import { replaceHash } from '../../lib/useHash';
 import { useLeaveGuard } from '../../lib/useLeaveGuard';
 import { useSession } from '../../lib/useSession';
 import { CategoryPicker, EditorSide, PostEditorFrame } from '../board/PostEditorFrame';
+import { PostHomeNotice, usePostHome } from '../board/PostHome';
 import { PushPostField } from '../messages/PushPostField';
 import { pushPost } from '../messages/data';
 
@@ -65,7 +66,16 @@ export function useSaveNotice() {
   const t = useT();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ draft, publish }: { draft: NoticeDraft; publish: boolean }) => {
+    mutationFn: async ({
+      draft,
+      publish,
+      allianceId,
+    }: {
+      draft: NoticeDraft;
+      publish: boolean;
+      /** Where a new post goes (usePostHome); null leaves it to the database. */
+      allianceId: string | null;
+    }) => {
       const row = {
         title: draft.title.trim(),
         body: draft.body,
@@ -84,7 +94,9 @@ export function useSaveNotice() {
       if (draft.announcement_id === undefined) {
         const { data, error } = await supabase
           .from('announcements')
-          .insert(row)
+          // Named, not left to the header of the moment: the database refuses a
+          // row for an alliance other than the one on screen (0194).
+          .insert({ ...row, alliance_id: allianceId ?? undefined })
           .select('announcement_id')
           .single();
         if (error) {
@@ -195,6 +207,7 @@ export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
     dirty,
     t('Leave without saving? What you changed here will be lost.'),
   );
+  const home = usePostHome(draft !== null && draft.announcement_id === undefined, dirty);
 
   if (session === undefined) {
     return (
@@ -227,12 +240,12 @@ export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
   }
 
   const live = base.published_at !== null;
-  const canSave = !save.isPending && draft.title.trim() !== '';
+  const canSave = !save.isPending && draft.title.trim() !== '' && home.viewing === null;
 
   const commit = (publish: boolean, then: 'stay' | 'read') => {
     setPushError(null);
     save.mutate(
-      { draft, publish },
+      { draft, publish, allianceId: home.allianceId },
       {
         onSuccess: async (saved) => {
           setDraft(saved);
@@ -348,6 +361,15 @@ export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
           </div>
         </>
       }
+      notice={
+        <PostHomeNotice
+          home={home}
+          onMove={() => {
+            home.moveHere();
+            setDraft({ ...draft, category_id: null, channels: [] });
+          }}
+        />
+      }
       onShortcutSave={() => canSave && commit(live, 'stay')}
       savedAt={savedAt}
       side={
@@ -428,6 +450,8 @@ export function NoticeEditPage({ noticeId }: { noticeId: string | null }) {
           )}
         </>
       }
+      // Its lists are those of the alliance on screen.
+      sideLocked={home.viewing !== null}
       state={live ? 'published' : 'draft'}
     />
   );

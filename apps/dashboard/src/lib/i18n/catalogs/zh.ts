@@ -836,6 +836,15 @@ export const zh: Catalog = {
   'Load the new version': '加载新版本',
   'Load their version': '加载对方的版本',
   'If you save, yours replaces theirs.': '如果你保存，你的版本会替换对方的版本。',
+  'You started this post in {home}, but you are now viewing {alliance}. Choose where it goes before you save it; your text is still here.':
+    '这篇内容是在 {home} 开始写的，但你现在查看的是 {alliance}。保存前请选择发布到哪里；你写的内容还在。',
+  'Moving it clears its category and Discord channels.': '移动后会清除它的分类和 Discord 频道。',
+  'Go back to {alliance}': '返回 {alliance}',
+  'Move it to {alliance}': '移到 {alliance}',
+  'another alliance': '其他联盟',
+  'Your squads were changed on another device while you were editing them. If you save, what is here replaces that.':
+    '你编辑期间，你的部队在另一台设备上被修改了。如果你保存，这里的内容会替换它。',
+  'Load the saved squads': '加载已保存的部队',
   'Loading accounts…': '正在加载账号…',
   'Loading buildings…': '正在加载建筑…',
   'Loading chips…': '正在加载芯片…',
