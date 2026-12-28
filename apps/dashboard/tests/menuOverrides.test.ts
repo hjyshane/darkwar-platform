@@ -83,6 +83,7 @@ describe('the admin arranging the menu', () => {
     const o = stored([
       [scope, 'notices', 'hidden', 'true'],
       [scope, 'guides', 'hidden', 'true'],
+      [scope, 'server-guide', 'hidden', 'true'],
       [scope, 'event-guide', 'hidden', 'true'],
     ]);
     expect(top(ctx(o))).not.toContain('Guides');

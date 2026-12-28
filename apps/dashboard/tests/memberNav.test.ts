@@ -57,7 +57,12 @@ describe('the member menu', () => {
   });
 
   it('files notices and both guides under Guides, and the alliance page, Hive and one Events line under the alliance', () => {
-    expect(children(member(), 'Guides')).toEqual(['Notices', 'Alliance guides', 'Game guide']);
+    expect(children(member(), 'Guides')).toEqual([
+      'Notices',
+      'Alliance guides',
+      'Server guide',
+      'Game guide',
+    ]);
     // No Alarms: a member has no alarm to set. No Season 2: that is the admins'.
     expect(children(member(), 'CBFW')).toEqual(['Overview', 'Hive', 'Events']);
     expect(eventScreens(member())).toEqual([
@@ -132,7 +137,7 @@ describe('the member menu', () => {
   });
 
   it('leaves out what an admin hid for members, and an empty entry altogether', () => {
-    const hidden = new Set(['calculator', 'notices', 'guides', 'eventGuide']);
+    const hidden = new Set(['calculator', 'notices', 'guides', 'serverGuide', 'eventGuide']);
     const ctx = member({ tabShown: (tab) => !hidden.has(tab) });
     expect(top(ctx)).toEqual(['Home', 'CBFW', 'Map']);
   });
@@ -206,7 +211,7 @@ describe('the member menu', () => {
     const community = member({ isCommunity: true, seasonNames: { '#/season': 'Season 4' } });
     expect(buildNav(community).map((g) => [g.id, g.label])).toEqual([['watch', 'Menu']]);
     expect(top(community)).toEqual(['Home', 'Season 4', 'Tools', 'Guides', 'Map']);
-    expect(children(community, 'Guides')).toEqual(['Game guide']);
+    expect(children(community, 'Guides')).toEqual(['Server guide', 'Game guide']);
     // Settings › Tab visibility hides the season with the events, as for members.
     expect(top({ ...community, tabShown: (tab) => tab !== 'events' })).toEqual([
       'Home',

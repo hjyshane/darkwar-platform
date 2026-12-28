@@ -10111,6 +10111,50 @@ export type Database = {
         }
         Relationships: []
       }
+      server_guides: {
+        Row: {
+          archived_at: string | null
+          body: string
+          created_at: string
+          created_by: string | null
+          pinned: boolean
+          published_at: string | null
+          server_guide_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          pinned?: boolean
+          published_at?: string | null
+          server_guide_id?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          pinned?: boolean
+          published_at?: string | null
+          server_guide_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "server_guides_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       servers: {
         Row: {
           created_at: string

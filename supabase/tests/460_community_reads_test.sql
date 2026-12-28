@@ -125,6 +125,7 @@ select unnest(array[
     'seasons',
     'send_push_test',
     'send_shield_alert_test',
+    'server_guides',
     'server_migration_flow',
     'server_migration_summary',
     'servers',

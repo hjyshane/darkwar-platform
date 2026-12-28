@@ -18,6 +18,7 @@ describe('community role (0282)', () => {
       'planner',
       'calendar',
       'eventGuide',
+      'serverGuide',
       'shopValue',
       'alliance',
       'player',

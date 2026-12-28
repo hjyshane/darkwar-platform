@@ -9,6 +9,7 @@ export const de: Catalog = {
   'Alliance Ranking': 'Allianz-Rangliste',
   'Alliance events': 'Allianz-Events',
   'Alliance guides': 'Allianz-Guides',
+  'Server guide': 'Server-Guide',
   'Also known as': 'Auch bekannt als',
   Auto: 'Auto',
   Calculator: 'Rechner',
@@ -255,6 +256,16 @@ export const de: Catalog = {
   'All day': 'Ganztägig',
   'Time not set yet': 'Uhrzeit noch offen',
   'All guides': 'Alle Guides',
+  'For the whole server: rules, agreements between alliances, schedules':
+    'Für den ganzen Server: Regeln, Absprachen zwischen Allianzen, Termine',
+  'Nothing here yet. Write the first one: the server rules, an agreement between alliances, or a schedule.':
+    'Noch nichts hier. Schreib den ersten Beitrag: die Serverregeln, eine Absprache zwischen Allianzen oder einen Terminplan.',
+  'The server guide is written by officers.': 'Der Server-Guide wird von Offizieren geschrieben.',
+  'Once published, everybody with an account here can read this, players outside our alliances included. Drafts are for officers only.':
+    'Nach dem Veröffentlichen können alle mit einem Konto hier das lesen, auch Spieler außerhalb unserer Allianzen. Entwürfe sehen nur Offiziere.',
+  'Pin to the top of the list': 'Oben in der Liste anheften',
+  'Not saved: this post was deleted. Your text is still here.':
+    'Nicht gespeichert: Dieser Beitrag wurde gelöscht. Dein Text ist noch hier.',
   'All notices': 'Alle Hinweise',
   'All notices →': 'Alle Hinweise →',
   'All servers ({count})': 'Alle Server ({count})',

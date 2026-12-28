@@ -74,7 +74,11 @@ describe('buildNav tab visibility (0295)', () => {
       tabShown: (tab) => tab !== 'migration' && tab !== 'notices',
     };
     expect(childLabels(hidden, 'Servers')).toEqual(['Server overview', 'Rankings']);
-    expect(childLabels(hidden, 'Guides')).toEqual(['Alliance guides', 'Game guide']);
+    expect(childLabels(hidden, 'Guides')).toEqual([
+      'Alliance guides',
+      'Server guide',
+      'Game guide',
+    ]);
     expect(labels(hidden)).toContain('Guides');
     // Guides opens its first screen, which is no longer Notices.
     expect(item(hidden, 'Guides')?.href).toBe('#/guides');
