@@ -7,6 +7,7 @@ schema side).
 
 from __future__ import annotations
 
+import json
 import os
 from collections import Counter
 from typing import Any
@@ -16,7 +17,7 @@ import pytest
 
 from dw_collector import registry
 from dw_collector.normalize import al_rank, arena
-from dw_collector.storage.journal import Journal
+from dw_collector.storage.journal import LOCAL_ONLY_TABLES, Journal
 from dw_collector.sync.worker import SyncConfig, SyncWorker
 from tests.conftest import load_observation
 from tests.test_fixture_coverage import healthy_fixtures
@@ -165,7 +166,9 @@ def test_network_cut_and_recovery(client: httpx.Client, journal: Journal) -> Non
 
 
 def test_fact_drills_down_to_original_observation(client: httpx.Client, journal: Journal) -> None:
-    """S11/FR-ACT-008: fact → snapshot row → observation_id → raw payload."""
+    """S11/FR-ACT-008: fact → snapshot row → observation_id → raw payload.
+
+    The fact itself stays in the journal (0459); its snapshot is in the cloud."""
     from dw_collector import pipeline
 
     observation = load_observation("user.get.arena.info/top100_580v582_v1.json")
@@ -176,22 +179,14 @@ def test_fact_drills_down_to_original_observation(client: httpx.Client, journal:
     )
     stats = worker.drain_once()
     assert stats.failed == 0
+    assert "activity_facts" not in stats.tables
 
-    # Pick one fact in the cloud...
-    resp = client.get(
-        "/rest/v1/activity_facts",
-        params={
-            "idempotency_key": "like.fact:arena_participation:*",
-            "select": "fact_id,player_id,source_type,source_snapshot_id,measurement_type",
-            "limit": "1",
-        },
-    )
-    resp.raise_for_status()
-    facts = resp.json()
-    assert len(facts) == 1
-    fact = facts[0]
+    # Pick one fact in the journal...
+    stored = journal.conn.execute(
+        "select row_json from normalized_rows where target_table = 'activity_facts' limit 1"
+    ).fetchone()
+    fact = json.loads(stored[0])["row"]
     assert fact["measurement_type"] == "observed"
-    assert fact["player_id"] is not None
 
     # ...follow source_snapshot_id to the arena entry...
     resp = client.get(
@@ -205,7 +200,7 @@ def test_fact_drills_down_to_original_observation(client: httpx.Client, journal:
     entries = resp.json()
     assert len(entries) == 1
     entry = entries[0]
-    assert entry["player_id"] == fact["player_id"]
+    assert entry["player_id"] is not None
     assert entry["observation_id"] == str(observation.observation_id)
 
     # ...and back to the raw decoded payload in the local journal.
@@ -238,7 +233,9 @@ def test_all_promoted_parsers_reach_supabase(client: httpx.Client, journal: Jour
     for name in fixtures:
         observation = load_observation(name)
         rows = pipeline.process(observation)
-        expected_by_table.update(row.target_table for row in rows)
+        expected_by_table.update(
+            row.target_table for row in rows if row.target_table not in LOCAL_ONLY_TABLES
+        )
         covered.add(observation.source_command)
         journal.record(observation, rows)
 
@@ -270,11 +267,10 @@ def test_all_promoted_parsers_reach_supabase(client: httpx.Client, journal: Jour
         "alliance_member_snapshots",
         "alliance_contribution_snapshots",
         "player_component_power_snapshots",
-        "battle_report_ingests",
         "arena_snapshots",
         "arena_entries",
-        "activity_facts",
     }
+    assert not set(delivered) & LOCAL_ONLY_TABLES
 
     # The six-power verification survived the round trip.
     resp = client.get(

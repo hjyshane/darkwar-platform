@@ -473,6 +473,11 @@ def prune_journal(
             f"held back: {report.held_back} observations still have undelivered rows"
             " — run sync before pruning again"
         )
+    if report.only_copy:
+        typer.echo(
+            f"kept: {report.only_copy} observations hold a battle report that is stored"
+            " nowhere else — archive-journal moves them"
+        )
     typer.echo(f"outbox={counts}")
     if not confirm:
         typer.echo("nothing was deleted; pass --confirm")

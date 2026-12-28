@@ -20,6 +20,13 @@ from dw_collector.discovery import fingerprint, payload_shape
 from dw_collector.models import NormalizedRow, Observation, json_default
 from dw_collector.request_log import with_request
 
+# Reports nothing can decode yet. This journal and its archive hold the only copy.
+_ONLY_COPY_TABLE = "battle_report_ingests"
+# Rows no screen, function or view reads (0459): written here, never queued for
+# the cloud. To upload one again, take it off this list, drop its rule in
+# `internal.retention_rules()`, and send the history from the journals.
+LOCAL_ONLY_TABLES = frozenset({_ONLY_COPY_TABLE, "activity_facts"})
+
 _SCHEMA = """
 create table if not exists raw_observations (
   observation_id text primary key,
@@ -157,12 +164,16 @@ class PruneReport:
     that stayed because their rows never reached the cloud, so a number that
     climbs run after run means the outbox has stopped draining — visible here
     before it is visible anywhere else.
+
+    `only_copy` counts the old ones that stay because the cloud never gets
+    them (`LOCAL_ONLY_TABLES`). It grows by design.
     """
 
     delivered_outbox: int
     observations: int
     normalized_rows: int
     held_back: int
+    only_copy: int = 0
 
 
 @dataclass(frozen=True)
@@ -289,7 +300,9 @@ class Journal:
                         now,
                     ),
                 )
-                if cur.rowcount == 1:
+                if cur.rowcount == 1 and row.target_table in LOCAL_ONLY_TABLES:
+                    inserted += 1
+                elif cur.rowcount == 1:
                     # `prune` drops normalized_rows by the packet's age and
                     # delivered outbox entries by their own, so an old packet
                     # read again can find its entry still here. It is queued or
@@ -880,6 +893,9 @@ class Journal:
         than being silently skipped, because a number that keeps growing is
         how you find out the outbox has stopped draining.
 
+        An undecoded battle report stays too, in `only_copy`: it is not in the
+        cloud, so this would delete the only one. `archive-journal` moves them.
+
         COUNTS BY DEFAULT, deletes on `confirm`, which is the same shape
         0070's `retention_report()` chose for the cloud side. Seeing the
         number first has already changed the plan once.
@@ -917,15 +933,20 @@ class Journal:
             """
             create temp table _prune_old as
               select observation_id,
-                     observation_id in (select observation_id from _prune_held) as held
+                     case when observation_id in (select observation_id from _prune_held)
+                          then 'undelivered'
+                          when observation_id in (select observation_id from normalized_rows
+                                                   where target_table = ?)
+                          then 'only copy'
+                          else 'no' end as held
                 from raw_observations
                where captured_at < ?
             """,
-            (cutoff,),
+            (_ONLY_COPY_TABLE, cutoff),
         )
         self.conn.execute("create index _prune_old_held_idx on _prune_old (held)")
-        held_back = self.conn.execute("select count(*) from _prune_old where held").fetchone()[0]
-        doomed_sql = "select observation_id from _prune_old where not held"
+        held = dict(self.conn.execute("select held, count(*) from _prune_old group by held"))
+        doomed_sql = "select observation_id from _prune_old where held = 'no'"
         observations = self.conn.execute(f"select count(*) from ({doomed_sql})").fetchone()[0]
         rows = self.conn.execute(
             f"select count(*) from normalized_rows where observation_id in ({doomed_sql})"
@@ -950,7 +971,8 @@ class Journal:
             delivered_outbox=delivered,
             observations=observations,
             normalized_rows=rows,
-            held_back=held_back,
+            held_back=held.get("undelivered", 0),
+            only_copy=held.get("only copy", 0),
         )
 
         # Connection-scoped, so on the CLI they die with the process — but
