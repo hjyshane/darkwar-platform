@@ -144,6 +144,11 @@ JOBS_IN_ENGLISH = {
         " has finished."
     ),
     "훈련이 끝날 때 (늦어도 3시간마다)": "When training ends (at least every 3 hours)",
+    "끝난 연구 받기": "Finished research",
+    "끝난 연구를 받습니다. 새 연구는 고르지 않습니다.": (
+        "Takes in the research that is finished. It never chooses the next one."
+    ),
+    "연구가 끝날 때 (늦어도 3시간마다)": "When research ends (at least every 3 hours)",
     "창고 선물": "Warehouse gift",
     "쉘터 창고 위에 상자가 뜨면 받습니다. 받을수록 다음 상자까지 오래 걸립니다.": (
         "Takes the chest over the shelter's warehouse. Each one makes the next take longer."
