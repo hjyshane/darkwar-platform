@@ -86,7 +86,10 @@ beforeEach(() => {
     set_kill_day_watch: { data: 'on', error: null },
   };
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+});
 
 function draw() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -180,7 +183,7 @@ describe('KillDayPage', () => {
     cleanup();
 
     mock.answers.kill_day_status = status({}, true);
-    mock.answers.request_kill_day_scan = { data: 'asked', error: null };
+    mock.answers.ask_kill_day_scan = { data: { answer: 'asked', retry_at: null }, error: null };
     draw();
     const live = await button();
     const open = { scan_asked_at: iso(-0.1), scan_state: 'open', scan_mine: true };
@@ -188,7 +191,7 @@ describe('KillDayPage', () => {
     fireEvent.click(live);
     await screen.findByText(/^Scan asked for .* You get an alert when it is done\.$/);
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(mock.calls).toContainEqual(['request_kill_day_scan', { p_server_id: 566 }]);
+    expect(mock.calls).toContainEqual(['ask_kill_day_scan', { p_server_id: 566 }]);
     expect((await button()).hasAttribute('disabled')).toBe(true);
     cleanup();
 
@@ -204,10 +207,23 @@ describe('KillDayPage', () => {
     expect((await button()).hasAttribute('disabled')).toBe(false);
   });
 
+  it('asks by the old name while the database is older', async () => {
+    const day = mock.answers.kill_day_status as { data: object };
+    mock.answers.kill_day_status = { data: { ...day.data, scan_on_request: true }, error: null };
+    mock.answers.ask_kill_day_scan = { data: null, error: { message: 'no', code: 'PGRST202' } };
+    mock.answers.request_kill_day_scan = { data: 'fresh', error: null };
+    draw();
+    // Nor is there another server to pick.
+    await screen.findByText('Alice');
+    expect(screen.queryByRole('tab', { name: 'Another server' })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Scan #566 now' }));
+    await screen.findByText('The map was scanned less than 5 minutes ago.');
+  });
+
   it('offers alerts to one who asks for a scan without them, until told not to', async () => {
     const day = mock.answers.kill_day_status as { data: object };
     mock.answers.kill_day_status = { data: { ...day.data, scan_on_request: true }, error: null };
-    mock.answers.request_kill_day_scan = { data: 'asked', error: null };
+    mock.answers.ask_kill_day_scan = { data: { answer: 'asked', retry_at: null }, error: null };
     mock.push = { on: false, muted: [] };
     const ask = async () =>
       fireEvent.click(await screen.findByRole('button', { name: 'Scan #566 now' }));
@@ -358,5 +374,151 @@ describe('KillDayPage', () => {
     mock.answers.kill_day_status = { data: null, error: null };
     draw();
     await screen.findByText('This page is for members of the alliance.');
+  });
+});
+
+describe('another server', () => {
+  const status = (over: object = {}) => {
+    mock.answers.kill_day_status = {
+      data: {
+        home_servers: [],
+        targets: [],
+        scan_on_request: true,
+        servers: [566, 570, 571],
+        starts_at: iso(-60),
+        ends_at: iso(600),
+        ...over,
+      },
+      error: null,
+    };
+  };
+  const server = (over: object = {}) => {
+    mock.answers.kill_day_server = {
+      data: { server_id: 570, asked: false, seen_at: null, scan_state: null, ...over },
+      error: null,
+    };
+  };
+  const pick = async (id = '570') =>
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Your opponent’s server' }), {
+      target: { value: id },
+    });
+  const button = () => screen.findByRole('button', { name: 'Scan #570 now' });
+  const refuse = async (answer: string, minute: number | null) => {
+    mock.answers.ask_kill_day_scan = {
+      data: { answer, retry_at: minute === null ? null : iso(minute) },
+      error: null,
+    };
+    fireEvent.click(await button());
+  };
+  beforeEach(() => {
+    status();
+    server();
+  });
+
+  it('is all a community account has: a server to pick, a scan, then its bases', async () => {
+    draw();
+    await screen.findByText(/^Choose the server you face/);
+    expect(screen.queryByRole('tablist', { name: 'Duel opponents' })).toBeNull();
+    await pick();
+    await screen.findByText(/^Ask for a scan on the kill day to see the bases of #570/);
+    expect(mock.calls).toContainEqual(['kill_day_server', { p_server_id: 570 }]);
+    expect(mock.calls.some(([name]) => name === 'kill_day_radar')).toBe(false);
+
+    mock.answers.ask_kill_day_scan = { data: { answer: 'asked', retry_at: null }, error: null };
+    server({ asked: true, scan_state: 'open', scan_asked_at: iso(0), scan_mine: true });
+    fireEvent.click(await button());
+    await screen.findByText(/this can take up to an hour\. You get an alert when it is done\.$/);
+    expect(mock.calls).toContainEqual(['ask_kill_day_scan', { p_server_id: 570 }]);
+    await screen.findByText('Alice');
+    expect(mock.calls).toContainEqual(['kill_day_radar', { p_server_id: 570 }]);
+    expect(screen.getAllByRole('button', { name: /^Scan #/ })).toHaveLength(1);
+    cleanup();
+
+    draw();
+    // The choice is kept on the device.
+    await screen.findByText('Alice');
+  });
+
+  it('keeps nothing of the server picked before', async () => {
+    server({ asked: true });
+    draw();
+    await pick();
+    await screen.findByText('Alice');
+    mock.answers.kill_day_server = {
+      data: { server_id: 571, asked: true, seen_at: null, scan_state: null },
+      error: null,
+    };
+    await pick('571');
+    await screen.findByRole('button', { name: 'Scan #571 now' });
+    await pick('570');
+    await button();
+    expect(screen.getAllByRole('button', { name: /^Scan #/ })).toHaveLength(1);
+  });
+
+  it('is a tab of its own for a member', async () => {
+    status({ home_servers: [579, 580] });
+    draw();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Another server' }));
+    await pick();
+    await button();
+    fireEvent.click(screen.getByRole('tab', { name: '#580 → ?' }));
+    expect(screen.getByText(/Not known yet whom #580 faces/)).toBeTruthy();
+  });
+
+  it('says before the kill day when it opens', async () => {
+    status({ starts_at: iso(600), ends_at: iso(2000) });
+    draw();
+    await pick();
+    await screen.findByText(/^Another server can be scanned on the kill day only, from .+\.$/);
+    expect((await button()).hasAttribute('disabled')).toBe(true);
+  });
+
+  it.each([
+    ['fresh', /^This map was scanned less than 15 minutes ago\. Ask again at \d/],
+    ['too_soon', /^You asked for a scan a short while ago\. You can ask for another at \d/],
+    ['busy', /^Every scan of this hour is taken\. The next can be asked for at \d/],
+    ['failed', /^The collector could not scan #570\. You can ask again at \d/],
+  ])('says why it refused and when to come back: %s', async (answer, text) => {
+    draw();
+    await pick();
+    await refuse(answer, 12);
+    await screen.findByText(text);
+  });
+
+  it('says that a server cannot be scanned, and that a try failed', async () => {
+    draw();
+    await pick();
+    await refuse('not_there', null);
+    await screen.findByText('#570 cannot be scanned.');
+    cleanup();
+    server({
+      asked: true,
+      scan_state: 'failed',
+      scan_asked_at: iso(-20),
+      scan_retry_at: iso(50),
+    });
+    draw();
+    await screen.findByText(/^The collector could not scan #570/);
+    expect((await button()).hasAttribute('disabled')).toBe(true);
+    cleanup();
+    server({ asked: true, scan_state: 'failed', scan_asked_at: iso(-70), scan_retry_at: iso(-1) });
+    draw();
+    expect((await button()).hasAttribute('disabled')).toBe(false);
+  });
+
+  it('says so at once when requests stopped being taken', async () => {
+    draw();
+    await pick();
+    await button();
+    status({ scan_on_request: false });
+    await refuse('off', null);
+    await screen.findByText('The collector is not taking scan requests right now.');
+  });
+
+  it('forgets a server that is no longer on the list', async () => {
+    window.localStorage.setItem('dw-kill-day-server', '590');
+    draw();
+    await screen.findByText(/^Choose the server you face/);
+    expect(mock.calls.some(([name]) => name === 'kill_day_server')).toBe(false);
   });
 });

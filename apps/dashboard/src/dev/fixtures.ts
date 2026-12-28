@@ -3498,6 +3498,11 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     {
       homeServers: [579, 580],
       scanOnRequest: true,
+      servers: Array.from({ length: 24 }, (_, i) => 565 + i).filter(
+        (id) => ![566, 579, 580].includes(id),
+      ),
+      startsAt: new Date(Date.now() - 60 * 60_000),
+      endsAt: new Date(Date.now() + 23 * 60 * 60_000),
       targets: [
         {
           homeServerId: 580,
@@ -3510,11 +3515,29 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
           scanAskedAt: null,
           scanMine: false,
           scanMissed: false,
+          scanRetryAt: null,
         },
       ],
     },
   ],
   [['killDay', 'radar', 566], killDayFixture()],
+  // Another server (0463): 570 asked for and read, 571 waiting, 572 given up, the
+  // rest not asked for.
+  [['killDay', 'radar', 570], killDayFixture()],
+  ...Array.from({ length: 24 }, (_, i) => 565 + i).map((id): [unknown[], unknown] => [
+    ['killDay', 'server', id],
+    {
+      server_id: id,
+      asked: [570, 571, 572].includes(id),
+      seen_at: id === 570 ? ago(0.05) : null,
+      scan_asked_at: [571, 572].includes(id) ? ago(0.1) : null,
+      scan_state: id === 571 ? 'open' : id === 572 ? 'failed' : null,
+      scan_retry_at: id === 572 ? new Date(Date.now() + 50 * 60_000).toISOString() : null,
+      scan_mine: id === 571,
+    },
+  ]),
+  [['killDay', 'radar', 571], []],
+  [['killDay', 'radar', 572], []],
 
   // Map: the swept server, then what the atlas draws on it.
   [['map', 'servers'], [{ serverId: MAP_SERVER_ID, sweptAt: ago(20) }]],

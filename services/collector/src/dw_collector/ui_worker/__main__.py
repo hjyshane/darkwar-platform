@@ -2038,15 +2038,41 @@ def _scan_requests() -> list[ScanRequest]:
         return []
 
 
-def _wanted_map(history: Schedule) -> int | None:
-    """The map a member is waiting for, if there is one to scan now."""
+def _wanted_map(history: Schedule, *, others: bool = True) -> ScanRequest | None:
+    """The map somebody is waiting for, if there is one to scan now."""
     return scan_requests.next_request(
         _scan_requests(),
         lambda s: history.ready_at(f"_scan_began_{s}"),
         lambda s: history.ready_at(f"_scan_{s}"),
         time.time(),
         lambda s: history.ready_at(scan_requests.dropped_key(s)),
+        others=others,
     )
+
+
+def _request_failed(history: Schedule, request: ScanRequest) -> None:
+    """Another server's map is tried twice; then the page says it could not be read.
+
+    Our own opponents' come round again by themselves and are never given up.
+    """
+    if request.ours:
+        return
+    if history.ready_at(f"_scan_began_{request.server}") >= request.asked_at:
+        return  # It was read whole; what failed was the way back to the base.
+    once = scan_requests.failed_key(request.server)
+    if history.ready_at(once) != request.asked_at:
+        history.succeeded(once, request.asked_at, 0.0)
+        return
+    history.succeeded(scan_requests.dropped_key(request.server), request.asked_at, 0.0)
+    typer.echo(f"  note {request.server}: could not be read twice, given up")
+    client = scan_requests.open_client()
+    if client is None:
+        return
+    try:
+        with client:
+            scan_requests.give_up(client, request)
+    except httpx.HTTPError as exc:
+        typer.echo(f"  note scan requests: {exc}")
 
 
 def _requested_scans(adb: str, state_dir: Path) -> bool:
@@ -2058,15 +2084,23 @@ def _requested_scans(adb: str, state_dir: Path) -> bool:
     history = Schedule(state_dir / f"auto-{COLLECTOR_WINDOW}.db")
     client: AdbClient | None = None
     done: set[int] = set()
+    ends = time.monotonic() + DUEL_SCAN_SECONDS
     try:
-        while (server := _wanted_map(history)) is not None and server not in done:
-            typer.echo(f"  scan {server}: a member asked for it")
+        while time.monotonic() < ends:
+            wanted = _wanted_map(history)
+            if wanted is None or wanted.server in done:
+                break
+            server = wanted.server
+            typer.echo(f"  scan {server}: asked for on the website")
             if client is None:
                 policy, target = _resolve_noted(adb, COLLECTOR_WINDOW, state_dir)
                 client = AdbClient(policy=policy, serial=target, executable=adb)
                 if emulator.looks_black(client):
                     break  # nothing to read; what follows sees to the screen
-            if _duel_map(client, server, history, state_dir, asked=True) != "read":
+            how = _duel_map(client, server, history, state_dir, asked=True)
+            if how == "failed":
+                _request_failed(history, wanted)
+            if how != "read":
                 break  # the routines come next, and with them a restart of the game
             done.add(server)
     except sqlite3.OperationalError as exc:
@@ -2090,7 +2124,8 @@ def _duel_scan(
 
     The other chores wait five minutes for the screen, and two maps in one hold
     are as long: every chore of a Saturday would give up.
-    A map somebody asked for goes first, if we are `listening` for that.
+    A map somebody asked for goes first, if we are `listening` for that; one of a
+    server we do not face only while those of whom we face are fresh.
     """
     from dw_collector.ui_worker.auto import KILL_DAY_SERVERS, duel_opponents, next_duel_map
     from dw_collector.ui_worker.planner import is_kill_day
@@ -2110,17 +2145,21 @@ def _duel_scan(
 
     try:
         while time.monotonic() < ends and is_kill_day(datetime.now(UTC)):
-            wanted = _wanted_map(history) if listening else None
+            others = scan_requests.ours_are_fresh(opponents.values(), last_read, time.time())
+            wanted = _wanted_map(history, others=others) if listening else None
             if wanted is not None:
-                server = wanted
+                server = wanted.server
             else:
                 server = next_duel_map(opponents.values(), last_read, time.time())
                 # The same map twice in a row would be one endless scan (0424).
                 apart = last_read(server) + scan_requests.APART_SECONDS - time.time()
                 time.sleep(min(max(apart, 0.0), scan_requests.APART_SECONDS))
             asked = wanted is not None
-            if _duel_map(client, server, history, state_dir, asked=asked) == "in use":
+            how = _duel_map(client, server, history, state_dir, asked=asked)
+            if how == "in use":
                 return
+            if how == "failed" and wanted is not None:
+                _request_failed(history, wanted)
     finally:
         history.close()
 

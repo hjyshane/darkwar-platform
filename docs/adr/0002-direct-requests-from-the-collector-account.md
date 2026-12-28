@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-04
+- Amended: 2026-12-28, who may trigger a map scan (at the end)
 - Supersedes spec ADR-005 ("직접 packet injection 금지") and the "수집기는 수동
   스니퍼" wording in `docs/runbooks/continuous-collection.md`
 
@@ -66,3 +67,24 @@ share one process tree.
   are willing to lose; the pacing and stop rules exist to make that unlikely.
 - 24-hour operation can run into idle logouts or the game's terms
   (`continuous-collection.md`, "남은 위험").
+
+## Amendment, 2026-12-28: who may ask for a map scan, and of which server
+
+The Kill day radar's button (0425) let a member ask for the map of a server that 579 or
+580 faces. The owner decided that players of 580 outside CBFW and ACE (role `community`)
+may ask too, and that anybody who may ask can name their own opponent's server (0463).
+
+Point 4 stands: a trigger names one of a known list and carries nothing else. The list is
+the tracked server group (`servers.is_tracked`, kept by an admin), without servers merged
+away and without 579 and 580. The database checks it; the collector is given a server
+number and a time.
+
+Wider access is paid for with tighter limits, all enforced in the database: another server
+only while the kill day runs, one open request per server that others join, no scan within
+15 minutes of the last, one in 30 minutes for each community account and four an hour for
+all of them, two an hour for members' requests beyond our own opponents. The collector
+reads our own opponents first, tries a map it cannot open twice, and then reports it as
+failed instead of trying on.
+
+The action itself is unchanged: the same map scan by the same screen steps, under the same
+kill switch, by the same account.

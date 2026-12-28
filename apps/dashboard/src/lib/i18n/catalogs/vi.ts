@@ -3884,6 +3884,26 @@ export const vi: Catalog = {
   'The map was scanned less than 5 minutes ago.': 'Bản đồ đã được quét cách đây chưa tới 5 phút.',
   '#{server} is no longer a duel opponent.': '#{server} không còn là đối thủ đấu.',
   'Could not ask for a scan. Try again.': 'Không thể yêu cầu quét. Hãy thử lại.',
+  'Another server': 'Máy chủ khác',
+  'Your opponent’s server': 'Máy chủ đối thủ của bạn',
+  'Choose a server': 'Chọn máy chủ',
+  'Choose the server you face in the Alliance Duel to see its bases on the kill day.':
+    'Chọn máy chủ bạn đối đầu trong Alliance Duel để xem căn cứ của họ vào Kill Day.',
+  'Ask for a scan on the kill day to see the bases of #{server}. Its list, marks and alarms then work here until the kill day ends.':
+    'Hãy yêu cầu quét vào Kill Day để xem căn cứ của #{server}. Danh sách, đánh dấu và báo động sẽ hoạt động ở đây đến hết Kill Day.',
+  'Another server can be scanned on the kill day only, from {time}.':
+    'Chỉ có thể quét máy chủ khác vào Kill Day, từ {time}.',
+  'This map was scanned less than 15 minutes ago. Ask again at {time}.':
+    'Bản đồ này vừa được quét chưa đầy 15 phút trước. Hãy yêu cầu lại lúc {time}.',
+  'You asked for a scan a short while ago. You can ask for another at {time}.':
+    'Bạn vừa yêu cầu quét cách đây ít lâu. Bạn có thể yêu cầu lần nữa lúc {time}.',
+  'Every scan of this hour is taken. The next can be asked for at {time}.':
+    'Mọi lượt quét trong giờ này đã hết. Có thể yêu cầu lượt tiếp theo lúc {time}.',
+  'The collector could not scan #{server}. You can ask again at {time}.':
+    'Bộ thu thập không quét được #{server}. Bạn có thể yêu cầu lại lúc {time}.',
+  '#{server} cannot be scanned.': 'Không thể quét #{server}.',
+  'The opponents of CBFW and ACE are read first, so this can take up to an hour.':
+    'Đối thủ của CBFW và ACE được đọc trước nên có thể mất đến một giờ.',
   'Scan done: {name}': 'Quét xong: {name}',
   'Marked bases seen: {count}': 'Căn cứ đã đánh dấu được thấy: {count}',
   'A scan was asked for {age}. Ask too to get an alert when it is done.':
