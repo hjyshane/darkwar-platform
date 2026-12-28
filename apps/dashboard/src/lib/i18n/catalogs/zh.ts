@@ -9,6 +9,7 @@ export const zh: Catalog = {
   'Alliance Ranking': '联盟排行',
   'Alliance events': '联盟活动',
   'Alliance guides': '联盟攻略',
+  'Server guide': '服务器指南',
   'Also known as': '别名',
   Auto: '自动',
   Calculator: '计算器',
@@ -246,6 +247,16 @@ export const zh: Catalog = {
   'All day': '全天',
   'Time not set yet': '时间未定',
   'All guides': '所有攻略',
+  'For the whole server: rules, agreements between alliances, schedules':
+    '面向整个服务器：规则、联盟间协议、日程',
+  'Nothing here yet. Write the first one: the server rules, an agreement between alliances, or a schedule.':
+    '这里还没有内容。来写第一篇吧：服务器规则、联盟间协议或日程。',
+  'The server guide is written by officers.': '服务器指南由官员撰写。',
+  'Once published, everybody with an account here can read this, players outside our alliances included. Drafts are for officers only.':
+    '发布后，所有在此拥有账号的人都能阅读，包括我们联盟之外的玩家。草稿仅官员可见。',
+  'Pin to the top of the list': '置顶到列表顶部',
+  'Not saved: this post was deleted. Your text is still here.':
+    '未保存：此帖子已被删除。你的文字仍在这里。',
   'All notices': '所有公告',
   'All notices →': '所有公告 →',
   'All servers ({count})': '所有服务器（{count}）',
@@ -3863,6 +3874,26 @@ export const zh: Catalog = {
   'The map was scanned less than 5 minutes ago.': '地图在 5 分钟内刚扫描过。',
   '#{server} is no longer a duel opponent.': '#{server} 已不再是对决对手。',
   'Could not ask for a scan. Try again.': '无法请求扫描，请重试。',
+  'Another server': '其他服务器',
+  'Your opponent’s server': '你的对手服务器',
+  'Choose a server': '选择服务器',
+  'Choose the server you face in the Alliance Duel to see its bases on the kill day.':
+    '选择你在 Alliance Duel 中面对的服务器，即可在击杀日查看它的基地。',
+  'Ask for a scan on the kill day to see the bases of #{server}. Its list, marks and alarms then work here until the kill day ends.':
+    '在击杀日请求扫描即可查看 #{server} 的基地。此后列表、标记和警报会在这里一直有效，直到击杀日结束。',
+  'Another server can be scanned on the kill day only, from {time}.':
+    '其他服务器只能在击杀日扫描，{time} 开始。',
+  'This map was scanned less than 15 minutes ago. Ask again at {time}.':
+    '这张地图在 15 分钟内刚扫描过。请在 {time} 再次请求。',
+  'You asked for a scan a short while ago. You can ask for another at {time}.':
+    '你不久前刚请求过扫描。{time} 可以再次请求。',
+  'Every scan of this hour is taken. The next can be asked for at {time}.':
+    '这一小时的扫描名额已满。{time} 可以请求下一次。',
+  'The collector could not scan #{server}. You can ask again at {time}.':
+    '采集器无法扫描 #{server}。{time} 可以再次请求。',
+  '#{server} cannot be scanned.': '无法扫描 #{server}。',
+  'The opponents of CBFW and ACE are read first, so this can take up to an hour.':
+    '会先读取 CBFW 和 ACE 的对手，因此最多可能需要一小时。',
   'Scan done: {name}': '扫描完成：{name}',
   'Marked bases seen: {count}': '看到的已标记基地：{count}',
   'A scan was asked for {age}. Ask too to get an alert when it is done.':

@@ -9,6 +9,7 @@ export const ko: Catalog = {
   'Alliance Ranking': '연맹 랭킹',
   'Alliance events': '연맹 이벤트',
   'Alliance guides': '연맹 가이드',
+  'Server guide': '서버 가이드',
   'Also known as': '다른 이름',
   Auto: '자동',
   Calculator: '계산기',
@@ -249,6 +250,16 @@ export const ko: Catalog = {
   'All day': '종일',
   'Time not set yet': '시간 미정',
   'All guides': '모든 가이드',
+  'For the whole server: rules, agreements between alliances, schedules':
+    '서버 전체를 위한 글: 규칙, 연맹 간 합의, 일정',
+  'Nothing here yet. Write the first one: the server rules, an agreement between alliances, or a schedule.':
+    '아직 아무것도 없어요. 첫 글을 써 보세요. 서버 규칙, 연맹 간 합의, 일정 같은 내용이면 돼요.',
+  'The server guide is written by officers.': '서버 가이드는 간부가 작성해요.',
+  'Once published, everybody with an account here can read this, players outside our alliances included. Drafts are for officers only.':
+    '게시하면 우리 연맹 밖의 플레이어를 포함해 여기 계정이 있는 모두가 읽을 수 있어요. 초안은 간부만 볼 수 있어요.',
+  'Pin to the top of the list': '목록 맨 위에 고정',
+  'Not saved: this post was deleted. Your text is still here.':
+    '저장되지 않았어요. 삭제된 글이에요. 쓴 내용은 여기 그대로 있어요.',
   'All notices': '모든 공지',
   'All notices →': '모든 공지 →',
   'All servers ({count})': '모든 서버 ({count})',
@@ -3957,6 +3968,26 @@ export const ko: Catalog = {
   'The map was scanned less than 5 minutes ago.': '5분 안에 이미 스캔한 맵이에요.',
   '#{server} is no longer a duel opponent.': '#{server}는 이제 듀얼 상대가 아니에요.',
   'Could not ask for a scan. Try again.': '스캔을 요청하지 못했어요. 다시 시도해 주세요.',
+  'Another server': '다른 서버',
+  'Your opponent’s server': '상대 서버',
+  'Choose a server': '서버 선택',
+  'Choose the server you face in the Alliance Duel to see its bases on the kill day.':
+    '연맹 듀얼에서 만난 상대 서버를 고르면 킬데이에 그 서버의 기지를 볼 수 있어요.',
+  'Ask for a scan on the kill day to see the bases of #{server}. Its list, marks and alarms then work here until the kill day ends.':
+    '킬데이에 스캔을 요청하면 #{server}의 기지를 볼 수 있어요. 그 뒤로 킬데이가 끝날 때까지 목록, 표시, 알람이 여기서 작동해요.',
+  'Another server can be scanned on the kill day only, from {time}.':
+    '다른 서버는 킬데이에만 스캔할 수 있어요. {time}부터 가능해요.',
+  'This map was scanned less than 15 minutes ago. Ask again at {time}.':
+    '15분 안에 이미 스캔한 맵이에요. {time}에 다시 요청해 주세요.',
+  'You asked for a scan a short while ago. You can ask for another at {time}.':
+    '조금 전에 스캔을 요청하셨어요. {time}에 다시 요청할 수 있어요.',
+  'Every scan of this hour is taken. The next can be asked for at {time}.':
+    '이번 한 시간 동안의 스캔이 모두 찼어요. {time}에 다시 요청할 수 있어요.',
+  'The collector could not scan #{server}. You can ask again at {time}.':
+    '수집기가 #{server}를 스캔하지 못했어요. {time}에 다시 요청할 수 있어요.',
+  '#{server} cannot be scanned.': '#{server}는 스캔할 수 없어요.',
+  'The opponents of CBFW and ACE are read first, so this can take up to an hour.':
+    'CBFW와 ACE의 상대 서버를 먼저 읽기 때문에 최대 한 시간 걸릴 수 있어요.',
   'Scan done: {name}': '스캔 완료: {name}',
   'Marked bases seen: {count}': '보인 표시 기지: {count}개',
   'A scan was asked for {age}. Ask too to get an alert when it is done.':

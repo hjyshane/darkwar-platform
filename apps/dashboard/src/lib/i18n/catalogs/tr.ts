@@ -9,6 +9,7 @@ export const tr: Catalog = {
   'Alliance Ranking': 'İttifak Sıralaması',
   'Alliance events': 'İttifak etkinlikleri',
   'Alliance guides': 'İttifak rehberleri',
+  'Server guide': 'Sunucu rehberi',
   'Also known as': 'Diğer adları',
   Auto: 'Otomatik',
   Calculator: 'Hesaplayıcı',
@@ -252,6 +253,16 @@ export const tr: Catalog = {
   'All day': 'Tüm gün',
   'Time not set yet': 'Saat henüz belirlenmedi',
   'All guides': 'Tüm rehberler',
+  'For the whole server: rules, agreements between alliances, schedules':
+    'Tüm sunucu için: kurallar, ittifaklar arası anlaşmalar, takvimler',
+  'Nothing here yet. Write the first one: the server rules, an agreement between alliances, or a schedule.':
+    'Burada henüz bir şey yok. İlkini sen yaz: sunucu kuralları, ittifaklar arası bir anlaşma veya bir takvim.',
+  'The server guide is written by officers.': 'Sunucu rehberini yetkililer yazar.',
+  'Once published, everybody with an account here can read this, players outside our alliances included. Drafts are for officers only.':
+    'Yayımlandığında, ittifaklarımızın dışındaki oyuncular dahil burada hesabı olan herkes bunu okuyabilir. Taslakları yalnızca yetkililer görür.',
+  'Pin to the top of the list': 'Listenin üstüne sabitle',
+  'Not saved: this post was deleted. Your text is still here.':
+    'Kaydedilmedi: bu gönderi silindi. Metnin hâlâ burada.',
   'All notices': 'Tüm duyurular',
   'All notices →': 'Tüm duyurular →',
   'All servers ({count})': 'Tüm sunucular ({count})',
@@ -3986,6 +3997,26 @@ export const tr: Catalog = {
   'The map was scanned less than 5 minutes ago.': 'Harita 5 dakikadan kısa süre önce tarandı.',
   '#{server} is no longer a duel opponent.': '#{server} artık düello rakibi değil.',
   'Could not ask for a scan. Try again.': 'Tarama istenemedi. Tekrar dene.',
+  'Another server': 'Başka sunucu',
+  'Your opponent’s server': 'Rakibinin sunucusu',
+  'Choose a server': 'Sunucu seç',
+  'Choose the server you face in the Alliance Duel to see its bases on the kill day.':
+    'Kill day’de üslerini görmek için Alliance Duel’de karşılaştığın sunucuyu seç.',
+  'Ask for a scan on the kill day to see the bases of #{server}. Its list, marks and alarms then work here until the kill day ends.':
+    '#{server} üslerini görmek için kill day’de tarama iste. Listesi, işaretler ve alarmlar gün bitene kadar burada çalışır.',
+  'Another server can be scanned on the kill day only, from {time}.':
+    'Başka bir sunucu yalnızca kill day’de taranabilir; başlangıç: {time}.',
+  'This map was scanned less than 15 minutes ago. Ask again at {time}.':
+    'Bu harita 15 dakikadan kısa süre önce tarandı. Yeniden isteme saati: {time}.',
+  'You asked for a scan a short while ago. You can ask for another at {time}.':
+    'Kısa süre önce bir tarama istedin. Yenisini isteyebileceğin saat: {time}.',
+  'Every scan of this hour is taken. The next can be asked for at {time}.':
+    'Bu saatin tüm taramaları dolu. Sıradaki taramanın istenebileceği saat: {time}.',
+  'The collector could not scan #{server}. You can ask again at {time}.':
+    'Toplayıcı #{server} sunucusunu tarayamadı. Yeniden isteyebileceğin saat: {time}.',
+  '#{server} cannot be scanned.': '#{server} taranamaz.',
+  'The opponents of CBFW and ACE are read first, so this can take up to an hour.':
+    'Önce CBFW ve ACE’nin rakipleri okunur; bu yüzden bir saate kadar sürebilir.',
   'Scan done: {name}': 'Tarama bitti: {name}',
   'Marked bases seen: {count}': 'Görülen işaretli üs: {count}',
   'A scan was asked for {age}. Ask too to get an alert when it is done.':

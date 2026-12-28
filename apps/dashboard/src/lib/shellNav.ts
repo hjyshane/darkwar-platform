@@ -439,6 +439,17 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
           },
         ]
       : []),
+    ...(shown('serverGuide')
+      ? [
+          {
+            key: '#/server-guide',
+            href: '#/server-guide',
+            label: t('Server guide'),
+            current: route === 'serverGuide',
+            screen: true,
+          },
+        ]
+      : []),
     ...(shown('eventGuide')
       ? [
           {

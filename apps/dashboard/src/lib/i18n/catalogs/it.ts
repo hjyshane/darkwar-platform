@@ -9,6 +9,7 @@ export const it: Catalog = {
   'Alliance Ranking': 'Classifica alleanze',
   'Alliance events': 'Eventi alleanza',
   'Alliance guides': 'Guide alleanza',
+  'Server guide': 'Guida del server',
   'Also known as': 'Noto anche come',
   Auto: 'Auto',
   Calculator: 'Calcolatrice',
@@ -255,6 +256,16 @@ export const it: Catalog = {
   'All day': 'Tutto il giorno',
   'Time not set yet': 'Orario non ancora fissato',
   'All guides': 'Tutte le guide',
+  'For the whole server: rules, agreements between alliances, schedules':
+    'Per tutto il server: regole, accordi tra alleanze, calendari',
+  'Nothing here yet. Write the first one: the server rules, an agreement between alliances, or a schedule.':
+    'Ancora niente qui. Scrivi la prima: le regole del server, un accordo tra alleanze o un calendario.',
+  'The server guide is written by officers.': 'La guida del server è scritta dagli ufficiali.',
+  'Once published, everybody with an account here can read this, players outside our alliances included. Drafts are for officers only.':
+    'Una volta pubblicata, può leggerla chiunque abbia un account qui, compresi i giocatori fuori dalle nostre alleanze. Le bozze sono solo per gli ufficiali.',
+  'Pin to the top of the list': "Fissa in cima all'elenco",
+  'Not saved: this post was deleted. Your text is still here.':
+    'Non salvato: questo post è stato eliminato. Il tuo testo è ancora qui.',
   'All notices': 'Tutti gli avvisi',
   'All notices →': 'Tutti gli avvisi →',
   'All servers ({count})': 'Tutti i server ({count})',
@@ -4024,6 +4035,26 @@ export const it: Catalog = {
     'La mappa è stata scansionata meno di 5 minuti fa.',
   '#{server} is no longer a duel opponent.': '#{server} non è più un avversario del duello.',
   'Could not ask for a scan. Try again.': 'Impossibile richiedere la scansione. Riprova.',
+  'Another server': 'Altro server',
+  'Your opponent’s server': 'Server del tuo avversario',
+  'Choose a server': 'Scegli un server',
+  'Choose the server you face in the Alliance Duel to see its bases on the kill day.':
+    'Scegli il server che affronti nell’Alliance Duel per vederne le basi nel kill day.',
+  'Ask for a scan on the kill day to see the bases of #{server}. Its list, marks and alarms then work here until the kill day ends.':
+    'Chiedi una scansione nel kill day per vedere le basi di #{server}. Elenco, segni e allarmi funzioneranno qui fino alla fine del kill day.',
+  'Another server can be scanned on the kill day only, from {time}.':
+    'Un altro server si può scansionare solo nel kill day, da {time}.',
+  'This map was scanned less than 15 minutes ago. Ask again at {time}.':
+    'Questa mappa è stata scansionata meno di 15 minuti fa. Richiedi di nuovo alle {time}.',
+  'You asked for a scan a short while ago. You can ask for another at {time}.':
+    'Hai chiesto una scansione poco fa. Potrai chiederne un’altra alle {time}.',
+  'Every scan of this hour is taken. The next can be asked for at {time}.':
+    'Tutte le scansioni di quest’ora sono occupate. La prossima si può chiedere alle {time}.',
+  'The collector could not scan #{server}. You can ask again at {time}.':
+    'Il collettore non è riuscito a scansionare #{server}. Potrai richiedere di nuovo alle {time}.',
+  '#{server} cannot be scanned.': '#{server} non può essere scansionato.',
+  'The opponents of CBFW and ACE are read first, so this can take up to an hour.':
+    'Gli avversari di CBFW e ACE vengono letti per primi, quindi può volerci fino a un’ora.',
   'Scan done: {name}': 'Scansione completata: {name}',
   'Marked bases seen: {count}': 'Basi segnate viste: {count}',
   'A scan was asked for {age}. Ask too to get an alert when it is done.':

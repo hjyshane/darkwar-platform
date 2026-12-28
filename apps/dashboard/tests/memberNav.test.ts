@@ -57,7 +57,12 @@ describe('the member menu', () => {
   });
 
   it('files notices and both guides under Guides, and the alliance page, Hive and one Events line under the alliance', () => {
-    expect(children(member(), 'Guides')).toEqual(['Notices', 'Alliance guides', 'Game guide']);
+    expect(children(member(), 'Guides')).toEqual([
+      'Notices',
+      'Alliance guides',
+      'Server guide',
+      'Game guide',
+    ]);
     // No Alarms: a member has no alarm to set. No Season 2: that is the admins'.
     expect(children(member(), 'CBFW')).toEqual(['Overview', 'Hive', 'Events']);
     expect(eventScreens(member())).toEqual([
@@ -90,8 +95,11 @@ describe('the member menu', () => {
       // The game's text codes (2026-12-21).
       'Text studio',
     ]);
-    // A community account has those whose route says so, and no other.
-    expect(children(member({ isCommunity: true, mayManageSheets: true }), 'Tools')).toEqual([
+    // The Kill day radar is one of a community account's, for the server it picks (0463).
+    const theirs = children(member({ isCommunity: true, mayManageSheets: true }), 'Tools');
+    expect(theirs).toContain('Kill day radar');
+    // Beside it, those whose route says so, and no other.
+    expect(theirs.filter((label) => label !== 'Kill day radar')).toEqual([
       'Upgrade cost',
       'Resource wait time',
       'Virus resistance',
@@ -134,7 +142,7 @@ describe('the member menu', () => {
   });
 
   it('leaves out what an admin hid for members, and an empty entry altogether', () => {
-    const hidden = new Set(['calculator', 'notices', 'guides', 'eventGuide']);
+    const hidden = new Set(['calculator', 'notices', 'guides', 'serverGuide', 'eventGuide']);
     const ctx = member({ tabShown: (tab) => !hidden.has(tab) });
     expect(top(ctx)).toEqual(['Home', 'CBFW', 'Map']);
   });
@@ -208,7 +216,7 @@ describe('the member menu', () => {
     const community = member({ isCommunity: true, seasonNames: { '#/season': 'Season 4' } });
     expect(buildNav(community).map((g) => [g.id, g.label])).toEqual([['watch', 'Menu']]);
     expect(top(community)).toEqual(['Home', 'Season 4', 'Tools', 'Guides', 'Map']);
-    expect(children(community, 'Guides')).toEqual(['Game guide']);
+    expect(children(community, 'Guides')).toEqual(['Server guide', 'Game guide']);
     // Settings › Tab visibility hides the season with the events, as for members.
     expect(top({ ...community, tabShown: (tab) => tab !== 'events' })).toEqual([
       'Home',

@@ -177,12 +177,13 @@ export const ROUTE_DEFS = {
     tabKey: null,
   },
   // The duel opponent's bases on the kill day (0423): a page of its own, filed
-  // under Tools (owner, 2026-12-23). Not community: they may live over there.
+  // under Tools (owner, 2026-12-23). Community too, for the server they pick (0463).
   killDay: {
     hash: '#/kill-day',
     title: 'Kill day radar',
     icon: 'map',
     section: 'alliance',
+    community: true,
     tabKey: null,
   },
   participation: {
@@ -286,6 +287,15 @@ export const ROUTE_DEFS = {
   notice: { hash: null, title: 'Notice', section: 'boards', tabKey: 'notices' },
   guides: { hash: '#/guides', icon: 'guides', section: 'boards', tabKey: 'guides' },
   guide: { hash: null, title: 'Guide', section: 'boards', tabKey: 'guides' },
+  // About the server, not our alliance, so community reads it too (0462).
+  serverGuide: {
+    hash: '#/server-guide',
+    title: 'Server guide',
+    icon: 'guides',
+    section: 'boards',
+    community: true,
+    tabKey: 'serverGuide',
+  },
 
   // ------------------------------------------------------------ in no group
   // The pages ranking rows link to. Ours are refused inside, by `useIsOurs`

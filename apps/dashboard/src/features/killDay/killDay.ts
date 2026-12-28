@@ -4,6 +4,9 @@
 // often; `kill_day_radar` is a whole server's bases, so it is asked again only
 // when the status says the map has been read since (KillDayPage).
 //
+// Since 0463 the page also works for a server the reader names, once a scan of it has
+// been asked for on the kill day: `kill_day_server` is its half of the status.
+//
 // The list is what the latest scan saw, in an alliance (0424). A marked base comes
 // whatever became of it, and shows under Marked alone, where it can be let go.
 
@@ -27,6 +30,14 @@ export interface Target {
   scanMine: boolean;
   /** Nobody took that request in time: it may be made again. */
   scanMissed: boolean;
+  /** The collector could not read the map: when a scan may be asked for again. */
+  scanRetryAt: Date | null;
+}
+
+/** A server the reader named, which neither of ours faces (0463). */
+export interface OtherTarget extends Target {
+  /** Somebody has asked for it since the day began, so its bases are here. */
+  asked: boolean;
 }
 
 export interface KillDay {
@@ -34,6 +45,11 @@ export interface KillDay {
   targets: Target[];
   /** Whether a collector is there to take a request for a scan (0425). */
   scanOnRequest: boolean;
+  /** The servers that may be named; null before 0463. */
+  servers: number[] | null;
+  /** The running kill day, or the next. */
+  startsAt: Date | null;
+  endsAt: Date | null;
 }
 
 export interface EnemyBase {
@@ -86,8 +102,14 @@ export function parseKillDay(json: unknown): KillDay | null {
     home_servers: homes,
     targets,
     scan_on_request: onRequest,
-  } = json as { home_servers?: unknown; targets?: unknown; scan_on_request?: unknown };
+    servers,
+    starts_at: startsAt,
+    ends_at: endsAt,
+  } = json as Record<string, unknown>;
   return {
+    servers: Array.isArray(servers) ? servers.filter((id) => num(id) !== null) : null,
+    startsAt: iso(startsAt),
+    endsAt: iso(endsAt),
     scanOnRequest: onRequest === true,
     homeServers: (Array.isArray(homes) ? homes : []).filter((id) => num(id) !== null),
     targets: (Array.isArray(targets) ? targets : []).flatMap((raw) => {
@@ -108,12 +130,36 @@ export function parseKillDay(json: unknown): KillDay | null {
           startsAt,
           endsAt,
           seenAt: iso(row.seen_at),
-          scanAskedAt: iso(row.scan_asked_at),
-          scanMine: row.scan_mine === true,
-          scanMissed: row.scan_state === 'missed',
+          ...parseScan(row),
         },
       ];
     }),
+  };
+}
+
+const parseScan = (row: Record<string, unknown>) => ({
+  scanAskedAt: iso(row.scan_asked_at),
+  scanMine: row.scan_mine === true,
+  scanMissed: row.scan_state === 'missed',
+  scanRetryAt: row.scan_state === 'failed' ? iso(row.scan_retry_at) : null,
+});
+
+/** Null for a server that may not be named, and while the day's hours are not known. */
+export function parseOtherServer(json: unknown, day: KillDay): OtherTarget | null {
+  if (typeof json !== 'object' || json === null) return null;
+  const row = json as Record<string, unknown>;
+  const serverId = num(row.server_id);
+  if (serverId === null || day.startsAt === null || day.endsAt === null) return null;
+  return {
+    homeServerId: 0,
+    serverId,
+    homeCode: null,
+    opponentCode: null,
+    startsAt: day.startsAt,
+    endsAt: day.endsAt,
+    seenAt: iso(row.seen_at),
+    asked: row.asked === true,
+    ...parseScan(row),
   };
 }
 
@@ -360,6 +406,22 @@ export function useKillDay() {
   });
 }
 
+/** As often as the status, and only while that server is on the page. */
+export function useOtherServer(serverId: number | null) {
+  return useQuery({
+    queryKey: ['killDay', 'server', serverId],
+    enabled: serverId !== null,
+    queryFn: async (): Promise<unknown> => {
+      const { data, error } = await supabase.rpc('kill_day_server', {
+        p_server_id: serverId ?? 0,
+      });
+      if (error) throw new Error(`kill day server query failed: ${error.message}`);
+      return data;
+    },
+    refetchInterval: STATUS_MS,
+  });
+}
+
 export const radarKey = (serverId: number) => ['killDay', 'radar', serverId] as const;
 
 export async function fetchRadar(serverId: number): Promise<EnemyBase[]> {
@@ -387,13 +449,33 @@ export async function setMark(gameUid: string, on: boolean): Promise<MarkAnswer>
   return data as MarkAnswer;
 }
 
-export type ScanAnswer = 'asked' | 'waiting' | 'fresh' | 'off' | 'not_there';
+export type ScanAnswer =
+  | 'asked'
+  | 'waiting'
+  | 'fresh'
+  | 'off'
+  | 'not_there'
+  | 'closed'
+  | 'failed'
+  | 'too_soon'
+  | 'busy';
 
-/** Asks the collector to read that server's map now (0425). */
-export async function askForScan(serverId: number): Promise<ScanAnswer> {
-  const { data, error } = await supabase.rpc('request_kill_day_scan', { p_server_id: serverId });
+/** Asks the collector to read that server's map now (0425, 0463). `retryAt`: when a
+ * refusal ends, where the database knows. */
+export async function askForScan(
+  serverId: number,
+): Promise<{ answer: ScanAnswer; retryAt: Date | null }> {
+  const args = { p_server_id: serverId };
+  const { data, error } = await supabase.rpc('ask_kill_day_scan', args);
+  if (error?.code === 'PGRST202') {
+    // Before 0463.
+    const old = await supabase.rpc('request_kill_day_scan', args);
+    if (old.error) throw new Error(old.error.message);
+    return { answer: old.data as ScanAnswer, retryAt: null };
+  }
   if (error) throw new Error(error.message);
-  return data as ScanAnswer;
+  const { answer, retry_at: retryAt } = data as { answer: ScanAnswer; retry_at: string | null };
+  return { answer, retryAt: iso(retryAt) };
 }
 
 const ALARMS_KEY = ['killDay', 'alarms'] as const;
