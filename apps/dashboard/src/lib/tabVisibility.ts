@@ -34,6 +34,7 @@ export const TABS: readonly TabChoice[] = [
   { key: 'shopValue', label: 'Shop value' },
   { key: 'notices', label: 'Notices' },
   { key: 'guides', label: 'Guides' },
+  { key: 'serverGuide', label: 'Server guide' },
 ];
 
 /** The roles an admin can hide a tab from: all but the admin, who always sees it. */

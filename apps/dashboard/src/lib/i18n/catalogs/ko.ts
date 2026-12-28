@@ -9,6 +9,7 @@ export const ko: Catalog = {
   'Alliance Ranking': '연맹 랭킹',
   'Alliance events': '연맹 이벤트',
   'Alliance guides': '연맹 가이드',
+  'Server guide': '서버 가이드',
   'Also known as': '다른 이름',
   Auto: '자동',
   Calculator: '계산기',
@@ -249,6 +250,16 @@ export const ko: Catalog = {
   'All day': '종일',
   'Time not set yet': '시간 미정',
   'All guides': '모든 가이드',
+  'For the whole server: rules, agreements between alliances, schedules':
+    '서버 전체를 위한 글: 규칙, 연맹 간 합의, 일정',
+  'Nothing here yet. Write the first one: the server rules, an agreement between alliances, or a schedule.':
+    '아직 아무것도 없어요. 첫 글을 써 보세요. 서버 규칙, 연맹 간 합의, 일정 같은 내용이면 돼요.',
+  'The server guide is written by officers.': '서버 가이드는 간부가 작성해요.',
+  'Once published, everybody with an account here can read this, players outside our alliances included. Drafts are for officers only.':
+    '게시하면 우리 연맹 밖의 플레이어를 포함해 여기 계정이 있는 모두가 읽을 수 있어요. 초안은 간부만 볼 수 있어요.',
+  'Pin to the top of the list': '목록 맨 위에 고정',
+  'Not saved: this post was deleted. Your text is still here.':
+    '저장되지 않았어요. 삭제된 글이에요. 쓴 내용은 여기 그대로 있어요.',
   'All notices': '모든 공지',
   'All notices →': '모든 공지 →',
   'All servers ({count})': '모든 서버 ({count})',

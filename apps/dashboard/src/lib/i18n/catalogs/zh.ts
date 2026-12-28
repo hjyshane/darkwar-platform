@@ -9,6 +9,7 @@ export const zh: Catalog = {
   'Alliance Ranking': '联盟排行',
   'Alliance events': '联盟活动',
   'Alliance guides': '联盟攻略',
+  'Server guide': '服务器指南',
   'Also known as': '别名',
   Auto: '自动',
   Calculator: '计算器',
@@ -246,6 +247,16 @@ export const zh: Catalog = {
   'All day': '全天',
   'Time not set yet': '时间未定',
   'All guides': '所有攻略',
+  'For the whole server: rules, agreements between alliances, schedules':
+    '面向整个服务器：规则、联盟间协议、日程',
+  'Nothing here yet. Write the first one: the server rules, an agreement between alliances, or a schedule.':
+    '这里还没有内容。来写第一篇吧：服务器规则、联盟间协议或日程。',
+  'The server guide is written by officers.': '服务器指南由官员撰写。',
+  'Once published, everybody with an account here can read this, players outside our alliances included. Drafts are for officers only.':
+    '发布后，所有在此拥有账号的人都能阅读，包括我们联盟之外的玩家。草稿仅官员可见。',
+  'Pin to the top of the list': '置顶到列表顶部',
+  'Not saved: this post was deleted. Your text is still here.':
+    '未保存：此帖子已被删除。你的文字仍在这里。',
   'All notices': '所有公告',
   'All notices →': '所有公告 →',
   'All servers ({count})': '所有服务器（{count}）',
