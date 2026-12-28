@@ -211,7 +211,7 @@ describe('the member menu', () => {
     const community = member({ isCommunity: true, seasonNames: { '#/season': 'Season 4' } });
     expect(buildNav(community).map((g) => [g.id, g.label])).toEqual([['watch', 'Menu']]);
     expect(top(community)).toEqual(['Home', 'Season 4', 'Tools', 'Guides', 'Map']);
-    expect(children(community, 'Guides')).toEqual(['Game guide']);
+    expect(children(community, 'Guides')).toEqual(['Server guide', 'Game guide']);
     // Settings › Tab visibility hides the season with the events, as for members.
     expect(top({ ...community, tabShown: (tab) => tab !== 'events' })).toEqual([
       'Home',

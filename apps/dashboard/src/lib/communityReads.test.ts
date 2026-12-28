@@ -78,6 +78,12 @@ const ELSEWHERE: Record<string, readonly string[]> = {
     'post_categories',
     'post_comments',
   ],
+  "The alliance boards' own hooks: the server guide draws their list and calls none of these": [
+    'post_comment_counts',
+    'post_reads',
+    'post_view_stats',
+    'record_post_view',
+  ],
   "The hive plan: useMayView or the member's Home": [
     'hive_formation_board',
     'hive_formation_template_list',
