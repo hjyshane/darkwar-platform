@@ -65,8 +65,7 @@ One table for both kinds, the way `planner_plans` works:
 
 A personal plan never writes to the alliance's siege data or merchant plans.
 
-## Left for later
+## Opening the pages
 
-Opening the two routes to community accounts (`community: true` in
-`lib/routeTable.ts` and the pinned list in its test) is one small commit after the
-community access PR is merged, because that PR owns those lines.
+Both routes are open to community accounts (`community: true` in
+`lib/routeTable.ts`), added once the community access PR was merged.

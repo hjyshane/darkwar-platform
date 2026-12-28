@@ -15,5 +15,4 @@
   따라간다. My account의 Plans에 Planner 계획과 함께 나온다.
 - **community 계정**에는 직접 입력 쪽만 보이고, 연맹 데이터는 아예 요청하지 않는다(테스트로 고정).
 
-**순서:** 병합 → `db push`(0465). 두 화면을 community에 여는 것은 community 접근 PR이 병합된 뒤 작은
-커밋으로 한다.
+**순서:** 병합 → `db push`(0465). 두 화면은 community에도 열려 있다.

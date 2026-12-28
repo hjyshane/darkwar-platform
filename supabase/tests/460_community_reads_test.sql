@@ -89,6 +89,7 @@ select unnest(array[
     'my_shield_alerts',
     'my_site_daily',
     'my_unread_messages',
+    'personal_plans',
     'pets',
     'planner_building_ids',
     'planner_plans',

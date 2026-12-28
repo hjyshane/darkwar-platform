@@ -96,6 +96,8 @@ describe('the member menu', () => {
       'Resource wait time',
       'Virus resistance',
       'Planner',
+      'Siege simulator',
+      'Merchant builder',
       'Text studio',
     ]);
     // Home and Map have nothing under them.

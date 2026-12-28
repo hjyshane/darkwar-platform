@@ -147,6 +147,7 @@ export const ROUTE_DEFS = {
     title: 'Merchant builder',
     icon: 'planner',
     section: 'alliance',
+    community: true,
     tabKey: null,
   },
   // Which Ragnarok sites to take, and when (0452). Beside the Merchant builder.
@@ -217,12 +218,14 @@ export const ROUTE_DEFS = {
     community: true,
     tabKey: null,
   },
-  // Filed under Calculator too, but about our members (0385): not community.
+  // Filed under Calculator too. A community account gets only the half with
+  // typed numbers (OursOrTyped.tsx), never our members' (0385).
   siegeSim: {
     hash: '#/siege-sim',
     title: 'Siege simulator',
     icon: 'planner',
     section: 'alliance',
+    community: true,
     tabKey: null,
   },
   // Game-wide reference costs, nothing of ours.
