@@ -162,6 +162,9 @@ const Season2Panel = lazyPage(() =>
 const SeasonPanel = lazyPage(() =>
   import('./features/season/SeasonPanel').then((m) => m.SeasonPanel),
 );
+const ServerGuidePage = lazyPage(() =>
+  import('./features/serverGuide/ServerGuidePage').then((m) => m.ServerGuidePage),
+);
 const ServerPage = lazyPage(() => import('./features/server/ServerPage').then((m) => m.ServerPage));
 const ShopValuePage = lazyPage(() =>
   import('./features/shopValue/ShopValuePage').then((m) => m.ShopValuePage),
@@ -472,6 +475,12 @@ export const PAGES = {
   messages: screen(() => <MessagesPage />),
   guides: page(() => <GuidesPanel />),
   guide: page(GuideScreen),
+  // Every admitted role, community included (0462); writing is gated inside.
+  serverGuide: page(({ hash }) => (
+    <TabVisibilityGate route="serverGuide">
+      <ServerGuidePage hash={hash} />
+    </TabVisibilityGate>
+  )),
   notices: page(() => <NoticesPanel />),
   notice: page(NoticeScreen),
   server: page(ServerScreen),

@@ -310,6 +310,10 @@ const NOTICE_HASH = new RegExp(`^#/notices/(${UUID})$`, 'i');
 const GUIDE_EDIT_HASH = new RegExp(`^#/guides/(?:new|(${UUID})/edit)$`, 'i');
 const NOTICE_EDIT_HASH = new RegExp(`^#/notices/(?:new|(${UUID})/edit)$`, 'i');
 
+// The server guide (0462): the list, `/new`, `/<uuid>` or `/<uuid>/edit`. All
+// one route, so every one of its addresses follows the page's own access.
+const SERVER_GUIDE_HASH = new RegExp(`^#/server-guide(?:/(?:new|(${UUID})(/edit)?))?$`, 'i');
+
 export function routeFromHash(fullHash: string): Route {
   // A query (`#/calculator?kind=…`, the calculator's state) rides on an
   // address without changing which screen it is; the screen reads it itself.
@@ -353,6 +357,9 @@ export function routeFromHash(fullHash: string): Route {
   }
   if (NOTICE_HASH.test(hash) || NOTICE_EDIT_HASH.test(hash)) {
     return 'notice';
+  }
+  if (SERVER_GUIDE_HASH.test(hash)) {
+    return 'serverGuide';
   }
   return ADDRESS_TO_ROUTE.get(hash) ?? 'overview';
 }
@@ -417,6 +424,22 @@ export function guideEditFromHash(hash: string): EditTarget | null {
 export function noticeEditFromHash(hash: string): EditTarget | null {
   const match = NOTICE_EDIT_HASH.exec(hash);
   return match === null ? null : { id: match[1] ?? null };
+}
+
+/** What a server guide address asks for: the list (no id), one guide, or its
+ * editor (`id` null for a new one). */
+export function serverGuideFromHash(hash: string): { id: string | null; edit: boolean } {
+  const match = SERVER_GUIDE_HASH.exec(hash);
+  const id = match?.[1] ?? null;
+  return { id, edit: match?.[2] !== undefined || (id === null && /\/new$/i.test(hash)) };
+}
+
+export function serverGuideHash(id: string): string {
+  return `#/server-guide/${id}`;
+}
+
+export function serverGuideEditHash(id?: string): string {
+  return id === undefined ? '#/server-guide/new' : `#/server-guide/${id}/edit`;
 }
 
 /** The editor for a guide, or for a new one when no id is given. */

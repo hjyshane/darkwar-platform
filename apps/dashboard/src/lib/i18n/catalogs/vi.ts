@@ -9,6 +9,7 @@ export const vi: Catalog = {
   'Alliance Ranking': 'Xếp hạng liên minh',
   'Alliance events': 'Sự kiện liên minh',
   'Alliance guides': 'Hướng dẫn liên minh',
+  'Server guide': 'Hướng dẫn máy chủ',
   'Also known as': 'Tên khác',
   Auto: 'Tự động',
   Calculator: 'Máy tính',
@@ -253,6 +254,16 @@ export const vi: Catalog = {
   'All day': 'Cả ngày',
   'Time not set yet': 'Chưa đặt giờ',
   'All guides': 'Tất cả hướng dẫn',
+  'For the whole server: rules, agreements between alliances, schedules':
+    'Dành cho cả máy chủ: quy tắc, thỏa thuận giữa các liên minh, lịch trình',
+  'Nothing here yet. Write the first one: the server rules, an agreement between alliances, or a schedule.':
+    'Chưa có gì ở đây. Hãy viết bài đầu tiên: quy tắc máy chủ, thỏa thuận giữa các liên minh hoặc lịch trình.',
+  'The server guide is written by officers.': 'Hướng dẫn máy chủ do sĩ quan viết.',
+  'Once published, everybody with an account here can read this, players outside our alliances included. Drafts are for officers only.':
+    'Sau khi đăng, mọi người có tài khoản ở đây đều đọc được, kể cả người chơi ngoài các liên minh của chúng ta. Bản nháp chỉ dành cho sĩ quan.',
+  'Pin to the top of the list': 'Ghim lên đầu danh sách',
+  'Not saved: this post was deleted. Your text is still here.':
+    'Chưa lưu: bài này đã bị xóa. Nội dung của bạn vẫn còn ở đây.',
   'All notices': 'Tất cả thông báo',
   'All notices →': 'Tất cả thông báo →',
   'All servers ({count})': 'Tất cả máy chủ ({count})',

@@ -35,6 +35,7 @@ import { activityWindow } from '../features/participation/activity';
 import { gameDate, seasonPeriod } from '../features/participation/periods';
 import type { Goal, Step, StepBook } from '../features/planner/plan';
 import { SEASON3_BUILDINGS, levelKey } from '../features/season/buildings';
+import { ALL_SERVER_GUIDES, type ServerGuideRow, toPost } from '../features/serverGuide/data';
 import type { PlanDetail as TradePlanDetail, WarPlan } from '../features/tradeShop/data';
 import {
   type Candidate as TradeCandidate,
@@ -666,6 +667,44 @@ function guidePost(index: number, read: boolean) {
       archivedAt: null,
     },
     read,
+  };
+}
+
+/** Placeholder words, not real rules: what the server agreed is for its
+ *  officers to write. */
+const SERVER_GUIDES: ServerGuideRow[] = [
+  { title: 'Example: server rules', pinned: true, published: 20, updated: 3 },
+  {
+    title: 'Example: event times agreed between alliances',
+    pinned: false,
+    published: 9,
+    updated: 9,
+  },
+  { title: 'Example: a draft', pinned: false, published: null, updated: 1 },
+].map(({ title, pinned, published, updated }, index) => ({
+  server_guide_id: `55555555-5555-4555-8555-55555555550${index + 1}`,
+  title,
+  body: '## Heading\n\nPlaceholder text with **bold** words.\n\n- one\n- two',
+  pinned,
+  published_at: published === null ? null : ago(60 * 24 * published),
+  archived_at: null,
+  created_at: ago(60 * 24 * (published ?? 2)),
+  updated_at: ago(60 * 24 * updated),
+}));
+
+function serverGuideBoard(): BoardPage {
+  const rows = SERVER_GUIDES.filter((row) => row.published_at !== null || devRole() !== 'member');
+  return {
+    posts: rows.map(toPost),
+    pinned: [],
+    total: rows.length,
+    page: 1,
+    pageCount: 1,
+    authors: {},
+    read: new Set(rows.map((row) => row.server_guide_id)),
+    incomplete: false,
+    commentCounts: {},
+    views: {},
   };
 }
 
@@ -5508,6 +5547,15 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
       pageCount: 1,
     },
   ],
+  // The server guide (0462). `#/server-guide`; a member sees no draft.
+  [['server-guides', 1, ALL_SERVER_GUIDES], serverGuideBoard()],
+  [
+    ['server-guides', 1, { ...ALL_SERVER_GUIDES, status: 'archived' }],
+    { ...serverGuideBoard(), posts: [], total: 0 },
+  ],
+  ...SERVER_GUIDES.map(
+    (row) => [['server-guide', row.server_guide_id], row] as [unknown[], unknown],
+  ),
   [['post-categories', 'guides'], GUIDE_CATEGORIES],
   [['post-categories', 'notices'], NOTICE_CATEGORIES],
   // A guide open in the editor (`#/guides/<id>/edit`).

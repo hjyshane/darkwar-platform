@@ -9,6 +9,7 @@ export const tr: Catalog = {
   'Alliance Ranking': 'İttifak Sıralaması',
   'Alliance events': 'İttifak etkinlikleri',
   'Alliance guides': 'İttifak rehberleri',
+  'Server guide': 'Sunucu rehberi',
   'Also known as': 'Diğer adları',
   Auto: 'Otomatik',
   Calculator: 'Hesaplayıcı',
@@ -252,6 +253,16 @@ export const tr: Catalog = {
   'All day': 'Tüm gün',
   'Time not set yet': 'Saat henüz belirlenmedi',
   'All guides': 'Tüm rehberler',
+  'For the whole server: rules, agreements between alliances, schedules':
+    'Tüm sunucu için: kurallar, ittifaklar arası anlaşmalar, takvimler',
+  'Nothing here yet. Write the first one: the server rules, an agreement between alliances, or a schedule.':
+    'Burada henüz bir şey yok. İlkini sen yaz: sunucu kuralları, ittifaklar arası bir anlaşma veya bir takvim.',
+  'The server guide is written by officers.': 'Sunucu rehberini yetkililer yazar.',
+  'Once published, everybody with an account here can read this, players outside our alliances included. Drafts are for officers only.':
+    'Yayımlandığında, ittifaklarımızın dışındaki oyuncular dahil burada hesabı olan herkes bunu okuyabilir. Taslakları yalnızca yetkililer görür.',
+  'Pin to the top of the list': 'Listenin üstüne sabitle',
+  'Not saved: this post was deleted. Your text is still here.':
+    'Kaydedilmedi: bu gönderi silindi. Metnin hâlâ burada.',
   'All notices': 'Tüm duyurular',
   'All notices →': 'Tüm duyurular →',
   'All servers ({count})': 'Tüm sunucular ({count})',
