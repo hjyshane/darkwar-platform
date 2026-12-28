@@ -3032,6 +3032,87 @@ export const de: Catalog = {
   'Send nothing': 'Nichts schicken',
   Siege: 'Belagerung',
   'Siege simulator': 'Belagerungssimulator',
+  // Typed siege plans, and saving typed plans (0465).
+  'Siege calculator': 'Belagerungsrechner',
+  'Alliance plan': 'Allianzplan',
+  'Whose numbers': 'Wessen Zahlen',
+  'Type your own numbers: which round your base holds to':
+    'Eigene Zahlen eingeben: bis zu welcher Runde deine Basis hält',
+  'Your defense': 'Deine Verteidigung',
+  'Garrison power, all squads at home': 'Garnisonsmacht, alle Trupps zu Hause',
+  'Garrison power, all squads out': 'Garnisonsmacht, alle Trupps unterwegs',
+  'Your squads': 'Deine Trupps',
+  'Needed only if you send some away to reinforce others. List every squad, also the ones that stay: what leaves depends on them all.':
+    'Nur nötig, wenn du welche als Verstärkung wegschickst. Trag alle Trupps ein, auch die zu Hause: Was wegfällt, hängt von allen ab.',
+  'Squad {n}: name': 'Trupp {n}: Name',
+  'Sent away': 'Weggeschickt',
+  'Add a squad': 'Trupp hinzufügen',
+  'Reinforcements in your base': 'Verstärkungen in deiner Basis',
+  'Reinforcement {n}': 'Verstärkung {n}',
+  'Reinforcement {n}: name': 'Verstärkung {n}: Name',
+  'Add a reinforcement': 'Verstärkung hinzufügen',
+  'Counted at full power in every round. In the game reinforcements lose troops as they fight, so the late rounds are harder than this.':
+    'In jeder Runde mit voller Macht gezählt. Im Spiel verlieren Verstärkungen im Kampf Truppen, die späten Runden sind also schwerer als hier.',
+  'What the garrison keeps with squads out is estimated at {pct} of full, a middle value from one siege. Type the number the game shows you for a better answer.':
+    'Was der Garnison ohne Trupps bleibt, ist auf {pct} des vollen Werts geschätzt, ein Mittelwert aus einer Belagerung. Gib die Zahl aus dem Spiel ein, dann wird es genauer.',
+  'Type the power of every squad: one is sent away, and what leaves with it depends on them all.':
+    'Gib die Macht jedes Trupps ein: Einer ist weg, und was er mitnimmt, hängt von allen ab.',
+  'With squads out the garrison cannot be stronger than with all of them at home.':
+    'Ohne Trupps kann die Garnison nicht stärker sein als mit allen zu Hause.',
+  'Not a number. Write it like 788M or 2.83G.': 'Keine Zahl. Schreib sie wie 788M oder 2.83G.',
+  'Siege difficulty': 'Schwierigkeit der Belagerung',
+  'Difficulty {n}': 'Schwierigkeit {n}',
+  Another: 'Andere',
+  'type its rounds': 'Runden eingeben',
+  'round 25: {power}': 'Runde 25: {power}',
+  'holds to {n}': 'hält bis {n}',
+  'Type your garrison power to see how far it holds.':
+    'Gib deine Garnisonsmacht ein, um zu sehen, wie weit sie hält.',
+  'Defense power': 'Verteidigungsmacht',
+  '{garrison} garrison + {helpers} reinforcements': '{garrison} Garnison + {helpers} Verstärkungen',
+  estimate: 'geschätzt',
+  'Holds to': 'Hält bis',
+  'Round {n}': 'Runde {n}',
+  'Round {n} or later': 'Runde {n} oder später',
+  'No round': 'Keine Runde',
+  'every round of this siege': 'jede Runde dieser Belagerung',
+  'To hold round': 'Um diese Runde zu halten:',
+  Enough: 'Genug',
+  '{power} more': '{power} mehr',
+  'exactly {power} more': 'genau {power} mehr',
+  '{power} in all': 'insgesamt {power}',
+  'A round up to this one has no power typed.': 'Für eine Runde bis zu dieser fehlt die Macht.',
+  'Defense power needed at difficulty {n}': 'Nötige Verteidigungsmacht bei Schwierigkeit {n}',
+  'Defense power needed, round by round': 'Nötige Verteidigungsmacht, Runde für Runde',
+  'We have no numbers for this difficulty. Type the power of each round as the game shows it; a round left empty is unknown.':
+    'Für diese Schwierigkeit haben wir keine Zahlen. Gib die Macht jeder Runde ein, wie das Spiel sie zeigt; eine leere Runde gilt als unbekannt.',
+  'Find a round': 'Runde suchen',
+  rounds: 'Runden',
+  'Only rounds not held': 'Nur nicht gehaltene Runden',
+  'Power needed': 'Nötige Macht',
+  'You against it': 'Du dagegen',
+  'Clear chance (estimate)': 'Haltechance (geschätzt)',
+  Zombies: 'Zombies',
+  'Round {n}: power': 'Runde {n}: Macht',
+  'Held means your defense at least matches the round’s full power, and every round before it too. That is the safe line, not the lowest one that ever worked.':
+    'Gehalten heißt: Deine Verteidigung erreicht mindestens die volle Macht dieser Runde und aller davor. Das ist die sichere Linie, nicht die niedrigste, die je gereicht hat.',
+  'Round powers are the game’s own numbers, from its data files. Difficulty 5 was checked against a siege on screen; the others have not been.':
+    'Die Rundenwerte sind die eigenen Zahlen des Spiels, aus seinen Datendateien. Schwierigkeit 5 wurde mit einer Belagerung auf dem Bildschirm verglichen, die anderen nicht.',
+  'The clear chance is an estimate fitted to one siege, on 2026-12-10 at difficulty 5. Bases below the full power sometimes held.':
+    'Die Haltechance ist eine Schätzung nach einer einzigen Belagerung, am 2026-12-10 auf Schwierigkeit 5. Basen unter der vollen Macht haben manchmal gehalten.',
+  'e.g. Difficulty 6, no squads out': 'z. B. Schwierigkeit 6, kein Trupp unterwegs',
+  'Saved plans': 'Gespeicherte Pläne',
+  'A new plan': 'Ein neuer Plan',
+  'Your unsaved plan will be lost. Go on?': 'Dein nicht gespeicherter Plan geht verloren. Weiter?',
+  'Only you can see a saved plan.': 'Einen gespeicherten Plan siehst nur du.',
+  'That saved plan is not there any more. Save again to keep this as a new one.':
+    'Dieser gespeicherte Plan existiert nicht mehr. Speichere erneut, um ihn als neuen zu behalten.',
+  'You have 50 saved plans, the most an account can keep. Delete one first.':
+    'Du hast 50 gespeicherte Pläne, mehr kann ein Konto nicht behalten. Lösche zuerst einen.',
+  'Siege calculator and Merchant builder': 'Belagerungsrechner und Händler-Planer',
+  'No saved plan yet. Type your own numbers in the {siege} or your own team in the {merchant}.':
+    'Noch kein gespeicherter Plan. Gib im {siege} eigene Zahlen oder im {merchant} dein eigenes Team ein.',
+  'Delete {name}': '{name} löschen',
   'Squad {n}': 'Trupp {n}',
   Squads: 'Trupps',
   'Squads out': 'Trupps unterwegs',
@@ -3167,6 +3248,29 @@ export const de: Catalog = {
   'At the war hour is how often the member was seen in the game between 11:40 and 13:00 server time, on the days the roster was watched then. It is a floor: a session between two sweeps leaves no mark.':
     '„Zur Kriegszeit“ zeigt, wie oft das Mitglied zwischen 11:40 und 13:00 Serverzeit im Spiel gesehen wurde – an den Tagen, an denen die Liste zu dieser Zeit beobachtet wurde. Das ist eine Untergrenze: Eine Sitzung zwischen zwei Abfragen hinterlässt keine Spur.',
   'Auto-build': 'Automatisch aufstellen',
+  // The Merchant builder with typed people (0465).
+  'Alliance teams': 'Allianzteams',
+  'My own list': 'Meine eigene Liste',
+  People: 'Personen',
+  people: 'Personen',
+  'Find a person': 'Person suchen',
+  'No name': 'Kein Name',
+  'May lead': 'Darf anführen',
+  '{name} may lead': '{name} darf anführen',
+  '{name}: power': '{name}: Macht',
+  'Your server': 'Dein Server',
+  'Nobody yet. Type a name and press Enter to add it.':
+    'Noch niemand. Gib einen Namen ein und drück Enter, um ihn hinzuzufügen.',
+  'Add people first, then auto-build the teams.':
+    'Füge zuerst Personen hinzu, dann stell die Teams automatisch auf.',
+  'A plan holds {count} people.': 'Ein Plan fasst {count} Personen.',
+  '{teams} teams, but only {leaders} people marked May lead.':
+    '{teams} Teams, aber nur {leaders} Personen mit „Darf anführen“.',
+  'Auto-build gives each team one of your leaders, sends the strongest to teams on another server, and fills the inner ring before the outer one.':
+    'Automatisch aufstellen gibt jedem Team einen deiner Anführer, schickt die Stärksten zu Teams auf einem anderen Server und füllt den inneren Ring vor dem äußeren.',
+  'Names here are only text: they are not linked to any player or account.':
+    'Namen hier sind nur Text: Sie sind mit keinem Spieler oder Konto verknüpft.',
+  'e.g. Friday, two teams': 'z. B. Freitag, zwei Teams',
   "Auto-build leaves out whoever can't come, leads each team with an i5 who is almost always there, sends the strongest squad 1 power to the expedition server, and fills the inner ring before the outer one.":
     'Die automatische Aufstellung lässt aus, wer nicht kommen kann, setzt an die Spitze jedes Teams einen i5, der fast immer da ist, schickt die stärkste Trupp-1-Macht auf den Expeditionsserver und füllt den inneren Ring vor dem äußeren.',
   "Can't come": 'Kann nicht',

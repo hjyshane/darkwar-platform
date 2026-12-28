@@ -3007,6 +3007,88 @@ export const vi: Catalog = {
   'Send nothing': 'Không gửi gì',
   Siege: 'Công thành',
   'Siege simulator': 'Mô phỏng công thành',
+  // Typed siege plans, and saving typed plans (0465).
+  'Siege calculator': 'Máy tính công thành',
+  'Alliance plan': 'Kế hoạch liên minh',
+  'Whose numbers': 'Số liệu của ai',
+  'Type your own numbers: which round your base holds to':
+    'Nhập số của bạn: căn cứ trụ được đến vòng nào',
+  'Your defense': 'Phòng thủ của bạn',
+  'Garrison power, all squads at home': 'Sức mạnh đồn trú, mọi đội ở nhà',
+  'Garrison power, all squads out': 'Sức mạnh đồn trú, mọi đội ra ngoài',
+  'Your squads': 'Các đội của bạn',
+  'Needed only if you send some away to reinforce others. List every squad, also the ones that stay: what leaves depends on them all.':
+    'Chỉ cần khi bạn gửi đội đi tiếp viện. Hãy liệt kê mọi đội, kể cả đội ở lại: phần sức mạnh mất đi phụ thuộc vào tất cả.',
+  'Squad {n}: name': 'Đội {n}: tên',
+  'Sent away': 'Đã gửi đi',
+  'Add a squad': 'Thêm đội',
+  'Reinforcements in your base': 'Quân tiếp viện trong căn cứ',
+  'Reinforcement {n}': 'Tiếp viện {n}',
+  'Reinforcement {n}: name': 'Tiếp viện {n}: tên',
+  'Add a reinforcement': 'Thêm tiếp viện',
+  'Counted at full power in every round. In the game reinforcements lose troops as they fight, so the late rounds are harder than this.':
+    'Tính đủ sức mạnh ở mọi vòng. Trong game quân tiếp viện mất lính khi đánh, nên các vòng cuối khó hơn thế này.',
+  'What the garrison keeps with squads out is estimated at {pct} of full, a middle value from one siege. Type the number the game shows you for a better answer.':
+    'Phần sức mạnh đồn trú còn lại khi các đội ra ngoài được ước tính là {pct} của toàn bộ, giá trị giữa từ một lần công thành. Nhập số game hiển thị để có kết quả tốt hơn.',
+  'Type the power of every squad: one is sent away, and what leaves with it depends on them all.':
+    'Nhập sức mạnh của mọi đội: một đội đã đi, và phần nó mang theo phụ thuộc vào tất cả.',
+  'With squads out the garrison cannot be stronger than with all of them at home.':
+    'Khi các đội ra ngoài, quân đồn trú không thể mạnh hơn khi tất cả ở nhà.',
+  'Not a number. Write it like 788M or 2.83G.': 'Không phải số. Viết như 788M hoặc 2.83G.',
+  'Siege difficulty': 'Độ khó công thành',
+  'Difficulty {n}': 'Độ khó {n}',
+  Another: 'Khác',
+  'type its rounds': 'nhập các vòng',
+  'round 25: {power}': 'vòng 25: {power}',
+  'holds to {n}': 'trụ đến {n}',
+  'Type your garrison power to see how far it holds.':
+    'Nhập sức mạnh đồn trú để xem trụ được đến đâu.',
+  'Defense power': 'Sức mạnh phòng thủ',
+  '{garrison} garrison + {helpers} reinforcements': '{garrison} đồn trú + {helpers} tiếp viện',
+  estimate: 'ước tính',
+  'Holds to': 'Trụ đến',
+  'Round {n}': 'Vòng {n}',
+  'Round {n} or later': 'Vòng {n} trở lên',
+  'No round': 'Không vòng nào',
+  'every round of this siege': 'mọi vòng của đợt công thành này',
+  'To hold round': 'Để trụ vòng',
+  Enough: 'Đủ',
+  '{power} more': 'thêm {power}',
+  'exactly {power} more': 'chính xác thêm {power}',
+  '{power} in all': 'tổng cộng {power}',
+  'A round up to this one has no power typed.':
+    'Có vòng trước hoặc tại vòng này chưa nhập sức mạnh.',
+  'Defense power needed at difficulty {n}': 'Sức mạnh phòng thủ cần ở độ khó {n}',
+  'Defense power needed, round by round': 'Sức mạnh phòng thủ cần theo từng vòng',
+  'We have no numbers for this difficulty. Type the power of each round as the game shows it; a round left empty is unknown.':
+    'Chúng tôi không có số liệu cho độ khó này. Nhập sức mạnh từng vòng như game hiển thị; vòng để trống là chưa biết.',
+  'Find a round': 'Tìm vòng',
+  rounds: 'vòng',
+  'Only rounds not held': 'Chỉ vòng không trụ được',
+  'Power needed': 'Sức mạnh cần',
+  'You against it': 'Chênh lệch của bạn',
+  'Clear chance (estimate)': 'Khả năng trụ (ước tính)',
+  Zombies: 'Zombie',
+  'Round {n}: power': 'Vòng {n}: sức mạnh',
+  'Held means your defense at least matches the round’s full power, and every round before it too. That is the safe line, not the lowest one that ever worked.':
+    'Trụ được nghĩa là phòng thủ của bạn ít nhất bằng toàn bộ sức mạnh của vòng đó và mọi vòng trước. Đây là mức an toàn, không phải mức thấp nhất từng thành công.',
+  'Round powers are the game’s own numbers, from its data files. Difficulty 5 was checked against a siege on screen; the others have not been.':
+    'Sức mạnh các vòng là số của chính game, từ tệp dữ liệu. Độ khó 5 đã được đối chiếu với một trận công thành trên màn hình; các độ khó khác thì chưa.',
+  'The clear chance is an estimate fitted to one siege, on 2026-12-10 at difficulty 5. Bases below the full power sometimes held.':
+    'Khả năng trụ là ước tính dựa trên một trận công thành, ngày 2026-12-10 ở độ khó 5. Có căn cứ dưới mức đủ vẫn trụ được.',
+  'e.g. Difficulty 6, no squads out': 'vd. Độ khó 6, không đội nào ra ngoài',
+  'Saved plans': 'Kế hoạch đã lưu',
+  'A new plan': 'Kế hoạch mới',
+  'Your unsaved plan will be lost. Go on?': 'Kế hoạch chưa lưu sẽ bị mất. Tiếp tục?',
+  'Only you can see a saved plan.': 'Chỉ bạn thấy được kế hoạch đã lưu.',
+  'That saved plan is not there any more. Save again to keep this as a new one.':
+    'Kế hoạch đã lưu đó không còn nữa. Lưu lại để giữ thành kế hoạch mới.',
+  'You have 50 saved plans, the most an account can keep. Delete one first.':
+    'Bạn có 50 kế hoạch đã lưu, mức tối đa của một tài khoản. Hãy xóa một cái trước.',
+  'Siege calculator and Merchant builder': 'Máy tính công thành và xây dựng thương nhân',
+  'No saved plan yet. Type your own numbers in the {siege} or your own team in the {merchant}.':
+    'Chưa có kế hoạch đã lưu. Nhập số của bạn trong {siege} hoặc đội của bạn trong {merchant}.',
+  'Delete {name}': 'Xóa {name}',
   'Squad {n}': 'Đội {n}',
   Squads: 'Đội',
   'Squads out': 'Đội ra ngoài',
@@ -3141,6 +3223,28 @@ export const vi: Catalog = {
   'At the war hour is how often the member was seen in the game between 11:40 and 13:00 server time, on the days the roster was watched then. It is a floor: a session between two sweeps leaves no mark.':
     '“Vào giờ chiến” là mức độ thường xuyên thành viên được thấy trong game từ 11:40 đến 13:00 giờ máy chủ, vào những ngày danh sách được theo dõi lúc đó. Đây là mức tối thiểu: một phiên giữa hai lần quét không để lại dấu vết.',
   'Auto-build': 'Tự động xếp',
+  // The Merchant builder with typed people (0465).
+  'Alliance teams': 'Các đội của liên minh',
+  'My own list': 'Danh sách của tôi',
+  People: 'Người',
+  people: 'người',
+  'Find a person': 'Tìm người',
+  'No name': 'Không tên',
+  'May lead': 'Có thể làm đội trưởng',
+  '{name} may lead': '{name} có thể làm đội trưởng',
+  '{name}: power': '{name}: sức mạnh',
+  'Your server': 'Máy chủ của bạn',
+  'Nobody yet. Type a name and press Enter to add it.':
+    'Chưa có ai. Nhập tên rồi nhấn Enter để thêm.',
+  'Add people first, then auto-build the teams.': 'Thêm người trước, rồi tự động xếp đội.',
+  'A plan holds {count} people.': 'Một kế hoạch chứa {count} người.',
+  '{teams} teams, but only {leaders} people marked May lead.':
+    '{teams} đội, nhưng chỉ {leaders} người được đánh dấu Có thể làm đội trưởng.',
+  'Auto-build gives each team one of your leaders, sends the strongest to teams on another server, and fills the inner ring before the outer one.':
+    'Tự động xếp cho mỗi đội một đội trưởng của bạn, gửi người mạnh nhất đến các đội ở máy chủ khác và lấp vòng trong trước vòng ngoài.',
+  'Names here are only text: they are not linked to any player or account.':
+    'Tên ở đây chỉ là chữ: không liên kết với người chơi hay tài khoản nào.',
+  'e.g. Friday, two teams': 'vd. Thứ Sáu, hai đội',
   "Auto-build leaves out whoever can't come, leads each team with an i5 who is almost always there, sends the strongest squad 1 power to the expedition server, and fills the inner ring before the outer one.":
     'Tự động xếp sẽ bỏ qua người không thể đến, chọn một i5 gần như luôn có mặt làm đội trưởng mỗi đội, đưa những người có lực đội 1 mạnh nhất sang máy chủ viễn chinh, và lấp vòng trong trước vòng ngoài.',
   "Can't come": 'Không đến được',

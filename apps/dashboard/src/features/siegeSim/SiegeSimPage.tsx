@@ -75,7 +75,9 @@ import {
   squadsOut,
 } from './model';
 import './siegeSim.css';
+import { OursOrTyped } from '../personalPlans/OursOrTyped';
 import { HeroSquadsView } from './HeroSquadsView';
+import { SiegeCalculator } from './SiegeCalculator';
 import { TeamsView } from './TeamsView';
 import { teamMap, withTeams } from './teams';
 
@@ -153,7 +155,22 @@ function moveProblem(
   return null;
 }
 
+/** Two halves: the simulator over our alliance's shared data, and a calculator
+ * over numbers anybody types. A community account has only the second: the first
+ * is never mounted for it, so none of its reads runs. */
 export function SiegeSimPage() {
+  const t = useT();
+  return (
+    <OursOrTyped
+      ours={() => <AllianceSiege />}
+      oursLabel={t('Alliance plan')}
+      typed={() => <SiegeCalculator />}
+      typedLabel={t('Calculator')}
+    />
+  );
+}
+
+function AllianceSiege() {
   const t = useT();
   const queryClient = useQueryClient();
   const { data: session } = useSession();

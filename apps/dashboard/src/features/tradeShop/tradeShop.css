@@ -196,3 +196,7 @@ ul.tw-seats li.mine {
   color: var(--fg-muted);
   text-decoration: line-through;
 }
+
+.tw-toolbar input.tw-server {
+  width: 5rem;
+}

@@ -1,0 +1,102 @@
+/* Typed plans: the save bar and the boxes both pages type into. Tokens from
+ * index.css only. */
+
+.plan-bar,
+.plan-bar form,
+.typed-fields {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  max-width: none;
+}
+
+.plan-bar label,
+.typed-fields label,
+.typed-field {
+  color: var(--fg-muted);
+  display: grid;
+  font-size: var(--text-sm);
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.plan-bar input,
+.plan-bar select {
+  max-width: min(16rem, 70vw);
+}
+
+.plan-bar > :is(.note, .error, output) {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.power-input {
+  display: inline-grid;
+  gap: 2px;
+}
+
+.power-input input {
+  width: 8rem;
+}
+
+.power-wrong {
+  color: var(--bad);
+  max-width: 14rem;
+}
+
+/* A page's two halves, ours and typed: the one not on screen stays mounted so
+ * that switching loses nothing. */
+.own-or-ours {
+  margin-bottom: var(--space-3);
+}
+
+/* One typed row: name, power, and what else it has; it wraps on a phone. */
+.typed-rows {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  margin: var(--space-2) 0;
+  padding: 0;
+}
+
+.typed-rows li {
+  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.typed-rows input:not([type="checkbox"]) {
+  width: min(9rem, 30vw);
+}
+
+.typed-rows label.check {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-1);
+  min-height: 2rem;
+}
+
+.typed-fields label.check {
+  align-items: center;
+  display: inline-flex;
+  min-height: 2rem;
+}
+
+.typed-only {
+  align-items: center;
+  display: inline-flex;
+  font-size: var(--text-sm);
+  gap: var(--space-1);
+}
+
+.typed-people input:not([type="checkbox"]) {
+  width: 8rem;
+}
+
+.typed-fields + .toolbar,
+.typed-fields + .note {
+  margin-top: var(--space-3);
+}

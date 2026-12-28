@@ -3014,6 +3014,87 @@ export const tr: Catalog = {
   'Send nothing': 'Hiçbir şey gönderme',
   Siege: 'Kuşatma',
   'Siege simulator': 'Kuşatma simülatörü',
+  // Typed siege plans, and saving typed plans (0465).
+  'Siege calculator': 'Kuşatma hesaplayıcı',
+  'Alliance plan': 'İttifak planı',
+  'Whose numbers': 'Kimin sayıları',
+  'Type your own numbers: which round your base holds to':
+    'Kendi sayılarını gir: üssün hangi tura kadar dayanıyor',
+  'Your defense': 'Savunman',
+  'Garrison power, all squads at home': 'Garnizon gücü, tüm takımlar evde',
+  'Garrison power, all squads out': 'Garnizon gücü, tüm takımlar dışarıda',
+  'Your squads': 'Takımların',
+  'Needed only if you send some away to reinforce others. List every squad, also the ones that stay: what leaves depends on them all.':
+    'Yalnızca bazılarını başkalarına takviye gönderirsen gerekir. Kalanlar dahil tüm takımları yaz: eksilen güç hepsine bağlı.',
+  'Squad {n}: name': 'Takım {n}: ad',
+  'Sent away': 'Gönderildi',
+  'Add a squad': 'Takım ekle',
+  'Reinforcements in your base': 'Üssündeki takviyeler',
+  'Reinforcement {n}': 'Takviye {n}',
+  'Reinforcement {n}: name': 'Takviye {n}: ad',
+  'Add a reinforcement': 'Takviye ekle',
+  'Counted at full power in every round. In the game reinforcements lose troops as they fight, so the late rounds are harder than this.':
+    'Her turda tam güçle sayılır. Oyunda takviyeler savaştıkça asker kaybeder, bu yüzden son turlar bundan daha zordur.',
+  'What the garrison keeps with squads out is estimated at {pct} of full, a middle value from one siege. Type the number the game shows you for a better answer.':
+    'Takımlar dışarıdayken garnizonda kalan güç, tamamının {pct} kadarı olarak tahmin edilir (tek bir kuşatmadan orta değer). Daha iyi sonuç için oyunun gösterdiği sayıyı gir.',
+  'Type the power of every squad: one is sent away, and what leaves with it depends on them all.':
+    'Her takımın gücünü gir: biri gönderildi ve götürdüğü güç hepsine bağlı.',
+  'With squads out the garrison cannot be stronger than with all of them at home.':
+    'Takımlar dışarıdayken garnizon, hepsi evdeyken olduğundan güçlü olamaz.',
+  'Not a number. Write it like 788M or 2.83G.': 'Sayı değil. 788M veya 2.83G gibi yaz.',
+  'Siege difficulty': 'Kuşatma zorluğu',
+  'Difficulty {n}': 'Zorluk {n}',
+  Another: 'Başka',
+  'type its rounds': 'turlarını gir',
+  'round 25: {power}': '25. tur: {power}',
+  'holds to {n}': '{n}. tura kadar',
+  'Type your garrison power to see how far it holds.':
+    'Ne kadar dayandığını görmek için garnizon gücünü gir.',
+  'Defense power': 'Savunma gücü',
+  '{garrison} garrison + {helpers} reinforcements': '{garrison} garnizon + {helpers} takviye',
+  estimate: 'tahmin',
+  'Holds to': 'Dayandığı tur',
+  'Round {n}': '{n}. tur',
+  'Round {n} or later': '{n}. tur veya sonrası',
+  'No round': 'Hiçbir tur',
+  'every round of this siege': 'bu kuşatmanın her turu',
+  'To hold round': 'Hedef tur',
+  Enough: 'Yeterli',
+  '{power} more': '{power} daha',
+  'exactly {power} more': 'tam olarak {power} daha',
+  '{power} in all': 'toplam {power}',
+  'A round up to this one has no power typed.': 'Bu tura kadar olan bir turun gücü girilmemiş.',
+  'Defense power needed at difficulty {n}': 'Zorluk {n} için gereken savunma gücü',
+  'Defense power needed, round by round': 'Tur tur gereken savunma gücü',
+  'We have no numbers for this difficulty. Type the power of each round as the game shows it; a round left empty is unknown.':
+    'Bu zorluk için sayımız yok. Her turun gücünü oyunun gösterdiği gibi gir; boş bırakılan tur bilinmiyor sayılır.',
+  'Find a round': 'Tur bul',
+  rounds: 'tur',
+  'Only rounds not held': 'Yalnızca dayanılamayan turlar',
+  'Power needed': 'Gereken güç',
+  'You against it': 'Sana göre fark',
+  'Clear chance (estimate)': 'Geçme olasılığı (tahmin)',
+  Zombies: 'Zombiler',
+  'Round {n}: power': '{n}. tur: güç',
+  'Held means your defense at least matches the round’s full power, and every round before it too. That is the safe line, not the lowest one that ever worked.':
+    'Dayanmak, savunmanın o turun ve önceki tüm turların tam gücüne en az eşit olması demektir. Bu güvenli sınırdır, işe yaramış en düşük değer değil.',
+  'Round powers are the game’s own numbers, from its data files. Difficulty 5 was checked against a siege on screen; the others have not been.':
+    'Tur güçleri oyunun kendi veri dosyalarındaki sayılardır. Zorluk 5 ekrandaki bir kuşatmayla karşılaştırıldı; diğerleri karşılaştırılmadı.',
+  'The clear chance is an estimate fitted to one siege, on 2026-12-10 at difficulty 5. Bases below the full power sometimes held.':
+    'Geçme olasılığı tek bir kuşatmaya (2026-12-10, zorluk 5) göre yapılan bir tahmindir. Tam gücün altındaki üsler bazen dayandı.',
+  'e.g. Difficulty 6, no squads out': 'örn. Zorluk 6, dışarıda takım yok',
+  'Saved plans': 'Kayıtlı planlar',
+  'A new plan': 'Yeni plan',
+  'Your unsaved plan will be lost. Go on?': 'Kaydedilmemiş planın kaybolacak. Devam edilsin mi?',
+  'Only you can see a saved plan.': 'Kayıtlı planı yalnızca sen görebilirsin.',
+  'That saved plan is not there any more. Save again to keep this as a new one.':
+    'O kayıtlı plan artık yok. Yeni plan olarak saklamak için tekrar kaydet.',
+  'You have 50 saved plans, the most an account can keep. Delete one first.':
+    '50 kayıtlı planın var, bir hesabın tutabileceği en fazla sayı. Önce birini sil.',
+  'Siege calculator and Merchant builder': 'Kuşatma hesaplayıcı ve tüccar kurucu',
+  'No saved plan yet. Type your own numbers in the {siege} or your own team in the {merchant}.':
+    'Henüz kayıtlı plan yok. Kendi sayılarını şuraya gir: {siege}; kendi ekibini şuraya: {merchant}.',
+  'Delete {name}': '{name} sil',
   'Squad {n}': 'Takım {n}',
   Squads: 'Takımlar',
   'Squads out': 'Dışarıdaki takımlar',
@@ -3149,6 +3230,29 @@ export const tr: Catalog = {
   'At the war hour is how often the member was seen in the game between 11:40 and 13:00 server time, on the days the roster was watched then. It is a floor: a session between two sweeps leaves no mark.':
     'Savaş saatinde, üyenin sunucu saatiyle 11:40 ile 13:00 arasında oyunda ne sıklıkla görüldüğünü gösterir; yalnızca listenin o saatte izlendiği günler sayılır. Bu bir alt sınırdır: iki tarama arasındaki bir oturum iz bırakmaz.',
   'Auto-build': 'Otomatik kur',
+  // The Merchant builder with typed people (0465).
+  'Alliance teams': 'İttifak takımları',
+  'My own list': 'Kendi listem',
+  People: 'Kişiler',
+  people: 'kişi',
+  'Find a person': 'Kişi bul',
+  'No name': 'Adsız',
+  'May lead': 'Lider olabilir',
+  '{name} may lead': '{name} lider olabilir',
+  '{name}: power': '{name}: güç',
+  'Your server': 'Sunucun',
+  'Nobody yet. Type a name and press Enter to add it.':
+    "Henüz kimse yok. Eklemek için bir ad yazıp Enter'a bas.",
+  'Add people first, then auto-build the teams.':
+    'Önce kişileri ekle, sonra takımları otomatik kur.',
+  'A plan holds {count} people.': 'Bir plan {count} kişi alır.',
+  '{teams} teams, but only {leaders} people marked May lead.':
+    '{teams} takım var ama yalnızca {leaders} kişi Lider olabilir olarak işaretli.',
+  'Auto-build gives each team one of your leaders, sends the strongest to teams on another server, and fills the inner ring before the outer one.':
+    'Otomatik kur her takıma liderlerinden birini verir, en güçlüleri başka sunucudaki takımlara gönderir ve iç halkayı dış halkadan önce doldurur.',
+  'Names here are only text: they are not linked to any player or account.':
+    'Buradaki adlar yalnızca metindir: hiçbir oyuncuya veya hesaba bağlı değildir.',
+  'e.g. Friday, two teams': 'örn. Cuma, iki takım',
   "Auto-build leaves out whoever can't come, leads each team with an i5 who is almost always there, sends the strongest squad 1 power to the expedition server, and fills the inner ring before the outer one.":
     'Otomatik kurulum gelemeyecekleri dışarıda bırakır, her takımın başına neredeyse her zaman orada olan bir i5 koyar, en güçlü 1. birlik gücüne sahip olanları sefer sunucusuna gönderir ve dış halkadan önce iç halkayı doldurur.',
   "Can't come": 'Gelemez',

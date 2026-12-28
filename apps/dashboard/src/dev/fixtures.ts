@@ -35,6 +35,8 @@ import { activityWindow } from '../features/participation/activity';
 import { gameDate, seasonPeriod } from '../features/participation/periods';
 import type { Goal, Step, StepBook } from '../features/planner/plan';
 import { SEASON3_BUILDINGS, levelKey } from '../features/season/buildings';
+import { BLANK_SIEGE } from '../features/siegeSim/calculator';
+import { siegeToJson } from '../features/siegeSim/siegePlan';
 import type { PlanDetail as TradePlanDetail, WarPlan } from '../features/tradeShop/data';
 import {
   type Candidate as TradeCandidate,
@@ -2787,6 +2789,37 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         extra: { constructionSpeed: 10, researchSpeed: 0, costReduction: 0 },
         withPrereqs: true,
         updatedAt: '2026-11-19T18:40:00Z',
+      },
+    ],
+  ],
+  // Typed siege and merchant plans (0465), on their pages and in My account.
+  [
+    ['personal-plans'],
+    [
+      {
+        planId: '11111111-1111-4111-8111-111111113412',
+        kind: 'siege',
+        name: 'Difficulty 5',
+        accountName: 'WonderingDuck',
+        body: siegeToJson({ ...BLANK_SIEGE, garrison: 1_200_000_000 }),
+        updatedAt: '2026-12-27T18:40:00Z',
+      },
+      {
+        planId: '11111111-1111-4111-8111-111111113413',
+        kind: 'merchant',
+        name: 'Friday, two teams',
+        accountName: '',
+        body: {
+          level: 3,
+          homeServer: 580,
+          people: [
+            { name: 'Mallard', power: 300_000_000, leader: true },
+            { name: 'Teal', power: 210_000_000, leader: false },
+          ],
+          teams: [{ serverId: 580, label: '', shopX: null, shopY: null }],
+          seats: [{ person: 0, team: 0, leader: true, dx: null, dy: null }],
+        },
+        updatedAt: '2026-12-26T18:40:00Z',
       },
     ],
   ],
