@@ -2999,6 +2999,87 @@ export const ko: Catalog = {
   'Send nothing': '아무도 안 보냄',
   Siege: '시즈',
   'Siege simulator': '시즈 시뮬레이터',
+  // Typed siege plans, and saving typed plans (0465).
+  'Siege calculator': '시즈 계산기',
+  'Alliance plan': '연맹 계획',
+  'Whose numbers': '누구의 수치',
+  'Type your own numbers: which round your base holds to':
+    '직접 수치를 입력해 몇 라운드까지 버티는지 확인',
+  'Your defense': '내 방어',
+  'Garrison power, all squads at home': '수비대 투력, 부대 전부 집에 있을 때',
+  'Garrison power, all squads out': '수비대 투력, 부대 전부 나갔을 때',
+  'Your squads': '내 부대',
+  'Needed only if you send some away to reinforce others. List every squad, also the ones that stay: what leaves depends on them all.':
+    '다른 사람을 증원하러 보낼 때만 필요해요. 남는 부대까지 전부 적으세요. 빠지는 투력이 전체 부대에 따라 달라져요.',
+  'Squad {n}: name': '부대 {n}: 이름',
+  'Sent away': '보냄',
+  'Add a squad': '부대 추가',
+  'Reinforcements in your base': '내 기지의 증원',
+  'Reinforcement {n}': '증원 {n}',
+  'Reinforcement {n}: name': '증원 {n}: 이름',
+  'Add a reinforcement': '증원 추가',
+  'Counted at full power in every round. In the game reinforcements lose troops as they fight, so the late rounds are harder than this.':
+    '모든 라운드에서 최대 투력으로 계산해요. 게임에서는 증원이 싸우면서 병력을 잃으므로 후반 라운드는 이보다 어려워요.',
+  'What the garrison keeps with squads out is estimated at {pct} of full, a middle value from one siege. Type the number the game shows you for a better answer.':
+    '부대가 나갔을 때 수비대에 남는 투력은 전체의 {pct}로 추정해요(시즈 한 번에서 나온 중간값). 게임에 보이는 수치를 입력하면 더 정확해요.',
+  'Type the power of every squad: one is sent away, and what leaves with it depends on them all.':
+    '모든 부대의 투력을 입력하세요. 하나를 보내면 빠지는 투력이 전체 부대에 따라 달라져요.',
+  'With squads out the garrison cannot be stronger than with all of them at home.':
+    '부대가 나갔을 때의 수비대가 전부 집에 있을 때보다 강할 수는 없어요.',
+  'Not a number. Write it like 788M or 2.83G.': '숫자가 아니에요. 788M이나 2.83G처럼 입력하세요.',
+  'Siege difficulty': '시즈 난이도',
+  'Difficulty {n}': '난이도 {n}',
+  Another: '다른 난이도',
+  'type its rounds': '라운드 직접 입력',
+  'round 25: {power}': '25라운드: {power}',
+  'holds to {n}': '{n}라운드까지',
+  'Type your garrison power to see how far it holds.':
+    '수비대 투력을 입력하면 몇 라운드까지 버티는지 보여요.',
+  'Defense power': '방어 투력',
+  '{garrison} garrison + {helpers} reinforcements': '수비대 {garrison} + 증원 {helpers}',
+  estimate: '추정',
+  'Holds to': '버티는 라운드',
+  'Round {n}': '{n}라운드',
+  'Round {n} or later': '{n}라운드 이상',
+  'No round': '한 라운드도 못 버팀',
+  'every round of this siege': '이 시즈의 모든 라운드',
+  'To hold round': '목표 라운드',
+  Enough: '충분함',
+  '{power} more': '{power} 더 필요',
+  'exactly {power} more': '정확히 {power} 더 필요',
+  '{power} in all': '총 {power}',
+  'A round up to this one has no power typed.': '이 라운드까지 투력이 비어 있는 라운드가 있어요.',
+  'Defense power needed at difficulty {n}': '난이도 {n}에 필요한 방어 투력',
+  'Defense power needed, round by round': '라운드별 필요한 방어 투력',
+  'We have no numbers for this difficulty. Type the power of each round as the game shows it; a round left empty is unknown.':
+    '이 난이도의 수치는 없어요. 게임에 보이는 라운드별 투력을 입력하세요. 비워 둔 라운드는 알 수 없음으로 봐요.',
+  'Find a round': '라운드 찾기',
+  rounds: '라운드',
+  'Only rounds not held': '못 버티는 라운드만',
+  'Power needed': '필요 투력',
+  'You against it': '내 투력과의 차이',
+  'Clear chance (estimate)': '막을 확률 (추정)',
+  Zombies: '좀비',
+  'Round {n}: power': '{n}라운드: 투력',
+  'Held means your defense at least matches the round’s full power, and every round before it too. That is the safe line, not the lowest one that ever worked.':
+    '버틴다는 건 내 방어가 그 라운드와 그 이전 모든 라운드의 최대 투력 이상이라는 뜻이에요. 안전한 기준이고, 통한 적 있는 최저선은 아니에요.',
+  'Round powers are the game’s own numbers, from its data files. Difficulty 5 was checked against a siege on screen; the others have not been.':
+    '라운드 투력은 게임 데이터 파일에 있는 수치예요. 난이도 5는 실제 시즈 화면과 대조했고, 나머지는 아직 대조하지 않았어요.',
+  'The clear chance is an estimate fitted to one siege, on 2026-12-10 at difficulty 5. Bases below the full power sometimes held.':
+    '막을 확률은 2026-12-10 난이도 5 시즈 한 번에 맞춘 추정치예요. 최대 투력에 못 미친 기지도 버틴 적이 있어요.',
+  'e.g. Difficulty 6, no squads out': '예: 난이도 6, 부대 전부 집',
+  'Saved plans': '저장된 계획',
+  'A new plan': '새 계획',
+  'Your unsaved plan will be lost. Go on?': '저장하지 않은 계획이 사라져요. 계속할까요?',
+  'Only you can see a saved plan.': '저장된 계획은 나만 볼 수 있어요.',
+  'That saved plan is not there any more. Save again to keep this as a new one.':
+    '그 저장된 계획은 더 이상 없어요. 다시 저장하면 새 계획으로 남아요.',
+  'You have 50 saved plans, the most an account can keep. Delete one first.':
+    '저장된 계획이 50개로 계정 한도예요. 먼저 하나를 삭제하세요.',
+  'Siege calculator and Merchant builder': '시즈 계산기와 상인 빌더',
+  'No saved plan yet. Type your own numbers in the {siege} or your own team in the {merchant}.':
+    '아직 저장된 계획이 없어요. {siege}에 내 수치를, {merchant}에 내 팀을 입력해 보세요.',
+  'Delete {name}': '{name} 삭제',
   'Squad {n}': '부대 {n}',
   Squads: '부대',
   'Squads out': '출격 부대',
@@ -3133,6 +3214,28 @@ export const ko: Catalog = {
   'At the war hour is how often the member was seen in the game between 11:40 and 13:00 server time, on the days the roster was watched then. It is a floor: a session between two sweeps leaves no mark.':
     '전쟁 시간 접속은 서버 시간 11:40~13:00 사이에 그 멤버가 게임 안에서 보인 빈도예요. 그 시간에 명단을 확인한 날만 셉니다. 최소치예요: 두 번의 확인 사이에 들어왔다 나간 접속은 흔적이 남지 않아요.',
   'Auto-build': '자동 편성',
+  // The Merchant builder with typed people (0465).
+  'Alliance teams': '연맹 팀',
+  'My own list': '내 명단',
+  People: '사람',
+  people: '명',
+  'Find a person': '사람 찾기',
+  'No name': '이름 없음',
+  'May lead': '리더 가능',
+  '{name} may lead': '{name} 리더 가능',
+  '{name}: power': '{name}: 투력',
+  'Your server': '내 서버',
+  'Nobody yet. Type a name and press Enter to add it.':
+    '아직 아무도 없어요. 이름을 입력하고 Enter를 누르면 추가돼요.',
+  'Add people first, then auto-build the teams.': '먼저 사람을 추가한 다음 자동 편성하세요.',
+  'A plan holds {count} people.': '계획 하나에 {count}명까지 넣을 수 있어요.',
+  '{teams} teams, but only {leaders} people marked May lead.':
+    '팀은 {teams}개인데 리더 가능으로 표시한 사람은 {leaders}명뿐이에요.',
+  'Auto-build gives each team one of your leaders, sends the strongest to teams on another server, and fills the inner ring before the outer one.':
+    '자동 편성은 리더 가능한 사람을 팀마다 한 명씩 두고, 가장 강한 사람들을 다른 서버의 팀으로 보내며, 안쪽 링을 먼저 채운 뒤 바깥 링을 채워요.',
+  'Names here are only text: they are not linked to any player or account.':
+    '여기 이름은 글자일 뿐이며, 어떤 플레이어나 계정과도 연결되지 않아요.',
+  'e.g. Friday, two teams': '예: 금요일, 두 팀',
   "Auto-build leaves out whoever can't come, leads each team with an i5 who is almost always there, sends the strongest squad 1 power to the expedition server, and fills the inner ring before the outer one.":
     '자동 편성은 못 온다고 한 사람을 빼고, 거의 매번 접속하는 i5를 각 팀 리더로 두고, 1부대 투력이 가장 센 사람들을 원정 서버로 보내며, 안쪽 링을 먼저 채운 뒤 바깥 링을 채워요.',
   "Can't come": '못 옴',

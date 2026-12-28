@@ -2829,6 +2829,37 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
       },
     ],
   ],
+  // Typed siege and merchant plans (0465), on their pages and in My account.
+  [
+    ['personal-plans'],
+    [
+      {
+        planId: '11111111-1111-4111-8111-111111113412',
+        kind: 'siege',
+        name: 'Difficulty 5',
+        accountName: 'WonderingDuck',
+        body: { difficulty: 5, garrison: 1_200_000_000, goal: 25 },
+        updatedAt: '2026-12-27T18:40:00Z',
+      },
+      {
+        planId: '11111111-1111-4111-8111-111111113413',
+        kind: 'merchant',
+        name: 'Friday, two teams',
+        accountName: '',
+        body: {
+          level: 3,
+          homeServer: 580,
+          people: [
+            { name: 'Mallard', power: 300_000_000, leader: true },
+            { name: 'Teal', power: 210_000_000, leader: false },
+          ],
+          teams: [{ serverId: 580, label: '', shopX: null, shopY: null }],
+          seats: [{ person: 0, team: 0, leader: true, dx: null, dy: null }],
+        },
+        updatedAt: '2026-12-26T18:40:00Z',
+      },
+    ],
+  ],
   [['calculator-subjects', 'building'], CALC_BUILDINGS],
   [
     ['calculator-subjects', 'chip'],
