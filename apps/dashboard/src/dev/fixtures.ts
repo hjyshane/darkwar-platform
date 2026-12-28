@@ -35,8 +35,6 @@ import { activityWindow } from '../features/participation/activity';
 import { gameDate, seasonPeriod } from '../features/participation/periods';
 import type { Goal, Step, StepBook } from '../features/planner/plan';
 import { SEASON3_BUILDINGS, levelKey } from '../features/season/buildings';
-import { BLANK_SIEGE } from '../features/siegeSim/calculator';
-import { siegeToJson } from '../features/siegeSim/siegePlan';
 import type { PlanDetail as TradePlanDetail, WarPlan } from '../features/tradeShop/data';
 import {
   type Candidate as TradeCandidate,
@@ -2801,7 +2799,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         kind: 'siege',
         name: 'Difficulty 5',
         accountName: 'WonderingDuck',
-        body: siegeToJson({ ...BLANK_SIEGE, garrison: 1_200_000_000 }),
+        body: { difficulty: 5, garrison: 1_200_000_000, goal: 25 },
         updatedAt: '2026-12-27T18:40:00Z',
       },
       {
