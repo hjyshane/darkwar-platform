@@ -104,3 +104,14 @@ create policy server_guide_images_read on storage.objects
     bucket_id = 'post-images'
     and exists (select 1 from public.server_guides g where strpos(g.body, objects.name) > 0)
   );
+
+-- Whoever may write one may put a picture in it. By role again: 0082 asks for
+-- guide.write, which an alliance may take from its officers. The folder rule is
+-- 0082's: only under the uploader's own id.
+create policy server_guide_images_insert on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'post-images'
+    and (select public.current_app_role()) in ('officer', 'admin')
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );

@@ -19,6 +19,8 @@ const db = vi.hoisted(() => ({
   stores: true,
   /** Reads after a write never answer. */
   slow: false,
+  /** A write waits for this, when set. */
+  gate: null as null | Promise<void>,
 }));
 
 vi.mock('../src/lib/supabase', () => {
@@ -48,8 +50,10 @@ vi.mock('../src/lib/supabase', () => {
         return self;
       };
     }
-    self.maybeSingle = () =>
-      read({ data: wrote && !db.stores ? null : (db.rows[0] ?? null), error: null });
+    self.maybeSingle = async () => {
+      if (wrote) await db.gate;
+      return read({ data: wrote && !db.stores ? null : (db.rows[0] ?? null), error: null });
+    };
     // biome-ignore lint/suspicious/noThenProperty: a query builder is a thenable.
     self.then = (ok: (v: unknown) => unknown, bad: (e: unknown) => unknown) =>
       read({
@@ -80,6 +84,7 @@ beforeEach(() => {
   db.written = [];
   db.stores = true;
   db.slow = false;
+  db.gate = null;
   window.location.hash = '';
 });
 afterEach(cleanup);
@@ -234,6 +239,32 @@ describe('the editor', () => {
     expect(screen.getByDisplayValue('Taken down')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Publish' })).toBeTruthy();
   });
+
+  for (const from of ['new', `${ID}/edit`]) {
+    test(`words typed while it publishes keep the editor open (${from})`, async () => {
+      if (from !== 'new') db.rows = [row({ published_at: null })];
+      let finish = () => {};
+      db.gate = new Promise((resolve) => {
+        finish = resolve;
+      });
+      open(`#/server-guide/${from}`, 'officer');
+      const title = await screen.findByPlaceholderText('Title');
+      fireEvent.change(title, { target: { value: 'Rules' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+      fireEvent.change(title, { target: { value: 'Rules, and more' } });
+      await act(async () => finish());
+      // Published, with the later words on screen and still to be saved.
+      expect(await screen.findByRole('button', { name: 'Save changes' })).toBeTruthy();
+      expect(screen.getByDisplayValue('Rules, and more')).toBeTruthy();
+      expect(window.location.hash).toBe(`#/server-guide/${ID}/edit`);
+      expect(db.written).toHaveLength(1);
+      expect(db.written[0]).toMatchObject({ row: { title: 'Rules' } });
+      // Saving again updates that guide, and leaves as usual.
+      fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+      await waitFor(() => expect(window.location.hash).toBe(`#/server-guide/${ID}`));
+      expect(db.written[1]).toMatchObject({ how: 'update', row: { title: 'Rules, and more' } });
+    });
+  }
 
   test('keeps the text when nothing was stored', async () => {
     db.rows = [row()];

@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(41);
+select plan(48);
 
 -- Fixtures ------------------------------------------------------------------
 
@@ -204,6 +204,31 @@ select is((select updated_at from public.server_guides
 select is((select created_by from public.server_guides
             where server_guide_id = '00000000-0000-4000-8000-000000462c04'),
   '00000000-0000-4000-8000-000000462b02'::uuid, 'and does not change whose it is');
+reset role;
+
+-- Pictures --------------------------------------------------------------------
+
+-- With guide.write taken from everybody, only this page's own policy is left.
+update public.role_permissions set allowed = false where capability = 'guide.write';
+create function pg_temp.upload(folder int, bucket text default 'post-images') returns void
+language sql as $$
+  insert into storage.objects (bucket_id, name)
+  values (bucket, '00000000-0000-4000-8000-000000462b0' || folder || '/462.png');
+$$;
+set local role authenticated;
+select pg_temp.act_as(2);
+select ok(not public.has_permission('guide.write'), 'this officer may not write alliance guides');
+select lives_ok($$ select pg_temp.upload(2) $$, 'and still adds a picture for a server guide');
+select throws_ok($$ select pg_temp.upload(1) $$, '42501', null,
+  'NEGATIVE: but not in somebody else''s folder');
+select throws_ok($$ select pg_temp.upload(2, 'elsewhere') $$, '42501', null,
+  'NEGATIVE: nor in another bucket');
+select pg_temp.act_as(3);
+select throws_ok($$ select pg_temp.upload(3) $$, '42501', null, 'NEGATIVE: a member adds none');
+select pg_temp.act_as(4);
+select throws_ok($$ select pg_temp.upload(4) $$, '42501', null, 'NEGATIVE: nor community');
+select pg_temp.act_as(5);
+select throws_ok($$ select pg_temp.upload(5) $$, '42501', null, 'NEGATIVE: nor a viewer');
 reset role;
 
 -- It stays apart --------------------------------------------------------------

@@ -45,6 +45,9 @@ export function ServerGuideEdit({ guideId }: { guideId: string | null }) {
   // What was last loaded or saved: the difference is "unsaved changes".
   const [base, setBase] = useState<ServerGuideDraft | null>(blank);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
+  // What is on screen now, for a save that finishes after more was typed.
+  const latest = useRef(draft);
+  latest.current = draft;
 
   // Another guide's address starts afresh, or a blank `/new` would still hold
   // the last guide and save over it. Not when the address changed because this
@@ -118,7 +121,9 @@ export function ServerGuideEdit({ guideId }: { guideId: string | null }) {
         onSuccess: (row) => {
           const saved = { ...draftOf(row), id: row.server_guide_id };
           justSaved.current = saved.id;
-          // Words typed while it was saving are kept, and still unsaved.
+          // Words typed while it was saving are kept, and still unsaved: so
+          // the editor stays open for them rather than going to the guide.
+          const typedSince = latest.current !== null && !same(latest.current, draft);
           setDraft((now) =>
             now === null || same(now, draft)
               ? saved
@@ -127,7 +132,7 @@ export function ServerGuideEdit({ guideId }: { guideId: string | null }) {
           setBase(saved);
           setSavedAt(new Date());
           // Saved, so these moves need no question.
-          if (then === 'read') {
+          if (then === 'read' && !typedSince) {
             settle(serverGuideHash(saved.id));
             window.location.hash = serverGuideHash(saved.id);
           } else if (draft.id === undefined) {

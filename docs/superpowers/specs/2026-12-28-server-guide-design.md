@@ -44,8 +44,10 @@ the leave guard, the renderer, the list, paging, search and translation.
 author, who cannot be rewritten afterwards, and moves `updated_at` only when the
 words change, so pinning is not an edit.
 
-Pictures live in the boards' existing bucket. One added storage policy lets a
-reader see a picture used by a server guide that they can read.
+Pictures live in the boards' existing bucket. Two added storage policies: a
+reader sees a picture used by a server guide that they can read, and officers
+and admins upload by role, into their own folder, as the writing itself is by
+role.
 
 ## 4. The page
 
