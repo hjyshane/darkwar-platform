@@ -3496,28 +3496,32 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   [
     ['killDay', 'status'],
     {
-      homeServers: [579, 580],
+      // Whom we face is not told to a community account.
+      homeServers: devRole() === 'community' ? [] : [579, 580],
       scanOnRequest: true,
       servers: Array.from({ length: 24 }, (_, i) => 565 + i).filter(
-        (id) => ![566, 579, 580].includes(id),
+        (id) => ![579, 580, ...(devRole() === 'community' ? [] : [566])].includes(id),
       ),
       startsAt: new Date(Date.now() - 60 * 60_000),
       endsAt: new Date(Date.now() + 23 * 60 * 60_000),
-      targets: [
-        {
-          homeServerId: 580,
-          serverId: 566,
-          homeCode: 'CBFW',
-          opponentCode: 'IRWF',
-          startsAt: new Date(Date.now() - 60 * 60_000),
-          endsAt: new Date(Date.now() + 23 * 60 * 60_000),
-          seenAt: new Date(Date.now() - 3 * 60_000),
-          scanAskedAt: null,
-          scanMine: false,
-          scanMissed: false,
-          scanRetryAt: null,
-        },
-      ],
+      targets:
+        devRole() === 'community'
+          ? []
+          : [
+              {
+                homeServerId: 580,
+                serverId: 566,
+                homeCode: 'CBFW',
+                opponentCode: 'IRWF',
+                startsAt: new Date(Date.now() - 60 * 60_000),
+                endsAt: new Date(Date.now() + 23 * 60 * 60_000),
+                seenAt: new Date(Date.now() - 3 * 60_000),
+                scanAskedAt: null,
+                scanMine: false,
+                scanMissed: false,
+                scanRetryAt: null,
+              },
+            ],
     },
   ],
   [['killDay', 'radar', 566], killDayFixture()],

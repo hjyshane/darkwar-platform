@@ -81,8 +81,8 @@ Members keep their tabs and get "Another server". A community account sees only 
 The choice is remembered on the device. Before the kill day the page says when it opens; each
 refusal gives its reason and time.
 
-Opening the route to community accounts (`community: true` for `killDay`) is a last commit,
-after the pull request that opens the site to them is merged.
+The route is open to community accounts (`community: true` for `killDay`), and
+`460_community_reads_test.sql` checks that they may call everything the page calls.
 
 ## Older halves
 
