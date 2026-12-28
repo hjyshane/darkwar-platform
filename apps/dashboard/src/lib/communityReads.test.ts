@@ -71,6 +71,18 @@ const ELSEWHERE: Record<string, readonly string[]> = {
     'schedule_events',
     'schedule_reminders',
   ],
+  'The alliance halves of the Siege and Merchant pages: OursOrTyped never mounts them (typedPages.test.tsx)':
+    [
+      'save_trade_war_plan',
+      'set_trade_war_absence',
+      'siege_member_lineups',
+      'siege_member_walks',
+      'siege_sim_data',
+      'siege_sim_own_squads',
+      'trade_war_absences',
+      'trade_war_candidates',
+      'trade_war_plans',
+    ],
   'Notices and guides: not drawn for community': [
     'announcements',
     'guides',
@@ -115,6 +127,7 @@ const ELSEWHERE: Record<string, readonly string[]> = {
     'save_season',
     'save_season_building',
     'send_message',
+    'server_clash_compare',
     'set_ui_override',
     'sync_status',
   ],

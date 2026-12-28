@@ -17,6 +17,9 @@ describe('community role (0282)', () => {
       'migration',
       'map',
       'planner',
+      // Their typed halves only (personalPlans/typedPages.test.tsx).
+      'siegeSim',
+      'tradeShop',
       'calendar',
       'eventGuide',
       'serverGuide',
@@ -33,8 +36,6 @@ describe('community role (0282)', () => {
       'members',
       'hive',
       'events',
-      'siegeSim',
-      'tradeShop',
       'capturePlan',
       'sheets',
       'blackMoney',

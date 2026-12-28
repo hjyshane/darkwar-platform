@@ -7,6 +7,8 @@ import { useState } from 'react';
 import { useDateFormat } from '../../lib/dates';
 import { rich, useT } from '../../lib/i18n';
 import { chipLabel } from '../calculator/chips';
+import { SavedPersonalPlans } from '../personalPlans/SavedPersonalPlans';
+import { usePersonalPlans } from '../personalPlans/personalPlans';
 import { fetchTiers } from './data';
 import { levelText } from './levels';
 import { type SavedPlan, deletePlan, fetchPlans, planHash, targetText } from './plans';
@@ -14,7 +16,7 @@ import type { Target } from './targets';
 
 const DATE_FORMAT = { dateStyle: 'medium', timeZone: 'UTC' } as const;
 
-export function useSavedPlans(enabled = true) {
+function usePlannerPlans(enabled = true) {
   return useQuery({
     queryKey: ['planner-plans'],
     queryFn: fetchPlans,
@@ -23,10 +25,36 @@ export function useSavedPlans(enabled = true) {
   });
 }
 
+/** Everything the reader has saved under Plans, for the tab's count: Planner
+ * plans, siege calculations and merchant plans. A half that fails to load is
+ * left out of the count and says so in the list. */
+export function useSavedPlans(enabled = true): { data: readonly unknown[] | undefined } {
+  const planner = usePlannerPlans(enabled);
+  const personal = usePersonalPlans(enabled);
+  return {
+    data:
+      planner.data === undefined && personal.data === undefined
+        ? undefined
+        : [...(planner.data ?? []), ...(personal.data ?? [])],
+  };
+}
+
+/** Planner plans, then the typed siege and merchant plans (0465). */
 export function SavedPlans() {
   const t = useT();
+  return (
+    <>
+      <h3>{t('Planner')}</h3>
+      <PlannerPlans />
+      <SavedPersonalPlans />
+    </>
+  );
+}
+
+function PlannerPlans() {
+  const t = useT();
   const day = useDateFormat(DATE_FORMAT);
-  const plans = useSavedPlans();
+  const plans = usePlannerPlans();
   // A building's level is drawn as the game names it (a tier past 30).
   const tiers = useQuery({
     queryKey: ['planner-tiers'],

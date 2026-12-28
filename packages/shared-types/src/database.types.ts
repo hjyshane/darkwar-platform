@@ -7546,6 +7546,50 @@ export type Database = {
           },
         ]
       }
+      personal_plans: {
+        Row: {
+          account_name: string
+          body: Json
+          created_at: string
+          kind: string
+          name: string
+          plan_id: string
+          player_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_name?: string
+          body: Json
+          created_at?: string
+          kind: string
+          name: string
+          plan_id?: string
+          player_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          account_name?: string
+          body?: Json
+          created_at?: string
+          kind?: string
+          name?: string
+          plan_id?: string
+          player_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_plans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "pending_access"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       pets: {
         Row: {
           created_at: string
