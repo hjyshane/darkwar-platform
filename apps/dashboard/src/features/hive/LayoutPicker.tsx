@@ -51,31 +51,33 @@ export function LayoutPicker({
   return (
     <fieldset className="layout-picker">
       <legend>{t('Shape')}</legend>
-      {pictures.map(({ layout, boxes, viewBox }) => (
-        <button
-          aria-pressed={layout.id === chosen}
-          className="layout-picker__choice"
-          key={layout.id}
-          onClick={() => onChoose(layout)}
-          type="button"
-        >
-          <svg aria-hidden="true" viewBox={viewBox}>
-            {boxes.map(({ tile, box }) => (
-              <rect
-                className={
-                  isMemberBase(tile) ? 'layout-picker__base' : 'layout-picker__base--structure'
-                }
-                height={box.y1 - box.y0 + 1 - 0.4}
-                key={offsetKey(tile)}
-                width={box.x1 - box.x0 + 1 - 0.4}
-                x={box.x0 + 0.2}
-                y={-(box.y1 + 1) + 0.2}
-              />
-            ))}
-          </svg>
-          <span>{t(layout.label)}</span>
-        </button>
-      ))}
+      <div className="layout-picker__choices">
+        {pictures.map(({ layout, boxes, viewBox }) => (
+          <button
+            aria-pressed={layout.id === chosen}
+            className="layout-picker__choice"
+            key={layout.id}
+            onClick={() => onChoose(layout)}
+            type="button"
+          >
+            <svg aria-hidden="true" viewBox={viewBox}>
+              {boxes.map(({ tile, box }) => (
+                <rect
+                  className={
+                    isMemberBase(tile) ? 'layout-picker__base' : 'layout-picker__base--structure'
+                  }
+                  height={box.y1 - box.y0 + 1 - 0.4}
+                  key={offsetKey(tile)}
+                  width={box.x1 - box.x0 + 1 - 0.4}
+                  x={box.x0 + 0.2}
+                  y={-(box.y1 + 1) + 0.2}
+                />
+              ))}
+            </svg>
+            <span>{t(layout.label)}</span>
+          </button>
+        ))}
+      </div>
     </fieldset>
   );
 }

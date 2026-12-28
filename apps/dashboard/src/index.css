@@ -6513,13 +6513,19 @@ button.tile-grid:hover:not(:disabled) {
 /* The ready-made layouts, each a small hive. Same height for all, so a wide
  * one and a tall one are compared at a like size. */
 .layout-picker {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
-  gap: var(--space-2);
   max-width: 48rem;
   margin: var(--space-3) 0;
   padding: 0;
   border: 0;
+}
+
+/* The grid is this box and not the fieldset round it: Safari counts a
+ * fieldset's auto-fill columns from its max-width, so a phone got all seven
+ * and the whole page scrolled sideways. */
+.layout-picker__choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: var(--space-2);
 }
 
 .layout-picker legend {
