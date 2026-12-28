@@ -73,8 +73,10 @@ export function buildTeams(plan: TypedPlan): Seat[] {
 }
 
 /** Another level has other shops: a team keeps a coordinate that was typed by
- * hand, and lets go of one that was a shop of the old level. */
+ * hand, and lets go of one that was a shop of the old level. The tab already
+ * open answers a click too, and changes nothing. */
 export function withLevel(plan: TypedPlan, level: Level): TypedPlan {
+  if (level === plan.level) return plan;
   return {
     ...plan,
     level,

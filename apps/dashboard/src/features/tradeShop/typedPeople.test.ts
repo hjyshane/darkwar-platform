@@ -95,6 +95,8 @@ describe('teams from typed people', () => {
       },
     };
     expect(withLevel(p, 1).draft.teams.map((team) => team.shopX)).toEqual([null, 111]);
+    // The tab of the level already open answers a click too.
+    expect(withLevel(p, p.level)).toBe(p);
   });
 });
 

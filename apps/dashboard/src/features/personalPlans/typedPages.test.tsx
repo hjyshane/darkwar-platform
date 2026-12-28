@@ -250,6 +250,39 @@ describe('the siege calculator', () => {
     await waitFor(() => expect(pick.disabled).toBe(false));
   });
 
+  it('counts a new name as an edit', async () => {
+    db.rows = [stored({}), stored({ plan_id: 'plan-2', name: 'Other' })];
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    show(<SiegeSimPage />);
+    const pick = (await screen.findByLabelText('Saved plans')) as HTMLSelectElement;
+    fireEvent.change(pick, { target: { value: 'plan-1' } });
+    expect(ask).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await screen.findByText(/^Saved\./);
+    type('Plan name', 'Renamed');
+    expect(screen.queryByText(/^Saved\./)).toBeNull();
+    fireEvent.change(pick, { target: { value: 'plan-2' } });
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect((screen.getByLabelText('Plan name') as HTMLInputElement).value).toBe('Renamed');
+    ask.mockRestore();
+  });
+
+  it('keeps a name typed while a save is on its way', async () => {
+    show(<SiegeSimPage />);
+    type('Plan name', 'First');
+    let release = () => {};
+    db.wait = new Promise((resolve) => {
+      release = resolve;
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save plan' }));
+    await screen.findByRole('button', { name: 'Saving…' });
+    type('Plan name', 'Second');
+    release();
+    await screen.findByRole('button', { name: 'Save changes' });
+    expect((screen.getByLabelText('Plan name') as HTMLInputElement).value).toBe('Second');
+    expect(screen.queryByText(/^Saved\./)).toBeNull();
+  });
+
   it('says so when the account is full', async () => {
     show(<SiegeSimPage />);
     await waitFor(() => expect(db.asked).toContain('personal_plans'));

@@ -47,7 +47,8 @@ export function PlanBar({
   const [name, setName] = useState('');
   const now = JSON.stringify(body);
   const [kept, setKept] = useState(now);
-  const dirty = now !== kept;
+  const [keptName, setKeptName] = useState('');
+  const dirty = now !== kept || name.trim() !== keptName.trim();
   const question = t('Your unsaved plan will be lost. Go on?');
   useLeaveGuard(dirty, question, staysOpen);
 
@@ -60,11 +61,13 @@ export function PlanBar({
         name,
         body: sent,
       });
-      return { saved, sent };
+      return { saved, sent, sentName: name };
     },
-    onSuccess: async ({ saved, sent }) => {
+    onSuccess: async ({ saved, sent, sentName }) => {
       setPlanId(saved.planId);
-      setName(saved.name);
+      // A name typed while the save was on its way stays, as an unsaved edit.
+      setName((typed) => (typed === sentName ? saved.name : typed));
+      setKeptName(saved.name);
       setKept(JSON.stringify(sent));
       await queryClient.invalidateQueries({ queryKey: PERSONAL_PLANS_KEY });
     },
@@ -80,6 +83,7 @@ export function PlanBar({
     setKept(JSON.stringify(clean(plan?.body ?? null)));
     setPlanId(plan?.planId ?? null);
     setName(plan?.name ?? '');
+    setKeptName(plan?.name ?? '');
     save.reset();
   };
 
