@@ -52,6 +52,7 @@ export const zh: Catalog = {
   Light: '浅色',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     '在 {account} 上将账号与角色关联，即可在此查看你的地块和 Black Gold 队伍。',
+  'Link your account to your character on {account}.': '请在{account}中将账号与你的角色关联。',
   'Link your character to see your team.': '关联角色后即可查看你的队伍。',
   'Loading…': '加载中…',
   Map: '地图',
@@ -141,7 +142,6 @@ export const zh: Catalog = {
   Tue: '周二',
   'Upgrade cost': '升级消耗',
   'Virus resistance': '病毒抗性',
-  Watch: '关注',
   Wed: '周三',
   'Which characters are you?': '哪些角色是你的？',
   'Who goes where': '人员分配',
@@ -2535,8 +2535,15 @@ export const zh: Catalog = {
   'Adding the character failed: {problem}': '添加角色失败：{problem}',
   'Signing in with the game failed: {problem}': '用游戏登录失败：{problem}',
   'Show the login QR': '显示登录二维码',
-  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
-    '无需账号：第一次扫描时会自动创建。如果你在我们某个联盟的名单上，无需邀请码即可成为成员，并自动选好你的角色。',
+  'No account needed: one is made the first time, for any player of server {server}. On the roster of one of our alliances, you join as a member, no code asked.':
+    '无需账号：{server} 服的任何玩家首次扫码时会自动创建。如果你在我们某个联盟的名单上，无需加入码即可成为成员。',
+  'New accounts are for players of server {server}, and this character is not on it. In one of our alliances? Ask an officer for a join code.':
+    '新账号仅限 {server} 服玩家，而此角色不在该服。你在我们的联盟里吗？请向官员索取加入码。',
+  'Email or game UID': '邮箱或游戏 UID',
+  'Too many tries. Wait a few minutes and try again.': '尝试次数过多，请等几分钟后再试。',
+  'Your account is ready': '你的账号已就绪',
+  'You can always sign in with the game. If you like, set a password or add an email as well, now or later in My account.':
+    '你随时可以用游戏登录。如果愿意，也可以现在或稍后在“我的账号”中设置密码或添加邮箱。',
   'With the game': '用游戏',
   'With an email': '用邮箱',
   'Sign in with the game': '用游戏登录',
@@ -2547,8 +2554,19 @@ export const zh: Catalog = {
     '该链接无法在这里登录。它只能在你发起请求的浏览器中使用一次。如果你是在确认邮箱，确认已经完成：请在下方登录。',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     '对于官员和管理员，所有角色（包括主角色）默认关闭，需要在这里手动开启。',
-  'This account was made with the game: sign in with the game to open it.':
-    '此账号由游戏创建：请用游戏登录来打开它。',
+  'No address yet. Add one to sign in with it; a code sent there confirms it, and nothing changes before that.':
+    '尚无邮箱地址。添加后即可用它登录；发送到该地址的验证码用于确认，在此之前不会有任何更改。',
+  'Send the code': '发送验证码',
+  'A code went to {email}. Type it here within 30 minutes.':
+    '验证码已发送到 {email}。请在 30 分钟内在此输入。',
+  'Add this address': '添加此地址',
+  'Use another address': '使用其他地址',
+  'That code is wrong or too old.': '验证码错误或已过期。',
+  'Another account already uses this address.': '此地址已被其他账号使用。',
+  'Too many codes were sent. Try again in an hour.': '发送的验证码过多，请一小时后再试。',
+  'Adding an address does not work right now. Try again later.': '目前无法添加地址，请稍后再试。',
+  'With a password you can also sign in with your game UID, {uid}.':
+    '设置密码后，你也可以用游戏 UID {uid} 登录。',
   'Stay signed in': '保持登录',
   'Untick on a shared computer.': '在公用电脑上请取消勾选。',
   'Find a screen, player or alliance': '查找页面、玩家或联盟',
@@ -3946,9 +3964,11 @@ export const zh: Catalog = {
   Board: '榜单',
   'Could not check your account: {error}': '无法检查你的账号：{error}',
   'Not available': '不可用',
-  "This page is for alliance members. Your account can open the overview, rankings, migration, map, calculator, game calendar, event guide and shop value, and other alliances' and players' pages.":
-    '此页面仅供联盟成员查看。你的账号可以打开概览、排行榜、移民、地图、计算器、游戏日历、活动攻略和商店性价比，以及其他联盟和玩家的页面。',
-  'Back to the overview': '返回概览',
+  'This page is for alliance members. The menu lists what your account can open.':
+    '此页面仅供联盟成员查看。菜单中列出了你的账号可以打开的内容。',
+  'This page is about the alliance itself and is for its members.':
+    '此页面是关于联盟本身的，仅供其成员查看。',
+  'Back to the rankings': '返回排行榜',
   'The favourite was not saved: {error}': '收藏未能保存：{error}',
   '[moves] In': '加入',
   '[moves] Out': '离开',

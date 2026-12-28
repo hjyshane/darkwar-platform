@@ -5,7 +5,9 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mock = vi.hoisted(() => ({
+  role: 'member',
   playerId: 'p1' as string | null,
+  askedOurs: [] as unknown[],
   plans: [] as unknown[],
   board: [] as unknown[],
   zone: 'Asia/Seoul',
@@ -23,7 +25,7 @@ const mock = vi.hoisted(() => ({
 vi.mock('../../lib/supabase', () => ({ supabase: {} }));
 vi.mock('../../lib/useSession', () => ({
   useSession: () => ({
-    data: { role: 'member', email: null, userId: 'u', playerId: mock.playerId },
+    data: { role: mock.role, email: null, userId: 'u', playerId: mock.playerId },
   }),
 }));
 vi.mock('../../lib/timezone', async (original) => ({
@@ -32,10 +34,16 @@ vi.mock('../../lib/timezone', async (original) => ({
 }));
 vi.mock('./homeData', () => ({
   useMyPlayer: () => ({ data: mock.playerId ? { name: 'Ann', serverId: 580 } : undefined }),
-  useWarTimes: () => ({ data: mock.war }),
-  useOniKingTimes: () => ({ data: mock.oniKing }),
-  useMyBlackGold: () => ({
-    isPending: false,
+  useWarTimes: (enabled: boolean) => {
+    mock.askedOurs.push(enabled);
+    return { data: enabled ? mock.war : undefined };
+  },
+  useOniKingTimes: (serverId: number | null) => {
+    mock.askedOurs.push(serverId !== null);
+    return { data: serverId === null ? undefined : mock.oniKing };
+  },
+  useMyBlackGold: (playerId: string | null) => ({
+    isPending: mock.askedOurs.push(playerId !== null) === 0,
     data: {
       readAt: '2026-11-16T13:00:00Z',
       row: { team_index: 1, state: 1 },
@@ -53,7 +61,10 @@ vi.mock('../hive/hiveFormations', () => ({
 vi.mock('../eventGuide/data', () => ({
   useEventGuide: () =>
     mock.failed ? { isError: true, refetch: () => mock.refetches++ } : { data: mock.guide },
-  useCapturedTimes: () => ({ data: mock.times }),
+  useCapturedTimes: (enabled: boolean) => {
+    mock.askedOurs.push(enabled);
+    return { data: enabled ? mock.times : undefined };
+  },
 }));
 vi.mock('../calendar/data', async (original) => ({
   ...(await original<typeof import('../calendar/data')>()),
@@ -95,6 +106,8 @@ function show() {
 }
 
 beforeEach(() => {
+  mock.role = 'member';
+  mock.askedOurs = [];
   mock.playerId = 'p1';
   mock.plans = [livePlan];
   mock.zone = 'Asia/Seoul';
@@ -111,6 +124,19 @@ beforeEach(() => {
     { ...base, slotId: 's2', playerId: 'p2', x: 515, y: 303 },
     { ...base, slotId: 's3', playerId: null, x: 509, y: 300, colour: 'red' },
   ];
+});
+
+describe('HomePage for a community account', () => {
+  it('shows today and tomorrow, and asks for nothing of the alliance', () => {
+    mock.role = 'community';
+    show();
+    expect(screen.getByRole('heading', { name: 'Today and tomorrow' })).toBeTruthy();
+    expect(screen.queryByText('notices')).toBeNull();
+    expect(screen.queryByText('guides')).toBeNull();
+    expect(screen.queryByText(/Hive move/)).toBeNull();
+    expect(screen.queryByText(/Black Gold/)).toBeNull();
+    expect(new Set(mock.askedOurs)).toEqual(new Set([false]));
+  });
 });
 
 describe('HomePage', () => {

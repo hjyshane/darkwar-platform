@@ -33,7 +33,7 @@ create function pg_temp.scan(p_uid bigint) returns text language plpgsql as $$
 declare v_token uuid := gen_random_uuid(); v text;
 begin
   perform public.game_login_issue(v_token, 'global');
-  select outcome into v from public.game_login_resolve(v_token, p_uid, gen_random_uuid());
+  select outcome into v from public.game_login_resolve(v_token, p_uid, gen_random_uuid(), 580);
   return v;
 end $$;
 create function pg_temp.told(i int) returns bigint language sql as $$

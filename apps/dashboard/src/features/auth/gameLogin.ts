@@ -5,6 +5,7 @@
 // hash) that auth.verifyOtp trades for a session - the same exchange as an
 // emailed sign-in link, without the email.
 
+import { COMMUNITY_SERVER } from '../../lib/communityAccess';
 import type { Translate } from '../../lib/i18n/core';
 import { supabase } from '../../lib/supabase';
 import type { QrSource, SourcePoll } from '../account/GiftKeyQr';
@@ -17,6 +18,9 @@ export type GameAnswer =
   | { state: 'moved'; token: string; store: Store }
   | { state: 'expired' }
   | { state: 'taken' }
+  /** No account, on no roster of ours, and not known to be on the community's
+   * server (0461). */
+  | { state: 'other_server' }
   | { state: 'signed_in'; tokenHash: string; created: boolean }
   /** Answers to 'add' (features/account/addSource.ts), never to 'poll'. */
   | { state: 'added'; name: string; already: boolean }
@@ -53,6 +57,14 @@ export function readGameAnswer(answer: GameAnswer, t: Translate): SourcePoll<Gam
         state: 'stopped',
         message: t(
           'This character is already linked to an account. Sign in to it the usual way and turn on "Sign in with the game" on your account page. Not your account? Ask an officer.',
+        ),
+      };
+    case 'other_server':
+      return {
+        state: 'stopped',
+        message: t(
+          'New accounts are for players of server {server}, and this character is not on it. In one of our alliances? Ask an officer for a join code.',
+          { server: COMMUNITY_SERVER },
         ),
       };
     case 'signed_in':

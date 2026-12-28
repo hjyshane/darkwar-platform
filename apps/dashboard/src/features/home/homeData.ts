@@ -88,8 +88,9 @@ export function useMyBlackGold(playerId: string | null) {
 
 /** The alliance war's hours: what the game filed on its board (0420), and what an
  * officer entered there or named for it on another. */
-export function useWarTimes() {
+export function useWarTimes(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [...ALARMS_KEY, 'war-times'],
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {

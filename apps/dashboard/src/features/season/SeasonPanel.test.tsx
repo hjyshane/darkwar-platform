@@ -8,20 +8,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mock = vi.hoisted(() => ({
   serverId: 579,
+  community: false,
   allianceBoard: vi.fn(),
   playerBoard: vi.fn(),
 }));
 
 vi.mock('../../lib/supabase', () => ({ supabase: {} }));
+vi.mock('../../lib/useSession', () => ({
+  useSession: () => ({ data: { role: mock.community ? 'community' : 'member' } }),
+}));
 vi.mock('../../lib/useMyAlliances', () => ({
   useActiveAlliance: () => ({
-    active: {
-      alliance_id: `a-${mock.serverId}`,
-      name: 'Ace',
-      code: 'ACE',
-      server_id: mock.serverId,
-      role: 'member',
-    },
+    active: mock.community
+      ? null
+      : {
+          alliance_id: `a-${mock.serverId}`,
+          name: 'Ace',
+          code: 'ACE',
+          server_id: mock.serverId,
+          role: 'member',
+        },
     alliances: [],
     switchTo: () => undefined,
   }),
@@ -57,8 +63,21 @@ function show() {
 
 beforeEach(() => {
   mock.serverId = 579;
+  mock.community = false;
   mock.allianceBoard.mockReset().mockResolvedValue([]);
   mock.playerBoard.mockReset().mockResolvedValue([]);
+});
+
+describe('the season for a community account', () => {
+  it("opens on server 580's ranking and leaves out our members' buildings", async () => {
+    mock.community = true;
+    show();
+    await waitFor(() => expect(mock.allianceBoard).toHaveBeenCalledWith(580));
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Soul Stone',
+      'Influence',
+    ]);
+  });
 });
 
 describe('the season rankings', () => {

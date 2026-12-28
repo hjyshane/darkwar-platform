@@ -6,7 +6,9 @@ import {
   DEFAULT_EMAIL_DOMAIN,
   type Deps,
   EMAIL_FORMAT,
+  placeholderDomain,
   placeholderEmail,
+  placeholderKind,
   poll,
   start,
 } from './login.ts';
@@ -74,6 +76,7 @@ describe('store answers', () => {
         uid: UID,
         key: SAMPLE_QR,
         name: 'Duck',
+        server: null,
       },
     );
     assert.deepEqual(
@@ -83,6 +86,24 @@ describe('store answers', () => {
     assert.deepEqual(readQrPoll({ url: 'https://elsewhere.example/?uuid=x' }, SAMPLE_QR), {
       state: 'unreadable',
     });
+  });
+});
+
+describe('the server a scan names', () => {
+  const server = (belongSid?: unknown) => {
+    const read = readQrPoll({ code: 0, result: { token: String(UID), belongSid } }, SAMPLE_QR);
+    return read.state === 'linked' ? read.server : 'not linked';
+  };
+
+  it('is a number, however it is written', () => {
+    assert.equal(server(580), 580);
+    assert.equal(server(' 580 '), 580);
+  });
+
+  it('is unknown when it is missing or anything else', () => {
+    for (const odd of [undefined, null, '', 0, -580, 580.5, '580abc', 'S580', [580], {}, true]) {
+      assert.equal(server(odd), null);
+    }
   });
 });
 
@@ -159,7 +180,8 @@ describe('poll', () => {
     });
   });
 
-  const scanned = () => answer({ code: 0, result: { token: String(UID), name: 'Duck' } });
+  const scanned = () =>
+    answer({ code: 0, result: { token: String(UID), name: 'Duck', belongSid: 580 } });
 
   it('signs in to the account the character signs in to', async () => {
     const f = fake({
@@ -176,7 +198,7 @@ describe('poll', () => {
     });
     assert.ok(
       f.calls.includes(
-        `rpc game_login_resolve {"p_token":"${SAMPLE_QR}","p_game_uid":${UID},"p_key":"${SAMPLE_QR}"}`,
+        `rpc game_login_resolve {"p_token":"${SAMPLE_QR}","p_game_uid":${UID},"p_key":"${SAMPLE_QR}","p_server":580}`,
       ),
     );
   });
@@ -190,6 +212,21 @@ describe('poll', () => {
       },
     });
     assert.deepEqual(await poll(SAMPLE_QR, f.deps), { state: 'taken' });
+    assert.equal(
+      f.calls.some((c) => c.startsWith('create')),
+      false,
+    );
+  });
+
+  it('makes no account for a character of another server', async () => {
+    const f = fake({
+      store: scanned,
+      rpc: {
+        game_login_ticket: { data: 'global' },
+        game_login_resolve: { data: [{ outcome: 'other_server', user_id: null }] },
+      },
+    });
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps), { state: 'other_server' });
     assert.equal(
       f.calls.some((c) => c.startsWith('create')),
       false,
@@ -282,8 +319,10 @@ describe('add', () => {
 
 describe('placeholder address', () => {
   it('passes the only check Supabase Auth makes, for the longest game UID', () => {
-    const email = placeholderEmail(9_007_199_254_740_991);
-    assert.equal(email, `game-9007199254740991@${DEFAULT_EMAIL_DOMAIN}`);
+    const email = placeholderEmail(9_007_199_254_740_991, 'f'.repeat(32));
+    assert.equal(email, `game-9007199254740991-${'f'.repeat(32)}@${DEFAULT_EMAIL_DOMAIN}`);
+    // Auth caps the part before the @ at 64.
+    assert.ok(email.indexOf('@') <= 64);
     assert.ok(EMAIL_FORMAT.test(email));
     assert.ok(email.length <= 255);
     // Already lower case: Auth lowercases what it stores, and the sign-in link
@@ -292,14 +331,28 @@ describe('placeholder address', () => {
   });
 
   it('uses a configured domain, and falls back when it would not pass', () => {
-    assert.equal(placeholderEmail(UID, ' Players.Example.Org '), `game-${UID}@players.example.org`);
-    assert.equal(placeholderEmail(UID, 'not a domain'), `game-${UID}@${DEFAULT_EMAIL_DOMAIN}`);
-    assert.equal(placeholderEmail(UID, ''), `game-${UID}@${DEFAULT_EMAIL_DOMAIN}`);
-    assert.equal(placeholderEmail(UID, null), `game-${UID}@${DEFAULT_EMAIL_DOMAIN}`);
+    assert.equal(
+      placeholderEmail(UID, 'ab12', ' Players.Example.Org '),
+      `game-${UID}-ab12@players.example.org`,
+    );
+    assert.equal(placeholderDomain('not a domain'), DEFAULT_EMAIL_DOMAIN);
+    assert.equal(placeholderDomain(''), DEFAULT_EMAIL_DOMAIN);
+    assert.equal(placeholderDomain(null), DEFAULT_EMAIL_DOMAIN);
   });
 
   it('turns away what the format check turns away', () => {
     assert.equal(EMAIL_FORMAT.test('game-1@-bad.example'), false);
     assert.equal(EMAIL_FORMAT.test('game 1@example.org'), false);
+  });
+
+  it('tells a placeholder from an address somebody added', () => {
+    const uid = String(UID);
+    const domains = [DEFAULT_EMAIL_DOMAIN];
+    const kind = (email: string) => placeholderKind(email, uid, domains);
+    assert.equal(kind(placeholderEmail(UID, 'ab12')), 'random');
+    assert.equal(kind(`game-${uid}@${DEFAULT_EMAIL_DOMAIN}`), 'plain');
+    assert.equal(kind(`game-${uid}@elsewhere.invalid`), null);
+    assert.equal(kind(`game-1@${DEFAULT_EMAIL_DOMAIN}`), null);
+    assert.equal(kind('somebody@example.org'), null);
   });
 });

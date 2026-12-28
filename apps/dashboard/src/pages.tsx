@@ -17,6 +17,7 @@
 
 import type { ComponentType, ReactElement } from 'react';
 import { LoginPage } from './features/auth/LoginPage';
+import { WelcomePage } from './features/auth/WelcomePage';
 import { EventsTabs, useFirstEventsRoute } from './features/events/EventsTabs';
 import { HomePage } from './features/home/HomePage';
 import { mayOpenSettings } from './lib/adminAccess';
@@ -411,7 +412,7 @@ export const PAGES = {
   crossRankings: screen(() => <CrossRankingsPanel />),
   arena: screen(ArenaScreen),
   migration: screen(MigrationScreen),
-  // Member-only at the policy level (0136); Season 2 is offered to admins only
+  // Members and community at the policy level (0136, 0460); Season 2 is offered to admins only
   // and the panel checks the role again.
   season: screen(() => <SeasonPanel />),
   season2: screen(() => <Season2Panel />),
@@ -467,6 +468,7 @@ export const PAGES = {
   admin: page(AdminScreen),
   monthCards: page(() => <MonthCardsPage />),
   account: page(() => <AccountPage />),
+  welcome: page(() => <WelcomePage />),
   messages: screen(() => <MessagesPage />),
   guides: page(() => <GuidesPanel />),
   guide: page(GuideScreen),
@@ -493,10 +495,12 @@ function TabVisibilityGate({ route, children }: { route: Route; children: ReactE
 export function RoutePage({ route, hash }: { route: Route; hash: string }) {
   const entry: PageEntry = PAGES[route];
   const { Page } = entry;
+  const isCommunity = useIsCommunity();
   if (entry.screen !== true) return <Page hash={hash} />;
   return (
     <main>
-      {inEventsHub(route) && <EventsTabs route={route} />}
+      {/* The other tabs are the alliance's. */}
+      {inEventsHub(route) && !isCommunity && <EventsTabs route={route} />}
       <TabVisibilityGate route={route}>
         <Page hash={hash} />
       </TabVisibilityGate>

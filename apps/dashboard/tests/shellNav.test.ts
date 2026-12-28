@@ -87,12 +87,8 @@ describe('buildNav', () => {
       ['watch', 'Menu'],
       ['admin', 'Admin menu'],
     ]);
-    // A community account keeps the grouped menu.
-    expect(groups(base({ isCommunity: true }))).toEqual([
-      ['watch', 'Watch'],
-      ['alliance', 'Tools'],
-      ['events', 'Events'],
-    ]);
+    // A community account has the members' menu since 2026-12-28.
+    expect(groups(base({ isCommunity: true, isOfficer: false }))).toEqual([['watch', 'Menu']]);
   });
 
   it('lists the entries of each group in order', () => {
@@ -114,10 +110,6 @@ describe('buildNav', () => {
       ['Game calendar', '#/calendar'],
       ['Shop value', '#/shop-value'],
     ]);
-    const community = base({ isCommunity: true });
-    expect(labels(community, 'watch')).toEqual(['Overview', 'Rankings', 'Migration', 'Map']);
-    expect(labels(community, 'alliance')).toEqual(['Calculator']);
-    expect(labels(community, 'events')).toEqual(['Game calendar', 'Game guide', 'Shop value']);
   });
 
   it('keeps every address the old tabs had', () => {
