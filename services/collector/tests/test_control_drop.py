@@ -203,13 +203,14 @@ def test_a_request_from_the_website_is_passed_over_and_a_new_one_is_not(tmp_path
     with model.closing(Schedule(tmp_path / "auto-collector.db")) as history:
 
         def wanted(*requests: ScanRequest) -> int | None:
-            return scan_requests.next_request(
+            found = scan_requests.next_request(
                 requests,
                 lambda _: 0.0,
                 lambda _: 0.0,
                 NOW.timestamp(),
                 lambda s: history.ready_at(scan_requests.dropped_key(s)),
             )
+            return found and found.server
 
         assert wanted(asked) is None
         assert wanted(asked, ScanRequest(566, asked.asked_at)) == 566

@@ -176,12 +176,13 @@ export const ROUTE_DEFS = {
     tabKey: null,
   },
   // The duel opponent's bases on the kill day (0423): a page of its own, filed
-  // under Tools (owner, 2026-12-23). Not community: they may live over there.
+  // under Tools (owner, 2026-12-23). Community too, for the server they pick (0463).
   killDay: {
     hash: '#/kill-day',
     title: 'Kill day radar',
     icon: 'map',
     section: 'alliance',
+    community: true,
     tabKey: null,
   },
   participation: {

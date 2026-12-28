@@ -1,7 +1,8 @@
 -- 0423: the Kill day radar. The bases of whom 579 and 580 face, and of nobody else;
 -- a move, a shield that ran out and one that broke are told apart from a tile the
 -- decoder dropped; a member is pushed the bases they marked, once, and reads only
--- their own marks. Community, viewers and the signed-out see none of it.
+-- their own marks. Viewers and the signed-out see none of it, and community (0463, its own test)
+-- not whom we face.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(65);
@@ -87,6 +88,11 @@ create function pg_temp.told(n int) returns text language sql security definer a
    where m.user_id = ('00000000-0000-4000-8000-000000423d0' || n)::uuid
 $$;
 
+-- Tomorrow, whatever day this runs on: a community account sees no opponent before it (0463).
+create or replace function internal.kill_day_hours(p_now timestamptz default now())
+returns table (starts_at timestamptz, ends_at timestamptz) language sql stable
+as $$ select now() + interval '1 day', now() + interval '2 days' $$;
+
 -- ------------------------------------------------------------ first sighting
 
 select pg_temp.city(1, 566, interval '-12 min', 100, interval '8 min');
@@ -128,9 +134,10 @@ select throws_ok('select public.set_kill_day_watch(pg_temp.uid(1)::text, true)',
   'nor marks one');
 select pg_temp.act_as(5);
 select is_empty('select 1 from public.duel_matchups', 'community reads no matchup');
-select is(public.kill_day_status(), null, 'community: not whom we face');
+select is(public.kill_day_status() - 'servers' - 'starts_at' - 'ends_at' - 'scan_on_request',
+  '{"targets": [], "home_servers": []}'::jsonb, 'community: not whom we face');
 select is(public.kill_day_radar(566), '[]'::jsonb, 'community: not a base');
-select throws_ok('select public.set_kill_day_watch(pg_temp.uid(1)::text, true)', '42501', null,
+select is(public.set_kill_day_watch(pg_temp.uid(1)::text, true), 'not_there',
   'community: no mark');
 
 -- ------------------------------------------------------------- whom, and what

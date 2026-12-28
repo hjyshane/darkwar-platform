@@ -95,8 +95,11 @@ describe('the member menu', () => {
       // The game's text codes (2026-12-21).
       'Text studio',
     ]);
-    // A community account has those whose route says so, and no other.
-    expect(children(member({ isCommunity: true, mayManageSheets: true }), 'Tools')).toEqual([
+    // The Kill day radar is one of a community account's, for the server it picks (0463).
+    const theirs = children(member({ isCommunity: true, mayManageSheets: true }), 'Tools');
+    expect(theirs).toContain('Kill day radar');
+    // Beside it, those whose route says so, and no other.
+    expect(theirs.filter((label) => label !== 'Kill day radar')).toEqual([
       'Upgrade cost',
       'Resource wait time',
       'Virus resistance',

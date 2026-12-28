@@ -3941,6 +3941,26 @@ export const fr: Catalog = {
     'La carte a été scannée il y a moins de 5 minutes.',
   '#{server} is no longer a duel opponent.': '#{server} n’est plus un adversaire du duel.',
   'Could not ask for a scan. Try again.': 'Impossible de demander un scan. Réessaie.',
+  'Another server': 'Autre serveur',
+  'Your opponent’s server': 'Serveur de votre adversaire',
+  'Choose a server': 'Choisir un serveur',
+  'Choose the server you face in the Alliance Duel to see its bases on the kill day.':
+    'Choisissez le serveur que vous affrontez dans l’Alliance Duel pour voir ses bases le Kill Day.',
+  'Ask for a scan on the kill day to see the bases of #{server}. Its list, marks and alarms then work here until the kill day ends.':
+    'Demandez un scan le Kill Day pour voir les bases de #{server}. La liste, les marques et les alarmes fonctionnent ensuite ici jusqu’à la fin du Kill Day.',
+  'Another server can be scanned on the kill day only, from {time}.':
+    'Un autre serveur ne peut être scanné que le Kill Day, à partir de {time}.',
+  'This map was scanned less than 15 minutes ago. Ask again at {time}.':
+    'Cette carte a été scannée il y a moins de 15 minutes. Redemandez à {time}.',
+  'You asked for a scan a short while ago. You can ask for another at {time}.':
+    'Vous avez demandé un scan il y a peu. Vous pourrez en demander un autre à {time}.',
+  'Every scan of this hour is taken. The next can be asked for at {time}.':
+    'Tous les scans de cette heure sont pris. Le prochain pourra être demandé à {time}.',
+  'The collector could not scan #{server}. You can ask again at {time}.':
+    'Le collecteur n’a pas pu scanner #{server}. Vous pourrez redemander à {time}.',
+  '#{server} cannot be scanned.': '#{server} ne peut pas être scanné.',
+  'The opponents of CBFW and ACE are read first, so this can take up to an hour.':
+    'Les adversaires de CBFW et ACE sont lus en premier, cela peut donc prendre jusqu’à une heure.',
   'Scan done: {name}': 'Scan terminé : {name}',
   'Marked bases seen: {count}': 'Bases marquées vues : {count}',
   'A scan was asked for {age}. Ask too to get an alert when it is done.':

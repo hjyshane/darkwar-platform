@@ -3918,6 +3918,26 @@ export const es: Catalog = {
   'The map was scanned less than 5 minutes ago.': 'El mapa se escaneó hace menos de 5 minutos.',
   '#{server} is no longer a duel opponent.': '#{server} ya no es rival del duelo.',
   'Could not ask for a scan. Try again.': 'No se pudo pedir el escaneo. Inténtalo de nuevo.',
+  'Another server': 'Otro servidor',
+  'Your opponent’s server': 'Servidor de tu rival',
+  'Choose a server': 'Elige un servidor',
+  'Choose the server you face in the Alliance Duel to see its bases on the kill day.':
+    'Elige el servidor al que te enfrentas en el Alliance Duel para ver sus bases el kill day.',
+  'Ask for a scan on the kill day to see the bases of #{server}. Its list, marks and alarms then work here until the kill day ends.':
+    'Pide un escaneo el kill day para ver las bases de #{server}. Su lista, marcas y alarmas funcionarán aquí hasta que termine el kill day.',
+  'Another server can be scanned on the kill day only, from {time}.':
+    'Otro servidor solo se puede escanear el kill day, desde {time}.',
+  'This map was scanned less than 15 minutes ago. Ask again at {time}.':
+    'Este mapa se escaneó hace menos de 15 minutos. Vuelve a pedirlo a las {time}.',
+  'You asked for a scan a short while ago. You can ask for another at {time}.':
+    'Pediste un escaneo hace poco. Puedes pedir otro a las {time}.',
+  'Every scan of this hour is taken. The next can be asked for at {time}.':
+    'Todos los escaneos de esta hora están ocupados. El siguiente se puede pedir a las {time}.',
+  'The collector could not scan #{server}. You can ask again at {time}.':
+    'El recolector no pudo escanear #{server}. Puedes volver a pedirlo a las {time}.',
+  '#{server} cannot be scanned.': '#{server} no se puede escanear.',
+  'The opponents of CBFW and ACE are read first, so this can take up to an hour.':
+    'Primero se leen los rivales de CBFW y ACE, así que puede tardar hasta una hora.',
   'Scan done: {name}': 'Escaneo listo: {name}',
   'Marked bases seen: {count}': 'Bases marcadas vistas: {count}',
   'A scan was asked for {age}. Ask too to get an alert when it is done.':
