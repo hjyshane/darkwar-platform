@@ -10,15 +10,40 @@
 //                                                       the caller's account (0458):
 //                                                       added { name } | not_added { why }
 //
-// The browser trades `tokenHash` for a session with auth.verifyOtp. Accounts made
-// here have a placeholder address (game-<uid>@game.cbfw.us, or the optional
-// GAME_LOGIN_EMAIL_DOMAIN) that is never written to: no mail is sent for them,
-// and they sign in with the game. Auth checks only its format (login.ts).
+//   POST { action: 'password', uid, password }        -> session | refused | busy (0461)
+//   POST { action: 'email_start', email }, signed in  -> code_sent | bad_email | busy | ...
+//   POST { action: 'email_confirm', code }, signed in -> email_set | wrong_code | ...
 //
-// Deploy (owner's step, after `supabase db push` has applied 0458):
+// The browser trades `tokenHash` for a session with auth.verifyOtp. Accounts made
+// here have a placeholder address (game-<uid>-<random>@game.cbfw.us, or the optional
+// GAME_LOGIN_EMAIL_DOMAIN) that is never written to: they sign in with the game,
+// or with the game UID and a password, until their owner adds an address
+// (account.ts). Auth checks only its format (login.ts).
+//
+// Adding an address needs the secret RESEND_API_KEY (the mail provider Auth uses,
+// docs/runbooks/going-public.md 4-1; a sending-only key is enough). Without it that
+// one thing is unavailable.
+//
+// Deploy (owner's step, after `supabase db push` has applied 0461):
 //   supabase functions deploy game-login
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { type Deps, placeholderEmail, poll, start } from './login.ts';
+import {
+  type AccountDeps,
+  type Caller,
+  confirmEmail,
+  passwordSignIn,
+  randomCode,
+  startEmail,
+} from './account.ts';
+import {
+  DEFAULT_EMAIL_DOMAIN,
+  type Deps,
+  placeholderDomain,
+  placeholderEmail,
+  placeholderKind,
+  poll,
+  start,
+} from './login.ts';
 import { isStore, isUuid } from './store.ts';
 
 // x-alliance-id: the dashboard's fetch adds it to every request once an alliance
@@ -55,9 +80,32 @@ async function callerHash(req: Request, key: string): Promise<string | null> {
   const address = req.headers.get('cf-connecting-ip');
   if (!address) return null;
   const day = new Date().toISOString().slice(0, 10);
-  const bytes = new TextEncoder().encode(`${day}|${address}|${key}`);
-  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  return sha256(`${day}|${address}|${key}`);
+}
+
+async function sha256(text: string): Promise<string> {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Mail through Resend, or null when no key is set. */
+function mailer(): AccountDeps['sendMail'] {
+  const apiKey = Deno.env.get('RESEND_API_KEY');
+  if (!apiKey) return null;
+  const from = Deno.env.get('GAME_LOGIN_MAIL_FROM') || 'CBFW <noreply@cbfw.us>';
+  return async (to, subject, text) => {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from, to: [to], subject, text }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) {
+      // For the function's log only: the status says which of our settings is wrong.
+      console.error(`adding an address: the mail service answered HTTP ${response.status}`);
+      throw new Error('mail not sent');
+    }
+  };
 }
 
 Deno.serve(async (req) => {
@@ -73,6 +121,9 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const domain = Deno.env.get('GAME_LOGIN_EMAIL_DOMAIN');
+  const domains = [DEFAULT_EMAIL_DOMAIN, placeholderDomain(domain)];
+  const newPlaceholder = (uid: number) =>
+    placeholderEmail(uid, crypto.randomUUID().replaceAll('-', ''), domain);
 
   const deps: Deps = {
     fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(15_000) }),
@@ -81,7 +132,7 @@ Deno.serve(async (req) => {
       return { data, error: error ? { message: error.message, code: error.code } : null };
     },
     createUser: async ({ uid, name, store }) => {
-      const email = placeholderEmail(uid, domain);
+      const email = newPlaceholder(uid);
       const { data, error } = await admin.auth.admin.createUser({
         email,
         email_confirm: true,
@@ -99,7 +150,24 @@ Deno.serve(async (req) => {
     userEmail: async (id) => {
       const { data, error } = await admin.auth.admin.getUserById(id);
       if (error) throw new Error(error.message);
-      return data.user?.email ?? null;
+      const email = data.user?.email ?? null;
+      const uid = data.user?.app_metadata?.game_uid;
+      if (
+        email === null ||
+        data.user?.app_metadata?.made_by_game !== true ||
+        typeof uid !== 'string' ||
+        placeholderKind(email, uid, domains) !== 'plain'
+      ) {
+        return email;
+      }
+      // Made before placeholders had a random part: give it one now.
+      const renamed = newPlaceholder(Number(uid));
+      const changed = await admin.auth.admin.updateUserById(id, {
+        email: renamed,
+        email_confirm: true,
+      });
+      if (changed.error) throw new Error(changed.error.message);
+      return renamed;
     },
     signInToken: async (email) => {
       const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email });
@@ -108,6 +176,48 @@ Deno.serve(async (req) => {
       if (!hash) throw new Error('no sign-in was issued');
       return hash;
     },
+  };
+
+  const accountDeps: AccountDeps = {
+    rpc: deps.rpc,
+    userEmail: deps.userEmail,
+    passwordSession: async (email, password) => {
+      // A client of its own: signing in on `admin` would turn it into that user.
+      const visitor = createClient(url, Deno.env.get('SUPABASE_ANON_KEY') ?? key, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { data, error } = await visitor.auth.signInWithPassword({ email, password });
+      if (error || !data.session) return null;
+      return {
+        accessToken: data.session.access_token,
+        refreshToken: data.session.refresh_token,
+      };
+    },
+    sendMail: mailer(),
+    setEmail: async (id, email) => {
+      const { error } = await admin.auth.admin.updateUserById(id, { email, email_confirm: true });
+      if (!error) return 'set';
+      if (error.code === 'email_exists') return 'taken';
+      throw new Error(error.message);
+    },
+    hash: (text) => sha256(`${text}|${key}`),
+    newCode: () => randomCode(() => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0),
+    sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+  };
+
+  /** Whose session this is, asked of Auth: the gateway checks no JWT here. The
+   * account is never taken from the body. */
+  const signedIn = async (): Promise<Caller | null> => {
+    const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+    const { data, error } = await admin.auth.getUser(jwt);
+    if (error || !data.user) return null;
+    const uid = data.user.app_metadata?.game_uid;
+    return {
+      id: data.user.id,
+      email: data.user.email ?? null,
+      madeByGame: data.user.app_metadata?.made_by_game === true,
+      gameUid: typeof uid === 'string' ? uid : null,
+    };
   };
 
   const body = await req.json().catch(() => null);
@@ -119,14 +229,23 @@ Deno.serve(async (req) => {
     return json(200, await poll(body.token.toLowerCase(), deps));
   }
   if (body?.action === 'add' && isUuid(body.token)) {
-    // The gateway checks no JWT here, so Auth is asked whose session this is. The
-    // account is never taken from the body.
-    const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
-    const { data, error } = await admin.auth.getUser(jwt);
-    if (error || !data.user) {
-      return json(200, { state: 'failed', problem: 'sign in first' });
-    }
-    return json(200, await poll(body.token.toLowerCase(), deps, data.user.id));
+    const caller = await signedIn();
+    if (caller === null) return json(200, { state: 'failed', problem: 'sign in first' });
+    return json(200, await poll(body.token.toLowerCase(), deps, caller.id));
   }
-  return json(400, { state: 'failed', problem: 'ask to start, to poll or to add' });
+  if (body?.action === 'password') {
+    const source = await callerHash(req, key);
+    return json(200, await passwordSignIn(body.uid, body.password, source, accountDeps));
+  }
+  if (body?.action === 'email_start' || body?.action === 'email_confirm') {
+    const caller = await signedIn();
+    if (caller === null) return json(200, { state: 'unavailable' });
+    return json(
+      200,
+      body.action === 'email_start'
+        ? await startEmail(caller, body.email, domains, accountDeps)
+        : await confirmEmail(caller, body.code, domains, accountDeps),
+    );
+  }
+  return json(400, { state: 'failed', problem: 'not something this function does' });
 });

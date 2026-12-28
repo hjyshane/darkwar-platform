@@ -16,6 +16,8 @@
 // Changed on 2026-12-11 (owner): Trade Shop left the event screens for Tools,
 // as the Merchant builder, and the officers' Merchant tester was archived.
 import { describe, expect, it } from 'vitest';
+import { communityMayOpen } from '../src/lib/communityAccess';
+import { routeFromHash } from '../src/lib/route';
 import { type NavContext, buildNav } from '../src/lib/shellNav';
 
 const member = (over: Partial<NavContext> = {}): NavContext => ({
@@ -88,12 +90,14 @@ describe('the member menu', () => {
       // The game's text codes (2026-12-21).
       'Text studio',
     ]);
-    // Both plan with our members: a community account is offered neither.
-    expect(children(member({ isCommunity: true }), 'Tools')).not.toContain('Siege simulator');
-    expect(children(member({ isCommunity: true }), 'Tools')).not.toContain('Merchant builder');
-    expect(children(member({ isCommunity: true }), 'Tools')).not.toContain('Capture plan');
-    // Nor the radar: they may live on the opponent's server.
-    expect(children(member({ isCommunity: true }), 'Tools')).not.toContain('Kill day radar');
+    // A community account has those whose route says so, and no other.
+    expect(children(member({ isCommunity: true, mayManageSheets: true }), 'Tools')).toEqual([
+      'Upgrade cost',
+      'Resource wait time',
+      'Virus resistance',
+      'Planner',
+      'Text studio',
+    ]);
     // Home and Map have nothing under them.
     for (const label of ['Home', 'Map']) {
       const entry = buildNav(member())
@@ -198,24 +202,25 @@ describe('the member menu', () => {
     expect(hrefs).toEqual(['#/', '#/members', '#/calendar']);
   });
 
-  it('does not give a community account the member menu or Home', () => {
-    const labels = top(member({ isCommunity: true }));
-    expect(labels).not.toContain('Home');
-    expect(labels).toContain('Overview');
-    expect(buildNav(member({ isCommunity: true })).map((g) => [g.id, g.label])).toEqual([
-      ['watch', 'Watch'],
-      ['alliance', 'Tools'],
-      ['events', 'Events'],
-    ]);
-    expect(top(member({ isCommunity: true }))).toEqual([
-      'Overview',
-      'Rankings',
-      'Migration',
+  it('gives a community account the same menu without the alliance (2026-12-28)', () => {
+    const community = member({ isCommunity: true, seasonNames: { '#/season': 'Season 4' } });
+    expect(buildNav(community).map((g) => [g.id, g.label])).toEqual([['watch', 'Menu']]);
+    expect(top(community)).toEqual(['Home', 'Season 4', 'Tools', 'Guides', 'Map']);
+    expect(children(community, 'Guides')).toEqual(['Game guide']);
+    // Settings › Tab visibility hides the season with the events, as for members.
+    expect(top({ ...community, tabShown: (tab) => tab !== 'events' })).toEqual([
+      'Home',
+      'Tools',
+      'Guides',
       'Map',
-      'Calculator',
-      'Game calendar',
-      'Game guide',
-      'Shop value',
     ]);
+  });
+
+  it('offers a community account no screen it cannot open', () => {
+    const hrefs = buildNav(member({ isCommunity: true })).flatMap((g) =>
+      g.items.flatMap((i) => [i.href, ...(i.children ?? []).map((c) => c.href)]),
+    );
+    expect(hrefs.length).toBeGreaterThan(8);
+    expect(hrefs.filter((href) => !communityMayOpen(routeFromHash(href)))).toEqual([]);
   });
 });

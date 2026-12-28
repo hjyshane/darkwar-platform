@@ -186,7 +186,7 @@ export function AppShell({
     ),
     ...footer,
   ]);
-  // The member home; a community account has none and starts on its first screen.
+  // Home, unless an admin's arrangement of the menu leaves it out.
   const home = groups.flatMap((group) => group.items).some((item) => item.href === '#/home')
     ? '#/home'
     : '#/';

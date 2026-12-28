@@ -4,6 +4,7 @@ import { Explain } from '../../components/Explain';
 import { FreshnessBadge } from '../../components/FreshnessBadge';
 import { StatTile } from '../../components/StatTile';
 import { Tabs } from '../../components/ui/Tabs';
+import { COMMUNITY_SERVER, useIsCommunity } from '../../lib/communityAccess';
 import { rich, useLanguage, useT } from '../../lib/i18n';
 import { floorsFor, useSeasonBuildingAlert } from '../../lib/seasonBuildingAlert';
 import { FALLBACK_SEASONS, currentSeason, sinceSeasonStart, useSeasons } from '../../lib/seasons';
@@ -44,14 +45,19 @@ export function SeasonPanel() {
   // opens as player-board opens and corrupt a metric that already has
   // history. No measurement is better than a wrong one; the kind can be
   // added deliberately when season scoring is designed.
-  const [boardId, setBoardId] = useState<SeasonBoardId>('buildings');
+  // The building board is our members' own (0158); a community account has the
+  // two rankings.
+  const isCommunity = useIsCommunity();
+  const boards = isCommunity ? BOARD_LABELS.filter(({ id }) => id !== 'buildings') : BOARD_LABELS;
+  const [picked, setBoardId] = useState<SeasonBoardId>('buildings');
+  const boardId = isCommunity && picked === 'buildings' ? 'alliance_score' : picked;
   const { data: alert } = useSeasonBuildingAlert();
 
   // The two rankings are read as captured on the viewed alliance's server
   // (boards.ts says why). Keyed by it, so switching alliance can never show
   // one server's board under the other's name.
   const { active: viewing } = useActiveAlliance();
-  const serverId = viewing?.server_id ?? null;
+  const serverId = viewing?.server_id ?? (isCommunity ? COMMUNITY_SERVER : null);
   const alliance = useQuery({
     queryKey: ['seasonBoard', 'alliance_score', serverId],
     queryFn: () => (serverId === null ? [] : fetchAllianceScoreBoard(serverId)),
@@ -174,7 +180,7 @@ export function SeasonPanel() {
           this address. */}
       <Tabs
         label={t('Season board')}
-        items={BOARD_LABELS.map((candidate) => ({ id: candidate.id, label: candidate.label }))}
+        items={boards.map((candidate) => ({ id: candidate.id, label: candidate.label }))}
         value={boardId}
         onChange={setBoardId}
         tour="season-tabs"

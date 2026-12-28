@@ -77,7 +77,7 @@ describe('GameSignIn', () => {
     await wait(POLL_MS);
     expect(state.verified).toEqual(['one-time']);
     expect(state.order).toEqual(['stay signed in recorded', 'session written']);
-    expect(onSignedIn).toHaveBeenCalledWith('game-1100000000000579@game.test');
+    expect(onSignedIn).toHaveBeenCalledWith('game-1100000000000579@game.test', true);
     expect(state.bodies).toEqual([
       { action: 'start', store: 'global' },
       { action: 'poll', token: SAMPLE_QR },

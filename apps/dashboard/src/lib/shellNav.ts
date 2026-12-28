@@ -25,7 +25,6 @@ import { type Translate, english } from './i18n/core';
 import { type MenuEditRef, applyMenuOverrides } from './menuOverrides';
 import {
   ADMIN_GROUPS,
-  ALLIANCE_TABS,
   ALLIANCE_VIEWS,
   type AdminGroup,
   type AllianceView,
@@ -33,13 +32,11 @@ import {
   type CalculatorTab,
   EVENTS_HUB_TABS,
   EVENT_GUIDE_TABS,
-  EVENT_TABS,
   type EventGuideTab,
   HIVE,
   type HiveTab,
   MEMBERS,
   type MembersTab,
-  OVERVIEW_TABS,
   RANKING_TABS,
   type Route,
   adminHash,
@@ -48,6 +45,7 @@ import {
   eventsTabOffered,
   isEventGuideTabOpen,
   isRankingRoute,
+  routeFromHash,
 } from './route';
 import { ALL_ROUTES, routeDef } from './routeTable';
 import type { Season } from './seasons';
@@ -171,6 +169,14 @@ export interface NavContext {
 
 const iconFor = (route: Route): IconName => routeDef(route).icon ?? 'overview';
 
+/** Whether this reader is offered an entry. Everybody in the alliance is; a
+ * community account only where the screen's `community` flag is set
+ * (routeTable.ts), so opening a screen to it is that one flag. */
+const offeredTo =
+  (ctx: NavContext) =>
+  (entry: { href: string }): boolean =>
+    ctx.isCommunity !== true || routeDef(routeFromHash(entry.href)).community === true;
+
 /** The three ranking boards, each its own address. Arena only where the reader
  * may see it, and not before that is known: an entry that arrives and is taken
  * away is worse than one that arrives a beat late. */
@@ -189,11 +195,11 @@ function rankingBoards(ctx: NavContext): NavChild[] {
 /** What sits under Calculator (owner, 2026-11-20): its pages, then the
  * planner, which is a screen of its own filed here. The planner had been
  * archived since 2026-11-12; the wait-time page came off the season board.
- * The siege simulator (0385) follows, for the alliance only: it plans with our
- * members, so a community account is not offered it. */
+ * The other tools follow; a community account is offered those whose route is
+ * marked `community`. */
 function calculatorChildren(ctx: NavContext): NavChild[] {
   const t = ctx.t ?? english;
-  return [
+  const children: NavChild[] = [
     ...CALCULATOR.tabs.map((entry) => ({
       key: CALCULATOR.hash(entry.id),
       href: CALCULATOR.hash(entry.id),
@@ -207,54 +213,50 @@ function calculatorChildren(ctx: NavContext): NavChild[] {
       current: ctx.route === 'planner',
       screen: true,
     },
-    ...(ctx.isCommunity
-      ? []
-      : [
-          {
-            key: '#/siege-sim',
-            href: '#/siege-sim',
-            label: t('Siege simulator'),
-            current: ctx.route === 'siegeSim',
-            screen: true,
-          },
-          // The Merchant builder, Trade Shop war teams (0393): a tool, filed
-          // here (owner, 2026-12-11).
-          {
-            key: '#/merchant-builder',
-            href: '#/merchant-builder',
-            label: t('Merchant builder'),
-            current: ctx.route === 'tradeShop',
-            screen: true,
-          },
-          // The season map's capture plan (0452).
-          {
-            key: '#/capture-plan',
-            href: '#/capture-plan',
-            label: t('Capture plan'),
-            current: ctx.route === 'capturePlan',
-            screen: true,
-          },
-          // The duel opponent's bases on the kill day (0423).
-          {
-            key: '#/kill-day',
-            href: '#/kill-day',
-            label: t('Kill day radar'),
-            current: ctx.route === 'killDay',
-            screen: true,
-          },
-          // The game's text codes (2026-12-21): a tool for anybody in the
-          // alliance; the saved texts in it are the officers'.
-          {
-            key: '#/text-studio',
-            href: '#/text-studio',
-            label: t('Text studio'),
-            current: ctx.route === 'textStudio',
-            screen: true,
-          },
-        ]),
+    {
+      key: '#/siege-sim',
+      href: '#/siege-sim',
+      label: t('Siege simulator'),
+      current: ctx.route === 'siegeSim',
+      screen: true,
+    },
+    // The Merchant builder, Trade Shop war teams (0393): a tool, filed
+    // here (owner, 2026-12-11).
+    {
+      key: '#/merchant-builder',
+      href: '#/merchant-builder',
+      label: t('Merchant builder'),
+      current: ctx.route === 'tradeShop',
+      screen: true,
+    },
+    // The season map's capture plan (0452).
+    {
+      key: '#/capture-plan',
+      href: '#/capture-plan',
+      label: t('Capture plan'),
+      current: ctx.route === 'capturePlan',
+      screen: true,
+    },
+    // The duel opponent's bases on the kill day (0423).
+    {
+      key: '#/kill-day',
+      href: '#/kill-day',
+      label: t('Kill day radar'),
+      current: ctx.route === 'killDay',
+      screen: true,
+    },
+    // The game's text codes (2026-12-21): a tool for anybody in the
+    // alliance; the saved texts in it are the officers'.
+    {
+      key: '#/text-studio',
+      href: '#/text-studio',
+      label: t('Text studio'),
+      current: ctx.route === 'textStudio',
+      screen: true,
+    },
     // Sheets (0402): the officers' and admins' spreadsheet-like lists, filed
     // here (owner, 2026-12-14). The page and the tables refuse anybody else.
-    ...(ctx.mayManageSheets === true && !ctx.isCommunity
+    ...(ctx.mayManageSheets === true
       ? [
           {
             key: '#/sheets',
@@ -266,6 +268,7 @@ function calculatorChildren(ctx: NavContext): NavChild[] {
         ]
       : []),
   ];
+  return children.filter(offeredTo(ctx));
 }
 
 /** The groups, in the order the sidebar draws them.
@@ -275,7 +278,8 @@ function calculatorChildren(ctx: NavContext): NavChild[] {
  * group under them, "Admin menu", holding every screen the six leave out, and
  * an officer a short "Officer menu" with Members and Gift codes. Until
  * that day officers and admins had the full four-group menu and only a plain
- * member the short one. A community account keeps its own (`buildCommunityNav`).
+ * member the short one. A community account has the members' menu without the
+ * alliance (owner, 2026-12-28); its own separate menu had gone stale.
  *
  * No address moved: a screen with no entry still opens from its address or a
  * link, and what a role may READ is RLS's decision, never the menu's. */
@@ -290,9 +294,6 @@ export function buildNav(ctx: NavContext): NavGroup[] {
 
 function buildDefaultNav(ctx: NavContext): NavGroup[] {
   const t = ctx.t ?? english;
-  if (ctx.isCommunity === true) {
-    return buildCommunityNav(ctx);
-  }
   const menu = buildMemberNav(ctx);
   if (!ctx.isAdmin) {
     const officer = ctx.isOfficer ? buildOfficerMenu(ctx) : [];
@@ -352,83 +353,6 @@ function buildOfficerMenu(ctx: NavContext): NavItem[] {
         ]
       : []),
   ];
-}
-
-/** What a `community` account (0282) is offered: the game-wide screens only.
- * Everything that is about our alliance is left out. */
-function buildCommunityNav(ctx: NavContext): NavGroup[] {
-  const t = ctx.t ?? english;
-  const shown = ctx.tabShown ?? (() => true);
-  const watch: NavItem[] = [
-    ...OVERVIEW_TABS.filter((tab) => shown(tab.route)).map((tab) => ({
-      key: tab.hash,
-      href: tab.hash,
-      // "Cross-Server Ranking" stands for the three boards behind it, so it
-      // stays current on all of them.
-      label: tab.route === 'rankings' ? t('Rankings') : t(tab.label),
-      icon: iconFor(tab.route),
-      current: tab.route === 'rankings' ? isRankingRoute(ctx.route) : tab.route === ctx.route,
-      ...(tab.route === 'rankings' ? { children: rankingBoards(ctx) } : {}),
-    })),
-    ...(shown('map')
-      ? [
-          {
-            key: '#/map',
-            href: '#/map',
-            label: t('Map'),
-            icon: 'map' as const,
-            current: ctx.route === 'map',
-          },
-        ]
-      : []),
-  ];
-  // The calculator, with the planner under it, is what it is given of the
-  // alliance's tools.
-  const tools: NavItem[] = ALLIANCE_TABS.filter(
-    (tab) => tab.route === 'calculator' && shown(tab.route),
-  ).map((tab) => ({
-    key: tab.hash,
-    href: tab.hash,
-    label: t(tab.label),
-    icon: iconFor(tab.route),
-    // The planner and the siege simulator are filed under it, so it stays
-    // current there too.
-    current:
-      tab.route === ctx.route ||
-      ctx.route === 'planner' ||
-      ctx.route === 'siegeSim' ||
-      ctx.route === 'tradeShop' ||
-      ctx.route === 'capturePlan' ||
-      ctx.route === 'sheets' ||
-      ctx.route === 'killDay' ||
-      ctx.route === 'textStudio',
-    children: calculatorChildren(ctx),
-  }));
-  const guideTab = ctx.eventGuideTab ?? 'today';
-  const events: NavItem[] = EVENT_TABS.filter((tab) => shown(tab.route)).map((tab) => ({
-    key: tab.hash,
-    href: tab.hash,
-    label: t(tab.label),
-    icon: iconFor(tab.route),
-    current: tab.route === ctx.route,
-    ...(tab.route === 'eventGuide'
-      ? {
-          children: EVENT_GUIDE_TABS.filter((entry) => isEventGuideTabOpen(entry.id, true)).map(
-            (entry) => ({
-              key: eventGuideHash(entry.id),
-              href: eventGuideHash(entry.id),
-              label: t(entry.label),
-              current: ctx.route === 'eventGuide' && guideTab === entry.id,
-            }),
-          ),
-        }
-      : {}),
-  }));
-  return [
-    { id: 'watch' as const, label: t('Watch'), items: watch },
-    { id: 'alliance' as const, label: t('Tools'), items: tools },
-    { id: 'events' as const, label: t('Events'), items: events },
-  ].filter((group) => group.items.length > 0);
 }
 
 /** Events, under the alliance: ONE line, opening the first event screen this
@@ -492,7 +416,7 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
   const own = ctx.own;
   const onOwn = own !== null && route === 'alliance' && ctx.allianceId === own.alliance_id;
 
-  const guideChildren: NavChild[] = [
+  const allGuides: NavChild[] = [
     ...(shown('notices')
       ? [
           {
@@ -524,18 +448,20 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
             current: route === 'eventGuide',
             screen: true,
             // Its own strip, kept for Ctrl+K so typing "duel" finds the tab.
-            tabs: EVENT_GUIDE_TABS.filter((entry) => isEventGuideTabOpen(entry.id, false)).map(
-              (entry) => ({
-                key: eventGuideHash(entry.id),
-                href: eventGuideHash(entry.id),
-                label: t(entry.label),
-                current: route === 'eventGuide' && (ctx.eventGuideTab ?? 'today') === entry.id,
-              }),
-            ),
+            tabs: EVENT_GUIDE_TABS.filter((entry) =>
+              isEventGuideTabOpen(entry.id, ctx.isCommunity === true),
+            ).map((entry) => ({
+              key: eventGuideHash(entry.id),
+              href: eventGuideHash(entry.id),
+              label: t(entry.label),
+              current: route === 'eventGuide' && (ctx.eventGuideTab ?? 'today') === entry.id,
+            })),
           },
         ]
       : []),
   ];
+
+  const guideChildren = allGuides.filter(offeredTo(ctx));
 
   // The planning steps, for planners only: everybody else sees the plan and
   // nothing else. The page carries them as its own strip; here they are kept
@@ -601,7 +527,9 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
     current,
   });
   const firstGuide = guideChildren[0];
-  const firstAlliance = allianceChildren[0];
+  // Its own page is an alliance page, which the flag opens for everybody else's.
+  const firstAlliance = ctx.isCommunity === true ? undefined : allianceChildren[0];
+  const season = EVENTS_HUB_TABS.find((entry) => entry.route === 'season');
 
   const items: NavItem[] = [
     single('#/home', t('Home'), 'overview', route === 'home'),
@@ -617,6 +545,18 @@ export function buildMemberNav(ctx: NavContext): NavGroup[] {
             children: allianceChildren,
           },
         ]),
+    // Members have the season under their alliance's Events; with no alliance it
+    // is an entry of its own.
+    ...(ctx.isCommunity === true && season !== undefined && shown('events')
+      ? [
+          single(
+            season.hash,
+            ctx.seasonNames[season.hash] ?? t(season.label),
+            iconFor('season'),
+            route === 'season',
+          ),
+        ]
+      : []),
     // The calculator's three pages and the planner. Still keyed and gated as
     // `calculator`: what Tab visibility hides is unchanged.
     ...(shown('calculator')

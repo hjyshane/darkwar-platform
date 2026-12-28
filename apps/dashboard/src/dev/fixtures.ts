@@ -1588,12 +1588,14 @@ const ATTENDANCE_KINDS = [
   { kind: 'furnace_fury', label: 'Furnace Fury', sort_order: 50, captured: true, board: 'season' },
 ];
 
-/** `index.dev.html?role=member` (or `officer`, `viewer`) draws the app as that
+/** `index.dev.html?role=member` (or `officer`, `viewer`, `community`) draws the app as that
  *  role, so a screen's read-only face can be looked at too. Admin otherwise.
  *  The grants below decide what each role holds, as they do in the app. */
 function devRole(): string {
   const asked = new URLSearchParams(globalThis.location?.search ?? '').get('role');
-  return asked === 'officer' || asked === 'member' || asked === 'viewer' ? asked : 'admin';
+  return ['officer', 'member', 'viewer', 'community'].includes(asked ?? '')
+    ? (asked as string)
+    : 'admin';
 }
 
 /** Sheets (0402, officers and admins): the two the owner asked for — a
@@ -3215,7 +3217,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     },
   ],
   [
-    ['seasonBoard', 'alliance_score', null],
+    ['seasonBoard', 'alliance_score', 580],
     [
       ['HELLBOUND', 'CBFW', 1_480_000],
       ['GARUDAKU', 'GAR7', 1_390_000],
@@ -3235,7 +3237,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
     })),
   ],
   [
-    ['seasonBoard', 'player_force', null],
+    ['seasonBoard', 'player_force', 580],
     [
       ['Mira', 8200],
       ['Kova', 7400],

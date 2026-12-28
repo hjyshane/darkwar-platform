@@ -53,6 +53,8 @@ export const vi: Catalog = {
   Light: 'Sáng',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     'Liên kết tài khoản với nhân vật của bạn tại {account} để xem ô của bạn và đội Black Gold tại đây.',
+  'Link your account to your character on {account}.':
+    'Liên kết tài khoản với nhân vật của bạn trong {account}.',
   'Link your character to see your team.': 'Liên kết nhân vật để xem đội của bạn.',
   'Loading…': 'Đang tải…',
   Map: 'Bản đồ',
@@ -144,7 +146,6 @@ export const vi: Catalog = {
   Tue: 'T3',
   'Upgrade cost': 'Chi phí nâng cấp',
   'Virus resistance': 'Kháng virus',
-  Watch: 'Theo dõi',
   Wed: 'T4',
   'Which characters are you?': 'Nhân vật nào là của bạn?',
   'Who goes where': 'Ai ở đâu',
@@ -2606,8 +2607,16 @@ export const vi: Catalog = {
   'Signing in with the game failed: {problem}':
     'Đăng nhập bằng trò chơi không thành công: {problem}',
   'Show the login QR': 'Hiện mã QR đăng nhập',
-  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
-    'Không cần tài khoản: tài khoản được tạo ở lần đầu. Nếu bạn có trong danh sách của một liên minh của chúng tôi, bạn sẽ thành thành viên mà không cần mã, nhân vật được chọn sẵn.',
+  'No account needed: one is made the first time, for any player of server {server}. On the roster of one of our alliances, you join as a member, no code asked.':
+    'Không cần tài khoản: lần đầu sẽ tự tạo, cho mọi người chơi máy chủ {server}. Nếu có tên trong danh sách của một liên minh của chúng tôi, bạn vào làm thành viên mà không cần mã.',
+  'New accounts are for players of server {server}, and this character is not on it. In one of our alliances? Ask an officer for a join code.':
+    'Tài khoản mới dành cho người chơi máy chủ {server}, và nhân vật này không ở đó. Bạn ở trong một liên minh của chúng tôi? Hãy xin sĩ quan mã tham gia.',
+  'Email or game UID': 'Email hoặc UID trong game',
+  'Too many tries. Wait a few minutes and try again.':
+    'Thử quá nhiều lần. Hãy đợi vài phút rồi thử lại.',
+  'Your account is ready': 'Tài khoản của bạn đã sẵn sàng',
+  'You can always sign in with the game. If you like, set a password or add an email as well, now or later in My account.':
+    'Bạn luôn có thể đăng nhập bằng game. Nếu muốn, hãy đặt mật khẩu hoặc thêm email, ngay bây giờ hoặc sau này trong Tài khoản của tôi.',
   'With the game': 'Bằng trò chơi',
   'With an email': 'Bằng email',
   'Sign in with the game': 'Đăng nhập bằng trò chơi',
@@ -2619,8 +2628,21 @@ export const vi: Catalog = {
     'Liên kết đó không thể đăng nhập cho bạn ở đây. Nó chỉ dùng được một lần, trong trình duyệt mà bạn đã yêu cầu. Nếu bạn đang xác nhận email thì đã xong: hãy đăng nhập bên dưới.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     'Với sĩ quan và quản trị viên, mọi nhân vật đều tắt, kể cả nhân vật chính, cho đến khi bạn bật tại đây.',
-  'This account was made with the game: sign in with the game to open it.':
-    'Tài khoản này được tạo bằng trò chơi: hãy đăng nhập bằng trò chơi để mở.',
+  'No address yet. Add one to sign in with it; a code sent there confirms it, and nothing changes before that.':
+    'Chưa có địa chỉ. Thêm một địa chỉ để đăng nhập bằng nó; mã gửi đến đó sẽ xác nhận, và trước đó không có gì thay đổi.',
+  'Send the code': 'Gửi mã',
+  'A code went to {email}. Type it here within 30 minutes.':
+    'Đã gửi mã đến {email}. Nhập mã vào đây trong vòng 30 phút.',
+  'Add this address': 'Thêm địa chỉ này',
+  'Use another address': 'Dùng địa chỉ khác',
+  'That code is wrong or too old.': 'Mã này sai hoặc đã quá hạn.',
+  'Another account already uses this address.': 'Một tài khoản khác đã dùng địa chỉ này.',
+  'Too many codes were sent. Try again in an hour.':
+    'Đã gửi quá nhiều mã. Hãy thử lại sau một giờ.',
+  'Adding an address does not work right now. Try again later.':
+    'Hiện không thể thêm địa chỉ. Hãy thử lại sau.',
+  'With a password you can also sign in with your game UID, {uid}.':
+    'Khi có mật khẩu, bạn cũng có thể đăng nhập bằng UID trong game, {uid}.',
   'Stay signed in': 'Duy trì đăng nhập',
   'Untick on a shared computer.': 'Bỏ chọn nếu dùng máy tính chung.',
   'Find a screen, player or alliance': 'Tìm màn hình, người chơi hoặc liên minh',
@@ -4058,9 +4080,11 @@ export const vi: Catalog = {
   Board: 'Bảng',
   'Could not check your account: {error}': 'Không kiểm tra được tài khoản của bạn: {error}',
   'Not available': 'Không khả dụng',
-  "This page is for alliance members. Your account can open the overview, rankings, migration, map, calculator, game calendar, event guide and shop value, and other alliances' and players' pages.":
-    'Trang này dành cho thành viên liên minh. Tài khoản của bạn mở được tổng quan, xếp hạng, di cư, bản đồ, máy tính, lịch game, hướng dẫn sự kiện và giá trị cửa hàng, cùng trang của các liên minh và người chơi khác.',
-  'Back to the overview': 'Về trang tổng quan',
+  'This page is for alliance members. The menu lists what your account can open.':
+    'Trang này dành cho thành viên liên minh. Menu liệt kê những gì tài khoản của bạn mở được.',
+  'This page is about the alliance itself and is for its members.':
+    'Trang này nói về chính liên minh và dành cho thành viên.',
+  'Back to the rankings': 'Quay lại bảng xếp hạng',
   'The favourite was not saved: {error}': 'Chưa lưu được mục yêu thích: {error}',
   '[moves] In': 'Vào',
   '[moves] Out': 'Rời',

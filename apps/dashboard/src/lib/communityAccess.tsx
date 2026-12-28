@@ -1,9 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { useT } from './i18n';
 import type { Route } from './route';
 import { routeDef } from './routeTable';
 import { supabase } from './supabase';
 import { type AppRole, useSession } from './useSession';
+
+/** The server whose players may have a community account (0461), and whose boards
+ * one is shown: it belongs to no alliance of ours to take a server from.
+ * `internal.community_server()` is the same number in the database. */
+export const COMMUNITY_SERVER = 580;
 
 /** The `community` role (0282): people outside the alliance, invited to read
  * the game-wide pages. It is not "member minus things": every table that holds
@@ -85,11 +91,12 @@ export function CommunityGate({
   id: string;
   children: ReactNode;
 }) {
+  const t = useT();
   const ours = useIsOurs(kind, id);
   if (ours === null) {
     return (
       <main>
-        <p className="empty loading">Loading…</p>
+        <p className="empty loading">{t('Loading…')}</p>
       </main>
     );
   }
@@ -97,10 +104,10 @@ export function CommunityGate({
     return (
       <main>
         <section aria-labelledby="community-ours-heading">
-          <h2 id="community-ours-heading">Not available</h2>
+          <h2 id="community-ours-heading">{t('Not available')}</h2>
           <p className="empty">
-            This page is about the alliance itself and is for its members.{' '}
-            <a href="#/rankings">Back to the rankings</a>
+            {t('This page is about the alliance itself and is for its members.')}{' '}
+            <a href="#/rankings">{t('Back to the rankings')}</a>
           </p>
         </section>
       </main>

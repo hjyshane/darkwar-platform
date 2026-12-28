@@ -95,19 +95,19 @@ describe('sidebar tabs: game guide (called Event guide until 2026-11-24)', () =>
     expect(filed(admin(), 'admin', 'Game data', 'Shop value')?.tabs).toBeUndefined();
   });
 
-  it('lists a community account the Game guide tabs as children, without the one that is about our alliance', () => {
-    const guide = item(
+  it("keeps a community account's Game guide tabs, without the one that is about our alliance", () => {
+    const guide = filed(
       base({ isCommunity: true, route: 'eventGuide', eventGuideTab: 'duel' }),
-      'events',
+      'watch',
+      'Guides',
       'Game guide',
     );
 
-    expect(guide?.children?.map((child) => [child.label, child.href, child.current])).toEqual([
+    expect(guide?.tabs?.map((child) => [child.label, child.href, child.current])).toEqual([
       ['Now', '#/event-guide', false],
       ['Survival Preparedness', '#/event-guide/survival', false],
       ['Alliance Duel', '#/event-guide/duel', true],
     ]);
-    expect(item(base({ isCommunity: true }), 'events', 'Game calendar')?.children).toBeUndefined();
   });
 });
 
@@ -144,22 +144,6 @@ describe('sidebar tabs: rankings', () => {
       '#/rankings',
       '#/cross-server',
       '#/arena',
-    ]);
-  });
-
-  it('lists a community account the boards as children of Rankings', () => {
-    const rankings = (mayViewArena: boolean | undefined) =>
-      item(base({ isCommunity: true, route: 'crossRankings', mayViewArena }), 'watch', 'Rankings');
-
-    expect(rankings(true)?.current).toBe(true);
-    expect(rankings(true)?.children?.map((child) => [child.label, child.current])).toEqual([
-      ['Alliance Ranking', false],
-      ['Player Ranking', true],
-      ['Arena', false],
-    ]);
-    expect(rankings(undefined)?.children?.map((child) => child.label)).toEqual([
-      'Alliance Ranking',
-      'Player Ranking',
     ]);
   });
 });

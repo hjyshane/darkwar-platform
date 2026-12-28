@@ -53,6 +53,7 @@ export const ko: Catalog = {
   Light: '라이트',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     '{account}에서 계정을 캐릭터와 연결하면 여기서 내 타일과 Black Gold 팀을 볼 수 있어요.',
+  'Link your account to your character on {account}.': '{account}에서 계정과 캐릭터를 연결하세요.',
   'Link your character to see your team.': '캐릭터를 연결하면 팀을 볼 수 있어요.',
   'Loading…': '불러오는 중…',
   Map: '지도',
@@ -143,7 +144,6 @@ export const ko: Catalog = {
   Tue: '화',
   'Upgrade cost': '업그레이드 비용',
   'Virus resistance': '바이러스 저항',
-  Watch: '살펴보기',
   Wed: '수',
   'Which characters are you?': '어떤 캐릭터가 본인인가요?',
   'Who goes where': '누가 어디로',
@@ -2592,8 +2592,16 @@ export const ko: Catalog = {
   'Adding the character failed: {problem}': '캐릭터를 추가하지 못했어요: {problem}',
   'Signing in with the game failed: {problem}': '게임으로 로그인하지 못했어요: {problem}',
   'Show the login QR': '로그인 QR 보기',
-  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
-    '계정이 없어도 돼요. 처음 스캔하면 계정이 만들어져요. 우리 연맹 명단에 있으면 코드 없이 멤버로 가입되고 캐릭터도 자동으로 선택돼요.',
+  'No account needed: one is made the first time, for any player of server {server}. On the roster of one of our alliances, you join as a member, no code asked.':
+    '계정이 없어도 돼요. {server} 서버 플레이어라면 처음 스캔할 때 계정이 만들어져요. 우리 연맹 명단에 있으면 코드 없이 멤버로 가입돼요.',
+  'New accounts are for players of server {server}, and this character is not on it. In one of our alliances? Ask an officer for a join code.':
+    '새 계정은 {server} 서버 플레이어만 만들 수 있는데, 이 캐릭터는 그 서버에 없어요. 우리 연맹원이라면 운영진에게 가입 코드를 요청하세요.',
+  'Email or game UID': '이메일 또는 게임 UID',
+  'Too many tries. Wait a few minutes and try again.':
+    '시도 횟수가 너무 많아요. 몇 분 뒤에 다시 시도하세요.',
+  'Your account is ready': '계정이 준비됐어요',
+  'You can always sign in with the game. If you like, set a password or add an email as well, now or later in My account.':
+    '게임으로는 언제든 로그인할 수 있어요. 원하면 비밀번호를 설정하거나 이메일을 추가하세요. 나중에 내 계정에서 해도 돼요.',
   'With the game': '게임으로',
   'With an email': '이메일로',
   'Sign in with the game': '게임으로 로그인',
@@ -2605,8 +2613,21 @@ export const ko: Catalog = {
     '이 링크로는 여기서 로그인할 수 없어요. 링크는 요청한 브라우저에서 한 번만 쓸 수 있어요. 이메일 확인 링크였다면 확인은 끝났으니 아래에서 로그인하세요.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     '간부와 관리자는 주 캐릭터를 포함해 모든 캐릭터가 꺼져 있고, 여기서 직접 켜야 해요.',
-  'This account was made with the game: sign in with the game to open it.':
-    '게임으로 만든 계정이에요. 게임으로 로그인해서 여세요.',
+  'No address yet. Add one to sign in with it; a code sent there confirms it, and nothing changes before that.':
+    '아직 주소가 없어요. 주소를 추가하면 이메일로도 로그인할 수 있어요. 그 주소로 보낸 코드로 확인하며, 그 전에는 아무것도 바뀌지 않아요.',
+  'Send the code': '코드 보내기',
+  'A code went to {email}. Type it here within 30 minutes.':
+    '{email}(으)로 코드를 보냈어요. 30분 안에 여기에 입력하세요.',
+  'Add this address': '이 주소 추가',
+  'Use another address': '다른 주소 쓰기',
+  'That code is wrong or too old.': '코드가 틀렸거나 만료됐어요.',
+  'Another account already uses this address.': '이미 다른 계정에서 쓰고 있는 주소예요.',
+  'Too many codes were sent. Try again in an hour.':
+    '코드를 너무 많이 보냈어요. 한 시간 뒤에 다시 시도하세요.',
+  'Adding an address does not work right now. Try again later.':
+    '지금은 주소를 추가할 수 없어요. 나중에 다시 시도하세요.',
+  'With a password you can also sign in with your game UID, {uid}.':
+    '비밀번호를 설정하면 게임 UID {uid}(으)로도 로그인할 수 있어요.',
   'Stay signed in': '로그인 상태 유지',
   'Untick on a shared computer.': '공용 컴퓨터에서는 체크를 해제하세요.',
   'Find a screen, player or alliance': '화면, 플레이어, 연맹 찾기',
@@ -4038,9 +4059,11 @@ export const ko: Catalog = {
   Board: '보드',
   'Could not check your account: {error}': '계정을 확인하지 못했어요: {error}',
   'Not available': '이용할 수 없음',
-  "This page is for alliance members. Your account can open the overview, rankings, migration, map, calculator, game calendar, event guide and shop value, and other alliances' and players' pages.":
-    '연맹 멤버만 볼 수 있는 페이지예요. 이 계정으로는 개요, 랭킹, 서버 이전, 지도, 계산기, 게임 캘린더, 이벤트 가이드, 상점 가치, 그리고 다른 연맹과 플레이어의 페이지를 볼 수 있어요.',
-  'Back to the overview': '개요로 돌아가기',
+  'This page is for alliance members. The menu lists what your account can open.':
+    '연맹 멤버용 페이지예요. 이 계정으로 열 수 있는 페이지는 메뉴에 있어요.',
+  'This page is about the alliance itself and is for its members.':
+    '연맹 내부 페이지라 연맹 멤버만 볼 수 있어요.',
+  'Back to the rankings': '랭킹으로 돌아가기',
   'The favourite was not saved: {error}': '즐겨찾기를 저장하지 못했어요: {error}',
   '[moves] In': '가입',
   '[moves] Out': '탈퇴',

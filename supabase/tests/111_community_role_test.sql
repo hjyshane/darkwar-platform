@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(20);
 
 insert into auth.users (id, instance_id, aud, role, email)
 values
@@ -31,7 +31,8 @@ values
 
 insert into public.players (player_id, server_id, game_uid, current_name) values
   ('00000000-0000-4000-8000-0000000fcb01', 580, 9600000001000580, 'OurPerson'),
-  ('00000000-0000-4000-8000-0000000fcb02', 581, 9600000002000581, 'TheirPerson');
+  ('00000000-0000-4000-8000-0000000fcb02', 581, 9600000002000581, 'TheirPerson'),
+  ('00000000-0000-4000-8000-0000000fcb03', 580, 9600000003000580, 'ThirdPerson');
 
 update public.players set current_alliance_id = '00000000-0000-4000-8000-0000000fca01'
 where player_id = '00000000-0000-4000-8000-0000000fcb01';
@@ -153,6 +154,9 @@ select isnt(
   (select player_id::text from public.claim_player('00000000-0000-4000-8000-0000000fcb02')),
   null,
   'community may claim a character outside the alliance');
+select throws_like(
+  $$ select * from public.claim_player('00000000-0000-4000-8000-0000000fcb03') $$,
+  '%unlink it first%', 'one character at a time (0461)');
 select throws_ok(
   $$ select * from public.claim_player('00000000-0000-4000-8000-0000000fcb01') $$,
   '42501', null,

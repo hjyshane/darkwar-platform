@@ -78,16 +78,16 @@ select ok(
   not has_function_privilege('anon', 'public.game_login_issue(uuid, text, text)', 'execute')
   and not has_function_privilege('anon', 'public.game_login_ticket(uuid)', 'execute')
   and not has_function_privilege('anon', 'public.game_login_move(uuid, uuid, text)', 'execute')
-  and not has_function_privilege('anon', 'public.game_login_resolve(uuid, bigint, uuid)', 'execute')
+  and not has_function_privilege('anon', 'public.game_login_resolve(uuid, bigint, uuid, integer)', 'execute')
   and not has_function_privilege('anon', 'public.game_login_attach(uuid, uuid, uuid, text)', 'execute'),
   'signed out, none of the sign-in steps can be called: they would make accounts');
 select ok(
-  not has_function_privilege('authenticated', 'public.game_login_resolve(uuid, bigint, uuid)', 'execute')
+  not has_function_privilege('authenticated', 'public.game_login_resolve(uuid, bigint, uuid, integer)', 'execute')
   and not has_function_privilege('authenticated', 'public.game_login_attach(uuid, uuid, uuid, text)', 'execute')
   and not has_function_privilege('authenticated', 'public.game_login_issue(uuid, text, text)', 'execute'),
   'nor signed in');
 select ok(
-  has_function_privilege('service_role', 'public.game_login_resolve(uuid, bigint, uuid)', 'execute')
+  has_function_privilege('service_role', 'public.game_login_resolve(uuid, bigint, uuid, integer)', 'execute')
   and has_function_privilege('service_role', 'public.game_login_attach(uuid, uuid, uuid, text)', 'execute'),
   'only the Edge Function''s service role');
 select ok(
@@ -217,25 +217,25 @@ select is((select count(*)::int from internal.game_logins where game_uid = 93650
 select is((select count(*)::int from public.gift_player_keys where game_uid = 9365000000000003), 0,
   'nor is its key saved');
 
--- ------------------------------------------- not on a roster of ours: no place
+-- --------------------------- on no roster of ours: a community account (0461)
 select public.game_login_issue('11111111-0000-4000-8000-000000000040', 'global');
 select is(
   (select outcome from public.game_login_resolve('11111111-0000-4000-8000-000000000040',
-     9365000000000004, 'aaaaaaaa-0000-4000-8000-000000000040')),
+     9365000000000004, 'aaaaaaaa-0000-4000-8000-000000000040', 580)),
   'new', 'another alliance''s player may make an account');
 select is(
   (select coalesce(alliance_id::text, '-') || '/' || linked from public.game_login_attach(
      '11111111-0000-4000-8000-000000000040', '00000000-0000-4000-8000-000000365d14',
      'aaaaaaaa-0000-4000-8000-000000000040', 'Outsider')),
-  '-/false', 'but joins nothing and links nothing');
+  '-/true', 'joins no alliance, and has its character linked');
 select is(
   (select role::text from public.app_users where user_id = '00000000-0000-4000-8000-000000365d14'),
-  'viewer', 'a viewer, who still needs a code');
+  'community', 'a community account');
 select is(
   (select count(*)::int from public.alliance_memberships
     where user_id = '00000000-0000-4000-8000-000000365d14'), 0, 'with no membership');
 select is((select count(*)::int from public.gift_player_keys where game_uid = 9365000000000004), 0,
-  'and no key saved: there is no alliance to save it in');
+  'and no key saved: they link it when they want codes');
 
 -- -------------------------------------------------------------- stale ticket
 insert into internal.game_login_tickets (token, store, created_at)
@@ -289,7 +289,7 @@ select pg_temp.act_as('00000000-0000-4000-8000-000000365d14');
 select is(
   (select name || '/' || enabled::text || '/' || made_account::text
      from public.my_game_sign_ins() where game_uid = 9365000000000004),
-  'Outsider/true/true', 'an account with no character linked still sees what it signs in with');
+  'Outsider/true/true', 'an account outside the alliance sees what it signs in with');
 reset role;
 
 -- ------------------------------------------------------------- not on a loop

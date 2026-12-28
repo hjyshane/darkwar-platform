@@ -9,7 +9,9 @@ const auth = vi.hoisted(() => ({
   getUser: vi.fn(async () => ({ data: { user: null } })),
   signInWithPassword: vi.fn(),
   signOut: vi.fn(),
+  setSession: vi.fn(),
 }));
+const invoke = vi.hoisted(() => vi.fn());
 
 // useSession reads the caller's own app_users row to show which role the
 // database has them at.
@@ -23,7 +25,7 @@ const rpc = vi.hoisted(() =>
   ),
 );
 
-vi.mock('../src/lib/supabase', () => ({ supabase: { auth, from, rpc } }));
+vi.mock('../src/lib/supabase', () => ({ supabase: { auth, from, rpc, functions: { invoke } } }));
 
 import { LoginPage } from '../src/features/auth/LoginPage';
 import { routeFromHash } from '../src/lib/route';
@@ -52,7 +54,7 @@ test('submits the entered credentials', async () => {
   auth.signInWithPassword.mockResolvedValue({ error: null });
   render(withQueryClient(<LoginPage />));
 
-  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.c' } });
+  fireEvent.change(screen.getByLabelText('Email or game UID'), { target: { value: 'a@b.c' } });
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'pw' } });
   fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
 
@@ -67,12 +69,51 @@ test('failure is one neutral message', async () => {
   auth.signInWithPassword.mockResolvedValue({ error: { message: 'Invalid login credentials' } });
   render(withQueryClient(<LoginPage />));
 
-  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.c' } });
+  fireEvent.change(screen.getByLabelText('Email or game UID'), { target: { value: 'a@b.c' } });
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'nope' } });
   fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
 
   expect(await screen.findByText('Sign-in failed.')).toBeDefined();
   expect(screen.queryByText(/Invalid login/)).toBeNull();
+});
+
+test('a game UID signs in through the function, and only its session comes back', async () => {
+  invoke.mockResolvedValue({
+    data: { state: 'session', accessToken: 'a', refreshToken: 'r' },
+    error: null,
+  });
+  auth.setSession.mockResolvedValue({ data: { user: { email: 'game-1@game.test' } } });
+  render(withQueryClient(<LoginPage />));
+
+  fireEvent.change(screen.getByLabelText('Email or game UID'), {
+    target: { value: ' 1100000000000580 ' },
+  });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'pw' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+
+  await waitFor(() =>
+    expect(auth.setSession).toHaveBeenCalledWith({ access_token: 'a', refresh_token: 'r' }),
+  );
+  expect(invoke).toHaveBeenCalledWith('game-login', {
+    body: { action: 'password', uid: '1100000000000580', password: 'pw' },
+  });
+  expect(auth.signInWithPassword).not.toHaveBeenCalled();
+});
+
+test.each([
+  [{ data: { state: 'refused' }, error: null }, 'Sign-in failed.'],
+  [{ data: null, error: { message: 'the function said why' } }, 'Sign-in failed.'],
+  [{ data: { state: 'busy' }, error: null }, /Too many tries/],
+])('a game UID that does not get in: %j', async (answer, message) => {
+  invoke.mockResolvedValue(answer);
+  render(withQueryClient(<LoginPage />));
+  fireEvent.change(screen.getByLabelText('Email or game UID'), {
+    target: { value: '1100000000000580' },
+  });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'nope' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+  expect(await screen.findByText(message)).toBeDefined();
+  expect(auth.setSession).not.toHaveBeenCalled();
 });
 
 test('signing in does not throw a new account off the page', async () => {
@@ -94,7 +135,7 @@ test('signing in does not throw a new account off the page', async () => {
   auth.signInWithPassword.mockResolvedValue({ error: null });
   render(withQueryClient(<LoginPage />));
 
-  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'new@b.c' } });
+  fireEvent.change(screen.getByLabelText('Email or game UID'), { target: { value: 'new@b.c' } });
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'pw' } });
   fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
 

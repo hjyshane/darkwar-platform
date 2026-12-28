@@ -268,12 +268,12 @@ function Shell({
   // EVERYONE IN THE ALLIANCE LANDS ON HOME (owner, 2026-11-18): opening the
   // site with no address goes there. Only the EMPTY address — `#/` is still
   // the overview, so the sidebar's Overview entry and every link sent to it
-  // keep working. A community account keeps the overview: Home is ours.
+  // keep working. A community account too, since 2026-12-28.
   useEffect(() => {
-    if (isMember && !isCommunity && (hash === '' || hash === '#')) {
+    if (isMember && (hash === '' || hash === '#')) {
       window.location.replace('#/home');
     }
-  }, [hash, isMember, isCommunity]);
+  }, [hash, isMember]);
 
   // Signing in scores a point, once a day (0114). Here rather than in the
   // login form, because most sessions do not pass through that form at all —
@@ -342,10 +342,8 @@ function Shell({
       <section aria-labelledby="community-closed-heading">
         <h2 id="community-closed-heading">{t('Not available')}</h2>
         <p className="empty">
-          {t(
-            "This page is for alliance members. Your account can open the overview, rankings, migration, map, calculator, game calendar, event guide and shop value, and other alliances' and players' pages.",
-          )}{' '}
-          <a href="#/">{t('Back to the overview')}</a>
+          {t('This page is for alliance members. The menu lists what your account can open.')}{' '}
+          <a href="#/home">{t('Go to Home')}</a>
         </p>
       </section>
     </main>

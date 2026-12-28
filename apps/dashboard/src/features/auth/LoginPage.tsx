@@ -15,6 +15,7 @@ import { LeaveAllianceForm } from './LeaveAllianceForm';
 import { PlayerClaimForm } from './PlayerClaimForm';
 import { SignUpForm } from './SignUpForm';
 import { StaySignedInBox, useStaySignedIn } from './StaySignedIn';
+import { signInWithGameUid, typedGameUid } from './gameAccount';
 
 /**
  * No longer unlinked. It was, back when signing in was an admin-only errand
@@ -45,6 +46,9 @@ export function LoginPage() {
   // Set by this page's own sign-in and sign-up, so the effect below can tell
   // "just got in" from "was already signed in and came here on purpose".
   const [arriving, setArriving] = useState(false);
+  // The game just made this account: it goes to the page where it can set a
+  // password and an address first.
+  const [made, setMade] = useState(false);
   const [unspentLink, setUnspentLink] = useState(false);
   // Back from the game on a phone with a game sign-in QR still to finish: open
   // where that QR is, so the wait it picks up is not hidden.
@@ -55,8 +59,9 @@ export function LoginPage() {
   /** Signed in by the game (0365), or by a new account: the same arrival as a
    * password sign-in, decided by the effect below once the role is known. A
    * member goes on; a viewer stays for the code. */
-  function arrive(signedInEmail: string) {
+  function arrive(signedInEmail: string, created = false) {
     setCreating(false);
+    setMade(created);
     setSessionEmail(signedInEmail);
     setArriving(true);
     void queryClient.invalidateQueries();
@@ -107,18 +112,36 @@ export function LoginPage() {
     setArriving(false);
     if (session.role !== 'viewer') {
       // `takeReturnTo()` is empty for an ordinary sign-in, and assigning an
-      // empty hash leaves the address at a bare `#`. Naming the overview is
-      // the same destination said out loud.
-      window.location.hash = takeReturnTo() || (session.role === 'community' ? '#/' : '#/home');
+      // empty hash leaves the address at a bare `#`. Taken either way, so it
+      // does not wait for some later sign-in.
+      const back = takeReturnTo();
+      window.location.hash = made ? '#/welcome' : back || '#/home';
     }
-  }, [arriving, session, sessionEmail]);
+  }, [arriving, session, sessionEmail, made]);
 
   async function signIn(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
     staySignedIn.commit();
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    // A game UID is resolved on the server: the address behind it never comes here.
+    const uid = typedGameUid(email);
+    if (uid !== null) {
+      const result = await signInWithGameUid(uid, password);
+      setBusy(false);
+      if ('email' in result) arrive(result.email);
+      else
+        setError(
+          result.problem === 'busy'
+            ? t('Too many tries. Wait a few minutes and try again.')
+            : t('Sign-in failed.'),
+        );
+      return;
+    }
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
     setBusy(false);
     if (signInError) {
       // One neutral message: this form does not confirm which part was wrong,
@@ -293,9 +316,12 @@ export function LoginPage() {
         )}
         <form onSubmit={(event) => void signIn(event)}>
           <label>
-            {t('Email')}
+            {t('Email or game UID')}
             <input
-              type="email"
+              type="text"
+              inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
               autoComplete="username"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
