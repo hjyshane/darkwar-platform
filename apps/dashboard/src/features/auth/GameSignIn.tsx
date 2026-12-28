@@ -1,19 +1,21 @@
 import { useMemo, useState } from 'react';
+import { COMMUNITY_SERVER } from '../../lib/communityAccess';
 import { useT } from '../../lib/i18n';
 import { StoreQr } from '../account/GiftKeyQr';
 import { StaySignedInBox, useStaySignedIn } from './StaySignedIn';
 import { type GameSignedIn, finishGameSignIn, gameSource } from './gameLogin';
 
 /** Sign in with the game, or make an account with it (0365): the store's login
- * QR, scanned in Dark War. A character with no account gets one; on a roster of
- * one of our alliances it joins as a member with its character linked, no code
- * asked. A character linked to an account signs in there only if that account
+ * QR, scanned in Dark War. A character with no account gets one, linked to it: a
+ * member's on a roster of one of our alliances, a community one for the rest of
+ * the community's server (0461), and nobody else's. A character linked to an account signs in there only if that account
  * turned it on. */
 export function GameSignIn({
   onSignedIn,
   beforeSession,
 }: {
-  onSignedIn: (email: string) => void;
+  /** `created`: the account was made by this scan. */
+  onSignedIn: (email: string, created: boolean) => void;
   /** Records "Stay signed in" (authStorage.ts) for a box shown elsewhere on the
    * screen - the sign-in form's, which every way in on that screen shares.
    * Without it this offers its own box. */
@@ -24,7 +26,7 @@ export function GameSignIn({
   const [problem, setProblem] = useState<string | null>(null);
   const ownBox = useStaySignedIn();
 
-  async function done({ tokenHash }: GameSignedIn) {
+  async function done({ tokenHash, created }: GameSignedIn) {
     setProblem(null);
     // Immediately before the session is written, as for every other sign-in:
     // verifyOtp writes it to wherever this says.
@@ -34,7 +36,7 @@ export function GameSignIn({
       setProblem(t('Signing in with the game failed: {problem}', { problem: result.problem }));
       return;
     }
-    onSignedIn(result.email);
+    onSignedIn(result.email, created);
   }
 
   return (
@@ -46,7 +48,8 @@ export function GameSignIn({
         intro={
           <p>
             {t(
-              'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.',
+              'No account needed: one is made the first time, for any player of server {server}. On the roster of one of our alliances, you join as a member, no code asked.',
+              { server: COMMUNITY_SERVER },
             )}
           </p>
         }

@@ -322,7 +322,7 @@ describe('buildNav hierarchy (2026-11-19, regrouped 2026-11-24)', () => {
   test('a community account gets neither the entry nor the page', () => {
     const community = { ...withOwn, isCommunity: true };
     expect(labels(community)).not.toContain('CBFW');
-    expect(labels(community)).toContain('Calculator');
+    expect(labels(community)).toContain('Tools');
   });
 
   test('the top bar names the filed screen', () => {

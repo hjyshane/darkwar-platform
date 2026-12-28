@@ -52,6 +52,8 @@ export const tr: Catalog = {
   Light: 'Açık',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     'Konumunu ve Black Gold takımını burada görmek için {account} sayfasında hesabını karakterine bağla.',
+  'Link your account to your character on {account}.':
+    'Hesabını {account} sayfasında karakterine bağla.',
   'Link your character to see your team.': 'Takımını görmek için karakterini bağla.',
   'Loading…': 'Yükleniyor…',
   Map: 'Harita',
@@ -142,7 +144,6 @@ export const tr: Catalog = {
   Tue: 'Sal',
   'Upgrade cost': 'Yükseltme maliyeti',
   'Virus resistance': 'Virüs direnci',
-  Watch: 'Takip',
   Wed: 'Çar',
   'Which characters are you?': 'Hangi karakterler senin?',
   'Who goes where': 'Kim nereye',
@@ -2617,8 +2618,16 @@ export const tr: Catalog = {
   'Adding the character failed: {problem}': 'Karakter eklenemedi: {problem}',
   'Signing in with the game failed: {problem}': 'Oyunla giriş yapılamadı: {problem}',
   'Show the login QR': 'Giriş QR kodunu göster',
-  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
-    'Hesap gerekmez: ilk seferde oluşturulur. İttifaklarımızdan birinin listesindeyseniz, kod gerekmeden karakteriniz seçili olarak üye olursunuz.',
+  'No account needed: one is made the first time, for any player of server {server}. On the roster of one of our alliances, you join as a member, no code asked.':
+    'Hesap gerekmez: ilk seferde, {server} sunucusundaki her oyuncu için bir tane açılır. İttifaklarımızdan birinin listesindeysen kod istenmeden üye olursun.',
+  'New accounts are for players of server {server}, and this character is not on it. In one of our alliances? Ask an officer for a join code.':
+    'Yeni hesaplar {server} sunucusunun oyuncuları içindir ve bu karakter orada değil. İttifaklarımızdan birinde misin? Bir subaydan katılım kodu iste.',
+  'Email or game UID': "E-posta veya oyun UID'si",
+  'Too many tries. Wait a few minutes and try again.':
+    'Çok fazla deneme. Birkaç dakika bekleyip tekrar dene.',
+  'Your account is ready': 'Hesabın hazır',
+  'You can always sign in with the game. If you like, set a password or add an email as well, now or later in My account.':
+    'Her zaman oyunla giriş yapabilirsin. İstersen şimdi ya da daha sonra Hesabım sayfasında bir şifre belirle veya e-posta ekle.',
   'With the game': 'Oyunla',
   'With an email': 'E-postayla',
   'Sign in with the game': 'Oyunla giriş yap',
@@ -2630,8 +2639,21 @@ export const tr: Catalog = {
     'Bu bağlantı burada giriş yaptıramadı. Yalnızca istediğin tarayıcıda ve bir kez çalışır. E-postanı onaylıyorsan o tamam: aşağıdan giriş yap.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     'Yetkililer ve yöneticiler için ana karakter dahil tüm karakterler, sen burada açana kadar kapalıdır.',
-  'This account was made with the game: sign in with the game to open it.':
-    'Bu hesap oyunla oluşturuldu: açmak için oyunla giriş yapın.',
+  'No address yet. Add one to sign in with it; a code sent there confirms it, and nothing changes before that.':
+    'Henüz adres yok. Onunla giriş yapmak için bir adres ekle; oraya gönderilen kod adresi doğrular ve ondan önce hiçbir şey değişmez.',
+  'Send the code': 'Kodu gönder',
+  'A code went to {email}. Type it here within 30 minutes.':
+    '{email} adresine bir kod gönderildi. 30 dakika içinde buraya yaz.',
+  'Add this address': 'Bu adresi ekle',
+  'Use another address': 'Başka bir adres kullan',
+  'That code is wrong or too old.': 'Bu kod yanlış veya süresi dolmuş.',
+  'Another account already uses this address.': 'Bu adresi başka bir hesap kullanıyor.',
+  'Too many codes were sent. Try again in an hour.':
+    'Çok fazla kod gönderildi. Bir saat sonra tekrar dene.',
+  'Adding an address does not work right now. Try again later.':
+    'Şu anda adres eklenemiyor. Daha sonra tekrar dene.',
+  'With a password you can also sign in with your game UID, {uid}.':
+    "Bir şifreyle oyun UID'n {uid} ile de giriş yapabilirsin.",
   'Stay signed in': 'Oturumu açık tut',
   'Untick on a shared computer.': 'Ortak bir bilgisayardaysan işareti kaldır.',
   'Find a screen, player or alliance': 'Ekran, oyuncu veya ittifak bul',
@@ -4067,9 +4089,11 @@ export const tr: Catalog = {
   Board: 'Tablo',
   'Could not check your account: {error}': 'Hesabın kontrol edilemedi: {error}',
   'Not available': 'Kullanılamıyor',
-  "This page is for alliance members. Your account can open the overview, rankings, migration, map, calculator, game calendar, event guide and shop value, and other alliances' and players' pages.":
-    'Bu sayfa ittifak üyeleri içindir. Hesabın genel bakışı, sıralamaları, göçü, haritayı, hesaplayıcıyı, oyun takvimini, etkinlik rehberini ve mağaza değerini, ayrıca diğer ittifakların ve oyuncuların sayfalarını açabilir.',
-  'Back to the overview': 'Genel bakışa dön',
+  'This page is for alliance members. The menu lists what your account can open.':
+    'Bu sayfa ittifak üyeleri içindir. Hesabının açabildikleri menüde listelenir.',
+  'This page is about the alliance itself and is for its members.':
+    'Bu sayfa ittifakın kendisi hakkındadır ve üyelerine özeldir.',
+  'Back to the rankings': 'Sıralamalara dön',
   'The favourite was not saved: {error}': 'Favori kaydedilemedi: {error}',
   '[moves] In': 'Katıldı',
   '[moves] Out': 'Ayrıldı',

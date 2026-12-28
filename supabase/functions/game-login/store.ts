@@ -7,7 +7,8 @@
 //
 //   POST getindex.php  {}            -> { token }
 //   GET  getuser.php?uuid=<token>    code < 0 waiting; 0 logged in (result.token
-//                                    is the game UID, result.uuid the key);
+//                                    is the game UID, result.uuid the key,
+//                                    result.belongSid the server it is on);
 //                                    > 0 refused; `url` = handed to the other store
 
 export type Store = 'global' | 'vn';
@@ -30,7 +31,8 @@ export function isStore(value: unknown): value is Store {
 
 export type StorePoll =
   | { state: 'waiting' }
-  | { state: 'linked'; uid: number; key: string; name: string }
+  /** `server` is null when the answer does not name one that can be read. */
+  | { state: 'linked'; uid: number; key: string; name: string; server: number | null }
   | { state: 'moved'; store: Store; token: string }
   | { state: 'refused'; code: number }
   | { state: 'unreadable' };
@@ -77,6 +79,12 @@ function readCode(value: unknown): number | null {
   return null;
 }
 
+/** The server number in an answer: whole and positive, or null (0461). */
+function readServer(value: unknown): number | null {
+  const text = typeof value === 'number' || typeof value === 'string' ? String(value).trim() : '';
+  return /^[1-9][0-9]{0,5}$/.test(text) ? Number(text) : null;
+}
+
 /** One getuser.php answer about `token`. */
 export function readQrPoll(body: unknown, token: string): StorePoll {
   if (!isRecord(body)) return { state: 'unreadable' };
@@ -96,7 +104,13 @@ export function readQrPoll(body: unknown, token: string): StorePoll {
     typeof result.uuid === 'string' && result.uuid.trim() !== '' ? result.uuid.trim() : token;
   if (!UUID.test(key)) return { state: 'unreadable' };
   const name = typeof result.name === 'string' ? result.name.trim().slice(0, 40) : '';
-  return { state: 'linked', uid: Number(uid), key: key.toLowerCase(), name };
+  return {
+    state: 'linked',
+    uid: Number(uid),
+    key: key.toLowerCase(),
+    name,
+    server: readServer(result.belongSid),
+  };
 }
 
 // The store has answered the dashboard with a browser's headers; same here.

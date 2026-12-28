@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { QueryProblem } from '../../components/QueryProblem';
 import { useNow } from '../../components/shell/useShellNav';
+import { COMMUNITY_SERVER, useIsCommunity } from '../../lib/communityAccess';
 import { rich, useT } from '../../lib/i18n';
 import type { Translate } from '../../lib/i18n/core';
 import { FALLBACK_SEASONS, useSeasons } from '../../lib/seasons';
@@ -27,12 +28,16 @@ import { blackGoldLine, nextBlackGold, todaysDuel } from './homeModel';
  * Three cards, the one a member needs right now first: where my base goes, what
  * is on today and tomorrow, what the officers pinned. No gift-code card (owner). The
  * Upgrades card (calculator links) came out on 2026-11-24 (owner): the
- * calculator is one sidebar entry away and the card held nothing else. */
+ * calculator is one sidebar entry away and the card held nothing else.
+ *
+ * A community account (0282) has today and tomorrow only: the notices, the hive,
+ * the officers' picks and the Black Gold team are the alliance's. */
 export function HomePage() {
   const t = useT();
   const { data: session } = useSession();
   const playerId = session?.playerId ?? null;
   const me = useMyPlayer(playerId);
+  const isCommunity = useIsCommunity();
 
   return (
     <section aria-labelledby="home-heading" className="home">
@@ -48,9 +53,11 @@ export function HomePage() {
       {playerId === null && (
         <p className="empty">
           {rich(
-            t(
-              'Link your account to your character on {account} to see your tile and your Black Gold team here.',
-            ),
+            isCommunity
+              ? t('Link your account to your character on {account}.')
+              : t(
+                  'Link your account to your character on {account} to see your tile and your Black Gold team here.',
+                ),
             { account: <a href="#/account">{t('My account')}</a> },
           )}
         </p>
@@ -58,15 +65,23 @@ export function HomePage() {
       {/* Pinned notices first, as tight one-line rows (owner, 2026-11-19): what
           the officers want read comes before anything else, without pushing
           the tile below the fold. The block draws nothing when none is pinned. */}
-      <div className="home-notices">
-        <AnnouncementsBlock />
-      </div>
-      <HiveCard playerId={playerId} />
-      <DaysCard playerId={playerId} serverId={me.data?.serverId ?? null} />
-      <div className="panel home-card" data-tour="home-officers">
-        <h3 className="home-label">{t('From your officers')}</h3>
-        <GuidesBlock />
-      </div>
+      {!isCommunity && (
+        <div className="home-notices">
+          <AnnouncementsBlock />
+        </div>
+      )}
+      {!isCommunity && <HiveCard playerId={playerId} />}
+      <DaysCard
+        ours={!isCommunity}
+        playerId={playerId}
+        serverId={me.data?.serverId ?? (isCommunity ? COMMUNITY_SERVER : null)}
+      />
+      {!isCommunity && (
+        <div className="panel home-card" data-tour="home-officers">
+          <h3 className="home-label">{t('From your officers')}</h3>
+          <GuidesBlock />
+        </div>
+      )}
     </section>
   );
 }
@@ -147,13 +162,23 @@ function HiveCard({ playerId }: { playerId: string | null }) {
 /** What is on today and tomorrow, on the game's clock (owner, 2026-12-22). It
  * was "This week" with one line for Black Gold, which went on naming the battle
  * after it had been fought, because nothing said there was no next one. */
-function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: number | null }) {
+function DaysCard({
+  playerId,
+  serverId,
+  ours,
+}: {
+  playerId: string | null;
+  serverId: number | null;
+  /** Whether the reader is in the alliance: the times it picked and its Black
+   * Gold teams are asked for only then. */
+  ours: boolean;
+}) {
   const t = useT();
   const guide = useEventGuide();
-  const times = useCapturedTimes();
-  const bg = useMyBlackGold(playerId);
-  const war = useWarTimes();
-  const oniKing = useOniKingTimes(serverId);
+  const times = useCapturedTimes(ours);
+  const bg = useMyBlackGold(ours ? playerId : null);
+  const war = useWarTimes(ours);
+  const oniKing = useOniKingTimes(ours ? serverId : null);
   const seasons = useSeasons();
   const config = useCalendarConfig();
   const calendar = useQuery({
@@ -291,7 +316,13 @@ function DaysCard({ playerId, serverId }: { playerId: string | null; serverId: n
       )}
       <p>
         <a href="#/calendar">{t('Game calendar')}</a> ·{' '}
-        <a href="#/event-guide">{t('Game guide')}</a> · <a href="#/black-gold">Black Gold</a>
+        <a href="#/event-guide">{t('Game guide')}</a>
+        {ours && (
+          <>
+            {' '}
+            · <a href="#/black-gold">Black Gold</a>
+          </>
+        )}
       </p>
     </div>
   );

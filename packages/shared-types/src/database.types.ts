@@ -13989,6 +13989,14 @@ export type Database = {
       }
       discord_tag_board: { Args: never; Returns: Json }
       dispatch_mission_plunderers: { Args: { p_raw: Json }; Returns: number }
+      email_code_issue: {
+        Args: { p_code_hash: string; p_email: string; p_user_id: string }
+        Returns: boolean
+      }
+      email_code_redeem: {
+        Args: { p_code_hash: string; p_user_id: string }
+        Returns: string
+      }
       enqueue_gift_claims: {
         Args: { p_code_ids: string[]; p_game_uids?: number[] }
         Returns: number
@@ -14129,8 +14137,20 @@ export type Database = {
         Args: { p_new_token: string; p_store: string; p_token: string }
         Returns: boolean
       }
+      game_login_password_account: {
+        Args: { p_game_uid: number; p_source: string }
+        Returns: {
+          admitted: boolean
+          user_id: string
+        }[]
+      }
       game_login_resolve: {
-        Args: { p_game_uid: number; p_key: string; p_token: string }
+        Args: {
+          p_game_uid: number
+          p_key: string
+          p_server?: number
+          p_token: string
+        }
         Returns: {
           outcome: string
           user_id: string

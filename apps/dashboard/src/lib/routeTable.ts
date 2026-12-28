@@ -53,7 +53,7 @@ export const ROUTE_DEFS = {
   // ------------------------------------------------------------ overview
   // Where a signed-in member lands (2026-11-18). The bare address stays the
   // overview, so every link to `#/` still lands where it did.
-  home: { hash: '#/home', section: 'overview', tabKey: null },
+  home: { hash: '#/home', section: 'overview', community: true, tabKey: null },
   overview: {
     hash: '#/',
     // In the Admin menu only since 2026-11-19; anybody else who opens one by
@@ -172,6 +172,7 @@ export const ROUTE_DEFS = {
     title: 'Text studio',
     icon: 'planner',
     section: 'alliance',
+    community: true,
     tabKey: null,
   },
   // The duel opponent's bases on the kill day (0423): a page of its own, filed
@@ -198,7 +199,14 @@ export const ROUTE_DEFS = {
     section: 'alliance',
     tabKey: 'events',
   },
-  season: { hash: '#/season', icon: 'season', section: 'alliance', tabKey: 'events' },
+  // A community account sees its two rankings and not our members' buildings.
+  season: {
+    hash: '#/season',
+    icon: 'season',
+    section: 'alliance',
+    community: true,
+    tabKey: 'events',
+  },
   season2: { hash: '#/season2', icon: 'season', section: 'alliance', tabKey: 'events' },
   // Filed under Calculator; named for a reader whose Calculator is hidden.
   planner: {
@@ -294,6 +302,15 @@ export const ROUTE_DEFS = {
     hash: '#/account',
     aliases: ['#/account/plans', '#/account/gift-key', '#/account/sign-in'],
     title: 'My account',
+    section: null,
+    community: true,
+    tabKey: null,
+  },
+
+  // Where an account the game just made may set a password and an address (0461).
+  welcome: {
+    hash: '#/welcome',
+    title: 'Your account',
     section: null,
     community: true,
     tabKey: null,

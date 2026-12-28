@@ -1,4 +1,4 @@
--- 0451: signals go after a day and facts after two weeks, the scores the facts repeat
+-- 0451: signals go after a day, and so do facts (0459; two weeks before), the scores the facts repeat
 -- stay, and the live updates carry no deletes.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -38,16 +38,16 @@ values (gen_random_uuid(), 'test', 't', 'test:451:score', now() - interval '120 
 select is((select rows from public.retention_purge() where relation = 'data_change_notifications'),
   2::bigint, 'the count says two signals');
 select is((select rows from public.retention_purge() where relation = 'activity_facts'),
-  2::bigint, 'and two facts');
+  3::bigint, 'and three facts');
 select is((select count(*) from public.activity_facts), 5::bigint, 'NEGATIVE: counting removes nothing');
 
-select is(internal.retention_tick(), 4::bigint, 'a tick removes them');
+select is(internal.retention_tick(), 5::bigint, 'a tick removes them');
 select is((select array_agg((payload ->> 'hours')::int order by created_at desc)
              from public.data_change_notifications where topic = 'test451'),
   array[0, 23], 'a day of signals stays');
 select is((select array_agg(idempotency_key order by idempotency_key)
              from public.activity_facts where idempotency_key like 'test:451:%'),
-  array['test:451:13', 'test:451:late', 'test:451:new'], 'and two weeks of facts, by when they were written');
+  array['test:451:late', 'test:451:new'], 'and a day of facts, by when they were written');
 select is((select count(*) from public.alliance_contribution_snapshots
             where idempotency_key = 'test:451:score'), 1::bigint, 'the score itself stays');
 select is((select count(*) from internal.retention_state

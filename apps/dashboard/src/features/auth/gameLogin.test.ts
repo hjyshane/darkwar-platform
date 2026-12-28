@@ -25,6 +25,11 @@ describe('readGameAnswer', () => {
     );
   });
 
+  it('says who new accounts are for when the character is on another server', () => {
+    const answer = readGameAnswer({ state: 'other_server' }, english);
+    expect(answer.state === 'stopped' && answer.message).toContain('players of server 580');
+  });
+
   it('hands back the one-time sign-in', () => {
     expect(
       readGameAnswer({ state: 'signed_in', tokenHash: 'hash', created: true }, english),

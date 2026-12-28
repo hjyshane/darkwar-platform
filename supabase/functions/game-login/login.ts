@@ -24,13 +24,31 @@ export const DEFAULT_EMAIL_DOMAIN = 'game.cbfw.us';
 export const EMAIL_FORMAT =
   /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
 
-/** The placeholder address for a character's account: never written to. A
- * configured domain that would not pass the format check falls back to the
- * default rather than failing every sign-up. */
-export function placeholderEmail(uid: number, domain?: string | null): string {
+/** Where placeholder addresses go: a configured domain that would not pass the
+ * format check falls back to the default rather than failing every sign-up. */
+export function placeholderDomain(domain?: string | null): string {
   const asked = (domain ?? '').trim().toLowerCase();
-  const pick = asked !== '' && EMAIL_FORMAT.test(`game@${asked}`) ? asked : DEFAULT_EMAIL_DOMAIN;
-  return `game-${uid}@${pick}`;
+  return asked !== '' && EMAIL_FORMAT.test(`game@${asked}`) ? asked : DEFAULT_EMAIL_DOMAIN;
+}
+
+/** The placeholder address for a character's account: never written to. `secret`
+ * is random, so nobody who knows a game UID knows the address (0461). */
+export function placeholderEmail(uid: number, secret: string, domain?: string | null): string {
+  return `game-${uid}-${secret}@${placeholderDomain(domain)}`;
+}
+
+/** What `email` is to an account made for `uid`: a placeholder, one from before
+ * they had a random part, or an address somebody added. */
+export function placeholderKind(
+  email: string,
+  uid: string,
+  domains: readonly string[],
+): 'random' | 'plain' | null {
+  const at = email.lastIndexOf('@');
+  if (!domains.includes(email.slice(at + 1))) return null;
+  const local = email.slice(0, at);
+  if (local === `game-${uid}`) return 'plain';
+  return local.startsWith(`game-${uid}-`) ? 'random' : null;
 }
 
 export interface RpcResult {
@@ -61,6 +79,8 @@ export type Answer =
   | { state: 'expired' }
   /** Linked to an account that has not turned game sign-in on. */
   | { state: 'taken' }
+  /** On no roster of ours and not known to be on server 580: no account (0461). */
+  | { state: 'other_server' }
   | { state: 'signed_in'; tokenHash: string; created: boolean }
   /** Joined to the account that asked; `already` when it was there before. */
   | { state: 'added'; name: string; already: boolean }
@@ -172,13 +192,14 @@ async function addCharacter(
 async function signIn(
   token: string,
   store: Store,
-  scan: { uid: number; key: string; name: string },
+  scan: { uid: number; key: string; name: string; server: number | null },
   deps: Deps,
 ): Promise<Answer> {
   const resolved = await deps.rpc('game_login_resolve', {
     p_token: token,
     p_game_uid: scan.uid,
     p_key: scan.key,
+    p_server: scan.server,
   });
   if (resolved.error) return { state: 'failed', problem: resolved.error.message };
   const row = (Array.isArray(resolved.data) ? resolved.data[0] : resolved.data) as
@@ -188,6 +209,8 @@ async function signIn(
   switch (row?.outcome) {
     case 'taken':
       return { state: 'taken' };
+    case 'other_server':
+      return { state: 'other_server' };
     case 'existing': {
       if (typeof row.user_id !== 'string') return { state: 'expired' };
       try {

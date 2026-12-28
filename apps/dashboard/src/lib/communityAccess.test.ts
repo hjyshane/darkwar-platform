@@ -6,6 +6,10 @@ import { sessionRole } from './useSession';
 describe('community role (0282)', () => {
   it('opens the game-wide pages and the alliance and player pages', () => {
     for (const route of [
+      'home',
+      'season',
+      'textStudio',
+      'welcome',
       'overview',
       'rankings',
       'crossRankings',
@@ -26,7 +30,12 @@ describe('community role (0282)', () => {
     for (const route of [
       'members',
       'hive',
-      'season',
+      'events',
+      'siegeSim',
+      'tradeShop',
+      'capturePlan',
+      'killDay',
+      'sheets',
       'blackMoney',
       'participation',
       'frankie',

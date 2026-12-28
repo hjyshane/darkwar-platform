@@ -52,6 +52,8 @@ export const it: Catalog = {
   Light: 'Chiaro',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     'Collega il tuo account al tuo personaggio su {account} per vedere qui la tua posizione e la tua squadra Black Gold.',
+  'Link your account to your character on {account}.':
+    'Collega il tuo account al tuo personaggio in {account}.',
   'Link your character to see your team.': 'Collega il tuo personaggio per vedere la tua squadra.',
   'Loading…': 'Caricamento…',
   Map: 'Mappa',
@@ -144,7 +146,6 @@ export const it: Catalog = {
   Tue: 'mar',
   'Upgrade cost': 'Costo potenziamento',
   'Virus resistance': 'Resistenza al virus',
-  Watch: 'Monitoraggio',
   Wed: 'mer',
   'Which characters are you?': 'Quali personaggi sono tuoi?',
   'Who goes where': 'Chi va dove',
@@ -2643,8 +2644,16 @@ export const it: Catalog = {
   'Adding the character failed: {problem}': 'Impossibile aggiungere il personaggio: {problem}',
   'Signing in with the game failed: {problem}': 'Accesso con il gioco non riuscito: {problem}',
   'Show the login QR': 'Mostra il QR di accesso',
-  'No account needed: one is made the first time. On the roster of one of our alliances, you join as a member with your character picked, no code asked.':
-    "Non serve un account: viene creato la prima volta. Se sei nell'elenco di una delle nostre alleanze, entri come membro con il tuo personaggio già scelto, senza codice.",
+  'No account needed: one is made the first time, for any player of server {server}. On the roster of one of our alliances, you join as a member, no code asked.':
+    "Non serve un account: viene creato la prima volta, per ogni giocatore del server {server}. Se sei nell'elenco di una delle nostre alleanze, entri come membro, senza codice.",
+  'New accounts are for players of server {server}, and this character is not on it. In one of our alliances? Ask an officer for a join code.':
+    'I nuovi account sono per i giocatori del server {server}, e questo personaggio non è lì. Sei in una delle nostre alleanze? Chiedi un codice a un ufficiale.',
+  'Email or game UID': 'Email o UID del gioco',
+  'Too many tries. Wait a few minutes and try again.':
+    'Troppi tentativi. Attendi qualche minuto e riprova.',
+  'Your account is ready': 'Il tuo account è pronto',
+  'You can always sign in with the game. If you like, set a password or add an email as well, now or later in My account.':
+    "Puoi sempre accedere con il gioco. Se vuoi, imposta anche una password o aggiungi un'email, ora o più tardi in Il mio account.",
   'With the game': 'Con il gioco',
   'With an email': "Con un'email",
   'Sign in with the game': 'Accedi con il gioco',
@@ -2656,8 +2665,21 @@ export const it: Catalog = {
     'Quel link non ha potuto farti accedere qui. Vale una volta sola, nel browser in cui lo hai chiesto. Se stavi confermando la tua e-mail, è fatto: accedi qui sotto.',
   'For officers and admins every character is off, the main one too, until you turn it on here.':
     'Per ufficiali e amministratori ogni personaggio è disattivato, anche quello principale, finché non lo attivi qui.',
-  'This account was made with the game: sign in with the game to open it.':
-    'Questo account è stato creato con il gioco: accedi con il gioco per aprirlo.',
+  'No address yet. Add one to sign in with it; a code sent there confirms it, and nothing changes before that.':
+    'Ancora nessun indirizzo. Aggiungine uno per accedere con quello; un codice inviato lì lo conferma, e prima non cambia nulla.',
+  'Send the code': 'Invia il codice',
+  'A code went to {email}. Type it here within 30 minutes.':
+    'Un codice è stato inviato a {email}. Inseriscilo qui entro 30 minuti.',
+  'Add this address': 'Aggiungi questo indirizzo',
+  'Use another address': 'Usa un altro indirizzo',
+  'That code is wrong or too old.': 'Il codice è sbagliato o scaduto.',
+  'Another account already uses this address.': 'Un altro account usa già questo indirizzo.',
+  'Too many codes were sent. Try again in an hour.':
+    "Sono stati inviati troppi codici. Riprova tra un'ora.",
+  'Adding an address does not work right now. Try again later.':
+    'Al momento non è possibile aggiungere un indirizzo. Riprova più tardi.',
+  'With a password you can also sign in with your game UID, {uid}.':
+    'Con una password puoi accedere anche con il tuo UID del gioco, {uid}.',
   'Stay signed in': 'Resta connesso',
   'Untick on a shared computer.': 'Togli la spunta su un computer condiviso.',
   'Find a screen, player or alliance': "Trova una schermata, un giocatore o un'alleanza",
@@ -4107,9 +4129,11 @@ export const it: Catalog = {
   Board: 'Classifica',
   'Could not check your account: {error}': 'Impossibile verificare il tuo account: {error}',
   'Not available': 'Non disponibile',
-  "This page is for alliance members. Your account can open the overview, rankings, migration, map, calculator, game calendar, event guide and shop value, and other alliances' and players' pages.":
-    "Questa pagina è riservata ai membri dell'alleanza. Il tuo account può aprire panoramica, classifiche, migrazione, mappa, calcolatrice, calendario di gioco, guida agli eventi e valore negozio, oltre alle pagine di altre alleanze e altri giocatori.",
-  'Back to the overview': 'Torna alla panoramica',
+  'This page is for alliance members. The menu lists what your account can open.':
+    "Questa pagina è per i membri dell'alleanza. Il menu mostra cosa può aprire il tuo account.",
+  'This page is about the alliance itself and is for its members.':
+    "Questa pagina riguarda l'alleanza stessa ed è per i suoi membri.",
+  'Back to the rankings': 'Torna alle classifiche',
   'The favourite was not saved: {error}': 'Il preferito non è stato salvato: {error}',
   '[moves] In': 'Entrata',
   '[moves] Out': 'Uscita',

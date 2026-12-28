@@ -4,7 +4,7 @@
 //
 // Changed on 2026-11-24: in the member menu the entry is labelled "Tools". Its
 // address, its children and the tab key that hides it (`calculator`) are what
-// they were. A community account's entry is still called Calculator.
+// they were.
 import { describe, expect, it } from 'vitest';
 import { communityMayOpen } from '../../lib/communityAccess';
 import { navSection, routeFromHash } from '../../lib/route';
@@ -63,7 +63,7 @@ describe('the calculator route', () => {
 
   it('is offered to a community account, and an admin can hide it like any tab', () => {
     expect(communityMayOpen('calculator')).toBe(true);
-    expect(items({ ...member, isCommunity: true }).map((i) => i.label)).toContain('Calculator');
+    expect(items({ ...member, isCommunity: true }).map((i) => i.label)).toContain('Tools');
     expect(tabKeyOf('calculator')).toBe('calculator');
     // The member's entry is labelled Tools since 2026-11-24, and is still
     // hidden by the `calculator` key.
@@ -75,7 +75,7 @@ describe('the calculator route', () => {
       isCommunity: true,
       tabShown: (tab) => tab !== 'calculator',
     });
-    expect(communityHidden.map((i) => i.label)).not.toContain('Calculator');
+    expect(communityHidden.map((i) => i.label)).not.toContain('Tools');
   });
 
   it('keeps the four 2026-11-18 entries under the admin tab setting: the calculator (as Tools) for everybody, the other three in the Admin menu', () => {

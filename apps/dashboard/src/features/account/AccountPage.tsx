@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { RichTitle } from '../../components/RichText';
+import { isCommunityRole } from '../../lib/communityAccess';
 import { useDateFormat } from '../../lib/dates';
 import { rich, useT } from '../../lib/i18n';
 import {
@@ -17,12 +18,11 @@ import { FavouritesBlock } from '../overview/FavouritesBlock';
 import { SavedPlans, useSavedPlans } from '../planner/SavedPlans';
 import { PlayerPage } from '../player/PlayerPage';
 import { AddCharacter } from './AddCharacter';
-import { EmailForm } from './EmailForm';
 import { GameSignInSetting } from './GameSignInSetting';
 import { GiftKeyForm } from './GiftKeyForm';
-import { PasswordForm } from './PasswordForm';
 import { PushAlertSetting } from './PushAlertSetting';
 import { ShieldAlertSetting } from './ShieldAlertSetting';
+import { SignInForms } from './SignInForms';
 import { SiteDailySetting } from './SiteDailySetting';
 
 /** Everything that is yours: what you wrote, what you kept, who you are.
@@ -53,6 +53,10 @@ export const TABS: ReadonlyArray<[Tab, string]> = [
   // for one revision and it read as two settings screens; they are one.
   ['account', 'Manage account'],
 ];
+
+/** The tabs a community account (0282) has: the boards, and the shortcuts to
+ * them, are the alliance's. */
+const COMMUNITY_TABS: readonly Tab[] = ['plans', 'player', 'account'];
 
 interface MinePost {
   id: string;
@@ -215,8 +219,10 @@ function AccountTabs({
   tab,
   counts,
   onPick,
+  tabs,
 }: {
   tab: Tab;
+  tabs: ReadonlyArray<[Tab, string]>;
   counts: Partial<Record<Tab, number>>;
   onPick: (tab: Tab) => void;
 }) {
@@ -227,7 +233,7 @@ function AccountTabs({
       className="tabs subtabs account-tabs"
       data-tour="account-tabs"
     >
-      {TABS.map(([id, label]) => (
+      {tabs.map(([id, label]) => (
         <button
           key={id}
           aria-current={tab === id ? 'page' : undefined}
@@ -250,7 +256,10 @@ export function AccountPage() {
   // `#/account/plans` is where the planner sends a reader who has just saved;
   // `#/account/gift-key` is the link officers share for the store QR (0357), and
   // `#/account/sign-in` where the notice of a new sign-in leads (0449).
-  const [tab, setTab] = useState<Tab>(() => accountTabFromHash(window.location.hash) ?? 'posts');
+  const [picked, setTab] = useState<Tab>(() => accountTabFromHash(window.location.hash) ?? 'posts');
+  const isCommunity = isCommunityRole(session?.role);
+  const tabs = isCommunity ? TABS.filter(([id]) => COMMUNITY_TABS.includes(id)) : TABS;
+  const tab = tabs.some(([id]) => id === picked) ? picked : 'account';
   // Each time such a section's link is followed: the first load, or later while
   // this page is already open (when the tab may not even change).
   const [arrival, setArrival] = useState(0);
@@ -305,7 +314,7 @@ export function AccountPage() {
   if (tab === 'player' && data?.playerId != null) {
     return (
       <>
-        <AccountTabs counts={counts} onPick={setTab} tab={tab} />
+        <AccountTabs counts={counts} onPick={setTab} tab={tab} tabs={tabs} />
         <PlayerPage playerId={data.playerId} />
       </>
     );
@@ -313,7 +322,7 @@ export function AccountPage() {
 
   return (
     <>
-      <AccountTabs counts={counts} onPick={setTab} tab={tab} />
+      <AccountTabs counts={counts} onPick={setTab} tab={tab} tabs={tabs} />
       <main>
         {isPending && <p className="empty loading">{t('Loading…')}</p>}
         {error && (
@@ -407,28 +416,7 @@ export function AccountPage() {
 
         {tab === 'account' && (
           <>
-            {/* Email first: it is the thing people come to check ("which
-                address is this account?") even when they do not change it.
-                Not for an account the game made (0365): its address is a
-                placeholder no mail reaches, so changing it could never be
-                confirmed, and it signs in with the game rather than a password. */}
-            {session?.madeByGame ? (
-              <p className="muted">
-                {t('This account was made with the game: sign in with the game to open it.')}
-              </p>
-            ) : (
-              <>
-                <section aria-labelledby="email-heading">
-                  <h2 id="email-heading">{t('Email')}</h2>
-                  <EmailForm />
-                </section>
-
-                <section aria-labelledby="password-heading">
-                  <h2 id="password-heading">{t('Password')}</h2>
-                  <PasswordForm />
-                </section>
-              </>
-            )}
+            <SignInForms />
 
             {/* Members only, as the database has it (0458); the characters
                 already here are in each list below. */}
@@ -451,10 +439,12 @@ export function AccountPage() {
 
             {/* Yours alone, and off until you turn it on: a mention in the
                 alliance channel when your own base is seen without its shield (0398). */}
-            <section aria-labelledby="shield-alerts-heading">
-              <h2 id="shield-alerts-heading">{t('Shield alerts')}</h2>
-              <ShieldAlertSetting />
-            </section>
+            {!isCommunity && (
+              <section aria-labelledby="shield-alerts-heading">
+                <h2 id="shield-alerts-heading">{t('Shield alerts')}</h2>
+                <ShieldAlertSetting />
+              </section>
+            )}
 
             {/* Optional, and yours alone: lets gift codes be sent to your own
                 character. The key is a login token, so the form says so and the
@@ -471,11 +461,14 @@ export function AccountPage() {
             {/* LEAVING IS LAST AND UNDER A RULE, because it is the only thing
                 on this page that cannot be undone by clicking again. The form
                 carries its own confirmation; the separation here is so that
-                nobody reaches it while aiming for the password field above. */}
-            <section aria-labelledby="leave-heading" className="account-danger">
-              <h2 id="leave-heading">{t('Leaving')}</h2>
-              <LeaveAllianceForm />
-            </section>
+                nobody reaches it while aiming for the password field above. A
+                community account is in no alliance to leave. */}
+            {!isCommunity && (
+              <section aria-labelledby="leave-heading" className="account-danger">
+                <h2 id="leave-heading">{t('Leaving')}</h2>
+                <LeaveAllianceForm />
+              </section>
+            )}
           </>
         )}
       </main>
