@@ -3893,6 +3893,26 @@ export const tr: Catalog = {
   'The map was scanned less than 5 minutes ago.': 'Harita 5 dakikadan kısa süre önce tarandı.',
   '#{server} is no longer a duel opponent.': '#{server} artık düello rakibi değil.',
   'Could not ask for a scan. Try again.': 'Tarama istenemedi. Tekrar dene.',
+  'Another server': 'Başka sunucu',
+  'Your opponent’s server': 'Rakibinin sunucusu',
+  'Choose a server': 'Sunucu seç',
+  'Choose the server you face in the Alliance Duel to see its bases on the kill day.':
+    'Kill day’de üslerini görmek için Alliance Duel’de karşılaştığın sunucuyu seç.',
+  'Ask for a scan on the kill day to see the bases of #{server}. Its list, marks and alarms then work here until the kill day ends.':
+    '#{server} üslerini görmek için kill day’de tarama iste. Listesi, işaretler ve alarmlar gün bitene kadar burada çalışır.',
+  'Another server can be scanned on the kill day only, from {time}.':
+    'Başka bir sunucu yalnızca kill day’de taranabilir; başlangıç: {time}.',
+  'This map was scanned less than 15 minutes ago. Ask again at {time}.':
+    'Bu harita 15 dakikadan kısa süre önce tarandı. Yeniden isteme saati: {time}.',
+  'You asked for a scan a short while ago. You can ask for another at {time}.':
+    'Kısa süre önce bir tarama istedin. Yenisini isteyebileceğin saat: {time}.',
+  'Every scan of this hour is taken. The next can be asked for at {time}.':
+    'Bu saatin tüm taramaları dolu. Sıradaki taramanın istenebileceği saat: {time}.',
+  'The collector could not scan #{server}. You can ask again at {time}.':
+    'Toplayıcı #{server} sunucusunu tarayamadı. Yeniden isteyebileceğin saat: {time}.',
+  '#{server} cannot be scanned.': '#{server} taranamaz.',
+  'The opponents of CBFW and ACE are read first, so this can take up to an hour.':
+    'Önce CBFW ve ACE’nin rakipleri okunur; bu yüzden bir saate kadar sürebilir.',
   'Scan done: {name}': 'Tarama bitti: {name}',
   'Marked bases seen: {count}': 'Görülen işaretli üs: {count}',
   'A scan was asked for {age}. Ask too to get an alert when it is done.':

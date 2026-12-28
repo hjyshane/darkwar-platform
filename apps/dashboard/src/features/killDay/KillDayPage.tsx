@@ -12,12 +12,13 @@ import { mapHash, playerHash } from '../../lib/route';
 import { shareCoordinate } from '../../lib/shareCoordinate';
 import { readZone } from '../../lib/timezone';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
-import { useSession } from '../../lib/useSession';
 import { useTableView } from '../../lib/useTableView';
-import { PushIntroCard } from '../account/PushIntro';
-import { PUSH_QUERY, fetchPushStatus, pushSupport } from '../account/push';
+import { PUSH_QUERY, fetchPushStatus } from '../account/push';
 import { formatPower, isShielded, timeLeft } from '../map/atlas';
 import { KillDayMap } from './KillDayMap';
+import { OtherServer } from './OtherServer';
+import { ScanRequest } from './ScanRequest';
+import { useAlertOffer } from './alertOffer';
 import {
   type EnemyBase,
   MAX_MARKS,
@@ -25,7 +26,6 @@ import {
   type RadarView,
   type Target,
   allianceOptions,
-  askForScan,
   fronts,
   radarKey,
   radarRows,
@@ -43,6 +43,8 @@ const PAGE_SIZE = 50;
 const LEVELS = [20, 25, 28, 30, 35] as const;
 /** On the kill day a sighting this old says little about where a base stands. */
 const OLD_MS = 60 * 60_000;
+/** The tab of a server that neither of ours faces (0463). */
+const OTHER = 'other';
 
 /** The Kill day radar (0423): search the duel opponent's bases, see whose shield
  * is up and where a base went, and mark the ones to be told about. */
@@ -57,6 +59,9 @@ export function KillDayPage() {
     tabs.find((entry) => entry.key === chosen) ??
     tabs.find((entry) => entry.homeServerId === active?.server_id) ??
     tabs[0];
+  const servers = (day && day !== 'missing' && day.servers) || [];
+  // A community account has no tab of ours, only the server it picks.
+  const other = servers.length > 0 && (chosen === OTHER || front === undefined);
 
   return (
     <section aria-labelledby="kill-day-heading" className="kill-day">
@@ -69,7 +74,7 @@ export function KillDayPage() {
           retrying={isFetching}
           what={t('the kill day radar')}
         />
-      ) : front === undefined ? (
+      ) : front === undefined && !other ? (
         <p className="empty">
           {day === 'missing'
             ? t('This page is not switched on yet.')
@@ -78,18 +83,25 @@ export function KillDayPage() {
       ) : (
         <>
           <PushHint />
-          <Tabs
-            items={tabs.map((entry) => ({
-              id: entry.key,
-              label: `#${entry.homeServerId} → ${
-                entry.target === null ? '?' : opponentName(entry.target)
-              }`,
-            }))}
-            label={t('Duel opponents')}
-            onChange={setChosen}
-            value={front.key}
-          />
-          {front.target === null ? (
+          {front !== undefined && (
+            <Tabs
+              items={[
+                ...tabs.map((entry) => ({
+                  id: entry.key,
+                  label: `#${entry.homeServerId} → ${
+                    entry.target === null ? '?' : opponentName(entry.target)
+                  }`,
+                })),
+                ...(servers.length > 0 ? [{ id: OTHER, label: t('Another server') }] : []),
+              ]}
+              label={t('Duel opponents')}
+              onChange={setChosen}
+              value={other ? OTHER : front.key}
+            />
+          )}
+          {other && typeof day === 'object' && day !== null ? (
+            <OtherServer day={day} radar={(target) => <Radar rivals={NONE} target={target} />} />
+          ) : front === undefined ? null : front.target === null ? (
             <p className="empty">
               {t(
                 'Not known yet whom #{server} faces. It appears once a collecting account on #{server} has opened the Alliance Duel screen in the game this week.',
@@ -100,7 +112,7 @@ export function KillDayPage() {
             <Radar
               key={front.key}
               rivals={front.rivals}
-              scanOnRequest={typeof day === 'object' && day?.scanOnRequest === true}
+              scan={{ on: typeof day === 'object' && day?.scanOnRequest === true }}
               target={front.target}
             />
           )}
@@ -109,6 +121,8 @@ export function KillDayPage() {
     </section>
   );
 }
+
+const NONE: readonly string[] = [];
 
 const opponentName = (target: Target) =>
   `#${target.serverId}${target.opponentCode === null ? '' : ` [${target.opponentCode}]`}`;
@@ -133,8 +147,13 @@ function PushHint() {
 function Radar({
   target,
   rivals,
-  scanOnRequest,
-}: { target: Target; rivals: readonly string[]; scanOnRequest: boolean }) {
+  scan,
+}: {
+  target: Target;
+  rivals: readonly string[];
+  /** The button for a scan, where it is not on the page already. */
+  scan?: { on: boolean };
+}) {
   const t = useT();
   const { language } = useLanguage();
   const now = useNow(10_000);
@@ -292,7 +311,7 @@ function Radar({
         {' · '}
         <a href={mapHash(target.serverId)}>{t('Open the map')}</a>
       </p>
-      <ScanRequest now={now} on={scanOnRequest} target={target} />
+      {scan !== undefined && <ScanRequest now={now} on={scan.on} target={target} />}
       <p className="subtle">
         {t(
           'Mark a base with ☆ to get an alert when it is seen without its shield and when it moves. Moves and lost shields are followed from one hour before the kill day. A base that was hit away and one that teleported look the same, so both say “moved”.',
@@ -467,117 +486,6 @@ function Radar({
         </>
       )}
     </>
-  );
-}
-
-/** Asked no more on this device about alerts for enemy bases. */
-const NO_ALERT_KEY = 'dw-push-enemy-no';
-
-function alertsRefused(): boolean {
-  try {
-    return window.localStorage.getItem(NO_ALERT_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
-
-/** Whether an alert about an enemy base would reach this member, and the card that
- * offers to turn alerts on here, for right after they have asked for one. */
-function useAlertOffer() {
-  const t = useT();
-  const userId = useSession().data?.userId ?? null;
-  const { data: push } = useQuery({ queryKey: PUSH_QUERY, queryFn: fetchPushStatus });
-  const [open, setOpen] = useState(false);
-  return {
-    told: push?.on === true && push.muted?.includes('enemy') !== true,
-    /** Whether there is anything to offer. */
-    offer: () => {
-      const due = push != null && !push.on && pushSupport() !== 'none' && !alertsRefused();
-      setOpen(due);
-      return due;
-    },
-    card: open && userId !== null && (
-      <PushIntroCard
-        lead={{
-          title: t('Turn on alerts on this device?'),
-          text: t(
-            'Your phone tells you when a scan you asked for is done, when a base you set an alarm on is seen without its shield, and on the kill day when a marked base moves.',
-          ),
-        }}
-        neverTicked={false}
-        onClose={(never) => {
-          if (never) {
-            try {
-              window.localStorage.setItem(NO_ALERT_KEY, '1');
-            } catch {
-              // It is offered again at the next request; nothing worse.
-            }
-          }
-          setOpen(false);
-        }}
-        userId={userId}
-      />
-    ),
-  };
-}
-
-/** Has the collector read this map now: the marked bases, and every other on it.
- * Whoever asks gets an alert when it is done, so one without alerts is offered them. */
-function ScanRequest({ target, on, now }: { target: Target; on: boolean; now: Date }) {
-  const t = useT();
-  const client = useQueryClient();
-  const alerts = useAlertOffer();
-  const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
-  const [asking, setAsking] = useState(false);
-  const { scanAskedAt: askedAt, scanMine: mine, scanMissed: missed } = target;
-  const open = askedAt !== null && !missed;
-  const age = askedAt === null ? '' : formatAge(askedAt.toISOString(), now, t);
-
-  const ask = async () => {
-    setNote(null);
-    setAsking(true);
-    try {
-      const answer = await askForScan(target.serverId);
-      if (answer === 'fresh') {
-        setNote({ text: t('The map was scanned less than 5 minutes ago.'), bad: false });
-      } else if (answer === 'not_there') {
-        setNote({
-          text: t('#{server} is no longer a duel opponent.', { server: target.serverId }),
-          bad: true,
-        });
-      } else if (answer !== 'off') {
-        alerts.offer();
-      }
-      await client.invalidateQueries({ queryKey: ['killDay', 'status'] });
-    } catch {
-      setNote({ text: t('Could not ask for a scan. Try again.'), bad: true });
-    } finally {
-      setAsking(false);
-    }
-  };
-
-  const status = () => {
-    if (note !== null) return note.text;
-    if (open && !mine) {
-      return t('A scan was asked for {age}. Ask too to get an alert when it is done.', { age });
-    }
-    if (open) {
-      const asked = t('Scan asked for {age}. The list updates as the map is read.', { age });
-      return alerts.told ? `${asked} ${t('You get an alert when it is done.')}` : asked;
-    }
-    if (!on) return t('The collector is not taking scan requests right now.');
-    return missed ? t('The scan asked for {age} did not happen. Ask again.', { age }) : null;
-  };
-  return (
-    <div className="kill-day__scan">
-      <button disabled={(open && mine) || !on || asking} onClick={() => void ask()} type="button">
-        {t('Scan #{server} now', { server: target.serverId })}
-      </button>
-      <span aria-live="polite" className={note?.bad ? 'error' : 'subtle'}>
-        {status()}
-      </span>
-      {alerts.card}
-    </div>
   );
 }
 

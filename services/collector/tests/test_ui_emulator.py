@@ -16,6 +16,7 @@ from dw_collector.ui_worker import emulator, instances, load
 from dw_collector.ui_worker.adb import AdbClient, AdbError
 from dw_collector.ui_worker.emulator import BlackScreenError
 from dw_collector.ui_worker.guard import AdbGuardError, AdbPolicy
+from dw_collector.ui_worker.scan_requests import ScanRequest
 
 SERIAL = "127.0.0.1:5555"
 OURS, MAIN = 42, 99
@@ -322,7 +323,7 @@ def test_a_requested_map_waits_for_a_black_screen(
     def reached(*_: object, **__: object) -> str:
         raise AssertionError("scanned a black screen")
 
-    monkeypatch.setattr(cli, "_wanted_map", lambda history: 577)
+    monkeypatch.setattr(cli, "_wanted_map", lambda history: ScanRequest(577, 1.0))
     monkeypatch.setattr(cli, "_resolve_noted", lambda *_: (None, SERIAL))
     monkeypatch.setattr(cli, "AdbClient", lambda **_: Client(BLACK))
     monkeypatch.setattr(cli, "_duel_map", reached)

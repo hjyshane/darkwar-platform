@@ -13907,6 +13907,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      ask_kill_day_scan: { Args: { p_server_id: number }; Returns: Json }
       assign_hive_formation_slots: {
         Args: { p_assignments: Json; p_formation_id: string }
         Returns: Json
@@ -14075,6 +14076,10 @@ export type Database = {
           round: number
           score: number
         }[]
+      }
+      fail_kill_day_scan: {
+        Args: { p_asked_at: string; p_server_id: number }
+        Returns: boolean
       }
       find_bases: {
         Args: { p_limit?: number; p_query: string }
@@ -14304,6 +14309,7 @@ export type Database = {
       }
       kill_day_alarms: { Args: never; Returns: Json }
       kill_day_radar: { Args: { p_server_id: number }; Returns: Json }
+      kill_day_server: { Args: { p_server_id: number }; Returns: Json }
       kill_day_status: { Args: never; Returns: Json }
       leave_active_alliance: { Args: never; Returns: undefined }
       leave_alliance: { Args: never; Returns: undefined }
@@ -15441,6 +15447,7 @@ export type Database = {
         Args: never
         Returns: {
           asked_at: string
+          ours: boolean
           server_id: number
         }[]
       }
