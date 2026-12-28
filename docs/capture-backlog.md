@@ -228,7 +228,7 @@
 
 **2026-07-30 갱신**: `all_walkethrough.pcapng`에서 리포트 메일을 잡았고
 `mail.read.share`를 승격해 **원본을 저장하기 시작**했다
-(`battle_report_ingests`, 마이그레이션 0013).
+(`battle_report_ingests`, 마이그레이션 0013). 0459부터는 운영이 아니라 수집기 저널에만 쌓인다.
 
 | 파일 | 상태 |
 |---|---|
