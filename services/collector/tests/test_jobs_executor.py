@@ -211,7 +211,7 @@ def test_a_job_cannot_name_the_main_account(
     """The real resolver: the allowlist refuses before the machine is read, and
     a refusal is permanent — retrying will not make that window a scanner."""
     outcome = _executor(routines, journal, policy)(
-        _job(routine="alliance-daily", instance="wonderedoffduck")
+        _job(routine="alliance-daily", instance="wonderingduck")
     )
 
     assert not outcome.ok

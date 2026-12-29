@@ -402,12 +402,8 @@ class Automation:
     def _banner(self, here: model.WindowRow | None) -> str:
         if self.settings.paused:
             return t("전체 일시 정지 중: 예약과 지금 실행도 하지 않습니다.")
-        if here is not None and here.main:
-            return t("본계정 창입니다. 자동화를 켤 수 없습니다 (ADR-0003).")
         if self.key and not self.profile.account.uid:
-            return t(
-                "아직 모르는 계정입니다. 계정 스캔 → 계정 정보 저장 → 자동화 허용 순서로 하세요."
-            )
+            return t("아직 모르는 계정입니다. 계정 스캔과 저장을 해야 루틴이 돕니다.")
         if self.key and not self.profile.allowed:
             return t("이 창에서는 자동화가 허용되지 않았습니다.")
         if here is not None and not here.running:
@@ -528,16 +524,14 @@ class Automation:
         if not window:
             self.allowed.set(False)
             return
-        if allowed and window not in instances.COLLECTOR_WINDOWS:
-            sure = messagebox.askyesno(
-                t(TITLE),
-                t(
-                    "{window!r} 창의 계정을 자동으로 조작합니다.\n"
-                    "자동화는 게임 규정에 걸려 계정이 제재될 수 있습니다. 켤까요?",
-                    window=self.window.get(),
-                ),
+        cautions = model.cautions(self.settings, window, instances.installed()) if allowed else []
+        if allowed and (cautions or window not in instances.COLLECTOR_WINDOWS):
+            question = t(
+                "{window!r} 창의 계정을 자동으로 조작합니다.\n"
+                "자동화는 게임 규정에 걸려 계정이 제재될 수 있습니다. 켤까요?",
+                window=self.window.get(),
             )
-            if not sure:
+            if not messagebox.askyesno(t(TITLE), "\n\n".join([*cautions, question])):
                 self.allowed.set(False)
                 return
         self._change(lambda s: model.allow(s, window, allowed))
@@ -703,8 +697,7 @@ class Automation:
 
     def _scan_account(self) -> None:
         window = self.key
-        here = next((w for w in self.shown if w.key == window), None)
-        if not window or (here is not None and here.main):
+        if not window:
             return
         restart = not self.profile.account.uid
         if not restart:

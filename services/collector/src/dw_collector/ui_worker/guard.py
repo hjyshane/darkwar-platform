@@ -97,10 +97,11 @@ class AdbPolicy:
 
         WHICH WINDOW is an argument (two scanning accounts, one per own
         alliance), so it is checked against `instances.COLLECTOR_WINDOWS`
-        first. A title off that list — the main account's, a typo — raises
+        first. A title off that list — a typo, a window nobody entered — raises
         here, before the machine is even examined. Every OTHER instance,
         the other scanner included, is still on the denylist for this run.
-        `also` are the windows the owner entered on this PC (profiles.py).
+        `also` are the windows the owner entered on this PC (profiles.py),
+        which may be the main account's (ADR-0003, 2026-12-28).
         """
         from dw_collector.ui_worker import instances
 

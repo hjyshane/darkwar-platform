@@ -81,7 +81,7 @@ def noted(value: str) -> str:
 class WindowRow:
     title: str
     running: bool
-    #: The main account's: shown, and not to be chosen.
+    #: The main account's: not the one chosen at the start.
     main: bool
 
     @property
@@ -645,17 +645,31 @@ def change(folder: Path, edit: Callable[[Settings], Settings]) -> Settings:
 
 
 def allow(settings: Settings, window: str, allowed: bool) -> Settings:
-    profile = settings.profile(window)
-    if allowed:
-        if instances.is_main(window):
-            raise InputError(t("본계정 창에서는 자동화를 켤 수 없습니다 (ADR-0003)."))
-        if not profile.account.uid:
-            raise InputError(t("먼저 계정 스캔을 하고 계정 정보를 저장하세요."))
-        if (why := profiles.shared_server(settings, profile.window)) is not None:
-            raise InputError(
-                t("같은 서버의 두 계정은 한 PC에서 함께 자동화할 수 없습니다. ({why})", why=why)
+    """Any window can be: what speaks against it is said (`cautions`), not enforced."""
+    return profiles.put(settings, replace(settings.profile(window), allowed=allowed))
+
+
+def cautions(settings: Settings, window: str, installed: Iterable[str] = ()) -> list[str]:
+    """What the owner should know before this window is allowed."""
+    found = []
+    if instances.is_main(window):
+        found.append(
+            t(
+                "본계정 창입니다. 자동화가 게임이나 BlueStacks를 다시 시작하면 "
+                "다른 기기에서 하던 접속이 끊깁니다."
             )
-    return profiles.put(settings, replace(profile, allowed=allowed))
+        )
+    if not settings.profile(window).account.uid:
+        found.append(t("아직 모르는 계정입니다. 계정 스캔과 저장을 해야 루틴이 돕니다."))
+    if others := profiles.same_server(settings, window, installed):
+        found.append(
+            t(
+                "{windows} 창과 같은 서버입니다. "
+                "에너지나 이미 받은 보상을 서로 바꿔 읽을 수 있습니다.",
+                windows=", ".join(others),
+            )
+        )
+    return found
 
 
 def set_timetable(rule: Rule, kind: str, text: str) -> Rule:

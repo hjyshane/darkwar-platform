@@ -111,8 +111,9 @@ def test_the_model_speaks_the_language_chosen() -> None:
     assert model.timetable(rally, rule, by_task=False) == "Once energy reaches 60 · keeps 30"
     assert run.ending == "Done nothing waiting"
     assert model.label_of("web:566") == "Map scan 566 (website)"
-    with pytest.raises(model.InputError, match="Scan the account"):
-        model.allow(model.Settings(), Profile("farm").window, True)
+    assert model.cautions(model.Settings(), Profile("farm").window)[0].startswith("Unknown account")
+    with pytest.raises(model.InputError, match="09:30, 21:10"):
+        model.clocks("soon")
 
 
 def test_the_notes_of_an_older_scan_are_said_in_english_too() -> None:

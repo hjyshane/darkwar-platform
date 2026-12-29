@@ -231,3 +231,27 @@ def test_a_session_that_could_not_finish_can_be_stopped_again(
     assert panel.session_stop.instate(["disabled"])
     _until(root, lambda: panel.session_stop.instate(["!disabled"]))
     app.close()
+
+
+def test_the_main_account_can_be_allowed_and_is_asked_about(
+    root: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dw_collector.control import automation
+
+    said: list[str] = []
+    answers = [False, True]
+
+    def ask(_title: str, text: str) -> bool:
+        said.append(text)
+        return answers.pop(0)
+
+    monkeypatch.setattr(automation.messagebox, "askyesno", ask)
+    app = app_mod.App(root)
+    tab = app.automation
+    tab.window.set("wonderingduck")
+    tab._chosen()
+    for expected in (False, True):
+        tab.allowed.set(True)
+        tab._allow()
+        assert profiles.load(tmp_path).profile("wonderingduck").allowed is expected
+    assert all("본계정" in text for text in said)

@@ -35,9 +35,11 @@ files: every parallel PR edited the same top lines there and they conflicted.
   client on an update signal, and — since ADR-0003 — may perform the *named,
   allowlisted* in-game actions listed in that ADR (alliance help, tech donate,
   gift claims…) by screen automation, each step verified, behind a kill switch.
-  Never the main account, never a free-form payload from a trigger, never an
-  action that is not on the ADR-0003 list (adding one is a reviewed change to
-  that list). `dw-capture` itself still never writes to the wire.
+  The main account (`wonderingduck`) only once the owner has allowed its window
+  in `dw-control` (2026-12-28), never from the cloud queue. Never a free-form
+  payload from a trigger, never an action that is not on the ADR-0003 list
+  (adding one is a reviewed change to that list). `dw-capture` itself still
+  never writes to the wire.
 - **Create directories on first use.** `supabase/functions/`, `docs/adr/`,
   `docs/runbooks/`, `packages/ui`, `packages/api-client`,
   `packages/scoring-explain`, `services/analysis-worker` do not exist yet and

@@ -226,13 +226,15 @@ def test_nothing_runs_in_a_window_that_was_not_allowed() -> None:
     assert "squads" in (profiles.refusal(_with(bare), "farm", JOBS["zombie_rally"]) or "")
 
 
-def test_two_accounts_of_one_server_are_not_run_together() -> None:
-    twin = replace(FARM, account=replace(FARM.account, server=580))
-    settings = _with(twin)
-    assert "both on server 580" in (profiles.refusal(settings, "farm", JOBS["mail_claim"]) or "")
-    # The collector was there first, and a scan does not ask whose state it is.
-    assert profiles.refusal(settings, "collector", JOBS["mail_claim"]) is None
-    assert profiles.refusal(settings, "farm", JOBS["camp"]) is None
+def test_two_accounts_of_one_server_are_told_of_and_not_refused() -> None:
+    settings = _with(replace(FARM, account=replace(FARM.account, server=580)))
+    assert profiles.same_server(settings, "farm") == ["collector"]
+    assert profiles.same_server(settings, "collector") == ["farm"]
+    # A PC without the collector's window has no second account.
+    assert profiles.same_server(settings, "farm", ["Farm"]) == []
+    assert profiles.same_server(_with(FARM), "farm") == []
+    for window in ("farm", "collector"):
+        assert profiles.refusal(settings, window, JOBS["mail_claim"]) is None
 
 
 def test_the_collector_is_not_looked_for_on_a_pc_without_it() -> None:
@@ -242,11 +244,12 @@ def test_the_collector_is_not_looked_for_on_a_pc_without_it() -> None:
     assert profiles.windows_to_run(replace(settings, paused=True)) == []
 
 
-def test_an_entered_window_is_let_through_and_the_main_account_never_is() -> None:
+def test_an_entered_window_is_let_through_the_main_account_too() -> None:
     assert instances.automatable("Farm", {"farm"}) == "farm"
-    for title in ("farm", "", "wonderedoffduck"):
+    assert instances.automatable("WonderingDuck", {"wonderingduck"}) == "wonderingduck"
+    for title in ("farm", "", "wonderingduck"):
         with pytest.raises(ValueError, match="not a scanning instance"):
-            instances.automatable(title, {"wonderedoffduck", ""})
+            instances.automatable(title, {"other", ""})
 
 
 def test_a_window_is_the_one_called_just_that() -> None:
@@ -373,6 +376,16 @@ def test_pagoda_is_scanned_as_before_and_acts_only_once_allowed(state: Path) -> 
     account = Account("pagoda", "88", 579)
     profiles.save(state, _with(Profile("pagoda", allowed=True, account=account)))
     assert _reaches("--instance", "pagoda", "auto", "--only", "mail_claim")
+
+
+def test_a_window_allowed_before_its_scan_has_no_work_and_no_error(state: Path) -> None:
+    profiles.save(state, _with(Profile("wonderingduck", allowed=True)))
+    ended = CliRunner().invoke(cli.app, ["--instance", "wonderingduck", "auto"])
+    assert ended.exit_code == 0
+    assert "scan it first" in ended.output
+    account = Account("wonderingduck", "88", 580)
+    profiles.save(state, _with(Profile("wonderingduck", allowed=True, account=account)))
+    assert _reaches("--instance", "wonderingduck", "auto", "--only", "mail_claim")
 
 
 def test_every_allowed_window_gets_a_run_of_its_own(
