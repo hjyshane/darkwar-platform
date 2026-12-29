@@ -1741,11 +1741,9 @@ def auto(
         typer.echo(f"no routine is allowed on {window!r} (profiles.py, ADR-0003)", err=True)
         raise typer.Exit(code=2)
     if not profile.account.uid:
-        typer.echo(f"window {window!r} has no account yet: scan it first", err=True)
-        raise typer.Exit(code=2)
-    if (why := profiles.shared_server(settings, window)) is not None:
-        typer.echo(why, err=True)
-        raise typer.Exit(code=2)
+        # Allowed before it was scanned: nothing is wrong, there is just no work yet.
+        typer.echo(f"window {window!r} has no account yet: scan it first")
+        return
     account = profile.account
     state_dir = profiles.state_dir()
     if (why := _closed(window)) is not None:

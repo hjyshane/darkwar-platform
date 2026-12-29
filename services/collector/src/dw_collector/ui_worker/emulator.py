@@ -6,7 +6,7 @@ again does not help; only the window itself, closed and opened, does. It cost
 the mini PC 1.3, 2.1 and 4.1 hours on 2026-12-24, 25 and 26, until somebody
 looked.
 
-WHICH WINDOW is the whole danger here: the main account's may be open beside it.
+WHICH WINDOW is the whole danger here: one that is not allowed may be open beside it.
 The process that is ended has to carry the allowed title AND own the very adb
 port the guard accepted, and the instance that is started has to be the only one
 installed under that title. Anything less certain ends nothing.
@@ -142,9 +142,6 @@ def _open(name: str, player: Path) -> None:
 
 def _openable(window: str, player: Path) -> str:
     """The instance to start for `window`, or raise."""
-    if instances.is_main(window):
-        msg = f"{window!r} is the main account's window"
-        raise BlackScreenError(msg)
     if not player.exists():
         msg = f"BlueStacks is not at {player}"
         raise BlackScreenError(msg)

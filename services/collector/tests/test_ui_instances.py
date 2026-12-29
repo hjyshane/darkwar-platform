@@ -15,7 +15,7 @@ from dw_collector.ui_worker import instances
 from dw_collector.ui_worker.guard import AdbGuardError, AdbPolicy
 
 COLLECTOR = instances.Instance(title="collector", pid=1, endpoint="127.0.0.1:5585")
-MAIN = instances.Instance(title="wonderedoffduck", pid=2, endpoint="127.0.0.1:5556")
+MAIN = instances.Instance(title="wonderingduck", pid=2, endpoint="127.0.0.1:5556")
 OTHER = instances.Instance(title="lostidas", pid=3, endpoint="127.0.0.1:5566")
 
 
@@ -138,6 +138,11 @@ def test_only_listed_windows_are_automatable() -> None:
             instances.automatable(title)
 
 
+def test_the_main_account_is_wonderingduck() -> None:
+    assert instances.is_main("WonderingDuck")
+    assert not instances.is_main("wonderedoffduck")
+
+
 def test_driving_lostidas_denies_the_collector_and_the_main_account() -> None:
     serial, denied = instances.collector_and_others(
         [COLLECTOR, MAIN, LOSTIDAS], collector_title="lostidas"
@@ -155,7 +160,7 @@ def test_a_title_off_the_list_is_refused_before_the_machine_is_read(
 
     monkeypatch.setattr(instances, "resolve", must_not_run)
     with pytest.raises(AdbGuardError, match="not a scanning instance"):
-        AdbPolicy.resolved("adb", collector_title="wonderedoffduck")
+        AdbPolicy.resolved("adb", collector_title="wonderingduck")
 
 
 def test_an_emulator_that_connects_but_gives_no_shell_is_asked_again(

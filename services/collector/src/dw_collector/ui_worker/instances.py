@@ -44,8 +44,8 @@ COLLECTOR_WINDOW = "collector"
 #: accounts, each logged in on its own BlueStacks instance. A title reaches
 #: the guard as an argument now, and an argument can be anything — including
 #: the main account's window. This list is what stops that: a title not on it
-#: is refused before any instance is even looked up. Adding a scanner is an
-#: edit here, in review, never a flag somebody types.
+#: is refused before any instance is even looked up, unless the owner entered it
+#: in the control program on this PC (`automatable`).
 COLLECTOR_WINDOWS: dict[str, str] = {
     COLLECTOR_WINDOW: "CBFW",
     "lostidas": "ACE",
@@ -61,13 +61,13 @@ SCAN_ONLY = frozenset({"pagoda"})
 #: The `dw-ui-worker` commands such a window accepts.
 SCAN_ONLY_COMMANDS = frozenset({"devices", "screenshot", "map-scan", "account-scan"})
 
-#: The main account's window. It cannot be entered in the control program
-#: either: ADR-0003 and FR-COL-010 keep automation off it.
-NEVER = ("wonderedoffduck",)
+#: The main account's window. The control program marks it and asks before it is
+#: allowed; since 2026-12-28 it does not refuse it (ADR-0003).
+MAIN_WINDOW = "wonderingduck"
 
 
 def is_main(title: str) -> bool:
-    return any(name in title.strip().lower() for name in NEVER)
+    return MAIN_WINDOW in title.strip().lower()
 
 
 def is_scan_only(title: str) -> bool:
@@ -85,7 +85,7 @@ def automatable(title: str, also: Collection[str] = ()) -> str:
     "lostidas" name the same window.
     """
     key = title.strip().lower()
-    if not key or is_main(key) or (key not in COLLECTOR_WINDOWS and key not in also):
+    if not key or (key not in COLLECTOR_WINDOWS and key not in also):
         allowed = ", ".join(sorted(COLLECTOR_WINDOWS))
         msg = f"window {title!r} is not a scanning instance (allowed: {allowed})"
         raise ValueError(msg)

@@ -43,11 +43,14 @@ def _rows(settings: Settings, folder: Path, window: str = "farm") -> dict[str, m
 
 
 def test_windows_are_listed_once_and_the_main_account_is_marked() -> None:
-    found = model.windows(["Farm", "wonderedoffduck"], ["farm", "N/A"], ["farm", "old"])
+    found = model.windows(
+        ["Farm", "wonderedoffduck", "wonderingduck"], ["farm", "N/A"], ["farm", "old"]
+    )
     assert [(w.key, w.running, w.main) for w in found] == [
         ("farm", True, False),
         ("old", False, False),
-        ("wonderedoffduck", False, True),
+        ("wonderedoffduck", False, False),
+        ("wonderingduck", False, True),
     ]
 
 
@@ -150,18 +153,31 @@ def test_what_makes_no_sense_is_not_saved(wrong: dict[str, object]) -> None:
         model.with_form(Profile("farm"), replace(form, **wrong))  # type: ignore[arg-type]
 
 
-def test_a_window_is_allowed_only_once_its_account_is_known(tmp_path: Path) -> None:
-    with pytest.raises(InputError, match="계정 스캔"):
-        model.allow(Settings(), "farm", True)
-    with pytest.raises(InputError, match="본계정"):
-        model.allow(Settings(), "wonderedoffduck", True)
-    twin = profiles.put(Settings(), Profile("farm", account=Account("farm", "77", 580)))
-    with pytest.raises(InputError, match="같은 서버"):
-        model.allow(twin, "farm", True)
-    good = profiles.put(Settings(), Profile("farm", account=Account("farm", "77", 601)))
-    saved = model.change(tmp_path, lambda _: model.allow(good, "farm", True))
-    assert saved.profile("farm").allowed
-    assert profiles.load(tmp_path) == saved
+def test_every_window_can_be_allowed(tmp_path: Path) -> None:
+    """The main account's, one not scanned yet, and one of the collector's server."""
+    twin = Account("wonderingduck", "77", 580)
+    for settings, window in (
+        (Settings(), "farm"),
+        (Settings(), "wonderingduck"),
+        (profiles.put(Settings(), Profile("wonderingduck", account=twin)), "wonderingduck"),
+    ):
+        saved = model.change(tmp_path, lambda _, s=settings, w=window: model.allow(s, w, True))
+        assert saved.profile(window).allowed
+        assert profiles.load(tmp_path) == saved
+        assert window in profiles.windows_to_run(saved)
+        assert not model.allow(saved, window, False).profile(window).allowed
+
+
+def test_what_to_know_before_a_window_is_allowed() -> None:
+    known = profiles.put(Settings(), Profile("farm", account=Account("farm", "77", 601)))
+    assert model.cautions(known, "farm") == []
+    assert ["모르는 계정" in text for text in model.cautions(Settings(), "farm")] == [True]
+    twin = Account("wonderingduck", "77", 580)
+    both = profiles.put(Settings(), Profile("wonderingduck", account=twin))
+    main, server = model.cautions(both, "wonderingduck")
+    assert "본계정" in main
+    assert "collector" in server
+    assert model.cautions(both, "wonderingduck", ["wonderingduck"]) == [main]
 
 
 def test_only_squads_the_routines_can_tell_are_asked_for() -> None:

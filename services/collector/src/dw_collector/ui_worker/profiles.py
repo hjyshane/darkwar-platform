@@ -369,23 +369,21 @@ def refusal(settings: Settings, window: str, job: Job) -> str | None:
         return f"window {window!r} has no account yet: scan it in the control program"
     if lacks := missing(job, profile.account):
         return f"{job.name} needs {', '.join(lacks)} in the account's entry"
-    return None if job.is_scan else shared_server(settings, window)
-
-
-def shared_server(settings: Settings, window: str) -> str | None:
-    """Most of what the game sends does not say whose it is, only which server's.
-
-    With two accounts of one server the state of one would be taken for the
-    other's: energy, squads, what was already claimed.
-    """
-    mine = settings.profile(window)
-    if window == COLLECTOR.window or not mine.account.server:
-        return None
-    for name in {COLLECTOR.window, *settings.profiles} - {window}:
-        other = settings.profile(name)
-        if other.allowed and other.account.server == mine.account.server:
-            return f"windows {window!r} and {name!r} are both on server {mine.account.server}"
     return None
+
+
+def same_server(settings: Settings, window: str, installed: Iterable[str] = ()) -> list[str]:
+    """The other allowed windows with an account of this one's server.
+
+    Most of what the game sends does not say whose it is, only which server's, so
+    the state of one can be taken for the other's: energy, what was claimed. The
+    owner is told and decides; until 2026-12-28 it was refused.
+    """
+    server = settings.profile(window).account.server
+    if not server:
+        return []
+    others = windows_to_run(replace(settings, paused=False), installed)
+    return [w for w in others if w != window and settings.profile(w).account.server == server]
 
 
 def windows_to_run(settings: Settings, installed: Iterable[str] = ()) -> list[str]:

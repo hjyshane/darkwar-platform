@@ -55,7 +55,7 @@ a reviewed change to the list and to the table below, with no new ADR needed.
 | `workshop_gear_claim` | 2026-12-25 | Screen automation; one press on the hero's face over the Modding Workshop, a free daily ability that gives gears. Nothing in the gears' "Get More" list is used | Once a day |
 | `vehicle_free_upgrade` | 2026-12-25 | Screen automation; one press on the vehicle's button in the Modding Workshop, only while it says Free and is green. Never Upgrade, which stands in the same place and costs gears, nor the multiplier beside it | Once a day, after the gears |
 | `game_restart` | 2026-12-23 | adb: stop and start the game | It is not running, after the daily reset, after maintenance |
-| `emulator_restart` | 2026-12-26 | Closes and opens the BlueStacks window `auto` runs on, and no other: the process ended must carry that title and own the adb port the guard accepted, and one installed instance alone may have the title. In any doubt nothing is ended. Never the main account's window | Six screenshots in 25 s are all black, which is what a hang of the graphics driver leaves. At most every 30 min and four times a day; after that the heartbeat reports it. Not while somebody uses the emulator |
+| `emulator_restart` | 2026-12-26 | Closes and opens the BlueStacks window `auto` runs on, and no other: the process ended must carry that title and own the adb port the guard accepted, and one installed instance alone may have the title. In any doubt nothing is ended | Six screenshots in 25 s are all black, which is what a hang of the graphics driver leaves. At most every 30 min and four times a day; after that the heartbeat reports it. Not while somebody uses the emulator |
 
 Since 2026-12-23 `alliance_tech_donate`, `alliance_gift_claim` and
 `adventure_camp_claim` also run on the collector's BlueStacks instance
@@ -91,15 +91,21 @@ collector's. This changes who may act, not what may be done:
 
 - The list of actions stays code (`ui_worker/jobs.py`). The program switches
   them, gives them a timetable and starts them; it cannot add one.
-- A window does nothing until the owner has scanned its account, saved the
-  entry and ticked "allowed" for it, on that PC. The choice is a file beside the
-  journal (`automation.json`), never in the repository. The queue from the cloud
-  does not read it and reaches the windows in `instances.COLLECTOR_WINDOWS` only.
-- **The main account stays out.** Its window (`instances.NEVER`) is refused by
-  the guard whatever the file says, and `FR-COL-010` stands unchanged.
+- A window does nothing until the owner has ticked "allowed" for it, on that PC,
+  and its routines wait until its account is scanned and the entry saved. The
+  choice is a file beside the journal (`automation.json`), never in the
+  repository. The queue from the cloud does not read it and reaches the windows in `instances.COLLECTOR_WINDOWS` only.
+- **Since 2026-12-28 no window is refused, the main account's included.** The
+  owner decided it, and that the main account is `wonderingduck`
+  (`instances.MAIN_WINDOW`); the code had named `wonderedoffduck`. The program
+  says what speaks against a window and asks; the owner answers. This lifts
+  `FR-COL-010` for a window allowed there, game and BlueStacks restarts included.
+  It stands everywhere else: the main window is off until it is ticked, and the
+  queue from the cloud cannot name it.
 - Pagoda keeps its map scan and does no more until it is allowed the same way.
-- Two accounts of one server are not automated on one PC: most answers name only
-  the server, so the state of one would be taken for the other's.
+- Two accounts of one server on one PC are warned of, and since 2026-12-28 no
+  longer refused: most answers name only the server, so the state of one can be
+  taken for the other's.
 - A file that cannot be read stops everything. "Pause all" stops the buttons and
   the reserved runs too; the kill switch file works as before.
 
@@ -114,7 +120,7 @@ nothing to keep. Each is a number or a switch in code that the owner can change:
 
 1. **The collector account, and the windows the owner allowed in `dw-control`**
    (2026-12-24, above), bar the map scan on Pagoda. The adb target guard. The
-   main account is never acted on, and `FR-COL-010` stands unchanged.
+   main account is acted on only where the owner allowed it there (2026-12-28).
 2. **Named actions.** A trigger names an allowlist key; it never carries a
    payload.
 3. **Human pace.** A random delay before acting, an hourly cap, backoff on

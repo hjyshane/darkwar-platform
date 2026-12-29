@@ -159,7 +159,6 @@ def test_nothing_is_ended_in_doubt(
     refused(Pc(), "2 BlueStacks instances", CONF.replace('"main"', '"collector"'))
     refused(Pc(), "0 BlueStacks instances", "")
     refused(Pc(), "is not at", path=tmp_path / "nowhere.exe")
-    refused(Pc(), "main account", window="WonderedOffDuck")
     switch = tmp_path / "stop"
     switch.touch()
     refused(Pc(), "kill switch", client=Client(BLACK, kill_switch=switch))

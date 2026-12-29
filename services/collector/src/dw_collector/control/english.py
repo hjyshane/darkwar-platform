@@ -118,11 +118,8 @@ AUTOMATION = {
     "전체 일시 정지 중: 예약과 지금 실행도 하지 않습니다.": (
         "Everything is paused, one-time runs and 'Run now' too."
     ),
-    "본계정 창입니다. 자동화를 켤 수 없습니다 (ADR-0003).": (
-        "This is the main account's window. Automation cannot be switched on (ADR-0003)."
-    ),
-    "아직 모르는 계정입니다. 계정 스캔 → 계정 정보 저장 → 자동화 허용 순서로 하세요.": (
-        "Unknown account. First scan the account, then save its entry, then allow automation."
+    "아직 모르는 계정입니다. 계정 스캔과 저장을 해야 루틴이 돕니다.": (
+        "Unknown account. The routines run once it is scanned and its entry is saved."
     ),
     "이 창에서는 자동화가 허용되지 않았습니다.": "Automation is not allowed in this window.",
     "BlueStacks 창이 꺼져 있어, 대기 중인 작업은 창을 열어야 시작합니다.": (
@@ -221,12 +218,13 @@ MODEL = {
     "지도 화면으로 가기": "Go to the map",
     "완료": "Done",
     "실패": "Failed",
-    "본계정 창에서는 자동화를 켤 수 없습니다 (ADR-0003).": (
-        "Automation cannot be switched on in the main account's window (ADR-0003)."
+    "본계정 창입니다. 자동화가 게임이나 BlueStacks를 다시 시작하면 "
+    "다른 기기에서 하던 접속이 끊깁니다.": (
+        "This is the main account's window. When automation restarts the game or BlueStacks, "
+        "a session on another device is cut off."
     ),
-    "먼저 계정 스캔을 하고 계정 정보를 저장하세요.": ("Scan the account and save its entry first."),
-    "같은 서버의 두 계정은 한 PC에서 함께 자동화할 수 없습니다. ({why})": (
-        "Two accounts of one server cannot be automated on the same PC. ({why})"
+    "{windows} 창과 같은 서버입니다. 에너지나 이미 받은 보상을 서로 바꿔 읽을 수 있습니다.": (
+        "Same server as {windows}. Energy or rewards already claimed may be read as the other's."
     ),
     "간격은 {n}분 이상의 숫자로 적으세요.": (
         "Write the interval as a number of {n} minutes or more."
