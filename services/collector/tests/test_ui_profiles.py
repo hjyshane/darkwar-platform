@@ -274,6 +274,55 @@ def test_installed_reads_the_names_bluestacks_was_given(tmp_path: Path) -> None:
     assert instances.installed(tmp_path / "none") == {}
 
 
+# -- one set for every window ---------------------------------------------------------------
+
+
+def _shared() -> Settings:
+    own = replace(FARM, rules={"mail_claim": Rule(every=90), "camp": Rule(on=True, once=(NOON,))})
+    return profiles.share(_with(own, Profile("barn", allowed=True)), "farm")
+
+
+def test_each_window_has_its_own_jobs_unless_told_otherwise() -> None:
+    settings = profiles.set_rule(_with(FARM, Profile("barn")), "farm", "vip_claim", Rule(on=True))
+    assert settings.shared is None
+    assert settings.profile("farm").rule("vip_claim").on
+    assert not settings.profile("barn").rule("vip_claim").on
+
+
+def test_shared_jobs_are_those_of_the_window_they_were_taken_from() -> None:
+    settings = _shared()
+    for window in ("farm", "barn", "collector"):
+        profile = settings.profile(window)
+        assert profile.rule("mail_claim") == Rule(every=90)
+        assert profile.account.routines == {name for name in auto.NAMES if profile.rule(name).on}
+    # A one-time run is a wish for one window.
+    assert settings.profile("farm").rule("camp") == Rule(on=True, once=(NOON,))
+    assert settings.profile("barn").rule("camp") == Rule(on=True)
+    # What only the collector does is not taken from a window that cannot.
+    assert settings.profile("collector").rule("rankings").on
+    assert not settings.profile("barn").rule("rankings").on
+
+
+def test_a_change_while_shared_is_every_windows_and_ends_with_the_sharing(tmp_path: Path) -> None:
+    before = _shared()
+    changed = Rule(on=True, options={"start_at": 60}, once=(NOON,))
+    settings = profiles.set_rule(before, "barn", "zombie_rally", changed)
+    account = Account("barn", "78", 602)
+    settings = profiles.put(settings, replace(settings.profile("barn"), account=account))
+    profiles.save(tmp_path, settings)
+    assert profiles.load(tmp_path) == settings
+    assert settings.profile("barn").rule("zombie_rally") == changed
+    assert settings.profile("farm").rule("zombie_rally") == replace(changed, once=())
+    assert settings.profile("barn").account.server == 602
+    assert settings.profile("farm").account.server == 601
+    # Each window's own are as they were, but for the run booked meanwhile.
+    apart = profiles.unshare(settings)
+    assert apart.profile("farm") == profiles.unshare(before).profile("farm")
+    assert not apart.profile("barn").rule("mail_claim").on
+    assert apart.profile("barn").rule("zombie_rally") == Rule(once=(NOON,))
+    assert apart.profile("collector") == Settings().profile("collector")
+
+
 # -- the commands -------------------------------------------------------------------------------
 
 

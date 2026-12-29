@@ -255,3 +255,71 @@ def test_the_main_account_can_be_allowed_and_is_asked_about(
         tab._allow()
         assert profiles.load(tmp_path).profile("wonderingduck").allowed is expected
     assert all("본계정" in text for text in said)
+
+
+def _two_windows(tmp_path: Path) -> None:
+    settings = profiles.Settings()
+    for window, keep in (("collector", 35), ("farm", 20)):
+        rule = profiles.Rule(on=True, every=keep * 2, options={"keep": keep})
+        account = Account(window, "7", keep)
+        made = profiles.Profile(window, account=account, rules={"zombie_rally": rule})
+        settings = profiles.put(settings, made)
+    profiles.save(tmp_path, settings)
+
+
+def _choose(root: Any, tab: Any, window: str) -> None:
+    tab.window.set(window)
+    tab._chosen()
+    root.update()
+
+
+def test_another_window_shows_its_own_settings_of_the_same_job(root: Any, tmp_path: Path) -> None:
+    _two_windows(tmp_path)
+    app = app_mod.App(root)
+    tab = app.automation
+    _choose(root, tab, "collector")
+    tab.table.selection_set("zombie_rally")
+    root.update()
+    assert (tab.options["keep"].get(), tab.every.get()) == ("35", "70")
+    _choose(root, tab, "farm")
+    assert tab.table.selection() == ("zombie_rally",)
+    assert (tab.options["keep"].get(), tab.every.get()) == ("20", "40")
+    tab.options["keep"].set("25")
+    tab._save_job()
+    saved = profiles.load(tmp_path)
+    assert saved.profile("farm").rule("zombie_rally").options == {"keep": 25}
+    assert saved.profile("collector").rule("zombie_rally").options == {"keep": 35}
+    # A job the other window does not have leaves nothing of itself behind.
+    _choose(root, tab, "collector")
+    tab.table.selection_set("rankings")
+    root.update()
+    _choose(root, tab, "farm")
+    assert tab.table.selection() == ()
+    assert (tab.options, tab.every.get(), tab.kind.get()) == ({}, "", "auto")
+    app.close()
+
+
+def test_the_owner_chooses_whether_the_windows_share(
+    root: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dw_collector.control import automation
+
+    answers = [False, True]
+    monkeypatch.setattr(automation.messagebox, "askokcancel", lambda *_: answers.pop(0))
+    _two_windows(tmp_path)
+    app = app_mod.App(root)
+    tab = app.automation
+    _choose(root, tab, "farm")
+    tab.table.selection_set("zombie_rally")
+    root.update()
+    for expected in (False, True):
+        tab.shared.set(True)
+        tab._share()
+        assert (profiles.load(tmp_path).shared is not None) is expected
+        assert tab.shared.get() is expected
+    _choose(root, tab, "collector")
+    assert tab.options["keep"].get() == "20"
+    tab.shared.set(False)
+    tab._share()
+    assert tab.options["keep"].get() == "35"
+    app.close()

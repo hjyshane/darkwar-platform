@@ -644,6 +644,18 @@ def change(folder: Path, edit: Callable[[Settings], Settings]) -> Settings:
     return settings
 
 
+def share(folder: Path, window: str, shared: bool) -> Settings:
+    """Let every window go by the rules of this one, or each by its own again."""
+    before = profiles.load(folder)
+    after = change(folder, lambda s: profiles.share(s, window) if shared else profiles.unshare(s))
+    for name in profiles.windows_to_run(replace(after, paused=False)):
+        old, new = before.profile(name), after.profile(name)
+        for job in JOBS.values():
+            if old.rule(job.name) != new.rule(job.name):
+                look_again(folder, name, job)
+    return after
+
+
 def allow(settings: Settings, window: str, allowed: bool) -> Settings:
     """Any window can be: what speaks against it is said (`cautions`), not enforced."""
     return profiles.put(settings, replace(settings.profile(window), allowed=allowed))
