@@ -64,6 +64,20 @@ AUTOMATION = {
     "창 열기": "Open window",
     "계정 스캔": "Scan account",
     "이 창에서 자동화 허용": "Allow automation in this window",
+    "작업 설정": "Job settings",
+    "계정마다 따로": "Each account its own",
+    "모든 계정이 같이": "Shared by all accounts",
+    "켬/끔, 시간표, 세부 설정이 해당됩니다. 계정 정보와 한 번 예약은 늘 계정마다 따로입니다.": (
+        "On/off, timetable and options. The account's entry and one-time runs are always its own."
+    ),
+    "{window!r} 창의 켬/끔, 시간표, 세부 설정을 이 PC의 모든 창에 씁니다. "
+    "스캔도 들어갑니다.\n"
+    "창마다 정해 둔 것은 그대로 보관하고, '계정마다 따로'를 고르면 다시 씁니다.": (
+        "Every window of this PC will use the on/off, timetables and options of {window!r}, "
+        "scans too.\n"
+        "What each window had is kept, and used again with 'Each account its own'."
+    ),
+    "먼저 표에서 항목을 고르세요.": "Choose a line of the table first.",
     "전체 일시 정지": "Pause everything",
     "프로그램을 닫아도 계속 돌기": "Keep running when this program is closed",
     "루틴 · 스캔": "Routines · scans",

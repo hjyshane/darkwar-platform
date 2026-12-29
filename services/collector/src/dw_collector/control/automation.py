@@ -30,6 +30,7 @@ POLL_MS = 200
 WINDOWS_EVERY = 6
 #: Refreshes between two looks at what the website asks for.
 REQUESTS_EVERY = 4
+NO_JOB = "표에서 항목을 고르면 하는 일을 설명합니다. '켬' 칸을 누르면 켜고 끕니다."
 KINDS = (("auto", "기본"), ("every", "간격(분)마다"), ("at", "정한 시각마다"))
 #: The account's entry: the field, its name, and what uses it.
 ACCOUNT = (
@@ -77,6 +78,7 @@ class Automation:
         self.allowed = tk.BooleanVar()
         self.paused = tk.BooleanVar()
         self.background = tk.BooleanVar()
+        self.shared = tk.BooleanVar()
         self.kind = tk.StringVar(value="auto")
         self.every = tk.StringVar()
         self.at = tk.StringVar()
@@ -152,6 +154,19 @@ class Automation:
         on = self.words.on
         tab = ttk.Frame(self.tabs)
         self.words.tab(self.tabs, tab, "루틴 · 스캔")
+        whose = ttk.Frame(tab)
+        whose.pack(fill="x", padx=6, pady=4)
+        on(ttk.Label(whose), "작업 설정").pack(side="left")
+        for shared, text in ((False, "계정마다 따로"), (True, "모든 계정이 같이")):
+            on(
+                ttk.Radiobutton(whose, value=shared, variable=self.shared, command=self._share),
+                text,
+            ).pack(side="left", padx=(8, 0))
+        on(
+            ttk.Label(whose, foreground=MUTED),
+            "켬/끔, 시간표, 세부 설정이 해당됩니다."
+            " 계정 정보와 한 번 예약은 늘 계정마다 따로입니다.",
+        ).pack(side="left", padx=12)
         self.jobs = Table(tab, self._wide(COLUMNS))
         self.table = self.jobs.tree
         self.table.column("on", anchor="center")
@@ -166,7 +181,7 @@ class Automation:
         # Two lines are kept free, or the table would jump with every choice.
         self.about = on(
             tk.Label(box, height=2, justify="left", anchor="nw", wraplength=self._px(1180)),
-            "표에서 항목을 고르면 하는 일을 설명합니다. '켬' 칸을 누르면 켜고 끕니다.",
+            NO_JOB,
         )
         self.about.grid(row=0, column=0, columnspan=10, sticky="w", padx=6, pady=(4, 2))
         on(ttk.Label(box), "시간표").grid(row=1, column=0, sticky="w", padx=6)
@@ -321,6 +336,7 @@ class Automation:
             return
         self.paused.set(self.settings.paused)
         self.background.set(self.auto_task is not False and self.settings.background)
+        self.shared.set(self.settings.shared is not None)
         self.allowed.set(self.profile.allowed)
         here = next((w for w in self.shown if w.key == self.key), None)
         self.state.configure(
@@ -419,6 +435,7 @@ class Automation:
     def _show_job(self) -> None:
         job = self._job()
         if job is None:
+            self._show_no_job()
             return
         rule = self.profile.rule(job.name)
         kind = "at" if rule.at else "every" if rule.every is not None else "auto"
@@ -431,6 +448,17 @@ class Automation:
             radio.configure(state=ready)
         self._describe(job)
         self._show_options(job, rule)
+
+    def _show_no_job(self) -> None:
+        """Nothing is left of the last one: it may have been another account's."""
+        self.kind.set("auto")
+        self.every.set("")
+        self.at.set("")
+        self.about.configure(text=t(NO_JOB))
+        for old in self.details.winfo_children():
+            old.destroy()
+        self.options = {}
+        self.details.configure(height=1)
 
     def _describe(self, job: Job) -> None:
         needs = model.named((*job.needs, *job.uses))
@@ -465,9 +493,14 @@ class Automation:
     # -- windows and switches --------------------------------------------------------
 
     def _chosen(self) -> None:
-        self.form_for = None
+        job, self.form_for = self._job(), None
         self.table.delete(*self.table.get_children())
         self._show()
+        # The same job stays chosen, now with this window's settings.
+        if job is not None and self.table.exists(job.name):
+            self.table.selection_set(job.name)
+            self.table.see(job.name)
+        self._show_job()
 
     def _open_window(self) -> None:
         here = next((w for w in self.shown if w.key == self.key), None)
@@ -489,6 +522,31 @@ class Automation:
     def _pause(self) -> None:
         paused = self.paused.get()
         self._change(lambda s: replace(s, paused=paused))
+
+    def _share(self) -> None:
+        shared, window = self.shared.get(), self.key
+        if shared == (self.settings.shared is not None):
+            return
+        if shared and (
+            not window
+            or not messagebox.askokcancel(
+                t(TITLE),
+                t(
+                    "{window!r} 창의 켬/끔, 시간표, 세부 설정을 이 PC의 모든 창에 씁니다. "
+                    "스캔도 들어갑니다.\n"
+                    "창마다 정해 둔 것은 그대로 보관하고, '계정마다 따로'를 고르면 다시 씁니다.",
+                    window=self.window.get(),
+                ),
+            )
+        ):
+            self.shared.set(False)
+            return
+        try:
+            self.settings = model.share(self.folder, window, shared)
+        except (profiles.ProfileError, OSError, sqlite3.Error) as exc:
+            messagebox.showwarning(t(TITLE), str(exc))
+        self._show()
+        self._show_job()
 
     def _background(self) -> None:
         wanted = self.background.get()
@@ -557,13 +615,16 @@ class Automation:
     def _save_job(self) -> None:
         job, kind = self._job(), self.kind.get()
         if job is None:
+            messagebox.showinfo(t(TITLE), t("먼저 표에서 항목을 고르세요."))
             return
         text = self.every.get() if kind == "every" else self.at.get()
         typed = {key: field.get() for key, field in self.options.items()}
         if self._rule(
             lambda rule: model.set_options(model.set_timetable(rule, kind, text), job, typed)
         ):
-            model.look_again(self.folder, self.key, job)
+            shared = self.settings.shared is not None
+            for window in {self.key, *(profiles.windows_to_run(self.settings) if shared else ())}:
+                model.look_again(self.folder, window, job)
             self._say(t("{job}: 설정을 저장했습니다.", job=t(job.label)))
             self._show()
             self._show_job()

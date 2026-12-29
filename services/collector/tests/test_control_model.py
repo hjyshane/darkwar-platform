@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 import sqlite3
 import subprocess
-from contextlib import nullcontext
+from contextlib import closing, nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -166,6 +166,27 @@ def test_every_window_can_be_allowed(tmp_path: Path) -> None:
         assert profiles.load(tmp_path) == saved
         assert window in profiles.windows_to_run(saved)
         assert not model.allow(saved, window, False).profile(window).allowed
+
+
+def test_sharing_makes_due_what_it_changed(tmp_path: Path) -> None:
+    def ready(window: str, name: str) -> float:
+        with closing(Schedule(tmp_path / f"auto-{window}.db")) as schedule:
+            return schedule.ready_at(name)
+
+    settings = Settings()
+    for window, rule in (("farm", Rule(on=True, every=90)), ("barn", Rule())):
+        rules = {"mail_claim": rule, "vip_claim": Rule(on=True)}
+        settings = profiles.put(settings, Profile(window, allowed=True, rules=rules))
+        with closing(Schedule(tmp_path / f"auto-{window}.db")) as schedule:
+            for name in rules:
+                schedule.succeeded(name, NOW.timestamp(), 3600.0)
+    profiles.save(tmp_path, settings)
+    before = profiles.load(tmp_path)
+    shared = model.share(tmp_path, "farm", True)
+    assert shared.profile("barn").rule("mail_claim").every == 90
+    assert ready("barn", "mail_claim") == 0
+    assert min(ready("barn", "vip_claim"), ready("farm", "mail_claim")) > NOW.timestamp()
+    assert model.share(tmp_path, "farm", False) == before
 
 
 def test_what_to_know_before_a_window_is_allowed() -> None:

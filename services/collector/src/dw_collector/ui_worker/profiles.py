@@ -98,11 +98,29 @@ class Settings:
     #: The Windows tasks also work while the control program is closed.
     background: bool = True
     profiles: Mapping[str, Profile] = field(default_factory=dict)
+    #: The jobs' rules every window goes by, or None where each has its own.
+    shared: Mapping[str, Rule] | None = None
 
-    def profile(self, window: str) -> Profile:
-        """The window's own, or what the code says of it."""
+    def own(self, window: str) -> Profile:
+        """What was set for this window alone, or what the code says of it."""
         key = window.strip().lower()
         return self.profiles.get(key) or by_code(key)
+
+    def profile(self, window: str) -> Profile:
+        """What the window goes by: its own, under the shared rules if there are.
+
+        A one-time run stays the window's, and so does a job only it can do.
+        """
+        own = self.own(window)
+        if self.shared is None:
+            return own
+        shared = {name: replace(r, once=own.rule(name).once) for name, r in self.shared.items()}
+        return _with_rules(own, {**own.rules, **shared})
+
+
+def _with_rules(profile: Profile, rules: Mapping[str, Rule]) -> Profile:
+    on = frozenset(j.name for j in ROUTINE_JOBS if rules.get(j.name, Rule()).on)
+    return replace(profile, rules=rules, account=replace(profile.account, routines=on))
 
 
 def by_code(window: str) -> Profile:
@@ -148,6 +166,14 @@ def _rule(name: str, node: Mapping[str, Any]) -> Rule:
     )
 
 
+def _rules(node: Mapping[str, Any]) -> dict[str, Rule]:
+    return {name: _rule(name, rule) for name, rule in node.items() if name in JOBS}
+
+
+def _rules_out(rules: Mapping[str, Rule]) -> dict[str, Any]:
+    return {name: _rule_out(rule) for name, rule in sorted(rules.items())}
+
+
 def _clock(text: str) -> str:
     return datetime.strptime(text.strip(), "%H:%M").strftime("%H:%M")
 
@@ -187,22 +213,16 @@ def _profile(window: str, node: Mapping[str, Any]) -> Profile:
             else timedelta(hours=float(rest)),
             radar_store=int(given.get("radar_store", account.radar_store)),
         )
-    known = {
-        name: _rule(name, rule) for name, rule in (node.get("jobs") or {}).items() if name in JOBS
-    }
     # A routine reviewed into the code since the file was written is still on.
-    rules = {**base.rules, **known}
+    rules = {**base.rules, **_rules(node.get("jobs") or {})}
     servers = node.get("scan_servers")
-    return Profile(
+    made = Profile(
         window,
         allowed=bool(node.get("allowed", base.allowed)),
-        account=replace(
-            account,
-            routines=frozenset(j.name for j in ROUTINE_JOBS if rules.get(j.name, Rule()).on),
-        ),
-        rules=rules,
+        account=account,
         scan_servers=base.scan_servers if servers is None else tuple(int(s) for s in servers),
     )
+    return _with_rules(made, rules)
 
 
 def _profile_out(profile: Profile) -> dict[str, Any]:
@@ -221,7 +241,7 @@ def _profile_out(profile: Profile) -> dict[str, Any]:
         "allowed": profile.allowed,
         "account": given,
         "scan_servers": list(profile.scan_servers),
-        "jobs": {name: _rule_out(rule) for name, rule in sorted(profile.rules.items())},
+        "jobs": _rules_out(profile.rules),
     }
 
 
@@ -234,6 +254,7 @@ def load(folder: Path) -> Settings:
     path = folder / FILE
     try:
         node = json.loads(path.read_text(encoding="utf-8"))
+        shared = node.get("shared")
         return Settings(
             paused=bool(node.get("paused")),
             background=bool(node.get("background", True)),
@@ -241,6 +262,7 @@ def load(folder: Path) -> Settings:
                 window.lower(): _profile(window.lower(), entry)
                 for window, entry in (node.get("windows") or {}).items()
             },
+            shared=None if shared is None else _rules(shared),
         )
     except FileNotFoundError:
         return Settings()
@@ -256,6 +278,8 @@ def save(folder: Path, settings: Settings) -> None:
         "background": settings.background,
         "windows": {name: _profile_out(p) for name, p in sorted(settings.profiles.items())},
     }
+    if settings.shared is not None:
+        node["shared"] = _rules_out(settings.shared)
     folder.mkdir(parents=True, exist_ok=True)
     handle, name = tempfile.mkstemp(dir=folder, prefix=FILE, suffix=".new")
     try:
@@ -331,14 +355,37 @@ def resting(settings: Settings, folder: Path) -> str | None:
 
 
 def put(settings: Settings, profile: Profile) -> Settings:
-    routines = frozenset(j.name for j in ROUTINE_JOBS if profile.rule(j.name).on)
-    kept = replace(profile, account=replace(profile.account, routines=routines))
-    return replace(settings, profiles={**settings.profiles, profile.window: kept})
+    """Keep the window's entry. While the rules are shared its own stay as they
+    were (`set_rule` changes the shared ones)."""
+    own = profile.rules if settings.shared is None else settings.own(profile.window).rules
+    return _put_own(settings, _with_rules(profile, own))
+
+
+def _put_own(settings: Settings, profile: Profile) -> Settings:
+    return replace(settings, profiles={**settings.profiles, profile.window: profile})
 
 
 def set_rule(settings: Settings, window: str, name: str, rule: Rule) -> Settings:
-    profile = settings.profile(window)
-    return put(settings, replace(profile, rules={**profile.rules, name: rule}))
+    own = settings.own(window)
+    if settings.shared is not None and not JOBS[name].collector_only:
+        shared = {**settings.shared, name: replace(rule, once=())}
+        settings = replace(settings, shared=shared)
+        if rule.once == own.rule(name).once:
+            return settings
+        rule = replace(own.rule(name), once=rule.once)
+    return _put_own(settings, _with_rules(own, {**own.rules, name: rule}))
+
+
+def share(settings: Settings, window: str) -> Settings:
+    """Every window goes by this one's rules from now on. Their own are kept."""
+    of = settings.profile(window)
+    names = [name for name, job in JOBS.items() if not job.collector_only]
+    return replace(settings, shared={name: replace(of.rule(name), once=()) for name in names})
+
+
+def unshare(settings: Settings) -> Settings:
+    """Each window goes by its own rules again, as they were."""
+    return replace(settings, shared=None)
 
 
 def prune(settings: Settings, now: datetime) -> Settings:
