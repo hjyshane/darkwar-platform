@@ -1448,7 +1448,6 @@ export const vi: Catalog = {
   'Saved. {count} members lost a tile, because the tile they were on is gone.':
     'Đã lưu. {count} thành viên mất ô, vì ô họ đứng đã không còn.',
   'Saving…': 'Đang lưu…',
-  'Scanned servers ({count})': 'Máy chủ đã quét ({count})',
   Score: 'Điểm',
   'Score and damage per member per battle · took part from teleports and officer ticks':
     'Điểm và sát thương mỗi thành viên mỗi trận · tham gia theo dịch chuyển và dấu của sĩ quan',
@@ -2581,9 +2580,6 @@ export const vi: Catalog = {
   'The alliance': 'Liên minh',
   "The alliance's own figures, the ones an admin chose to show here.":
     'Các số liệu riêng của liên minh, do quản trị viên chọn hiển thị tại đây.',
-  'Scanned servers': 'Máy chủ đã quét',
-  'Every server the collector has read. Open one for its alliances and players.':
-    'Mọi máy chủ mà bộ thu thập đã đọc. Mở một máy chủ để xem liên minh và người chơi của nó.',
   'Find a setting': 'Tìm một cài đặt',
   'Type what you are looking for; only the settings you may change are listed.':
     'Gõ thứ bạn cần tìm; chỉ liệt kê các cài đặt bạn được phép thay đổi.',

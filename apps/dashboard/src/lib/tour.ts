@@ -569,11 +569,6 @@ export const PAGE_GUIDES: Partial<Record<Route, Guide>> = {
         title: 'The alliance',
         body: "The alliance's own figures, the ones an admin chose to show here.",
       },
-      {
-        anchor: ['overview-servers'],
-        title: 'Scanned servers',
-        body: 'Every server the collector has read. Open one for its alliances and players.',
-      },
     ],
   },
   admin: {

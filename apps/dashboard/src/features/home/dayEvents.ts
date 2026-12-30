@@ -97,9 +97,11 @@ function warEvents(day: string, sources: DaySources, now: Date): DayEvent[] {
  * at the hours the alliance picked. */
 const TOLD_ELSEWHERE =
   /black gold|alliance duel|frankie|bio.?mutant|zombie siege|miasma|soul.?stone|trade shop|merchant guild|survival preparedness/i;
-/** Not worth a line on Home (owner, 2026-12-22 and 2026-12-24). King Scorpion is
- * Season 3's, still in the calendar the game sends a Season 4 server (2026-12-26). */
-const NOT_LISTED = /\btyrant[\s-]?[cdv]\b|killing spree|good goodies|king scorpion/i;
+/** Not worth a line on Home (owner, 2026-12-22, 2026-12-24 and 2026-12-30; Lucky
+ * Chest takes Tech Lucky Chest with it). King Scorpion is Season 3's, still in
+ * the calendar the game sends a Season 4 server (2026-12-26). */
+const NOT_LISTED =
+  /\btyrant[\s-]?[cdv]\b|killing spree|good goodies|king scorpion|sunken treasure|wilderness fishing|lucky chest/i;
 /** Half an hour on one day of the week the calendar gives it. */
 const ONI_KING = /oni king/i;
 /** Something to buy, whatever category it was filed under: the game's own shop,

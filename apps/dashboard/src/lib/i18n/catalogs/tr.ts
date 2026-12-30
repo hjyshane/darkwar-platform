@@ -1452,7 +1452,6 @@ export const tr: Catalog = {
   'Saved. {count} members lost a tile, because the tile they were on is gone.':
     'Kaydedildi. {count} üye, bulundukları yer kaldırıldığı için yerlerini kaybetti.',
   'Saving…': 'Kaydediliyor…',
-  'Scanned servers ({count})': 'Taranan sunucular ({count})',
   Score: 'Skor',
   'Score and damage per member per battle · took part from teleports and officer ticks':
     'Savaş başına üye başı skor ve hasar · katılım ışınlanmalardan ve yetkili işaretlerinden',
@@ -2593,9 +2592,6 @@ export const tr: Catalog = {
   'The alliance': 'İttifak',
   "The alliance's own figures, the ones an admin chose to show here.":
     'İttifakın kendi değerleri; bir yöneticinin burada göstermeyi seçtikleri.',
-  'Scanned servers': 'Taranan sunucular',
-  'Every server the collector has read. Open one for its alliances and players.':
-    'Toplayıcının okuduğu her sunucu. İttifaklarını ve oyuncularını görmek için birini aç.',
   'Find a setting': 'Bir ayar bul',
   'Type what you are looking for; only the settings you may change are listed.':
     'Aradığını yaz; yalnızca değiştirmene izin verilen ayarlar listelenir.',

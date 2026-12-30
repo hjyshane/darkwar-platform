@@ -19,11 +19,11 @@ import {
 import { supabase } from '../../lib/supabase';
 import { TERMS } from '../../lib/terms';
 import { useSession } from '../../lib/useSession';
+import { HomePage } from '../home/HomePage';
 import { AnnouncementsBlock } from './AnnouncementsBlock';
 import { ComingUp } from './ComingUp';
 import { FavouritesBlock } from './FavouritesBlock';
 import { GuidesBlock } from './GuidesBlock';
-import { ScannedServers } from './ScannedServers';
 
 /** The landing screen: where the alliance stands, before who did what.
  *
@@ -363,17 +363,11 @@ export function OverviewPanel({ now }: { now?: Date }) {
 /** The landing screen. Sections in reading order; the next one appends. */
 export function Overview({ now }: { now?: Date }) {
   // A community account (0282) is outside the alliance: the summary, the
-  // notices and guides, the captured times and the stars are all ours. What is
-  // left is the cross-server list of scanned servers.
+  // notices and guides, the captured times and the stars are all ours. This
+  // address still answers it (an old link, an address nothing knows), with its Home.
   const isCommunity = useIsCommunity();
   if (isCommunity) {
-    return (
-      <div className="overview-grid">
-        <div className="overview-main">
-          <ScannedServers now={now} />
-        </div>
-      </div>
-    );
+    return <HomePage />;
   }
   return (
     <div className="overview-grid">
@@ -391,7 +385,6 @@ export function Overview({ now }: { now?: Date }) {
           second copy of the list. */}
         <AnnouncementsBlock />
         <GuidesBlock />
-        <ScannedServers now={now} />
         <FavouritesBlock />
       </div>
       <aside className="overview-side">
