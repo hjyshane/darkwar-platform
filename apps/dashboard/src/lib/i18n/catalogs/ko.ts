@@ -2382,6 +2382,11 @@ export const ko: Catalog = {
     '{name} 연결됨. {alliance} 기프트 코드가 이 계정으로 보내져요.',
   'Open in Dark War on this phone': '이 휴대폰에서 Dark War 열기',
   'Waiting for Dark War to log in…': 'Dark War 로그인을 기다리는 중…',
+  'This is waiting on the VN store. If your app is not Dark War: Survival VN, start over.':
+    'VN 상점의 응답을 기다리고 있어요. Dark War: Survival VN 앱이 아니라면 처음부터 다시 하세요.',
+  'Nothing after a few seconds? Open Dark War again, or start over with a new QR.':
+    '몇 초가 지나도 그대로인가요? Dark War를 다시 열거나 새 QR로 처음부터 하세요.',
+  'Start over': '처음부터 다시',
   'Dark War: Survival VN app, and it does not work?': 'Dark War: Survival VN 앱인데 안 되나요?',
   'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.':
     'VN 상점의 응답을 기다리는 중이에요. Dark War: Survival VN 앱이 아니라면 취소하고 VN 상점 체크를 푸세요.',

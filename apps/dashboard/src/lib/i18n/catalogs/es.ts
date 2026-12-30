@@ -2424,6 +2424,11 @@ export const es: Catalog = {
     '{name} vinculado. Los códigos de regalo de {alliance} se enviarán a esta cuenta.',
   'Open in Dark War on this phone': 'Abrir Dark War en este teléfono',
   'Waiting for Dark War to log in…': 'Esperando a que Dark War inicie sesión…',
+  'This is waiting on the VN store. If your app is not Dark War: Survival VN, start over.':
+    'Se está esperando a la tienda VN. Si tu app no es Dark War: Survival VN, empieza de nuevo.',
+  'Nothing after a few seconds? Open Dark War again, or start over with a new QR.':
+    '¿No pasa nada tras unos segundos? Abre Dark War otra vez o empieza de nuevo con otro QR.',
+  'Start over': 'Empezar de nuevo',
   'Dark War: Survival VN app, and it does not work?':
     '¿Usas la app Dark War: Survival VN y no funciona?',
   'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.':

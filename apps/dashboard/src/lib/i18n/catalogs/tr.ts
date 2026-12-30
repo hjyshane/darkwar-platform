@@ -2408,6 +2408,11 @@ export const tr: Catalog = {
     '{name} bağlandı. {alliance} hediye kodları bu hesaba gönderilecek.',
   'Open in Dark War on this phone': 'Dark War’ı bu telefonda açın',
   'Waiting for Dark War to log in…': 'Dark War girişini bekliyor…',
+  'This is waiting on the VN store. If your app is not Dark War: Survival VN, start over.':
+    'VN mağazası bekleniyor. Uygulaman Dark War: Survival VN değilse baştan başla.',
+  'Nothing after a few seconds? Open Dark War again, or start over with a new QR.':
+    'Birkaç saniye sonra hâlâ bir şey olmuyor mu? Dark War’ı yeniden aç ya da yeni bir QR ile baştan başla.',
+  'Start over': 'Baştan başla',
   'Dark War: Survival VN app, and it does not work?':
     'Dark War: Survival VN uygulamasını kullanıyorsun ve olmuyor mu?',
   'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.':

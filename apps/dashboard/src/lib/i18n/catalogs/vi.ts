@@ -2396,6 +2396,11 @@ export const vi: Catalog = {
     'Đã liên kết {name}. Mã quà tặng của {alliance} sẽ được gửi đến tài khoản này.',
   'Open in Dark War on this phone': 'Mở Dark War trên điện thoại này',
   'Waiting for Dark War to log in…': 'Đang chờ Dark War đăng nhập…',
+  'This is waiting on the VN store. If your app is not Dark War: Survival VN, start over.':
+    'Đang chờ cửa hàng VN. Nếu ứng dụng của bạn không phải Dark War: Survival VN, hãy bắt đầu lại.',
+  'Nothing after a few seconds? Open Dark War again, or start over with a new QR.':
+    'Vài giây rồi mà chưa có gì? Hãy mở lại Dark War hoặc bắt đầu lại với mã QR mới.',
+  'Start over': 'Bắt đầu lại',
   'Dark War: Survival VN app, and it does not work?':
     'Bạn dùng ứng dụng Dark War: Survival VN mà không được?',
   'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.':

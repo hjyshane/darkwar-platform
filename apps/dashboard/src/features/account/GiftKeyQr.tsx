@@ -272,8 +272,9 @@ export function StoreQr<T>({
 
       {view.phase === 'showing' ? (
         <div className="gift-key-qr__show">
-          {/* First on a phone: it cannot scan its own screen. */}
-          {onPhone() && view.image !== '' && (
+          {/* First on a phone: it cannot scan its own screen. Not again for a VN
+              login that came back unfinished: it would open the same one. */}
+          {onPhone() && !(view.image === '' && view.store === 'vn') && (
             <p>
               <a
                 className="button-link primary"
@@ -287,8 +288,28 @@ export function StoreQr<T>({
             </p>
           )}
           {view.image === '' ? (
-            // Back from the game on a phone: no QR to show, only the wait.
-            <p>{t('Waiting for Dark War to log in…')}</p>
+            // Back from the game on a phone: the wait, and both ways out of one
+            // that never ends. A new QR is the global store's, whichever this
+            // was: it hands a VN account over, the VN store hands nobody back.
+            <div>
+              <p>{t('Waiting for Dark War to log in…')}</p>
+              <p className="subtle">
+                {view.store === 'vn'
+                  ? t(
+                      'This is waiting on the VN store. If your app is not Dark War: Survival VN, start over.',
+                    )
+                  : t(
+                      'Nothing after a few seconds? Open Dark War again, or start over with a new QR.',
+                    )}
+              </p>
+              <button
+                className={view.store === 'vn' ? 'primary' : undefined}
+                onClick={() => void start()}
+                type="button"
+              >
+                {t('Start over')}
+              </button>
+            </div>
           ) : (
             <img src={view.image} width={240} height={240} alt="" className="gift-key-qr__img" />
           )}
@@ -300,7 +321,7 @@ export function StoreQr<T>({
                 )}
               </p>
             )}
-            {view.store === 'vn' && (
+            {view.store === 'vn' && view.image !== '' && (
               <p>
                 {t(
                   'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.',

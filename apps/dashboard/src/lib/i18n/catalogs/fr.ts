@@ -2438,6 +2438,11 @@ export const fr: Catalog = {
     '{name} relié. Les codes cadeaux de {alliance} seront envoyés à ce compte.',
   'Open in Dark War on this phone': 'Ouvrir Dark War sur ce téléphone',
   'Waiting for Dark War to log in…': 'En attente de la connexion à Dark War…',
+  'This is waiting on the VN store. If your app is not Dark War: Survival VN, start over.':
+    'En attente de la boutique VN. Si votre app n’est pas Dark War: Survival VN, recommencez.',
+  'Nothing after a few seconds? Open Dark War again, or start over with a new QR.':
+    'Rien après quelques secondes ? Ouvrez à nouveau Dark War ou recommencez avec un nouveau QR.',
+  'Start over': 'Recommencer',
   'Dark War: Survival VN app, and it does not work?':
     'Vous utilisez l’app Dark War: Survival VN et ça ne marche pas ?',
   'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.':

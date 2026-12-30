@@ -2327,6 +2327,11 @@ export const zh: Catalog = {
     '已关联 {name}。{alliance} 的礼包码将发送给该账号。',
   'Open in Dark War on this phone': '在此手机上打开 Dark War',
   'Waiting for Dark War to log in…': '正在等待 Dark War 登录…',
+  'This is waiting on the VN store. If your app is not Dark War: Survival VN, start over.':
+    '正在等待 VN 商城。如果你的应用不是 Dark War: Survival VN，请重新开始。',
+  'Nothing after a few seconds? Open Dark War again, or start over with a new QR.':
+    '几秒后仍无反应？请再次打开 Dark War，或用新的二维码重新开始。',
+  'Start over': '重新开始',
   'Dark War: Survival VN app, and it does not work?': '使用 Dark War: Survival VN 应用但无法登录？',
   'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.':
     '正在等待 VN 商城。如果你的应用不是 Dark War: Survival VN，请取消并取消勾选 VN 商城。',
