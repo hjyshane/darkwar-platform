@@ -282,8 +282,8 @@ export const ko: Catalog = {
   'Alliance views': '연맹 보기',
   'Alliances ranked': '순위에 오른 연맹',
   'Amount needed to upgrade': '업그레이드 필요량',
-  'An account starts with no access. Once you have confirmed it and signed in, enter the invitation code an officer gave you.':
-    '계정은 처음에 접근 권한이 없어요. 계정을 확인하고 로그인한 뒤, 간부에게 받은 초대 코드를 입력하세요.',
+  'This way takes one more step: once you have confirmed the address and signed in, scan a QR with the game, or enter the invitation code an officer gave you.':
+    '이 방법은 한 단계가 더 있어요. 주소를 확인하고 로그인한 뒤 게임으로 QR을 스캔하거나, 간부에게 받은 초대 코드를 입력하세요.',
   'An officer draws one before a hive move; your tile will appear here when they do.':
     'Hive 이동 전에 간부가 계획을 그려요. 그리면 여기에 내 타일이 나타나요.',
   'An officer marked this as the version this server sells':
@@ -2382,6 +2382,9 @@ export const ko: Catalog = {
     '{name} 연결됨. {alliance} 기프트 코드가 이 계정으로 보내져요.',
   'Open in Dark War on this phone': '이 휴대폰에서 Dark War 열기',
   'Waiting for Dark War to log in…': 'Dark War 로그인을 기다리는 중…',
+  'Dark War: Survival VN app, and it does not work?': 'Dark War: Survival VN 앱인데 안 되나요?',
+  'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.':
+    'VN 상점의 응답을 기다리는 중이에요. Dark War: Survival VN 앱이 아니라면 취소하고 VN 상점 체크를 푸세요.',
   'The menu': '메뉴',
   'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
     '모든 화면은 메뉴에 있어요: 홈, 내 연맹, 도구, 가이드, 지도. 화면이 여러 개인 항목은 열면 그 아래에 목록이 펼쳐져요. 휴대폰에서는 ☰ 버튼으로 메뉴를 열어요.',
@@ -2615,6 +2618,22 @@ export const ko: Catalog = {
     '게임으로는 언제든 로그인할 수 있어요. 원하면 비밀번호를 설정하거나 이메일을 추가하세요. 나중에 내 계정에서 해도 돼요.',
   'With the game': '게임으로',
   'With an email': '이메일로',
+  'With a password': '비밀번호로',
+  'Only if you have set a password on this site. New here? Sign in with the game above, no password needed.':
+    '이 사이트에서 비밀번호를 만든 경우에만 쓰세요. 처음이라면 위의 「게임으로 로그인」을 누르세요. 비밀번호가 필요 없어요.',
+  'Sign-in failed. A game UID works only with a password you set on this site. Have none? Sign in with the game above.':
+    '로그인에 실패했어요. 게임 UID는 이 사이트에서 만든 비밀번호가 있어야만 쓸 수 있어요. 만든 적이 없다면 위에서 게임으로 로그인하세요.',
+  'Verify with the game': '게임으로 인증',
+  'One more step: scan the QR in Dark War with your own character. It opens the site for any player of server {server}, and members of our alliances join as members. No code needed.':
+    '한 단계만 더: Dark War에서 내 캐릭터로 QR을 스캔하세요. {server} 서버 플레이어라면 누구나 사이트가 열리고, 우리 연맹 멤버는 멤버로 가입돼요. 코드는 필요 없어요.',
+  'Another account already has this character. Sign out and sign in with the game to open it. Not your account? Ask an officer.':
+    '이 캐릭터는 이미 다른 계정에 있어요. 로그아웃하고 게임으로 로그인하면 그 계정이 열려요. 내 계정이 아니라면 간부에게 문의하세요.',
+  'This character is not on server {server} or on the roster of one of our alliances. Ask an officer for a join code.':
+    '이 캐릭터는 {server} 서버에도, 우리 연맹 명단에도 없어요. 간부에게 가입 코드를 요청하세요.',
+  "An officer ended this account's access. Ask an officer for a join code.":
+    '간부가 이 계정의 접근 권한을 해제했어요. 간부에게 가입 코드를 요청하세요.',
+  'Verifying with the game failed: {problem}': '게임 인증에 실패했어요: {problem}',
+  'I have a join code': '가입 코드가 있어요',
   'Sign in with the game': '게임으로 로그인',
   'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
     '비밀번호 없이 Dark War에서 QR을 스캔해 이 계정에 로그인할 수 있게 해요. 다른 사람이 함께 플레이하지 않는 캐릭터만 켜세요. 게임에서 그 캐릭터를 열 수 있는 사람은 이 계정도 열 수 있어요.',

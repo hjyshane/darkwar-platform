@@ -287,8 +287,8 @@ export const vi: Catalog = {
   'Alliance views': 'Góc nhìn liên minh',
   'Alliances ranked': 'Liên minh được xếp hạng',
   'Amount needed to upgrade': 'Lượng cần để nâng cấp',
-  'An account starts with no access. Once you have confirmed it and signed in, enter the invitation code an officer gave you.':
-    'Tài khoản mới chưa có quyền truy cập. Sau khi xác nhận và đăng nhập, hãy nhập mã mời mà sĩ quan đưa cho bạn.',
+  'This way takes one more step: once you have confirmed the address and signed in, scan a QR with the game, or enter the invitation code an officer gave you.':
+    'Cách này cần thêm một bước: sau khi xác nhận địa chỉ và đăng nhập, hãy quét mã QR bằng trò chơi hoặc nhập mã mời mà sĩ quan đưa cho bạn.',
   'An officer draws one before a hive move; your tile will appear here when they do.':
     'Sĩ quan sẽ vẽ kế hoạch trước khi dời Hive; ô của bạn sẽ hiện ở đây khi đó.',
   'An officer marked this as the version this server sells':
@@ -2396,6 +2396,10 @@ export const vi: Catalog = {
     'Đã liên kết {name}. Mã quà tặng của {alliance} sẽ được gửi đến tài khoản này.',
   'Open in Dark War on this phone': 'Mở Dark War trên điện thoại này',
   'Waiting for Dark War to log in…': 'Đang chờ Dark War đăng nhập…',
+  'Dark War: Survival VN app, and it does not work?':
+    'Bạn dùng ứng dụng Dark War: Survival VN mà không được?',
+  'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.':
+    'Đang chờ cửa hàng VN. Nếu ứng dụng của bạn không phải Dark War: Survival VN, hãy hủy và bỏ chọn ô cửa hàng VN.',
   'The menu': 'Menu',
   'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
     'Mọi màn hình đều nằm trong menu: Trang chủ, liên minh của bạn, Công cụ, Hướng dẫn và Bản đồ. Mục có nhiều màn hình sẽ mở ra danh sách khi bạn nhấn vào. Trên điện thoại, menu mở bằng nút ☰.',
@@ -2630,6 +2634,22 @@ export const vi: Catalog = {
     'Bạn luôn có thể đăng nhập bằng game. Nếu muốn, hãy đặt mật khẩu hoặc thêm email, ngay bây giờ hoặc sau này trong Tài khoản của tôi.',
   'With the game': 'Bằng trò chơi',
   'With an email': 'Bằng email',
+  'With a password': 'Bằng mật khẩu',
+  'Only if you have set a password on this site. New here? Sign in with the game above, no password needed.':
+    'Chỉ dùng nếu bạn đã đặt mật khẩu trên trang này. Mới đến lần đầu? Hãy đăng nhập bằng trò chơi ở trên, không cần mật khẩu.',
+  'Sign-in failed. A game UID works only with a password you set on this site. Have none? Sign in with the game above.':
+    'Đăng nhập thất bại. UID trò chơi chỉ dùng được với mật khẩu bạn đã đặt trên trang này. Chưa có? Hãy đăng nhập bằng trò chơi ở trên.',
+  'Verify with the game': 'Xác minh bằng trò chơi',
+  'One more step: scan the QR in Dark War with your own character. It opens the site for any player of server {server}, and members of our alliances join as members. No code needed.':
+    'Thêm một bước: quét mã QR trong Dark War bằng nhân vật của chính bạn. Trang sẽ mở cho mọi người chơi máy chủ {server}, và thành viên các liên minh của chúng tôi vào với tư cách thành viên. Không cần mã.',
+  'Another account already has this character. Sign out and sign in with the game to open it. Not your account? Ask an officer.':
+    'Nhân vật này đã thuộc tài khoản khác. Hãy đăng xuất rồi đăng nhập bằng trò chơi để mở tài khoản đó. Không phải tài khoản của bạn? Hãy hỏi sĩ quan.',
+  'This character is not on server {server} or on the roster of one of our alliances. Ask an officer for a join code.':
+    'Nhân vật này không ở máy chủ {server} và cũng không có trong danh sách liên minh nào của chúng tôi. Hãy xin sĩ quan mã tham gia.',
+  "An officer ended this account's access. Ask an officer for a join code.":
+    'Một sĩ quan đã thu hồi quyền truy cập của tài khoản này. Hãy xin sĩ quan mã tham gia.',
+  'Verifying with the game failed: {problem}': 'Xác minh bằng trò chơi thất bại: {problem}',
+  'I have a join code': 'Tôi có mã tham gia',
   'Sign in with the game': 'Đăng nhập bằng trò chơi',
   'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
     'Cho phép một nhân vật đăng nhập vào tài khoản này bằng cách quét QR trong Dark War, không cần mật khẩu. Chỉ bật cho nhân vật không ai khác chơi: ai mở được nhân vật đó trong trò chơi cũng sẽ mở được tài khoản này.',

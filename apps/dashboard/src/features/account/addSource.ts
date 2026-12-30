@@ -43,6 +43,8 @@ export function readAddAnswer(answer: GameAnswer, t: Translate): SourcePoll<Adde
       };
     case 'signed_in':
     case 'other_server':
+    case 'verified':
+    case 'removed':
       // Never the answer to 'add'; a session is not something to take by surprise.
       return { state: 'refused' };
     case 'failed':

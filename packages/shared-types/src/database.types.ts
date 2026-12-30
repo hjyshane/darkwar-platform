@@ -14250,6 +14250,17 @@ export type Database = {
         }[]
       }
       game_login_ticket: { Args: { p_token: string }; Returns: string }
+      game_login_verify: {
+        Args: {
+          p_game_uid: number
+          p_key: string
+          p_name: string
+          p_server: number
+          p_token: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       gift_code_progress: {
         Args: never
         Returns: {

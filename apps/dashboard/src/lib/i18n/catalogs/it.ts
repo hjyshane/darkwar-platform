@@ -289,8 +289,8 @@ export const it: Catalog = {
   'Alliance views': 'Viste alleanza',
   'Alliances ranked': 'Alleanze in classifica',
   'Amount needed to upgrade': 'Quantità necessaria per il potenziamento',
-  'An account starts with no access. Once you have confirmed it and signed in, enter the invitation code an officer gave you.':
-    "Un account parte senza accesso. Dopo averlo confermato ed eseguito l'accesso, inserisci il codice d'invito ricevuto da un ufficiale.",
+  'This way takes one more step: once you have confirmed the address and signed in, scan a QR with the game, or enter the invitation code an officer gave you.':
+    "Questa via richiede un passo in più: dopo aver confermato l'indirizzo ed eseguito l'accesso, scansiona un QR con il gioco o inserisci il codice d'invito ricevuto da un ufficiale.",
   'An officer draws one before a hive move; your tile will appear here when they do.':
     'Un ufficiale ne disegna uno prima di uno spostamento Hive; la tua posizione comparirà qui quando lo farà.',
   'An officer marked this as the version this server sells':
@@ -2434,6 +2434,10 @@ export const it: Catalog = {
     '{name} collegato. I codici regalo di {alliance} saranno inviati a questo account.',
   'Open in Dark War on this phone': 'Apri Dark War su questo telefono',
   'Waiting for Dark War to log in…': 'In attesa dell’accesso a Dark War…',
+  'Dark War: Survival VN app, and it does not work?':
+    'Usi l’app Dark War: Survival VN e non funziona?',
+  'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.':
+    'In attesa dello store VN. Se la tua app non è Dark War: Survival VN, annulla e togli la spunta dallo store VN.',
   'The menu': 'Il menu',
   'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
     'Tutte le schermate sono nel menu: Home, la tua alleanza, Strumenti, Guide e Mappa. Una voce con più schermate si apre e le elenca. Sul telefono il menu si apre dal pulsante ☰.',
@@ -2667,6 +2671,22 @@ export const it: Catalog = {
     "Puoi sempre accedere con il gioco. Se vuoi, imposta anche una password o aggiungi un'email, ora o più tardi in Il mio account.",
   'With the game': 'Con il gioco',
   'With an email': "Con un'email",
+  'With a password': 'Con una password',
+  'Only if you have set a password on this site. New here? Sign in with the game above, no password needed.':
+    'Solo se hai creato una password su questo sito. Prima volta qui? Accedi con il gioco qui sopra, senza password.',
+  'Sign-in failed. A game UID works only with a password you set on this site. Have none? Sign in with the game above.':
+    'Accesso non riuscito. Un UID di gioco funziona solo con una password creata su questo sito. Non ne hai una? Accedi con il gioco qui sopra.',
+  'Verify with the game': 'Verifica con il gioco',
+  'One more step: scan the QR in Dark War with your own character. It opens the site for any player of server {server}, and members of our alliances join as members. No code needed.':
+    'Ancora un passo: scansiona il QR in Dark War con il tuo personaggio. Apre il sito a ogni giocatore del server {server}, e i membri delle nostre alleanze entrano come membri. Nessun codice necessario.',
+  'Another account already has this character. Sign out and sign in with the game to open it. Not your account? Ask an officer.':
+    'Un altro account ha già questo personaggio. Esci e accedi con il gioco per aprirlo. Non è il tuo account? Chiedi a un ufficiale.',
+  'This character is not on server {server} or on the roster of one of our alliances. Ask an officer for a join code.':
+    'Questo personaggio non è sul server {server} né nella lista di una delle nostre alleanze. Chiedi un codice a un ufficiale.',
+  "An officer ended this account's access. Ask an officer for a join code.":
+    "Un ufficiale ha tolto l'accesso a questo account. Chiedi un codice a un ufficiale.",
+  'Verifying with the game failed: {problem}': 'Verifica con il gioco non riuscita: {problem}',
+  'I have a join code': 'Ho un codice',
   'Sign in with the game': 'Accedi con il gioco',
   'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
     'Permette a un personaggio di accedere a questo account scansionando un QR in Dark War, senza password. Attivalo solo per un personaggio che nessun altro usa: chi può aprirlo nel gioco potrà aprire anche questo account.',

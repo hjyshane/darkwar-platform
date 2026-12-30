@@ -290,8 +290,8 @@ export const fr: Catalog = {
   'Alliance views': "Vues de l'alliance",
   'Alliances ranked': 'Alliances classées',
   'Amount needed to upgrade': "Quantité nécessaire pour l'amélioration",
-  'An account starts with no access. Once you have confirmed it and signed in, enter the invitation code an officer gave you.':
-    "Un compte commence sans accès. Une fois confirmé et connecté, saisissez le code d'invitation donné par un officier.",
+  'This way takes one more step: once you have confirmed the address and signed in, scan a QR with the game, or enter the invitation code an officer gave you.':
+    "Cette voie demande une étape de plus : une fois l'adresse confirmée et connecté, scannez un QR avec le jeu ou saisissez le code d'invitation donné par un officier.",
   'An officer draws one before a hive move; your tile will appear here when they do.':
     'Un officier en dessine un avant un déplacement de la Hive ; votre emplacement apparaîtra ici à ce moment-là.',
   'An officer marked this as the version this server sells':
@@ -2438,6 +2438,10 @@ export const fr: Catalog = {
     '{name} relié. Les codes cadeaux de {alliance} seront envoyés à ce compte.',
   'Open in Dark War on this phone': 'Ouvrir Dark War sur ce téléphone',
   'Waiting for Dark War to log in…': 'En attente de la connexion à Dark War…',
+  'Dark War: Survival VN app, and it does not work?':
+    'Vous utilisez l’app Dark War: Survival VN et ça ne marche pas ?',
+  'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.':
+    'En attente de la boutique VN. Si votre app n’est pas Dark War: Survival VN, annulez et décochez la case de la boutique VN.',
   'The menu': 'Le menu',
   'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
     "Chaque écran est dans le menu : Accueil, votre alliance, Outils, Guides et Carte. Une entrée à plusieurs écrans se déplie pour les lister. Sur téléphone, le menu s'ouvre avec le bouton ☰.",
@@ -2672,6 +2676,22 @@ export const fr: Catalog = {
     'Vous pouvez toujours vous connecter avec le jeu. Si vous le souhaitez, définissez aussi un mot de passe ou ajoutez un e-mail, maintenant ou plus tard dans Mon compte.',
   'With the game': 'Avec le jeu',
   'With an email': 'Avec une adresse e-mail',
+  'With a password': 'Avec un mot de passe',
+  'Only if you have set a password on this site. New here? Sign in with the game above, no password needed.':
+    'Seulement si vous avez créé un mot de passe sur ce site. Première visite ? Connectez-vous avec le jeu ci-dessus, sans mot de passe.',
+  'Sign-in failed. A game UID works only with a password you set on this site. Have none? Sign in with the game above.':
+    "Échec de la connexion. Un UID de jeu ne fonctionne qu'avec un mot de passe créé sur ce site. Vous n'en avez pas ? Connectez-vous avec le jeu ci-dessus.",
+  'Verify with the game': 'Vérifier avec le jeu',
+  'One more step: scan the QR in Dark War with your own character. It opens the site for any player of server {server}, and members of our alliances join as members. No code needed.':
+    "Encore une étape : scannez le QR dans Dark War avec votre propre personnage. Le site s'ouvre à tout joueur du serveur {server}, et les membres de nos alliances entrent comme membres. Aucun code nécessaire.",
+  'Another account already has this character. Sign out and sign in with the game to open it. Not your account? Ask an officer.':
+    "Un autre compte a déjà ce personnage. Déconnectez-vous puis connectez-vous avec le jeu pour l'ouvrir. Ce n'est pas votre compte ? Demandez à un officier.",
+  'This character is not on server {server} or on the roster of one of our alliances. Ask an officer for a join code.':
+    "Ce personnage n'est ni sur le serveur {server} ni sur la liste de l'une de nos alliances. Demandez un code d'invitation à un officier.",
+  "An officer ended this account's access. Ask an officer for a join code.":
+    "Un officier a retiré l'accès de ce compte. Demandez un code d'invitation à un officier.",
+  'Verifying with the game failed: {problem}': 'La vérification avec le jeu a échoué : {problem}',
+  'I have a join code': "J'ai un code d'invitation",
   'Sign in with the game': 'Se connecter avec le jeu',
   'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
     "Permet à un personnage de se connecter à ce compte en scannant un QR dans Dark War, sans mot de passe. Ne l'activez que pour un personnage que personne d'autre ne joue : quiconque peut l'ouvrir dans le jeu pourra alors ouvrir ce compte.",

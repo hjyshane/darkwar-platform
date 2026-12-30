@@ -99,6 +99,8 @@ interface StoreQrProps<T> {
   /** Names this QR where the page has another, so coming back from the game on a
    * phone carries on with the right one. */
   purpose?: string;
+  /** The start button is what the page is for. */
+  primary?: boolean;
 }
 
 type View =
@@ -144,7 +146,14 @@ export function GiftKeyQr({ onScanned }: GiftKeyQrProps) {
 }
 
 /** The store's login QR, shown until the game scans it, from any source. */
-export function StoreQr<T>({ source, onDone, startLabel, intro, purpose }: StoreQrProps<T>) {
+export function StoreQr<T>({
+  source,
+  onDone,
+  startLabel,
+  intro,
+  purpose,
+  primary = false,
+}: StoreQrProps<T>) {
   const t = useT();
   const [view, setView] = useState<View>(() => resumedView(purpose));
   const [now, setNow] = useState(() => Date.now());
@@ -263,6 +272,20 @@ export function StoreQr<T>({ source, onDone, startLabel, intro, purpose }: Store
 
       {view.phase === 'showing' ? (
         <div className="gift-key-qr__show">
+          {/* First on a phone: it cannot scan its own screen. */}
+          {onPhone() && view.image !== '' && (
+            <p>
+              <a
+                className="button-link primary"
+                href={gameLoginLink(
+                  view.token,
+                  withResume(window.location.href, view.token, view.store, purpose),
+                )}
+              >
+                {t('Open in Dark War on this phone')}
+              </a>
+            </p>
+          )}
           {view.image === '' ? (
             // Back from the game on a phone: no QR to show, only the wait.
             <p>{t('Waiting for Dark War to log in…')}</p>
@@ -277,17 +300,11 @@ export function StoreQr<T>({ source, onDone, startLabel, intro, purpose }: Store
                 )}
               </p>
             )}
-            {onPhone() && view.image !== '' && (
+            {view.store === 'vn' && (
               <p>
-                <a
-                  className="button"
-                  href={gameLoginLink(
-                    view.token,
-                    withResume(window.location.href, view.token, view.store, purpose),
-                  )}
-                >
-                  {t('Open in Dark War on this phone')}
-                </a>
+                {t(
+                  'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.',
+                )}
               </p>
             )}
             <p className="muted">
@@ -299,25 +316,40 @@ export function StoreQr<T>({ source, onDone, startLabel, intro, purpose }: Store
           </div>
         </div>
       ) : (
-        <p>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={store === 'vn'}
+        <>
+          <p>
+            {view.phase === 'expired' && (
+              <span className="muted">{t('This QR has expired.')} </span>
+            )}
+            <button
+              className={primary ? 'primary' : undefined}
               disabled={view.phase === 'loading'}
-              onChange={(e) => setStore(e.target.checked ? 'vn' : 'global')}
-            />{' '}
-            {t('Account from the VN store (the Dark War: Survival VN app)')}
-          </label>{' '}
-          {view.phase === 'expired' && <span className="muted">{t('This QR has expired.')} </span>}
-          <button type="button" disabled={view.phase === 'loading'} onClick={() => void start()}>
-            {view.phase === 'loading'
-              ? t('Loading…')
-              : view.phase === 'expired'
-                ? t('New QR')
-                : startLabel}
-          </button>
-        </p>
+              onClick={() => void start()}
+              type="button"
+            >
+              {view.phase === 'loading'
+                ? t('Loading…')
+                : view.phase === 'expired'
+                  ? t('New QR')
+                  : startLabel}
+            </button>
+          </p>
+          {/* Folded, and after the button: a VN account scanning the global QR is
+            handed over by itself ('moved'), while a global account on the VN QR
+            waits for nothing. New players ticked it (2026-12-30). */}
+          <details>
+            <summary>{t('Dark War: Survival VN app, and it does not work?')}</summary>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={store === 'vn'}
+                disabled={view.phase === 'loading'}
+                onChange={(e) => setStore(e.target.checked ? 'vn' : 'global')}
+              />{' '}
+              {t('Account from the VN store (the Dark War: Survival VN app)')}
+            </label>
+          </details>
+        </>
       )}
 
       {view.phase === 'stopped' && (

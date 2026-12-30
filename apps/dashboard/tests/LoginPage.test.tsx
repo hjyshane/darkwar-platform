@@ -101,8 +101,11 @@ test('a game UID signs in through the function, and only its session comes back'
 });
 
 test.each([
-  [{ data: { state: 'refused' }, error: null }, 'Sign-in failed.'],
-  [{ data: null, error: { message: 'the function said why' } }, 'Sign-in failed.'],
+  [{ data: { state: 'refused' }, error: null }, /only with a password you set on this site/],
+  [
+    { data: null, error: { message: 'the function said why' } },
+    /only with a password you set on this site/,
+  ],
   [{ data: { state: 'busy' }, error: null }, /Too many tries/],
 ])('a game UID that does not get in: %j', async (answer, message) => {
   invoke.mockResolvedValue(answer);

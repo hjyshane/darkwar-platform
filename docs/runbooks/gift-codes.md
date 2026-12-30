@@ -283,7 +283,7 @@ Follow로 복사된 공식 코드 글이 없었다(Follow는 지난 글을 복�
   (`last_error`: "the Gift Center refused this VN-store key"). 글로벌 키는 0357 규칙 그대로(하루 안에 저장한 키가 10006이면 Sender 정지).
   처음 VN 키로 코드 하나를 보내 보고 `gift_code_claims.result`를 볼 것.
 - `gift_player_keys.store`('global'|'vn'). `set_gift_player_keys(uids, uuids, stores)`, `save_my_gift_key(uid, uuid, store)` — store를 안 주면 global.
-- 화면: QR 위에 **"Account from the VN store"** 체크. 간부 표 Key 열에 `saved (VN)`, 내 계정에 `· VN`.
+- 화면: QR 버튼 아래 접힌 칸의 **"Account from the VN store"** 체크(2026-12-30부터. VN 계정이 글로벌 QR을 스캔하면 저절로 넘어가므로 안 될 때만 쓴다). 간부 표 Key 열에 `saved (VN)`, 내 계정에 `· VN`.
 
 ## 0362: 선택한 사람 전체에 Auto / Leave out
 

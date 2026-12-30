@@ -8,7 +8,9 @@
 //            (a magic-link token hash, never sent anywhere) goes back to the
 //            browser, which trades it for a session;
 //   add    - the same wait for somebody already signed in (0458): the scanned
-//            character joins their account, and nobody is signed in.
+//            character joins their account, and nobody is signed in;
+//   verify - the same wait for an account with no place yet (0466), one made with
+//            an email: the scanned character gives it the place a sign-up would.
 
 import { type Store, pollQrLogin, requestQrToken } from './store.ts';
 
@@ -85,6 +87,11 @@ export type Answer =
   /** Joined to the account that asked; `already` when it was there before. */
   | { state: 'added'; name: string; already: boolean }
   | { state: 'not_added'; why: 'not_on_roster' | 'not_member' }
+  /** The account that asked has its place, by this scan or from before it. */
+  | { state: 'verified' }
+  /** An officer took this account's access away, or that of the account that had
+   * this character: a scan does not give it back. */
+  | { state: 'removed' }
   | { state: 'failed'; problem: string };
 
 function problem(e: unknown): string {
@@ -115,12 +122,13 @@ export async function start(store: Store, deps: Deps, source: string | null): Pr
   return { state: 'started', token, store };
 }
 
-/** `addTo` is the account a scanned character joins, as index.ts verified it;
- * without one the scan signs in. */
+/** `account` is who asked, as index.ts verified it: the scanned character joins it
+ * (`add`) or gives it its place (`verify`). Without one the scan signs in. */
 export async function poll(
   token: string,
   deps: Deps,
-  addTo: string | null = null,
+  account: string | null = null,
+  purpose: 'add' | 'verify' = 'add',
 ): Promise<Answer> {
   const ticket = await deps.rpc('game_login_ticket', { p_token: token });
   if (ticket.error) return { state: 'failed', problem: ticket.error.message };
@@ -153,9 +161,40 @@ export async function poll(
         : { state: 'failed', problem: 'the store answered something this page cannot read' };
     }
     case 'linked':
-      return addTo === null
-        ? signIn(token, store, answer, deps)
-        : addCharacter(token, addTo, answer, deps);
+      if (account === null) return signIn(token, store, answer, deps);
+      return purpose === 'verify'
+        ? verifyAccount(token, account, answer, deps)
+        : addCharacter(token, account, answer, deps);
+  }
+}
+
+async function verifyAccount(
+  token: string,
+  userId: string,
+  scan: { uid: number; key: string; name: string; server: number | null },
+  deps: Deps,
+): Promise<Answer> {
+  const verified = await deps.rpc('game_login_verify', {
+    p_token: token,
+    p_game_uid: scan.uid,
+    p_key: scan.key,
+    p_user_id: userId,
+    p_server: scan.server,
+    p_name: scan.name,
+  });
+  if (verified.error) return { state: 'failed', problem: verified.error.message };
+  switch (verified.data) {
+    case 'verified':
+    case 'placed':
+      return { state: 'verified' };
+    case 'removed':
+      return { state: 'removed' };
+    case 'taken':
+      return { state: 'taken' };
+    case 'other_server':
+      return { state: 'other_server' };
+    default:
+      return { state: 'expired' };
   }
 }
 
@@ -211,6 +250,8 @@ async function signIn(
       return { state: 'taken' };
     case 'other_server':
       return { state: 'other_server' };
+    case 'removed':
+      return { state: 'removed' };
     case 'existing': {
       if (typeof row.user_id !== 'string') return { state: 'expired' };
       try {
