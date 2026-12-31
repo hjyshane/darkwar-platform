@@ -42,6 +42,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  window.location.hash = '';
 });
 
 describe('GiftKeyQr', () => {
@@ -179,6 +180,45 @@ describe('GiftKeyQr', () => {
     expect(
       screen.getByText('Could not get a QR from the store: the store did not send a login code'),
     ).toBeTruthy();
+  });
+
+  it('back from the game with no login, offers the game again and a fresh start', async () => {
+    vi.stubGlobal('fetch', store([]));
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    window.location.hash = `#/login?qr=${SAMPLE_QR}&qrstore=global`;
+    render(<GiftKeyQr onScanned={vi.fn()} />);
+
+    expect(screen.getByText('Waiting for Dark War to log in…')).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Open in Dark War on this phone' });
+    expect(link.getAttribute('href')).toContain(`token=${SAMPLE_QR}`);
+    expect(screen.getByRole('button', { name: 'Start over' })).toBeTruthy();
+  });
+
+  it('starts a stuck VN login over at the global store', async () => {
+    // A global account that had ticked the VN box: the VN store never answers.
+    const fetcher = store([]);
+    vi.stubGlobal('fetch', fetcher);
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    window.location.hash = `#/login?qr=${SAMPLE_QR}&qrstore=vn`;
+    const { container } = render(<GiftKeyQr onScanned={vi.fn()} />);
+
+    // Opening the game again would open the same VN login.
+    const link = () => screen.queryByRole('link', { name: 'Open in Dark War on this phone' });
+    expect(link()).toBeNull();
+    expect(screen.getByText(/waiting on the VN store/)).toBeTruthy();
+    await wait(POLL_MS);
+    expect(fetcher.mock.calls.at(-1)?.[0]).toContain('store-vn');
+
+    fetcher.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    await wait(0); // the new QR arrives before the asking starts
+    await wait(POLL_MS);
+    expect(container.querySelector('img')).not.toBeNull();
+    expect(link()).not.toBeNull();
+    expect(fetcher.mock.calls.length).toBeGreaterThan(1);
+    expect(
+      fetcher.mock.calls.every(([url]) => url.startsWith('https://pay.darkwar-survival.com/')),
+    ).toBe(true);
   });
 
   it('stops asking the store once the QR is closed', async () => {

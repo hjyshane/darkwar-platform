@@ -68,7 +68,7 @@ describe('GameSignIn', () => {
     // The sign-in form's box is the one that counts: no second box here.
     expect(screen.queryByRole('checkbox', { name: /Stay signed in/ })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show the login QR' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in with the game' }));
     await wait(0);
     expect(container.querySelector('img')).not.toBeNull();
 
@@ -95,7 +95,7 @@ describe('GameSignIn', () => {
     const onSignedIn = vi.fn();
     render(<GameSignIn onSignedIn={onSignedIn} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show the login QR' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in with the game' }));
     await wait(0);
     await wait(POLL_MS);
     expect(screen.getByText(/already linked to an account/)).toBeTruthy();

@@ -228,10 +228,10 @@ Deno.serve(async (req) => {
   if (body?.action === 'poll' && isUuid(body.token)) {
     return json(200, await poll(body.token.toLowerCase(), deps));
   }
-  if (body?.action === 'add' && isUuid(body.token)) {
+  if ((body?.action === 'add' || body?.action === 'verify') && isUuid(body.token)) {
     const caller = await signedIn();
     if (caller === null) return json(200, { state: 'failed', problem: 'sign in first' });
-    return json(200, await poll(body.token.toLowerCase(), deps, caller.id));
+    return json(200, await poll(body.token.toLowerCase(), deps, caller.id, body.action));
   }
   if (body?.action === 'password') {
     const source = await callerHash(req, key);

@@ -25,6 +25,10 @@ export type GameAnswer =
   /** Answers to 'add' (features/account/addSource.ts), never to 'poll'. */
   | { state: 'added'; name: string; already: boolean }
   | { state: 'not_added'; why: 'not_on_roster' | 'not_member' }
+  /** An answer to 'verify' (verifySource.ts), never to 'poll'. */
+  | { state: 'verified' }
+  /** An officer removed the account that had this character (0466). */
+  | { state: 'removed' }
   | { state: 'failed'; problem: string };
 
 export interface GameSignedIn {
@@ -51,6 +55,7 @@ export function readGameAnswer(answer: GameAnswer, t: Translate): SourcePoll<Gam
     case 'expired':
     case 'added':
     case 'not_added':
+    case 'verified':
       return { state: 'refused' };
     case 'taken':
       return {
@@ -66,6 +71,11 @@ export function readGameAnswer(answer: GameAnswer, t: Translate): SourcePoll<Gam
           'New accounts are for players of server {server}, and this character is not on it. In one of our alliances? Ask an officer for a join code.',
           { server: COMMUNITY_SERVER },
         ),
+      };
+    case 'removed':
+      return {
+        state: 'stopped',
+        message: t("An officer ended this account's access. Ask an officer for a join code."),
       };
     case 'signed_in':
       return { state: 'done', value: { tokenHash: answer.tokenHash, created: answer.created } };
