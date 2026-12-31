@@ -53,8 +53,6 @@ export const it: Catalog = {
   Light: 'Chiaro',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     'Collega il tuo account al tuo personaggio su {account} per vedere qui la tua posizione e la tua squadra Black Gold.',
-  'Link your account to your character on {account}.':
-    'Collega il tuo account al tuo personaggio in {account}.',
   'Link your character to see your team.': 'Collega il tuo personaggio per vedere la tua squadra.',
   'Loading…': 'Caricamento…',
   Map: 'Mappa',

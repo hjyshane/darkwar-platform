@@ -137,6 +137,15 @@ describe('HomePage for a community account', () => {
     expect(screen.queryByText(/Black Gold/)).toBeNull();
     expect(new Set(mock.askedOurs)).toEqual(new Set([false]));
   });
+
+  it('does not ask one without a character to link one', () => {
+    mock.role = 'community';
+    mock.playerId = null;
+    show();
+    expect(screen.getByRole('heading', { name: 'Home' })).toBeTruthy();
+    expect(screen.queryByText(/No character linked/)).toBeNull();
+    expect(screen.queryByText(/Link your account/)).toBeNull();
+  });
 });
 
 describe('HomePage', () => {

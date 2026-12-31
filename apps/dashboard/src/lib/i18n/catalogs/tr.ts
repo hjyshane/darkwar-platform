@@ -53,8 +53,6 @@ export const tr: Catalog = {
   Light: 'Açık',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     'Konumunu ve Black Gold takımını burada görmek için {account} sayfasında hesabını karakterine bağla.',
-  'Link your account to your character on {account}.':
-    'Hesabını {account} sayfasında karakterine bağla.',
   'Link your character to see your team.': 'Takımını görmek için karakterini bağla.',
   'Loading…': 'Yükleniyor…',
   Map: 'Harita',

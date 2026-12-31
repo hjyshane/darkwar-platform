@@ -46,18 +46,18 @@ export function HomePage() {
         <h2 id="home-heading">{me.data?.name ?? t('Home')}</h2>
         {me.data ? (
           <span className="home-server">{t('Server {server}', { server: me.data.serverId })}</span>
-        ) : playerId === null ? (
+        ) : playerId === null && !isCommunity ? (
           <span className="subtle">{t('No character linked')}</span>
         ) : null}
       </header>
-      {playerId === null && (
+      {/* Never asked of a community account: it links no character (owner,
+          2026-12-31). */}
+      {playerId === null && !isCommunity && (
         <p className="empty">
           {rich(
-            isCommunity
-              ? t('Link your account to your character on {account}.')
-              : t(
-                  'Link your account to your character on {account} to see your tile and your Black Gold team here.',
-                ),
+            t(
+              'Link your account to your character on {account} to see your tile and your Black Gold team here.',
+            ),
             { account: <a href="#/account">{t('My account')}</a> },
           )}
         </p>

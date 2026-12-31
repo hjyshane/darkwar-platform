@@ -258,7 +258,13 @@ export function AccountPage() {
   // `#/account/sign-in` where the notice of a new sign-in leads (0449).
   const [picked, setTab] = useState<Tab>(() => accountTabFromHash(window.location.hash) ?? 'posts');
   const isCommunity = isCommunityRole(session?.role);
-  const tabs = isCommunity ? TABS.filter(([id]) => COMMUNITY_TABS.includes(id)) : TABS;
+  // A community account is never asked to link a character (owner, 2026-12-31).
+  // One the game made has its own; one made with a code has none, and is not
+  // shown the parts that only work with one.
+  const withCharacter = !isCommunity || session?.playerId != null;
+  const tabs = isCommunity
+    ? TABS.filter(([id]) => COMMUNITY_TABS.includes(id) && (withCharacter || id !== 'player'))
+    : TABS;
   const tab = tabs.some(([id]) => id === picked) ? picked : 'account';
   // Each time such a section's link is followed: the first load, or later while
   // this page is already open (when the tab may not even change).
@@ -429,10 +435,12 @@ export function AccountPage() {
               </section>
             )}
 
-            <section aria-labelledby="game-sign-in-heading">
-              <h2 id="game-sign-in-heading">{t('Sign in with the game')}</h2>
-              <GameSignInSetting />
-            </section>
+            {withCharacter && (
+              <section aria-labelledby="game-sign-in-heading">
+                <h2 id="game-sign-in-heading">{t('Sign in with the game')}</h2>
+                <GameSignInSetting />
+              </section>
+            )}
 
             {/* This device's own alerts, for members Discord does not reach (0418). */}
             <PushAlertSetting />
@@ -449,14 +457,16 @@ export function AccountPage() {
             {/* Optional, and yours alone: lets gift codes be sent to your own
                 character. The key is a login token, so the form says so and the
                 database accepts only a character linked to this account. */}
-            <section aria-labelledby="gift-key-heading">
-              <h2 id="gift-key-heading">{t('Gift Center key')}</h2>
-              <GiftKeyForm />
-            </section>
+            {withCharacter && (
+              <section aria-labelledby="gift-key-heading">
+                <h2 id="gift-key-heading">{t('Gift Center key')}</h2>
+                <GiftKeyForm />
+              </section>
+            )}
 
             {/* Off until you tick a character: the store's daily reward pages,
                 read with the key above (0372, 0373). */}
-            <SiteDailySetting />
+            {withCharacter && <SiteDailySetting />}
 
             {/* LEAVING IS LAST AND UNDER A RULE, because it is the only thing
                 on this page that cannot be undone by clicking again. The form

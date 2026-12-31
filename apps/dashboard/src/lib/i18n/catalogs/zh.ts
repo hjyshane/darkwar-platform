@@ -53,7 +53,6 @@ export const zh: Catalog = {
   Light: '浅色',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     '在 {account} 上将账号与角色关联，即可在此查看你的地块和 Black Gold 队伍。',
-  'Link your account to your character on {account}.': '请在{account}中将账号与你的角色关联。',
   'Link your character to see your team.': '关联角色后即可查看你的队伍。',
   'Loading…': '加载中…',
   Map: '地图',

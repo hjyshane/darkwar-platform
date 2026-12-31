@@ -54,8 +54,6 @@ export const vi: Catalog = {
   Light: 'Sáng',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     'Liên kết tài khoản với nhân vật của bạn tại {account} để xem ô của bạn và đội Black Gold tại đây.',
-  'Link your account to your character on {account}.':
-    'Liên kết tài khoản với nhân vật của bạn trong {account}.',
   'Link your character to see your team.': 'Liên kết nhân vật để xem đội của bạn.',
   'Loading…': 'Đang tải…',
   Map: 'Bản đồ',

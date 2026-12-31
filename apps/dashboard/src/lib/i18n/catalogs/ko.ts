@@ -54,7 +54,6 @@ export const ko: Catalog = {
   Light: '라이트',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     '{account}에서 계정을 캐릭터와 연결하면 여기서 내 타일과 Black Gold 팀을 볼 수 있어요.',
-  'Link your account to your character on {account}.': '{account}에서 계정과 캐릭터를 연결하세요.',
   'Link your character to see your team.': '캐릭터를 연결하면 팀을 볼 수 있어요.',
   'Loading…': '불러오는 중…',
   Map: '지도',
