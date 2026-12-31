@@ -202,6 +202,8 @@
 
 /* Upgrade planner. Leave the other calculator routes' field layout intact. */
 .calc-screen {
+  /* The sidebar can change the space available without a viewport resize. */
+  container: upgrade / inline-size;
   gap: var(--space-4);
   min-width: 0;
 }
@@ -226,10 +228,12 @@
 }
 .calc-layout {
   gap: var(--space-4);
-  grid-template-columns: minmax(17rem, 23rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 .calc-inputs {
-  align-items: start;
+  /* Override the sign-in form's 22rem limit before splitting this grid. */
+  max-width: none;
+  width: 100%;
   background: none;
   border: 0;
   gap: var(--space-4);
@@ -243,6 +247,7 @@
   padding: var(--space-4);
 }
 .calc-inputs .calc-card {
+  align-content: start;
   display: grid;
   gap: var(--space-3);
   grid-template-columns: minmax(0, 1fr);
@@ -250,8 +255,17 @@
 .calc-inputs .field {
   min-width: 0;
 }
-.calc-inputs .calc-pair > :only-child {
-  grid-column: 1 / -1;
+.calc-inputs .field > label {
+  font-size: var(--text-xs);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.calc-inputs .calc-pair {
+  align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+}
+.calc-inputs .calc-pair input {
+  padding-inline: var(--space-2);
 }
 .calc-screen .field > .select > .select-trigger {
   min-width: 0;
@@ -461,24 +475,26 @@
   flex: 1 1 16rem;
   margin: 0;
 }
-@media (max-width: 1150px) {
-  .calc-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* At intermediate widths the subject and levels share one row. Bonuses,
+ * including the optional prerequisites, get the next row to themselves. */
+@container upgrade (min-width: 39rem) {
   .calc-inputs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .calc-inputs > :first-child {
-    grid-row: span 2;
+  /* No half-empty row when the form has one card or three. */
+  .calc-inputs > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
-@media (max-width: 640px) {
+@container upgrade (min-width: 59rem) {
+  .calc-layout {
+    grid-template-columns: 23rem minmax(0, 1fr);
+  }
   .calc-inputs {
     grid-template-columns: minmax(0, 1fr);
   }
-  .calc-inputs > :first-child {
-    grid-row: auto;
-  }
+}
+@container upgrade (width < 39rem) {
   .calc-card {
     padding: var(--space-3);
   }
@@ -496,6 +512,7 @@
     align-items: center;
     gap: var(--space-3);
   }
+  .calc-inputs input[type="number"],
   .calc-figures input {
     font-size: var(--text-base);
   }

@@ -673,7 +673,7 @@ export const ko: Catalog = {
   'First control': '첫 장악',
   'First page': '첫 페이지',
   "For one account's own levels and stock, open the {planner}.":
-    '계정 하나의 레벨과 재고는 {planner}에서 확인하세요.',
+    '계정별 레벨과 보유량은 {planner}에서 확인하세요.',
   Formation: '포메이션',
   'Formation {number}': '포메이션 {number}',
   Friday: '금요일',
@@ -770,7 +770,7 @@ export const ko: Catalog = {
   'Includes {count} breakthroughs (levels {levels}).': '돌파 {count}회 포함 (레벨 {levels}).',
   'Includes {count} needed first, each from nothing.': '선행 조건 {count}개 포함, 각각 0부터 계산.',
   'Includes {count} needed first, each from where {stands} already had it. Set a level you have raised past that in the table.':
-    '선행 조건 {count}개 포함, 각각 {stands}의 현재 레벨부터 계산. 그보다 더 올린 레벨은 표에서 설정하세요.',
+    '{stands}에 필요한 수준을 기준으로 선행 조건 {count}개의 비용을 더했어요. 이미 더 올린 항목은 아래 표에서 조정하세요.',
   'Including notices whose window has passed': '기간이 지난 공지 포함',
   'Indent — makes a sub-bullet': '들여쓰기 — 하위 글머리 기호 만들기',
   Influence: '영향력',
@@ -1136,7 +1136,7 @@ export const ko: Catalog = {
   'Nothing more is needed first at the levels you set.':
     '설정한 레벨에서는 추가로 필요한 선행 조건이 없어요.',
   'Nothing more is needed first: {stands} already asked for it all.':
-    '추가 선행 조건 없음: {stands}이(가) 이미 모두 요청했어요.',
+    '{stands}에서 이미 선행 조건을 모두 충족했어요.',
   'Nothing on the calendar for this day.': '이날은 캘린더에 일정이 없어요.',
   'Nothing posted yet.': '아직 올라온 글이 없어요.',
   'Nothing put down: {why}.': '놓지 못함: {why}.',
@@ -1679,12 +1679,12 @@ export const ko: Catalog = {
   'The newest roster capture stopped before the end; a member missing from the list may not have been scrolled to.':
     '최신 명단 수집이 끝까지 가지 못했어요. 목록에 없는 멤버는 스크롤이 닿지 않았을 수 있어요.',
   'The other buildings this range asks for, priced with it.':
-    '이 범위에 필요한 다른 건물도 함께 가격을 매겼어요.',
+    '목표 레벨에 필요한 선행 건물 비용도 합산해요.',
   'The plan map. Open the plan.': '계획 지도. 계획을 여세요.',
   'The rank axis is inverted, so climbing is a line going UP. {scope}':
     '순위 축이 뒤집혀 있어서, 순위 상승은 위로 올라가는 선이에요. {scope}',
   'The research and buildings this range asks for, priced with it.':
-    '이 범위에 필요한 연구와 건물도 함께 가격을 매겼어요.',
+    '선행 연구와 건물 비용도 합산해요.',
   'The server lists these ids, but the game client has no name for them, so nobody can say what they are. They are kept off the calendar and out of the figures above.':
     '서버 목록에 이 ID들이 있지만 게임 클라이언트에 이름이 없어서 무엇인지 알 수 없어요. 캘린더와 위 수치에서 제외돼요.',
   "The server lists this id, but the game client's event table has no entry for it — so there is no name, description or rules to show, and the game itself does not show it either. It is kept off the calendar until someone names it.":
