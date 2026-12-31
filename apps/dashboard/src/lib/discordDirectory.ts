@@ -209,10 +209,15 @@ export function useDirectoryAutoRefresh(directory: DiscordDirectory | undefined)
 export function useCreateDiscordWebhook() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ name, discordChannel }: { name: string; discordChannel: string }) => {
+    mutationFn: async ({
+      name,
+      discordChannel,
+      language,
+    }: { name: string; discordChannel: string; language?: string }) => {
       const { data, error } = await supabase.rpc('create_discord_webhook', {
         p_channel: name,
         p_discord_channel: discordChannel,
+        ...(language === undefined ? {} : { p_language: language }),
       });
       if (error) throw new Error(error.message);
       return data as string;

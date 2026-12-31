@@ -4529,4 +4529,24 @@ export const zh: Catalog = {
   'Gift Center key refused': 'Gift Center 密钥被拒绝',
   'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
     '{names} 的兑换码正在等待：密钥保存后不久就被 Gift Center 拒绝。请用二维码重新连接，不要粘贴链接。',
+  // Discord channels by language (0468).
+  'Language channels': '语言频道',
+  'Pick one channel per language. Every member alert is also posted there in that language, and the English messages stay where they are. Only the English message mentions anybody. Officer and system alerts stay in English only, and text officers write is posted as written.':
+    '为每种语言选择一个频道。所有面向成员的提醒也会以该语言发到那里，英文消息仍发到原来的频道。只有英文消息会提及他人。官员提醒和系统提醒只发英文，官员撰写的文字按原文发布。',
+  'Search languages': '搜索语言',
+  languages: '种语言',
+  'Every language': '所有语言',
+  'Remove {channel}? Alerts stop being posted in {language}, and its webhook URL cannot be read back.':
+    '要移除 {channel} 吗？将不再以 {language} 发布提醒，且其 webhook URL 无法再次读取。',
+  'Switch this channel on first.': '请先启用此频道。',
+  'Every language has a channel.': '每种语言都已有频道。',
+  'That name or language already has a channel.': '该名称或语言已有频道。',
+  'Pick a language…': '选择语言…',
+  'Its Discord channel': '对应的 Discord 频道',
+  'Its webhook URL': '对应的 webhook URL',
+  'Its name here': '在此处的名称',
+  'Add the language': '添加语言',
+  'Preview language': '预览语言',
+  'Wording you typed here is posted as written in every language.':
+    '在此输入的文字会以原文发布到所有语言。',
 };

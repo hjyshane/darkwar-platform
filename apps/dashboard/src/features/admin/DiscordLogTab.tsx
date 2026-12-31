@@ -10,6 +10,7 @@ import {
   type LogFilter,
   type LogStatus,
   NO_LOG_FILTER,
+  languageName,
   logRows,
   logStatus,
   useOutbox,
@@ -43,6 +44,7 @@ export function DiscordLogTab() {
   const shown = logRows(rows, filter, sort);
   const events = [...new Set(rows.map((row) => row.event))].sort();
   const channels = [...new Set(rows.map((row) => row.channel))].sort();
+  const languages = [...new Set(rows.map((row) => row.language ?? 'en'))].sort();
   const onSort = (key: string, additive: boolean) => setSort(nextSortKeys(sort, key, additive));
   const statusLabel: Record<LogStatus, string> = {
     sent: t('Sent'),
@@ -53,7 +55,12 @@ export function DiscordLogTab() {
   return (
     <>
       <TableSearch
-        filtered={filter.event !== '' || filter.channel !== '' || filter.status !== ''}
+        filtered={
+          filter.event !== '' ||
+          filter.channel !== '' ||
+          filter.language !== '' ||
+          filter.status !== ''
+        }
         label={t('Search the log')}
         onChange={(query) => setFilter({ ...filter, query })}
         shown={shown.length}
@@ -96,6 +103,18 @@ export function DiscordLogTab() {
             </option>
           ))}
         </Select>
+        <Select
+          aria-label={t('Language')}
+          onChange={(language) => setFilter({ ...filter, language })}
+          value={filter.language}
+        >
+          <option value="">{t('Every language')}</option>
+          {languages.map((language) => (
+            <option key={language} value={language}>
+              {languageName(language)}
+            </option>
+          ))}
+        </Select>
       </TableSearch>
       <div className="table-wrap">
         <table>
@@ -103,6 +122,9 @@ export function DiscordLogTab() {
             <tr>
               <SortableTh className="label" onSort={onSort} sort={sort} sortKey="title">
                 {t('Message')}
+              </SortableTh>
+              <SortableTh className="label" onSort={onSort} sort={sort} sortKey="language">
+                {t('Language')}
               </SortableTh>
               <SortableTh onSort={onSort} sort={sort} sortKey="created_at">
                 {t('Queued')}
@@ -127,6 +149,7 @@ export function DiscordLogTab() {
                     {eventLabel(t, row.event)} → {row.channel}
                   </div>
                 </td>
+                <td className="label">{languageName(row.language)}</td>
                 <td>
                   <FreshnessBadge capturedAt={row.created_at} />
                 </td>

@@ -17,6 +17,7 @@ const mock = vi.hoisted(() => ({
   deliveries: {} as Record<string, unknown[]> | undefined,
   deliveriesError: null as Error | null,
   channels: [] as string[],
+  languages: [] as string[],
   routing: null as unknown,
   picks: [] as unknown[],
   hidden: [] as unknown[],
@@ -41,7 +42,10 @@ vi.mock('../../lib/permissions', async (original) => ({
     },
   }),
 }));
-vi.mock('../../lib/channels', () => ({ useChannelNames: () => ({ data: mock.channels }) }));
+vi.mock('../../lib/channels', () => ({
+  useChannelNames: () => ({ data: mock.channels }),
+  useLanguageChannels: () => ({ data: mock.languages }),
+}));
 vi.mock('../../lib/useMyAlliances', () => ({
   useActiveAlliance: () => ({ active: null, alliances: [], switchTo: () => undefined }),
 }));
@@ -101,6 +105,7 @@ function board(patch: Partial<AlarmBoard>): AlarmBoard {
     closeReminders: [720, 60, 5],
     alarmOnOpen: true,
     messageTemplate: null,
+    messageTranslations: {},
     activityId: null,
     activityStage: 'main',
     sortOrder: 10,
@@ -164,6 +169,7 @@ beforeEach(() => {
   mock.boardsError = null;
   mock.deliveries = { [entry.id]: [sent(entry)] };
   mock.deliveriesError = null;
+  mock.languages = [];
   mock.channels = ['general'];
   mock.routing = { enabled: true, channel: 'general' };
   mock.picks = [];
@@ -300,6 +306,32 @@ describe('AlarmsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Stop watching' }));
     expect(screen.getByRole('button', { name: 'Yes, stop watching' })).toBeTruthy();
     expect(mock.calls).toEqual([]);
+  });
+
+  test('a board has a message box per language channel, saved with the board (0467)', async () => {
+    mock.role = 'officer';
+    mock.languages = ['ko'];
+    mock.boards = [board({ messageTemplate: 'Vote now', messageTranslations: { fr: 'Votez' } })];
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit: Zombie Siege' }));
+    // French has no channel now, but what was written for it is not hidden.
+    expect((screen.getByLabelText('Français') as HTMLTextAreaElement).value).toBe('Votez');
+    expect(screen.queryByLabelText('Deutsch')).toBeNull();
+    fireEvent.change(screen.getByLabelText('한국어'), { target: { value: '투표하세요' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mock.calls).toEqual(['save-board']));
+    expect(mock.inputs['save-board']?.[0]).toMatchObject({
+      messageTemplate: 'Vote now',
+      messageTranslations: { fr: 'Votez', ko: '투표하세요' },
+    });
+  });
+
+  test('without a language channel, no such box', () => {
+    mock.role = 'officer';
+    mock.boards = [board({})];
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit: Zombie Siege' }));
+    expect(screen.queryByText('The message in other languages')).toBeNull();
   });
 
   test('"use for every board" sets only the ping on the other boards, in one call', async () => {

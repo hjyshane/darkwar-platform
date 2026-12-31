@@ -28,6 +28,7 @@ const row = (id: number, over: Record<string, unknown>) => ({
   notification_id: id,
   event: 'departures',
   channel: 'reports',
+  language: null,
   title: `Message ${id}`,
   created_at: `2026-12-2${id}T10:00:00Z`,
   delivered_at: `2026-12-2${id}T10:01:00Z`,
@@ -91,6 +92,19 @@ describe('the Log tab', () => {
     fireEvent.click(screen.getByLabelText('Channel'));
     fireEvent.click(screen.getByRole('option', { name: 'Every channel' }));
     fireEvent.change(screen.getByPlaceholderText('Search the log'), { target: { value: '404' } });
+    expect(titles()).toEqual(['Message 2']);
+  });
+
+  it('says each copy’s language, and filters by it (0468)', async () => {
+    mock.outbox = [row(1, {}), row(2, { language: 'ko', channel: 'alerts-ko' })];
+    draw();
+    await screen.findByText('Message 1');
+    expect(screen.getAllByRole('row')[1]?.textContent).toContain('한국어');
+    fireEvent.click(screen.getByLabelText('Language'));
+    fireEvent.click(screen.getByRole('option', { name: 'English' }));
+    expect(titles()).toEqual(['Message 1']);
+    fireEvent.click(screen.getByLabelText('Language'));
+    fireEvent.click(screen.getByRole('option', { name: '한국어' }));
     expect(titles()).toEqual(['Message 2']);
   });
 

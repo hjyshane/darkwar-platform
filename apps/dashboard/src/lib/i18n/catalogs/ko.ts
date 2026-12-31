@@ -4631,4 +4631,24 @@ export const ko: Catalog = {
   'Gift Center key refused': 'Gift Center 키가 거절됐어요',
   'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
     '{names}의 기프트 코드가 대기 중이에요. 저장한 지 얼마 안 된 키를 Gift Center가 거절했어요. 링크를 붙여 넣지 말고 QR로 다시 연결하세요.',
+  // Discord channels by language (0468).
+  'Language channels': '언어별 채널',
+  'Pick one channel per language. Every member alert is also posted there in that language, and the English messages stay where they are. Only the English message mentions anybody. Officer and system alerts stay in English only, and text officers write is posted as written.':
+    '언어마다 채널을 하나씩 고르세요. 모든 멤버 알림이 그 채널에 그 언어로도 올라가고, 영어 메시지는 지금 채널에 그대로 올라가요. 멘션은 영어 메시지에만 붙어요. 운영진 알림과 시스템 알림은 영어로만 나가고, 운영진이 직접 쓴 글은 쓴 그대로 올라가요.',
+  'Search languages': '언어 검색',
+  languages: '개 언어',
+  'Every language': '모든 언어',
+  'Remove {channel}? Alerts stop being posted in {language}, and its webhook URL cannot be read back.':
+    '{channel}을(를) 삭제할까요? {language} 알림이 더 이상 올라가지 않고, 웹훅 URL은 다시 볼 수 없어요.',
+  'Switch this channel on first.': '먼저 이 채널을 켜세요.',
+  'Every language has a channel.': '모든 언어에 채널이 있어요.',
+  'That name or language already has a channel.': '그 이름이나 언어에는 이미 채널이 있어요.',
+  'Pick a language…': '언어 선택…',
+  'Its Discord channel': '이 언어의 디스코드 채널',
+  'Its webhook URL': '이 언어의 웹훅 URL',
+  'Its name here': '여기서 쓸 이름',
+  'Add the language': '언어 추가',
+  'Preview language': '미리보기 언어',
+  'Wording you typed here is posted as written in every language.':
+    '여기에 입력한 문구는 모든 언어에 쓴 그대로 올라가요.',
 };

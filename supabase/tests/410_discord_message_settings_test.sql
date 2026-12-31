@@ -303,7 +303,7 @@ reset role;
 select is(
   (select vars from public.notification_outbox where idempotency_key = 'rank_period:2026-06-08:7'),
   jsonb_build_object('period', '2026-06-08 → 2026-06-15', 'version', '7',
-                     'tiers', 'R2 1  R3 1', 'changes', '· Ann: R2 → R3'),
+                     'tiers', 'R2 1  R3 1', 'ungraded', '', 'changes', '· Ann: R2 → R3'),
   'the hand-sent row carries the values, formatted as the collector formats them');
 select is(
   (select public.discord_payload(o) -> 'embeds' -> 0 ->> 'title'

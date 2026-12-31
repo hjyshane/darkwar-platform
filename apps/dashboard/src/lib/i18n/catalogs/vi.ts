@@ -4660,4 +4660,24 @@ export const vi: Catalog = {
   'Gift Center key refused': 'Khóa Gift Center bị từ chối',
   'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
     'Mã quà tặng cho {names} đang chờ: Gift Center đã từ chối khóa ngay sau khi lưu. Hãy liên kết lại bằng mã QR, đừng dán liên kết.',
+  // Discord channels by language (0468).
+  'Language channels': 'Kênh theo ngôn ngữ',
+  'Pick one channel per language. Every member alert is also posted there in that language, and the English messages stay where they are. Only the English message mentions anybody. Officer and system alerts stay in English only, and text officers write is posted as written.':
+    'Chọn một kênh cho mỗi ngôn ngữ. Mọi thông báo cho thành viên cũng được đăng ở đó bằng ngôn ngữ ấy, còn tin nhắn tiếng Anh vẫn ở chỗ cũ. Chỉ tin nhắn tiếng Anh nhắc đến người khác. Cảnh báo cho sĩ quan và hệ thống chỉ có tiếng Anh, còn văn bản do sĩ quan viết được đăng nguyên văn.',
+  'Search languages': 'Tìm ngôn ngữ',
+  languages: 'ngôn ngữ',
+  'Every language': 'Mọi ngôn ngữ',
+  'Remove {channel}? Alerts stop being posted in {language}, and its webhook URL cannot be read back.':
+    'Xóa {channel}? Thông báo sẽ không còn được đăng bằng {language}, và không thể đọc lại URL webhook của kênh.',
+  'Switch this channel on first.': 'Hãy bật kênh này trước.',
+  'Every language has a channel.': 'Mọi ngôn ngữ đều đã có kênh.',
+  'That name or language already has a channel.': 'Tên hoặc ngôn ngữ này đã có kênh.',
+  'Pick a language…': 'Chọn ngôn ngữ…',
+  'Its Discord channel': 'Kênh Discord của ngôn ngữ này',
+  'Its webhook URL': 'URL webhook của ngôn ngữ này',
+  'Its name here': 'Tên ở đây',
+  'Add the language': 'Thêm ngôn ngữ',
+  'Preview language': 'Ngôn ngữ xem trước',
+  'Wording you typed here is posted as written in every language.':
+    'Nội dung bạn nhập ở đây được đăng nguyên văn trong mọi ngôn ngữ.',
 };

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { DiscordDirectoryNotice, DiscordRoleSelect } from '../../components/DiscordDirectory';
 import { FreshnessBadge } from '../../components/FreshnessBadge';
 import { Select } from '../../components/ui/Select';
+import { useLanguageChannels } from '../../lib/channels';
 import {
   type DiscordDirectory,
   channelName,
@@ -10,7 +11,7 @@ import {
   useDirectoryAutoRefresh,
   useDiscordDirectory,
 } from '../../lib/discordDirectory';
-import { useT } from '../../lib/i18n';
+import { LANGUAGES, useT } from '../../lib/i18n';
 import type { Translate } from '../../lib/i18n/core';
 import { useTrackedServers } from '../../lib/trackedServers';
 import { replaceHash } from '../../lib/useHash';
@@ -19,6 +20,7 @@ import {
   type Channel,
   DELIVERY_EVENTS,
   FIXED_WORDING,
+  LANGUAGE_EVENTS,
   type Route,
   type Routing,
   SERVER_PICK_EVENTS,
@@ -209,7 +211,8 @@ function Delivery({
 
   // The channel list, plus the one saved if the webhook has since gone, so
   // the select can show it and be moved off it.
-  const names = channels.map((row) => row.channel);
+  // A language's channel gets every alert already (0468), so it is not a choice.
+  const names = channels.filter((row) => row.language === null).map((row) => row.channel);
   if (route.channel !== '' && !names.includes(route.channel)) names.push(route.channel);
 
   return (
@@ -405,7 +408,9 @@ function MessageEditor({
 
   const save = useSaveDiscordMessage();
   const sendTest = useSendDiscordTest();
-  const preview = useDiscordPreview(entry.event, draft);
+  const [language, setLanguage] = useState('en');
+  const languages = useLanguageChannels().data ?? [];
+  const preview = useDiscordPreview(entry.event, draft, language === 'en' ? null : language);
   const changed = !sameDraft(draft, initial);
   const label = eventLabel(t, entry.event);
 
@@ -682,6 +687,17 @@ function MessageEditor({
 
         <div className="discord-messages__preview">
           <h4>{t('Preview')}</h4>
+          {LANGUAGE_EVENTS.has(entry.event) && languages.length > 0 && (
+            <Select aria-label={t('Preview language')} onChange={setLanguage} value={language}>
+              {LANGUAGES.filter((each) => each.code === 'en' || languages.includes(each.code)).map(
+                (each) => (
+                  <option key={each.code} value={each.code}>
+                    {each.name}
+                  </option>
+                ),
+              )}
+            </Select>
+          )}
           {preview.data !== undefined && (
             <DiscordPreview payload={preview.data} roleNames={names} />
           )}
@@ -693,6 +709,8 @@ function MessageEditor({
           )}
           <p className="subtle">
             {t('A made-up example, drawn by the same code that posts the real one.')}
+            {language !== 'en' &&
+              ` ${t('Wording you typed here is posted as written in every language.')}`}
           </p>
         </div>
       </div>

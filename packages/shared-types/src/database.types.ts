@@ -7276,6 +7276,7 @@ export type Database = {
           channel: string
           created_at: string
           enabled: boolean
+          language: string | null
           last_delivered_at: string | null
           last_error: string | null
           updated_at: string
@@ -7287,6 +7288,7 @@ export type Database = {
           channel: string
           created_at?: string
           enabled?: boolean
+          language?: string | null
           last_delivered_at?: string | null
           last_error?: string | null
           updated_at?: string
@@ -7298,6 +7300,7 @@ export type Database = {
           channel?: string
           created_at?: string
           enabled?: boolean
+          language?: string | null
           last_delivered_at?: string | null
           last_error?: string | null
           updated_at?: string
@@ -7350,6 +7353,7 @@ export type Database = {
           expires_at: string | null
           idempotency_key: string
           image_url: string | null
+          language: string | null
           last_error: string | null
           notification_id: number
           ping_everyone: boolean
@@ -7376,6 +7380,7 @@ export type Database = {
           expires_at?: string | null
           idempotency_key: string
           image_url?: string | null
+          language?: string | null
           last_error?: string | null
           notification_id?: never
           ping_everyone?: boolean
@@ -7402,6 +7407,7 @@ export type Database = {
           expires_at?: string | null
           idempotency_key?: string
           image_url?: string | null
+          language?: string | null
           last_error?: string | null
           notification_id?: never
           ping_everyone?: boolean
@@ -9600,6 +9606,7 @@ export type Database = {
           kind: string
           label: string
           message_template: string | null
+          message_translations: Json | null
           ping_everyone: boolean
           ping_role_id: string | null
           ping_roster: boolean
@@ -9620,6 +9627,7 @@ export type Database = {
           kind?: string
           label: string
           message_template?: string | null
+          message_translations?: Json | null
           ping_everyone?: boolean
           ping_role_id?: string | null
           ping_roster?: boolean
@@ -9640,6 +9648,7 @@ export type Database = {
           kind?: string
           label?: string
           message_template?: string | null
+          message_translations?: Json | null
           ping_everyone?: boolean
           ping_role_id?: string | null
           ping_roster?: boolean
@@ -13187,14 +13196,17 @@ export type Database = {
         Row: {
           channel: string | null
           enabled: boolean | null
+          language: string | null
         }
         Insert: {
           channel?: string | null
           enabled?: boolean | null
+          language?: string | null
         }
         Update: {
           channel?: string | null
           enabled?: boolean | null
+          language?: string | null
         }
         Relationships: []
       }
@@ -14020,7 +14032,11 @@ export type Database = {
       }
       costs_are_valid: { Args: { p_costs: Json }; Returns: boolean }
       create_discord_webhook: {
-        Args: { p_channel: string; p_discord_channel: string }
+        Args: {
+          p_channel: string
+          p_discord_channel: string
+          p_language?: string
+        }
         Returns: string
       }
       create_gift_invite: {
@@ -14907,6 +14923,7 @@ export type Database = {
           p_body_template: string
           p_color: number
           p_event: string
+          p_language?: string
           p_mention_everyone: boolean
           p_mention_roles: string[]
           p_title_template: string
@@ -15255,6 +15272,10 @@ export type Database = {
         }[]
       }
       send_discord_message_test: { Args: { p_event: string }; Returns: string }
+      send_language_channel_test: {
+        Args: { p_language: string }
+        Returns: string
+      }
       send_message: {
         Args: {
           p_body: string

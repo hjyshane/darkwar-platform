@@ -12,6 +12,7 @@ const mock = vi.hoisted(() => ({
   routing: {} as Record<string, unknown>,
   channels: [] as Record<string, unknown>[],
   outbox: [] as Record<string, unknown>[],
+  languages: [] as { language: string }[],
   testResult: 'sent',
   alliance: 'a1',
   role: 'officer',
@@ -46,12 +47,15 @@ vi.mock('../../lib/supabase', () => {
           ? mock.channels
           : table === 'notification_outbox'
             ? mock.outbox
-            : [];
+            : table === 'notification_channel_names'
+              ? mock.languages
+              : [];
     const query = Promise.resolve({ data: rows, error: null }) as Promise<unknown> &
       Record<string, unknown>;
     query.select = () => query;
     query.order = () => query;
     query.limit = () => query;
+    query.not = () => query;
     return query;
   };
   return {
@@ -131,6 +135,7 @@ beforeEach(() => {
   mock.saved = [];
   mock.routing = {};
   mock.channels = [];
+  mock.languages = [];
   mock.outbox = [];
   mock.testResult = 'sent';
   mock.alliance = 'a1';
@@ -358,12 +363,23 @@ describe('the Messages tab, delivery', () => {
         channel: 'reports',
         webhook_url: 'https://discord.com/api/webhooks/1/x',
         enabled: true,
+        language: null,
+        last_delivered_at: null,
+        last_error: null,
+      },
+      {
+        channel: 'alerts-ko',
+        webhook_url: 'https://discord.com/api/webhooks/2/x',
+        enabled: true,
+        language: 'ko',
         last_delivered_at: null,
         last_error: null,
       },
     ];
     draw();
     fireEvent.click(await screen.findByLabelText('Channel for Notices'));
+    // A language's channel gets every alert already (0468).
+    expect(screen.queryByRole('option', { name: 'alerts-ko' })).toBeNull();
     fireEvent.click(screen.getByRole('option', { name: 'reports' }));
     await waitFor(() => expect(calls('save_alliance_setting')).toHaveLength(1));
     expect(calls('save_alliance_setting')[0]).toEqual({
@@ -420,5 +436,26 @@ describe('the tabs', () => {
     draw();
     expect(await screen.findByRole('button', { name: /^Notices/ })).toBeTruthy();
     expect(screen.queryByRole('tablist')).toBeNull();
+  });
+});
+
+describe('the preview language (0468)', () => {
+  it('is offered only for the languages that have a channel', async () => {
+    draw();
+    await screen.findByText('Preview');
+    expect(screen.queryByLabelText('Preview language')).toBeNull();
+  });
+
+  it('asks for the English message until another language is picked', async () => {
+    mock.languages = [{ language: 'ko' }];
+    draw();
+    fireEvent.click(await screen.findByLabelText('Preview language'));
+    expect(calls('preview_discord_message')[0]).not.toHaveProperty('p_language');
+    expect(screen.queryByRole('option', { name: 'Deutsch' })).toBeNull();
+    fireEvent.click(screen.getByRole('option', { name: '한국어' }));
+    await waitFor(() =>
+      expect(calls('preview_discord_message').at(-1)).toMatchObject({ p_language: 'ko' }),
+    );
+    expect(screen.getByText(/posted as written in every language/)).toBeTruthy();
   });
 });

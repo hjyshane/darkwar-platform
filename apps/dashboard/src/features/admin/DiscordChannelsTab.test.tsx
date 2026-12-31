@@ -114,6 +114,7 @@ const channel = (name: string) => ({
   channel: name,
   webhook_url: `https://discord.com/api/webhooks/1/${name}`,
   enabled: true,
+  language: null as string | null,
   last_delivered_at: null,
   last_error: null,
 });
@@ -294,6 +295,18 @@ describe('the Channels tab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mock.upsert).toHaveBeenCalled());
     await waitFor(() => expect(refreshes()).toHaveLength(2));
+  });
+
+  it('does not save a pasted webhook over a language’s channel (0468)', async () => {
+    mock.directory = { ...DIRECTORY, guild: null, channels: [], problem: 'no-webhook' };
+    mock.channels = [{ ...channel('reports'), language: 'fr' }];
+    draw();
+    fireEvent.change(await screen.findByLabelText('Webhook URL'), {
+      target: { value: 'https://discord.com/api/webhooks/2/y' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('That name or language already has a channel.')).toBeTruthy();
+    expect(mock.upsert).not.toHaveBeenCalled();
   });
 
   it('refuses a URL that is not a Discord webhook before saving anything', async () => {

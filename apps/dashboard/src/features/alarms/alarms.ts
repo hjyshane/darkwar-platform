@@ -10,6 +10,7 @@ import {
   type Delivery,
   type EntryTimesDraft,
   checkEntry,
+  cleanTranslations,
   orderSteps,
   pingRole,
   reminderDiff,
@@ -160,7 +161,7 @@ export function useAlarmBoards() {
       const { data, error } = await supabase
         .from('schedule_categories')
         .select(
-          'category, label, kind, channel, ping_role_id, ping_everyone, ping_roster, start_reminders, close_reminders, alarm_on_open, message_template, activity_id, activity_stage, sort_order',
+          'category, label, kind, channel, ping_role_id, ping_everyone, ping_roster, start_reminders, close_reminders, alarm_on_open, message_template, message_translations, activity_id, activity_stage, sort_order',
         )
         .order('sort_order')
         .order('label');
@@ -177,6 +178,8 @@ export function useAlarmBoards() {
         closeReminders: row.close_reminders,
         alarmOnOpen: row.alarm_on_open,
         messageTemplate: row.message_template,
+        // An object of strings, by the column's constraint (0467).
+        messageTranslations: (row.message_translations ?? {}) as Record<string, string>,
         activityId: row.activity_id,
         activityStage: row.activity_stage,
         sortOrder: row.sort_order,
@@ -428,6 +431,7 @@ export function useSaveBoard() {
         close_reminders: stepMinutes(draft.closeReminders),
         alarm_on_open: draft.alarmOnOpen,
         message_template: template === '' ? null : template,
+        message_translations: cleanTranslations(draft.messageTranslations),
       })
       .eq('category', draft.category);
     throwIf(error);

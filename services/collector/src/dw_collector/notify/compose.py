@@ -314,6 +314,8 @@ def rank_period_message(
             "period": f"{period_start[:10]} → {period_end[:10]}",
             "version": str(scoring_version),
             "tiers": lines[2],
+            # For the copies in other languages (0468); the reasons stay in English.
+            "ungraded": str(ungraded) if ungraded else "",
             "changes": "\n".join(changes) if moved else "Nobody changed rank.",
         },
     )

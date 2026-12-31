@@ -35,6 +35,8 @@ export function useChannelNames() {
         .from('notification_channel_names')
         .select('channel, enabled')
         .eq('enabled', true)
+        // A language's own channel (0468) gets every alert already.
+        .is('language', null)
         .order('channel');
       if (error !== null) {
         throw error;
@@ -42,6 +44,27 @@ export function useChannelNames() {
       return (data ?? []).map((row) => row.channel).filter((name): name is string => name !== null);
     },
     // Channels change when an admin adds a webhook, which is rarely.
+    staleTime: 10 * 60_000,
+  });
+}
+
+/** The languages the alliance has a Discord channel for (0468), switched on or
+ *  not: a message written for one that is off for a day is still wanted. */
+export function useLanguageChannels() {
+  return useQuery({
+    queryKey: ['notification-channel-names', 'languages'],
+    queryFn: async (): Promise<string[]> => {
+      const { data, error } = await supabase
+        .from('notification_channel_names')
+        .select('language')
+        .not('language', 'is', null);
+      if (error !== null) {
+        throw error;
+      }
+      return (data ?? [])
+        .map((row) => row.language)
+        .filter((code): code is string => code !== null);
+    },
     staleTime: 10 * 60_000,
   });
 }

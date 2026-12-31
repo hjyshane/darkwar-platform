@@ -4713,4 +4713,25 @@ export const de: Catalog = {
   'Gift Center key refused': 'Gift-Center-Schlüssel abgelehnt',
   'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
     'Geschenkcodes für {names} warten: Das Gift Center hat den Schlüssel kurz nach dem Speichern abgelehnt. Verknüpfe erneut per QR-Code, nicht mit einem eingefügten Link.',
+  // Discord channels by language (0468).
+  'Language channels': 'Kanäle nach Sprache',
+  'Pick one channel per language. Every member alert is also posted there in that language, and the English messages stay where they are. Only the English message mentions anybody. Officer and system alerts stay in English only, and text officers write is posted as written.':
+    'Wähle einen Kanal pro Sprache. Jede Meldung für Mitglieder erscheint dort zusätzlich in dieser Sprache, die englischen Nachrichten bleiben, wo sie sind. Nur die englische Nachricht erwähnt jemanden. Offiziers- und Systemmeldungen bleiben nur auf Englisch, und von Offizieren geschriebene Texte erscheinen unverändert.',
+  'Search languages': 'Sprachen suchen',
+  languages: 'Sprachen',
+  'Every language': 'Alle Sprachen',
+  'Remove {channel}? Alerts stop being posted in {language}, and its webhook URL cannot be read back.':
+    '{channel} entfernen? Meldungen erscheinen dann nicht mehr auf {language}, und die Webhook-URL lässt sich nicht wieder auslesen.',
+  'Switch this channel on first.': 'Schalte diesen Kanal zuerst ein.',
+  'Every language has a channel.': 'Jede Sprache hat einen Kanal.',
+  'That name or language already has a channel.':
+    'Dieser Name oder diese Sprache hat schon einen Kanal.',
+  'Pick a language…': 'Sprache wählen…',
+  'Its Discord channel': 'Zugehöriger Discord-Kanal',
+  'Its webhook URL': 'Zugehörige Webhook-URL',
+  'Its name here': 'Name hier',
+  'Add the language': 'Sprache hinzufügen',
+  'Preview language': 'Sprache der Vorschau',
+  'Wording you typed here is posted as written in every language.':
+    'Hier eingegebener Text erscheint in jeder Sprache unverändert.',
 };

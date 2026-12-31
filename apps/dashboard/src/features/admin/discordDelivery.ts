@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { LANGUAGES } from '../../lib/i18n';
 import { supabase } from '../../lib/supabase';
 import { type SortState, searchRows, sortRows } from '../../lib/tableControls';
 import { useAllianceKey } from './discordMessages';
@@ -27,6 +28,8 @@ export interface Channel {
   channel: string;
   webhook_url: string;
   enabled: boolean;
+  /** Set on a language's own channel (0468); null on an ordinary one. */
+  language: string | null;
   last_delivered_at: string | null;
   last_error: string | null;
 }
@@ -46,6 +49,8 @@ export interface OutboxRow {
   notification_id: number;
   channel: string;
   event: string;
+  /** The language of a copy (0468); null is the English message itself. */
+  language: string | null;
   title: string;
   created_at: string;
   delivered_at: string | null;
@@ -101,6 +106,26 @@ export const WORDED_ON_BOARDS: ReadonlySet<string> = new Set(['schedule_reminder
 
 /** Events whose words are fixed in the sender, with no catalogue entry. */
 export const FIXED_WORDING: ReadonlySet<string> = new Set(['phone_relay']);
+
+/** Events a language channel also gets, translated (0468): the database's
+ *  `internal.discord_language_events`. Calendar reminders too, but those are
+ *  worded, and previewed, on their boards. */
+export const LANGUAGE_EVENTS: ReadonlySet<string> = new Set([
+  'rank_period',
+  'departures',
+  'treasure_spots',
+  'member_attacked',
+  'shield_alert',
+  'gift_key_expired',
+  'schedule_reminder',
+  'notices',
+  'guides',
+]);
+
+/** A language's own name, as the site's picker writes it. */
+export function languageName(code: string | null): string {
+  return LANGUAGES.find((language) => language.code === (code ?? 'en'))?.name ?? String(code);
+}
 
 const NO_ROUTE: Route = { channel: '', enabled: false };
 
@@ -178,10 +203,18 @@ export interface LogFilter {
   query: string;
   event: string;
   channel: string;
+  /** A language code; 'en' is the message itself. */
+  language: string;
   status: LogStatus | '';
 }
 
-export const NO_LOG_FILTER: LogFilter = { query: '', event: '', channel: '', status: '' };
+export const NO_LOG_FILTER: LogFilter = {
+  query: '',
+  event: '',
+  channel: '',
+  language: '',
+  status: '',
+};
 
 /** The log as the table shows it: narrowed by the chips and the search box,
  *  then sorted. Newest first until a header is clicked. */
@@ -194,6 +227,7 @@ export function logRows(
     (row) =>
       (filter.event === '' || row.event === filter.event) &&
       (filter.channel === '' || row.channel === filter.channel) &&
+      (filter.language === '' || (row.language ?? 'en') === filter.language) &&
       (filter.status === '' || logStatus(row) === filter.status),
   );
   const found = searchRows(narrowed, filter.query, ['title', 'event', 'channel', 'last_error']);
@@ -201,8 +235,9 @@ export function logRows(
 }
 
 /** How many log rows the tab reads: enough to filter usefully, well under
- *  PostgREST's 1,000-row cap, which would cut the list without saying so. */
-export const LOG_ROWS = 300;
+ *  PostgREST's 1,000-row cap, which would cut the list without saying so. One
+ *  message is up to nine rows with a channel per language (0468). */
+export const LOG_ROWS = 900;
 
 // ------------------------------------------------------------- the address
 
@@ -260,7 +295,7 @@ export function useNotificationChannels(enabled: boolean) {
     queryFn: async (): Promise<Channel[]> => {
       const { data, error } = await supabase
         .from('notification_channels')
-        .select('channel, webhook_url, enabled, last_delivered_at, last_error')
+        .select('channel, webhook_url, enabled, language, last_delivered_at, last_error')
         .order('channel');
       if (error) throw new Error(`channel query failed: ${error.message}`);
       return (data ?? []) as Channel[];
@@ -278,7 +313,7 @@ export function useOutbox(enabled: boolean) {
       const { data, error } = await supabase
         .from('notification_outbox')
         .select(
-          'notification_id, channel, event, title, created_at, delivered_at, attempts, last_error',
+          'notification_id, channel, event, language, title, created_at, delivered_at, attempts, last_error',
         )
         .order('created_at', { ascending: false })
         .limit(LOG_ROWS);
@@ -293,7 +328,12 @@ export function useOutbox(enabled: boolean) {
 function useInvalidate() {
   const queryClient = useQueryClient();
   return () => {
-    for (const key of ['discord-routing', 'discord-channels', 'discord-outbox']) {
+    for (const key of [
+      'discord-routing',
+      'discord-channels',
+      'discord-outbox',
+      'notification-channel-names',
+    ]) {
       void queryClient.invalidateQueries({ queryKey: [key] });
     }
   };
@@ -329,6 +369,44 @@ export function useSaveWebhook() {
         .from('notification_channels')
         .upsert({ channel: name.trim(), webhook_url: trimmed, enabled: true });
       if (error) throw new Error(error.message);
+    },
+    onSettled: invalidate,
+  });
+}
+
+/** A pasted webhook as a language's channel (0468). Inserted, never upserted:
+ *  a name in use would turn that channel into a language's. */
+export function useAddLanguageWebhook() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async ({
+      name,
+      url,
+      language,
+    }: { name: string; url: string; language: string }) => {
+      const trimmed = url.trim();
+      if (!trimmed.startsWith('https://discord.com/api/webhooks/')) {
+        throw new Error('not-a-webhook');
+      }
+      const { error } = await supabase
+        .from('notification_channels')
+        .insert({ channel: name.trim(), webhook_url: trimmed, enabled: true, language });
+      if (error) throw new Error(error.code === '23505' ? 'taken' : error.message);
+    },
+    onSettled: invalidate,
+  });
+}
+
+/** A made-up alert in the language, posted at once and marked as a test (0468). */
+export function useSendLanguageTest() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async (language: string) => {
+      const { data, error } = await supabase.rpc('send_language_channel_test', {
+        p_language: language,
+      });
+      if (error) throw new Error(error.message);
+      return data as 'sent' | 'wait' | 'off';
     },
     onSettled: invalidate,
   });
