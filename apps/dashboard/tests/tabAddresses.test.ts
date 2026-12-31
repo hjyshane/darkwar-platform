@@ -178,7 +178,7 @@ describe('sidebar tabs for the alliance screens', () => {
     expect(entry(planner, 'watch', 'CBFW')?.current).toBe(true);
   });
 
-  it('files the planner and the wait-time and resistance pages under Tools, which was Calculator', () => {
+  it('files the planner and calculator pages under Tools, which was Calculator', () => {
     const under = (ctx: NavContext) =>
       buildNav(ctx)
         .flatMap((group) => group.items)
@@ -190,6 +190,7 @@ describe('sidebar tabs for the alliance screens', () => {
         ['Upgrade cost', '#/calculator', false],
         ['Resource wait time', '#/calculator/wait', false],
         ['Virus resistance', '#/calculator/resistance', false],
+        ['T11 Planner', '#/calculator/t11', false],
         ['Planner', '#/planner', true],
         ['Siege simulator', '#/siege-sim', false],
         ['Merchant builder', '#/merchant-builder', false],
@@ -233,6 +234,14 @@ describe('sidebar tabs for the alliance screens', () => {
     ]);
     expect(routeFromHash('#/calculator/wait')).toBe('calculator');
     expect(calculatorTabFromHash('#/calculator/wait')).toBe('wait');
+    const t11 = under(base({ route: 'calculator', tabs: { calculator: 't11' } }));
+    expect(t11?.current).toBe(true);
+    expect(t11?.children?.filter((child) => child.current)).toMatchObject([
+      { label: 'T11 Planner', href: '#/calculator/t11' },
+    ]);
+    expect(routeFromHash('#/calculator/t11')).toBe('calculator');
+    expect(routeFromHash('#/calculator/t11?mode=repair')).toBe('calculator');
+    expect(calculatorTabFromHash('#/calculator/t11?mode=repair')).toBe('t11');
     expect(calculatorTabFromHash('#/calculator?kind=chip&subject=4')).toBe('cost');
     expect(routeFromHash('#/calculator/nope')).toBe('overview');
   });

@@ -50,6 +50,7 @@ describe('the calculator route', () => {
       'Upgrade cost',
       'Resource wait time',
       'Virus resistance',
+      'T11 Planner',
       'Planner',
       'Siege simulator',
       // Moved here from Events on 2026-12-11.
@@ -59,6 +60,7 @@ describe('the calculator route', () => {
       'Text studio',
     ]);
     expect(routeFromHash('#/calculator/resistance')).toBe('calculator');
+    expect(routeFromHash('#/calculator/t11')).toBe('calculator');
   });
 
   it('is offered to a community account, and an admin can hide it like any tab', () => {

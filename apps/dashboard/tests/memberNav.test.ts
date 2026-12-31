@@ -79,13 +79,14 @@ describe('the member menu', () => {
       .flatMap((g) => g.items)
       .find((i) => i.label === 'CBFW')?.children;
     expect(filed?.every((c) => c.screen === true)).toBe(true);
-    // Tools (Calculator until 2026-11-24) carries the calculator's three pages,
+    // Tools (Calculator until 2026-11-24) carries the calculator's pages,
     // the planner (2026-11-20), the siege simulator (0385) and the Merchant
     // builder (0393, moved here from Events 2026-12-11).
     expect(children(member(), 'Tools')).toEqual([
       'Upgrade cost',
       'Resource wait time',
       'Virus resistance',
+      'T11 Planner',
       'Planner',
       'Siege simulator',
       'Merchant builder',
@@ -103,6 +104,7 @@ describe('the member menu', () => {
       'Upgrade cost',
       'Resource wait time',
       'Virus resistance',
+      'T11 Planner',
       'Planner',
       'Siege simulator',
       'Merchant builder',

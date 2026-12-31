@@ -86,6 +86,7 @@ export const fr: Catalog = {
   Plan: 'Plan',
   'Plan live': 'Plan actif',
   Planner: 'Planificateur',
+  'T11 Planner': 'Planificateur T11',
   Player: 'Joueur',
   'Player Ranking': 'Classement des joueurs',
   Privacy: 'Confidentialité',
@@ -4752,4 +4753,174 @@ export const fr: Catalog = {
   'Preview language': "Langue de l'aperçu",
   'Wording you typed here is posted as written in every language.':
     'Le texte saisi ici est publié tel quel dans toutes les langues.',
+  // T11 growth planner.
+  '0 = this week; maximum 52': '0 = cette semaine ; maximum 52',
+  '1–100': '1–100',
+  'A faster hammer target does not mean a free upgrade. Keep the construction reserve and the medal and coin shortfalls in view.':
+    "Obtenir les marteaux plus tôt ne rend pas l'amélioration gratuite. Gardez à l'œil la réserve de construction ainsi que les médailles et pièces manquantes.",
+  'A remaining step cost cannot exceed the full cost of that next industry level.':
+    'Le coût restant ne peut pas dépasser le coût total du prochain niveau industriel.',
+  'After {count} resets': 'Après {count} réinit. hebdo.',
+  'Alliance center': "Centre d'alliance",
+  'Armor core': "Noyau d'armure",
+  'Armor part': "Élément d'armure",
+  'Armor repair progress': "Réparation de l'armure",
+  'Basic unlock only: six parts repaired to stage 5. Post-unlock star refinement is separate.':
+    "Déblocage de base uniquement : six éléments réparés jusqu'à l'étape 5. L'affinage par étoiles après déblocage est séparé.",
+  Boots: 'Bottes',
+  'Browser storage is unavailable. Keep this tab open to retain your inputs.':
+    'Le stockage du navigateur est indisponible. Gardez cet onglet ouvert pour conserver vos saisies.',
+  'Building budget covered in at least 90% of runs':
+    'Budget de construction couvert dans au moins 90 % des simulations',
+  'Building parts to reserve': 'Composants à réserver pour construire',
+  'Building readiness means the reserve stays funded through the remaining modeled forging. A temporary surplus is not counted.':
+    'La réserve de construction est considérée comme prête si elle reste suffisante pendant toute la forge restante simulée. Un excédent temporaire ne compte pas.',
+  'Building reserve P50': 'Réserve construction P50',
+  'Buildings to include': 'Bâtiments à inclure',
+  'Cancel calculation': 'Annuler le calcul',
+  'Chance of obtaining the missing hammers by the comparison date':
+    "Probabilité d'obtenir les marteaux manquants à la date de comparaison",
+  'Check your inputs': 'Vérifiez vos saisies',
+  Chestplate: 'Plastron',
+  'Clear saved inputs': 'Effacer les saisies enregistrées',
+  'Coils gained per week': 'Bobines reçues par semaine',
+  'Coils held': 'Bobines en stock',
+  'Coils spent': 'Bobines utilisées',
+  Coins: 'Pièces',
+  'Coins held': 'Pièces en stock',
+  'Coins short': 'Pièces manquantes',
+  'Compare after this many resets': 'Réinit. hebdo avant comparaison',
+  'Compare forging strategies': 'Comparer les stratégies de forge',
+  'Compare saving, green, yellow, orange and red forging with the same stock and weekly income.':
+    "Comparez l'épargne et la forge verte, jaune, orange et rouge avec le même stock et les mêmes revenus hebdomadaires.",
+  'Compare strategies': 'Comparer les stratégies',
+  'Comparing 1,000 possible runs per strategy…':
+    'Comparaison de 1,000 simulations possibles par stratégie…',
+  'Construction parts, including prerequisites': 'Composants de construction, prérequis inclus',
+  Current: 'Actuel',
+  'Current stage': 'Étape actuelle',
+  'Current stock is what remains now. Used attempts reduce this week’s allowance and budget; their cost is not deducted from your stock again.':
+    "Le stock actuel est ce qu'il vous reste maintenant. Les tentatives déjà utilisées réduisent le quota et le budget de cette semaine ; leur coût n'est pas déduit une seconde fois du stock.",
+  'Current week': 'Semaine en cours',
+  'Data version: {date}': 'Version des données : {date}',
+  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
+    "Les dates et probabilités ci-dessous concernent l'obtention des marteaux nécessaires. Il faut aussi disposer des médailles et pièces pour terminer la réparation.",
+  'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
+    'Les chances de gain sont estimées par la communauté. Les simulations supposent des gains indépendants ; les probabilités sont des estimations du modèle, pas des garanties.',
+  'Each strategy stops as soon as the missing hammers are obtained.':
+    "Chaque stratégie s'arrête dès que les marteaux manquants sont obtenus.",
+  'Edit individual buildings': 'Modifier chaque bâtiment',
+  'Enter full amounts, or use K / M / B. For example: 1,000 or 1.5M.':
+    'Saisissez les quantités complètes ou utilisez K / M / B. Par exemple : 1,000 ou 1.5M.',
+  'Example values loaded. Replace them with your own account figures.':
+    'Exemple chargé. Remplacez ces valeurs par celles de votre compte.',
+  'Extra resets': 'Réinit. supplémentaires',
+  Fighter: 'Fighter',
+  'Fighter camp': 'Camp Fighter',
+  'Forge budget and timing': 'Budget et calendrier de forge',
+  'Forging requires Watchtower I5 and open T11 content. You can still compare the building reserve while it is locked.':
+    'La forge nécessite une Tour de guet I5 et le contenu T11 débloqué. Vous pouvez comparer la réserve de construction même si la forge est verrouillée.',
+  'Full cost': 'Coût total',
+  Gloves: 'Gants',
+  'Green attempt limit': 'Limite de tentatives vertes',
+  'Green attempts already used': 'Tentatives vertes déjà utilisées',
+  'Hammer P50': 'Marteaux P50',
+  'Hammer P90': 'Marteaux P90',
+  'Hammer chance': 'Probabilité marteaux',
+  'Hammer timing, forge spending and construction reserve comparison':
+    "Comparaison des délais d'obtention des marteaux, des dépenses de forge et de la réserve de construction",
+  Hammers: 'Marteaux',
+  'Hammers still to obtain': 'Marteaux restant à obtenir',
+  'Heat limits and this week’s usage': 'Limites par chauffe et usage cette semaine',
+  Helmet: 'Casque',
+  'How much sooner, and at what cost?': 'Combien de temps gagné, et à quel coût ?',
+  'How the estimates work': 'Comment fonctionnent les estimations',
+  'Include red': 'Inclure le rouge',
+  'Inputs saved on this device.': 'Saisies enregistrées sur cet appareil.',
+  'Leg armor': 'Jambières',
+  'Load example': 'Charger un exemple',
+  'Main troop type': 'Type de troupe principal',
+  'Maximum forging parts per week': 'Composants de forge max. par semaine',
+  'Maximum red attempts per week': 'Tentatives rouges max. par semaine',
+  'Military center': 'Centre militaire',
+  'Net income is after other recurring spending, before the forging compared here. Protected spare parts are kept in addition to the building goal.':
+    "Le revenu net tient compte des autres dépenses régulières, avant la forge comparée ici. Les composants protégés en plus s'ajoutent à l'objectif de construction.",
+  'Net parts per week': 'Composants nets par semaine',
+  'No strategies match these filters.': 'Aucune stratégie ne correspond à ces filtres.',
+  'One budget, five strategies': 'Un budget, cinq stratégies',
+  'Orange attempt limit': 'Limite de tentatives orange',
+  'Orange attempts already used': 'Tentatives orange déjà utilisées',
+  'P50 and P90 are the reset counts by which 50% and 90% of modeled runs reach the target. A dash means the target was not reached within 104 resets, or sustained funding could not be confirmed.':
+    "P50 et P90 indiquent le nombre de réinitialisations hebdomadaires au bout duquel 50 % et 90 % des simulations atteignent l'objectif. Un tiret indique que l'objectif n'a pas été atteint en 104 réinitialisations, ou que la réserve n'a pas pu être confirmée comme durablement suffisante.",
+  'This model does not automatically upgrade the watchtower or open server content. Update those inputs and compare again when the workshop becomes available.':
+    "Ce modèle n'améliore pas automatiquement la Tour de guet et ne débloque pas le contenu du serveur. Actualisez ces données et relancez la comparaison lorsque l'atelier devient disponible.",
+  'Parts short at deadline': "Composants manquants à l'échéance",
+  'Parts spent': 'Composants utilisés',
+  'Plan the unlock. Keep the next industry upgrade within reach.':
+    'Planifiez le déblocage en gardant le prochain niveau industriel à portée.',
+  'Precision parts': 'Composants de précision',
+  'Precision parts held': 'Composants de précision en stock',
+  'Protected spare parts': 'Composants protégés en plus',
+  'Red attempts already used': 'Tentatives rouges déjà utilisées',
+  'Remaining repair cost: {amount}': 'Coût de réparation restant : {amount}',
+  'Remaining repair costs': 'Coûts de réparation restants',
+  'Repair and building cost breakdown': 'Détail des coûts de réparation et construction',
+  'Repair stages must be between 0 and 5.':
+    'Les étapes de réparation doivent être comprises entre 0 et 5.',
+  Rider: 'Rider',
+  'Rider camp': 'Camp Rider',
+  'Save all parts': 'Épargner tous les composants',
+  'Save on this device': 'Enregistrer sur cet appareil',
+  'Saved inputs cleared.': 'Saisies enregistrées effacées.',
+  'Saving all parts funds the building reserve in: {time}.':
+    'En épargnant tous les composants, réserve de construction prête : {time}.',
+  'Search strategies': 'Rechercher une stratégie',
+  'Select the last fully completed industry level. If the next level is in progress, enter its remaining parts; leave blank for its full cost.':
+    'Choisissez le dernier niveau industriel entièrement terminé. Si le suivant est en cours, saisissez les composants restant à payer ; laissez vide pour compter son coût total.',
+  'Set all current buildings': 'Niveau actuel de tous les bâtiments',
+  Shooter: 'Shooter',
+  'Shooter camp': 'Camp Shooter',
+  'Spending and deadline shortages are averages. Spending stops at the hammer goal, or at 104 resets for unfinished runs.':
+    "Les dépenses et les manques à l'échéance sont des moyennes. Les dépenses cessent dès que l'objectif de marteaux est atteint, ou après 104 réinitialisations hebdomadaires s'il reste inatteint.",
+  'Stop after green': "S'arrêter après le vert",
+  'Stop after orange': "S'arrêter après l'orange",
+  'Stop after yellow': "S'arrêter après le jaune",
+  'T11 content is open on my server': 'Le contenu T11 est débloqué sur mon serveur',
+  'Target I{level}': 'Objectif I{level}',
+  'Target industry level': 'Niveau industriel visé',
+  'The comparison could not finish. Try again.': "La comparaison n'a pas pu aboutir. Réessayez.",
+  'The construction figure is a precision-parts reserve. Other resources, build time, training and refinement are separate.':
+    "Le montant de construction représente une réserve de composants de précision. Les autres ressources, la durée de construction, l'entraînement et l'affinage sont séparés.",
+  'The model looks ahead 104 resets. An unreached percentile is shown as a dash, not as a completion date.':
+    "Le modèle couvre les 104 prochaines réinitialisations hebdomadaires. Un percentile non atteint est affiché par un tiret, sans date d'achèvement.",
+  'Unspent hammers held': 'Marteaux non utilisés en stock',
+  'Unspent stock already deducted': 'Marteaux en stock déjà déduits',
+  'Use non-negative whole amounts. Counts and limits must stay within the shown ranges.':
+    'Utilisez des quantités entières positives ou nulles. Les nombres et limites doivent rester dans les plages indiquées.',
+  'Use the limits shown in your game after research. Research raises the allowance; each attempt still costs parts.':
+    'Utilisez les limites affichées dans votre jeu après recherche. La recherche augmente le quota ; chaque tentative consomme toujours des composants.',
+  'Used attempts cannot exceed their limits. Complete each lower heat before entering the next.':
+    'Les tentatives utilisées ne peuvent pas dépasser leurs limites. Terminez chaque niveau de chauffe inférieur avant de passer au suivant.',
+  'Watchtower and main camp': 'Tour de guet et camp principal',
+  'Watchtower and prerequisites': 'Tour de guet et prérequis',
+  'Watchtower, all camps and military center': 'Tour de guet, tous les camps et centre militaire',
+  'Watchtower, main camp and military center': 'Tour de guet, camp principal et centre militaire',
+  'Week 0 uses the stock and remaining attempts you enter. Weekly income arrives at each following Monday 02:00 UTC reset.':
+    'La semaine 0 utilise le stock et les tentatives restantes saisis. Le revenu hebdomadaire arrive à chaque réinitialisation suivante, le lundi à 02:00 UTC.',
+  'Wisdom medals': 'Médailles de sagesse',
+  'Wisdom medals held': 'Médailles de sagesse en stock',
+  'Wisdom medals short': 'Médailles de sagesse manquantes',
+  Yellow: 'Jaune',
+  'Yellow attempt limit': 'Limite de tentatives jaunes',
+  'Yellow attempts already used': 'Tentatives jaunes déjà utilisées',
+  'Your chosen limit, not a shop purchase limit.':
+    "La limite que vous choisissez, pas une limite d'achat en boutique.",
+  'Your figures stay in this browser. Saved inputs are not linked to a game account.':
+    'Vos chiffres restent dans ce navigateur. Les saisies enregistrées ne sont liées à aucun compte de jeu.',
+  'Your industry target': 'Votre objectif industriel',
+  'Your stock and income': 'Votre stock et vos revenus',
+  strategies: 'stratégies',
+  '{building}: next level parts remaining':
+    '{building} : composants restants pour le prochain niveau',
+  '{count} resets': '{count} réinit. hebdo.',
 };

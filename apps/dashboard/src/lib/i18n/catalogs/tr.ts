@@ -84,6 +84,7 @@ export const tr: Catalog = {
   Plan: 'Plan',
   'Plan live': 'Plan yayında',
   Planner: 'Planlayıcı',
+  'T11 Planner': 'T11 Planlayıcı',
   Player: 'Oyuncu',
   'Player Ranking': 'Oyuncu Sıralaması',
   Privacy: 'Gizlilik',
@@ -4686,4 +4687,172 @@ export const tr: Catalog = {
   'Preview language': 'Önizleme dili',
   'Wording you typed here is posted as written in every language.':
     'Buraya yazdığın metin her dilde yazıldığı gibi paylaşılır.',
+  // T11 growth planner (community data snapshot 2026-12-31).
+  '0 = this week; maximum 52': '0 = bu hafta; en fazla 52',
+  '1–100': '1–100',
+  'A faster hammer target does not mean a free upgrade. Keep the construction reserve and the medal and coin shortfalls in view.':
+    'Çekiçleri daha erken toplamak yükseltmeyi ücretsiz yapmaz. İnşaat rezervini ve eksik madalya ile sikkeleri de hesaba katın.',
+  'A remaining step cost cannot exceed the full cost of that next industry level.':
+    'Sonraki endüstri seviyesi için kalan parça miktarı, o seviyenin tam maliyetini aşamaz.',
+  'After {count} resets': '{count} haftalık sıfırlama sonra',
+  'Alliance center': 'İttifak Merkezi',
+  'Armor core': 'Zırh çekirdeği',
+  'Armor part': 'Zırh parçası',
+  'Armor repair progress': 'Zırh onarım ilerlemesi',
+  'Basic unlock only: six parts repaired to stage 5. Post-unlock star refinement is separate.':
+    'Yalnızca temel kilit açma: altı parçanın da 5. aşamaya kadar onarılması. Kilit açıldıktan sonraki yıldız rafinasyonu ayrıdır.',
+  Boots: 'Çizme',
+  'Browser storage is unavailable. Keep this tab open to retain your inputs.':
+    'Tarayıcı depolaması kullanılamıyor. Girdilerinizi korumak için bu sekmeyi açık tutun.',
+  'Building budget covered in at least 90% of runs':
+    'Simülasyonların en az %90’ında inşaat rezervi hazır',
+  'Building parts to reserve': 'İnşaat için ayrılacak parçalar',
+  'Building readiness means the reserve stays funded through the remaining modeled forging. A temporary surplus is not counted.':
+    'İnşaat rezervinin hazır olması, modellenen dövme işlemlerinin geri kalanı boyunca yeterli kalması demektir. Geçici fazlalıklar sayılmaz.',
+  'Building reserve P50': 'İnşaat rezervi P50',
+  'Buildings to include': 'Dahil edilecek binalar',
+  'Cancel calculation': 'Hesaplamayı iptal et',
+  'Chance of obtaining the missing hammers by the comparison date':
+    'Karşılaştırma tarihine kadar eksik çekiçleri toplama olasılığı',
+  'Check your inputs': 'Girdilerinizi kontrol edin',
+  Chestplate: 'Göğüslük',
+  'Clear saved inputs': 'Kayıtlı girdileri temizle',
+  'Coils gained per week': 'Haftalık kazanılan Süper Bobin',
+  'Coils held': 'Mevcut Süper Bobin',
+  'Coils spent': 'Harcanan Süper Bobin',
+  Coins: 'Sikke',
+  'Coins held': 'Mevcut sikke',
+  'Coins short': 'Eksik sikke',
+  'Compare after this many resets': 'Kaç haftalık sıfırlama sonrası karşılaştırılsın',
+  'Compare forging strategies': 'Dövme stratejilerini karşılaştır',
+  'Compare saving, green, yellow, orange and red forging with the same stock and weekly income.':
+    'Aynı stok ve haftalık gelirle biriktirme ile yeşil, sarı, turuncu ve kırmızı dövme seçeneklerini karşılaştırın.',
+  'Compare strategies': 'Stratejileri karşılaştır',
+  'Comparing 1,000 possible runs per strategy…':
+    'Her strateji için 1,000 olası simülasyon karşılaştırılıyor…',
+  'Construction parts, including prerequisites': 'Ön koşullar dahil inşaat parçaları',
+  Current: 'Mevcut',
+  'Current stage': 'Mevcut aşama',
+  'Current stock is what remains now. Used attempts reduce this week’s allowance and budget; their cost is not deducted from your stock again.':
+    'Mevcut stok, şu anda kalan miktardır. Kullanılmış denemeler bu haftanın hakkını ve bütçesini azaltır; maliyetleri stoktan tekrar düşülmez.',
+  'Current week': 'İçinde bulunulan hafta',
+  'Data version: {date}': 'Veri sürümü: {date}',
+  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
+    'Aşağıdaki tarihler ve olasılıklar çekiçlerin hazır olmasını gösterir. Onarımı bitirmek için madalya ve sikkelerin de hazır olması gerekir.',
+  'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
+    'Düşme olasılıkları topluluk tahminidir. Simülasyonlar bağımsız düşüşler varsayar; gösterilen olasılıklar model tahminidir, garanti değildir.',
+  'Each strategy stops as soon as the missing hammers are obtained.':
+    'Her strateji, eksik çekiçler toplanır toplanmaz dövmeyi durdurur.',
+  'Edit individual buildings': 'Binaları tek tek düzenle',
+  'Enter full amounts, or use K / M / B. For example: 1,000 or 1.5M.':
+    'Tam miktarı girin veya K / M / B kullanın. Örnek: 1,000 veya 1.5M.',
+  'Example values loaded. Replace them with your own account figures.':
+    'Örnek değerler yüklendi. Bunları kendi hesabınızın değerleriyle değiştirin.',
+  'Extra resets': 'Ek haftalık sıfırlamalar',
+  Fighter: 'Fighter',
+  'Fighter camp': 'Fighter kampı',
+  'Forge budget and timing': 'Dövme bütçesi ve zamanlama',
+  'Forging requires Watchtower I5 and open T11 content. You can still compare the building reserve while it is locked.':
+    'Dövme için Gözetleme Kulesi I5 ve açık T11 içeriği gerekir. İçerik kilitliyken de inşaat rezervini karşılaştırabilirsiniz.',
+  'Full cost': 'Tam maliyet',
+  Gloves: 'Eldiven',
+  'Green attempt limit': 'Yeşil deneme sınırı',
+  'Green attempts already used': 'Bu hafta kullanılan yeşil denemeler',
+  'Hammer P50': 'Çekiç hazır olma P50',
+  'Hammer P90': 'Çekiç hazır olma P90',
+  'Hammer chance': 'Çekiçleri tamamlama olasılığı',
+  'Hammer timing, forge spending and construction reserve comparison':
+    'Çekiç zamanı, dövme harcaması ve inşaat rezervi karşılaştırması',
+  Hammers: 'Çekiç',
+  'Hammers still to obtain': 'Toplanması gereken çekiç',
+  'Heat limits and this week’s usage': 'Isı kademesi sınırları ve bu haftaki kullanım',
+  Helmet: 'Miğfer',
+  'How much sooner, and at what cost?': 'Ne kadar erken, hangi maliyetle?',
+  'How the estimates work': 'Tahminler nasıl hesaplanır',
+  'Include red': 'Kırmızıyı dahil et',
+  'Inputs saved on this device.': 'Girdiler bu cihaza kaydedildi.',
+  'Leg armor': 'Bacaklık',
+  'Load example': 'Örnek yükle',
+  'Main troop type': 'Ana birlik türü',
+  'Maximum forging parts per week': 'Haftalık en yüksek dövme parçası bütçesi',
+  'Maximum red attempts per week': 'Haftalık en fazla kırmızı deneme',
+  'Military center': 'Askerî Merkez',
+  'Net income is after other recurring spending, before the forging compared here. Protected spare parts are kept in addition to the building goal.':
+    'Net gelir, diğer düzenli harcamalardan sonra, burada karşılaştırılan dövme harcamalarından önce kalan miktardır. Korunan yedek parçalar, inşaat hedefine ek olarak ayrılır.',
+  'Net parts per week': 'Haftalık net parça geliri',
+  'No strategies match these filters.': 'Bu filtrelerle eşleşen strateji yok.',
+  'One budget, five strategies': 'Tek bütçe, beş strateji',
+  'Orange attempt limit': 'Turuncu deneme sınırı',
+  'Orange attempts already used': 'Bu hafta kullanılan turuncu denemeler',
+  'P50 and P90 are the reset counts by which 50% and 90% of modeled runs reach the target. A dash means the target was not reached within 104 resets, or sustained funding could not be confirmed.':
+    'P50 ve P90, modellenen simülasyonların %50 ve %90’ının hedefe ulaştığı haftalık sıfırlama sayılarıdır. Tire, hedefe 104 sıfırlamada ulaşılamadığını veya rezervin yeterli kalacağının doğrulanamadığını gösterir.',
+  'Parts short at deadline': 'Karşılaştırma tarihinde eksik parçalar',
+  'Parts spent': 'Harcanan parçalar',
+  'Plan the unlock. Keep the next industry upgrade within reach.':
+    'Kilit açmayı planlayın. Sonraki endüstri yükseltmesi için de pay bırakın.',
+  'Precision parts': 'Hassas parçalar',
+  'Precision parts held': 'Mevcut hassas parçalar',
+  'Protected spare parts': 'Ek korunan yedek parçalar',
+  'Red attempts already used': 'Bu hafta kullanılan kırmızı denemeler',
+  'Remaining repair cost: {amount}': 'Kalan onarım maliyeti: {amount}',
+  'Remaining repair costs': 'Kalan onarım maliyetleri',
+  'Repair and building cost breakdown': 'Onarım ve inşaat maliyet dökümü',
+  'Repair stages must be between 0 and 5.': 'Onarım aşamaları 0 ile 5 arasında olmalıdır.',
+  Rider: 'Rider',
+  'Rider camp': 'Rider kampı',
+  'Save all parts': 'Tüm parçaları biriktir',
+  'Save on this device': 'Bu cihaza kaydet',
+  'Saved inputs cleared.': 'Kayıtlı girdiler temizlendi.',
+  'Saving all parts funds the building reserve in: {time}.':
+    'Tüm parçalar biriktirilirse inşaat rezervinin hazır olacağı zaman: {time}.',
+  'Search strategies': 'Strateji ara',
+  'Select the last fully completed industry level. If the next level is in progress, enter its remaining parts; leave blank for its full cost.':
+    'Tüm alt aşamaları bitmiş son endüstri seviyesini seçin. Sonraki seviye devam ediyorsa kalan parça miktarını girin; tam maliyet için boş bırakın.',
+  'Set all current buildings': 'Mevcut binaları topluca ayarla',
+  Shooter: 'Shooter',
+  'Shooter camp': 'Shooter kampı',
+  'Spending and deadline shortages are averages. Spending stops at the hammer goal, or at 104 resets for unfinished runs.':
+    'Harcama ve karşılaştırma tarihindeki açıklar ortalamadır. Harcama, çekiç hedefinde; bitmeyen simülasyonlarda ise 104 haftalık sıfırlamada durur.',
+  'Stop after green': 'Yeşilden sonra dur',
+  'Stop after orange': 'Turuncudan sonra dur',
+  'Stop after yellow': 'Sarıdan sonra dur',
+  'T11 content is open on my server': 'Sunucumda T11 içeriği açık',
+  'Target I{level}': 'Hedef I{level}',
+  'Target industry level': 'Hedef endüstri seviyesi',
+  'The comparison could not finish. Try again.': 'Karşılaştırma tamamlanamadı. Tekrar deneyin.',
+  'The construction figure is a precision-parts reserve. Other resources, build time, training and refinement are separate.':
+    'İnşaat rakamı, ayrılacak hassas parça rezervidir. Diğer kaynaklar, inşa süresi, eğitim ve rafinasyon ayrıdır.',
+  'The model looks ahead 104 resets. An unreached percentile is shown as a dash, not as a completion date.':
+    'Model 104 haftalık sıfırlama sonrasına kadar hesaplar. Ulaşılamayan yüzdelik dilim için tamamlanma tarihi yerine tire gösterilir.',
+  'Unspent hammers held': 'Mevcut kullanılmamış çekiçler',
+  'Unspent stock already deducted': 'Kullanılmamış çekiçler gereken miktardan düşüldü',
+  'Use non-negative whole amounts. Counts and limits must stay within the shown ranges.':
+    'Negatif olmayan tam sayılar kullanın. Adetler ve sınırlar gösterilen aralıkta kalmalıdır.',
+  'Use the limits shown in your game after research. Research raises the allowance; each attempt still costs parts.':
+    'Araştırma sonrası oyununuzda görünen sınırları kullanın. Araştırma hakkı artırır; her deneme yine parça tüketir.',
+  'Used attempts cannot exceed their limits. Complete each lower heat before entering the next.':
+    'Kullanılmış denemeler sınırlarını aşamaz. Sonraki ısı kademesine geçmeden önce alt kademelerin haklarını tamamlayın.',
+  'Watchtower and main camp': 'Gözetleme Kulesi ve ana kamp',
+  'Watchtower and prerequisites': 'Gözetleme Kulesi ve ön koşulları',
+  'Watchtower, all camps and military center': 'Gözetleme Kulesi, tüm kamplar ve Askerî Merkez',
+  'Watchtower, main camp and military center': 'Gözetleme Kulesi, ana kamp ve Askerî Merkez',
+  'Week 0 uses the stock and remaining attempts you enter. Weekly income arrives at each following Monday 02:00 UTC reset.':
+    '0. hafta, girdiğiniz stok ve kalan deneme haklarını kullanır. Haftalık gelir, sonraki her pazartesi 02:00 UTC sıfırlamasında eklenir.',
+  'Wisdom medals': 'Bilgelik madalyaları',
+  'Wisdom medals held': 'Mevcut bilgelik madalyaları',
+  'Wisdom medals short': 'Eksik bilgelik madalyaları',
+  Yellow: 'Sarı',
+  'Yellow attempt limit': 'Sarı deneme sınırı',
+  'Yellow attempts already used': 'Bu hafta kullanılan sarı denemeler',
+  'Your chosen limit, not a shop purchase limit.':
+    'Bu, belirlediğiniz deneme sınırıdır; mağaza satın alma sınırı değildir.',
+  'Your figures stay in this browser. Saved inputs are not linked to a game account.':
+    'Değerleriniz bu tarayıcıda kalır. Kayıtlı girdiler bir oyun hesabına bağlanmaz.',
+  'Your industry target': 'Endüstri hedefiniz',
+  'Your stock and income': 'Stok ve geliriniz',
+  strategies: 'strateji',
+  '{building}: next level parts remaining': '{building}: sonraki seviye için kalan parçalar',
+  '{count} resets': '{count} haftalık sıfırlama',
+  'This model does not automatically upgrade the watchtower or open server content. Update those inputs and compare again when the workshop becomes available.':
+    'Model, Gözetleme Kulesinin kendiliğinden yükseltildiğini veya sunucu içeriğinin açıldığını varsaymaz. Atölye kullanılabilir olduğunda bu girdileri güncelleyip yeniden karşılaştırın.',
 };
