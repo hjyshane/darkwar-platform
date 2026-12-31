@@ -85,6 +85,7 @@ export const ko: Catalog = {
   Plan: '계획',
   'Plan live': '계획 공개 중',
   Planner: '플래너',
+  'T11 Planner': 'T11 플래너',
   Player: '플레이어',
   'Player Ranking': '플레이어 랭킹',
   Privacy: '개인정보',
@@ -4651,4 +4652,170 @@ export const ko: Catalog = {
   'Preview language': '미리보기 언어',
   'Wording you typed here is posted as written in every language.':
     '여기에 입력한 문구는 모든 언어에 쓴 그대로 올라가요.',
+  // T11 growth planner (community data snapshot 2026-12-31).
+  '0 = this week; maximum 52': '0 = 이번 주 · 최대 52',
+  '1–100': '1–100',
+  'A faster hammer target does not mean a free upgrade. Keep the construction reserve and the medal and coin shortfalls in view.':
+    '망치를 빨리 모으더라도 다른 비용은 필요해요. 건설용 부품 비축과 부족한 훈장·코인도 함께 확인하세요.',
+  'A remaining step cost cannot exceed the full cost of that next industry level.':
+    '다음 산업 단계의 잔여 부품은 해당 단계의 전체 비용을 초과할 수 없어요.',
+  'After {count} resets': '주간 초기화 {count}회 후',
+  'Alliance center': '연맹센터',
+  'Armor core': '코어',
+  'Armor part': '기갑 부위',
+  'Armor repair progress': '기갑 수리 진행도',
+  'Basic unlock only: six parts repaired to stage 5. Post-unlock star refinement is separate.':
+    '6개 부위를 모두 5단계까지 수리하는 기본 해금 비용이에요. 해금 후 성급 제련은 별도예요.',
+  Boots: '전투화',
+  'Browser storage is unavailable. Keep this tab open to retain your inputs.':
+    '브라우저에 저장할 수 없어요. 입력값을 유지하려면 이 탭을 열어 두세요.',
+  'Building budget covered in at least 90% of runs': '시뮬레이션의 90% 이상에서 건설용 부품 확보',
+  'Building parts to reserve': '비축할 건설용 부품',
+  'Building readiness means the reserve stays funded through the remaining modeled forging. A temporary surplus is not counted.':
+    '건설용 부품 준비 시점은 이후 모형 내 단조를 계속해도 비축량이 유지되는 때예요. 잠시 여유가 생긴 시점은 세지 않아요.',
+  'Building reserve P50': '건설 비축 P50',
+  'Buildings to include': '계산에 포함할 건물',
+  'Cancel calculation': '계산 취소',
+  'Chance of obtaining the missing hammers by the comparison date':
+    '비교 시점까지 부족한 망치를 모을 확률',
+  'Check your inputs': '입력값을 확인하세요',
+  Chestplate: '흉갑',
+  'Clear saved inputs': '저장한 입력값 지우기',
+  'Coils gained per week': '주간 코일 수급',
+  'Coils held': '보유 코일',
+  'Coils spent': '사용 코일',
+  Coins: '코인',
+  'Coins held': '보유 코인',
+  'Coins short': '부족 코인',
+  'Compare after this many resets': '비교할 주간 초기화 횟수',
+  'Compare forging strategies': '단조 전략 비교',
+  'Compare saving, green, yellow, orange and red forging with the same stock and weekly income.':
+    '같은 보유량과 주간 수급으로 전량 비축·초록·노랑·주황·빨강 단조를 비교하세요.',
+  'Compare strategies': '전략 비교',
+  'Comparing 1,000 possible runs per strategy…': '전략별 1,000회 시뮬레이션 비교 중…',
+  'Construction parts, including prerequisites': '선행 건물을 포함한 건설 부품',
+  Current: '현재',
+  'Current stage': '현재 단계',
+  'Current stock is what remains now. Used attempts reduce this week’s allowance and budget; their cost is not deducted from your stock again.':
+    '현재 보유량은 이미 사용한 뒤의 잔액이에요. 사용한 시도는 이번 주 횟수와 예산에서 빼며, 보유량에서 비용을 다시 빼지 않아요.',
+  'Current week': '이번 주',
+  'Data version: {date}': '데이터 기준일: {date}',
+  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
+    '아래 날짜와 확률은 망치를 모으는 시점의 추정이에요. 수리를 완료하려면 훈장과 코인도 갖춰야 해요.',
+  'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
+    '획득 확률은 커뮤니티 추정값이에요. 각 획득이 독립적이라고 가정한 모형의 확률이며 결과를 보장하지 않아요.',
+  'Each strategy stops as soon as the missing hammers are obtained.':
+    '각 전략은 부족한 망치를 모두 모으면 즉시 단조를 멈춰요.',
+  'Edit individual buildings': '건물별 단계 수정',
+  'Enter full amounts, or use K / M / B. For example: 1,000 or 1.5M.':
+    '전체 숫자를 입력하거나 K / M / B를 쓰세요. 예: 1,000 또는 1.5M.',
+  'Example values loaded. Replace them with your own account figures.':
+    '예시를 불러왔어요. 본인 계정의 수치로 바꾸세요.',
+  'Extra resets': '추가 초기화 횟수',
+  Fighter: '파이터',
+  'Fighter camp': '파이터 캠프',
+  'Forge budget and timing': '단조 예산과 시점',
+  'Forging requires Watchtower I5 and open T11 content. You can still compare the building reserve while it is locked.':
+    '단조에는 감시탑 산업5와 서버의 T11 콘텐츠 개방이 필요해요. 아직 닫혀 있어도 건설용 부품 비축은 비교할 수 있어요.',
+  'Full cost': '전체 비용',
+  Gloves: '장갑',
+  'Green attempt limit': '초록 시도 한도',
+  'Green attempts already used': '이번 주 사용한 초록 횟수',
+  'Hammer P50': '망치 준비 P50',
+  'Hammer P90': '망치 준비 P90',
+  'Hammer chance': '망치 준비 확률',
+  'Hammer timing, forge spending and construction reserve comparison':
+    '망치 준비 시점·단조 지출·건설용 비축 비교',
+  Hammers: '망치',
+  'Hammers still to obtain': '추가로 모을 망치',
+  'Heat limits and this week’s usage': '열기별 한도와 이번 주 사용량',
+  Helmet: '헬멧',
+  'How much sooner, and at what cost?': '얼마나 빨라지고, 비용은 얼마나 들까요?',
+  'How the estimates work': '추정 방식',
+  'Include red': '빨강까지 진행',
+  'Inputs saved on this device.': '이 기기에 입력값을 저장했어요.',
+  'Leg armor': '하의',
+  'Load example': '예시 불러오기',
+  'Main troop type': '주력 병종',
+  'Maximum forging parts per week': '주간 단조 부품 최대 예산',
+  'Maximum red attempts per week': '주간 빨강 시도 최대 횟수',
+  'Military center': '군사센터',
+  'Net income is after other recurring spending, before the forging compared here. Protected spare parts are kept in addition to the building goal.':
+    '순수급은 다른 정기 지출을 제외하고, 여기서 비교하는 단조 지출은 빼기 전의 양이에요. 추가 보호 부품은 건설 목표 비축량 외에 따로 남겨 둬요.',
+  'Net parts per week': '주간 부품 순수급',
+  'No strategies match these filters.': '이 필터에 맞는 전략이 없어요.',
+  'One budget, five strategies': '같은 예산, 다섯 가지 전략',
+  'Orange attempt limit': '주황 시도 한도',
+  'Orange attempts already used': '이번 주 사용한 주황 횟수',
+  'P50 and P90 are the reset counts by which 50% and 90% of modeled runs reach the target. A dash means the target was not reached within 104 resets, or sustained funding could not be confirmed.':
+    'P50과 P90은 모형 실행의 50%와 90%가 목표에 도달하는 주간 초기화 횟수예요. 대시는 초기화 104회 안에 목표에 도달하지 못했거나, 이후에도 비축을 유지할 수 있는지 확인할 수 없다는 뜻이에요.',
+  'Parts short at deadline': '비교 시점 부족 부품',
+  'Parts spent': '소모 부품',
+  'Plan the unlock. Keep the next industry upgrade within reach.':
+    '다음 산업 업그레이드 예산을 고려해 T11 해금을 계획하세요.',
+  'Precision parts': '정밀 부품',
+  'Precision parts held': '보유 정밀 부품',
+  'Protected spare parts': '추가 보호 부품',
+  'Red attempts already used': '이번 주 사용한 빨강 횟수',
+  'Remaining repair cost: {amount}': '남은 수리 비용: {amount}',
+  'Remaining repair costs': '남은 수리 비용',
+  'Repair and building cost breakdown': '수리·건설 비용 상세',
+  'Repair stages must be between 0 and 5.': '수리 단계는 0~5여야 해요.',
+  Rider: '라이더',
+  'Rider camp': '라이더 캠프',
+  'Save all parts': '부품 전량 비축',
+  'Save on this device': '이 기기에 저장',
+  'Saved inputs cleared.': '저장한 입력값을 지웠어요.',
+  'Saving all parts funds the building reserve in: {time}.':
+    '부품을 모두 모을 때 건설용 비축 확보 시점: {time}.',
+  'Search strategies': '전략 검색',
+  'Select the last fully completed industry level. If the next level is in progress, enter its remaining parts; leave blank for its full cost.':
+    '하위 단계까지 모두 완료한 마지막 산업 레벨을 선택하세요. 다음 레벨을 진행 중이면 잔여 부품을 입력하고, 비워 두면 전체 비용을 사용해요.',
+  'Set all current buildings': '현재 건물 단계 일괄 설정',
+  Shooter: '슈터',
+  'Shooter camp': '슈터 캠프',
+  'Spending and deadline shortages are averages. Spending stops at the hammer goal, or at 104 resets for unfinished runs.':
+    '소모량과 비교 시점 부족량은 평균값이에요. 망치 목표를 달성하면 지출을 멈추고, 미완료 실행은 초기화 104회에서 계산을 끝내요.',
+  'Stop after green': '초록까지만 진행',
+  'Stop after orange': '주황까지만 진행',
+  'Stop after yellow': '노랑까지만 진행',
+  'T11 content is open on my server': '내 서버의 T11 콘텐츠가 열렸어요',
+  'Target I{level}': '목표 산업{level}',
+  'Target industry level': '목표 산업 레벨',
+  'The comparison could not finish. Try again.': '비교를 완료하지 못했어요. 다시 시도하세요.',
+  'The construction figure is a precision-parts reserve. Other resources, build time, training and refinement are separate.':
+    '건설 수치는 비축할 정밀 부품의 양이에요. 다른 자원, 건설 시간, 훈련과 제련은 별도예요.',
+  'The model looks ahead 104 resets. An unreached percentile is shown as a dash, not as a completion date.':
+    '모형은 주간 초기화 104회까지 계산해요. 해당 분위에 도달하지 못하면 완료 날짜 대신 대시로 표시해요.',
+  'Unspent hammers held': '보유 미사용 망치',
+  'Unspent stock already deducted': '보유 미사용 망치 반영됨',
+  'Use non-negative whole amounts. Counts and limits must stay within the shown ranges.':
+    '0 이상의 정수를 입력하세요. 횟수와 한도는 표시된 범위 안에 있어야 해요.',
+  'Use the limits shown in your game after research. Research raises the allowance; each attempt still costs parts.':
+    '연구를 반영한 게임 내 한도를 입력하세요. 연구로 횟수가 늘어도 시도마다 부품이 들어요.',
+  'Used attempts cannot exceed their limits. Complete each lower heat before entering the next.':
+    '사용한 횟수는 한도를 넘을 수 없어요. 다음 열기로 가려면 앞 열기의 횟수를 모두 채워야 해요.',
+  'Watchtower and main camp': '감시탑 + 주력 캠프',
+  'Watchtower and prerequisites': '감시탑 + 필수 선행 건물',
+  'Watchtower, all camps and military center': '감시탑 + 모든 캠프 + 군사센터',
+  'Watchtower, main camp and military center': '감시탑 + 주력 캠프 + 군사센터',
+  'Week 0 uses the stock and remaining attempts you enter. Weekly income arrives at each following Monday 02:00 UTC reset.':
+    '0주차에는 입력한 보유량과 남은 횟수를 사용해요. 이후 매주 월요일 02:00 UTC 초기화 때 주간 수급이 들어오는 것으로 계산해요.',
+  'Wisdom medals': '지혜훈장',
+  'Wisdom medals held': '보유 지혜훈장',
+  'Wisdom medals short': '부족 지혜훈장',
+  Yellow: '노랑',
+  'Yellow attempt limit': '노랑 시도 한도',
+  'Yellow attempts already used': '이번 주 사용한 노랑 횟수',
+  'Your chosen limit, not a shop purchase limit.':
+    '상점 구매 한도가 아닌, 직접 정한 시도 한도예요.',
+  'Your figures stay in this browser. Saved inputs are not linked to a game account.':
+    '입력값은 이 브라우저에만 보관돼요. 저장한 값은 게임 계정과 연결되지 않아요.',
+  'Your industry target': '산업 업그레이드 목표',
+  'Your stock and income': '보유량과 수급',
+  strategies: '개 전략',
+  '{building}: next level parts remaining': '{building}: 다음 산업 단계 잔여 부품',
+  '{count} resets': '주간 초기화 {count}회',
+  'This model does not automatically upgrade the watchtower or open server content. Update those inputs and compare again when the workshop becomes available.':
+    '모형 안에서 감시탑이 자동으로 업그레이드되거나 서버 콘텐츠가 열리지는 않아요. 작업장을 이용할 수 있게 되면 해당 입력값을 바꾸고 다시 비교하세요.',
 };

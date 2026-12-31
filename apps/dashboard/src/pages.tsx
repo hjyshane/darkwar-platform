@@ -75,6 +75,9 @@ const ResistanceCalculatorPage = lazyPage(() =>
 const WaitCalculatorPage = lazyPage(() =>
   import('./features/calculator/WaitCalculator').then((m) => m.WaitCalculatorPage),
 );
+const T11PlannerPage = lazyPage(() =>
+  import('./features/t11/T11PlannerPage').then((m) => m.T11PlannerPage),
+);
 const CalendarPage = lazyPage(() =>
   import('./features/calendar/CalendarPage').then((m) => m.CalendarPage),
 );
@@ -186,9 +189,10 @@ const ServerClashPage = lazyPage(() =>
   ),
 );
 
-/** The calculator's three pages, by address: `#/calculator` (with its query)
+/** The calculator's pages, by address: `#/calculator` (with its query)
  * is the cost page, `#/calculator/wait` the wait-time one and
- * `#/calculator/resistance` the virus-resistance one. */
+ * `#/calculator/resistance` the virus-resistance one. T11 growth planning
+ * opens at `#/calculator/t11`. */
 function CalculatorScreen() {
   const hash = useHash();
   switch (calculatorTabFromHash(hash)) {
@@ -196,6 +200,8 @@ function CalculatorScreen() {
       return <WaitCalculatorPage />;
     case 'resistance':
       return <ResistanceCalculatorPage />;
+    case 't11':
+      return <T11PlannerPage />;
     default:
       return <CalculatorPage />;
   }

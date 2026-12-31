@@ -85,6 +85,7 @@ export const vi: Catalog = {
   Plan: 'Kế hoạch',
   'Plan live': 'Đang áp dụng',
   Planner: 'Lập kế hoạch',
+  'T11 Planner': 'Lập kế hoạch T11',
   Player: 'Người chơi',
   'Player Ranking': 'Xếp hạng người chơi',
   Privacy: 'Quyền riêng tư',
@@ -4680,4 +4681,172 @@ export const vi: Catalog = {
   'Preview language': 'Ngôn ngữ xem trước',
   'Wording you typed here is posted as written in every language.':
     'Nội dung bạn nhập ở đây được đăng nguyên văn trong mọi ngôn ngữ.',
+  // T11 growth planner (community data snapshot 2026-12-31).
+  '0 = this week; maximum 52': '0 = tuần này; tối đa 52',
+  '1–100': '1–100',
+  'A faster hammer target does not mean a free upgrade. Keep the construction reserve and the medal and coin shortfalls in view.':
+    'Gom đủ búa sớm hơn không có nghĩa là nâng cấp miễn phí. Hãy theo dõi cả dự trữ xây dựng và số huy chương, xu còn thiếu.',
+  'A remaining step cost cannot exceed the full cost of that next industry level.':
+    'Số linh kiện còn cần cho bậc Công nghiệp tiếp theo không được vượt quá toàn bộ chi phí của bậc đó.',
+  'After {count} resets': 'Sau {count} lần đặt lại tuần',
+  'Alliance center': 'Trung tâm Liên minh',
+  'Armor core': 'Lõi giáp',
+  'Armor part': 'Bộ phận giáp',
+  'Armor repair progress': 'Tiến độ sửa giáp',
+  'Basic unlock only: six parts repaired to stage 5. Post-unlock star refinement is separate.':
+    'Chỉ tính mở khóa cơ bản: sửa cả sáu bộ phận đến giai đoạn 5. Tinh luyện sao sau mở khóa được tính riêng.',
+  Boots: 'Giày chiến đấu',
+  'Browser storage is unavailable. Keep this tab open to retain your inputs.':
+    'Không thể dùng bộ nhớ trình duyệt. Hãy giữ tab này mở để giữ lại dữ liệu đã nhập.',
+  'Building budget covered in at least 90% of runs':
+    'Đủ dự trữ xây dựng trong ít nhất 90% lượt mô phỏng',
+  'Building parts to reserve': 'Linh kiện cần dự trữ để xây dựng',
+  'Building readiness means the reserve stays funded through the remaining modeled forging. A temporary surplus is not counted.':
+    'Dự trữ xây dựng sẵn sàng khi vẫn đủ linh kiện trong suốt phần rèn còn lại của mô hình. Lượng dư tạm thời không được tính.',
+  'Building reserve P50': 'Dự trữ xây dựng P50',
+  'Buildings to include': 'Công trình đưa vào tính toán',
+  'Cancel calculation': 'Hủy tính toán',
+  'Chance of obtaining the missing hammers by the comparison date':
+    'Xác suất gom đủ số búa còn thiếu trước mốc so sánh',
+  'Check your inputs': 'Kiểm tra dữ liệu đã nhập',
+  Chestplate: 'Giáp ngực',
+  'Clear saved inputs': 'Xóa dữ liệu đã lưu',
+  'Coils gained per week': 'Siêu cuộn dây nhận mỗi tuần',
+  'Coils held': 'Siêu cuộn dây hiện có',
+  'Coils spent': 'Siêu cuộn dây đã dùng',
+  Coins: 'Xu',
+  'Coins held': 'Xu hiện có',
+  'Coins short': 'Xu còn thiếu',
+  'Compare after this many resets': 'So sánh sau số lần đặt lại tuần này',
+  'Compare forging strategies': 'So sánh chiến thuật rèn',
+  'Compare saving, green, yellow, orange and red forging with the same stock and weekly income.':
+    'So sánh tích trữ và rèn xanh lá, vàng, cam, đỏ với cùng lượng tồn kho và thu nhập hằng tuần.',
+  'Compare strategies': 'So sánh chiến thuật',
+  'Comparing 1,000 possible runs per strategy…':
+    'Đang so sánh 1,000 lượt mô phỏng cho mỗi chiến thuật…',
+  'Construction parts, including prerequisites': 'Linh kiện xây dựng, gồm các điều kiện tiên quyết',
+  Current: 'Hiện tại',
+  'Current stage': 'Giai đoạn hiện tại',
+  'Current stock is what remains now. Used attempts reduce this week’s allowance and budget; their cost is not deducted from your stock again.':
+    'Tồn kho hiện tại là lượng còn lại lúc này. Các lượt đã dùng sẽ giảm hạn mức và ngân sách tuần này; chi phí của chúng không bị trừ khỏi tồn kho lần nữa.',
+  'Current week': 'Tuần hiện tại',
+  'Data version: {date}': 'Phiên bản dữ liệu: {date}',
+  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
+    'Ngày và xác suất dưới đây mô tả thời điểm đủ búa. Bạn cũng phải có đủ huy chương và xu trước khi hoàn tất sửa giáp.',
+  'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
+    'Tỷ lệ nhận búa là ước tính của cộng đồng. Mô phỏng giả định mỗi lần nhận độc lập; các xác suất là ước tính của mô hình, không phải bảo đảm.',
+  'Each strategy stops as soon as the missing hammers are obtained.':
+    'Mỗi chiến thuật ngừng rèn ngay khi gom đủ số búa còn thiếu.',
+  'Edit individual buildings': 'Chỉnh từng công trình',
+  'Enter full amounts, or use K / M / B. For example: 1,000 or 1.5M.':
+    'Nhập đầy đủ số hoặc dùng K / M / B. Ví dụ: 1,000 hoặc 1.5M.',
+  'Example values loaded. Replace them with your own account figures.':
+    'Đã tải số liệu mẫu. Hãy thay bằng số liệu tài khoản của bạn.',
+  'Extra resets': 'Số lần đặt lại tuần tăng thêm',
+  Fighter: 'Fighter',
+  'Fighter camp': 'Trại Fighter',
+  'Forge budget and timing': 'Ngân sách và thời điểm rèn',
+  'Forging requires Watchtower I5 and open T11 content. You can still compare the building reserve while it is locked.':
+    'Rèn cần Tháp canh I5 và nội dung T11 đã mở. Khi nội dung còn khóa, bạn vẫn có thể so sánh dự trữ xây dựng.',
+  'Full cost': 'Toàn bộ chi phí',
+  Gloves: 'Găng tay',
+  'Green attempt limit': 'Giới hạn lượt xanh lá',
+  'Green attempts already used': 'Lượt xanh lá đã dùng tuần này',
+  'Hammer P50': 'Đủ búa P50',
+  'Hammer P90': 'Đủ búa P90',
+  'Hammer chance': 'Xác suất đủ búa',
+  'Hammer timing, forge spending and construction reserve comparison':
+    'So sánh thời điểm đủ búa, chi phí rèn và dự trữ xây dựng',
+  Hammers: 'Búa',
+  'Hammers still to obtain': 'Búa còn cần gom',
+  'Heat limits and this week’s usage': 'Giới hạn từng mức nhiệt và số lượt đã dùng tuần này',
+  Helmet: 'Mũ giáp',
+  'How much sooner, and at what cost?': 'Sớm hơn bao lâu, với chi phí bao nhiêu?',
+  'How the estimates work': 'Cách tính ước tính',
+  'Include red': 'Rèn cả mức đỏ',
+  'Inputs saved on this device.': 'Đã lưu dữ liệu trên thiết bị này.',
+  'Leg armor': 'Giáp chân',
+  'Load example': 'Tải ví dụ',
+  'Main troop type': 'Binh chủng chủ lực',
+  'Maximum forging parts per week': 'Ngân sách linh kiện rèn tối đa mỗi tuần',
+  'Maximum red attempts per week': 'Số lượt đỏ tối đa mỗi tuần',
+  'Military center': 'Trung tâm Quân sự',
+  'Net income is after other recurring spending, before the forging compared here. Protected spare parts are kept in addition to the building goal.':
+    'Thu nhập ròng đã trừ các khoản chi định kỳ khác, nhưng chưa trừ phần rèn được so sánh ở đây. Linh kiện dự phòng được giữ thêm ngoài mục tiêu dự trữ xây dựng.',
+  'Net parts per week': 'Linh kiện ròng mỗi tuần',
+  'No strategies match these filters.': 'Không có chiến thuật nào khớp các bộ lọc này.',
+  'One budget, five strategies': 'Một ngân sách, năm chiến thuật',
+  'Orange attempt limit': 'Giới hạn lượt cam',
+  'Orange attempts already used': 'Lượt cam đã dùng tuần này',
+  'P50 and P90 are the reset counts by which 50% and 90% of modeled runs reach the target. A dash means the target was not reached within 104 resets, or sustained funding could not be confirmed.':
+    'P50 và P90 là số lần đặt lại tuần mà lần lượt 50% và 90% lượt mô phỏng đạt mục tiêu. Dấu gạch ngang nghĩa là chưa đạt mục tiêu trong 104 lần đặt lại tuần, hoặc chưa xác nhận được dự trữ sẽ duy trì đủ.',
+  'Parts short at deadline': 'Linh kiện còn thiếu tại mốc so sánh',
+  'Parts spent': 'Linh kiện tiêu hao',
+  'Plan the unlock. Keep the next industry upgrade within reach.':
+    'Lên kế hoạch mở khóa và vẫn dành đủ khả năng cho lần nâng bậc Công nghiệp tiếp theo.',
+  'Precision parts': 'Linh kiện chính xác',
+  'Precision parts held': 'Linh kiện chính xác hiện có',
+  'Protected spare parts': 'Linh kiện dự phòng giữ thêm',
+  'Red attempts already used': 'Lượt đỏ đã dùng tuần này',
+  'Remaining repair cost: {amount}': 'Chi phí sửa giáp còn lại: {amount}',
+  'Remaining repair costs': 'Chi phí sửa giáp còn lại',
+  'Repair and building cost breakdown': 'Chi tiết chi phí sửa giáp và xây dựng',
+  'Repair stages must be between 0 and 5.': 'Giai đoạn sửa giáp phải từ 0 đến 5.',
+  Rider: 'Rider',
+  'Rider camp': 'Trại Rider',
+  'Save all parts': 'Tích trữ toàn bộ linh kiện',
+  'Save on this device': 'Lưu trên thiết bị này',
+  'Saved inputs cleared.': 'Đã xóa dữ liệu đã lưu.',
+  'Saving all parts funds the building reserve in: {time}.':
+    'Nếu tích trữ toàn bộ linh kiện, thời điểm đủ dự trữ xây dựng: {time}.',
+  'Search strategies': 'Tìm chiến thuật',
+  'Select the last fully completed industry level. If the next level is in progress, enter its remaining parts; leave blank for its full cost.':
+    'Chọn bậc Công nghiệp gần nhất đã hoàn tất toàn bộ. Nếu đang nâng bậc tiếp theo, nhập số linh kiện còn cần; để trống để dùng toàn bộ chi phí.',
+  'Set all current buildings': 'Đặt cấp hiện tại cho tất cả công trình',
+  Shooter: 'Shooter',
+  'Shooter camp': 'Trại Shooter',
+  'Spending and deadline shortages are averages. Spending stops at the hammer goal, or at 104 resets for unfinished runs.':
+    'Chi tiêu và lượng thiếu tại mốc so sánh là giá trị trung bình. Ngừng tính chi tiêu khi đủ búa, hoặc sau 104 lần đặt lại tuần nếu lượt mô phỏng chưa hoàn thành.',
+  'Stop after green': 'Dừng sau mức xanh lá',
+  'Stop after orange': 'Dừng sau mức cam',
+  'Stop after yellow': 'Dừng sau mức vàng',
+  'T11 content is open on my server': 'Nội dung T11 đã mở trên máy chủ của tôi',
+  'Target I{level}': 'Mục tiêu I{level}',
+  'Target industry level': 'Bậc Công nghiệp mục tiêu',
+  'The comparison could not finish. Try again.': 'Không thể hoàn tất so sánh. Hãy thử lại.',
+  'The construction figure is a precision-parts reserve. Other resources, build time, training and refinement are separate.':
+    'Số liệu xây dựng là lượng linh kiện chính xác cần dự trữ. Các tài nguyên khác, thời gian xây dựng, huấn luyện và tinh luyện được tính riêng.',
+  'The model looks ahead 104 resets. An unreached percentile is shown as a dash, not as a completion date.':
+    'Mô hình tính đến 104 lần đặt lại tuần. Phân vị chưa đạt được hiển thị bằng dấu gạch ngang, không phải ngày hoàn thành.',
+  'Unspent hammers held': 'Búa chưa dùng hiện có',
+  'Unspent stock already deducted': 'Đã trừ số búa chưa dùng khỏi nhu cầu',
+  'Use non-negative whole amounts. Counts and limits must stay within the shown ranges.':
+    'Dùng số nguyên không âm. Số lượt và giới hạn phải nằm trong khoảng hiển thị.',
+  'Use the limits shown in your game after research. Research raises the allowance; each attempt still costs parts.':
+    'Dùng giới hạn hiển thị trong game sau nghiên cứu. Nghiên cứu tăng số lượt cho phép; mỗi lượt vẫn tốn linh kiện.',
+  'Used attempts cannot exceed their limits. Complete each lower heat before entering the next.':
+    'Số lượt đã dùng không được vượt giới hạn. Phải dùng hết lượt ở mức nhiệt thấp hơn trước khi sang mức tiếp theo.',
+  'Watchtower and main camp': 'Tháp canh và trại chủ lực',
+  'Watchtower and prerequisites': 'Tháp canh và công trình tiên quyết',
+  'Watchtower, all camps and military center': 'Tháp canh, tất cả trại và Trung tâm Quân sự',
+  'Watchtower, main camp and military center': 'Tháp canh, trại chủ lực và Trung tâm Quân sự',
+  'Week 0 uses the stock and remaining attempts you enter. Weekly income arrives at each following Monday 02:00 UTC reset.':
+    'Tuần 0 dùng tồn kho và số lượt còn lại bạn nhập. Thu nhập tuần được cộng vào mỗi lần đặt lại tuần sau đó, lúc 02:00 UTC thứ Hai.',
+  'Wisdom medals': 'Huy chương Trí tuệ',
+  'Wisdom medals held': 'Huy chương Trí tuệ hiện có',
+  'Wisdom medals short': 'Huy chương Trí tuệ còn thiếu',
+  Yellow: 'Vàng',
+  'Yellow attempt limit': 'Giới hạn lượt vàng',
+  'Yellow attempts already used': 'Lượt vàng đã dùng tuần này',
+  'Your chosen limit, not a shop purchase limit.':
+    'Đây là giới hạn lượt bạn tự chọn, không phải giới hạn mua trong cửa hàng.',
+  'Your figures stay in this browser. Saved inputs are not linked to a game account.':
+    'Số liệu của bạn được giữ trong trình duyệt này. Dữ liệu đã lưu không liên kết với tài khoản game.',
+  'Your industry target': 'Mục tiêu Công nghiệp của bạn',
+  'Your stock and income': 'Tồn kho và thu nhập của bạn',
+  strategies: 'chiến thuật',
+  '{building}: next level parts remaining': '{building}: linh kiện còn cần cho bậc tiếp theo',
+  '{count} resets': '{count} lần đặt lại tuần',
+  'This model does not automatically upgrade the watchtower or open server content. Update those inputs and compare again when the workshop becomes available.':
+    'Mô hình không tự động nâng cấp Tháp canh hoặc mở nội dung máy chủ. Khi xưởng có thể sử dụng, hãy cập nhật các mục này rồi so sánh lại.',
 };
