@@ -1895,8 +1895,8 @@ export const fr: Catalog = {
   'Welcome — you are now {role}, linked to {name}.':
     'Bienvenue — vous êtes maintenant {role}, associé à {name}.',
   'Welcome — you are now {role}.': 'Bienvenue — vous êtes maintenant {role}.',
-  "What a range of upgrades costs, from the game's own tables. The selection is in the address, so the link can be copied into chat.":
-    "Ce que coûte une série d'améliorations, d'après les tables du jeu. La sélection est dans l'adresse, donc le lien peut être copié dans le chat.",
+  'Choose an upgrade and compare its cost with what you have.':
+    'Choisissez une amélioration et comparez son coût à vos réserves.',
   'What a season monster does to a march whose virus resistance is short of what it wants: the damage you lose and the damage it gains, as the attack panel draws them.':
     "Ce qu'un monstre de saison fait à une marche dont la résistance au virus est inférieure à ce qu'il demande : les dégâts que vous perdez et ceux qu'il gagne, tels que les affiche le panneau d'attaque.",
   'What colour a click puts down': 'Couleur posée par un clic',
@@ -2605,8 +2605,8 @@ export const fr: Catalog = {
   'Pick a building, research or other upgrade and the levels to go from and to. Your buffs change the time and the cost.':
     "Choisissez un bâtiment, une recherche ou une autre amélioration, et les niveaux de départ et d'arrivée. Vos bonus changent le temps et le coût.",
   'Share it': 'Partager',
-  'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.':
-    "Tout le calcul est dans l'adresse. Copier le lien et envoyez-le : l'autre personne voit les mêmes chiffres.",
+  'Shared links include the upgrade, level range, bonuses and prerequisite setting. Stock and edited prerequisite levels stay on this page.':
+    'Le lien partagé inclut l’amélioration, les niveaux, les bonus et l’option des prérequis. Vos réserves et les niveaux prérequis modifiés restent sur cette page.',
   'Whose plan': 'Pour qui',
   'Choose the character to plan for, or enter one by hand.':
     'Choisissez le personnage pour lequel planifier, ou saisissez-en un à la main.',
@@ -4923,4 +4923,17 @@ export const fr: Catalog = {
   '{building}: next level parts remaining':
     '{building} : composants restants pour le prochain niveau',
   '{count} resets': '{count} réinit. hebdo.',
+  'Upgrade bonuses': 'Bonus d’amélioration',
+  'Clear bonuses': 'Effacer les bonus',
+  'No matches': 'Aucun résultat',
+  'Saved {amount}': 'Économie de {amount}',
+  'Stock and shortfalls': 'Réserves et quantités manquantes',
+  'Enter what you have. Blank amounts stay unknown. Try 1,000 or 1.5M.':
+    'Indiquez vos réserves, par exemple 1,000 ou 1.5M. Une case vide laisse la quantité inconnue.',
+  'Enter chip EXP in points and duplicates in chips.':
+    'Saisissez les points d’EXP des puces et le nombre de puces en double.',
+  'Enter a non-negative whole amount.': 'Saisissez une quantité entière positive ou nulle.',
+  'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
+    'Vos réserves et les niveaux prérequis modifiés restent sur cette page et sont exclus du lien partagé.',
+  'Clear stock': 'Effacer les réserves',
 };

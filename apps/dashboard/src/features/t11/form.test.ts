@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { defaultForm, exampleForm, formFromJson, parseForm, readAmount } from './form';
+import { readAmount } from '../../lib/gameAmount';
+import { defaultForm, exampleForm, formFromJson, parseForm } from './form';
 
 describe('T11 manual quantities', () => {
   it.each([
@@ -12,6 +13,7 @@ describe('T11 manual quantities', () => {
     ['700M', 700_000_000],
     ['1.2B', 1_200_000_000],
     ['1G', 1_000_000_000],
+    ['2.01T', 2_010_000_000_000],
   ])('reads %s as a whole count', (text, expected) => expect(readAmount(text)).toBe(expected));
 
   it.each(['', '-1', '1.5', '1,2', '1,000,20', '0x10', 'NaN', 'Infinity', '9e20', '1Q'])(

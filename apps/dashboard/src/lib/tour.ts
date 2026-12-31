@@ -487,7 +487,7 @@ export const PAGE_GUIDES: Partial<Record<Route, Guide>> = {
       {
         anchor: ['calc-link'],
         title: 'Share it',
-        body: 'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.',
+        body: 'Shared links include the upgrade, level range, bonuses and prerequisite setting. Stock and edited prerequisite levels stay on this page.',
       },
     ],
   },

@@ -1892,8 +1892,8 @@ export const it: Catalog = {
   'Welcome — you are now {role}, linked to {name}.':
     'Benvenuto: ora sei {role}, collegato a {name}.',
   'Welcome — you are now {role}.': 'Benvenuto: ora sei {role}.',
-  "What a range of upgrades costs, from the game's own tables. The selection is in the address, so the link can be copied into chat.":
-    "Quanto costa una serie di potenziamenti, dalle tabelle del gioco. La selezione è nell'indirizzo, quindi il link si può copiare in chat.",
+  'Choose an upgrade and compare its cost with what you have.':
+    'Scegli un potenziamento e confronta il costo con le tue scorte.',
   'What a season monster does to a march whose virus resistance is short of what it wants: the damage you lose and the damage it gains, as the attack panel draws them.':
     "Cosa fa un mostro stagionale a una marcia la cui resistenza al virus è inferiore a quella richiesta: i danni che perdi e i danni che guadagna, come li mostra il pannello d'attacco.",
   'What colour a click puts down': 'Quale colore posiziona un clic',
@@ -2600,8 +2600,8 @@ export const it: Catalog = {
   'Pick a building, research or other upgrade and the levels to go from and to. Your buffs change the time and the cost.':
     'Scegli un edificio, una ricerca o un altro potenziamento e i livelli di partenza e di arrivo. I tuoi bonus cambiano tempo e costo.',
   'Share it': 'Condividilo',
-  'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.':
-    "Tutto il calcolo è nell'indirizzo. Copia link e invialo: l'altra persona vedrà gli stessi valori.",
+  'Shared links include the upgrade, level range, bonuses and prerequisite setting. Stock and edited prerequisite levels stay on this page.':
+    'Il link include potenziamento, intervallo di livelli, bonus e impostazione dei prerequisiti. Le scorte e i livelli dei prerequisiti modificati restano su questa pagina.',
   'Whose plan': 'Il piano di chi',
   'Choose the character to plan for, or enter one by hand.':
     'Scegli il personaggio per cui pianificare o inseriscine uno a mano.',
@@ -4906,4 +4906,17 @@ export const it: Catalog = {
   strategies: 'strategie',
   '{building}: next level parts remaining': '{building}: pezzi mancanti per il prossimo livello',
   '{count} resets': '{count} reset settimanali',
+  'Upgrade bonuses': 'Bonus di potenziamento',
+  'Clear bonuses': 'Azzera bonus',
+  'No matches': 'Nessun risultato',
+  'Saved {amount}': 'Risparmio di {amount}',
+  'Stock and shortfalls': 'Scorte e quantità mancanti',
+  'Enter what you have. Blank amounts stay unknown. Try 1,000 or 1.5M.':
+    'Inserisci le tue scorte, ad esempio 1,000 o 1.5M. I campi vuoti restano sconosciuti.',
+  'Enter chip EXP in points and duplicates in chips.':
+    'Inserisci l’EXP dei chip in punti e il numero di chip duplicati.',
+  'Enter a non-negative whole amount.': 'Inserisci una quantità intera pari o superiore a zero.',
+  'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
+    'Le scorte e i livelli dei prerequisiti modificati restano su questa pagina e sono esclusi dal link condiviso.',
+  'Clear stock': 'Azzera scorte',
 };

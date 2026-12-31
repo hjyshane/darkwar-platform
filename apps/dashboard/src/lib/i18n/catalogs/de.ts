@@ -1880,8 +1880,8 @@ export const de: Catalog = {
   'Welcome — you are now {role}, linked to {name}.':
     'Willkommen — du bist jetzt {role}, verknüpft mit {name}.',
   'Welcome — you are now {role}.': 'Willkommen — du bist jetzt {role}.',
-  "What a range of upgrades costs, from the game's own tables. The selection is in the address, so the link can be copied into chat.":
-    'Was eine Reihe von Upgrades kostet, aus den Tabellen des Spiels. Die Auswahl steht in der Adresse, also kann der Link in den Chat kopiert werden.',
+  'Choose an upgrade and compare its cost with what you have.':
+    'Wähle ein Upgrade und vergleiche die Kosten mit deinem Vorrat.',
   'What a season monster does to a march whose virus resistance is short of what it wants: the damage you lose and the damage it gains, as the attack panel draws them.':
     'Was ein Saisonmonster einem Marsch antut, dessen Virusresistenz unter der geforderten liegt: der Schaden, den du verlierst, und der Schaden, den es gewinnt, so wie das Angriffsfenster sie zeigt.',
   'What colour a click puts down': 'Welche Farbe ein Klick setzt',
@@ -2587,8 +2587,8 @@ export const de: Catalog = {
   'Pick a building, research or other upgrade and the levels to go from and to. Your buffs change the time and the cost.':
     'Wähle ein Gebäude, eine Forschung oder ein anderes Upgrade und die Stufen von und bis. Deine Buffs ändern Zeit und Kosten.',
   'Share it': 'Teilen',
-  'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.':
-    'Die ganze Berechnung steckt in der Adresse. Link kopieren und senden, dann sieht die andere Person dieselben Zahlen.',
+  'Shared links include the upgrade, level range, bonuses and prerequisite setting. Stock and edited prerequisite levels stay on this page.':
+    'Der Link enthält das Upgrade, den Stufenbereich, die Boni und die Einstellung für Voraussetzungen. Vorräte und selbst angepasste Vorstufen bleiben auf dieser Seite.',
   'Whose plan': 'Wessen Plan',
   'Choose the character to plan for, or enter one by hand.':
     'Wähle den Charakter, für den du planst, oder gib einen von Hand ein.',
@@ -4903,4 +4903,17 @@ export const de: Catalog = {
   strategies: 'Strategien',
   '{building}: next level parts remaining': '{building}: fehlende Teile zur nächsten Stufe',
   '{count} resets': '{count} Wochenresets',
+  'Upgrade bonuses': 'Upgrade-Boni',
+  'Clear bonuses': 'Boni zurücksetzen',
+  'No matches': 'Keine Treffer',
+  'Saved {amount}': '{amount} gespart',
+  'Stock and shortfalls': 'Vorrat und Fehlmengen',
+  'Enter what you have. Blank amounts stay unknown. Try 1,000 or 1.5M.':
+    'Gib deinen Vorrat ein, etwa 1,000 oder 1.5M. Leere Felder bleiben unbekannt.',
+  'Enter chip EXP in points and duplicates in chips.':
+    'Gib Chip-EXP in Punkten und doppelte Chips in Stück an.',
+  'Enter a non-negative whole amount.': 'Gib eine ganze Menge ab null ein.',
+  'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
+    'Vorräte und selbst angepasste Vorstufen bleiben auf dieser Seite und werden im Link nicht geteilt.',
+  'Clear stock': 'Vorräte zurücksetzen',
 };
