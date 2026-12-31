@@ -53,7 +53,6 @@ export const zh: Catalog = {
   Light: '浅色',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     '在 {account} 上将账号与角色关联，即可在此查看你的地块和 Black Gold 队伍。',
-  'Link your account to your character on {account}.': '请在{account}中将账号与你的角色关联。',
   'Link your character to see your team.': '关联角色后即可查看你的队伍。',
   'Loading…': '加载中…',
   Map: '地图',
@@ -1409,7 +1408,6 @@ export const zh: Catalog = {
   'Saved. {count} members lost a tile, because the tile they were on is gone.':
     '已保存。{count} 名成员失去了地块，因为其所在地块已不存在。',
   'Saving…': '保存中…',
-  'Scanned servers ({count})': '已扫描服务器（{count}）',
   Score: '分数',
   'Score and damage per member per battle · took part from teleports and officer ticks':
     '每位成员每场战斗的分数和伤害 · 参加情况来自传送和官员勾选',
@@ -2521,9 +2519,6 @@ export const zh: Catalog = {
   'The alliance': '联盟',
   "The alliance's own figures, the ones an admin chose to show here.":
     '联盟自身的数据，即管理员选择在此显示的那些。',
-  'Scanned servers': '已扫描的服务器',
-  'Every server the collector has read. Open one for its alliances and players.':
-    '采集器读取过的所有服务器。打开某个服务器可查看其联盟和玩家。',
   'Find a setting': '查找设置',
   'Type what you are looking for; only the settings you may change are listed.':
     '输入你要找的内容；只会列出你有权更改的设置。',

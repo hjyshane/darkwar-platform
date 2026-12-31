@@ -53,8 +53,6 @@ export const de: Catalog = {
   Light: 'Hell',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     'Verknüpfe dein Konto mit deinem Charakter auf {account}, um hier dein Feld und dein Black-Gold-Team zu sehen.',
-  'Link your account to your character on {account}.':
-    'Verknüpfe dein Konto unter {account} mit deinem Charakter.',
   'Link your character to see your team.': 'Verknüpfe deinen Charakter, um dein Team zu sehen.',
   'Loading…': 'Lädt…',
   Map: 'Karte',
@@ -1465,7 +1463,6 @@ export const de: Catalog = {
   'Saved. {count} members lost a tile, because the tile they were on is gone.':
     'Gespeichert. {count} Mitglieder haben ein Feld verloren, weil ihr Feld weg ist.',
   'Saving…': 'Speichere…',
-  'Scanned servers ({count})': 'Gescannte Server ({count})',
   Score: 'Punkte',
   'Score and damage per member per battle · took part from teleports and officer ticks':
     'Punkte und Schaden pro Mitglied pro Schlacht · Teilnahme aus Teleports und Offiziers-Häkchen',
@@ -2617,9 +2614,6 @@ export const de: Catalog = {
   'The alliance': 'Die Allianz',
   "The alliance's own figures, the ones an admin chose to show here.":
     'Die eigenen Werte der Allianz, die ein Admin hier zeigen wollte.',
-  'Scanned servers': 'Gescannte Server',
-  'Every server the collector has read. Open one for its alliances and players.':
-    'Jeder Server, den der Collector gelesen hat. Öffne einen für seine Allianzen und Spieler.',
   'Find a setting': 'Eine Einstellung finden',
   'Type what you are looking for; only the settings you may change are listed.':
     'Tippe, was du suchst; es werden nur Einstellungen gelistet, die du ändern darfst.',

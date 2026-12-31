@@ -53,8 +53,6 @@ export const es: Catalog = {
   Light: 'Claro',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     'Vincula tu cuenta a tu personaje en {account} para ver aquí tu casilla y tu equipo de Black Gold.',
-  'Link your account to your character on {account}.':
-    'Vincula tu cuenta con tu personaje en {account}.',
   'Link your character to see your team.': 'Vincula tu personaje para ver tu equipo.',
   'Loading…': 'Cargando…',
   Map: 'Mapa',
@@ -1467,7 +1465,6 @@ export const es: Catalog = {
   'Saved. {count} members lost a tile, because the tile they were on is gone.':
     'Guardado. {count} miembros perdieron su casilla, porque la casilla en la que estaban ya no existe.',
   'Saving…': 'Guardando…',
-  'Scanned servers ({count})': 'Servidores escaneados ({count})',
   Score: 'Puntuación',
   'Score and damage per member per battle · took part from teleports and officer ticks':
     'Puntuación y daño por miembro y batalla · participación por teletransportes y marcas de oficiales',
@@ -2621,9 +2618,6 @@ export const es: Catalog = {
   'The alliance': 'La alianza',
   "The alliance's own figures, the ones an admin chose to show here.":
     'Las cifras propias de la alianza, las que un admin eligió mostrar aquí.',
-  'Scanned servers': 'Servidores escaneados',
-  'Every server the collector has read. Open one for its alliances and players.':
-    'Todos los servidores que el colector ha leído. Abre uno para ver sus alianzas y jugadores.',
   'Find a setting': 'Busca un ajuste',
   'Type what you are looking for; only the settings you may change are listed.':
     'Escribe lo que buscas; solo se listan los ajustes que puedes cambiar.',

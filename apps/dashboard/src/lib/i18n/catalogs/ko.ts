@@ -54,7 +54,6 @@ export const ko: Catalog = {
   Light: '라이트',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     '{account}에서 계정을 캐릭터와 연결하면 여기서 내 타일과 Black Gold 팀을 볼 수 있어요.',
-  'Link your account to your character on {account}.': '{account}에서 계정과 캐릭터를 연결하세요.',
   'Link your character to see your team.': '캐릭터를 연결하면 팀을 볼 수 있어요.',
   'Loading…': '불러오는 중…',
   Map: '지도',
@@ -1439,7 +1438,6 @@ export const ko: Catalog = {
   'Saved. {count} members lost a tile, because the tile they were on is gone.':
     '저장했어요. 배정된 타일이 사라져서 멤버 {count}명이 타일을 잃었어요.',
   'Saving…': '저장 중…',
-  'Scanned servers ({count})': '스캔한 서버 ({count})',
   Score: '점수',
   'Score and damage per member per battle · took part from teleports and officer ticks':
     '전투별 멤버 점수와 피해량 · 참여는 텔레포트와 간부 체크로 판단',
@@ -2577,9 +2575,6 @@ export const ko: Catalog = {
   'The alliance': '연맹',
   "The alliance's own figures, the ones an admin chose to show here.":
     '관리자가 여기에 보이도록 고른 연맹 자체의 수치예요.',
-  'Scanned servers': '스캔한 서버',
-  'Every server the collector has read. Open one for its alliances and players.':
-    '수집기가 읽은 모든 서버예요. 하나를 열면 그 서버의 연맹과 플레이어가 보여요.',
   'Find a setting': '설정 찾기',
   'Type what you are looking for; only the settings you may change are listed.':
     '찾는 것을 입력하세요. 내가 바꿀 수 있는 설정만 나와요.',

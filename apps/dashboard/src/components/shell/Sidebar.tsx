@@ -243,7 +243,7 @@ export function Sidebar({
 
   return (
     <aside className="shell-sidebar" ref={sidebar}>
-      <a className="shell-brand" href="#/" title={collapsed ? 'Dark War' : undefined}>
+      <a className="shell-brand" href="#/home" title={collapsed ? 'Dark War' : undefined}>
         <span aria-hidden="true" className="shell-mark">
           DW
         </span>

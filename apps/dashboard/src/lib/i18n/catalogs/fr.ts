@@ -54,8 +54,6 @@ export const fr: Catalog = {
   Light: 'Clair',
   'Link your account to your character on {account} to see your tile and your Black Gold team here.':
     'Associez votre compte à votre personnage sur {account} pour voir ici votre emplacement et votre équipe Black Gold.',
-  'Link your account to your character on {account}.':
-    'Liez votre compte à votre personnage dans {account}.',
   'Link your character to see your team.': 'Associez votre personnage pour voir votre équipe.',
   'Loading…': 'Chargement…',
   Map: 'Carte',
@@ -1477,7 +1475,6 @@ export const fr: Catalog = {
   'Saved. {count} members lost a tile, because the tile they were on is gone.':
     "Enregistré. {count} membres ont perdu leur emplacement, car l'emplacement où ils étaient n'existe plus.",
   'Saving…': 'Enregistrement…',
-  'Scanned servers ({count})': 'Serveurs balayés ({count})',
   Score: 'Score',
   'Score and damage per member per battle · took part from teleports and officer ticks':
     'Score et dégâts par membre et par bataille · participation tirée des téléportations et des coches des officiers',
@@ -2635,9 +2632,6 @@ export const fr: Catalog = {
   'The alliance': "L'alliance",
   "The alliance's own figures, the ones an admin chose to show here.":
     "Les chiffres propres à l'alliance, ceux qu'un admin a choisi d'afficher ici.",
-  'Scanned servers': 'Serveurs analysés',
-  'Every server the collector has read. Open one for its alliances and players.':
-    'Chaque serveur lu par le collecteur. Ouvrez-en un pour ses alliances et ses joueurs.',
   'Find a setting': 'Trouver un paramètre',
   'Type what you are looking for; only the settings you may change are listed.':
     'Tapez ce que vous cherchez ; seuls les paramètres que vous pouvez modifier sont listés.',

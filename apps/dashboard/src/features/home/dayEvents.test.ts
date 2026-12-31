@@ -219,6 +219,16 @@ describe('what Home lists for a day', () => {
     });
   });
 
+  it.each(['Sunken Treasure', 'Wilderness Fishing', 'Lucky Chest', 'Tech Lucky Chest'])(
+    'leaves out %s',
+    (name) => {
+      const ends = { ends_at: '2026-12-23T01:59:00Z' };
+      // The same dates under another name are listed, so the name is the reason.
+      expect(titles(TUE, { calendar: [event({ name: 'Some Event', ...ends })] })).toHaveLength(1);
+      expect(titles(TUE, { calendar: [event({ name, ...ends })] })).toEqual([]);
+    },
+  );
+
   it("leaves out King Scorpion, an earlier season's event still in the calendar", () => {
     const scorpion = event({ name: 'Wrath of King Scorpion', ends_at: '2026-12-23T01:59:00Z' });
     expect(titles(TUE, { calendar: [scorpion] })).toEqual([]);
