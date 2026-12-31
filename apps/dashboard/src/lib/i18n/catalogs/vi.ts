@@ -603,8 +603,10 @@ export const vi: Catalog = {
   'Ends next': 'Kết thúc tiếp theo',
   'Ends {date}': 'Kết thúc {date}',
   'Enter by hand': 'Nhập thủ công',
-  'Enter the invitation code an officer gave you and pick your character. Alliance-only pages open as soon as the code is accepted.':
-    'Nhập mã mời mà sĩ quan đưa cho bạn và chọn nhân vật. Các trang chỉ dành cho liên minh sẽ mở ngay khi mã được chấp nhận.',
+  'The code is all you need: pages open as soon as it is accepted.':
+    'Chỉ cần mã: các trang mở ngay khi mã được chấp nhận.',
+  'Only for members of our alliances. You can also pick your character after the code.':
+    'Chỉ dành cho thành viên các liên minh của chúng tôi. Bạn cũng có thể chọn nhân vật sau khi nhập mã.',
   Entered: 'Đã nhập',
   'Entered by hand': 'Nhập thủ công',
   'Erase an area': 'Xóa một vùng',
@@ -1843,8 +1845,8 @@ export const vi: Catalog = {
   View: 'Xem',
   'Viewing alliance': 'Đang xem liên minh',
   'Visible to the alliance, and posted to Discord': 'Hiện với liên minh, và được đăng lên Discord',
-  'Waiting for an officer of {alliance} to let you in — or enter their invitation code below.':
-    'Đang chờ sĩ quan của {alliance} cho bạn vào — hoặc nhập mã mời của họ bên dưới.',
+  'Waiting for an officer of {alliance} to let you in — or enter their invitation code.':
+    'Đang chờ sĩ quan của {alliance} cho bạn vào — hoặc nhập mã mời của họ.',
   War: 'Chiến tranh',
   'Was not there.': 'Không có mặt.',
   Watchtower: 'Tháp canh',

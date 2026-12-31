@@ -187,8 +187,9 @@ test('a signed-in account with no role gets the code and the character on one fo
   // The address is on screen because the usual cause of landing here twice is
   // having signed in with the wrong account.
   expect(await screen.findByText(/newcomer@test.local/)).toBeTruthy();
-  // One form since 2026-11-18: the code and the in-game name, one button.
-  expect(screen.getByRole('heading', { name: 'Join your alliance' })).toBeTruthy();
+  // One form since 2026-11-18: the code and the in-game name, one button. The
+  // name is optional and folded.
+  expect(screen.getByText('Join your alliance')).toBeTruthy();
   expect(screen.getByLabelText('Invitation code, first half')).toBeTruthy();
   expect(screen.getByLabelText(/Your character/)).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Join' })).toBeTruthy();

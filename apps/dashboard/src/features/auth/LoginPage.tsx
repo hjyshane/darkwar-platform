@@ -6,7 +6,6 @@ import { takeReturnTo } from '../../lib/returnTo';
 import { supabase } from '../../lib/supabase';
 import { TERMS } from '../../lib/terms';
 import { useSession } from '../../lib/useSession';
-import { AllianceRequestForm } from './AllianceRequestForm';
 import { GameSignIn } from './GameSignIn';
 import { JoinCodeForm } from './JoinCodeForm';
 import { JoinForm, type Joined } from './JoinForm';
@@ -203,7 +202,7 @@ export function LoginPage() {
     void queryClient.invalidateQueries();
   }
 
-  /** The scan gave this account its place. The role is read again BEFORE leaving,
+  /** The scan, or a community code, gave this account its place. The role is read again BEFORE leaving,
    * or the next page would open under the old one. */
   async function verified() {
     await queryClient.invalidateQueries();
@@ -234,10 +233,14 @@ export function LoginPage() {
               <VerifyWithGame onVerified={() => void verified()} />
               <details>
                 <summary>{t('I have a join code')}</summary>
-                <AllianceRequestForm />
                 <JoinForm
                   gameUid={session.gameUid ?? undefined}
                   onJoined={(outcome) => {
+                    // Nothing left to ask a community account.
+                    if (outcome.role === 'community') {
+                      void verified();
+                      return;
+                    }
                     setJoined(outcome);
                     refreshSession();
                   }}
@@ -261,8 +264,20 @@ export function LoginPage() {
           )}
           {session !== undefined && session.role !== 'viewer' && (
             <>
-              <h3>{t('Which characters are you?')}</h3>
-              <PlayerClaimForm />
+              {/* The list holds our alliances' characters only, and claim_player
+                  refuses those to a community account: nothing to pick there. One
+                  that has a character can still remove it here. */}
+              {session.role === 'community' && joined === null && (
+                <p>
+                  <a href="#/home">{t('Go to Home')}</a>
+                </p>
+              )}
+              {(session.role !== 'community' || session.playerId !== null) && (
+                <>
+                  <h3>{t('Which characters are you?')}</h3>
+                  <PlayerClaimForm />
+                </>
+              )}
               {/* A code is per alliance (0193), so a member of one can still
                   be invited into the other with the same account. */}
               {/* A community account (0282) has no alliance to be invited to

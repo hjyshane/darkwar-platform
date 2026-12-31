@@ -608,8 +608,10 @@ export const es: Catalog = {
   'Ends next': 'Termina a continuación',
   'Ends {date}': 'Termina el {date}',
   'Enter by hand': 'Introducir a mano',
-  'Enter the invitation code an officer gave you and pick your character. Alliance-only pages open as soon as the code is accepted.':
-    'Introduce el código de invitación que te dio un oficial y elige tu personaje. Las páginas solo para la alianza se abren en cuanto se acepta el código.',
+  'The code is all you need: pages open as soon as it is accepted.':
+    'Basta con el código: las páginas se abren en cuanto se acepta.',
+  'Only for members of our alliances. You can also pick your character after the code.':
+    'Solo para miembros de nuestras alianzas. También puedes elegir tu personaje después del código.',
   Entered: 'Introducido',
   'Entered by hand': 'Introducido a mano',
   'Erase an area': 'Borrar un área',
@@ -1864,8 +1866,8 @@ export const es: Catalog = {
   'Viewing alliance': 'Alianza que ves',
   'Visible to the alliance, and posted to Discord':
     'Visible para la alianza y publicado en Discord',
-  'Waiting for an officer of {alliance} to let you in — or enter their invitation code below.':
-    'Esperando a que un oficial de {alliance} te deje entrar, o introduce su código de invitación abajo.',
+  'Waiting for an officer of {alliance} to let you in — or enter their invitation code.':
+    'Esperando a que un oficial de {alliance} te deje entrar, o introduce su código de invitación.',
   War: 'Guerra',
   'Was not there.': 'No estaba.',
   Watchtower: 'Atalaya',

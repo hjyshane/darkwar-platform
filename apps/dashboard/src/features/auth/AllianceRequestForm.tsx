@@ -89,7 +89,7 @@ export function AllianceRequestForm() {
         <p className="empty">
           {rich(
             t(
-              'Waiting for an officer of {alliance} to let you in — or enter their invitation code below.',
+              'Waiting for an officer of {alliance} to let you in — or enter their invitation code.',
             ),
             { alliance: <strong>{savedName.code}</strong> },
           )}

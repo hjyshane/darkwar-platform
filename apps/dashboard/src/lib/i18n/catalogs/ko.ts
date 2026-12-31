@@ -598,8 +598,10 @@ export const ko: Catalog = {
   'Ends next': '다음 종료',
   'Ends {date}': '{date} 종료',
   'Enter by hand': '직접 입력',
-  'Enter the invitation code an officer gave you and pick your character. Alliance-only pages open as soon as the code is accepted.':
-    '간부에게 받은 초대 코드를 입력하고 캐릭터를 고르세요. 코드가 승인되면 연맹 전용 페이지가 바로 열려요.',
+  'The code is all you need: pages open as soon as it is accepted.':
+    '코드만 있으면 돼요. 승인되면 페이지가 바로 열려요.',
+  'Only for members of our alliances. You can also pick your character after the code.':
+    '우리 연맹 멤버만 해당돼요. 캐릭터는 코드를 입력한 뒤에 골라도 돼요.',
   Entered: '입력됨',
   'Entered by hand': '직접 입력함',
   'Erase an area': '영역 지우기',
@@ -1830,8 +1832,8 @@ export const ko: Catalog = {
   View: '보기',
   'Viewing alliance': '보고 있는 연맹',
   'Visible to the alliance, and posted to Discord': '연맹에 공개되고 Discord에 게시돼요',
-  'Waiting for an officer of {alliance} to let you in — or enter their invitation code below.':
-    '{alliance} 간부의 승인을 기다리는 중이에요 — 또는 아래에 초대 코드를 입력하세요.',
+  'Waiting for an officer of {alliance} to let you in — or enter their invitation code.':
+    '{alliance} 간부의 승인을 기다리는 중이에요 — 또는 초대 코드를 입력하세요.',
   War: '전쟁',
   'Was not there.': '불참했어요.',
   Watchtower: '감시탑',

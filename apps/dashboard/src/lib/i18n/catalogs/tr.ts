@@ -605,8 +605,10 @@ export const tr: Catalog = {
   'Ends next': 'Sıradaki biten',
   'Ends {date}': 'Bitiş: {date}',
   'Enter by hand': 'Elle gir',
-  'Enter the invitation code an officer gave you and pick your character. Alliance-only pages open as soon as the code is accepted.':
-    'Bir yetkilinin verdiği davet kodunu gir ve karakterini seç. Kod kabul edilir edilmez yalnızca ittifaka özel sayfalar açılır.',
+  'The code is all you need: pages open as soon as it is accepted.':
+    'Kod yeterli: kabul edilir edilmez sayfalar açılır.',
+  'Only for members of our alliances. You can also pick your character after the code.':
+    'Yalnızca ittifaklarımızın üyeleri için. Karakterini koddan sonra da seçebilirsin.',
   Entered: 'Girildi',
   'Entered by hand': 'Elle girildi',
   'Erase an area': 'Bir alanı sil',
@@ -1849,8 +1851,8 @@ export const tr: Catalog = {
   View: 'Görünüm',
   'Viewing alliance': 'Görüntülenen ittifak',
   'Visible to the alliance, and posted to Discord': "İttifaka görünür ve Discord'a gönderilir",
-  'Waiting for an officer of {alliance} to let you in — or enter their invitation code below.':
-    '{alliance} ittifakından bir yetkilinin seni kabul etmesi bekleniyor — ya da aşağıya davet kodlarını gir.',
+  'Waiting for an officer of {alliance} to let you in — or enter their invitation code.':
+    '{alliance} ittifakından bir yetkilinin seni kabul etmesi bekleniyor — ya da davet kodlarını gir.',
   War: 'Savaş',
   'Was not there.': 'Yoktu.',
   Watchtower: 'Gözetleme Kulesi',

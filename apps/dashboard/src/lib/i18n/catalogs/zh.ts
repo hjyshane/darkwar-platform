@@ -589,8 +589,10 @@ export const zh: Catalog = {
   'Ends next': '即将结束',
   'Ends {date}': '{date} 结束',
   'Enter by hand': '手动输入',
-  'Enter the invitation code an officer gave you and pick your character. Alliance-only pages open as soon as the code is accepted.':
-    '输入官员给你的邀请码并选择你的角色。邀请码通过后即可打开仅限联盟的页面。',
+  'The code is all you need: pages open as soon as it is accepted.':
+    '只需邀请码：通过后页面立即开放。',
+  'Only for members of our alliances. You can also pick your character after the code.':
+    '仅限我们联盟的成员。也可以在输入邀请码后再选择角色。',
   Entered: '已输入',
   'Entered by hand': '手动输入',
   'Erase an area': '擦除区域',
@@ -1785,8 +1787,8 @@ export const zh: Catalog = {
   View: '查看',
   'Viewing alliance': '正在查看联盟',
   'Visible to the alliance, and posted to Discord': '联盟可见，并发布到 Discord',
-  'Waiting for an officer of {alliance} to let you in — or enter their invitation code below.':
-    '正在等待 {alliance} 的官员批准你加入——或在下方输入他们的邀请码。',
+  'Waiting for an officer of {alliance} to let you in — or enter their invitation code.':
+    '正在等待 {alliance} 的官员批准你加入——或输入他们的邀请码。',
   War: '战争',
   'Was not there.': '不在场。',
   Watchtower: '瞭望塔',

@@ -21,6 +21,7 @@ const state = vi.hoisted(() => ({
   role: 'viewer',
   roleAfterScan: 'community',
   answers: [] as unknown[],
+  codeGives: 'community' as string | null,
   bodies: [] as Record<string, unknown>[],
 }));
 
@@ -34,8 +35,13 @@ vi.mock('../../lib/supabase', () => {
   return {
     supabase: {
       from: () => query,
-      rpc: async (name: string) =>
-        name === 'current_app_role' ? { data: state.role, error: null } : rows,
+      rpc: async (name: string) => {
+        if (name === 'redeem_join_code') {
+          if (state.codeGives) state.role = state.codeGives;
+          return { data: state.codeGives, error: null };
+        }
+        return name === 'current_app_role' ? { data: state.role, error: null } : rows;
+      },
       auth: {
         getSession: async () => ({ data: { session: state.signedIn ? { user: USER } : null } }),
         getUser: async () => ({ data: { user: state.signedIn ? USER : null } }),
@@ -82,6 +88,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   Object.assign(state, { signedIn: true, role: 'viewer', roleAfterScan: 'community' });
   state.answers = [];
+  state.codeGives = 'community';
   state.bodies = [];
   window.location.hash = '#/login';
 });
@@ -99,6 +106,47 @@ describe('an account with no place yet', () => {
     const folded = screen.getByText('I have a join code').closest('details');
     expect(folded?.open).toBe(false);
     expect(folded?.contains(screen.getByText('Join your alliance'))).toBe(true);
+  });
+
+  async function enterCode() {
+    fireEvent.change(screen.getByLabelText('Invitation code, first half'), {
+      target: { value: 'ACDEF' },
+    });
+    fireEvent.change(screen.getByLabelText('Invitation code, second half'), {
+      target: { value: 'GHJKM' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Join' }));
+    await wait(10);
+  }
+
+  it('needs only the code: alliance and character are folded', async () => {
+    await open();
+    const optional = screen.getByText('Join your alliance').closest('details');
+    expect(optional?.open).toBe(false);
+    expect(optional?.contains(screen.getByLabelText(/Your character/))).toBe(true);
+    expect(optional?.contains(screen.getByLabelText('Invitation code, first half'))).toBe(false);
+  });
+
+  it('goes to Home on a community code, with nothing else asked', async () => {
+    await open();
+    await enterCode();
+    expect(window.location.hash).toBe('#/home');
+  });
+
+  it('stays for the character on a member code', async () => {
+    state.codeGives = 'member';
+    await open();
+    await enterCode();
+    expect(window.location.hash).toBe('#/login');
+    expect(screen.getByText('Which characters are you?')).toBeTruthy();
+  });
+
+  it('stays on a code that is not valid', async () => {
+    state.codeGives = null;
+    await open();
+    await enterCode();
+    expect(screen.getByText('That code is not valid.')).toBeTruthy();
+    expect(window.location.hash).toBe('#/login');
   });
 
   it('goes to Home once the scan gave it a place', async () => {
@@ -124,6 +172,13 @@ describe('an account with no place yet', () => {
     await open();
     expect(screen.queryByText('Verify with the game')).toBeNull();
     expect(screen.queryByText('I have a join code')).toBeNull();
+  });
+
+  it('offers a community account Home, not a list of characters it cannot take', async () => {
+    state.role = 'community';
+    await open();
+    expect(screen.queryByText('Which characters are you?')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Go to Home' }).getAttribute('href')).toBe('#/home');
   });
 });
 
