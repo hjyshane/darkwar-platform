@@ -1020,6 +1020,7 @@ const ALARM_BOARD_DEFAULTS = {
   closeReminders: [720, 60, 5],
   alarmOnOpen: true,
   messageTemplate: null,
+  messageTranslations: {},
   activityId: null,
   activityStage: 'main',
 };
@@ -1033,6 +1034,7 @@ const ALARM_BOARDS: AlarmBoard[] = [
     pingRoleId: '123456789012345678',
     pingEveryone: false,
     messageTemplate: 'Capital Clash {in}. Teleport to the capital before {start}.',
+    messageTranslations: { ko: 'Capital Clash {in}. {start} 전에 수도로 이동하세요.' },
     activityId: '111001',
     sortOrder: 10,
   },
@@ -3694,6 +3696,10 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   // The switched-on channels an officer may route to (0125). `old-alarms` is
   // missing on purpose: the Server Clash board still points at it.
   [['notification-channel-names'], ['alarm', 'general']],
+  [
+    ['notification-channel-names', 'languages'],
+    ['ko', 'fr'],
+  ],
 
   // Overview
   [
@@ -5361,7 +5367,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   [['discord-message-catalog', null], DISCORD_CATALOG],
   [['discord-message-settings', null], [DISCORD_DEPARTURES]],
   [
-    ['discord-message-preview', null, 'notices', DISCORD_EMPTY_DRAFT],
+    ['discord-message-preview', null, 'notices', DISCORD_EMPTY_DRAFT, null],
     {
       embeds: [
         {
@@ -5387,6 +5393,7 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         username: 'Roster',
         avatar: '',
       },
+      null,
     ],
     {
       content: '<@&300000000000000001> 👋 Ann left',
@@ -6034,6 +6041,7 @@ FIXTURES.push(
         channel: 'reports',
         webhook_url: 'https://discord.com/api/webhooks/0/fixture',
         enabled: true,
+        language: null,
         last_delivered_at: ago(30),
         last_error: null,
       },
@@ -6041,6 +6049,7 @@ FIXTURES.push(
         channel: 'season4',
         webhook_url: 'https://discord.com/api/webhooks/1/fixture',
         enabled: true,
+        language: null,
         last_delivered_at: ago(5),
         last_error: null,
       },
@@ -6048,8 +6057,25 @@ FIXTURES.push(
         channel: 'old-alerts',
         webhook_url: 'https://discord.com/api/webhooks/2/fixture',
         enabled: false,
+        language: null,
         last_delivered_at: null,
         last_error: 'HTTP 404: Unknown Webhook',
+      },
+      {
+        channel: 'alerts-ko',
+        webhook_url: 'https://discord.com/api/webhooks/3/fixture',
+        enabled: true,
+        language: 'ko',
+        last_delivered_at: ago(39),
+        last_error: null,
+      },
+      {
+        channel: 'alerts-fr',
+        webhook_url: 'https://discord.com/api/webhooks/4/fixture',
+        enabled: true,
+        language: 'fr',
+        last_delivered_at: null,
+        last_error: null,
       },
     ],
   ],
@@ -6071,6 +6097,7 @@ FIXTURES.push(
         notification_id: 3,
         channel: 'season4',
         event: 'treasure_spots',
+        language: null,
         title: 'Large Treasure Spots on #580',
         created_at: ago(2),
         delivered_at: null,
@@ -6081,6 +6108,7 @@ FIXTURES.push(
         notification_id: 2,
         channel: 'old-alerts',
         event: 'departures',
+        language: null,
         title: 'Member left the alliance',
         created_at: ago(90),
         delivered_at: null,
@@ -6088,9 +6116,21 @@ FIXTURES.push(
         last_error: 'HTTP 404: Unknown Webhook',
       },
       {
+        notification_id: 4,
+        channel: 'alerts-ko',
+        event: 'rank_period',
+        language: 'ko',
+        title: '랭크 기간 결과',
+        created_at: ago(40),
+        delivered_at: ago(39),
+        attempts: 1,
+        last_error: null,
+      },
+      {
         notification_id: 1,
         channel: 'reports',
         event: 'rank_period',
+        language: null,
         title: 'Rank period built',
         created_at: ago(40),
         delivered_at: ago(39),

@@ -4715,4 +4715,24 @@ export const it: Catalog = {
   'Gift Center key refused': 'Chiave Gift Center rifiutata',
   'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
     'I codici regalo per {names} sono in attesa: il Gift Center ha rifiutato la chiave poco dopo il salvataggio. Collega di nuovo con il QR, non incollando un link.',
+  // Discord channels by language (0468).
+  'Language channels': 'Canali per lingua',
+  'Pick one channel per language. Every member alert is also posted there in that language, and the English messages stay where they are. Only the English message mentions anybody. Officer and system alerts stay in English only, and text officers write is posted as written.':
+    'Scegli un canale per ogni lingua. Ogni avviso ai membri viene pubblicato anche lì in quella lingua, e i messaggi in inglese restano dove sono. Solo il messaggio in inglese menziona qualcuno. Gli avvisi per gli ufficiali e di sistema restano solo in inglese, e i testi scritti dagli ufficiali vengono pubblicati così come sono.',
+  'Search languages': 'Cerca lingue',
+  languages: 'lingue',
+  'Every language': 'Tutte le lingue',
+  'Remove {channel}? Alerts stop being posted in {language}, and its webhook URL cannot be read back.':
+    "Rimuovere {channel}? Gli avvisi non verranno più pubblicati in {language} e l'URL del webhook non si potrà rileggere.",
+  'Switch this channel on first.': 'Attiva prima questo canale.',
+  'Every language has a channel.': 'Ogni lingua ha un canale.',
+  'That name or language already has a channel.': 'Questo nome o questa lingua ha già un canale.',
+  'Pick a language…': 'Scegli una lingua…',
+  'Its Discord channel': 'Il suo canale Discord',
+  'Its webhook URL': 'Il suo URL webhook',
+  'Its name here': 'Il suo nome qui',
+  'Add the language': 'Aggiungi la lingua',
+  'Preview language': "Lingua dell'anteprima",
+  'Wording you typed here is posted as written in every language.':
+    "Il testo scritto qui viene pubblicato così com'è in ogni lingua.",
 };

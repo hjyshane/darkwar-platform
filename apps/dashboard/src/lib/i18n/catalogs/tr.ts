@@ -4666,4 +4666,24 @@ export const tr: Catalog = {
   'Gift Center key refused': 'Gift Center anahtarı reddedildi',
   'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
     '{names} için hediye kodları bekliyor: Gift Center, anahtarı kaydedildikten kısa süre sonra reddetti. Bağlantı yapıştırarak değil, QR ile yeniden bağlayın.',
+  // Discord channels by language (0468).
+  'Language channels': 'Dil kanalları',
+  'Pick one channel per language. Every member alert is also posted there in that language, and the English messages stay where they are. Only the English message mentions anybody. Officer and system alerts stay in English only, and text officers write is posted as written.':
+    'Her dil için bir kanal seç. Üyelere giden her uyarı o kanalda o dilde de paylaşılır, İngilizce mesajlar olduğu yerde kalır. Yalnızca İngilizce mesaj birinden bahseder. Subay ve sistem uyarıları yalnızca İngilizce kalır, subayların yazdığı metin yazıldığı gibi paylaşılır.',
+  'Search languages': 'Dil ara',
+  languages: 'dil',
+  'Every language': 'Tüm diller',
+  'Remove {channel}? Alerts stop being posted in {language}, and its webhook URL cannot be read back.':
+    "{channel} kaldırılsın mı? Uyarılar artık {language} dilinde paylaşılmaz ve webhook URL'si tekrar okunamaz.",
+  'Switch this channel on first.': 'Önce bu kanalı aç.',
+  'Every language has a channel.': 'Her dilin bir kanalı var.',
+  'That name or language already has a channel.': 'Bu adın veya dilin zaten bir kanalı var.',
+  'Pick a language…': 'Bir dil seç…',
+  'Its Discord channel': 'Discord kanalı',
+  'Its webhook URL': "Webhook URL'si",
+  'Its name here': 'Buradaki adı',
+  'Add the language': 'Dili ekle',
+  'Preview language': 'Önizleme dili',
+  'Wording you typed here is posted as written in every language.':
+    'Buraya yazdığın metin her dilde yazıldığı gibi paylaşılır.',
 };

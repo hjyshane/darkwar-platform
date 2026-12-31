@@ -170,11 +170,16 @@ describe("an entry's ping (0380)", () => {
         closeReminders: [],
         alarmOnOpen: true,
         messageTemplate: null,
+        messageTranslations: { ko: ' 투표하세요 ', fr: '  ' },
       }),
     );
     const [update] = ops('schedule_categories')[0] ?? [];
     expect(update?.[0]).toBe('update');
-    expect(update?.[1][0]).toMatchObject({ ping_roster: false });
+    expect(update?.[1][0]).toMatchObject({
+      ping_roster: false,
+      // Trimmed, and a blank box is left out (0467).
+      message_translations: { ko: '투표하세요' },
+    });
   });
 
   test('"use for every board" writes the role and @everyone together', async () => {

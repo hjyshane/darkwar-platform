@@ -4701,4 +4701,24 @@ export const es: Catalog = {
   'Gift Center key refused': 'Clave del Gift Center rechazada',
   'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
     'Los códigos de regalo para {names} están esperando: el Gift Center rechazó la clave poco después de guardarla. Vuelve a vincular con el QR, no pegando un enlace.',
+  // Discord channels by language (0468).
+  'Language channels': 'Canales por idioma',
+  'Pick one channel per language. Every member alert is also posted there in that language, and the English messages stay where they are. Only the English message mentions anybody. Officer and system alerts stay in English only, and text officers write is posted as written.':
+    'Elige un canal por idioma. Cada alerta para los miembros también se publica allí en ese idioma, y los mensajes en inglés siguen donde están. Solo el mensaje en inglés menciona a alguien. Las alertas de oficiales y del sistema siguen solo en inglés, y los textos que escriben los oficiales se publican tal cual.',
+  'Search languages': 'Buscar idiomas',
+  languages: 'idiomas',
+  'Every language': 'Todos los idiomas',
+  'Remove {channel}? Alerts stop being posted in {language}, and its webhook URL cannot be read back.':
+    '¿Quitar {channel}? Las alertas dejarán de publicarse en {language} y la URL de su webhook no se podrá volver a leer.',
+  'Switch this channel on first.': 'Activa primero este canal.',
+  'Every language has a channel.': 'Todos los idiomas tienen un canal.',
+  'That name or language already has a channel.': 'Ese nombre o idioma ya tiene un canal.',
+  'Pick a language…': 'Elige un idioma…',
+  'Its Discord channel': 'Su canal de Discord',
+  'Its webhook URL': 'Su URL de webhook',
+  'Its name here': 'Su nombre aquí',
+  'Add the language': 'Añadir el idioma',
+  'Preview language': 'Idioma de la vista previa',
+  'Wording you typed here is posted as written in every language.':
+    'El texto que escribas aquí se publica tal cual en todos los idiomas.',
 };

@@ -13,12 +13,13 @@ import { beforeEach, expect, test, vi } from 'vitest';
 
 // `vi.hoisted` because `vi.mock` is lifted above the imports, so a plain `const`
 // here is still in the temporal dead zone when the factory runs.
-const { order, eq, from } = vi.hoisted(() => {
+const { order, is, eq, from } = vi.hoisted(() => {
   const order = vi.fn();
-  const eq = vi.fn(() => ({ order }));
+  const is = vi.fn(() => ({ order }));
+  const eq = vi.fn(() => ({ is }));
   const select = vi.fn(() => ({ eq, order }));
   const from = vi.fn(() => ({ select }));
-  return { order, eq, select, from };
+  return { order, is, eq, select, from };
 });
 
 vi.mock('../src/lib/supabase', () => ({ supabase: { from } }));
@@ -45,6 +46,8 @@ test('only switched-on channels are asked for', async () => {
   // The filter goes to PostgREST rather than being applied after the fact: the
   // rows are small, but doing it here means every caller has to remember to.
   expect(eq).toHaveBeenCalledWith('enabled', true);
+  // A language's channel gets every alert already (0468): not a choice.
+  expect(is).toHaveBeenCalledWith('language', null);
   expect(result.current.data).toEqual(['game-events']);
 });
 

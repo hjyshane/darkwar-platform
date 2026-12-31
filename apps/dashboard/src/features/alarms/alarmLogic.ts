@@ -73,6 +73,8 @@ export interface AlarmBoard {
   closeReminders: number[];
   alarmOnOpen: boolean;
   messageTemplate: string | null;
+  /** `messageTemplate` in other languages, by code (0467). */
+  messageTranslations: Record<string, string>;
   activityId: string | null;
   activityStage: string;
   sortOrder: number;
@@ -91,6 +93,17 @@ export const MAX_MINUTES_BEFORE = 20_160;
 /** The message box's limit: Discord takes 4,096 in an embed description and
  *  0323 adds the time line after the message, so this leaves it room (§4). */
 export const MESSAGE_MAX = 3_900;
+
+/** The translations worth saving: trimmed, blank boxes left out; null when
+ *  there are none. */
+export function cleanTranslations(
+  typed: Readonly<Record<string, string>>,
+): Record<string, string> | null {
+  const kept = Object.entries(typed)
+    .map(([language, text]) => [language, text.trim()] as const)
+    .filter(([, text]) => text !== '');
+  return kept.length === 0 ? null : Object.fromEntries(kept);
+}
 
 /** Entries are generated, and listed, two weeks ahead (spec §3). The tab's
  *  list, its look-back for unplaced picks and the manual-entry check all

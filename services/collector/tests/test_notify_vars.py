@@ -134,6 +134,7 @@ def test_the_values_are_the_ones_in_the_body() -> None:
         "period": "2026-12-01 → 2026-12-15",
         "version": "7",
         "tiers": "R4 1",
+        "ungraded": "",
         "changes": "· Ann: R3 → R4",
     }
     assert departure.vars == {

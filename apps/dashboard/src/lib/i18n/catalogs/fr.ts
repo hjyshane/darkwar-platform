@@ -4732,4 +4732,24 @@ export const fr: Catalog = {
   'Gift Center key refused': 'Clé Gift Center refusée',
   'Gift codes for {names} are waiting: the Gift Center refused the key soon after it was saved. Link again with the QR, not a pasted link.':
     'Les codes cadeaux pour {names} attendent : le Gift Center a refusé la clé peu après son enregistrement. Reliez à nouveau avec le QR, pas en collant un lien.',
+  // Discord channels by language (0468).
+  'Language channels': 'Salons par langue',
+  'Pick one channel per language. Every member alert is also posted there in that language, and the English messages stay where they are. Only the English message mentions anybody. Officer and system alerts stay in English only, and text officers write is posted as written.':
+    "Choisissez un salon par langue. Chaque alerte destinée aux membres y est aussi publiée dans cette langue, et les messages en anglais restent où ils sont. Seul le message en anglais mentionne quelqu'un. Les alertes des officiers et du système restent en anglais, et les textes écrits par les officiers sont publiés tels quels.",
+  'Search languages': 'Rechercher une langue',
+  languages: 'langues',
+  'Every language': 'Toutes les langues',
+  'Remove {channel}? Alerts stop being posted in {language}, and its webhook URL cannot be read back.':
+    "Supprimer {channel} ? Les alertes ne seront plus publiées en {language}, et l'URL de son webhook ne pourra pas être relue.",
+  'Switch this channel on first.': "Activez d'abord ce salon.",
+  'Every language has a channel.': 'Chaque langue a un salon.',
+  'That name or language already has a channel.': 'Ce nom ou cette langue a déjà un salon.',
+  'Pick a language…': 'Choisir une langue…',
+  'Its Discord channel': 'Son salon Discord',
+  'Its webhook URL': 'Son URL de webhook',
+  'Its name here': 'Son nom ici',
+  'Add the language': 'Ajouter la langue',
+  'Preview language': "Langue de l'aperçu",
+  'Wording you typed here is posted as written in every language.':
+    'Le texte saisi ici est publié tel quel dans toutes les langues.',
 };

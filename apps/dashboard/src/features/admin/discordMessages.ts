@@ -210,16 +210,17 @@ export interface DiscordPayload {
   allowed_mentions?: { parse?: string[]; roles?: string[]; users?: string[] };
 }
 
-export function useDiscordPreview(event: string, draft: Draft) {
+/** `language` null is the English message; another is that language's copy (0468). */
+export function useDiscordPreview(event: string, draft: Draft, language: string | null = null) {
   const alliance = useAllianceKey();
   const settled = useSettled(draft, 300);
   return useQuery({
-    queryKey: ['discord-message-preview', alliance, event, settled],
+    queryKey: ['discord-message-preview', alliance, event, settled, language],
     queryFn: async (): Promise<DiscordPayload> => {
-      const { data, error } = await supabase.rpc(
-        'preview_discord_message',
-        rpcArgs(event, settled),
-      );
+      const { data, error } = await supabase.rpc('preview_discord_message', {
+        ...rpcArgs(event, settled),
+        ...(language === null ? {} : { p_language: language }),
+      });
       if (error) throw error;
       return data as DiscordPayload;
     },

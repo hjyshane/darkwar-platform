@@ -383,7 +383,9 @@ def test_a_database_without_0410_still_gets_its_messages() -> None:
 
     asked.clear()
     assert worker.pending() == [{"notification_id": 1, "channel": "general"}]
-    assert ["discord_payload" in str(r.url) for r in asked] == [True, False]
+    # With the languages (0468), then dressed only (0410), then plain.
+    assert ["discord_payload" in str(r.url) for r in asked] == [True, True, False]
+    assert ["language.asc.nullsfirst" in str(r.url) for r in asked] == [True, False, False]
 
 
 def test_a_dressed_row_posts_what_the_database_dressed(monkeypatch: object) -> None:

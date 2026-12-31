@@ -17,6 +17,7 @@ import {
 } from '../../lib/discordDirectory';
 import { useT } from '../../lib/i18n';
 import { type SortState, nextSortKeys, searchRows, sortRows } from '../../lib/tableControls';
+import { DiscordLanguageChannels } from './DiscordLanguageChannels';
 import {
   type Channel,
   useDiscordRouting,
@@ -121,7 +122,9 @@ export function DiscordChannelsTab() {
     );
   }
 
-  const rows: ChannelRow[] = (channels.data ?? []).map((row) => {
+  const all = channels.data ?? [];
+  const ordinary = all.filter((row) => row.language === null);
+  const rows: ChannelRow[] = ordinary.map((row) => {
     const events = usedBy(routing.data, row.channel);
     return {
       channel: row.channel,
@@ -408,7 +411,13 @@ export function DiscordChannelsTab() {
             </label>
             <button
               disabled={saveWebhook.isPending || url.trim() === '' || name.trim() === ''}
-              onClick={() =>
+              onClick={() => {
+                // Saving replaces the webhook under a name in use, and a
+                // language's channel is not in this list to be replaced (0468).
+                if (all.some((row) => row.language !== null && row.channel === name.trim())) {
+                  say(t('That name or language already has a channel.'), true);
+                  return;
+                }
                 saveWebhook.mutate(
                   { name, url },
                   {
@@ -434,8 +443,8 @@ export function DiscordChannelsTab() {
                         true,
                       ),
                   },
-                )
-              }
+                );
+              }}
               type="button"
             >
               {t('Save')}
@@ -443,6 +452,7 @@ export function DiscordChannelsTab() {
           </div>
         </>
       )}
+      <DiscordLanguageChannels channels={all} directory={directory.data} say={say} />
       {directory.data !== undefined && <DiscordDirectoryNotice directory={directory.data} />}
     </>
   );

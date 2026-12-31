@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { Select } from '../../components/ui/Select';
+import { BoardTranslations } from './BoardTranslations';
 import { PingPicker } from './PingPicker';
 import { type AlarmBoard, MESSAGE_MAX, TEAM_BOARD } from './alarmLogic';
 import { useDeleteBoard, useSaveBoard, useSavePing } from './alarms';
@@ -84,6 +85,7 @@ export function AlarmBoardEditor({ board, boards, channels, onDone }: AlarmBoard
   const [close, setClose] = useState(minutesText(board.closeReminders));
   const [onOpen, setOnOpen] = useState(board.alarmOnOpen);
   const [template, setTemplate] = useState(board.messageTemplate ?? '');
+  const [translations, setTranslations] = useState(board.messageTranslations);
   const [problem, setProblem] = useState<string | null>(null);
   const save = useSaveBoard();
   const savePing = useSavePing();
@@ -103,6 +105,7 @@ export function AlarmBoardEditor({ board, boards, channels, onDone }: AlarmBoard
         closeReminders: minutesOf(close),
         alarmOnOpen: onOpen,
         messageTemplate: template,
+        messageTranslations: translations,
       });
       if (everyBoard) {
         await savePing.mutateAsync({
@@ -218,6 +221,12 @@ export function AlarmBoardEditor({ board, boards, channels, onDone }: AlarmBoard
         <code>{'{start}'}</code>, <code>{'{in}'}</code> and <code>{'{end}'}</code> become the
         entry's times, in each member's own zone.
       </p>
+      <BoardTranslations
+        id={`${formId}-template`}
+        onChange={setTranslations}
+        original={template}
+        value={translations}
+      />
 
       {problem !== null && (
         <p className="error" role="alert">

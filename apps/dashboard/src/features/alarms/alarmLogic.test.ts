@@ -76,6 +76,7 @@ const board = (patch: Partial<AlarmBoard>): AlarmBoard => ({
   closeReminders: [720, 60, 5],
   alarmOnOpen: true,
   messageTemplate: null,
+  messageTranslations: {},
   activityId: null,
   activityStage: 'main',
   sortOrder: 100,

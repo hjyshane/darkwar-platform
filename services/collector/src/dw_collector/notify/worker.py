@@ -1035,19 +1035,27 @@ class NotifyWorker:
         the same function the database's own cron posts with. A database
         without 0410 answers 400 to it, and the rows come back without; they
         are then posted as `discord_payload` here always posted them.
+
+        English first: a channel per language makes one message up to nine
+        rows (0468), and the next English one must not wait behind copies.
+        A database without that column answers 400 too.
         """
         owned = ",".join(DATABASE_OWNED)
         query = (
             "notification_outbox?delivered_at=is.null"
             f"&attempts=lt.{MAX_ATTEMPTS}&event=not.in.({owned})"
-            "&order=created_at&limit=20"
+            "&limit=100"
         )
-        try:
-            return self._get(f"{query}&select=*,discord_payload")
-        except httpx.HTTPStatusError as error:
-            if error.response.status_code != 400:
-                raise
-            return self._get(f"{query}&select=*")
+        for rest in (
+            "&order=language.asc.nullsfirst,created_at&select=*,discord_payload",
+            "&order=created_at&select=*,discord_payload",
+        ):
+            try:
+                return self._get(f"{query}{rest}")
+            except httpx.HTTPStatusError as error:
+                if error.response.status_code != 400:
+                    raise
+        return self._get(f"{query}&order=created_at&select=*")
 
     def deliver(self, row: Row, channels: dict[str, str]) -> bool | None:
         """Post one row. Whether it left, or None when another machine has it."""
