@@ -286,8 +286,8 @@ export const tr: Catalog = {
   'Alliance views': 'İttifak görünümleri',
   'Alliances ranked': 'Sıralanan ittifaklar',
   'Amount needed to upgrade': 'Yükseltme için gereken miktar',
-  'An account starts with no access. Once you have confirmed it and signed in, enter the invitation code an officer gave you.':
-    'Yeni bir hesabın erişimi yoktur. Hesabını onaylayıp giriş yaptıktan sonra bir yetkilinin verdiği davet kodunu gir.',
+  'This way takes one more step: once you have confirmed the address and signed in, scan a QR with the game, or enter the invitation code an officer gave you.':
+    'Bu yol bir adım daha ister: adresi onaylayıp giriş yaptıktan sonra oyunla bir QR tara ya da bir subayın verdiği davet kodunu gir.',
   'An officer draws one before a hive move; your tile will appear here when they do.':
     'Bir yetkili Hive taşımadan önce bir plan çizer; çizdiğinde yerin burada görünecek.',
   'An officer marked this as the version this server sells':
@@ -605,8 +605,10 @@ export const tr: Catalog = {
   'Ends next': 'Sıradaki biten',
   'Ends {date}': 'Bitiş: {date}',
   'Enter by hand': 'Elle gir',
-  'Enter the invitation code an officer gave you and pick your character. Alliance-only pages open as soon as the code is accepted.':
-    'Bir yetkilinin verdiği davet kodunu gir ve karakterini seç. Kod kabul edilir edilmez yalnızca ittifaka özel sayfalar açılır.',
+  'The code is all you need: pages open as soon as it is accepted.':
+    'Kod yeterli: kabul edilir edilmez sayfalar açılır.',
+  'Only for members of our alliances. You can also pick your character after the code.':
+    'Yalnızca ittifaklarımızın üyeleri için. Karakterini koddan sonra da seçebilirsin.',
   Entered: 'Girildi',
   'Entered by hand': 'Elle girildi',
   'Erase an area': 'Bir alanı sil',
@@ -1849,8 +1851,8 @@ export const tr: Catalog = {
   View: 'Görünüm',
   'Viewing alliance': 'Görüntülenen ittifak',
   'Visible to the alliance, and posted to Discord': "İttifaka görünür ve Discord'a gönderilir",
-  'Waiting for an officer of {alliance} to let you in — or enter their invitation code below.':
-    '{alliance} ittifakından bir yetkilinin seni kabul etmesi bekleniyor — ya da aşağıya davet kodlarını gir.',
+  'Waiting for an officer of {alliance} to let you in — or enter their invitation code.':
+    '{alliance} ittifakından bir yetkilinin seni kabul etmesi bekleniyor — ya da davet kodlarını gir.',
   War: 'Savaş',
   'Was not there.': 'Yoktu.',
   Watchtower: 'Gözetleme Kulesi',
@@ -2408,6 +2410,15 @@ export const tr: Catalog = {
     '{name} bağlandı. {alliance} hediye kodları bu hesaba gönderilecek.',
   'Open in Dark War on this phone': 'Dark War’ı bu telefonda açın',
   'Waiting for Dark War to log in…': 'Dark War girişini bekliyor…',
+  'This is waiting on the VN store. If your app is not Dark War: Survival VN, start over.':
+    'VN mağazası bekleniyor. Uygulaman Dark War: Survival VN değilse baştan başla.',
+  'Nothing after a few seconds? Open Dark War again, or start over with a new QR.':
+    'Birkaç saniye sonra hâlâ bir şey olmuyor mu? Dark War’ı yeniden aç ya da yeni bir QR ile baştan başla.',
+  'Start over': 'Baştan başla',
+  'Dark War: Survival VN app, and it does not work?':
+    'Dark War: Survival VN uygulamasını kullanıyorsun ve olmuyor mu?',
+  'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.':
+    'VN mağazası bekleniyor. Uygulaman Dark War: Survival VN değilse iptal et ve VN mağazası kutusunun işaretini kaldır.',
   'The menu': 'Menü',
   'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
     'Her ekran menüde: Ana Sayfa, ittifakın, Araçlar, Rehberler ve Harita. Birden fazla ekranı olan giriş, açılınca onları listeler. Telefonda menü ☰ düğmesiyle açılır.',
@@ -2641,6 +2652,22 @@ export const tr: Catalog = {
     'Her zaman oyunla giriş yapabilirsin. İstersen şimdi ya da daha sonra Hesabım sayfasında bir şifre belirle veya e-posta ekle.',
   'With the game': 'Oyunla',
   'With an email': 'E-postayla',
+  'With a password': 'Şifreyle',
+  'Only if you have set a password on this site. New here? Sign in with the game above, no password needed.':
+    'Yalnızca bu sitede bir şifre belirlediysen. İlk kez mi geldin? Yukarıdan oyunla giriş yap, şifre gerekmez.',
+  'Sign-in failed. A game UID works only with a password you set on this site. Have none? Sign in with the game above.':
+    'Giriş başarısız. Oyun UID yalnızca bu sitede belirlediğin bir şifreyle çalışır. Şifren yok mu? Yukarıdan oyunla giriş yap.',
+  'Verify with the game': 'Oyunla doğrula',
+  'One more step: scan the QR in Dark War with your own character. It opens the site for any player of server {server}, and members of our alliances join as members. No code needed.':
+    "Bir adım daha: Dark War'da QR kodunu kendi karakterinle tara. Site {server} sunucusunun her oyuncusuna açılır, ittifaklarımızın üyeleri de üye olarak katılır. Kod gerekmez.",
+  'Another account already has this character. Sign out and sign in with the game to open it. Not your account? Ask an officer.':
+    'Bu karakter zaten başka bir hesapta. Açmak için çıkış yapıp oyunla giriş yap. Senin hesabın değil mi? Bir subaya sor.',
+  'This character is not on server {server} or on the roster of one of our alliances. Ask an officer for a join code.':
+    'Bu karakter {server} sunucusunda ya da ittifaklarımızdan birinin listesinde değil. Bir subaydan katılım kodu iste.',
+  "An officer ended this account's access. Ask an officer for a join code.":
+    'Bir subay bu hesabın erişimini kaldırdı. Bir subaydan katılım kodu iste.',
+  'Verifying with the game failed: {problem}': 'Oyunla doğrulama başarısız oldu: {problem}',
+  'I have a join code': 'Katılım kodum var',
   'Sign in with the game': 'Oyunla giriş yap',
   'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
     "Bir karakterin şifre olmadan, Dark War'da QR tarayarak bu hesaba girmesini sağlar. Yalnızca başka kimsenin oynamadığı bir karakter için açın: onu oyunda açabilen herkes bu hesabı da açabilir.",

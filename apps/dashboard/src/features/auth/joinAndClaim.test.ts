@@ -103,6 +103,23 @@ describe('joinAndClaim', () => {
     expect(mock.calls).toEqual(['redeem_join_code']);
   });
 
+  it.each([
+    { kind: 'picked', playerId: 'p1', name: 'Ann' },
+    { kind: 'typed', text: '1100000000000580' },
+  ] as const)(
+    'a community code is all it takes, whatever else was filled in: %o',
+    async (choice) => {
+      mock.redeem = { data: 'community', error: null };
+      expect(await joinAndClaim('AAAAA-BBBBB', choice)).toEqual({
+        kind: 'joined',
+        role: 'community',
+        linked: null,
+        note: null,
+      });
+      expect(mock.calls).toEqual(['redeem_join_code']);
+    },
+  );
+
   it('still joins when the link is refused, and says why', async () => {
     mock.found = [{ player_id: 'p1', current_name: 'Ann' }];
     mock.claimError = { message: 'that player is already linked to another account' };

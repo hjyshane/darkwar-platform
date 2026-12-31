@@ -74,6 +74,11 @@ export async function joinAndClaim(
     // Wrong, expired, revoked and used up alike, as JoinCodeForm says.
     return { kind: 'refused', message: t('That code is not valid.') };
   }
+  // A community account (0282) belongs to no alliance, and every character this
+  // form can name is one of ours, which claim_player refuses it (0283).
+  if (role === 'community') {
+    return { kind: 'joined', role, linked: null, note: null };
+  }
   if (choice.kind === 'none' || (choice.kind === 'typed' && choice.text.trim() === '')) {
     return { kind: 'joined', role, linked: null, note: null };
   }

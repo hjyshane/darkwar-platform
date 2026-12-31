@@ -317,6 +317,69 @@ describe('add', () => {
   });
 });
 
+describe('a character whose account was removed', () => {
+  it('makes no account', async () => {
+    const f = fake({
+      store: () => answer({ code: 0, result: { token: String(UID), name: 'Duck' } }),
+      rpc: {
+        game_login_ticket: { data: 'global' },
+        game_login_resolve: { data: [{ outcome: 'removed', user_id: null }] },
+      },
+    });
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps), { state: 'removed' });
+    assert.equal(
+      f.calls.some((c) => c.startsWith('create')),
+      false,
+    );
+  });
+});
+
+describe('verify', () => {
+  const verifying = (outcome: unknown, result: Record<string, unknown> = {}) =>
+    fake({
+      store: () =>
+        answer({
+          code: 0,
+          result: { token: String(UID), name: 'Duck', belongSid: '580', ...result },
+        }),
+      rpc: {
+        game_login_ticket: { data: 'global' },
+        game_login_verify: { data: outcome },
+      },
+    });
+
+  it('asks for the place of the account that asked, with the server the store named', async () => {
+    const f = verifying('verified');
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps, 'mail-user', 'verify'), { state: 'verified' });
+    assert.ok(
+      f.calls.includes(
+        `rpc game_login_verify {"p_token":"${SAMPLE_QR}","p_game_uid":${UID},"p_key":"${SAMPLE_QR}","p_user_id":"mail-user","p_server":580,"p_name":"Duck"}`,
+      ),
+    );
+    assert.equal(
+      f.calls.some((c) => /game_login_(resolve|add)/.test(c) || c.startsWith('create')),
+      false,
+    );
+  });
+
+  it('sends no server when the store named none', async () => {
+    const f = verifying('other_server', { belongSid: undefined });
+    assert.deepEqual(await poll(SAMPLE_QR, f.deps, 'mail-user', 'verify'), {
+      state: 'other_server',
+    });
+    assert.ok(f.calls.some((c) => c.includes('"p_server":null')));
+  });
+
+  it('passes on what the database decided', async () => {
+    const outcome = async (o: unknown) => poll(SAMPLE_QR, verifying(o).deps, 'mail-user', 'verify');
+    assert.deepEqual(await outcome('placed'), { state: 'verified' });
+    assert.deepEqual(await outcome('removed'), { state: 'removed' });
+    assert.deepEqual(await outcome('taken'), { state: 'taken' });
+    assert.deepEqual(await outcome('expired'), { state: 'expired' });
+    assert.deepEqual(await outcome(null), { state: 'expired' });
+  });
+});
+
 describe('placeholder address', () => {
   it('passes the only check Supabase Auth makes, for the longest game UID', () => {
     const email = placeholderEmail(9_007_199_254_740_991, 'f'.repeat(32));

@@ -62,7 +62,7 @@ export function SignUpForm({ onSignedIn }: { onSignedIn: (email: string) => void
     <form onSubmit={(event) => void signUp(event)}>
       <p className="empty">
         {t(
-          'An account starts with no access. Once you have confirmed it and signed in, enter the invitation code an officer gave you.',
+          'This way takes one more step: once you have confirmed the address and signed in, scan a QR with the game, or enter the invitation code an officer gave you.',
         )}
       </p>
       <label>

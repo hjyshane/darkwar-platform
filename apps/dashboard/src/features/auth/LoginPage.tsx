@@ -6,8 +6,6 @@ import { takeReturnTo } from '../../lib/returnTo';
 import { supabase } from '../../lib/supabase';
 import { TERMS } from '../../lib/terms';
 import { useSession } from '../../lib/useSession';
-import { readResume } from '../account/storeQr';
-import { AllianceRequestForm } from './AllianceRequestForm';
 import { GameSignIn } from './GameSignIn';
 import { JoinCodeForm } from './JoinCodeForm';
 import { JoinForm, type Joined } from './JoinForm';
@@ -15,6 +13,7 @@ import { LeaveAllianceForm } from './LeaveAllianceForm';
 import { PlayerClaimForm } from './PlayerClaimForm';
 import { SignUpForm } from './SignUpForm';
 import { StaySignedInBox, useStaySignedIn } from './StaySignedIn';
+import { VerifyWithGame } from './VerifyWithGame';
 import { signInWithGameUid, typedGameUid } from './gameAccount';
 
 /**
@@ -50,11 +49,6 @@ export function LoginPage() {
   // password and an address first.
   const [made, setMade] = useState(false);
   const [unspentLink, setUnspentLink] = useState(false);
-  // Back from the game on a phone with a game sign-in QR still to finish: open
-  // where that QR is, so the wait it picks up is not hidden.
-  const [resuming] = useState(
-    () => typeof window !== 'undefined' && readResume(window.location.href) !== null,
-  );
 
   /** Signed in by the game (0365), or by a new account: the same arrival as a
    * password sign-in, decided by the effect below once the role is known. A
@@ -134,7 +128,9 @@ export function LoginPage() {
         setError(
           result.problem === 'busy'
             ? t('Too many tries. Wait a few minutes and try again.')
-            : t('Sign-in failed.'),
+            : t(
+                'Sign-in failed. A game UID works only with a password you set on this site. Have none? Sign in with the game above.',
+              ),
         );
       return;
     }
@@ -206,6 +202,13 @@ export function LoginPage() {
     void queryClient.invalidateQueries();
   }
 
+  /** The scan, or a community code, gave this account its place. The role is read again BEFORE leaving,
+   * or the next page would open under the old one. */
+  async function verified() {
+    await queryClient.invalidateQueries();
+    window.location.hash = takeReturnTo() || '#/home';
+  }
+
   if (sessionEmail) {
     return (
       <main>
@@ -223,16 +226,26 @@ export function LoginPage() {
               `claim_player` refuses a viewer (0068). The order is still forced,
               so JoinForm asks for both and does them in turn — see
               joinAndClaim.ts. */}
+          {/* The game first (0466): it asks for no code. The code is for somebody
+              an officer invited, and stays folded. */}
           {session?.role === 'viewer' && (
             <>
-              <AllianceRequestForm />
-              <JoinForm
-                gameUid={session.gameUid ?? undefined}
-                onJoined={(outcome) => {
-                  setJoined(outcome);
-                  refreshSession();
-                }}
-              />
+              <VerifyWithGame onVerified={() => void verified()} />
+              <details>
+                <summary>{t('I have a join code')}</summary>
+                <JoinForm
+                  gameUid={session.gameUid ?? undefined}
+                  onJoined={(outcome) => {
+                    // Nothing left to ask a community account.
+                    if (outcome.role === 'community') {
+                      void verified();
+                      return;
+                    }
+                    setJoined(outcome);
+                    refreshSession();
+                  }}
+                />
+              </details>
             </>
           )}
           {joined !== null && session?.role !== 'viewer' && (
@@ -251,8 +264,20 @@ export function LoginPage() {
           )}
           {session !== undefined && session.role !== 'viewer' && (
             <>
-              <h3>{t('Which characters are you?')}</h3>
-              <PlayerClaimForm />
+              {/* The list holds our alliances' characters only, and claim_player
+                  refuses those to a community account: nothing to pick there. One
+                  that has a character can still remove it here. */}
+              {session.role === 'community' && joined === null && (
+                <p>
+                  <a href="#/home">{t('Go to Home')}</a>
+                </p>
+              )}
+              {(session.role !== 'community' || session.playerId !== null) && (
+                <>
+                  <h3>{t('Which characters are you?')}</h3>
+                  <PlayerClaimForm />
+                </>
+              )}
               {/* A code is per alliance (0193), so a member of one can still
                   be invited into the other with the same account. */}
               {/* A community account (0282) has no alliance to be invited to
@@ -290,11 +315,15 @@ export function LoginPage() {
               land a brand-new viewer on the wall — one step after creating the
               account, and one step before the code that would have let them in. */}
           {/* The game first: it needs no address and no password, and for a
-              member of one of our alliances no code either (0365). */}
+              member of one of our alliances no code either (0365). The email is
+              folded: side by side, people took it for the same thing and ended
+              on an account with no access. */}
           <h3>{t('With the game')}</h3>
           <GameSignIn onSignedIn={arrive} />
-          <h3>{t('With an email')}</h3>
-          <SignUpForm onSignedIn={arrive} />
+          <details>
+            <summary>{t('With an email')}</summary>
+            <SignUpForm onSignedIn={arrive} />
+          </details>
           <button onClick={() => setCreating(false)} type="button">
             {t('I already have an account')}
           </button>
@@ -314,7 +343,16 @@ export function LoginPage() {
             )}
           </p>
         )}
-        <form onSubmit={(event) => void signIn(event)}>
+        {/* THE GAME FIRST, and open (2026-12-30). It was folded under the form, and
+            new players typed their UID and asked what password to use. */}
+        <GameSignIn onSignedIn={arrive} beforeSession={staySignedIn.commit} />
+        <h3>{t('With a password')}</h3>
+        <p className="empty">
+          {t(
+            'Only if you have set a password on this site. New here? Sign in with the game above, no password needed.',
+          )}
+        </p>
+        <form className="signin-password" onSubmit={(event) => void signIn(event)}>
           <label>
             {t('Email or game UID')}
             <input
@@ -353,8 +391,8 @@ export function LoginPage() {
             one. */}
         {/* THE PROVIDERS ARE ICONS ON THIS LINE, not two full-width buttons
             above the form. Stacked buttons made signing in look like three
-            competing choices; here the email form is plainly the main path and
-            these sit beside "Create one" as what they are — another way in.
+            competing choices; these sit beside "Create one" as what they are —
+            another way in.
             The label is on aria-label rather than on screen, so the row stays
             small without the icons being anonymous to a screen reader. */}
         <p className="signin-alt">
@@ -407,13 +445,6 @@ export function LoginPage() {
             </button>
           </span>
         </p>
-        {/* The game is a way in of its own (0365), and the one way to make an
-            account without an address. Folded, so the email form stays the
-            plain main path. */}
-        <details className="signin-game" open={resuming || undefined}>
-          <summary>{t('Sign in with the game')}</summary>
-          <GameSignIn onSignedIn={arrive} beforeSession={staySignedIn.commit} />
-        </details>
         {/* Under every way in, including the provider buttons, because it
             applies to all of them. Google and Discord both require these two
             addresses to be reachable from the app they approve, and this is

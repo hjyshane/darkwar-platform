@@ -44,7 +44,8 @@ export function GameSignIn({
       <StoreQr
         source={source}
         onDone={(value) => void done(value)}
-        startLabel={t('Show the login QR')}
+        startLabel={t('Sign in with the game')}
+        primary
         intro={
           <p>
             {t(

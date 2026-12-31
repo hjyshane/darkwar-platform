@@ -279,8 +279,8 @@ export const zh: Catalog = {
   'Alliance views': '联盟视图',
   'Alliances ranked': '上榜联盟',
   'Amount needed to upgrade': '升级所需数量',
-  'An account starts with no access. Once you have confirmed it and signed in, enter the invitation code an officer gave you.':
-    '新账号没有任何权限。确认账号并登录后，请输入官员给你的邀请码。',
+  'This way takes one more step: once you have confirmed the address and signed in, scan a QR with the game, or enter the invitation code an officer gave you.':
+    '这种方式多一步：确认邮箱地址并登录后，用游戏扫描二维码，或输入官员给你的邀请码。',
   'An officer draws one before a hive move; your tile will appear here when they do.':
     '官员会在 Hive 迁移前绘制规划；绘制后你的地块会显示在这里。',
   'An officer marked this as the version this server sells': '官员已将其标记为本服售卖的版本',
@@ -589,8 +589,10 @@ export const zh: Catalog = {
   'Ends next': '即将结束',
   'Ends {date}': '{date} 结束',
   'Enter by hand': '手动输入',
-  'Enter the invitation code an officer gave you and pick your character. Alliance-only pages open as soon as the code is accepted.':
-    '输入官员给你的邀请码并选择你的角色。邀请码通过后即可打开仅限联盟的页面。',
+  'The code is all you need: pages open as soon as it is accepted.':
+    '只需邀请码：通过后页面立即开放。',
+  'Only for members of our alliances. You can also pick your character after the code.':
+    '仅限我们联盟的成员。也可以在输入邀请码后再选择角色。',
   Entered: '已输入',
   'Entered by hand': '手动输入',
   'Erase an area': '擦除区域',
@@ -1785,8 +1787,8 @@ export const zh: Catalog = {
   View: '查看',
   'Viewing alliance': '正在查看联盟',
   'Visible to the alliance, and posted to Discord': '联盟可见，并发布到 Discord',
-  'Waiting for an officer of {alliance} to let you in — or enter their invitation code below.':
-    '正在等待 {alliance} 的官员批准你加入——或在下方输入他们的邀请码。',
+  'Waiting for an officer of {alliance} to let you in — or enter their invitation code.':
+    '正在等待 {alliance} 的官员批准你加入——或输入他们的邀请码。',
   War: '战争',
   'Was not there.': '不在场。',
   Watchtower: '瞭望塔',
@@ -2327,6 +2329,14 @@ export const zh: Catalog = {
     '已关联 {name}。{alliance} 的礼包码将发送给该账号。',
   'Open in Dark War on this phone': '在此手机上打开 Dark War',
   'Waiting for Dark War to log in…': '正在等待 Dark War 登录…',
+  'This is waiting on the VN store. If your app is not Dark War: Survival VN, start over.':
+    '正在等待 VN 商城。如果你的应用不是 Dark War: Survival VN，请重新开始。',
+  'Nothing after a few seconds? Open Dark War again, or start over with a new QR.':
+    '几秒后仍无反应？请再次打开 Dark War，或用新的二维码重新开始。',
+  'Start over': '重新开始',
+  'Dark War: Survival VN app, and it does not work?': '使用 Dark War: Survival VN 应用但无法登录？',
+  'Waiting on the VN store. If your app is not Dark War: Survival VN, cancel and untick the VN store box.':
+    '正在等待 VN 商城。如果你的应用不是 Dark War: Survival VN，请取消并取消勾选 VN 商城。',
   'The menu': '菜单',
   'Every screen is in the menu: Home, your alliance, Tools, Guides and Map. An entry with several screens unfolds to list them when you open it. On a phone, the menu opens from the ☰ button.':
     '所有页面都在菜单里：首页、联盟、工具、攻略和地图。包含多个页面的入口打开后会展开列出。在手机上，点击 ☰ 按钮打开菜单。',
@@ -2557,6 +2567,22 @@ export const zh: Catalog = {
     '你随时可以用游戏登录。如果愿意，也可以现在或稍后在“我的账号”中设置密码或添加邮箱。',
   'With the game': '用游戏',
   'With an email': '用邮箱',
+  'With a password': '用密码',
+  'Only if you have set a password on this site. New here? Sign in with the game above, no password needed.':
+    '仅当你在本站设置过密码时使用。第一次来？请在上方用游戏登录，无需密码。',
+  'Sign-in failed. A game UID works only with a password you set on this site. Have none? Sign in with the game above.':
+    '登录失败。游戏 UID 只能配合你在本站设置的密码使用。还没有密码？请在上方用游戏登录。',
+  'Verify with the game': '用游戏验证',
+  'One more step: scan the QR in Dark War with your own character. It opens the site for any player of server {server}, and members of our alliances join as members. No code needed.':
+    '还差一步：在 Dark War 中用你自己的角色扫描二维码。{server} 服的任何玩家都可以使用本站，我们联盟的成员会以成员身份加入。无需加入码。',
+  'Another account already has this character. Sign out and sign in with the game to open it. Not your account? Ask an officer.':
+    '该角色已属于另一个账号。请退出登录，再用游戏登录来打开它。不是你的账号？请联系官员。',
+  'This character is not on server {server} or on the roster of one of our alliances. Ask an officer for a join code.':
+    '此角色不在 {server} 服，也不在我们任何联盟的名单上。请向官员索取加入码。',
+  "An officer ended this account's access. Ask an officer for a join code.":
+    '官员已取消此账号的权限。请向官员索取加入码。',
+  'Verifying with the game failed: {problem}': '用游戏验证失败：{problem}',
+  'I have a join code': '我有加入码',
   'Sign in with the game': '用游戏登录',
   'Lets a character sign in to this account by scanning a QR in Dark War, with no password. Turn it on only for a character nobody else plays: whoever can open it in the game can then open this account.':
     '允许某个角色在 Dark War 中扫描二维码登录此账号，无需密码。只为没有其他人在玩的角色开启：能在游戏中打开该角色的人，也就能打开这个账号。',

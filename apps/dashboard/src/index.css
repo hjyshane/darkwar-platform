@@ -4563,6 +4563,27 @@ kbd {
   width: 100%;
 }
 
+/* The game is the way in this screen leads with: its button is the loud one, on a
+ * line of its own, and the password form's steps back. */
+.signin-card .gift-key-qr button.primary,
+.signin-card .gift-key-qr .button-link.primary {
+  display: block;
+  margin-top: var(--space-3);
+  text-align: center;
+  width: 100%;
+}
+
+.signin-card .signin-password button[type="submit"] {
+  background: transparent;
+  border-color: var(--border);
+  color: inherit;
+}
+
+/* The folded ways in: room to tap, and apart from the button that follows. */
+.signin-card details {
+  margin-block: var(--space-4);
+}
+
 /* A tick box inside a form whose labels are stacked grids (`form label`):
  * the box and its words on one line, the hint under the words. */
 .stay-signed-in {
