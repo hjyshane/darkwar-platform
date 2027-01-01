@@ -376,6 +376,84 @@ describe('CalculatorPage', () => {
     });
   });
 
+  describe('exclusive weapons', () => {
+    beforeEach(() => {
+      mocks.fetchCalculatorSubjects.mockResolvedValue([
+        subject('1004', 'Exclusive weapon (any)', 52),
+      ]);
+      mocks.loadSteps.mockImplementation(async ([goal]: [{ from: number; to: number }]) => ({
+        steps: Array.from({ length: goal.to - goal.from }, (_, index) => {
+          const level = goal.from + index + 1;
+          const row = step('exclusive', '1004', level);
+          row.step.costs = [{ type: 'item', id: '1', amount: level }];
+          return row;
+        }),
+        gaps: [],
+      }));
+    });
+
+    it('starts at five stars, jumps to either row and keeps the target above the current level', async () => {
+      open('#/calculator?kind=exclusive');
+      const target = await screen.findByRole('group', { name: 'Target' });
+      const current = screen.getByRole('group', { name: 'Current' });
+      expect(window.location.hash).toBe('#/calculator?kind=exclusive&subject=1004&to=25');
+      expect(target.querySelectorAll('.rank-star .rank-on')).toHaveLength(25);
+      expect(target.querySelectorAll('.rank-pentagon .rank-on')).toHaveLength(0);
+      fireEvent.click(within(current).getByRole('button', { name: '4★' }));
+      fireEvent.click(within(target).getByRole('button', { name: 'Awakening 1' }));
+      await waitFor(() => expect(window.location.hash).toContain('from=20&to=30'));
+      fireEvent.click(within(current).getByRole('button', { name: 'Awakening 2' }));
+      await waitFor(() => expect(window.location.hash).toContain('from=35&to=36'));
+      expect(target.querySelectorAll('.rank-pentagon .rank-on')).toHaveLength(11);
+      expect(within(target).getByRole<HTMLButtonElement>('button', { name: '5★' }).disabled).toBe(
+        true,
+      );
+      fireEvent.click(screen.getByRole('button', { name: '+5' }));
+      await waitFor(() => expect(window.location.hash).toContain('from=35&to=40'));
+      fireEvent.click(screen.getByRole('button', { name: 'Max' }));
+      await waitFor(() => expect(window.location.hash).toContain('from=35&to=52'));
+    });
+
+    it('reopens a weapon link, crosses five stars one segment at a time and retains stock', async () => {
+      open('#/calculator?kind=exclusive&subject=40002&from=24&to=26');
+      const current = await screen.findByRole('group', { name: 'Current' });
+      const target = screen.getByRole('group', { name: 'Target' });
+      expect(current.querySelectorAll('.rank-star .rank-on')).toHaveLength(24);
+      expect(target.querySelectorAll('.rank-pentagon .rank-on')).toHaveLength(1);
+      const table = await screen.findByRole('table');
+      expect(within(table).getByText('4★ · 4/5 → 5★')).toBeTruthy();
+      expect(within(table).getByText('5★ → Awakening 0 · 1/5')).toBeTruthy();
+      expect(within(table).getByText('51')).toBeTruthy();
+      fireEvent.change(screen.getByLabelText('Weapon fragments · Have'), {
+        target: { value: '10' },
+      });
+      fireEvent.click(within(current).getByRole('button', { name: 'Next step' }));
+      await screen.findByText('5★ → Awakening 0 · 1/5', { selector: 'span.calc-step' });
+      expect(screen.getByLabelText<HTMLInputElement>('Weapon fragments · Have').value).toBe('10');
+      expect(screen.getByText('16')).toBeTruthy();
+      expect(window.location.hash).toBe('#/calculator?kind=exclusive&subject=1004&from=25&to=26');
+      expect(
+        within(target).getByRole<HTMLButtonElement>('button', { name: 'Previous step' }).disabled,
+      ).toBe(true);
+    });
+
+    it('can price levels 51 and 52 separately even when all five pentagons are full', async () => {
+      open('#/calculator?kind=exclusive&subject=1004&from=50&to=999');
+      const target = await screen.findByRole('group', { name: 'Target' });
+      const table = await screen.findByRole('table');
+      expect(within(table).getByText('Awakening 5 → Lv. 51')).toBeTruthy();
+      expect(within(table).getByText('Lv. 51 → Lv. 52')).toBeTruthy();
+      expect(
+        within(target).getByRole<HTMLButtonElement>('button', { name: 'Next step' }).disabled,
+      ).toBe(true);
+      fireEvent.click(within(target).getByRole('button', { name: 'Previous step' }));
+      await screen.findByText('Awakening 5 → Lv. 51', { selector: 'span.calc-step' });
+      expect(mocks.loadSteps).toHaveBeenLastCalledWith([
+        { kind: 'exclusive', subject: '1004', from: 50, to: 51 },
+      ]);
+    });
+  });
+
   it('opens a link to one vehicle part as the entry that stands for all six', async () => {
     open('#/calculator?kind=vehicle_part&subject=4&from=10&to=12');
     await screen.findByRole('table');

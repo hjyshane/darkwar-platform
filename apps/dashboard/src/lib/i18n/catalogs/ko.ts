@@ -4839,4 +4839,7 @@ export const ko: Catalog = {
   'Next step': '다음 단계',
   'Select a pentagon for a full rank. Use − and + to move one step at a time.':
     '오각형을 누르면 해당 각성 단계로 이동해요. −와 +로 한 칸씩 조정하세요.',
+  'Exclusive weapon (any)': '전용 무기 (공통)',
+  'Select a star or pentagon for a full rank. Use − and + to move one step at a time.':
+    '별이나 오각형을 고르고 −와 +로 한 칸씩 조정하세요.',
 };

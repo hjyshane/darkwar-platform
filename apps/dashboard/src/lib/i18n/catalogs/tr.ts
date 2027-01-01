@@ -4877,4 +4877,7 @@ export const tr: Catalog = {
   'Next step': 'Sonraki adım',
   'Select a pentagon for a full rank. Use − and + to move one step at a time.':
     'Tam kademe için bir beşgen seç. Birer adım ilerlemek veya geri gitmek için − ve + kullan.',
+  'Exclusive weapon (any)': 'Tüm özel silahlar',
+  'Select a star or pentagon for a full rank. Use − and + to move one step at a time.':
+    'Tam kademe için bir yıldız veya beşgen seç. Tek adımlık ayarlar için − ve + düğmelerini kullan.',
 };

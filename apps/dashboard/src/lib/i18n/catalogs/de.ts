@@ -4924,4 +4924,7 @@ export const de: Catalog = {
   'Next step': 'Nächster Schritt',
   'Select a pentagon for a full rank. Use − and + to move one step at a time.':
     'Wähle ein Fünfeck für einen vollen Rang. Mit − und + änderst du die Stufe um jeweils einen Schritt.',
+  'Exclusive weapon (any)': 'Alle exklusiven Waffen',
+  'Select a star or pentagon for a full rank. Use − and + to move one step at a time.':
+    'Wähle einen Stern oder ein Fünfeck für einen vollen Rang. Mit − und + wechselst du jeweils um ein Segment.',
 };

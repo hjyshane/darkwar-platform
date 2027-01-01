@@ -5,6 +5,7 @@ import {
   WEAPON_LEVELS_PER_STEP,
   gearRank,
 } from '../../lib/troops';
+import { WEAPON_GLYPH_END, WEAPON_STAR_END, weaponSegments } from '../planner/RankGlyphs';
 import type { Subject } from '../planner/data';
 import type { CalculatorKind } from './url';
 
@@ -31,11 +32,28 @@ export function gearStageText(stage: number, t: Translate = english): string {
   return rank.step ? `${name} · ${rank.step}/${STEPS_PER_RANK}` : name;
 }
 
+// The catalogue continues beyond the five pentagons. Name those costs by
+// level without implying another awakening rank or losing a paid step.
+export function weaponStageText(level: number, t: Translate = english): string {
+  if (level > WEAPON_GLYPH_END) return `Lv. ${level}`;
+  const { stars, awakening } = weaponSegments(level);
+  const segments = awakening > 0 ? awakening : stars;
+  const rank = Math.floor(segments / STEPS_PER_RANK);
+  const step = segments % STEPS_PER_RANK;
+  const name = awakening > 0 ? t('Awakening {rank}', { rank }) : `${rank}★`;
+  return step ? `${name} · ${step}/${STEPS_PER_RANK}` : name;
+}
+
 /** The first complete pentagon is a useful starting range. Opening an old
  * link bypasses this default and uses the exact stages in its address. */
 export function initialRange(kind: CalculatorKind, item: Subject, floor: number) {
   if (isPromotion(kind, item.subject) && item.maxLevel > AWAKENING_ZERO) {
     return { from: AWAKENING_ZERO, to: Math.min(AWAKENING_ZERO + STEPS_PER_RANK, item.maxLevel) };
   }
-  return { from: floor, to: item.maxLevel };
+  // Start new weapon plans at the end of the stars. Later levels can
+  // depend on the season. A shared URL always retains the chosen range.
+  return {
+    from: floor,
+    to: kind === 'exclusive' ? Math.min(item.maxLevel, WEAPON_STAR_END) : item.maxLevel,
+  };
 }

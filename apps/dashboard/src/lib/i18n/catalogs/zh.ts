@@ -4735,4 +4735,7 @@ export const zh: Catalog = {
   'Next step': '下一步',
   'Select a pentagon for a full rank. Use − and + to move one step at a time.':
     '点选五边形即可选择完整的觉醒阶数。使用 − 和 + 可逐格调整。',
+  'Exclusive weapon (any)': '专属武器（通用）',
+  'Select a star or pentagon for a full rank. Use − and + to move one step at a time.':
+    '点击星形或五边形可直接选到对应的完整等级。用 − 和 + 每次调整一格。',
 };

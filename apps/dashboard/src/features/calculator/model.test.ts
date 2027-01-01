@@ -118,11 +118,23 @@ describe('levelName', () => {
     expect(new Set(Array.from({ length: 37 }, (_, n) => label(n))).size).toBe(37);
     expect(levelName('hero_gear', 'level:q5', 100, TIERS)).toBe('100');
   });
+  it('keeps every weapon segment distinct through the two levels after the last pentagon', () => {
+    const label = (n: number) => levelName('exclusive', '40002', n, TIERS);
+    expect(label(0)).toBe('0★');
+    expect(label(22)).toBe('4★ · 2/5');
+    expect(label(25)).toBe('5★');
+    expect(label(26)).toBe('Awakening 0 · 1/5');
+    expect(label(30)).toBe('Awakening 1');
+    expect(label(49)).toBe('Awakening 4 · 4/5');
+    expect(label(50)).toBe('Awakening 5');
+    expect(label(51)).toBe('Lv. 51');
+    expect(label(52)).toBe('Lv. 52');
+    expect(new Set(Array.from({ length: 53 }, (_, n) => label(n))).size).toBe(53);
+  });
   it('names a level the way the game shows that kind', () => {
     expect(levelName('building', '409000', 0, TIERS)).toBe('Not built');
     expect(levelName('building', '400000', 35, TIERS)).toBe('i1 · 35');
     expect(levelName('building', '409000', 28, TIERS)).toBe('28');
-    expect(levelName('exclusive', '40002', 27, TIERS)).toBe('★5 ⬠0 ▰2');
     expect(levelName('chip', '4', 5, TIERS)).toBe('0★ 5/10');
     expect(levelName('research', '908200', 3, TIERS)).toBe('3');
   });

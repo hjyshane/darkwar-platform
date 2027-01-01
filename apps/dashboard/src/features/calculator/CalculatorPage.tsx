@@ -109,6 +109,9 @@ export function CalculatorPage() {
   // here so that switching languages also updates the picker and the result.
   const all = useMemo(() => {
     const rows = subjects.data ?? [];
+    if (state.kind === 'exclusive' && rows.length === 1) {
+      return rows.map((s) => ({ ...s, name: t('Exclusive weapon (any)') }));
+    }
     if (state.kind !== 'hero_gear') return rows;
     return rows.map((s) =>
       isPromotion(state.kind, s.subject) ? { ...s, name: gearTrackName(t) } : s,
@@ -384,7 +387,10 @@ export function CalculatorPage() {
           {gap !== undefined && gapIsOwn && (
             <p className="error" role="alert">
               {t('The catalogue has no cost for level {level}; the figures stop before it.', {
-                level: isPromotion(range.kind, range.subject) ? level(gap.level) : gap.level,
+                level:
+                  range.kind === 'exclusive' || isPromotion(range.kind, range.subject)
+                    ? level(gap.level)
+                    : gap.level,
               })}
             </p>
           )}

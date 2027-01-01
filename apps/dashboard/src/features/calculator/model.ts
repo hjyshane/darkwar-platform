@@ -7,7 +7,7 @@
 // drift from the planner (the spec's first anti-goal).
 
 import { type Translate, english } from '../../lib/i18n/core';
-import { weaponSegments, weaponText } from '../planner/RankGlyphs';
+import { weaponSegments } from '../planner/RankGlyphs';
 import { exact, short } from '../planner/format';
 import { type Tiers, levelText } from '../planner/levels';
 import {
@@ -22,7 +22,7 @@ import {
 } from '../planner/plan';
 import { breakthroughsCrossed } from '../planner/targets';
 import { CHIP_DUPLICATE_PREFIX, CHIP_EXP, chipLabel } from './chips';
-import { gearStageText, isPromotion } from './gear';
+import { gearStageText, isPromotion, weaponStageText } from './gear';
 import type { CalculatorKind, CalculatorState } from './url';
 
 /** The form's kinds: the address's, plus "Season building", which is a way
@@ -121,7 +121,7 @@ export function levelName(
 ): string {
   if (kind === 'building') return level === 0 ? t('Not built') : levelText(tiers, subject, level);
   if (isPromotion(kind, subject)) return gearStageText(level, t);
-  if (kind === 'exclusive') return weaponText(level);
+  if (kind === 'exclusive') return weaponStageText(level, t);
   if (kind === 'chip') return chipLabel(level);
   return String(level);
 }

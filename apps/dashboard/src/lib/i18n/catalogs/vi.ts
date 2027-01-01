@@ -4870,4 +4870,7 @@ export const vi: Catalog = {
   'Next step': 'Bước tiếp theo',
   'Select a pentagon for a full rank. Use − and + to move one step at a time.':
     'Chọn một ngũ giác để đạt trọn một bậc. Dùng − và + để điều chỉnh từng nấc.',
+  'Exclusive weapon (any)': 'Tất cả vũ khí độc quyền',
+  'Select a star or pentagon for a full rank. Use − and + to move one step at a time.':
+    'Chọn một ngôi sao hoặc hình ngũ giác để đạt trọn một bậc. Dùng − và + để điều chỉnh từng nấc.',
 };

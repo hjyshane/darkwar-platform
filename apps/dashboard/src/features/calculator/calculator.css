@@ -521,7 +521,7 @@
   }
 }
 
-/* A whole pentagon is one touch target. Fine adjustment stays outside the
+/* Each rank is one touch target. Fine adjustment stays outside the
  * glyph so no one has to tap a fifth of a small shape on a phone. */
 .calc-stage {
   display: grid;
@@ -532,16 +532,25 @@
   border-top: 1px solid var(--border);
   padding-top: var(--space-3);
 }
-.calc-pentagons {
+.calc-ranks {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 5fr) minmax(0, 1fr);
   border: 0;
   margin: 0;
   min-width: 0;
   padding: 0;
   gap: var(--space-1);
 }
-.calc-pentagons button {
+.calc-rank-rows,
+.calc-rank-row {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.calc-rank-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.calc-ranks button {
   display: grid;
   align-items: center;
   justify-items: center;
@@ -550,23 +559,25 @@
   min-width: 0;
   font-size: var(--text-lg);
 }
-.calc-pentagons .rank-pentagon {
+.calc-ranks .rank-shape {
   width: min(1.9rem, 95%);
   height: auto;
-  color: var(--game-red);
 }
-.calc-pentagons .rank-outline {
+.calc-ranks .rank-star .rank-on {
+  fill: currentColor;
+}
+.calc-ranks .rank-outline {
   stroke: currentColor;
   stroke-width: 1.5;
 }
-.calc-pentagons .rank-off {
+.calc-ranks .rank-off {
   fill: transparent;
 }
-.calc-pentagons button[aria-pressed="true"] {
+.calc-ranks button[aria-pressed="true"] {
   background: var(--accent-wash);
   border-color: var(--accent);
 }
-.calc-pentagons button[aria-pressed]:disabled {
+.calc-ranks button[aria-pressed]:disabled {
   opacity: 1;
   background: var(--bg);
   border-color: var(--border);
@@ -583,7 +594,7 @@
 .calc-gear .calc-hint {
   margin: 0;
 }
-.calc-gear .calc-shortcuts button {
+.calc-gear > div.calc-shortcuts button {
   flex: 1 1 9rem;
   font-size: var(--text-xs);
 }

@@ -4944,4 +4944,7 @@ export const fr: Catalog = {
   'Next step': 'Étape suivante',
   'Select a pentagon for a full rank. Use − and + to move one step at a time.':
     'Choisissez un pentagone pour atteindre un rang complet. Utilisez − et + pour avancer ou reculer d’un cran.',
+  'Exclusive weapon (any)': 'Toutes les armes exclusives',
+  'Select a star or pentagon for a full rank. Use − and + to move one step at a time.':
+    'Sélectionnez une étoile ou un pentagone pour atteindre un rang complet. Utilisez − et + pour avancer ou reculer d’un segment.',
 };
