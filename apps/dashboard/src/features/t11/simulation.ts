@@ -53,6 +53,10 @@ export interface StrategyResult {
   buildingReadyByDeadline: number;
   buildingReadyByHorizon: number;
   buildingReadyResets: ResetPercentiles;
+  /** Both conditions in the same trial. Never a product of the marginal probabilities. */
+  jointReadyByDeadline: number;
+  jointReadyByHorizon: number;
+  jointReadyResets: ResetPercentiles;
   /** Exact no-forging baseline; can exceed the simulated horizon. */
   baselineBuildingReadyReset: number | null;
   buildingDelayResets: ResetPercentiles;
@@ -86,6 +90,7 @@ export interface SimulationTrial {
   hammerReadyReset: number | null;
   /** null also covers funding that cannot be guaranteed past the horizon. */
   buildingReadyReset: number | null;
+  jointReadyReset: number | null;
   deadlineParts: number;
   deadlinePartShortfall: number;
   partsSpentThroughHorizon: number;
@@ -335,6 +340,10 @@ function runTrial(input: SimulationInput, strategy: ForgeStrategy, seed: number)
   return {
     hammerReadyReset,
     buildingReadyReset,
+    jointReadyReset:
+      hammerReadyReset === null || buildingReadyReset === null
+        ? null
+        : Math.max(hammerReadyReset, buildingReadyReset),
     deadlineParts,
     deadlinePartShortfall: Math.max(0, targetBudget - deadlineParts),
     partsSpentThroughHorizon: partsSpent,
@@ -390,6 +399,11 @@ function summarize(
     ),
     buildingReadyByHorizon: probability((trial) => trial.buildingReadyReset !== null),
     buildingReadyResets: percentiles(trials.map((trial) => trial.buildingReadyReset)),
+    jointReadyByDeadline: probability(
+      (trial) => trial.jointReadyReset !== null && trial.jointReadyReset <= input.deadlineResets,
+    ),
+    jointReadyByHorizon: probability((trial) => trial.jointReadyReset !== null),
+    jointReadyResets: percentiles(trials.map((trial) => trial.jointReadyReset)),
     baselineBuildingReadyReset: baseline,
     buildingDelayResets: percentiles(
       trials.map((trial) =>

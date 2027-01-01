@@ -696,6 +696,56 @@ describe('the siege simulator', () => {
     expect(await screen.findByLabelText('Import members (JSON)')).toBeTruthy();
   });
 
+  it('can inspect an unknown route from Notice and focus its assignment', async () => {
+    mock.data = data({ plan: { a1: { A: null, B: 'c' } } });
+    show();
+    await screen.findByText('Predicted alliance score');
+    expect(screen.getByText(/Score with known routes only/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Notice' }));
+    fireEvent.click(screen.getByText(/Routes missing coordinates \(1\)/));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Strong · Rosa team · Travel time unknown/ }),
+    );
+    const target = await screen.findByRole<HTMLSelectElement>('combobox', {
+      name: 'Rosa team in waves 21–25',
+    });
+    expect(target.value).toBe('c');
+    expect(document.activeElement).toBe(target);
+    expect(screen.getByText('Travel time unknown')).toBeTruthy();
+  });
+
+  it('includes cancellations in a changes-only notice and recovers from denied clipboard access', async () => {
+    mock.data = data({ plan: { a1: { A: 'c', B: null }, a2: { A: 'b', B: 'b' } } });
+    const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const writeText = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Denied'))
+      .mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    try {
+      show();
+      await screen.findByText('Predicted alliance score');
+      openRow('Strong');
+      fireEvent.change(screen.getByRole('combobox', { name: 'Rosa team in waves 1–20' }), {
+        target: { value: '' },
+      });
+      fireEvent.click(screen.getByRole('tab', { name: 'Notice' }));
+      fireEvent.click(screen.getByLabelText('Changes since the saved plan'));
+      const preview = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Notice' });
+      expect(preview.value).toContain('Rosa team: waves 1–20 → home, 21–25 → home');
+      expect(preview.value).not.toContain('Squad 3');
+      fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+      expect(await screen.findByText('Could not copy')).toBeTruthy();
+      expect(preview.selectionEnd).toBe(preview.value.length);
+      fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+      expect(await screen.findByText('Copied.')).toBeTruthy();
+      expect(writeText).toHaveBeenLastCalledWith(preview.value);
+    } finally {
+      if (original) Object.defineProperty(navigator, 'clipboard', original);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
+
   it('shows the walk between the phases, and when it arrives late', async () => {
     const placed = MEMBERS.map((m) =>
       m.id === 'a'

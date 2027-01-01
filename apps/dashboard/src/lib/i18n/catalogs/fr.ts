@@ -4804,8 +4804,6 @@ export const fr: Catalog = {
     "Le stock actuel est ce qu'il vous reste maintenant. Les tentatives déjà utilisées réduisent le quota et le budget de cette semaine ; leur coût n'est pas déduit une seconde fois du stock.",
   'Current week': 'Semaine en cours',
   'Data version: {date}': 'Version des données : {date}',
-  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
-    "Les dates et probabilités ci-dessous concernent l'obtention des marteaux nécessaires. Il faut aussi disposer des médailles et pièces pour terminer la réparation.",
   'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
     'Les chances de gain sont estimées par la communauté. Les simulations supposent des gains indépendants ; les probabilités sont des estimations du modèle, pas des garanties.',
   'Each strategy stops as soon as the missing hammers are obtained.':
@@ -4979,4 +4977,25 @@ export const fr: Catalog = {
     'Ces essais datent d’une autre semaine ou d’une sauvegarde sans date. Remettez-les à zéro ou confirmez-les pour cette semaine. Stocks et limites inchangés.',
   'Reset all four counts to zero': 'Remettre les quatre compteurs à zéro',
   'Use these counts this week': 'Confirmer ces essais pour cette semaine',
+  'The simulation covers hammers and building parts. Armor repairs also require medals and coins.':
+    'La simulation couvre les marteaux et les pièces de construction. La réparation nécessite aussi des médailles et des pièces de monnaie.',
+  'Earliest 90% readiness for both goals · {time} · {strategies}':
+    'Les deux objectifs à 90 % au plus tôt · {time} · {strategies}',
+  'No strategy reaches both goals in 90% of runs within 104 resets.':
+    'Aucune stratégie n’atteint les deux objectifs dans 90 % des essais en 104 réinitialisations.',
+  'Both goals means enough hammers and a lasting building reserve in the same run.':
+    'Les deux objectifs sont réunis quand le même essai obtient les marteaux et conserve la réserve de construction.',
+  'Both goals by deadline': 'Deux objectifs à temps',
+  'Both goals P50': 'Deux objectifs P50',
+  'Both goals P90': 'Deux objectifs P90',
+  'Routes missing coordinates ({count})': 'Trajets sans coordonnées ({count})',
+  'Late for wave 21 ({count})': 'Retards à la vague 21 ({count})',
+  'Changed squads ({count})': 'Escouades modifiées ({count})',
+  'Travel time unknown': 'Durée du trajet inconnue',
+  'Wave 21 +{seconds} s': 'Vague 21 +{seconds} s',
+  Changed: 'Modifié',
+  'Score with known routes only · {score}': 'Score avec les trajets connus uniquement · {score}',
+  'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
+    'Le modèle utilise une distance nulle en l’absence de coordonnées. Cette comparaison garde les escouades concernées à la base pendant ces vagues.',
+  'Changes since the saved plan': 'Changements depuis le plan enregistré',
 };
