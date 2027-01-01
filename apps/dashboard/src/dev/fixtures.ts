@@ -2193,7 +2193,7 @@ const PLANNER_ACCOUNT = {
     { equipId: 410100, heroId: 1017, level: 60, promote: 0 },
   ],
   heroExclusives: { '40002': 42 },
-  items: { '253042': 2586 },
+  items: { '253042': 2586, '200040': 20 },
   resources: {
     '25': 7162671974,
     '12': 7213108138,
@@ -3067,9 +3067,63 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
       'planner-book',
       PLANNER_ID,
       JSON.stringify([{ kind: 'building', subject: '400000', from: 55, to: 56 }]),
+      JSON.stringify(PLANNER_ACCOUNT.buildings),
+      JSON.stringify(PLANNER_ACCOUNT.science),
       true,
     ],
     PLANNER_BOOK,
+  ],
+  // The saved two-goal plan above. Either target fits in stock on its
+  // own. In combination the two need another 174 parts.
+  [
+    [
+      'planner-book',
+      PLANNER_ID,
+      JSON.stringify([
+        { kind: 'building', subject: '400000', from: 55, to: 56 },
+        { kind: 'research', subject: '1601100', from: 12, to: 14 },
+      ]),
+      JSON.stringify(PLANNER_ACCOUNT.buildings),
+      JSON.stringify(PLANNER_ACCOUNT.science),
+      true,
+    ],
+    new Map<string, unknown>([
+      ...PLANNER_BOOK,
+      [
+        'research:1601100',
+        new Map(
+          [13, 14].map((level) => [
+            level,
+            {
+              kind: 'research',
+              subject_id: '1601100',
+              name: 'Field Rations',
+              level,
+              requires: [],
+              seconds: 1800,
+              costs: [
+                { type: 'item', id: '253042', amount: 1150 },
+                { type: 'item', id: '200040', amount: 5 },
+              ],
+            },
+          ]),
+        ),
+      ],
+    ]),
+  ],
+  [
+    ['planner-names', '253042,200040'],
+    {
+      items: new Map([
+        ['253042', 'Precision Part'],
+        ['200040', 'Titanium Alloy'],
+      ]),
+      resources: new Map([
+        ['25', 'Wood'],
+        ['12', 'Iron'],
+        ['26', 'Electricity'],
+      ]),
+    },
   ],
   [
     ['planner-names', '253042'],

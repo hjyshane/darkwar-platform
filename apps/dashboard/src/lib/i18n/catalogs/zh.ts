@@ -918,6 +918,22 @@ export const zh: Catalog = {
   'Mark as held': '标记为已举办',
   'Marked as held.': '已标记为已举办。',
   Material: '材料',
+  'Resource timeline': '资源筹备时间表',
+  'All goals': '全部目标',
+  'Material dates assume one day of income at each server reset. Leave income blank to see just the shortfall.':
+    '每天服务器重置时计入一天的收入来估算材料备齐日期。留空每日收入可只查看缺口。',
+  'In priority order': '按优先级',
+  'On its own': '单独准备',
+  'Waiting on': '待备齐',
+  'Daily income': '每日净收入',
+  'Save plan keeps the order and daily income. Chip counts entered here last for this visit.':
+    '保存计划时会保留顺序和每日收入。在此输入的芯片数据仅本次访问有效。',
+  'Plan VS spending after reserving these materials': '预留这些材料后规划 VS 消耗',
+  'Check missing prices and discounts before estimating dates.':
+    '请先检查缺失的费用和折扣，再估算日期。',
+  'Estimated finish': '预计完成时间',
+  'One queue, no speedups. Each goal starts with all its materials ready. Finish times use the server clock.':
+    '按单队列且无加速估算。每个目标在材料备齐后开始，完成时间按服务器时间显示。',
   'Material planner': '材料规划器',
   Mean: '平均值',
   'Mean level': '平均等级',

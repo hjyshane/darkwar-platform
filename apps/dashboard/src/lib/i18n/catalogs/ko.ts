@@ -934,6 +934,22 @@ export const ko: Catalog = {
   'Mark as held': '개최로 표시',
   'Marked as held.': '개최로 표시했어요.',
   Material: '재료',
+  'Resource timeline': '자원 준비 일정',
+  'All goals': '전체 목표',
+  'Material dates assume one day of income at each server reset. Leave income blank to see just the shortfall.':
+    '서버 리셋마다 하루치 순수급량을 더해 재료 준비일을 계산해요. 수급량을 비워 두면 부족량만 보여요.',
+  'In priority order': '우선순위 적용',
+  'On its own': '단독 준비',
+  'Waiting on': '준비가 늦어지는 재료',
+  'Daily income': '일일 순수급량',
+  'Save plan keeps the order and daily income. Chip counts entered here last for this visit.':
+    '계획을 저장하면 순서와 일일 수급량도 저장돼요. 여기에 입력한 칩 수량과 EXP는 이번 방문 동안만 유지돼요.',
+  'Plan VS spending after reserving these materials': '이 재료를 남겨 두고 VS 사용량 계산',
+  'Check missing prices and discounts before estimating dates.':
+    '예상일을 계산하려면 누락된 비용이나 할인율을 확인하세요.',
+  'Estimated finish': '완료 예상 시각',
+  'One queue, no speedups. Each goal starts with all its materials ready. Finish times use the server clock.':
+    '한 번에 목표 하나씩, 재료가 모두 준비되면 시작한다고 가정해요. 완료 시각은 가속 없이 서버 시간으로 계산해요.',
   'Material planner': '재료 플래너',
   Mean: '평균',
   'Mean level': '평균 레벨',

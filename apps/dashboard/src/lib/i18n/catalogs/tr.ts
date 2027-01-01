@@ -946,6 +946,22 @@ export const tr: Catalog = {
   'Mark as held': 'Yapıldı olarak işaretle',
   'Marked as held.': 'Yapıldı olarak işaretlendi.',
   Material: 'Malzeme',
+  'Resource timeline': 'Kaynak takvimi',
+  'All goals': 'Tüm hedefler',
+  'Material dates assume one day of income at each server reset. Leave income blank to see just the shortfall.':
+    'Malzeme tarihlerinde her günlük sunucu sıfırlamasında bir günlük gelir eklenir. Sadece eksiği görmek için geliri boş bırakın.',
+  'In priority order': 'Öncelik sırasıyla',
+  'On its own': 'Tek başına',
+  'Waiting on': 'Beklenen malzeme',
+  'Daily income': 'Günlük net gelir',
+  'Save plan keeps the order and daily income. Chip counts entered here last for this visit.':
+    'Plan kaydedildiğinde sıra ve günlük gelir saklanır. Buraya girilen çip değerleri yalnızca bu ziyaret için geçerlidir.',
+  'Plan VS spending after reserving these materials': 'Bu malzemeleri ayırıp VS harcamasını planla',
+  'Check missing prices and discounts before estimating dates.':
+    'Tarih tahmini için eksik maliyetleri ve indirimleri kontrol edin.',
+  'Estimated finish': 'Tahmini bitiş',
+  'One queue, no speedups. Each goal starts with all its materials ready. Finish times use the server clock.':
+    'Tek sıra, hızlandırma yok. Her hedef tüm malzemeleri hazır olunca başlar. Bitişler sunucu saatine göredir.',
   'Material planner': 'Malzeme planlayıcı',
   Mean: 'Ortalama',
   'Mean level': 'Ortalama seviye',

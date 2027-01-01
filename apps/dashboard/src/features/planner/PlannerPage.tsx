@@ -37,6 +37,7 @@ import { BuildingPicker } from './BuildingPicker';
 import { ChipPicker } from './ChipPicker';
 import { HeroCards } from './HeroCards';
 import { ResearchPicker } from './ResearchPicker';
+import { ResourceTimeline } from './ResourceTimeline';
 import { StockPanel } from './StockPanel';
 import { PetPicker, VehiclePicker } from './VehiclePetPickers';
 import { type Account, blankAccount, fetchAccounts, saveManual } from './accounts';
@@ -54,6 +55,7 @@ import {
 } from './plans';
 import { plannerStrip } from './strip';
 import { type Target, goalsOf, withTarget } from './targets';
+import { type Income, incomeAmount, moveTarget, targetBills } from './timeline';
 
 type Section = 'building' | 'research' | 'heroes' | 'vehicle' | 'pets';
 export const SECTIONS: ReadonlyArray<[Section, string]> = [
@@ -136,6 +138,7 @@ export function PlannerPage() {
   const [withPrereqs, setWithPrereqs] = useState(true);
   const [timedOn, setTimedOn] = useState<ReadonlySet<number>>(new Set());
   const [extra, setExtra] = useState<Buffs>(NO_EXTRA);
+  const [income, setIncome] = useState<Income>({});
   const [stockEdits, setStockEdits] = useState<Record<string, number>>({});
 
   // A saved plan (0341). `#/planner?plan=<id>` names one, as My account links
@@ -164,6 +167,9 @@ export function PlannerPage() {
     setTargets(targetMap(wanted.targets));
     setWithPrereqs(wanted.withPrereqs);
     setExtra(wanted.extra);
+    setIncome(wanted.income ?? {});
+    setStockEdits({});
+    setTimedOn(new Set());
   }, [wanted]);
   const keep = useMutation({
     mutationFn: savePlan,
@@ -183,13 +189,19 @@ export function PlannerPage() {
         activeTimed.filter((_, i) => timedOn.has(i)),
       )
     : null;
-  const buffs: Buffs | null = base
-    ? {
-        constructionSpeed: base.constructionSpeed + extra.constructionSpeed,
-        researchSpeed: base.researchSpeed + extra.researchSpeed,
-        costReduction: base.costReduction + extra.costReduction,
-      }
-    : null;
+  // Keep pricing stable while stock, rates and the plan name are being edited.
+  const { constructionSpeed, researchSpeed, costReduction } = base ?? {};
+  const buffs = useMemo<Buffs | null>(
+    () =>
+      constructionSpeed === undefined || researchSpeed === undefined || costReduction === undefined
+        ? null
+        : {
+            constructionSpeed: constructionSpeed + extra.constructionSpeed,
+            researchSpeed: researchSpeed + extra.researchSpeed,
+            costReduction: costReduction + extra.costReduction,
+          },
+    [constructionSpeed, researchSpeed, costReduction, extra],
+  );
 
   const { goals, names: goalNames } = useMemo(() => goalsOf(targets.values(), t), [targets, t]);
   const levels = useMemo(() => new Map(Object.entries(account?.buildings ?? {})), [account]);
@@ -200,7 +212,16 @@ export function PlannerPage() {
     queryKey: [
       'planner-book',
       account?.playerId,
-      JSON.stringify(goals),
+      // The book contains the same steps for every priority order.
+      JSON.stringify(
+        [...goals].sort(
+          (a, b) =>
+            a.kind.localeCompare(b.kind) ||
+            a.subject.localeCompare(b.subject) ||
+            a.from - b.from ||
+            a.to - b.to,
+        ),
+      ),
       JSON.stringify(account?.buildings ?? {}),
       JSON.stringify(account?.science ?? {}),
       withPrereqs,
@@ -208,8 +229,31 @@ export function PlannerPage() {
     queryFn: () => loadBook(goals, levels, withPrereqs, researchLevels),
     enabled: account !== undefined && goals.length > 0,
   });
-  const planned = book.data ? plan(goals, book.data, levels, withPrereqs, researchLevels) : null;
+  const planned = useMemo(
+    () => (book.data ? plan(goals, book.data, levels, withPrereqs, researchLevels) : null),
+    [book.data, goals, levels, withPrereqs, researchLevels],
+  );
   const sums = planned && buffs ? totals(planned.steps, buffs) : null;
+  const stages = useMemo(
+    () =>
+      planned && buffs && book.data
+        ? targetBills({
+            targets: [...targets.values()],
+            book: book.data,
+            levels,
+            researchLevels,
+            withPrereqs,
+            buffs,
+            planned,
+          })
+        : null,
+    [planned, buffs, book.data, targets, levels, researchLevels, withPrereqs],
+  );
+  // Save only income assumptions for materials still in the plan.
+  const activeIncome: Income = !stages
+    ? income
+    : Object.fromEntries((stages.at(-1)?.combined ?? []).map((m) => [m.key, income[m.key] ?? '']));
+  const invalidIncome = Object.values(activeIncome).some((raw) => incomeAmount(raw) === null);
   const itemIds = (sums?.materials ?? []).filter((m) => m.type === 'item').map((m) => m.id);
   const names = useQuery({
     queryKey: ['planner-names', itemIds.join(',')],
@@ -235,6 +279,7 @@ export function PlannerPage() {
   const switchTo = (id: string) => {
     setPlayerId(id);
     setTargets(new Map());
+    setIncome({});
     setStockEdits({});
     setTimedOn(new Set());
     setDraft(null);
@@ -564,7 +609,9 @@ export function PlannerPage() {
           className="planner-save"
           onSubmit={(e) => {
             e.preventDefault();
+            if (invalidIncome) return;
             keep.mutate({
+              income: activeIncome,
               planId,
               name: planName,
               playerId: account.playerId,
@@ -585,7 +632,9 @@ export function PlannerPage() {
             />
           </label>
           <button
-            disabled={targets.size === 0 || planName.trim() === '' || keep.isPending}
+            disabled={
+              targets.size === 0 || planName.trim() === '' || keep.isPending || invalidIncome
+            }
             type="submit"
           >
             {keep.isPending ? t('Saving…') : planId === null ? t('Save plan') : t('Save changes')}
@@ -645,6 +694,22 @@ export function PlannerPage() {
                       )
                       .join(', '),
                   })}
+                </p>
+              )}
+              {stages ? (
+                <ResourceTimeline
+                  key={account.playerId}
+                  stages={stages}
+                  income={income}
+                  onIncome={(key, raw) => setIncome((prev) => ({ ...prev, [key]: raw }))}
+                  onMove={(index, delta) => setTargets((cur) => moveTarget(cur, index, delta))}
+                  have={have}
+                  nameOf={nameOf}
+                  labelOf={(target) => targetText(target, shown, t)}
+                />
+              ) : (
+                <p className="error" role="alert">
+                  {t('Check missing prices and discounts before estimating dates.')}
                 </p>
               )}
               <Breakdown
