@@ -6720,6 +6720,14 @@ button.tile-grid:hover:not(:disabled) {
 
 /* --- participation (0204) ------------------------------------------------- */
 
+.link-button.attendance-figure {
+  width: 100%;
+  text-align: right;
+  min-height: 2.5rem;
+  text-decoration: underline dotted var(--border-strong);
+  text-underline-offset: 0.16em;
+}
+
 /* How many of the read weeks a total is made of, on its own line under the
  * figure so every row breaks in the same place. */
 .participation-sub {

@@ -3,7 +3,7 @@
 // this table: it lives on its own unlinked page (see route.ts), and a
 // test below pins that it does not creep back in.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { type RosterRow, RosterTable } from '../src/features/roster/RosterTable';
 import { MAX_COLUMN_WIDTH, type TableLayouts } from '../src/lib/tableLayout';
@@ -137,6 +137,25 @@ test('no game uid reaches this screen, in any cell', () => {
 test('empty roster states itself instead of a bare table', () => {
   renderWithQuery(<RosterTable rows={[]} now={NOW} />);
   expect(screen.getByText('No member data yet.')).toBeDefined();
+});
+
+test('the same table survives an empty roster, first refresh, empty search and another empty roster', () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  const table = (entries: RosterRow[]) => (
+    <QueryClientProvider client={client}>
+      <RosterTable rows={entries} now={NOW} />
+    </QueryClientProvider>
+  );
+  const { rerender } = render(table([]));
+  expect(screen.getByText('No member data yet.')).toBeTruthy();
+  rerender(table([emptyRow]));
+  expect(screen.getByText('Unnamed')).toBeTruthy();
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nobody' } });
+  expect(screen.getByText('0 of 1 members')).toBeTruthy();
+  expect(screen.queryByText('No member data yet.')).toBeNull();
+  rerender(table([]));
+  expect(screen.queryByRole('table')).toBeNull();
+  expect(screen.getByText('No member data yet.')).toBeTruthy();
 });
 
 test('contribution scores appear, and unknown stays a dash', () => {

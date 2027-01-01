@@ -1,5 +1,14 @@
 import { SKILL_STAGES, type Tier } from './petTrainingBands';
 
+/** Pet rarities by the grade the game shows (owner, 2026-11-19): rarity 1
+ * tops out at level 60 and is C, rarity 4 at 100 and is S. */
+export const PET_GRADES: Readonly<Record<string, string>> = {
+  '1': 'C',
+  '2': 'B',
+  '3': 'A',
+  '4': 'S',
+};
+
 export const PETS = [
   { name: 'Sentinel', ko: '센티널', grade: 'C' },
   { name: 'Shining', ko: '섬령', grade: 'B' },
