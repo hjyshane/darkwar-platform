@@ -7,7 +7,7 @@
 // (plan.ts through model.ts and data.ts), so the two cannot disagree.
 
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { replaceHash, useHash } from '../../lib/useHash';
 import { fetchMaterialNames, fetchResearchTabs, fetchTiers } from '../planner/data';
@@ -15,8 +15,10 @@ import { type Tiers, WATCHTOWER } from '../planner/levels';
 import { bookKey, totals } from '../planner/plan';
 import { CalculatorForm } from './CalculatorForm';
 import { CalculatorResult } from './CalculatorResult';
+import { PetTraining } from './PetTraining';
 import './calculator.css';
-import { fetchCalculatorSubjects, fetchExpCards, loadSteps } from './data';
+import { chipSubjectName } from './chips';
+import { PET_GRADES, fetchCalculatorSubjects, fetchExpCards, loadSteps } from './data';
 import { gearTrackName, initialRange, isPromotion } from './gear';
 import {
   type FormKind,
@@ -24,12 +26,14 @@ import {
   buffsFor,
   goalsFor,
   hasPrerequisites,
+  isVehicleTrack,
   levelFloor,
   levelName,
   notesFor,
   planTables,
   withoutInertBuffs,
 } from './model';
+import { PET_INTERVAL, petSkillAt } from './petSkills';
 import { planWithPrerequisites } from './prereqs';
 import { filterSubjects } from './search';
 import { groupBySeason, isSeasonBuilding } from './seasons';
@@ -109,6 +113,16 @@ export function CalculatorPage() {
   // here so that switching languages also updates the picker and the result.
   const all = useMemo(() => {
     const rows = subjects.data ?? [];
+    if (state.kind === 'chip')
+      return rows.map((s) => ({ ...s, name: chipSubjectName(s.subject, t) }));
+    if (state.kind === 'pet')
+      return rows.map((s) => ({
+        ...s,
+        name: `${t('Pet')} ${PET_GRADES[s.subject] ?? s.subject} · ${t('Max')} Lv. ${s.maxLevel}`,
+      }));
+    if (state.kind === 'vehicle') return rows.map((s) => ({ ...s, name: t('Vehicle level') }));
+    if (state.kind === 'vehicle_part' && rows.length === 1)
+      return rows.map((s) => ({ ...s, name: t('Vehicle part') }));
     if (state.kind === 'exclusive' && rows.length === 1) {
       return rows.map((s) => ({ ...s, name: t('Exclusive weapon (any)') }));
     }
@@ -234,13 +248,23 @@ export function CalculatorPage() {
     staleTime: HOUR,
   });
 
+  // Preserve a vehicle range when comparing tracks in the same session.
+  const vehicleRanges = useRef(new Map<FormKind, CalculatorState>());
   const onKind = (kind: FormKind) => {
     setQuery('');
     setPickedSeason(null);
     setPickedTree(null);
     setSeasonPicked(kind === 'season');
     const next = kind === 'season' ? 'building' : kind;
-    write({ ...DEFAULT_STATE, kind: next, speed: state.speed, cost: state.cost });
+    if (isVehicleTrack(range.kind)) vehicleRanges.current.set(range.kind, range);
+    write(
+      vehicleRanges.current.get(next) ?? {
+        ...DEFAULT_STATE,
+        kind: next,
+        speed: state.speed,
+        cost: state.cost,
+      },
+    );
   };
 
   const gap = planned?.gaps[0];
@@ -280,6 +304,7 @@ export function CalculatorPage() {
         : {
             ...range,
             subject: next.subject,
+            completed: false,
             ...initialRange(range.kind, next, levelFloor(range.kind)),
           },
     );
@@ -287,66 +312,82 @@ export function CalculatorPage() {
   const stockKey = JSON.stringify([range.kind, range.subject]);
   const publicState = withoutInertBuffs(range);
 
+  const form = (
+    <CalculatorForm
+      query={query}
+      onQuery={setQuery}
+      onPick={pick}
+      found={found}
+      current={current}
+      formKind={formKind}
+      gameSeason={gameSeason}
+      loading={subjects.isPending}
+      onChange={write}
+      onKind={onKind}
+      onSeason={(next) => {
+        setQuery('');
+        setPickedSeason(next);
+        write({ ...state, subject: null, from: 0, to: 0 });
+      }}
+      onTree={(next) => {
+        setQuery('');
+        setPickedTree(next);
+        write({ ...state, subject: null, from: 0, to: 0 });
+      }}
+      pool={pool}
+      tree={tree}
+      trees={trees}
+      seasons={seasons}
+      state={range}
+      tiers={tiers.data ?? NO_TIERS}
+    />
+  );
+  const header = (
+    <header className="entity-head calc-header">
+      <span aria-hidden="true" className="entity-mark">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="25"
+          height="25"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        >
+          <path d="m4 10 8-6 8 6v5l-8-6-8 6z" />
+          <path d="m4 20 8-6 8 6" />
+        </svg>
+      </span>
+      <div>
+        <h2>{range.training ? t('Pet skills') : t('Upgrade cost')}</h2>
+        <p className="entity-meta">
+          {range.training
+            ? t('Select a pet and level to see the cap for each stat by stage.')
+            : t('Choose an upgrade and compare its cost with what you have.')}
+        </p>
+      </div>
+      {current !== null && goals.length > 0 && (
+        <div className="calc-actions" data-tour="calc-link">
+          <CopyLink key={calculatorHash(publicState)} state={publicState} />
+        </div>
+      )}
+    </header>
+  );
+  if (range.training) {
+    return (
+      <main className="calc-screen">
+        {header}
+        <PetTraining form={form} subject={range.subject} level={range.from} />
+      </main>
+    );
+  }
   return (
     <main className="calc-screen">
-      <header className="entity-head calc-header">
-        <span aria-hidden="true" className="entity-mark">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            width="25"
-            height="25"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          >
-            <path d="m4 10 8-6 8 6v5l-8-6-8 6z" />
-            <path d="m4 20 8-6 8 6" />
-          </svg>
-        </span>
-        <div>
-          <h2>{t('Upgrade cost')}</h2>
-          <p className="entity-meta">
-            {t('Choose an upgrade and compare its cost with what you have.')}
-          </p>
-        </div>
-        {current !== null && goals.length > 0 && (
-          <div className="calc-actions" data-tour="calc-link">
-            <CopyLink key={calculatorHash(publicState)} state={publicState} />
-          </div>
-        )}
-      </header>
+      {header}
       <div className="calc calc-layout">
-        <CalculatorForm
-          query={query}
-          onQuery={setQuery}
-          onPick={pick}
-          found={found}
-          current={current}
-          formKind={formKind}
-          gameSeason={gameSeason}
-          loading={subjects.isPending}
-          onChange={write}
-          onKind={onKind}
-          onSeason={(next) => {
-            setQuery('');
-            setPickedSeason(next);
-            write({ ...state, subject: null, from: 0, to: 0 });
-          }}
-          onTree={(next) => {
-            setQuery('');
-            setPickedTree(next);
-            write({ ...state, subject: null, from: 0, to: 0 });
-          }}
-          pool={pool}
-          tree={tree}
-          trees={trees}
-          seasons={seasons}
-          state={range}
-          tiers={tiers.data ?? NO_TIERS}
-        />
+        {form}
         <div className="calc-result">
           {subjects.isError && (
             <p className="error" role="alert">
@@ -407,7 +448,13 @@ export function CalculatorPage() {
               <div className="calc-title calc-range">
                 <h3>{current?.name}</h3>
                 <span className="calc-badge">
-                  {level(range.from)} → {level(range.to)}
+                  {range.skill ? (
+                    `${t('Skills')} ${petSkillAt(range.from, range.completed)} → ${range.to / PET_INTERVAL}`
+                  ) : (
+                    <>
+                      {level(range.from)} → {level(range.to)}
+                    </>
+                  )}
                 </span>
               </div>
               <CalculatorResult

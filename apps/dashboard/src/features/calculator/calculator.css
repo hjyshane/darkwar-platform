@@ -133,6 +133,22 @@
   padding: 1px;
 }
 
+/* In the vehicle and pet tabs, the final cell is the step count. */
+.calc-screen:has(.calc-tracks) .calc-totals .cell-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.calc-screen:has(.calc-tracks) .calc-totals .cell:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@container upgrade (min-width: 39rem) {
+  .calc-screen:has(.calc-tracks) .calc-totals .cell-grid:has(> :last-child:nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .calc-screen:has(.calc-tracks) .calc-totals .cell:last-child:nth-child(3) {
+    grid-column: auto;
+  }
+}
+
 .calc-totals .cell {
   outline: 1px solid var(--border);
 }
@@ -597,4 +613,160 @@
 .calc-gear > div.calc-shortcuts button {
   flex: 1 1 9rem;
   font-size: var(--text-xs);
+}
+
+.calc-tracks,
+.calc-chip-position {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.calc-tracks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+.calc-tracks button,
+.calc-chip-controls > button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-inline: var(--space-1);
+  font-size: var(--text-sm);
+  min-height: 2.75rem;
+}
+.calc-tracks button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-wash);
+  border-color: var(--accent);
+}
+.calc-chip-position legend {
+  padding: 0;
+  margin: 0 0 var(--space-1);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.calc-chip-stars {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  margin-bottom: var(--space-1);
+}
+.calc-chip-stars button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  min-height: 2.75rem;
+  background: transparent;
+  border-color: transparent;
+}
+.calc-chip-stars button[aria-pressed="true"],
+.calc-chip-stars button:enabled:hover {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+}
+.calc-chip-stars button:disabled {
+  opacity: 1;
+}
+.calc-chip-stars .rank-shape {
+  width: min(1.65rem, 100%);
+  height: auto;
+}
+.calc-chip-stars .rank-on {
+  fill: currentColor;
+}
+.calc-chip-stars .rank-outline {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.calc-chip-stars .rank-off {
+  fill: transparent;
+}
+.calc-chip-controls {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 1.2fr) 2.5rem;
+  gap: var(--space-1);
+}
+.calc-chip-controls .select,
+.calc-chip-controls .select-trigger {
+  min-width: 0;
+  width: 100%;
+}
+.calc-chip-controls .select-trigger {
+  padding-inline: var(--space-2) var(--space-6);
+  font-variant-numeric: tabular-nums;
+}
+.calc-chip-controls > button {
+  font-size: var(--text-lg);
+}
+.calc-pet .calc-hint {
+  margin: 0;
+}
+
+.calc-training-inputs > .calc-inputs {
+  grid-template-columns: minmax(0, 1fr);
+}
+.calc-skill-values {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--bg-cell);
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.calc-skill-values th,
+.calc-skill-values td {
+  border: 1px solid var(--border);
+  text-align: center;
+  padding: var(--space-2);
+  line-height: 1.45;
+  white-space: normal;
+}
+.calc-skill-values th {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.calc-skill-values th:first-child {
+  width: 17%;
+}
+.calc-skill-values thead th {
+  padding-block: var(--space-3);
+  color: var(--fg);
+  background: var(--bg);
+}
+.calc-skill-values th span {
+  display: block;
+}
+.calc-skill-values tbody th span {
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+.calc-skill-values tr[data-locked="true"] > * {
+  color: var(--fg-muted);
+}
+.calc-skill-values tr[data-active="true"] > * {
+  color: var(--accent);
+  background: var(--accent-wash);
+  font-weight: 600;
+}
+.calc-skill-values small {
+  display: block;
+  font-size: var(--text-xs);
+}
+@container upgrade (width < 29rem) {
+  .calc-skill-values th,
+  .calc-skill-values td {
+    padding-inline: var(--space-1);
+    font-size: var(--text-xs);
+  }
+  .calc-skill-values th:first-child {
+    width: 20%;
+  }
 }

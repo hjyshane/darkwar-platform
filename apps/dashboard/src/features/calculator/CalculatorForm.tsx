@@ -7,16 +7,21 @@ import { rich, useT } from '../../lib/i18n';
 import { GEAR_MAX_LEVEL } from '../../lib/troops';
 import type { Subject } from '../planner/data';
 import type { Tiers } from '../planner/levels';
+import { ChipStagePicker } from './ChipStagePicker';
+import { PetSkillPicker } from './PetSkillPicker';
 import { RankStagePicker } from './RankStagePicker';
 import { PROMOTE, gearTrackName, isPromotion } from './gear';
 import {
   type FormKind,
   KIND_OPTIONS,
+  VEHICLE_TRACKS,
   buffFields,
   hasPrerequisites,
+  isVehicleTrack,
   levelFloor,
   levelName,
 } from './model';
+import { atMilestone, petSkillRange } from './petSkills';
 import type { SeasonGroup } from './seasons';
 import type { TreeGroup } from './trees';
 import type { CalculatorState } from './url';
@@ -88,6 +93,11 @@ export function CalculatorForm({
   const name = (level: number) => levelName(state.kind, state.subject ?? '', level, tiers, t);
 
   const promotion = isPromotion(state.kind, state.subject);
+  const vehicle = isVehicleTrack(formKind);
+  const pet = state.kind === 'pet';
+  const chip = state.kind === 'chip';
+  const training = pet && !!state.training;
+  const skill = pet && !!state.skill && !training;
   const ranked = promotion || state.kind === 'exclusive';
   const canPromote =
     state.kind === 'hero_gear' &&
@@ -95,7 +105,7 @@ export function CalculatorForm({
     state.to === GEAR_MAX_LEVEL &&
     pool.some((s) => s.subject === PROMOTE);
   const shortcuts: { label: string; to: number }[] = [];
-  if (current !== null && !promotion) {
+  if (current !== null && !promotion && !chip && !skill) {
     // One button per destination, even when a tier is also +5 or Max.
     const add = (label: string, to: number) => {
       if (to <= state.from || to > current.maxLevel) return;
@@ -144,10 +154,14 @@ export function CalculatorForm({
       onSubmit={(event) => event.preventDefault()}
     >
       <section className="calc-card">
-        <h3>{t('What to raise')}</h3>
+        {!training && <h3>{t('What to raise')}</h3>}
         <div className="field">
           <label htmlFor={`${id}-kind`}>{t('Kind')}</label>
-          <Select id={`${id}-kind`} onChange={(v) => onKind(v as FormKind)} value={formKind}>
+          <Select
+            id={`${id}-kind`}
+            onChange={(v) => onKind(v as FormKind)}
+            value={vehicle ? 'vehicle' : formKind}
+          >
             {KIND_OPTIONS.map((kind) => (
               <option key={kind.id} value={kind.id}>
                 {t(kind.label)}
@@ -155,6 +169,65 @@ export function CalculatorForm({
             ))}
           </Select>
         </div>
+
+        {vehicle && (
+          <fieldset className="calc-tracks" aria-label={t('Vehicle')}>
+            {VEHICLE_TRACKS.map((track) => (
+              <button
+                type="button"
+                key={track.id}
+                aria-pressed={state.kind === track.id}
+                onClick={() => {
+                  if (state.kind !== track.id) onKind(track.id);
+                }}
+              >
+                {t(track.label)}
+              </button>
+            ))}
+          </fieldset>
+        )}
+        {pet && (
+          <fieldset className="calc-tracks" aria-label={t('Pet')}>
+            <button
+              type="button"
+              aria-pressed={!skill && !training}
+              onClick={() => {
+                if (!skill && !training) return;
+                const from = Math.max(1, Math.min(state.from, (current?.maxLevel ?? 2) - 1));
+                onChange({
+                  ...state,
+                  skill: false,
+                  training: false,
+                  from,
+                  to: Math.max(state.to, from + 1),
+                  completed: from === state.from && state.completed,
+                });
+              }}
+            >
+              {t('Level')}
+            </button>
+            <button
+              type="button"
+              aria-pressed={skill}
+              onClick={() => {
+                if (skill) return;
+                const next = { ...state, skill: true, training: false };
+                onChange(current ? petSkillRange(next, current.maxLevel) : next);
+              }}
+            >
+              {t('Breakthrough')}
+            </button>
+            <button
+              type="button"
+              aria-pressed={training}
+              onClick={() => {
+                if (!training) onChange({ ...state, training: true });
+              }}
+            >
+              {t('Skills')}
+            </button>
+          </fieldset>
+        )}
 
         {formKind === 'season' && seasons.length > 0 && (
           <div className="field">
@@ -200,25 +273,38 @@ export function CalculatorForm({
           </div>
         )}
 
-        <div className="field">
-          <label htmlFor={`${id}-subject`}>{t('Subject')}</label>
-          <Select
-            disabled={loading}
-            id={`${id}-subject`}
-            onChange={onPick}
-            value={current?.subject ?? ''}
-          >
-            <option value="">
-              {loading ? t('Loading…') : t('Choose ({count})', { count: found.length })}
-            </option>
-            {options.map((s) => (
-              <option key={s.subject} value={s.subject}>
-                {s.name}
+        {!training && !(vehicle && !chip && current && pool.length === 1) && (
+          <div className="field">
+            <label htmlFor={`${id}-subject`}>{pet || chip ? t('Grade') : t('Subject')}</label>
+            <Select
+              disabled={loading}
+              id={`${id}-subject`}
+              onChange={onPick}
+              value={current?.subject ?? ''}
+            >
+              <option value="">
+                {loading ? t('Loading…') : t('Choose ({count})', { count: found.length })}
               </option>
-            ))}
-          </Select>
-        </div>
+              {options.map((s) => (
+                <option key={s.subject} value={s.subject}>
+                  {s.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
       </section>
+      {current && chip && (
+        <ChipStagePicker
+          from={state.from}
+          to={state.to}
+          max={current.maxLevel}
+          onRange={(from, to) => onChange({ ...state, from, to })}
+        />
+      )}
+      {current && skill && (
+        <PetSkillPicker state={state} max={current.maxLevel} onChange={onChange} />
+      )}
       {current !== null && ranked && (
         <RankStagePicker
           weapon={state.kind === 'exclusive'}
@@ -230,7 +316,7 @@ export function CalculatorForm({
           onRange={(from, to) => onChange({ ...state, from, to })}
         />
       )}
-      {current !== null && !ranked && (
+      {current !== null && !ranked && !chip && !skill && !training && (
         <section className="calc-card">
           <h3>{t('Levels')}</h3>
           <div className="calc-pair">
@@ -240,7 +326,7 @@ export function CalculatorForm({
                 id={`${id}-from`}
                 onChange={(v) => {
                   const from = Number(v);
-                  onChange({ ...state, from, to: Math.max(state.to, from + 1) });
+                  onChange({ ...state, from, to: Math.max(state.to, from + 1), completed: false });
                 }}
                 value={state.from}
               >
@@ -266,6 +352,16 @@ export function CalculatorForm({
               </Select>
             </div>
           </div>
+          {pet && atMilestone(state.from) && (
+            <label className="calc-check">
+              <input
+                type="checkbox"
+                checked={!!state.completed}
+                onChange={(event) => onChange({ ...state, completed: event.target.checked })}
+              />
+              {t('Breakthrough completed at Lv. {level}', { level: state.from })}
+            </label>
+          )}
           {levelShortcuts}
           {canPromote && (
             <button type="button" className="calc-promote-link" onClick={() => onPick(PROMOTE)}>

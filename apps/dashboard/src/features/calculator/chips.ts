@@ -57,3 +57,9 @@ export function counterName(id: string, t: Translate = english): string {
   }
   return id;
 }
+
+/** A star tap selects its first eligible position. In the target row this
+ * may be partway through the star that the current row already occupies. */
+export function chipStarChoice(star: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, chipLevel(star, 0)));
+}
