@@ -9,6 +9,7 @@ import { type Subject, fetchCatalogSubjects, loadBook } from '../planner/data';
 import { type Goal, type Plan, type PlannedStep, type StepBook, plan } from '../planner/plan';
 import { buildingsForCalculator } from './buildingList';
 import { CHIP_EXP, chipSubjectName } from './chips';
+import { PROMOTE, gearTrackName } from './gear';
 import type { ExpCard } from './model';
 import { fromNothing, planWithPrerequisites } from './prereqs';
 import type { CalculatorKind } from './url';
@@ -79,12 +80,19 @@ export function labelSubjects(
     case 'vehicle':
       return rows.map((s) => ({ ...s, name: 'Vehicle' }));
     case 'hero_gear':
-      // The level track by quality; the stage-up track ("promote") stays with
-      // the planner's hero cards.
+      // The shared promotion ladder is a separate subject from the ore
+      // ladder. Do not invent a promotion option when the catalogue lacks it.
       return rows
-        .filter((s) => s.subject.startsWith('level:q'))
-        .map((s) => ({ ...s, name: gearSubjectName(s.subject, s.maxLevel) }))
-        .sort((a, b) => a.subject.localeCompare(b.subject));
+        .filter((s) => s.subject === PROMOTE || s.subject.startsWith('level:q'))
+        .map((s) => ({
+          ...s,
+          name: s.subject === PROMOTE ? gearTrackName() : gearSubjectName(s.subject, s.maxLevel),
+        }))
+        .sort(
+          (a, b) =>
+            Number(b.subject === PROMOTE) - Number(a.subject === PROMOTE) ||
+            a.subject.localeCompare(b.subject),
+        );
     case 'chip':
       // The view's name for a chip is its top step's label ("10★ 0/10").
       return rows.map((s) => ({ ...s, name: chipSubjectName(s.subject) })).sort(byId);

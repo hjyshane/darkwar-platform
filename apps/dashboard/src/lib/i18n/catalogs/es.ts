@@ -4905,4 +4905,15 @@ export const es: Catalog = {
   'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
     'Las existencias y los niveles previos modificados se quedan en esta página y no se incluyen en el enlace compartido.',
   'Clear stock': 'Borrar existencias',
+  'Lv. 100 · Promotion & awakening': 'Niv. 100 · Ascenso y despertar',
+  'Before promotion': 'Sin ascensos',
+  'Promotion {stage}': 'Ascenso {stage}',
+  'Awakening {rank}': 'Despertar {rank}',
+  'Previous step': 'Paso anterior',
+  'Next step': 'Paso siguiente',
+  'Select a pentagon for a full rank. Use − and + to move one step at a time.':
+    'Elige un pentágono para alcanzar un rango completo. Usa − y + para ajustar un paso a la vez.',
+  'Exclusive weapon (any)': 'Todas las armas exclusivas',
+  'Select a star or pentagon for a full rank. Use − and + to move one step at a time.':
+    'Selecciona una estrella o un pentágono para completar un rango. Usa − y + para avanzar o retroceder un segmento.',
 };

@@ -4862,4 +4862,15 @@ export const vi: Catalog = {
   'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
     'Lượng đang có và cấp điều kiện đã chỉnh chỉ nằm trên trang này, không có trong liên kết chia sẻ.',
   'Clear stock': 'Xóa lượng đang có',
+  'Lv. 100 · Promotion & awakening': 'Cấp 100 · Thăng bậc và thức tỉnh',
+  'Before promotion': 'Chưa thăng bậc',
+  'Promotion {stage}': 'Thăng bậc {stage}',
+  'Awakening {rank}': 'Thức tỉnh {rank}',
+  'Previous step': 'Bước trước',
+  'Next step': 'Bước tiếp theo',
+  'Select a pentagon for a full rank. Use − and + to move one step at a time.':
+    'Chọn một ngũ giác để đạt trọn một bậc. Dùng − và + để điều chỉnh từng nấc.',
+  'Exclusive weapon (any)': 'Tất cả vũ khí độc quyền',
+  'Select a star or pentagon for a full rank. Use − and + to move one step at a time.':
+    'Chọn một ngôi sao hoặc hình ngũ giác để đạt trọn một bậc. Dùng − và + để điều chỉnh từng nấc.',
 };

@@ -4727,4 +4727,15 @@ export const zh: Catalog = {
   'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
     '持有量及手动调整的前置等级仅保留在本页，不包含在分享链接中。',
   'Clear stock': '清空持有量',
+  'Lv. 100 · Promotion & awakening': '100级 · 晋升与觉醒',
+  'Before promotion': '未晋升',
+  'Promotion {stage}': '晋升 {stage} 阶',
+  'Awakening {rank}': '觉醒 {rank} 阶',
+  'Previous step': '上一步',
+  'Next step': '下一步',
+  'Select a pentagon for a full rank. Use − and + to move one step at a time.':
+    '点选五边形即可选择完整的觉醒阶数。使用 − 和 + 可逐格调整。',
+  'Exclusive weapon (any)': '专属武器（通用）',
+  'Select a star or pentagon for a full rank. Use − and + to move one step at a time.':
+    '点击星形或五边形可直接选到对应的完整等级。用 − 和 + 每次调整一格。',
 };

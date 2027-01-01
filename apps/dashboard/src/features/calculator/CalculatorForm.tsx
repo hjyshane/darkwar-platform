@@ -4,8 +4,11 @@
 import { useId } from 'react';
 import { Select } from '../../components/ui/Select';
 import { rich, useT } from '../../lib/i18n';
+import { GEAR_MAX_LEVEL } from '../../lib/troops';
 import type { Subject } from '../planner/data';
 import type { Tiers } from '../planner/levels';
+import { RankStagePicker } from './RankStagePicker';
+import { PROMOTE, gearTrackName, isPromotion } from './gear';
 import {
   type FormKind,
   KIND_OPTIONS,
@@ -84,8 +87,15 @@ export function CalculatorForm({
       : found;
   const name = (level: number) => levelName(state.kind, state.subject ?? '', level, tiers, t);
 
+  const promotion = isPromotion(state.kind, state.subject);
+  const ranked = promotion || state.kind === 'exclusive';
+  const canPromote =
+    state.kind === 'hero_gear' &&
+    state.subject === 'level:q5' &&
+    state.to === GEAR_MAX_LEVEL &&
+    pool.some((s) => s.subject === PROMOTE);
   const shortcuts: { label: string; to: number }[] = [];
-  if (current !== null) {
+  if (current !== null && !promotion) {
     // One button per destination, even when a tier is also +5 or Max.
     const add = (label: string, to: number) => {
       if (to <= state.from || to > current.maxLevel) return;
@@ -112,6 +122,21 @@ export function CalculatorForm({
     add(t('Max'), current.maxLevel);
   }
 
+  const levelShortcuts = shortcuts.length > 1 && (
+    <fieldset className="calc-shortcuts" aria-label={t('Levels')}>
+      {shortcuts.map(({ label, to }) => (
+        <button
+          key={to}
+          type="button"
+          title={name(to)}
+          aria-pressed={state.to === to}
+          onClick={() => onChange({ ...state, to })}
+        >
+          {label}
+        </button>
+      ))}
+    </fieldset>
+  );
   return (
     <form
       className="calc-form calc-inputs"
@@ -194,7 +219,18 @@ export function CalculatorForm({
           </Select>
         </div>
       </section>
-      {current !== null && (
+      {current !== null && ranked && (
+        <RankStagePicker
+          weapon={state.kind === 'exclusive'}
+          name={name}
+          shortcuts={levelShortcuts}
+          from={state.from}
+          to={state.to}
+          max={current.maxLevel}
+          onRange={(from, to) => onChange({ ...state, from, to })}
+        />
+      )}
+      {current !== null && !ranked && (
         <section className="calc-card">
           <h3>{t('Levels')}</h3>
           <div className="calc-pair">
@@ -230,20 +266,11 @@ export function CalculatorForm({
               </Select>
             </div>
           </div>
-          {shortcuts.length > 1 && (
-            <fieldset className="calc-shortcuts" aria-label={t('Levels')}>
-              {shortcuts.map(({ label, to }) => (
-                <button
-                  key={to}
-                  type="button"
-                  title={name(to)}
-                  aria-pressed={state.to === to}
-                  onClick={() => onChange({ ...state, to })}
-                >
-                  {label}
-                </button>
-              ))}
-            </fieldset>
+          {levelShortcuts}
+          {canPromote && (
+            <button type="button" className="calc-promote-link" onClick={() => onPick(PROMOTE)}>
+              {gearTrackName(t)} <span aria-hidden="true">→</span>
+            </button>
           )}
         </section>
       )}

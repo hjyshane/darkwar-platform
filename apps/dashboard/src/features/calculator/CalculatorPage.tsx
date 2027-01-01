@@ -17,6 +17,7 @@ import { CalculatorForm } from './CalculatorForm';
 import { CalculatorResult } from './CalculatorResult';
 import './calculator.css';
 import { fetchCalculatorSubjects, fetchExpCards, loadSteps } from './data';
+import { gearTrackName, initialRange, isPromotion } from './gear';
 import {
   type FormKind,
   SHARED_KINDS,
@@ -104,7 +105,18 @@ export function CalculatorPage() {
     staleTime: HOUR,
     enabled: state.kind === 'research',
   });
-  const all = subjects.data ?? [];
+  // Catalogue data is cached across languages. Localize this synthetic title
+  // here so that switching languages also updates the picker and the result.
+  const all = useMemo(() => {
+    const rows = subjects.data ?? [];
+    if (state.kind === 'exclusive' && rows.length === 1) {
+      return rows.map((s) => ({ ...s, name: t('Exclusive weapon (any)') }));
+    }
+    if (state.kind !== 'hero_gear') return rows;
+    return rows.map((s) =>
+      isPromotion(state.kind, s.subject) ? { ...s, name: gearTrackName(t) } : s,
+    );
+  }, [subjects.data, state.kind, t]);
   // A kind offered as one entry: whatever part or weapon a link names is it.
   const shared = SHARED_KINDS.has(state.kind) && all.length === 1 ? all[0] : undefined;
   const current =
@@ -147,7 +159,11 @@ export function CalculatorPage() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the one subject arrives
   useEffect(() => {
     if (only !== undefined) {
-      write({ ...state, subject: only.subject, from: levelFloor(state.kind), to: only.maxLevel });
+      write({
+        ...state,
+        subject: only.subject,
+        ...initialRange(state.kind, only, levelFloor(state.kind)),
+      });
     }
   }, [only]);
 
@@ -261,7 +277,11 @@ export function CalculatorPage() {
     write(
       next === undefined
         ? { ...range, subject: null, from: 0, to: 0 }
-        : { ...range, subject: next.subject, from: levelFloor(range.kind), to: next.maxLevel },
+        : {
+            ...range,
+            subject: next.subject,
+            ...initialRange(range.kind, next, levelFloor(range.kind)),
+          },
     );
   };
   const stockKey = JSON.stringify([range.kind, range.subject]);
@@ -367,7 +387,10 @@ export function CalculatorPage() {
           {gap !== undefined && gapIsOwn && (
             <p className="error" role="alert">
               {t('The catalogue has no cost for level {level}; the figures stop before it.', {
-                level: gap.level,
+                level:
+                  range.kind === 'exclusive' || isPromotion(range.kind, range.subject)
+                    ? level(gap.level)
+                    : gap.level,
               })}
             </p>
           )}

@@ -15,9 +15,13 @@ import { useId } from 'react';
 import { useIcons } from '../../lib/gameIcons';
 import { useT } from '../../lib/i18n';
 import { type Translate, english } from '../../lib/i18n/core';
-import { GEAR_PROMOTE_AT_MAX_LEVEL } from '../../lib/troops';
+import {
+  GEAR_PROMOTE_AT_MAX_LEVEL,
+  WEAPON_LEVELS_PER_STEP,
+  WEAPON_MAX_STAR,
+} from '../../lib/troops';
 
-const SEGMENTS = 5;
+const SEGMENTS = WEAPON_LEVELS_PER_STEP;
 
 function points(shape: 'star' | 'pentagon'): string {
   const out: string[] = [];
@@ -39,7 +43,7 @@ function wedge(i: number): string {
   return `M12,12 L${p(a0)} A13,13 0 0 1 ${p(a1)} Z`;
 }
 
-function Shape({ shape, filled }: { shape: 'star' | 'pentagon'; filled: number }) {
+export function RankShape({ shape, filled }: { shape: 'star' | 'pentagon'; filled: number }) {
   const id = `rank-clip-${useId().replace(/:/g, '')}`;
   const outline = points(shape);
   // The game's own art when the reader has it (0233): the empty glyph,
@@ -52,7 +56,13 @@ function Shape({ shape, filled }: { shape: 'star' | 'pentagon'; filled: number }
   const full = shape === 'star' ? ui?.get('star_full') : undefined;
   if (empty && full) {
     return (
-      <svg aria-hidden="true" className="rank-shape" height="20" viewBox="0 0 24 24" width="20">
+      <svg
+        aria-hidden="true"
+        className="rank-shape rank-star"
+        height="20"
+        viewBox="0 0 24 24"
+        width="20"
+      >
         <clipPath id={id}>
           {Array.from({ length: Math.min(filled, SEGMENTS) }, (_, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: five fixed wedges
@@ -109,7 +119,7 @@ function Row({
   return (
     <span className="rank-row">
       {Array.from({ length: count }, (_, i) => (
-        <Shape
+        <RankShape
           filled={Math.max(0, Math.min(SEGMENTS, segments - i * SEGMENTS))}
           // biome-ignore lint/suspicious/noArrayIndexKey: fixed positions
           key={i}
@@ -120,9 +130,16 @@ function Row({
   );
 }
 
+export const WEAPON_STAR_END = WEAPON_MAX_STAR * SEGMENTS;
+export const WEAPON_PENTAGONS = 5;
+export const WEAPON_GLYPH_END = WEAPON_STAR_END + WEAPON_PENTAGONS * SEGMENTS;
+
 /** Stars and pentagon segments of an exclusive weapon at a level. */
 export function weaponSegments(level: number): { stars: number; awakening: number } {
-  return { stars: Math.min(level, 25), awakening: Math.max(0, Math.min(level - 25, 25)) };
+  return {
+    stars: Math.min(level, WEAPON_STAR_END),
+    awakening: Math.max(0, Math.min(level, WEAPON_GLYPH_END) - WEAPON_STAR_END),
+  };
 }
 
 export function WeaponRank({ level }: { level: number }) {
@@ -130,9 +147,9 @@ export function WeaponRank({ level }: { level: number }) {
   return (
     <span className="rank" title={weaponText(level)}>
       {awakening > 0 ? (
-        <Row count={5} segments={awakening} shape="pentagon" />
+        <Row count={WEAPON_PENTAGONS} segments={awakening} shape="pentagon" />
       ) : (
-        <Row count={5} segments={stars} shape="star" />
+        <Row count={WEAPON_MAX_STAR} segments={stars} shape="star" />
       )}
     </span>
   );
@@ -158,6 +175,7 @@ export function GearPromote({ promote }: { promote: number }) {
 
 /** For a dropdown, which can hold only text: "★4 ▰2" / "⬠1 ▰3". */
 export function weaponText(level: number): string {
+  if (level > WEAPON_GLYPH_END) return `Lv. ${level}`;
   const { stars, awakening } = weaponSegments(level);
   if (awakening > 0) {
     const full = Math.floor(awakening / SEGMENTS);
