@@ -4919,4 +4919,12 @@ export const it: Catalog = {
   'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
     'Le scorte e i livelli dei prerequisiti modificati restano su questa pagina e sono esclusi dal link condiviso.',
   'Clear stock': 'Azzera scorte',
+  'Lv. 100 · Promotion & awakening': 'Liv. 100 · Promozione e risveglio',
+  'Before promotion': 'Prima della promozione',
+  'Promotion {stage}': 'Promozione {stage}',
+  'Awakening {rank}': 'Risveglio {rank}',
+  'Previous step': 'Passo precedente',
+  'Next step': 'Passo successivo',
+  'Select a pentagon for a full rank. Use − and + to move one step at a time.':
+    'Scegli un pentagono per raggiungere un grado completo. Usa − e + per spostarti di un passo alla volta.',
 };

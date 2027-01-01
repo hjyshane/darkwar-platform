@@ -15,9 +15,9 @@ import { useId } from 'react';
 import { useIcons } from '../../lib/gameIcons';
 import { useT } from '../../lib/i18n';
 import { type Translate, english } from '../../lib/i18n/core';
-import { GEAR_PROMOTE_AT_MAX_LEVEL } from '../../lib/troops';
+import { GEAR_PROMOTE_AT_MAX_LEVEL, WEAPON_LEVELS_PER_STEP } from '../../lib/troops';
 
-const SEGMENTS = 5;
+const SEGMENTS = WEAPON_LEVELS_PER_STEP;
 
 function points(shape: 'star' | 'pentagon'): string {
   const out: string[] = [];
@@ -98,6 +98,11 @@ function Shape({ shape, filled }: { shape: 'star' | 'pentagon'; filled: number }
       <polygon className="rank-outline" points={outline} />
     </svg>
   );
+}
+
+/** One of the planner's pentagons for a separately selectable rank. */
+export function GearPentagon({ filled }: { filled: number }) {
+  return <Shape shape="pentagon" filled={filled} />;
 }
 
 /** `segments` filled across `count` shapes of five. */

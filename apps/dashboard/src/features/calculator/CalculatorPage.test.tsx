@@ -279,6 +279,103 @@ describe('CalculatorPage', () => {
     expect(screen.queryByRole('table')).toBeNull();
   });
 
+  describe('post-100 gear', () => {
+    beforeEach(() => {
+      mocks.fetchCalculatorSubjects.mockResolvedValue([
+        subject('promote', '#promote', 36),
+        subject('level:q5', 'Orange gear', 100),
+      ]);
+      mocks.loadSteps.mockImplementation(
+        async ([goal]: { subject: string; from: number; to: number }[]) => {
+          if (!goal) throw new Error('missing gear goal');
+          const steps = Array.from({ length: goal.to - goal.from }, (_, i) => {
+            const n = goal.from + i + 1;
+            const row = step('hero_gear', goal.subject, n);
+            row.step.costs = [{ type: 'item', id: '230110', amount: 10 }];
+            if (n > 11) row.step.costs.push({ type: 'item', id: '230104', amount: 100 });
+            if (n >= 11 && (n - 11) % 5 === 0)
+              row.step.costs.push({ type: 'item', id: '230113', amount: 5 });
+            return row;
+          });
+          return { steps, gaps: [] };
+        },
+      );
+    });
+
+    it('opens promotion from either the gear menu or the orange level cap', async () => {
+      const first = open('#/calculator?kind=hero_gear');
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Lv. 100 · Promotion & awakening' }),
+      );
+      await screen.findByRole('table');
+      expect(mocks.loadSteps).toHaveBeenCalledWith([
+        { kind: 'hero_gear', subject: 'promote', from: 11, to: 16 },
+      ]);
+      first.unmount();
+      open('#/calculator?kind=hero_gear&subject=level:q5&from=99&to=100');
+      await screen.findByRole('table');
+      expect(screen.getByText('99 → 100', { selector: 'span.calc-step' })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Lv. 100 · Promotion & awakening' }));
+      await screen.findByRole('group', { name: 'Target' });
+      expect(window.location.hash).toBe(
+        '#/calculator?kind=hero_gear&subject=promote&from=11&to=16',
+      );
+    });
+
+    it('prices only the next segments, retains stock and displays each paid milestone', async () => {
+      open('#/calculator?kind=hero_gear&subject=promote&from=14&to=16');
+      const current = await screen.findByRole('group', { name: 'Current' });
+      const target = screen.getByRole('group', { name: 'Target' });
+      expect(current.querySelectorAll('.rank-pentagon')).toHaveLength(5);
+      expect(current.querySelectorAll('.rank-on')).toHaveLength(3);
+      expect(target.querySelectorAll('.rank-on')).toHaveLength(5);
+      const table = await screen.findByRole('table');
+      expect(within(table).getByText('Awakening 0 · 3/5 → Awakening 0 · 4/5')).toBeTruthy();
+      expect(within(table).getByText('Awakening 0 · 4/5 → Awakening 1')).toBeTruthy();
+      expect(within(table).getByText('0')).toBeTruthy();
+      const stock = screen.getByLabelText('Item 230110 · Have');
+      fireEvent.change(stock, { target: { value: '3' } });
+      expect(screen.getByText('17')).toBeTruthy();
+      fireEvent.click(within(current).getByRole('button', { name: 'Next step' }));
+      await screen.findByText('Awakening 0 · 4/5 → Awakening 1', { selector: 'span.calc-step' });
+      expect(screen.getByLabelText<HTMLInputElement>('Item 230110 · Have').value).toBe('3');
+      expect(screen.getByText('7')).toBeTruthy();
+      expect(window.location.hash).toBe(
+        '#/calculator?kind=hero_gear&subject=promote&from=15&to=16',
+      );
+      expect(
+        (within(target).getByRole('button', { name: 'Previous step' }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(true);
+      fireEvent.click(within(target).getByRole('button', { name: 'Awakening 3' }));
+      await waitFor(() => expect(target.querySelectorAll('.rank-on')).toHaveLength(15));
+      fireEvent.click(within(target).getByRole('button', { name: 'Previous step' }));
+      await waitFor(() => expect(target.querySelectorAll('.rank-on')).toHaveLength(14));
+      expect(mocks.loadSteps).toHaveBeenLastCalledWith([
+        { kind: 'hero_gear', subject: 'promote', from: 15, to: 25 },
+      ]);
+      fireEvent.click(within(current).getByRole('button', { name: 'Awakening 4' }));
+      await waitFor(() => expect(window.location.hash).toContain('from=31&to=32'));
+      fireEvent.click(screen.getByRole('button', { name: 'Promotion 10 → Awakening 0' }));
+      await screen.findByText('Promotion 10 → Awakening 0', { selector: 'span.calc-step' });
+      expect(screen.queryByLabelText('Item 230104 · Have')).toBeNull();
+      expect(screen.getByLabelText('Item 230113 · Have')).toBeTruthy();
+    });
+
+    it('supports the last wedge and cannot select a target above the cap', async () => {
+      open('#/calculator?kind=hero_gear&subject=promote&from=35&to=999');
+      const target = await screen.findByRole('group', { name: 'Target' });
+      expect(target.querySelectorAll('.rank-on')).toHaveLength(25);
+      expect(
+        (within(target).getByRole('button', { name: 'Next step' }) as HTMLButtonElement).disabled,
+      ).toBe(true);
+      await screen.findByText('Awakening 4 · 4/5 → Awakening 5', { selector: 'span.calc-step' });
+      expect(mocks.loadSteps).toHaveBeenCalledWith([
+        { kind: 'hero_gear', subject: 'promote', from: 35, to: 36 },
+      ]);
+    });
+  });
+
   it('opens a link to one vehicle part as the entry that stands for all six', async () => {
     open('#/calculator?kind=vehicle_part&subject=4&from=10&to=12');
     await screen.findByRole('table');

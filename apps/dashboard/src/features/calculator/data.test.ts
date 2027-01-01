@@ -7,13 +7,18 @@ function subject(id: string, name: string, maxLevel = 30): Subject {
 }
 
 describe('labelSubjects', () => {
-  it('offers hero gear by quality only, never the stage track', () => {
+  it('offers the shared promotion ladder alongside normal gear qualities', () => {
     const labelled = labelSubjects(
       'hero_gear',
-      [subject('promote', '#promote', 36), subject('level:q5', '#level:q5', 100)],
+      [
+        subject('level:q5', '#level:q5', 100),
+        subject('unknown', '#unknown'),
+        subject('promote', '#promote', 36),
+      ],
       new Map(),
     );
     expect(labelled.map((s) => [s.subject, s.name])).toEqual([
+      ['promote', 'Lv. 100 · Promotion & awakening'],
       ['level:q5', 'Orange gear · to level 100'],
     ]);
     expect(

@@ -4869,4 +4869,12 @@ export const tr: Catalog = {
   'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
     'Stok ve düzenlediğin ön koşul seviyeleri bu sayfada kalır, paylaşılan bağlantıya eklenmez.',
   'Clear stock': 'Stoku sıfırla',
+  'Lv. 100 · Promotion & awakening': 'Sv. 100 · Terfi ve uyanış',
+  'Before promotion': 'Terfi öncesi',
+  'Promotion {stage}': 'Terfi {stage}',
+  'Awakening {rank}': 'Uyanış {rank}',
+  'Previous step': 'Önceki adım',
+  'Next step': 'Sonraki adım',
+  'Select a pentagon for a full rank. Use − and + to move one step at a time.':
+    'Tam kademe için bir beşgen seç. Birer adım ilerlemek veya geri gitmek için − ve + kullan.',
 };

@@ -4831,4 +4831,12 @@ export const ko: Catalog = {
   'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
     '보유량과 직접 조정한 선행 레벨은 이 화면에만 남고 공유 링크에는 포함되지 않아요.',
   'Clear stock': '보유량 초기화',
+  'Lv. 100 · Promotion & awakening': 'Lv. 100 · 승급 및 각성',
+  'Before promotion': '승급 전',
+  'Promotion {stage}': '승급 {stage}',
+  'Awakening {rank}': '각성 {rank}',
+  'Previous step': '이전 단계',
+  'Next step': '다음 단계',
+  'Select a pentagon for a full rank. Use − and + to move one step at a time.':
+    '오각형을 누르면 해당 각성 단계로 이동해요. −와 +로 한 칸씩 조정하세요.',
 };

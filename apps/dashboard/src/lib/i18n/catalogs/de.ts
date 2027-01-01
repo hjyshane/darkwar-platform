@@ -4916,4 +4916,12 @@ export const de: Catalog = {
   'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
     'Vorräte und selbst angepasste Vorstufen bleiben auf dieser Seite und werden im Link nicht geteilt.',
   'Clear stock': 'Vorräte zurücksetzen',
+  'Lv. 100 · Promotion & awakening': 'St. 100 · Aufstieg und Erweckung',
+  'Before promotion': 'Vor dem Aufstieg',
+  'Promotion {stage}': 'Aufstieg {stage}',
+  'Awakening {rank}': 'Erweckung {rank}',
+  'Previous step': 'Vorheriger Schritt',
+  'Next step': 'Nächster Schritt',
+  'Select a pentagon for a full rank. Use − and + to move one step at a time.':
+    'Wähle ein Fünfeck für einen vollen Rang. Mit − und + änderst du die Stufe um jeweils einen Schritt.',
 };

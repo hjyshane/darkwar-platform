@@ -4936,4 +4936,12 @@ export const fr: Catalog = {
   'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
     'Vos réserves et les niveaux prérequis modifiés restent sur cette page et sont exclus du lien partagé.',
   'Clear stock': 'Effacer les réserves',
+  'Lv. 100 · Promotion & awakening': 'Niv. 100 · Promotion et éveil',
+  'Before promotion': 'Avant promotion',
+  'Promotion {stage}': 'Promotion {stage}',
+  'Awakening {rank}': 'Éveil {rank}',
+  'Previous step': 'Étape précédente',
+  'Next step': 'Étape suivante',
+  'Select a pentagon for a full rank. Use − and + to move one step at a time.':
+    'Choisissez un pentagone pour atteindre un rang complet. Utilisez − et + pour avancer ou reculer d’un cran.',
 };

@@ -14,6 +14,7 @@ import type { Tiers } from '../planner/levels';
 import { type MaterialTotal, type Totals, duration } from '../planner/plan';
 import { StockComparison, type StockProps } from './StockComparison';
 import { counterName } from './chips';
+import { isPromotion } from './gear';
 import { type StepRow, type StepTableModel, levelName, materialKey } from './model';
 import type { CalculatorState } from './url';
 
@@ -54,7 +55,7 @@ function materialName(
 }
 
 function Amount({ value, showZero }: { value: number | undefined; showZero: boolean }) {
-  // An early vehicle part step can use just one of the two materials.
+  // Early vehicle parts and some gear stages only charge a subset of materials.
   // Make the other cost explicit. Missing levels have their own gap alert.
   if (value === undefined || value === 0) {
     return <span className="calc-none">{showZero ? '0' : '—'}</span>;
@@ -160,7 +161,7 @@ export function CalculatorResult({
         cell: (row) => (
           <Amount
             value={row.amounts.get(materialKey(material))}
-            showZero={row.kind === 'vehicle_part'}
+            showZero={row.kind === 'vehicle_part' || isPromotion(state.kind, state.subject)}
           />
         ),
       }),

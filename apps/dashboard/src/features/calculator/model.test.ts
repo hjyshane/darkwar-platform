@@ -106,6 +106,18 @@ describe('goalsFor', () => {
 });
 
 describe('levelName', () => {
+  it('distinguishes promotion, awakening zero and every segment up to the fifth pentagon', () => {
+    const label = (n: number) => levelName('hero_gear', 'promote', n, TIERS);
+    expect(label(0)).toBe('Before promotion');
+    expect(label(10)).toBe('Promotion 10');
+    expect(label(11)).toBe('Awakening 0');
+    expect(label(12)).toBe('Awakening 0 · 1/5');
+    expect(label(16)).toBe('Awakening 1');
+    expect(label(35)).toBe('Awakening 4 · 4/5');
+    expect(label(36)).toBe('Awakening 5');
+    expect(new Set(Array.from({ length: 37 }, (_, n) => label(n))).size).toBe(37);
+    expect(levelName('hero_gear', 'level:q5', 100, TIERS)).toBe('100');
+  });
   it('names a level the way the game shows that kind', () => {
     expect(levelName('building', '409000', 0, TIERS)).toBe('Not built');
     expect(levelName('building', '400000', 35, TIERS)).toBe('i1 · 35');
