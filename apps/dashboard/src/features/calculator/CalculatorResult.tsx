@@ -53,8 +53,12 @@ function materialName(
   return names?.resources.get(material.id) ?? t('Resource {id}', { id: material.id });
 }
 
-function Amount({ value }: { value: number | undefined }) {
-  if (value === undefined || value === 0) return <span className="calc-none">—</span>;
+function Amount({ value, showZero }: { value: number | undefined; showZero: boolean }) {
+  // An early vehicle part step can use just one of the two materials.
+  // Make the other cost explicit. Missing levels have their own gap alert.
+  if (value === undefined || value === 0) {
+    return <span className="calc-none">{showZero ? '0' : '—'}</span>;
+  }
   return <span title={exact(value)}>{short(value)}</span>;
 }
 
@@ -153,7 +157,12 @@ export function CalculatorResult({
           </span>
         ),
         numeric: true,
-        cell: (row) => <Amount value={row.amounts.get(materialKey(material))} />,
+        cell: (row) => (
+          <Amount
+            value={row.amounts.get(materialKey(material))}
+            showZero={row.kind === 'vehicle_part'}
+          />
+        ),
       }),
     ),
     ...(table.total.seconds > 0

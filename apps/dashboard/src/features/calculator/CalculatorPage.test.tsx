@@ -288,6 +288,33 @@ describe('CalculatorPage', () => {
     expect(screen.getByText('Every vehicle part costs the same.')).toBeTruthy();
   });
 
+  it('shows unused vehicle part materials as zero and counts repeated costs on each step', async () => {
+    const steps = [8, 9, 10].map((level) => {
+      const planned = step('vehicle_part', '1', level);
+      planned.step.costs = [{ type: 'item', id: '200041', amount: 15 }];
+      if (level >= 9) planned.step.costs.push({ type: 'item', id: '200040', amount: 75 });
+      return planned;
+    });
+    mocks.loadSteps.mockResolvedValue({ steps, gaps: [] });
+    open('#/calculator?kind=vehicle_part&subject=1&from=7&to=10');
+    const table = await screen.findByRole('table', { name: 'Step by step' });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(
+      rows.map((row) =>
+        within(row)
+          .getAllByRole('cell')
+          .map((cell) => cell.textContent),
+      ),
+    ).toEqual([
+      ['7 → 8', '0', '15'],
+      ['8 → 9', '75', '15'],
+      ['9 → 10', '75', '15'],
+      ['Total', '150', '45'],
+    ]);
+    fireEvent.change(screen.getByLabelText('Item 200041 · Have'), { target: { value: '20' } });
+    expect(screen.getByText('25')).toBeTruthy();
+  });
+
   it('offers research a main tree at a time, opening on the linked research tree', async () => {
     open('#/calculator?kind=research&subject=7001&to=2');
     await screen.findByRole('table');

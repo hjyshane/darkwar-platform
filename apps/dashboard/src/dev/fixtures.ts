@@ -2405,18 +2405,19 @@ const CALC_RESEARCH = [
   ...calcSubject(String(id), String(name), 10),
   category: Number(tab),
 }));
-const CALC_PART_STEPS = Array.from({ length: 66 }, (_, i) =>
-  calcStep(
-    'vehicle_part',
-    CALC_PARTS[0]?.subject ?? '1',
-    i + 1,
-    [
-      { type: 'item', id: '200040', amount: 40 * (i + 1) },
-      ...((i + 1) % 6 === 0 ? [{ type: 'item', id: '200041', amount: i + 1 }] : []),
-    ],
-    null,
-  ),
-);
+// Synthetic amounts. The opening levels alternate materials in two blocks,
+// then each step needs both. Repeat prices to exercise consecutive charges.
+const CALC_PART_STEPS = Array.from({ length: 66 }, (_, i) => {
+  const level = i + 1;
+  const costs = [];
+  if (level <= 4 || level >= 9) {
+    costs.push({ type: 'item', id: '200040', amount: 20 * Math.ceil(level / 2) });
+  }
+  if (level >= 5) {
+    costs.push({ type: 'item', id: '200041', amount: 5 * Math.ceil(level / 2) });
+  }
+  return calcStep('vehicle_part', CALC_PARTS[0]?.subject ?? '1', level, costs, null);
+});
 const CALC_WEAPON_STEPS = Array.from({ length: 52 }, (_, i) =>
   calcStep(
     'exclusive',
