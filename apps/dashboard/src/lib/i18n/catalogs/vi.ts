@@ -2115,8 +2115,9 @@ export const vi: Catalog = {
   'who played is known only from a report': 'ai đã chơi chỉ biết được từ báo cáo',
   wk: 'tuần',
   'your alliance': 'liên minh của bạn',
-  '{amount} EXP = {cards} × {card} ({each} each)':
-    '{amount} EXP = {cards} × {card} (mỗi cái {each})',
+  '{amount} extra EXP': 'Dư {amount} EXP',
+  '{amount} EXP · minimum {cards} × {card} ({each} each)':
+    '{amount} EXP · ít nhất {cards} × {card} (mỗi cái {each})',
   '{amount} ahead of {alliance}': 'hơn {alliance} {amount}',
   '{amount} behind {alliance}': 'kém {alliance} {amount}',
   '{amount} damage': '{amount} sát thương',
@@ -4898,4 +4899,10 @@ export const vi: Catalog = {
   'Siege defense DEF': 'Thủ khi thủ thành',
   'Siege attack ATK': 'Công khi công thành',
   'Siege attack DEF': 'Thủ khi công thành',
+  'Inventory saved {date} UTC': 'Đã lưu kho lúc {date} UTC',
+  'Check this week’s forge counts': 'Kiểm tra số lần rèn tuần này',
+  'The counts are from another week or an undated save. Reset them or confirm this week’s usage. Stock and limits stay unchanged.':
+    'Số lần này thuộc tuần khác hoặc bản lưu không có ngày. Hãy đặt lại hoặc xác nhận số lần dùng tuần này. Kho và giới hạn không đổi.',
+  'Reset all four counts to zero': 'Đặt cả bốn bộ đếm về 0',
+  'Use these counts this week': 'Dùng số lần này cho tuần này',
 };

@@ -2102,7 +2102,9 @@ export const ko: Catalog = {
   'who played is known only from a report': '참전자는 보고서로만 알 수 있어요',
   wk: '주',
   'your alliance': '내 연맹',
-  '{amount} EXP = {cards} × {card} ({each} each)': '{amount} EXP = {cards} × {card} (개당 {each})',
+  '{amount} extra EXP': '{amount} EXP 초과',
+  '{amount} EXP · minimum {cards} × {card} ({each} each)':
+    '{amount} EXP · 최소 {cards} × {card} (개당 {each})',
   '{amount} ahead of {alliance}': '{alliance}보다 {amount} 앞섬',
   '{amount} behind {alliance}': '{alliance}보다 {amount} 뒤처짐',
   '{amount} damage': '피해량 {amount}',
@@ -4867,4 +4869,10 @@ export const ko: Catalog = {
   'Siege defense DEF': '도시 수비 방어력',
   'Siege attack ATK': '공성 공격력',
   'Siege attack DEF': '공성 방어력',
+  'Inventory saved {date} UTC': '재고 저장 시각 {date} UTC',
+  'Check this week’s forge counts': '이번 주 단조 횟수를 확인하세요',
+  'The counts are from another week or an undated save. Reset them or confirm this week’s usage. Stock and limits stay unchanged.':
+    '다른 주에 입력했거나 저장 날짜가 없는 횟수예요. 0으로 초기화하거나 이번 주 사용량으로 확인하세요. 재고와 상한은 그대로 유지돼요.',
+  'Reset all four counts to zero': '네 가지 단조 횟수 모두 0으로 초기화',
+  'Use these counts this week': '이번 주 사용량으로 적용',
 };

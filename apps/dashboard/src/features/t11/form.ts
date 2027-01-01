@@ -1,3 +1,4 @@
+import { resetWeekStart } from '@dw/game-clock';
 import { readAmount } from '../../lib/gameAmount';
 import {
   calculateBuildingCosts,
@@ -224,10 +225,38 @@ export function formFromJson(value: unknown): T11Form | null {
   return parseForm(form).ok ? form : null;
 }
 
-export function readSavedForm(): T11Form | null {
+export const ATTEMPTS = ['greenUsed', 'yellowUsed', 'orangeUsed', 'redUsed'] as const;
+
+export function hasAttempts(form: T11Form): boolean {
+  return ATTEMPTS.some((key) => readAmount(form.amounts[key]) !== 0);
+}
+
+export function resetAttempts(form: T11Form): T11Form {
+  const amounts = { ...form.amounts };
+  for (const key of ATTEMPTS) amounts[key] = '0';
+  return { ...form, amounts };
+}
+
+/** A date added to the v1 envelope also identifies the game week. Old saves
+ * are still usable, but undated attempts require review before simulation. */
+export function savedForm(value: unknown) {
+  const form = formFromJson(value);
+  if (!form) return null;
+  const raw = (value as Record<string, unknown>).savedAt;
+  const date = typeof raw === 'string' ? new Date(raw) : null;
+  const savedAt =
+    date && Number.isFinite(date.getTime()) && raw === date.toISOString() ? date : null;
+  return {
+    form,
+    savedAt,
+    week: savedAt ? resetWeekStart(savedAt).getTime() : null,
+  };
+}
+
+export function readSavedForm() {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored ? formFromJson(JSON.parse(stored)) : null;
+    return stored ? savedForm(JSON.parse(stored)) : null;
   } catch {
     return null;
   }

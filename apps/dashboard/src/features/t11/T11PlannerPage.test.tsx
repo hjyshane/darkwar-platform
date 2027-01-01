@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { T11PlannerPage } from './T11PlannerPage';
-import { STORAGE_KEY } from './form';
+import { STORAGE_KEY, exampleForm } from './form';
 import {
   STRATEGIES,
   type SimulationInput,
@@ -67,6 +67,57 @@ describe('T11 planner interactions', () => {
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
     expect(window.localStorage.getItem('unrelated')).toBe('keep');
     expect(screen.getByLabelText<HTMLInputElement>('Precision parts held').value).toBe('0');
+  });
+
+  it.each([undefined, '2026-01-05T02:00:00.000Z'])(
+    'reviews stale or undated attempts before comparing or saving (%s)',
+    async (savedAt) => {
+      const form = exampleForm();
+      form.amounts.greenUsed = '20';
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, form, savedAt }));
+      render(<T11PlannerPage />);
+      const compareButton = screen.getByRole<HTMLButtonElement>('button', {
+        name: 'Compare strategies',
+      });
+      expect(compareButton.disabled).toBe(true);
+      expect(
+        screen.getByRole<HTMLButtonElement>('button', { name: 'Save on this device' }).disabled,
+      ).toBe(true);
+      expect(screen.getByRole('alert').textContent).toContain('Green 20');
+      if (savedAt) expect(screen.getByText('Inventory saved 2026-01-05 02:00 UTC')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Reset all four counts to zero' }));
+      expect(compareButton.disabled).toBe(false);
+      fireEvent.click(compareButton);
+      await screen.findByRole('table', { name: tableName });
+      expect(compare.mock.calls[0]?.[0]).toMatchObject({
+        initialParts: 12000,
+        heatCaps: [20, 20, 20],
+        usedThisWeek: [0, 0, 0, 0],
+      });
+    },
+  );
+
+  it('preserves confirmed counts this week and checks them again at a reset in an open tab', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2027-01-04T01:59:59Z'));
+      const form = exampleForm();
+      form.amounts.greenUsed = '6';
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, form }));
+      const first = render(<T11PlannerPage />);
+      fireEvent.click(screen.getByRole('button', { name: 'Use these counts this week' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Save on this device' }));
+      first.unmount();
+      render(<T11PlannerPage />);
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.getByLabelText<HTMLInputElement>('Green attempts already used').value).toBe(
+        '6',
+      );
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.getByRole('alert').textContent).toContain('Green 6');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('compares, searches and clears the strategy filter in both directions', async () => {

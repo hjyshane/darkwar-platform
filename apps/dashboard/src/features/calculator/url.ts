@@ -70,12 +70,13 @@ function isKind(value: string | null): value is CalculatorKind {
   return value !== null && (CALCULATOR_KINDS as ReadonlyArray<string>).includes(value);
 }
 
-/** A whole number within [0, max]; anything unreadable is `fallback`. */
-function bounded(value: string | null, max: number, fallback = 0): number {
-  if (value === null) return fallback;
+/** Levels are whole numbers. Buffs are percentages in hundredths of a point,
+ * on both sides of the link so a copied calculation matches the input. */
+function bounded(value: string | number | null, max: number, scale = 1): number {
   const n = Number(value);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(0, Math.round(n)));
+  if (!Number.isFinite(n)) return 0;
+  const clamped = Math.min(max, Math.max(0, n));
+  return Math.round(clamped * scale) / scale;
 }
 
 /** The state an address names. `#/calculator` alone is the default state; an
@@ -91,8 +92,8 @@ export function parseCalculatorHash(hash: string): CalculatorState {
     subject: subject !== null && SUBJECT.test(subject) ? subject : null,
     from,
     to: Math.max(from, bounded(params.get('to'), MAX_LEVEL)),
-    speed: bounded(params.get('speed'), MAX_SPEED),
-    cost: bounded(params.get('cost'), MAX_COST),
+    speed: bounded(params.get('speed'), MAX_SPEED, 100),
+    cost: bounded(params.get('cost'), MAX_COST, 100),
     prereqs: params.get('pre') === '1',
     ...(kind === 'pet' && params.get('training') === '1' ? { training: true } : {}),
     ...(kind === 'pet' && params.get('skill') === '1' ? { skill: true } : {}),
@@ -108,8 +109,10 @@ export function calculatorHash(state: CalculatorState): string {
   if (state.subject !== null) params.set('subject', state.subject);
   if (state.from > 0) params.set('from', String(state.from));
   if (state.to > 0) params.set('to', String(state.to));
-  if (state.speed > 0) params.set('speed', String(state.speed));
-  if (state.cost > 0) params.set('cost', String(state.cost));
+  const speed = bounded(state.speed, MAX_SPEED, 100);
+  const cost = bounded(state.cost, MAX_COST, 100);
+  if (speed > 0) params.set('speed', String(speed));
+  if (cost > 0) params.set('cost', String(cost));
   if (state.prereqs) params.set('pre', '1');
   if (state.kind === 'pet' && state.training) params.set('training', '1');
   if (state.kind === 'pet' && state.skill) params.set('skill', '1');

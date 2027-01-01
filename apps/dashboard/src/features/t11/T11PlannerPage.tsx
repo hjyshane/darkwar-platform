@@ -1,5 +1,5 @@
 import { resetWeekStart } from '@dw/game-clock';
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { SortableTh } from '../../components/SortableTh';
 import { TableSearch } from '../../components/TableSearch';
 import { Cell, CellGrid } from '../../components/console/Cell';
@@ -10,14 +10,17 @@ import { useLanguage, useT } from '../../lib/i18n';
 import { type SortState, nextSort, searchRows, sortRows } from '../../lib/tableControls';
 import { ARMOR_PIECES, BUILDING_IDS, type BuildingId, T11_DATA_METADATA } from './data';
 import {
+  ATTEMPTS,
   type AmountKey,
   type ParsedForm,
   STORAGE_KEY,
   type T11Form,
   defaultForm,
   exampleForm,
+  hasAttempts,
   parseForm,
   readSavedForm,
+  resetAttempts,
 } from './form';
 import { t11Labels } from './labels';
 import { type StrategyResult, simulateStrategiesAsync } from './simulation';
@@ -98,7 +101,12 @@ type Run = {
 
 export function T11PlannerPage() {
   const t = useT();
-  const [form, setForm] = useState<T11Form>(() => readSavedForm() ?? defaultForm());
+  const [restored] = useState(readSavedForm);
+  const [form, setForm] = useState<T11Form>(() => restored?.form ?? defaultForm());
+  const [savedAt, setSavedAt] = useState(restored?.savedAt ?? null);
+  const [week, setWeek] = useState(() => resetWeekStart(new Date()).getTime());
+  const [countsWeek, setCountsWeek] = useState(restored ? restored.week : week);
+  const reviewCounts = countsWeek !== week && hasAttempts(form);
   const [run, setRun] = useState<Run | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<
@@ -109,7 +117,30 @@ export function T11PlannerPage() {
 
   useEffect(() => () => active.current?.abort(), []);
 
+  // A tab can remain open (or asleep) across Monday 02:00 UTC. Expire old
+  // comparisons and recheck on use in case the browser delayed its timer.
+  const checkWeek = useCallback(() => {
+    const current = resetWeekStart(new Date()).getTime();
+    if (current === week) return false;
+    active.current?.abort();
+    active.current = null;
+    setBusy(false);
+    setRun(null);
+    setWeek(current);
+    return true;
+  }, [week]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(checkWeek, week + WEEK_MS - Date.now());
+    window.addEventListener('focus', checkWeek);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', checkWeek);
+    };
+  }, [week, checkWeek]);
+
   const change = (next: T11Form) => {
+    if (!hasAttempts(form) || !hasAttempts(next)) setCountsWeek(week);
     active.current?.abort();
     active.current = null;
     setBusy(false);
@@ -118,7 +149,7 @@ export function T11PlannerPage() {
     setForm(next);
   };
   const compare = async () => {
-    if (!parsed.ok) return;
+    if (!parsed.ok || reviewCounts || checkWeek()) return;
     active.current?.abort();
     const controller = new AbortController();
     active.current = controller;
@@ -145,9 +176,11 @@ export function T11PlannerPage() {
     }
   };
   const save = () => {
-    if (!parsed.ok) return;
+    if (!parsed.ok || reviewCounts || checkWeek()) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, form }));
+      const savedAt = new Date();
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, savedAt, form }));
+      setSavedAt(savedAt);
       setNotice('saved');
     } catch {
       setNotice('saveFailed');
@@ -155,6 +188,7 @@ export function T11PlannerPage() {
   };
   const reset = () => {
     change(defaultForm());
+    setSavedAt(null);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
       setNotice('reset');
@@ -180,13 +214,14 @@ export function T11PlannerPage() {
         <button
           onClick={() => {
             change(exampleForm());
+            setSavedAt(null);
             setNotice('example');
           }}
           type="button"
         >
           {t('Load example')}
         </button>
-        <button disabled={!parsed.ok} onClick={save} type="button">
+        <button disabled={!parsed.ok || reviewCounts} onClick={save} type="button">
           {t('Save on this device')}
         </button>
         <button onClick={reset} type="button">
@@ -196,6 +231,36 @@ export function T11PlannerPage() {
           {t('Your figures stay in this browser. Saved inputs are not linked to a game account.')}
         </span>
       </div>
+      {savedAt && (
+        <span className="t11-hint">
+          {t('Inventory saved {date} UTC', {
+            date: savedAt.toISOString().slice(0, 16).replace('T', ' '),
+          })}
+        </span>
+      )}
+      {reviewCounts && (
+        <section className="t11-card" role="alert">
+          <h3>{t('Check this week’s forge counts')}</h3>
+          <p>
+            {t(
+              'The counts are from another week or an undated save. Reset them or confirm this week’s usage. Stock and limits stay unchanged.',
+            )}
+          </p>
+          <p className="t11-hint">
+            {ATTEMPTS.map((key, index) => `${t11Labels(t).heats[index]} ${form.amounts[key]}`).join(
+              ' · ',
+            )}
+          </p>
+          <div className="t11-toolbar">
+            <button className="primary" type="button" onClick={() => change(resetAttempts(form))}>
+              {t('Reset all four counts to zero')}
+            </button>
+            <button type="button" onClick={() => setCountsWeek(week)}>
+              {t('Use these counts this week')}
+            </button>
+          </div>
+        </section>
+      )}
       <div aria-live="polite" className="t11-status">
         {notice === 'saved' && t('Inputs saved on this device.')}
         {notice === 'saveFailed' &&
@@ -257,7 +322,12 @@ export function T11PlannerPage() {
                 {t('Cancel calculation')}
               </button>
             ) : (
-              <button className="primary" disabled={!parsed.ok} onClick={compare} type="button">
+              <button
+                className="primary"
+                disabled={!parsed.ok || reviewCounts}
+                onClick={compare}
+                type="button"
+              >
                 {t('Compare strategies')}
               </button>
             )}
