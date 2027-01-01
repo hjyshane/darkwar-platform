@@ -20,9 +20,9 @@ import {
   groupSteps,
   totals,
 } from '../planner/plan';
-import { breakthroughsCrossed } from '../planner/targets';
 import { CHIP_DUPLICATE_PREFIX, CHIP_EXP, chipLabel } from './chips';
 import { gearStageText, isPromotion, weaponStageText } from './gear';
+import { petBreaks } from './petSkills';
 import type { CalculatorKind, CalculatorState } from './url';
 
 /** The form's kinds: the address's, plus "Season building", which is a way
@@ -36,11 +36,19 @@ export const KIND_OPTIONS: ReadonlyArray<{ id: FormKind; label: string }> = [
   { id: 'hero_gear', label: 'Hero gear' },
   { id: 'exclusive', label: 'Exclusive weapon' },
   { id: 'vehicle', label: 'Vehicle' },
-  { id: 'vehicle_part', label: 'Vehicle part' },
-  { id: 'chip', label: 'Chip' },
   { id: 'pet', label: 'Pet' },
   { id: 'season', label: 'Season building' },
 ];
+
+export const VEHICLE_TRACKS = [
+  { id: 'vehicle', label: 'Level' },
+  { id: 'vehicle_part', label: 'Gear' },
+  { id: 'chip', label: 'Chip' },
+] as const;
+
+export function isVehicleTrack(kind: FormKind) {
+  return VEHICLE_TRACKS.some((track) => track.id === kind);
+}
 
 /** The kinds offered as one entry because every subject costs the same
  * (data.ts sharedSubject). A link that names one of them by its old id — a
@@ -80,9 +88,15 @@ export function levelFloor(kind: CalculatorKind): number {
 
 /** The planner goals a state asks for. A pet range also takes the
  * breakthroughs it passes, as the planner's own pet target does; the
- * reference assumes none has been done yet. */
+ * skill targets include the last breakthrough, even with no levels to buy. */
 export function goalsFor(state: CalculatorState): Goal[] {
-  if (state.subject === null || state.to <= state.from) return [];
+  if (
+    state.training ||
+    state.subject === null ||
+    state.to < state.from ||
+    (state.to === state.from && !(state.kind === 'pet' && state.skill))
+  )
+    return [];
   const goal: Goal = {
     kind: state.kind,
     subject: state.subject,
@@ -92,8 +106,8 @@ export function goalsFor(state: CalculatorState): Goal[] {
   if (state.kind !== 'pet') return [goal];
   const subject = state.subject;
   return [
-    goal,
-    ...breakthroughsCrossed(state.from, state.to, 0).map(
+    ...(state.to > state.from ? [goal] : []),
+    ...petBreaks(state).map(
       (level): Goal => ({ kind: 'pet_break', subject, from: level - 1, to: level }),
     ),
   ];
@@ -320,7 +334,7 @@ export function notesFor(
     notes.push(t('Red ranks open season by season.'));
   }
   if (state.kind === 'pet') {
-    const breaks = breakthroughsCrossed(state.from, state.to, 0);
+    const breaks = petBreaks(state);
     if (breaks.length > 0) {
       notes.push(
         breaks.length === 1

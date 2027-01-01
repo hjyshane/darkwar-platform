@@ -7,6 +7,8 @@ import {
 } from '../../lib/troops';
 import { WEAPON_GLYPH_END, WEAPON_STAR_END, weaponSegments } from '../planner/RankGlyphs';
 import type { Subject } from '../planner/data';
+import { CHIP_SUBSTEPS } from './chips';
+import { PET_INTERVAL } from './petSkills';
 import type { CalculatorKind } from './url';
 
 export const PROMOTE = 'promote';
@@ -50,6 +52,8 @@ export function initialRange(kind: CalculatorKind, item: Subject, floor: number)
   if (isPromotion(kind, item.subject) && item.maxLevel > AWAKENING_ZERO) {
     return { from: AWAKENING_ZERO, to: Math.min(AWAKENING_ZERO + STEPS_PER_RANK, item.maxLevel) };
   }
+  if (kind === 'chip') return { from: 0, to: Math.min(item.maxLevel, CHIP_SUBSTEPS) };
+  if (kind === 'pet') return { from: floor, to: Math.min(item.maxLevel, PET_INTERVAL) };
   // Start new weapon plans at the end of the stars. Later levels can
   // depend on the season. A shared URL always retains the chosen range.
   return {

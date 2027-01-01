@@ -161,7 +161,11 @@ export function CalculatorResult({
         cell: (row) => (
           <Amount
             value={row.amounts.get(materialKey(material))}
-            showZero={row.kind === 'vehicle_part' || isPromotion(state.kind, state.subject)}
+            showZero={
+              row.kind === 'vehicle_part' ||
+              row.kind === 'chip' ||
+              isPromotion(state.kind, state.subject)
+            }
           />
         ),
       }),

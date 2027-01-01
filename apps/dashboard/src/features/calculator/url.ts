@@ -4,6 +4,8 @@
 // or an account. Parsing is tolerant: a missing, malformed or out-of-range
 // value is clamped or defaulted, never thrown on.
 
+import { atMilestone, petSkillRange } from './petSkills';
+
 export const CALCULATOR_HASH = '#/calculator';
 
 /** What the calculator can price. The planner's kinds less `pet_break` (an
@@ -37,6 +39,10 @@ export interface CalculatorState {
   /** Whether the buildings and research the range needs first are priced
    * with it (prereqs.ts). Buildings and research only. */
   prereqs: boolean;
+  /** Pet only. Both endpoints remain pet levels, even for a skill target. */
+  skill?: boolean;
+  training?: boolean;
+  completed?: boolean;
 }
 
 export const DEFAULT_STATE: CalculatorState = {
@@ -88,6 +94,9 @@ export function parseCalculatorHash(hash: string): CalculatorState {
     speed: bounded(params.get('speed'), MAX_SPEED),
     cost: bounded(params.get('cost'), MAX_COST),
     prereqs: params.get('pre') === '1',
+    ...(kind === 'pet' && params.get('training') === '1' ? { training: true } : {}),
+    ...(kind === 'pet' && params.get('skill') === '1' ? { skill: true } : {}),
+    ...(kind === 'pet' && atMilestone(from) && params.get('bt') === '1' ? { completed: true } : {}),
   };
 }
 
@@ -102,6 +111,9 @@ export function calculatorHash(state: CalculatorState): string {
   if (state.speed > 0) params.set('speed', String(state.speed));
   if (state.cost > 0) params.set('cost', String(state.cost));
   if (state.prereqs) params.set('pre', '1');
+  if (state.kind === 'pet' && state.training) params.set('training', '1');
+  if (state.kind === 'pet' && state.skill) params.set('skill', '1');
+  if (state.kind === 'pet' && state.completed && atMilestone(state.from)) params.set('bt', '1');
   return `${CALCULATOR_HASH}?${params.toString()}`;
 }
 
@@ -109,6 +121,7 @@ export function calculatorHash(state: CalculatorState): string {
  * `maxLevel`, `from` below `to`. Used once the subject's range is known. */
 export function clampToRange(state: CalculatorState, maxLevel: number): CalculatorState {
   const top = Math.max(0, maxLevel);
+  if (state.kind === 'pet' && state.skill) return petSkillRange(state, top);
   const to = Math.min(state.to, top);
   const from = Math.min(state.from, Math.max(0, to - 1), top);
   return { ...state, from, to: Math.max(to, from) };

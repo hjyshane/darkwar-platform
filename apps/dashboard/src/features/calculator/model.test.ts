@@ -33,8 +33,6 @@ describe('the form', () => {
       'hero_gear',
       'exclusive',
       'vehicle',
-      'vehicle_part',
-      'chip',
       'pet',
       'season',
     ]);

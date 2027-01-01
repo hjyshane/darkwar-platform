@@ -39,6 +39,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('./data', () => ({
+  PET_GRADES: { '4': 'S' },
   fetchCalculatorSubjects: mocks.fetchCalculatorSubjects,
   loadSteps: mocks.loadSteps,
   fetchExpCards: mocks.fetchExpCards,

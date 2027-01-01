@@ -4916,4 +4916,30 @@ export const es: Catalog = {
   'Exclusive weapon (any)': 'Todas las armas exclusivas',
   'Select a star or pentagon for a full rank. Use − and + to move one step at a time.':
     'Selecciona una estrella o un pentágono para completar un rango. Usa − y + para avanzar o retroceder un segmento.',
+  'Pet level': 'Nivel de mascota',
+  'Current skill': 'Habilidad actual',
+  'Target skill': 'Habilidad objetivo',
+  Pending: 'Pendiente',
+  'Includes the target breakthrough. At each tenth level, select the skill you already have.':
+    'Incluye el avance en el nivel objetivo. Cada diez niveles, selecciona el nivel actual de tu habilidad.',
+  'Breakthrough completed at Lv. {level}': 'Avance completado en el nivel {level}',
+  'Pet skills': 'Habilidades de mascota',
+  'Select a pet and level to see the cap for each stat by stage.':
+    'Elige la mascota y su nivel para ver los límites de cada atributo por etapa.',
+  'Stat training unlocks at pet Lv. 20.':
+    'El entrenamiento se desbloquea al nivel 20 de la mascota.',
+  'Troop ATK': 'ATQ de tropas',
+  'Troop DEF': 'DEF de tropas',
+  'Troop HP': 'PV de tropas',
+  'Troop combat DMG': 'Daño de combate',
+  'Gather speed': 'Velocidad de recolección',
+  'Resource output': 'Producción de recursos',
+  'Troop training speed': 'Velocidad de entrenamiento',
+  'March load': 'Carga de marcha',
+  'Field ATK': 'ATQ en campo',
+  'Field DEF': 'DEF en campo',
+  'Siege defense ATK': 'ATQ al defender ciudad',
+  'Siege defense DEF': 'DEF al defender ciudad',
+  'Siege attack ATK': 'ATQ de asedio',
+  'Siege attack DEF': 'DEF de asedio',
 };
