@@ -1,6 +1,5 @@
-// What a range costs: the totals as a row of cells, the facts they imply as
-// notes, and one row per step. Every figure arrives already worked out by the
-// planner's totals() (model.ts); this file only draws.
+// Upgrade costs come from the planner. Manual amounts are compared against
+// these totals without changing the step table or the shared link.
 
 import type { ReactNode } from 'react';
 import { Cell, CellGrid } from '../../components/console/Cell';
@@ -12,7 +11,8 @@ import { type Translate, english } from '../../lib/i18n/core';
 import type { Names } from '../planner/data';
 import { exact, short } from '../planner/format';
 import type { Tiers } from '../planner/levels';
-import { type MaterialTotal, duration } from '../planner/plan';
+import { type MaterialTotal, type Totals, duration } from '../planner/plan';
+import { StockComparison, type StockProps } from './StockComparison';
 import { counterName } from './chips';
 import { type StepRow, type StepTableModel, levelName, materialKey } from './model';
 import type { CalculatorState } from './url';
@@ -21,7 +21,9 @@ import type { CalculatorState } from './url';
  * twenty fits a laptop screen under the totals). */
 const FOLD_AT = 20;
 
-export interface CalculatorResultProps {
+export interface CalculatorResultProps extends StockProps {
+  base: Totals | null;
+  complete: boolean;
   state: CalculatorState;
   /** Everything priced: the totals at the top, and the columns of the tables. */
   table: StepTableModel;
@@ -51,8 +53,12 @@ function materialName(
   return names?.resources.get(material.id) ?? t('Resource {id}', { id: material.id });
 }
 
-function Amount({ value }: { value: number | undefined }) {
-  if (value === undefined || value === 0) return <span className="calc-none">—</span>;
+function Amount({ value, showZero }: { value: number | undefined; showZero: boolean }) {
+  // An early vehicle part step can use just one of the two materials.
+  // Make the other cost explicit. Missing levels have their own gap alert.
+  if (value === undefined || value === 0) {
+    return <span className="calc-none">{showZero ? '0' : '—'}</span>;
+  }
   return <span title={exact(value)}>{short(value)}</span>;
 }
 
@@ -61,8 +67,20 @@ function buffContext(percent: number, sign: '+' | '−', what: string): string |
   return percent > 0 ? `${sign}${percent}% ${what}` : undefined;
 }
 
+function savings(base: number | undefined, cost: number, t: Translate) {
+  return base !== undefined && base > cost
+    ? t('Saved {amount}', { amount: exact(base - cost) })
+    : undefined;
+}
+
 export function CalculatorResult({
   state,
+  base,
+  complete,
+  stock,
+  stockKey,
+  onStock,
+  onClearStock,
   table,
   own = table,
   needed = null,
@@ -82,6 +100,15 @@ export function CalculatorResult({
     if (m.type === 'item') return itemIcons.data?.get(m.id);
     return m.type === 'resource' ? resourceIcons.data?.get(m.id) : undefined;
   };
+
+  const timeSaved = base ? base.buildSeconds + base.researchSeconds - table.total.seconds : 0;
+  const baseAmounts = new Map(base?.materials.map((m) => [materialKey(m), m.amount]));
+  const lines = table.materials.map((m) => ({
+    id: materialKey(m),
+    name: materialName(m, names, state.kind, t),
+    icon: icon(m),
+    needed: m.amount,
+  }));
 
   const stepLabel = (row: StepRow, total: string): ReactNode => {
     if (row.level === null) return total;
@@ -130,7 +157,12 @@ export function CalculatorResult({
           </span>
         ),
         numeric: true,
-        cell: (row) => <Amount value={row.amounts.get(materialKey(material))} />,
+        cell: (row) => (
+          <Amount
+            value={row.amounts.get(materialKey(material))}
+            showZero={row.kind === 'vehicle_part'}
+          />
+        ),
       }),
     ),
     ...(table.total.seconds > 0
@@ -140,7 +172,7 @@ export function CalculatorResult({
             header: t('Time'),
             numeric: true,
             cell: (row: StepRow) =>
-              row.seconds > 0 ? duration(row.seconds) : <span className="calc-none">—</span>,
+              row.seconds > 0 ? duration(row.seconds, t) : <span className="calc-none">—</span>,
           },
         ]
       : []),
@@ -159,13 +191,18 @@ export function CalculatorResult({
       <div>
         <fieldset className="calc-totals">
           <legend className="calc-heading">{t('Totals')}</legend>
-          <CellGrid>
+          <CellGrid columns={2}>
             {table.total.seconds > 0 && (
               <Cell
                 context={buffContext(state.speed, '+', t('speed'))}
+                note={
+                  timeSaved > 0
+                    ? t('Saved {amount}', { amount: duration(timeSaved, t) })
+                    : undefined
+                }
                 hero
                 label={t('Time')}
-                value={duration(table.total.seconds)}
+                value={duration(table.total.seconds, t)}
               />
             )}
             {table.materials.map((material) => (
@@ -176,6 +213,7 @@ export function CalculatorResult({
                     : undefined
                 }
                 key={materialKey(material)}
+                note={savings(baseAmounts.get(materialKey(material)), material.amount, t)}
                 label={materialName(material, names, state.kind, t)}
                 value={
                   <span className="calc-amount" title={exact(material.amount)}>
@@ -197,24 +235,40 @@ export function CalculatorResult({
         )}
       </div>
 
-      {needed !== null && (
-        <StepTable
-          caption={t('Needed first')}
-          columns={columnsFor(t('Upgrade'), t('Needed first'))}
-          foldAt={FOLD_AT}
-          rowKey={(row) => row.key}
-          rows={needed.rows}
-          total={needed.total}
+      {complete && lines.some((line) => line.needed > 0) && (
+        <StockComparison
+          lines={lines.filter((line) => line.needed > 0)}
+          chip={state.kind === 'chip'}
+          stock={stock}
+          stockKey={stockKey}
+          onStock={onStock}
+          onClearStock={onClearStock}
         />
       )}
-      <StepTable
-        caption={t('Step by step')}
-        columns={columnsFor(t('Step'), needed === null ? t('Total') : t('This range alone'))}
-        foldAt={FOLD_AT}
-        rowKey={(row) => row.key}
-        rows={own.rows}
-        total={own.total}
-      />
+      {needed !== null && (
+        <details className="calc-card calc-breakdown" open>
+          <summary>{t('Needed first')}</summary>
+          <StepTable
+            caption={t('Needed first')}
+            columns={columnsFor(t('Upgrade'), t('Needed first'))}
+            foldAt={FOLD_AT}
+            rowKey={(row) => row.key}
+            rows={needed.rows}
+            total={needed.total}
+          />
+        </details>
+      )}
+      <details className="calc-card calc-breakdown" open>
+        <summary>{t('Step by step')}</summary>
+        <StepTable
+          caption={t('Step by step')}
+          columns={columnsFor(t('Step'), needed === null ? t('Total') : t('This range alone'))}
+          foldAt={FOLD_AT}
+          rowKey={(row) => row.key}
+          rows={own.rows}
+          total={own.total}
+        />
+      </details>
     </>
   );
 }

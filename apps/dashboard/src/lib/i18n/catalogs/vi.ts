@@ -1861,8 +1861,8 @@ export const vi: Catalog = {
   'Welcome — you are now {role}, linked to {name}.':
     'Chào mừng — bạn hiện là {role}, đã liên kết với {name}.',
   'Welcome — you are now {role}.': 'Chào mừng — bạn hiện là {role}.',
-  "What a range of upgrades costs, from the game's own tables. The selection is in the address, so the link can be copied into chat.":
-    'Chi phí của một loạt nâng cấp, từ bảng của chính game. Lựa chọn nằm trong địa chỉ, nên có thể sao chép liên kết vào chat.',
+  'Choose an upgrade and compare its cost with what you have.':
+    'Chọn mục nâng cấp rồi so sánh chi phí với lượng bạn có.',
   'What a season monster does to a march whose virus resistance is short of what it wants: the damage you lose and the damage it gains, as the attack panel draws them.':
     'Tác động của quái mùa giải lên đạo quân có kháng virus thấp hơn yêu cầu: sát thương bạn mất và sát thương nó tăng, như bảng tấn công hiển thị.',
   'What colour a click puts down': 'Màu đặt xuống khi nhấp',
@@ -2562,8 +2562,8 @@ export const vi: Catalog = {
   'Pick a building, research or other upgrade and the levels to go from and to. Your buffs change the time and the cost.':
     'Chọn một công trình, nghiên cứu hoặc nâng cấp khác và các cấp từ đâu đến đâu. Buff của bạn làm thay đổi thời gian và chi phí.',
   'Share it': 'Chia sẻ',
-  'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.':
-    'Toàn bộ phép tính nằm trong địa chỉ. Sao chép liên kết rồi gửi đi, người kia sẽ thấy đúng các số liệu đó.',
+  'Shared links include the upgrade, level range, bonuses and prerequisite setting. Stock and edited prerequisite levels stay on this page.':
+    'Liên kết chia sẻ gồm mục nâng cấp, khoảng cấp, hiệu ứng cộng thêm và tùy chọn tính điều kiện tiên quyết. Lượng đang có và cấp điều kiện đã chỉnh chỉ nằm trên trang này.',
   'Whose plan': 'Kế hoạch của ai',
   'Choose the character to plan for, or enter one by hand.':
     'Chọn nhân vật để lập kế hoạch, hoặc nhập thủ công.',
@@ -4849,4 +4849,17 @@ export const vi: Catalog = {
   '{count} resets': '{count} lần đặt lại tuần',
   'This model does not automatically upgrade the watchtower or open server content. Update those inputs and compare again when the workshop becomes available.':
     'Mô hình không tự động nâng cấp Tháp canh hoặc mở nội dung máy chủ. Khi xưởng có thể sử dụng, hãy cập nhật các mục này rồi so sánh lại.',
+  'Upgrade bonuses': 'Hiệu ứng tăng cường khi nâng cấp',
+  'Clear bonuses': 'Xóa hiệu ứng',
+  'No matches': 'Không có kết quả phù hợp',
+  'Saved {amount}': 'Tiết kiệm {amount}',
+  'Stock and shortfalls': 'Lượng đang có và còn thiếu',
+  'Enter what you have. Blank amounts stay unknown. Try 1,000 or 1.5M.':
+    'Nhập lượng bạn có, chẳng hạn 1,000 hoặc 1.5M. Ô trống được xem là chưa biết.',
+  'Enter chip EXP in points and duplicates in chips.':
+    'Nhập số điểm EXP chip và số lượng chip trùng.',
+  'Enter a non-negative whole amount.': 'Nhập số lượng tương ứng với một số nguyên không âm.',
+  'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
+    'Lượng đang có và cấp điều kiện đã chỉnh chỉ nằm trên trang này, không có trong liên kết chia sẻ.',
+  'Clear stock': 'Xóa lượng đang có',
 };

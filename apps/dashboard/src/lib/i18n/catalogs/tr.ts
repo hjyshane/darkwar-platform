@@ -1867,8 +1867,8 @@ export const tr: Catalog = {
   'Welcome — you are now {role}, linked to {name}.':
     'Hoş geldin — artık {role} rolündesin, bağlı karakter: {name}.',
   'Welcome — you are now {role}.': 'Hoş geldin — artık {role} rolündesin.',
-  "What a range of upgrades costs, from the game's own tables. The selection is in the address, so the link can be copied into chat.":
-    'Bir yükseltme aralığının maliyeti, oyunun kendi tablolarından. Seçim adreste olduğu için bağlantı sohbete kopyalanabilir.',
+  'Choose an upgrade and compare its cost with what you have.':
+    'Bir yükseltme seç ve maliyetini elindekilerle karşılaştır.',
   'What a season monster does to a march whose virus resistance is short of what it wants: the damage you lose and the damage it gains, as the attack panel draws them.':
     'Bir sezon canavarının, virüs direnci istediğinden düşük olan bir sefere yaptığı: kaybettiğin hasar ve onun kazandığı hasar, saldırı panelinin çizdiği gibi.',
   'What colour a click puts down': 'Tıklamanın koyduğu renk',
@@ -2574,8 +2574,8 @@ export const tr: Catalog = {
   'Pick a building, research or other upgrade and the levels to go from and to. Your buffs change the time and the cost.':
     'Bir bina, araştırma veya başka bir yükseltme seç; hangi seviyeden hangisine gideceğini de. Güçlendirmelerin süreyi ve maliyeti değiştirir.',
   'Share it': 'Paylaş',
-  'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.':
-    'Tüm hesaplama adreste durur. Bağlantıyı kopyala, gönder; karşındaki aynı değerleri görür.',
+  'Shared links include the upgrade, level range, bonuses and prerequisite setting. Stock and edited prerequisite levels stay on this page.':
+    'Paylaşılan bağlantıda yükseltme, seviye aralığı, bonuslar ve ön koşul ayarı yer alır. Stok ve düzenlediğin ön koşul seviyeleri bu sayfada kalır.',
   'Whose plan': 'Kimin planı',
   'Choose the character to plan for, or enter one by hand.':
     'Plan yapılacak karakteri seç veya elle bir tane gir.',
@@ -4855,4 +4855,18 @@ export const tr: Catalog = {
   '{count} resets': '{count} haftalık sıfırlama',
   'This model does not automatically upgrade the watchtower or open server content. Update those inputs and compare again when the workshop becomes available.':
     'Model, Gözetleme Kulesinin kendiliğinden yükseltildiğini veya sunucu içeriğinin açıldığını varsaymaz. Atölye kullanılabilir olduğunda bu girdileri güncelleyip yeniden karşılaştırın.',
+  'Upgrade bonuses': 'Yükseltme bonusları',
+  'Clear bonuses': 'Bonusları sıfırla',
+  'No matches': 'Eşleşme yok',
+  'Saved {amount}': '{amount} tasarruf',
+  'Stock and shortfalls': 'Stok ve eksik miktarlar',
+  'Enter what you have. Blank amounts stay unknown. Try 1,000 or 1.5M.':
+    'Elindeki miktarı 1,000 veya 1.5M gibi gir. Boş alanlar için eksik miktar hesaplanmaz.',
+  'Enter chip EXP in points and duplicates in chips.':
+    'Çip EXP miktarını puan, kopya çipleri adet olarak gir.',
+  'Enter a non-negative whole amount.':
+    'Sıfır veya pozitif bir tam sayıya karşılık gelen miktarı gir.',
+  'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
+    'Stok ve düzenlediğin ön koşul seviyeleri bu sayfada kalır, paylaşılan bağlantıya eklenmez.',
+  'Clear stock': 'Stoku sıfırla',
 };

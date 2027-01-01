@@ -1,7 +1,7 @@
 // The reference page with a known subject. Queries are mocked: what this pins
 // is what the page draws from a link, not whether PostgREST answers.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Subject } from '../planner/data';
 import type { PlannedStep } from '../planner/plan';
@@ -44,7 +44,18 @@ vi.mock('./data', () => ({
   fetchExpCards: mocks.fetchExpCards,
 }));
 vi.mock('../planner/data', () => ({
-  fetchTiers: async () => new Map(),
+  fetchTiers: async () =>
+    new Map([
+      [
+        '400000',
+        new Map([
+          [71, 8],
+          [55, 5],
+          [70, 8],
+          [80, 10],
+        ]),
+      ],
+    ]),
   fetchResearchTabs: async () => [
     { tabId: 1003, name: 'New Home' },
     { tabId: 1007, name: 'Battle' },
@@ -118,6 +129,109 @@ describe('CalculatorPage', () => {
     ]);
   });
 
+  it('compares stock against discounted costs and keeps it out of the link', async () => {
+    const hash = '#/calculator?kind=building&subject=409000&from=28&to=30&speed=100&cost=50';
+    open(hash);
+    const have = await screen.findByLabelText<HTMLInputElement>('Wood · Have');
+    expect(screen.getByText('Saved 1h 0m')).toBeTruthy();
+    expect(screen.getByText('Saved 300,000')).toBeTruthy();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    fireEvent.change(have, { target: { value: '120K' } });
+    expect(screen.getByText('180,000')).toBeTruthy();
+    expect(screen.getByText('40%')).toBeTruthy();
+    expect(window.location.hash).toBe(hash);
+    const copy = vi.fn().mockResolvedValue(undefined);
+    const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: copy },
+    });
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+      await screen.findByText('Copied');
+      expect(copy).toHaveBeenCalledWith(window.location.origin + window.location.pathname + hash);
+    } finally {
+      if (original) Object.defineProperty(navigator, 'clipboard', original);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Clear bonuses' }));
+    expect(screen.getByText('480,000')).toBeTruthy();
+    expect(screen.getByText('20%')).toBeTruthy();
+    expect(have.value).toBe('120K');
+    expect(screen.queryByText('Saved 1h 0m')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Cost reduction %'), { target: { value: '50' } });
+    expect(screen.getByText('180,000')).toBeTruthy();
+    fireEvent.change(have, { target: { value: '1,2' } });
+    expect(have.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    fireEvent.change(have, { target: { value: '1.5M' } });
+    expect(screen.getByText('100%')).toBeTruthy();
+    expect(screen.getByText('Covered 1 / 1')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear stock' }));
+    expect(have.value).toBe('');
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    fireEvent.change(have, { target: { value: '0' } });
+    expect(screen.getByText('0%')).toBeTruthy();
+    expect(screen.getByText('Covered 0 / 1')).toBeTruthy();
+  });
+
+  it('uses the first level of an industry tier and retains stock as the target changes', async () => {
+    mocks.fetchCalculatorSubjects.mockResolvedValue([subject('400000', 'Watchtower', 81)]);
+    mocks.loadSteps.mockImplementation(async ([goal]: { to: number }[]) => ({
+      steps: [step('building', '400000', goal?.to ?? 81)],
+      gaps: [],
+    }));
+    open('#/calculator?kind=building&subject=400000&from=55&to=81');
+    const have = await screen.findByLabelText('Wood · Have');
+    fireEvent.change(have, { target: { value: '120K' } });
+    expect(screen.queryByRole('button', { name: 'i5' })).toBeNull();
+    for (const [name, expected] of [
+      ['i8', 70],
+      ['+1', 56],
+      ['+5', 60],
+      ['i10', 80],
+      ['Max', 81],
+    ] as const) {
+      fireEvent.click(await screen.findByRole('button', { name }));
+      await waitFor(() => expect(window.location.hash).toContain(`to=${expected}`));
+      expect((await screen.findByLabelText<HTMLInputElement>('Wood · Have')).value).toBe('120K');
+    }
+  });
+
+  it('keeps industry labels visible when shortcuts point to the same goal', async () => {
+    mocks.fetchCalculatorSubjects.mockResolvedValue([subject('400000', 'Watchtower', 80)]);
+    open('#/calculator?kind=building&subject=400000&from=65&to=80');
+    const group = await screen.findByRole('group', { name: 'Levels' });
+    await within(group).findByRole('button', { name: 'i10 · Max' });
+    expect(within(group).getAllByRole('button')).toHaveLength(3);
+    fireEvent.click(within(group).getByRole('button', { name: '+5 · i8' }));
+    await waitFor(() => expect(window.location.hash).toContain('to=70'));
+  });
+
+  it('opens a suggested subject and folds the cost details in both directions', async () => {
+    open('#/calculator');
+    fireEvent.click(await screen.findByRole('button', { name: 'Bank' }));
+    const table = await screen.findByRole('table', { name: 'Step by step' });
+    const summary = table.closest('details')?.querySelector('summary');
+    if (!summary) throw new Error('missing step disclosure');
+    fireEvent.click(summary);
+    expect(table.closest('details')?.open).toBe(false);
+    fireEvent.click(summary);
+    expect(table.closest('details')?.open).toBe(true);
+    expect(window.location.hash).toContain('subject=409000');
+  });
+
+  it('stops short of reporting coverage when known costs are incomplete', async () => {
+    mocks.loadSteps.mockResolvedValue({
+      steps: [step('building', '409000', 29)],
+      gaps: [{ kind: 'building', subject: '409000', level: 30 }],
+    });
+    open('#/calculator?kind=building&subject=409000&from=28&to=30');
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('table')).toBeTruthy();
+    expect(screen.queryByText('Stock and shortfalls')).toBeNull();
+  });
+
   it('says so when the link names a subject the catalogue does not have', async () => {
     open('#/calculator?kind=building&subject=123456&to=5');
     expect(
@@ -148,6 +262,8 @@ describe('CalculatorPage', () => {
     expect(screen.queryByLabelText('Cost reduction %')).toBeNull();
     // A chip range converts its EXP to cards from data.
     expect(screen.getByText('60K EXP = 1 × Big card (60,000 each)')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Star-up EXP · Have'), { target: { value: '55K' } });
+    expect(screen.getByText('5,000')).toBeTruthy();
   });
 
   it('offers the link and nothing that sends the range to the archived planner', async () => {
@@ -170,6 +286,33 @@ describe('CalculatorPage', () => {
       { kind: 'vehicle_part', subject: '1', from: 10, to: 12 },
     ]);
     expect(screen.getByText('Every vehicle part costs the same.')).toBeTruthy();
+  });
+
+  it('shows unused vehicle part materials as zero and counts repeated costs on each step', async () => {
+    const steps = [8, 9, 10].map((level) => {
+      const planned = step('vehicle_part', '1', level);
+      planned.step.costs = [{ type: 'item', id: '200041', amount: 15 }];
+      if (level >= 9) planned.step.costs.push({ type: 'item', id: '200040', amount: 75 });
+      return planned;
+    });
+    mocks.loadSteps.mockResolvedValue({ steps, gaps: [] });
+    open('#/calculator?kind=vehicle_part&subject=1&from=7&to=10');
+    const table = await screen.findByRole('table', { name: 'Step by step' });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(
+      rows.map((row) =>
+        within(row)
+          .getAllByRole('cell')
+          .map((cell) => cell.textContent),
+      ),
+    ).toEqual([
+      ['7 → 8', '0', '15'],
+      ['8 → 9', '75', '15'],
+      ['9 → 10', '75', '15'],
+      ['Total', '150', '45'],
+    ]);
+    fireEvent.change(screen.getByLabelText('Item 200041 · Have'), { target: { value: '20' } });
+    expect(screen.getByText('25')).toBeTruthy();
   });
 
   it('offers research a main tree at a time, opening on the linked research tree', async () => {
@@ -220,6 +363,8 @@ describe('CalculatorPage', () => {
     const totals = screen.getByRole('group', { name: 'Totals' });
     expect(within(totals).getByText('900K')).toBeTruthy();
     expect(within(own as HTMLElement).getByText('600K')).toBeTruthy();
+    fireEvent.change(await screen.findByLabelText('Wood · Have'), { target: { value: '600K' } });
+    expect(screen.getByText('300,000')).toBeTruthy();
     expect(
       screen.getByText(/Includes 1 needed first, each from where Bank 28 already had it/),
     ).toBeTruthy();

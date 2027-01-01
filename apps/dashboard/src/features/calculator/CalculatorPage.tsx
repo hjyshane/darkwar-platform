@@ -1,9 +1,9 @@
 // The calculator reference page: what a range costs, with no account open.
 //
-// The planner is account-bound and goal-oriented; this is its stateless
+// The planner is account-bound and goal-oriented; this is its shareable
 // sibling for the quick question ("what does HQ 28 to 30 cost") and the link
-// that answers it in alliance chat. The ADDRESS is the state: subject, levels
-// and buff percentages, nothing private. Costs are the planner's own
+// that answers it in alliance chat. The address holds the subject, levels
+// and buffs. Manual stock and prerequisite levels stay on the page. Costs are the planner's own
 // (plan.ts through model.ts and data.ts), so the two cannot disagree.
 
 import { useQuery } from '@tanstack/react-query';
@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useT } from '../../lib/i18n';
 import { replaceHash, useHash } from '../../lib/useHash';
 import { fetchMaterialNames, fetchResearchTabs, fetchTiers } from '../planner/data';
-import type { Tiers } from '../planner/levels';
+import { type Tiers, WATCHTOWER } from '../planner/levels';
 import { bookKey, totals } from '../planner/plan';
 import { CalculatorForm } from './CalculatorForm';
 import { CalculatorResult } from './CalculatorResult';
@@ -30,6 +30,7 @@ import {
   withoutInertBuffs,
 } from './model';
 import { planWithPrerequisites } from './prereqs';
+import { filterSubjects } from './search';
 import { groupBySeason, isSeasonBuilding } from './seasons';
 import { OUR_SERVER, groupByTree } from './trees';
 import {
@@ -41,6 +42,7 @@ import {
 } from './url';
 
 const HOUR = 60 * 60_000;
+const NO_BONUSES = { constructionSpeed: 0, researchSpeed: 0, costReduction: 0 };
 const NO_TIERS: Tiers = new Map();
 const NO_LEVELS: ReadonlyMap<string, number> = new Map();
 
@@ -60,7 +62,7 @@ function CopyLink({ state }: { state: CalculatorState }) {
   };
   return (
     <>
-      <button onClick={copy} type="button">
+      <button className="calc-copy" onClick={copy} type="button">
         {t('Copy link')}
       </button>
       {said !== null && <output className="calc-copied">{said}</output>}
@@ -78,6 +80,10 @@ export function CalculatorPage() {
   const [seasonPicked, setSeasonPicked] = useState(false);
   const [pickedSeason, setPickedSeason] = useState<number | null>(null);
   // The research tree is the same kind of thing: a way of finding a subject.
+  const [query, setQuery] = useState('');
+  // Kept outside the query result, so changing the target while steps load
+  // retains the amounts. A different subject gets a separate comparison.
+  const [stock, setStock] = useState<ReadonlyMap<string, string>>(new Map());
   const [pickedTree, setPickedTree] = useState<number | null>(null);
 
   const subjects = useQuery({
@@ -129,6 +135,12 @@ export function CalculatorPage() {
     : trees.length > 0
       ? (trees.find((g) => g.tabId === tree)?.subjects ?? [])
       : all.filter((s) => !isSeasonBuilding(s));
+
+  const found = filterSubjects(pool, pool.length > 8 ? query : '');
+  const suggestions = found
+    .slice()
+    .sort((a, b) => Number(b.subject === WATCHTOWER) - Number(a.subject === WATCHTOWER))
+    .slice(0, 6);
 
   // A kind with one subject (hero level, the vehicle) has nothing to choose.
   const only = state.subject === null && all.length === 1 ? all[0] : undefined;
@@ -185,6 +197,10 @@ export function CalculatorPage() {
     [planned, floor, buffs],
   );
   const table = tables?.all ?? null;
+  const base = useMemo(
+    () => (planned && (speed > 0 || cost > 0) ? totals(planned.steps, NO_BONUSES) : null),
+    [planned, speed, cost],
+  );
   const itemIds = (table?.materials ?? [])
     .filter((m) => m.type === 'item')
     .map((m) => m.id)
@@ -203,6 +219,7 @@ export function CalculatorPage() {
   });
 
   const onKind = (kind: FormKind) => {
+    setQuery('');
     setPickedSeason(null);
     setPickedTree(null);
     setSeasonPicked(kind === 'season');
@@ -236,18 +253,57 @@ export function CalculatorPage() {
     );
   }
 
+  const currentTiers = tiers.data ?? NO_TIERS;
+  const level = (n: number) => levelName(range.kind, range.subject ?? '', n, currentTiers, t);
+  const pick = (subjectId: string) => {
+    const next = pool.find((s) => s.subject === subjectId);
+    setQuery('');
+    write(
+      next === undefined
+        ? { ...range, subject: null, from: 0, to: 0 }
+        : { ...range, subject: next.subject, from: levelFloor(range.kind), to: next.maxLevel },
+    );
+  };
+  const stockKey = JSON.stringify([range.kind, range.subject]);
+  const publicState = withoutInertBuffs(range);
+
   return (
-    <main>
-      <section>
-        <h2>{t('Calculator')}</h2>
-        <p className="calc-intro">
-          {t(
-            "What a range of upgrades costs, from the game's own tables. The selection is in the address, so the link can be copied into chat.",
-          )}
-        </p>
-      </section>
-      <div className="calc">
+    <main className="calc-screen">
+      <header className="entity-head calc-header">
+        <span aria-hidden="true" className="entity-mark">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="25"
+            height="25"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          >
+            <path d="m4 10 8-6 8 6v5l-8-6-8 6z" />
+            <path d="m4 20 8-6 8 6" />
+          </svg>
+        </span>
+        <div>
+          <h2>{t('Upgrade cost')}</h2>
+          <p className="entity-meta">
+            {t('Choose an upgrade and compare its cost with what you have.')}
+          </p>
+        </div>
+        {current !== null && goals.length > 0 && (
+          <div className="calc-actions" data-tour="calc-link">
+            <CopyLink key={calculatorHash(publicState)} state={publicState} />
+          </div>
+        )}
+      </header>
+      <div className="calc calc-layout">
         <CalculatorForm
+          query={query}
+          onQuery={setQuery}
+          onPick={pick}
+          found={found}
           current={current}
           formKind={formKind}
           gameSeason={gameSeason}
@@ -255,10 +311,12 @@ export function CalculatorPage() {
           onChange={write}
           onKind={onKind}
           onSeason={(next) => {
+            setQuery('');
             setPickedSeason(next);
             write({ ...state, subject: null, from: 0, to: 0 });
           }}
           onTree={(next) => {
+            setQuery('');
             setPickedTree(next);
             write({ ...state, subject: null, from: 0, to: 0 });
           }}
@@ -282,7 +340,18 @@ export function CalculatorPage() {
             <p className="empty">{t('The catalogue has no season buildings yet.')}</p>
           )}
           {subjects.isSuccess && state.subject === null && !(seasonal && seasons.length === 0) && (
-            <p className="empty">{t('Pick what to price.')}</p>
+            <div className="calc-card calc-picker">
+              <h3>{t('Pick what to price.')}</h3>
+              <div className="calc-suggestions">
+                {suggestions.map((s) => (
+                  <button key={s.subject} type="button" onClick={() => pick(s.subject)}>
+                    <span>{s.name}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                ))}
+              </div>
+              {suggestions.length === 0 && <p className="calc-hint">{t('No matches')}</p>}
+            </div>
           )}
           {current !== null && goals.length === 0 && (
             <p className="empty">
@@ -312,7 +381,31 @@ export function CalculatorPage() {
           )}
           {table !== null && tables !== null && goals.length > 0 && table.rows.length > 0 && (
             <>
+              <div className="calc-title calc-range">
+                <h3>{current?.name}</h3>
+                <span className="calc-badge">
+                  {level(range.from)} → {level(range.to)}
+                </span>
+              </div>
               <CalculatorResult
+                base={base}
+                complete={gap === undefined}
+                stock={stock}
+                stockKey={stockKey}
+                onStock={(key, text) =>
+                  setStock((previous) => {
+                    const next = new Map(previous);
+                    if (text === '') next.delete(key);
+                    else next.set(key, text);
+                    return next;
+                  })
+                }
+                onClearStock={() =>
+                  setStock(
+                    (previous) =>
+                      new Map([...previous].filter(([key]) => !key.startsWith(stockKey))),
+                  )
+                }
                 names={names.data}
                 needed={tables.needed}
                 onHave={
@@ -330,9 +423,6 @@ export function CalculatorPage() {
                 table={table}
                 tiers={tiers.data ?? NO_TIERS}
               />
-              <div className="calc-actions" data-tour="calc-link">
-                <CopyLink state={withoutInertBuffs(range)} />
-              </div>
             </>
           )}
         </div>

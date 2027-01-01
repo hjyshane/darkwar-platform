@@ -1803,8 +1803,8 @@ export const zh: Catalog = {
   'Weekly passes': '周通行证',
   'Welcome — you are now {role}, linked to {name}.': '欢迎——你现在是{role}，已关联 {name}。',
   'Welcome — you are now {role}.': '欢迎——你现在是{role}。',
-  "What a range of upgrades costs, from the game's own tables. The selection is in the address, so the link can be copied into chat.":
-    '一系列升级的消耗，来自游戏自身的数据表。选择内容保存在地址中，因此可以复制链接到聊天。',
+  'Choose an upgrade and compare its cost with what you have.':
+    '选择升级项目，对比所需数量与现有数量。',
   'What a season monster does to a march whose virus resistance is short of what it wants: the damage you lose and the damage it gains, as the attack panel draws them.':
     '病毒抗性低于要求时，赛季怪物对行军的影响：你损失的伤害和它增加的伤害，与攻击面板显示的一致。',
   'What colour a click puts down': '点击放置的颜色',
@@ -2493,8 +2493,8 @@ export const zh: Catalog = {
   'Pick a building, research or other upgrade and the levels to go from and to. Your buffs change the time and the cost.':
     '选择建筑、研究或其他升级，以及起止等级。你的加成会改变时间和消耗。',
   'Share it': '分享',
-  'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.':
-    '整个计算都保存在网址里。点击“复制链接”并发送，对方会看到相同的数值。',
+  'Shared links include the upgrade, level range, bonuses and prerequisite setting. Stock and edited prerequisite levels stay on this page.':
+    '分享链接包含升级项目、等级范围、加成和前置条件设置。持有量及手动调整的前置等级仅保留在本页。',
   'Whose plan': '为谁规划',
   'Choose the character to plan for, or enter one by hand.': '选择要规划的角色，或手动输入一个。',
   'The buffs you have on top of the base ones, and what you already hold. Every figure below counts them.':
@@ -4715,4 +4715,16 @@ export const zh: Catalog = {
   '{count} resets': '{count}次周重置',
   'This model does not automatically upgrade the watchtower or open server content. Update those inputs and compare again when the workshop becomes available.':
     '模型不会自动推进瞭望塔升级或服务器内容开放。工作坊可用后，请更新这些输入并重新比较。',
+  'Upgrade bonuses': '升级加成',
+  'Clear bonuses': '清除加成',
+  'No matches': '没有匹配项',
+  'Saved {amount}': '节省 {amount}',
+  'Stock and shortfalls': '持有量与缺口',
+  'Enter what you have. Blank amounts stay unknown. Try 1,000 or 1.5M.':
+    '输入持有量，例如 1,000 或 1.5M。留空的项目不计算缺口。',
+  'Enter chip EXP in points and duplicates in chips.': '芯片经验请填经验点数，重复芯片请填数量。',
+  'Enter a non-negative whole amount.': '请输入相当于非负整数的数量。',
+  'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
+    '持有量及手动调整的前置等级仅保留在本页，不包含在分享链接中。',
+  'Clear stock': '清空持有量',
 };

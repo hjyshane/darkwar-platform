@@ -72,12 +72,6 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
-.calc-rule {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: var(--space-1) 0;
-}
-
 /* The advanced options: closed until asked for, so the form stays the short
  * one most questions need. */
 .calc-advanced {
@@ -160,18 +154,16 @@
   gap: 0.35em;
 }
 
-/* The notes sit under the totals and share their bottom rule: pulled up one
- * pixel so their top border lies on the cells' own bottom outline. */
+/* Keep scope and exclusions visible next to the totals. */
 .calc-notes {
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  color: var(--fg-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
+  background: var(--accent-wash);
+  border-left: 3px solid var(--accent);
+  color: var(--fg);
+  font-size: var(--text-sm);
+  line-height: 1.5;
   list-style: none;
-  margin: -1px 0 0;
-  padding: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) var(--space-4);
 }
 
 .calc-notes li + li {
@@ -206,4 +198,325 @@
 
 .calc-none {
   color: var(--fg-muted);
+}
+
+/* Upgrade planner. Leave the other calculator routes' field layout intact. */
+.calc-screen {
+  /* The sidebar can change the space available without a viewport resize. */
+  container: upgrade / inline-size;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.calc-header {
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  padding-inline: 0;
+}
+.calc-header .entity-mark {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+.calc-header > div:first-of-type {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.calc-actions .calc-copy {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+.calc-layout {
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+.calc-inputs {
+  /* Override the sign-in form's 22rem limit before splitting this grid. */
+  max-width: none;
+  width: 100%;
+  background: none;
+  border: 0;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+}
+.calc-card {
+  min-width: 0;
+  background: var(--bg-cell);
+  border: 1px solid var(--border);
+  padding: var(--space-4);
+}
+.calc-inputs .calc-card {
+  align-content: start;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+.calc-inputs .field {
+  min-width: 0;
+}
+.calc-inputs .field > label {
+  font-size: var(--text-xs);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.calc-inputs .calc-pair {
+  align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+}
+.calc-inputs .calc-pair input {
+  padding-inline: var(--space-2);
+}
+.calc-screen .field > .select > .select-trigger {
+  min-width: 0;
+}
+.calc-screen .calc-card summary {
+  color: var(--fg);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.calc-card summary:focus-visible,
+.calc-material input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.calc-title,
+.calc-shortcuts,
+.calc-stock-foot {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.calc-title,
+.calc-stock-foot {
+  justify-content: space-between;
+}
+.calc-card h3,
+.calc-title h3 {
+  font-size: var(--text-base);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.calc-range h3 {
+  font-size: var(--text-lg);
+}
+.calc-badge {
+  border: 1px solid var(--border-strong);
+  color: var(--fg-muted);
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  padding: var(--space-1) var(--space-2);
+  overflow-wrap: anywhere;
+}
+.calc-range .calc-badge,
+.calc-shortcuts button[aria-pressed="true"] {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.calc-shortcuts {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.calc-shortcuts button {
+  flex: 1 0 auto;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  padding-inline: var(--space-2);
+}
+.calc-clear {
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.calc-screen .calc-hint {
+  line-height: 1.5;
+}
+.calc-screen .calc-hint.error {
+  color: var(--bad);
+}
+.calc-screen .calc-check {
+  align-items: baseline;
+  line-height: 1.4;
+}
+.calc-inputs .calc-check input {
+  accent-color: var(--accent);
+  flex: none;
+}
+.calc-suggestions {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--space-4);
+}
+.calc-suggestions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: var(--space-3);
+}
+.calc-suggestions button span:last-child {
+  color: var(--accent);
+}
+.calc-totals .cell-label,
+.calc-totals .cell-note {
+  overflow-wrap: anywhere;
+}
+.calc-totals .cell-note {
+  color: var(--ok);
+}
+.calc-breakdown .step-table-wrap {
+  margin-top: var(--space-3);
+  max-width: 100%;
+}
+.calc-breakdown .step-table caption {
+  /* The summary is the visible title. Keep the caption for table navigation. */
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  clip-path: inset(50%);
+}
+.calc-stock .calc-badge {
+  margin-inline-start: var(--space-2);
+}
+.calc-materials {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.calc-material {
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+}
+.calc-material-name {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.calc-figures {
+  align-items: end;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.calc-figures > div {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.calc-figures > div:last-child {
+  text-align: end;
+}
+.calc-figures label,
+.calc-figures span {
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+.calc-figures strong,
+.calc-figures input {
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  padding-block: var(--space-2);
+}
+.calc-figures input {
+  background: var(--bg);
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius-md);
+  color: var(--fg);
+  min-width: 0;
+  width: 100%;
+  padding-inline: var(--space-2);
+}
+.calc-figures input[aria-invalid] {
+  border-color: var(--bad);
+}
+.calc-covered {
+  color: var(--ok);
+}
+.calc-meter {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 4ch;
+  gap: var(--space-2);
+  font: var(--text-xs) var(--font-mono);
+  text-align: right;
+}
+.calc-meter progress {
+  accent-color: var(--accent);
+  width: 100%;
+  height: 0.65rem;
+}
+.calc-meter progress[data-covered] {
+  accent-color: var(--ok);
+}
+.calc-stock-foot {
+  margin-top: var(--space-3);
+}
+.calc-stock-foot p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+/* At intermediate widths the subject and levels share one row. Bonuses,
+ * including the optional prerequisites, get the next row to themselves. */
+@container upgrade (min-width: 39rem) {
+  .calc-inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* No half-empty row when the form has one card or three. */
+  .calc-inputs > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@container upgrade (min-width: 59rem) {
+  .calc-layout {
+    grid-template-columns: 23rem minmax(0, 1fr);
+  }
+  .calc-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container upgrade (width < 39rem) {
+  .calc-card {
+    padding: var(--space-3);
+  }
+  .calc-suggestions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calc-figures {
+    gap: var(--space-2);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .calc-figures > div:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .calc-inputs input[type="number"],
+  .calc-figures input {
+    font-size: var(--text-base);
+  }
+  .calc-figures strong {
+    padding-block: 0;
+  }
 }

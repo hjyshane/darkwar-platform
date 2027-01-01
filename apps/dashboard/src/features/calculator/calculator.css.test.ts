@@ -37,6 +37,16 @@ describe('calculator.css', () => {
     expect(selectors.filter((s) => !s.startsWith('.calc'))).toEqual([]);
   });
 
+  it('lets upgrade inputs fill their column before splitting the cards', () => {
+    const inputs = rules.match(/\.calc-inputs\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(inputs).toMatch(/max-width:\s*none/);
+    expect(rules).toMatch(/\.calc-screen\s*\{[^}]*container:\s*upgrade \/ inline-size/);
+    expect(rules).not.toMatch(/\.calc-inputs[^{}]*\{[^}]*grid-row:\s*span/);
+    expect(rules).toMatch(
+      /\.calc-inputs > :last-child:nth-child\(odd\)\s*\{\s*grid-column: 1 \/ -1/,
+    );
+  });
+
   it('sets its labels in the console label face', () => {
     const label = rules.match(/\.calc-form \.field > label\s*\{([^}]*)\}/)?.[1] ?? '';
     expect(label).toMatch(/font-family: var\(--font-mono\)/);

@@ -673,7 +673,7 @@ export const ko: Catalog = {
   'First control': '첫 장악',
   'First page': '첫 페이지',
   "For one account's own levels and stock, open the {planner}.":
-    '계정 하나의 레벨과 재고는 {planner}에서 확인하세요.',
+    '계정별 레벨과 보유량은 {planner}에서 확인하세요.',
   Formation: '포메이션',
   'Formation {number}': '포메이션 {number}',
   Friday: '금요일',
@@ -770,7 +770,7 @@ export const ko: Catalog = {
   'Includes {count} breakthroughs (levels {levels}).': '돌파 {count}회 포함 (레벨 {levels}).',
   'Includes {count} needed first, each from nothing.': '선행 조건 {count}개 포함, 각각 0부터 계산.',
   'Includes {count} needed first, each from where {stands} already had it. Set a level you have raised past that in the table.':
-    '선행 조건 {count}개 포함, 각각 {stands}의 현재 레벨부터 계산. 그보다 더 올린 레벨은 표에서 설정하세요.',
+    '{stands}에 필요한 수준을 기준으로 선행 조건 {count}개의 비용을 더했어요. 이미 더 올린 항목은 아래 표에서 조정하세요.',
   'Including notices whose window has passed': '기간이 지난 공지 포함',
   'Indent — makes a sub-bullet': '들여쓰기 — 하위 글머리 기호 만들기',
   Influence: '영향력',
@@ -1136,7 +1136,7 @@ export const ko: Catalog = {
   'Nothing more is needed first at the levels you set.':
     '설정한 레벨에서는 추가로 필요한 선행 조건이 없어요.',
   'Nothing more is needed first: {stands} already asked for it all.':
-    '추가 선행 조건 없음: {stands}이(가) 이미 모두 요청했어요.',
+    '{stands}에서 이미 선행 조건을 모두 충족했어요.',
   'Nothing on the calendar for this day.': '이날은 캘린더에 일정이 없어요.',
   'Nothing posted yet.': '아직 올라온 글이 없어요.',
   'Nothing put down: {why}.': '놓지 못함: {why}.',
@@ -1679,12 +1679,12 @@ export const ko: Catalog = {
   'The newest roster capture stopped before the end; a member missing from the list may not have been scrolled to.':
     '최신 명단 수집이 끝까지 가지 못했어요. 목록에 없는 멤버는 스크롤이 닿지 않았을 수 있어요.',
   'The other buildings this range asks for, priced with it.':
-    '이 범위에 필요한 다른 건물도 함께 가격을 매겼어요.',
+    '목표 레벨에 필요한 선행 건물 비용도 합산해요.',
   'The plan map. Open the plan.': '계획 지도. 계획을 여세요.',
   'The rank axis is inverted, so climbing is a line going UP. {scope}':
     '순위 축이 뒤집혀 있어서, 순위 상승은 위로 올라가는 선이에요. {scope}',
   'The research and buildings this range asks for, priced with it.':
-    '이 범위에 필요한 연구와 건물도 함께 가격을 매겼어요.',
+    '선행 연구와 건물 비용도 합산해요.',
   'The server lists these ids, but the game client has no name for them, so nobody can say what they are. They are kept off the calendar and out of the figures above.':
     '서버 목록에 이 ID들이 있지만 게임 클라이언트에 이름이 없어서 무엇인지 알 수 없어요. 캘린더와 위 수치에서 제외돼요.',
   "The server lists this id, but the game client's event table has no entry for it — so there is no name, description or rules to show, and the game itself does not show it either. It is kept off the calendar until someone names it.":
@@ -1849,8 +1849,8 @@ export const ko: Catalog = {
   'Welcome — you are now {role}, linked to {name}.':
     '환영해요 — 이제 {role}이며, {name}와(과) 연결됐어요.',
   'Welcome — you are now {role}.': '환영해요 — 이제 {role}이에요.',
-  "What a range of upgrades costs, from the game's own tables. The selection is in the address, so the link can be copied into chat.":
-    '게임 자체 표를 기준으로 한 업그레이드 구간의 비용이에요. 선택 내용이 주소에 들어 있어서 링크를 채팅에 복사할 수 있어요.',
+  'Choose an upgrade and compare its cost with what you have.':
+    '업그레이드할 항목을 선택하고 필요량과 보유량을 비교하세요.',
   'What a season monster does to a march whose virus resistance is short of what it wants: the damage you lose and the damage it gains, as the attack panel draws them.':
     '바이러스 저항이 요구치에 못 미치는 부대에 시즌 몬스터가 미치는 영향: 공격 패널에 표시되는 대로, 내가 잃는 피해량과 몬스터가 얻는 피해량이에요.',
   'What colour a click puts down': '클릭 시 놓이는 색상',
@@ -2548,8 +2548,8 @@ export const ko: Catalog = {
   'Pick a building, research or other upgrade and the levels to go from and to. Your buffs change the time and the cost.':
     '건물, 연구 등 업그레이드와 시작·목표 레벨을 골라요. 버프에 따라 시간과 비용이 달라져요.',
   'Share it': '공유하기',
-  'The whole calculation is in the address. Copy link and send it, and the other person sees the same figures.':
-    '계산 내용이 모두 주소에 들어 있어요. 링크 복사로 보내면 받는 사람도 같은 수치를 봐요.',
+  'Shared links include the upgrade, level range, bonuses and prerequisite setting. Stock and edited prerequisite levels stay on this page.':
+    '공유 링크에는 업그레이드 항목과 레벨 구간, 버프, 선행 조건 포함 여부가 들어가요. 보유량과 직접 조정한 선행 레벨은 이 화면에만 남아요.',
   'Whose plan': '누구의 계획',
   'Choose the character to plan for, or enter one by hand.':
     '계획할 캐릭터를 고르거나 직접 입력해요.',
@@ -4818,4 +4818,17 @@ export const ko: Catalog = {
   '{count} resets': '주간 초기화 {count}회',
   'This model does not automatically upgrade the watchtower or open server content. Update those inputs and compare again when the workshop becomes available.':
     '모형 안에서 감시탑이 자동으로 업그레이드되거나 서버 콘텐츠가 열리지는 않아요. 작업장을 이용할 수 있게 되면 해당 입력값을 바꾸고 다시 비교하세요.',
+  'Upgrade bonuses': '업그레이드 버프',
+  'Clear bonuses': '버프 초기화',
+  'No matches': '일치하는 항목이 없어요',
+  'Saved {amount}': '{amount} 절약',
+  'Stock and shortfalls': '보유량과 부족량',
+  'Enter what you have. Blank amounts stay unknown. Try 1,000 or 1.5M.':
+    '보유량을 1,000 또는 1.5M처럼 입력하세요. 비워 둔 항목은 부족량을 계산하지 않아요.',
+  'Enter chip EXP in points and duplicates in chips.':
+    '칩 경험치는 EXP 포인트로, 중복 칩은 개수로 입력하세요.',
+  'Enter a non-negative whole amount.': '0 이상의 정수에 해당하는 수량을 입력하세요.',
+  'Stock and edited prerequisite levels stay on this page and are left out of shared links.':
+    '보유량과 직접 조정한 선행 레벨은 이 화면에만 남고 공유 링크에는 포함되지 않아요.',
+  'Clear stock': '보유량 초기화',
 };
