@@ -5,6 +5,32 @@ export const de: Catalog = {
   Activity: 'Aktivität',
   'Admin menu': 'Admin-Menü',
   Alarms: 'Alarme',
+  'VS resource optimizer': 'VS-Ressourcenoptimierung',
+  'No confirmed item units for this Duel. An officer can link items to scoring actions in Event guides.':
+    'Für dieses Duell sind keine Gegenstandsmengen bestätigt. Ein Offizier kann in den Eventleitfäden Gegenstände mit Wertungsaktionen verknüpfen.',
+  'Current Duel score': 'Aktuelle Duellpunkte',
+  'Target Duel score': 'Duellpunktziel',
+  'Only confirmed item units count. Enter your in-game points per action to include bonuses.':
+    'Nur bestätigte Gegenstandsmengen zählen. Gib für die Boni die im Spiel angezeigten Punkte pro Aktion ein.',
+  'Set aside a reserve for each item. For equal scores, choose one item to save first.':
+    'Lege für jeden Gegenstand eine Reserve fest. Wähle einen Gegenstand, den du bei Punktegleichstand bevorzugt sparen möchtest.',
+  'Use whole amounts and positive points per action.':
+    'Gib ganze Mengen und positive ganze Punkte pro Aktion ein.',
+  'Too many combinations or points. Reduce the target or available stock.':
+    'Zu viele Kombinationen oder Punkte. Verringere das Ziel oder den verfügbaren Bestand.',
+  'Enter a target score to see what to use.':
+    'Gib das Punkteziel ein, um die benötigten Mengen zu sehen.',
+  'Target reached. No items needed.': 'Ziel erreicht. Keine Gegenstände nötig.',
+  'At most {score} points. Still short by {gap}.':
+    'Höchstens {score} Punkte. Es fehlen noch {gap}.',
+  'Projected score {score}': 'Erwartete Punktzahl {score} · Ziel genau erreicht',
+  'Projected score {score} · {extra} over target':
+    'Erwartete Punktzahl {score} · {extra} über dem Ziel',
+  '[vs] Save first': 'Bevorzugt sparen',
+  'Keep for later': 'Zurücklegen',
+  'Points per {count}': 'Punkte je {count} Stück',
+  'Reserve exceeds stock. None available.': 'Die Reserve übersteigt den Bestand. Nichts verfügbar.',
+  '{count} left': '{count} übrig',
   Alliance: 'Allianz',
   'Alliance Ranking': 'Allianz-Rangliste',
   'Alliance events': 'Allianz-Events',

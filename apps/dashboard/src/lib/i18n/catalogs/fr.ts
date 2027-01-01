@@ -5,6 +5,31 @@ export const fr: Catalog = {
   Activity: 'Activité',
   'Admin menu': 'Menu admin',
   Alarms: 'Alarmes',
+  'VS resource optimizer': 'Optimiseur de ressources VS',
+  'No confirmed item units for this Duel. An officer can link items to scoring actions in Event guides.':
+    'Aucune unité d’objet confirmée pour ce duel. Un officier peut associer les objets aux actions dans les guides des événements.',
+  'Current Duel score': 'Score actuel du duel',
+  'Target Duel score': 'Score cible du duel',
+  'Only confirmed item units count. Enter your in-game points per action to include bonuses.':
+    'Seules les unités confirmées comptent. Saisissez les points par action affichés dans le jeu pour inclure les bonus.',
+  'Set aside a reserve for each item. For equal scores, choose one item to save first.':
+    'Réservez une quantité de chaque objet. À score égal, choisissez un objet à économiser en priorité.',
+  'Use whole amounts and positive points per action.':
+    'Utilisez des quantités entières et des points entiers positifs par action.',
+  'Too many combinations or points. Reduce the target or available stock.':
+    'Trop de combinaisons ou de points. Réduisez la cible ou le stock disponible.',
+  'Enter a target score to see what to use.': 'Saisissez un score cible pour voir quoi utiliser.',
+  'Target reached. No items needed.': 'Objectif atteint. Aucun objet nécessaire.',
+  'At most {score} points. Still short by {gap}.':
+    'Au maximum {score} points. Il manque encore {gap} points.',
+  'Projected score {score}': 'Score prévu {score} · objectif exact',
+  'Projected score {score} · {extra} over target':
+    'Score prévu {score} · {extra} au-dessus de la cible',
+  '[vs] Save first': 'À économiser en priorité',
+  'Keep for later': 'À réserver',
+  'Points per {count}': 'Points par lot de {count}',
+  'Reserve exceeds stock. None available.': 'La réserve dépasse le stock. Rien de disponible.',
+  '{count} left': 'Reste {count}',
   Alliance: 'Alliance',
   'Alliance Ranking': "Classement d'alliance",
   'Alliance events': "Événements d'alliance",

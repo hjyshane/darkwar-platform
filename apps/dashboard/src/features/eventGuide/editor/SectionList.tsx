@@ -36,7 +36,7 @@ export interface SectionListProps {
   canDelete: boolean;
   onSaveSection: (input: SectionSave) => Promise<void>;
   onDeleteSection: (sectionId: string) => Promise<void>;
-  onSaveScoreItem: (scoreId: string, ref: ItemRef) => Promise<void>;
+  onSaveScoreItem: (scoreId: string, ref: ItemRef, per: number) => Promise<void>;
   onClearScoreItem: (scoreId: string) => Promise<void>;
   /** Injected for tests; the client rows' item pickers use it. */
   search?: (filter: string) => Promise<PickerResult[]>;
@@ -202,7 +202,7 @@ function ClientSection({
                         run(
                           ref === null
                             ? onClearScoreItem(row.score_id as string)
-                            : onSaveScoreItem(row.score_id as string, ref),
+                            : onSaveScoreItem(row.score_id as string, ref, row.per ?? 1),
                         )
                       }
                       search={search}

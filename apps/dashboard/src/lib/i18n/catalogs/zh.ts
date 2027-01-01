@@ -5,6 +5,29 @@ export const zh: Catalog = {
   Activity: '活跃度',
   'Admin menu': '管理员菜单',
   Alarms: '提醒',
+  'VS resource optimizer': 'VS 资源优化',
+  'No confirmed item units for this Duel. An officer can link items to scoring actions in Event guides.':
+    '本次对决暂无已确认的物品计分单位。管理人员可在活动指南中将物品与计分动作关联。',
+  'Current Duel score': '当前对决积分',
+  'Target Duel score': '目标对决积分',
+  'Only confirmed item units count. Enter your in-game points per action to include bonuses.':
+    '仅计算已确认计分单位的物品。若要计入加成，请输入游戏中每次动作的实际积分。',
+  'Set aside a reserve for each item. For equal scores, choose one item to save first.':
+    '为每种物品设定保留数量。积分相同时，可指定一种优先节省的物品。',
+  'Use whole amounts and positive points per action.':
+    '数量须为非负整数，每次动作的积分须为正整数。',
+  'Too many combinations or points. Reduce the target or available stock.':
+    '组合或积分过多，请降低目标积分或可用库存。',
+  'Enter a target score to see what to use.': '输入目标积分，查看建议用量。',
+  'Target reached. No items needed.': '已达目标，无需消耗物品。',
+  'At most {score} points. Still short by {gap}.': '最多 {score} 分，还差 {gap} 分。',
+  'Projected score {score}': '预计 {score} 分 · 刚好达到目标',
+  'Projected score {score} · {extra} over target': '预计 {score} 分 · 超出目标 {extra} 分',
+  '[vs] Save first': '优先节省',
+  'Keep for later': '保留数量',
+  'Points per {count}': '每 {count} 个的积分',
+  'Reserve exceeds stock. None available.': '保留数量超过库存，无可用物品。',
+  '{count} left': '剩余 {count}',
   Alliance: '联盟',
   'Alliance Ranking': '联盟排行',
   'Alliance events': '联盟活动',

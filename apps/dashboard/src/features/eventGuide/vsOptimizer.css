@@ -1,0 +1,111 @@
+.vs-plan {
+  margin-top: var(--space-4);
+  min-width: 0;
+}
+
+.vs-plan .vs-toggle {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+  min-height: 2.75rem;
+  width: 100%;
+}
+
+.vs-body {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.vs-body p {
+  margin: 0;
+}
+
+.vs-inputs {
+  display: grid;
+  align-items: end;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+}
+
+.vs-inputs label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  min-width: 0;
+}
+
+.vs-inputs input {
+  box-sizing: border-box;
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+  min-height: 2.5rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.vs-inputs input[aria-invalid="true"] {
+  border-color: var(--danger-fg);
+}
+
+.vs-result {
+  background: var(--bg-raised);
+  border-left: 3px solid var(--accent);
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.vs-result span {
+  font-size: var(--text-sm);
+}
+
+.vs-material {
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  padding: var(--space-3);
+  margin: 0;
+  min-width: 0;
+}
+
+.vs-material legend {
+  font-weight: 600;
+  max-width: 100%;
+}
+
+.vs-action,
+.vs-use {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-2);
+}
+
+.vs-action button[aria-pressed="true"] {
+  background: var(--accent-fill);
+  color: var(--accent-fill-fg);
+}
+
+.vs-use {
+  border-top: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-2);
+}
+
+.vs-use[data-used="true"] strong {
+  color: var(--accent);
+}
+
+@container (max-width: 25rem) {
+  .vs-material .vs-inputs label:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
