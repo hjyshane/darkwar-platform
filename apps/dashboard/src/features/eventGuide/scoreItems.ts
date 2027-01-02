@@ -11,6 +11,8 @@ export interface ScoreItem {
   item_ref: ItemRef;
   /** Units of the item one scored action consumes. */
   per: number;
+  /** A display default is unsuitable for spending recommendations. */
+  assumedUnit?: true;
 }
 
 export type ScoreItemMap = Map<string, ScoreItem>;
@@ -24,7 +26,12 @@ export function scoreItemMapFrom(
   for (const row of rows) {
     const item_ref = parseItemRef(row.item_ref);
     if (item_ref === null) continue;
-    out.set(row.score_id, { item_ref, per: row.per !== null && row.per > 0 ? row.per : 1 });
+    out.set(
+      row.score_id,
+      row.per !== null && row.per > 0
+        ? { item_ref, per: row.per }
+        : { item_ref, per: 1, assumedUnit: true },
+    );
   }
   return out;
 }

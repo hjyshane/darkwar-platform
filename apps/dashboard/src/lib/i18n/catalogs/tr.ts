@@ -7,6 +7,31 @@ export const tr: Catalog = {
   Activity: 'Aktivite',
   'Admin menu': 'Yönetici menüsü',
   Alarms: 'Alarmlar',
+  'VS resource optimizer': 'VS kaynak optimizasyonu',
+  'No confirmed item units for this Duel. An officer can link items to scoring actions in Event guides.':
+    'Bu düello için doğrulanmış eşya birimi yok. Bir yetkili, etkinlik rehberlerinde eşyaları puan getiren eylemlerle eşleştirebilir.',
+  'Current Duel score': 'Mevcut düello puanı',
+  'Target Duel score': 'Hedef düello puanı',
+  'Only confirmed item units count. Enter your in-game points per action to include bonuses.':
+    'Yalnızca doğrulanmış eşya birimleri sayılır. Bonusları dahil etmek için oyunda gösterilen eylem başına puanı girin.',
+  'Set aside a reserve for each item. For equal scores, choose one item to save first.':
+    'Her eşyadan ayıracağınız miktarı girin. Puanlar eşitse öncelikle korumak istediğiniz bir eşya seçin.',
+  'Use whole amounts and positive points per action.':
+    'Miktarlar tam sayı, eylem başına puanlar pozitif tam sayı olmalı.',
+  'Too many combinations or points. Reduce the target or available stock.':
+    'Çok fazla kombinasyon veya puan var. Hedefi ya da kullanılabilir stoğu azaltın.',
+  'Enter a target score to see what to use.': 'Ne kullanacağınızı görmek için hedef puanı girin.',
+  'Target reached. No items needed.': 'Hedefe ulaşıldı. Eşya gerekmiyor.',
+  'At most {score} points. Still short by {gap}.': 'En fazla {score} puan. Hâlâ {gap} puan eksik.',
+  'Projected score {score}': 'Tahmini puan {score} · Tam hedef',
+  'Projected score {score} · {extra} over target':
+    'Tahmini puan {score} · Hedefin {extra} puan üstünde',
+  '[vs] Save first': 'Önce koru',
+  'Keep for later': 'Saklanacak miktar',
+  'Points per {count}': '{count} adet başına puan',
+  'Reserve exceeds stock. None available.':
+    'Ayrılan miktar stoktan fazla. Kullanılabilir eşya yok.',
+  '{count} left': 'Kalan {count}',
   Alliance: 'İttifak',
   'Alliance Ranking': 'İttifak Sıralaması',
   'Alliance events': 'İttifak etkinlikleri',

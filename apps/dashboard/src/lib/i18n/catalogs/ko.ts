@@ -7,6 +7,29 @@ export const ko: Catalog = {
   Activity: '활동',
   'Admin menu': '관리자 메뉴',
   Alarms: '알람',
+  'VS resource optimizer': 'VS 자원 최적화',
+  'No confirmed item units for this Duel. An officer can link items to scoring actions in Event guides.':
+    '이번 결투에 확인된 아이템 단위가 없어요. 간부가 이벤트 가이드에서 득점 행동과 아이템을 연결할 수 있어요.',
+  'Current Duel score': '현재 결투 점수',
+  'Target Duel score': '목표 결투 점수',
+  'Only confirmed item units count. Enter your in-game points per action to include bonuses.':
+    '단위가 확인된 아이템만 계산해요. 보너스를 반영하려면 게임에 표시된 행동당 점수를 입력하세요.',
+  'Set aside a reserve for each item. For equal scores, choose one item to save first.':
+    '아이템별로 남길 수량을 정하세요. 점수가 같을 때 우선 아낄 아이템 하나를 고를 수 있어요.',
+  'Use whole amounts and positive points per action.':
+    '수량은 0 이상의 정수로, 행동당 점수는 양의 정수로 입력하세요.',
+  'Too many combinations or points. Reduce the target or available stock.':
+    '조합이나 점수가 너무 많아요. 목표 점수나 사용 가능한 수량을 줄이세요.',
+  'Enter a target score to see what to use.': '목표 점수를 입력하면 사용할 수량을 보여드려요.',
+  'Target reached. No items needed.': '목표 달성. 아이템을 더 쓸 필요가 없어요.',
+  'At most {score} points. Still short by {gap}.': '최대 {score}점 · {gap}점 부족',
+  'Projected score {score}': '예상 {score}점 · 목표와 일치',
+  'Projected score {score} · {extra} over target': '예상 {score}점 · 목표보다 {extra}점 더 획득',
+  '[vs] Save first': '우선 아끼기',
+  'Keep for later': '남길 수량',
+  'Points per {count}': '{count}개당 점수',
+  'Reserve exceeds stock. None available.': '남길 수량이 보유량보다 많아 사용할 수 없어요.',
+  '{count} left': '{count}개 남음',
   Alliance: '연맹',
   'Alliance Ranking': '연맹 랭킹',
   'Alliance events': '연맹 이벤트',

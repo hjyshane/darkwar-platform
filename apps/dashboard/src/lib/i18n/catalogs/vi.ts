@@ -7,6 +7,31 @@ export const vi: Catalog = {
   Activity: 'Hoạt động',
   'Admin menu': 'Menu quản trị',
   Alarms: 'Báo thức',
+  'VS resource optimizer': 'Tối ưu tài nguyên VS',
+  'No confirmed item units for this Duel. An officer can link items to scoring actions in Event guides.':
+    'Chưa xác nhận đơn vị vật phẩm cho trận này. Sĩ quan có thể liên kết vật phẩm với hành động ghi điểm trong hướng dẫn sự kiện.',
+  'Current Duel score': 'Điểm đấu hiện tại',
+  'Target Duel score': 'Điểm đấu mục tiêu',
+  'Only confirmed item units count. Enter your in-game points per action to include bonuses.':
+    'Chỉ tính đơn vị vật phẩm đã xác nhận. Nhập số điểm mỗi hành động hiển thị trong game để tính cả thưởng.',
+  'Set aside a reserve for each item. For equal scores, choose one item to save first.':
+    'Đặt số lượng dự trữ cho từng vật phẩm. Nếu bằng điểm, chọn một vật phẩm để ưu tiên tiết kiệm.',
+  'Use whole amounts and positive points per action.':
+    'Nhập số lượng nguyên không âm và điểm nguyên dương cho mỗi hành động.',
+  'Too many combinations or points. Reduce the target or available stock.':
+    'Quá nhiều tổ hợp hoặc điểm. Hãy giảm mục tiêu hoặc lượng có thể dùng.',
+  'Enter a target score to see what to use.': 'Nhập điểm mục tiêu để xem cần dùng gì.',
+  'Target reached. No items needed.': 'Đã đạt mục tiêu. Không cần dùng vật phẩm.',
+  'At most {score} points. Still short by {gap}.': 'Tối đa {score} điểm. Còn thiếu {gap} điểm.',
+  'Projected score {score}': 'Dự kiến {score} điểm · Vừa đủ mục tiêu',
+  'Projected score {score} · {extra} over target':
+    'Dự kiến {score} điểm · Vượt mục tiêu {extra} điểm',
+  '[vs] Save first': 'Ưu tiên tiết kiệm',
+  'Keep for later': 'Để dành',
+  'Points per {count}': 'Điểm mỗi {count} đơn vị',
+  'Reserve exceeds stock. None available.':
+    'Số lượng để dành vượt quá lượng hiện có. Không thể sử dụng.',
+  '{count} left': 'Còn lại {count}',
   Alliance: 'Liên minh',
   'Alliance Ranking': 'Xếp hạng liên minh',
   'Alliance events': 'Sự kiện liên minh',

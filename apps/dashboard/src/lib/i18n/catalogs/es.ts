@@ -7,6 +7,32 @@ export const es: Catalog = {
   Activity: 'Actividad',
   'Admin menu': 'Menú de admin',
   Alarms: 'Alarmas',
+  'VS resource optimizer': 'Optimizador de recursos VS',
+  'No confirmed item units for this Duel. An officer can link items to scoring actions in Event guides.':
+    'No hay unidades confirmadas para este duelo. Un oficial puede vincular objetos con acciones que dan puntos en las guías de eventos.',
+  'Current Duel score': 'Puntuación actual del duelo',
+  'Target Duel score': 'Puntuación objetivo del duelo',
+  'Only confirmed item units count. Enter your in-game points per action to include bonuses.':
+    'Solo cuentan las unidades confirmadas. Para incluir las bonificaciones, indica los puntos por acción que ves en el juego.',
+  'Set aside a reserve for each item. For equal scores, choose one item to save first.':
+    'Reserva una cantidad de cada objeto. En caso de empate, elige qué objeto quieres ahorrar primero.',
+  'Use whole amounts and positive points per action.':
+    'Usa cantidades enteras y puntos enteros positivos por acción.',
+  'Too many combinations or points. Reduce the target or available stock.':
+    'Hay demasiadas combinaciones o puntos. Reduce la meta o las existencias disponibles.',
+  'Enter a target score to see what to use.':
+    'Introduce una puntuación objetivo para ver qué usar.',
+  'Target reached. No items needed.': 'Meta alcanzada. No hacen falta objetos.',
+  'At most {score} points. Still short by {gap}.': 'Máximo de {score} puntos. Aún faltan {gap}.',
+  'Projected score {score}': 'Puntuación prevista {score} · Meta exacta',
+  'Projected score {score} · {extra} over target':
+    'Puntuación prevista {score} · {extra} sobre la meta',
+  '[vs] Save first': 'Ahorrar primero',
+  'Keep for later': 'Reservar',
+  'Points per {count}': 'Puntos por {count} unidades',
+  'Reserve exceeds stock. None available.':
+    'La reserva supera las existencias. No hay unidades disponibles.',
+  '{count} left': 'Quedan {count}',
   Alliance: 'Alianza',
   'Alliance Ranking': 'Ranking de alianzas',
   'Alliance events': 'Eventos de alianza',

@@ -3381,8 +3381,36 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
           min_day_score: 10000,
           min_week_score: 100000,
         },
+        // A synthetic Friday for testing two upgrade planner materials.
+        {
+          activity_id: '70005',
+          event_id: 'duel-test',
+          day: 5,
+          name: 'Holistic Growth',
+          name_ko: null,
+          min_day_score: 1800,
+          min_week_score: null,
+        },
       ],
       scores: [
+        {
+          activity_id: '70005',
+          event_id: 'duel-test',
+          score_id: 'alloy-test',
+          action: 'Consume {0} Titanium Alloy',
+          per_value: 1,
+          points: 100,
+          sort_order: 0,
+        },
+        {
+          activity_id: '70005',
+          event_id: 'duel-test',
+          score_id: 'blueprint-test',
+          action: 'Use {0} Design Blueprint',
+          per_value: 1,
+          points: 400,
+          sort_order: 1,
+        },
         {
           activity_id: '100004',
           event_id: '10000401',
@@ -3446,6 +3474,40 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
           event_id: (day + slot) % 2 === 0 ? '10000401' : '10000402',
         })),
       ),
+    },
+  ],
+  // Officer mappings and catalogue names for the VS optimizer. Tuesday's
+  // recruits score for both events in slot 2. Friday uses synthetic rates.
+  [
+    ['event-guides', 'score-items'],
+    new Map([
+      ['alloy-test', { item_ref: { kind: 'item', id: '200040' }, per: 1 }],
+      ['blueprint-test', { item_ref: { kind: 'item', id: '200041' }, per: 1 }],
+      ['f', { item_ref: { kind: 'item', id: '230100' }, per: 1 }],
+      ['c', { item_ref: { kind: 'item', id: '230100' }, per: 1 }],
+    ]),
+  ],
+  [
+    ['event-guides', 'catalogue', 'item:200040,item:200041'],
+    {
+      catalogue: {
+        names: new Map([
+          ['item:200040', 'Titanium Alloy'],
+          ['item:200041', 'Design Blueprint'],
+        ]),
+        icons: new Map(),
+      },
+      iconSrc: new Map(),
+    },
+  ],
+  [
+    ['event-guides', 'catalogue', 'item:230100'],
+    {
+      catalogue: {
+        names: new Map([['item:230100', 'Prime Recruitment Ticket']]),
+        icons: new Map(),
+      },
+      iconSrc: new Map(),
     },
   ],
   [['alarms', 'war-times'], []],

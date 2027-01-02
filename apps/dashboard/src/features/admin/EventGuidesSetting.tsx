@@ -163,8 +163,8 @@ export function EventGuidesSetting() {
                 await deleteSection(sectionId);
                 await refresh();
               }}
-              onSaveScoreItem={async (scoreId, ref) => {
-                await saveScoreItem(scoreId, ref);
+              onSaveScoreItem={async (scoreId, ref, per) => {
+                await saveScoreItem(scoreId, ref, per);
                 await refresh();
               }}
               onSaveSection={async (input) => {

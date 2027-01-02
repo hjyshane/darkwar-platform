@@ -1,4 +1,5 @@
 import { StatTile } from '../../components/StatTile';
+import { useNow } from '../../components/shell/useShellNav';
 import { Tabs } from '../../components/ui/Tabs';
 import { useIsCommunity } from '../../lib/communityAccess';
 import { rich, useLanguage, useT } from '../../lib/i18n';
@@ -14,6 +15,7 @@ import { humanUntil } from '../../lib/shellNav';
 import { SERVER_ZONE, browserZone, zoneLabel, zonedDayKey, zonedTime } from '../../lib/timezone';
 import { replaceHash } from '../../lib/useHash';
 import { serverWhen } from '../calendar/data';
+import { VsForToday } from './VsOptimizer';
 import { type CapturedTime, type EventGuide, useCapturedTimes, useEventGuide } from './data';
 import { localHint, runningNow, slotLocalHint, timeState } from './extras';
 import {
@@ -283,7 +285,7 @@ function ScoreList({
 function Now({ guide, rows }: { guide: EventGuide; rows: readonly CapturedTime[] }) {
   const t = useT();
   const { language } = useLanguage();
-  const now = new Date();
+  const now = useNow(15_000);
   const zone = browserZone();
   const here = serverNow(now);
   const grid = weekGrid(guide.calendar, SURVIVAL);
@@ -353,6 +355,7 @@ function Now({ guide, rows }: { guide: EventGuide; rows: readonly CapturedTime[]
               <strong>{duelToday.name ?? duelToday.event_id}</strong>
             </p>
             <ScoreList activity={DUEL} eventId={duelToday.event_id} guide={guide} />
+            <VsForToday key={todayKey} duel={duelToday} guide={guide} prepId={eventId} />
           </>
         )}
       </section>

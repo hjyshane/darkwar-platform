@@ -62,17 +62,33 @@ describe('a client section', () => {
     expect(screen.queryByRole('button', { name: 'Save section' })).toBeNull();
   });
 
-  it('choosing an item for a row maps that score id', async () => {
+  it('choosing an item maps that score id and its imported payment unit', async () => {
     const search = vi
       .fn()
       .mockResolvedValue([{ ref: { kind: 'item', id: '253042' }, name: 'Orange Hero Shard' }]);
-    const { props } = view([client], { search });
+    const { props } = view(
+      [
+        {
+          ...client,
+          payload: {
+            day: 1,
+            theme: null,
+            rows: [{ score_id: '1000020101', action: 'Use 10 shards', points: 300, per: 10 }],
+          },
+        },
+      ],
+      { search },
+    );
     fireEvent.change(screen.getByLabelText('Find an item'), { target: { value: 'shard' } });
     fireEvent.click(await screen.findByRole('button', { name: /Orange Hero Shard/ }));
-    expect(props.onSaveScoreItem).toHaveBeenCalledWith('1000020101', {
-      kind: 'item',
-      id: '253042',
-    });
+    expect(props.onSaveScoreItem).toHaveBeenCalledWith(
+      '1000020101',
+      {
+        kind: 'item',
+        id: '253042',
+      },
+      10,
+    );
   });
 
   it('clearing a mapped row removes the mapping', () => {

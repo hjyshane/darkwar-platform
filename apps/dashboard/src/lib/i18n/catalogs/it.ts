@@ -7,6 +7,32 @@ export const it: Catalog = {
   Activity: 'Attività',
   'Admin menu': 'Menu admin',
   Alarms: 'Allarmi',
+  'VS resource optimizer': 'Ottimizzatore risorse VS',
+  'No confirmed item units for this Duel. An officer can link items to scoring actions in Event guides.':
+    'Nessuna unità confermata per questo duello. Un ufficiale può collegare gli oggetti alle azioni nelle guide degli eventi.',
+  'Current Duel score': 'Punteggio attuale del duello',
+  'Target Duel score': 'Punteggio obiettivo del duello',
+  'Only confirmed item units count. Enter your in-game points per action to include bonuses.':
+    'Contano solo le unità confermate. Per includere i bonus, inserisci i punti per azione mostrati nel gioco.',
+  'Set aside a reserve for each item. For equal scores, choose one item to save first.':
+    'Metti da parte una quantità per ogni oggetto. A parità di punteggio, scegli un oggetto da risparmiare per primo.',
+  'Use whole amounts and positive points per action.':
+    'Usa quantità intere e punti interi positivi per azione.',
+  'Too many combinations or points. Reduce the target or available stock.':
+    'Troppe combinazioni o troppi punti. Riduci l’obiettivo o le scorte disponibili.',
+  'Enter a target score to see what to use.':
+    'Inserisci il punteggio obiettivo per vedere cosa usare.',
+  'Target reached. No items needed.': 'Obiettivo raggiunto. Non servono oggetti.',
+  'At most {score} points. Still short by {gap}.':
+    'Al massimo {score} punti. Ne mancano ancora {gap}.',
+  'Projected score {score}': 'Punteggio previsto {score} · Obiettivo esatto',
+  'Projected score {score} · {extra} over target':
+    'Punteggio previsto {score} · {extra} oltre l’obiettivo',
+  '[vs] Save first': 'Risparmia per primo',
+  'Keep for later': 'Da tenere da parte',
+  'Points per {count}': 'Punti per {count} unità',
+  'Reserve exceeds stock. None available.': 'La riserva supera le scorte. Nessuna disponibilità.',
+  '{count} left': 'Rimangono {count}',
   Alliance: 'Alleanza',
   'Alliance Ranking': 'Classifica alleanze',
   'Alliance events': 'Eventi alleanza',
