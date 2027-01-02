@@ -282,6 +282,17 @@ export interface ExpCard {
   amount: number;
 }
 
+/** Quote a single card size both for the entire upgrade and for its
+ * remaining EXP. Missing or invalid catalogue values must not imply zero. */
+export function chipCards(exp: number, cards: ReadonlyArray<ExpCard>) {
+  const card = cards
+    .filter((c) => Number.isSafeInteger(c.amount) && c.amount > 0)
+    .sort((a, b) => b.amount - a.amount)[0];
+  if (!card) return null;
+  const count = Math.ceil(exp / card.amount);
+  return { card, count, surplus: count * card.amount - exp };
+}
+
 /** Facts the totals imply, one line each, for under the totals. */
 export function notesFor(
   state: CalculatorState,
@@ -296,13 +307,10 @@ export function notesFor(
       .filter((m) => m.type === 'counter' && m.id.startsWith(CHIP_DUPLICATE_PREFIX))
       .reduce((sum, m) => sum + m.amount, 0);
     if (exp > 0) {
-      // The largest card that has a value: the conversion is data, so a
-      // catalogue without card values states the EXP and converts nothing.
-      const card = [...cards].filter((c) => c.amount > 0).sort((a, b) => b.amount - a.amount)[0];
-      if (!card) notes.push(t('{amount} star-up EXP', { amount: short(exp) }));
+      const estimate = chipCards(exp, cards);
+      if (!estimate) notes.push(t('{amount} star-up EXP', { amount: short(exp) }));
       else {
-        const count = Math.ceil(exp / card.amount);
-        const surplus = count * card.amount - exp;
+        const { card, count, surplus } = estimate;
         notes.push(
           t('{amount} EXP · minimum {cards} × {card} ({each} each)', {
             amount: exact(exp),

@@ -284,6 +284,52 @@ describe('CalculatorPage', () => {
     expect(screen.getByText('60,000 EXP · minimum 1 × Big card (60,000 each)')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Star-up EXP · Have'), { target: { value: '55K' } });
     expect(screen.getByText('5,000')).toBeTruthy();
+    expect(screen.getByText('Additional cards needed · 1')).toBeTruthy();
+    expect(screen.getByText(/55,000 extra EXP/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Star-up EXP · Have'), { target: { value: '60K' } });
+    expect(screen.getByText('Additional cards needed · 0')).toBeTruthy();
+    expect(screen.queryByText(/55,000 extra EXP/)).toBeNull();
+    fireEvent.change(screen.getByLabelText('Star-up EXP · Have'), { target: { value: 'bad' } });
+    expect(screen.queryByText(/Additional cards needed/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear stock' }));
+    expect(screen.queryByText(/Additional cards needed/)).toBeNull();
+    expect(screen.getByText('Full cost')).toBeTruthy();
+  });
+
+  it('keeps duplicate shortages separate from the remaining card count', async () => {
+    const item = step('chip', '4', 1);
+    mocks.loadSteps.mockResolvedValueOnce({
+      steps: [
+        {
+          ...item,
+          step: {
+            ...item.step,
+            costs: [
+              { type: 'counter', id: 'chip_exp', amount: 749625000 },
+              { type: 'counter', id: 'chip_duplicate:4', amount: 275 },
+            ],
+          },
+        },
+      ],
+      gaps: [],
+    });
+    open('#/calculator?kind=chip&subject=4&to=1');
+    await screen.findByRole('table');
+    fireEvent.change(screen.getByLabelText('Star-up EXP · Have'), {
+      target: { value: '749600000' },
+    });
+    expect(await screen.findByText('Additional cards needed · 1')).toBeTruthy();
+    expect(screen.getByText(/35,000 extra EXP/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Purple chip duplicates · Have'), {
+      target: { value: '275' },
+    });
+    expect(screen.getAllByText(/Additional cards needed/)).toHaveLength(1);
+    expect(screen.getByText('Covered 1 / 2')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Star-up EXP · Have'), {
+      target: { value: '749625000' },
+    });
+    expect(screen.getByText('Additional cards needed · 0')).toBeTruthy();
+    expect(screen.getByText('Covered 2 / 2')).toBeTruthy();
   });
 
   it('offers the link and nothing that sends the range to the archived planner', async () => {

@@ -1297,6 +1297,20 @@ tbody tr:hover {
 
 /* Event detail: ‹ day › and the day's tally. The arrows stay square so the
  * day between them does not jump as the dates change width. */
+.bgb-map-state,
+.event-member-context {
+  background: var(--bg-raised);
+  border-left: 3px solid var(--accent);
+  padding: var(--space-2) var(--space-3);
+  margin-block: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.event-detail tbody tr[data-selected-member] > * {
+  background: var(--accent-wash);
+}
+.event-detail tbody tr[data-selected-member] > th {
+  box-shadow: inset 3px 0 var(--accent);
+}
 .event-detail-pick button {
   min-width: 2.25rem;
 }

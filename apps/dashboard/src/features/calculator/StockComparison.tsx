@@ -3,6 +3,8 @@ import { readAmount } from '../../lib/gameAmount';
 import { GameIcon } from '../../lib/gameIcons';
 import { useT } from '../../lib/i18n';
 import { exact } from '../planner/format';
+import { CHIP_EXP } from './chips';
+import { type ExpCard, chipCards, materialKey } from './model';
 
 export interface StockProps {
   stock: ReadonlyMap<string, string>;
@@ -21,11 +23,12 @@ interface MaterialLine {
 export function StockComparison({
   lines,
   chip,
+  expCards,
   stock,
   stockKey,
   onStock,
   onClearStock,
-}: StockProps & { lines: MaterialLine[]; chip: boolean }) {
+}: StockProps & { lines: MaterialLine[]; chip: boolean; expCards: readonly ExpCard[] }) {
   const t = useT();
   const id = useId();
   const rows = lines.map((line) => {
@@ -58,6 +61,12 @@ export function StockComparison({
       <div className="calc-materials">
         {rows.map((row) => {
           const inputId = id + row.id;
+          const extra =
+            chip &&
+            row.id === materialKey({ type: 'counter', id: CHIP_EXP }) &&
+            row.shortfall !== null
+              ? chipCards(row.shortfall, expCards)
+              : null;
           return (
             <div className="calc-material" key={row.key}>
               <div className="calc-material-name">
@@ -91,6 +100,20 @@ export function StockComparison({
                   </strong>
                 </div>
               </div>
+              {extra && (
+                <output className="calc-extra-cards" htmlFor={inputId} aria-atomic="true">
+                  <strong className={extra.count === 0 ? 'calc-covered' : undefined}>
+                    {t('Additional cards needed · {count}', { count: exact(extra.count) })}
+                  </strong>
+                  {extra.count > 0 && (
+                    <span>
+                      {extra.card.name} · {exact(extra.card.amount)} EXP
+                      {extra.surplus > 0 &&
+                        ` · ${t('{amount} extra EXP', { amount: exact(extra.surplus) })}`}
+                    </span>
+                  )}
+                </output>
+              )}
               {row.have !== null && (
                 <div className="calc-meter">
                   <progress

@@ -452,7 +452,7 @@ export const tr: Catalog = {
     'Henüz değeri olmayan içerikler: oran bunları hariç tutar',
   'Copied {text}': 'Kopyalandı: {text}',
   'Copy coordinate': 'Koordinatı kopyala',
-  'Copy for chat': 'Sohbet için kopyala',
+
   'Copy it from the address bar': 'Adres çubuğundan kopyala',
   'Copy link': 'Bağlantıyı kopyala',
   'Copy the list': 'Listeyi kopyala',
@@ -506,7 +506,7 @@ export const tr: Catalog = {
   'Could not load treasure spots: {message}': 'Hazine noktaları yüklenemedi: {message}',
   'Could not load trucks: {message}': 'Kamyonlar yüklenemedi: {message}',
   'Could not load values: {message}': 'Değerler yüklenemedi: {message}',
-  'Could not load {name}: {error}': 'Yüklenemedi ({name}): {error}',
+
   'Could not load: {message}': 'Yüklenemedi: {message}',
   'Could not save: {error}': 'Kaydedilemedi: {error}',
   'Could not save: {message}': 'Kaydedilemedi: {message}',
@@ -948,6 +948,22 @@ export const tr: Catalog = {
   'Mark as held': 'Yapıldı olarak işaretle',
   'Marked as held.': 'Yapıldı olarak işaretlendi.',
   Material: 'Malzeme',
+  'Resource timeline': 'Kaynak takvimi',
+  'All goals': 'Tüm hedefler',
+  'Material dates assume one day of income at each server reset. Leave income blank to see just the shortfall.':
+    'Malzeme tarihlerinde her günlük sunucu sıfırlamasında bir günlük gelir eklenir. Sadece eksiği görmek için geliri boş bırakın.',
+  'In priority order': 'Öncelik sırasıyla',
+  'On its own': 'Tek başına',
+  'Waiting on': 'Beklenen malzeme',
+  'Daily income': 'Günlük net gelir',
+  'Save plan keeps the order and daily income. Chip counts entered here last for this visit.':
+    'Plan kaydedildiğinde sıra ve günlük gelir saklanır. Buraya girilen çip değerleri yalnızca bu ziyaret için geçerlidir.',
+  'Plan VS spending after reserving these materials': 'Bu malzemeleri ayırıp VS harcamasını planla',
+  'Check missing prices and discounts before estimating dates.':
+    'Tarih tahmini için eksik maliyetleri ve indirimleri kontrol edin.',
+  'Estimated finish': 'Tahmini bitiş',
+  'One queue, no speedups. Each goal starts with all its materials ready. Finish times use the server clock.':
+    'Tek sıra, hızlandırma yok. Her hedef tüm malzemeleri hazır olunca başlar. Bitişler sunucu saatine göredir.',
   'Material planner': 'Malzeme planlayıcı',
   Mean: 'Ortalama',
   'Mean level': 'Ortalama seviye',
@@ -3021,7 +3037,7 @@ export const tr: Catalog = {
   '{present} took part · {absent} not there · {unknown} not known':
     '{present} katıldı · {absent} yok · {unknown} bilinmiyor',
   'Show every member on this day': 'Bu gündeki tüm üyeleri göster',
-  'This event could not be loaded.': 'Bu etkinlik yüklenemedi.',
+
   'Nothing recorded for this event in the range.': 'Bu aralıkta bu etkinlik için kayıt yok.',
   // The siege simulator (0385).
   '4 (monthly pass)': '4 (aylık kart)',
@@ -5021,4 +5037,41 @@ export const tr: Catalog = {
   'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
     'Model eksik koordinatlarda mesafeyi sıfır kabul eder. Bu karşılaştırmada ilgili birlikler o dalgalarda üslerinde kalır.',
   'Changes since the saved plan': 'Kayıtlı plandan sonraki değişiklikler',
+  'Incomplete attendance data. Reload before exporting.':
+    'Katılım verileri eksik. Dışa aktarmadan önce yeniden yükleyin.',
+  'Hidden by the current filters.': 'Geçerli filtreler bu üyeyi gizliyor.',
+  'Show member': 'Üyeyi göster',
+  'Members see the live plan v{version}.': 'Üyeler yayımlanan v{version} planını görüyor.',
+  'Copy live plan v{version}': 'Yayımlanan v{version} planını kopyala',
+  'Copy draft': 'Taslağı kopyala',
+  'Reset current inputs': 'Mevcut girişleri sıfırla',
+  'Reset current inputs? Your saved copy will stay.':
+    'Mevcut girişler sıfırlansın mı? Kayıtlı kopya korunacak.',
+  'Delete the saved copy on this device? Current inputs will stay.':
+    'Bu cihazdaki kayıtlı kopya silinsin mi? Mevcut girişler korunacak.',
+  'Best at {time} · {chance}': '{time} sonunda en yüksek · {chance}',
+  'Hammer results exclude the building reserve.': 'Çekiç sonuçları inşaat rezervini içermez.',
+  'Earliest 90% hammer readiness · {time} · {strategies}':
+    'Çekiçleri toplama olasılığının %90’a en erken ulaştığı an · {time} · {strategies}',
+  'No strategy reaches the hammer goal in 90% of runs within 104 resets.':
+    'Hiçbir strateji 104 sıfırlama içinde simülasyonların %90’ında çekiç hedefine ulaşmıyor.',
+  'Show summary': 'Özeti göster',
+  'Show all columns': 'Tüm sütunları göster',
+  'Include travel warnings': 'Yolculuk uyarılarını ekle',
+  'Additional cards needed · {count}': 'Gereken ek kart · {count}',
+  'Choose a target below or open a saved plan.': 'Aşağıdan bir hedef seç veya kayıtlı bir plan aç.',
+  'All materials ready': 'Tüm malzemeler hazır',
+  'Last goal complete': 'Son hedef tamamlandı',
+  'Compared with previous order': 'Önceki sıraya göre',
+  'Plan short by {amount} {item} · First affected goal – {goal}':
+    'Plan için {amount} × {item} eksik · İlk etkilenen hedef – {goal}',
+  'Only items in your goals are filled in. Enter other amounts below.':
+    'Yalnızca hedeflerindeki malzemeler otomatik doldurulur. Diğer miktarları aşağıya gir.',
+  'Based on entered stock · {count} of {total} items':
+    'Girilen stok · {total} öğeden {count} tanesi',
+  'From plan': 'Plandan',
+  'Not entered': 'Girilmedi',
+  'Short by {points} points': '{points} puan eksik',
+  'Preview anyway': 'Yine de önizle',
+  'Restore plan reserve · {count}': 'Plan rezervini geri yükle · {count}',
 };

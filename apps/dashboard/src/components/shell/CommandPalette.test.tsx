@@ -105,6 +105,56 @@ describe('calculator shortcuts in Ctrl K', () => {
   });
 });
 
+describe('planning tools in screen search', () => {
+  it.each([
+    ['VS', '#/event-guide', '#/event-guide?vs=1'],
+    ['결투', '#/event-guide', '#/event-guide?vs=1'],
+    ['VS 자원 최적화', '#/event-guide', '#/event-guide?vs=1'],
+    ['자원 플래너', '#/planner', '#/planner?timeline=1'],
+    ['자원 준비 일정', '#/planner', '#/planner?timeline=1'],
+    ['단조', '#/calculator/t11', '#/calculator/t11'],
+  ])(
+    'only offers %s for the visible parent and consumes Enter once',
+    (query, parent, destination) => {
+      const item: NavItem = {
+        label: 'Tools',
+        icon: 'calculator',
+        current: false,
+        href: parent,
+        key: parent,
+      };
+      const onClose = vi.fn();
+      const panel = (hidden: boolean) => (
+        <CommandPalette items={[{ ...item, hidden }]} onClose={onClose} open />
+      );
+      const { rerender } = render(panel(true), { wrapper });
+      const box = screen.getByRole('textbox');
+      fireEvent.change(box, { target: { value: query } });
+      expect(screen.queryByRole('link')).toBeNull();
+      rerender(panel(false));
+      expect(screen.getByRole('link').getAttribute('href')).toBe(destination);
+      expect(fireEvent.keyDown(box, { key: 'Enter', isComposing: true })).toBe(true);
+      expect(onClose).not.toHaveBeenCalled();
+      expect(fireEvent.keyDown(box, { key: 'Enter' })).toBe(false);
+      expect(window.location.hash).toBe(destination);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('keeps the keyboard selection in view while typing stays in the input', () => {
+    const { box } = open(false);
+    const links = screen.getAllByRole('link');
+    const reveal = vi.fn();
+    for (const link of links) link.scrollIntoView = reveal;
+    fireEvent.keyDown(box, { key: 'ArrowDown' });
+    expect(reveal).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+    expect(links[1]?.getAttribute('aria-current')).toBe('true');
+    fireEvent.keyDown(box, { key: 'ArrowUp' });
+    expect(reveal).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).toBe(box);
+  });
+});
+
 describe('Ctrl K for a community account', () => {
   it('says screens, finds screens, and never asks for people', async () => {
     const { box } = open(false);

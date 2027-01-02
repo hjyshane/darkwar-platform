@@ -9,7 +9,7 @@ import { MemberFilterBar } from '../../components/MemberFilterBar';
 import { SortableTh } from '../../components/SortableTh';
 import { Select } from '../../components/ui/Select';
 import { useT } from '../../lib/i18n';
-import { exportName, rankLabel } from '../../lib/memberFilter';
+import { NO_MEMBER_FILTER, exportName, rankLabel } from '../../lib/memberFilter';
 import { type SortState, nextSort } from '../../lib/tableControls';
 import { useMemberFilter } from '../../lib/useMemberFilter';
 import {
@@ -45,6 +45,8 @@ export interface EventDetailProps {
   picker?: ReactNode;
   /** Said instead of the table when there is no day to show. */
   empty?: string;
+  /** The member whose tally opened the panel, even if a previous filter hides them. */
+  playerId?: string;
 }
 
 function ResultCell({ attended }: { attended: boolean | null }) {
@@ -75,6 +77,7 @@ export function EventDetail({
   id,
   picker,
   empty,
+  playerId,
 }: EventDetailProps) {
   const t = useT();
   const chosen = day !== null && days.includes(day) ? day : (days.at(-1) ?? null);
@@ -108,6 +111,8 @@ export function EventDetail({
     members.levelOf,
   );
   const totals = detailTotals(shown);
+  const pickedMember = rows.find((row) => row.player_id === playerId);
+  const hiddenByFilter = pickedMember !== undefined && !shown.includes(pickedMember);
 
   if (chosen === null) {
     if (picker === undefined) return null;
@@ -171,6 +176,41 @@ export function EventDetail({
           )}
         </output>
       </div>
+      {pickedMember && (
+        <div className="toolbar event-member-context">
+          <strong>{pickedMember.name}</strong>
+          {hiddenByFilter ? (
+            <>
+              <span>{t('Hidden by the current filters.')}</span>
+              <button type="button" onClick={() => members.bar.onChange(NO_MEMBER_FILTER)}>
+                {t('Clear filters')}
+              </button>
+            </>
+          ) : (
+            <>
+              <span>
+                {pickedMember.attended === null
+                  ? t('Not known')
+                  : pickedMember.attended
+                    ? t('Took part')
+                    : t('Not there')}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const row = document
+                    .getElementById(id)
+                    ?.querySelector<HTMLElement>('[data-selected-member]');
+                  row?.focus({ preventScroll: true });
+                  row?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+                }}
+              >
+                {t('Show member')}
+              </button>
+            </>
+          )}
+        </div>
+      )}
       <MemberFilterBar {...members.bar}>
         <ExportButton
           columns={eventDetailCsv(hasScore, hasDamage, members.levelOf)}
@@ -211,7 +251,11 @@ export function EventDetail({
             {shown.map((row) => {
               const level = members.levelOf(row.player_id);
               return (
-                <tr key={row.player_id}>
+                <tr
+                  key={row.player_id}
+                  data-selected-member={row.player_id === playerId ? '' : undefined}
+                  tabIndex={row.player_id === playerId ? -1 : undefined}
+                >
                   <th className="label" scope="row">
                     {row.name}
                   </th>

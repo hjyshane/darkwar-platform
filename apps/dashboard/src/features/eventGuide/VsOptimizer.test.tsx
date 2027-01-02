@@ -1,5 +1,6 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { replaceHash } from '../../lib/useHash';
 import type { EventGuide } from './data';
 import { DUEL, SURVIVAL, type ScoreSource } from './guide';
 import { scoreItemMapFrom } from './scoreItems';
@@ -68,6 +69,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  window.history.replaceState(null, '', '#/');
   vi.useRealTimers();
 });
 
@@ -104,6 +106,46 @@ describe('VS optimizer in Game guide and Planner', () => {
     expect(a.getByLabelText('Have').getAttribute('aria-invalid')).toBe('true');
     expect(screen.getByText(/Use whole amounts/)).toBeTruthy();
     expect(a.queryByText('Use 2')).toBeNull();
+  });
+
+  it('opens and focuses the optimizer when the palette jumps from the same page', () => {
+    window.history.replaceState(null, '', '#/event-guide');
+    render(<VsOptimizer guide={guide} />);
+    act(() => replaceHash('#/event-guide?vs=1'));
+    const toggle = screen.getByRole('button', { name: 'VS resource optimizer' });
+    expect(document.activeElement).toBe(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    change(screen.getByLabelText('Target Duel score'), '1234');
+    fireEvent.click(toggle);
+    expect(window.location.hash).toBe('#/event-guide');
+    act(() => replaceHash('#/event-guide?vs=1'));
+    expect((screen.getByLabelText('Target Duel score') as HTMLInputElement).value).toBe('1234');
+  });
+
+  it('keeps a cleared plan reserve and requires an informed preview of an explicit override', () => {
+    const linked = new Map([['item:1', { owned: 20, reserve: 10 }]]);
+    render(<VsOptimizer guide={guide} stock={linked} goalFor={() => 'Field Rations'} />);
+    const alloy = material('Alloy');
+    const keep = alloy.getByLabelText('Keep for later') as HTMLInputElement;
+    expect(screen.getByText('Based on entered stock · 1 of 2 items')).toBeTruthy();
+    expect(material('Plans').getByText('Not entered')).toBeTruthy();
+    change(keep, '');
+    expect(screen.getByText('At most 1,000 points. Still short by 800.')).toBeTruthy();
+    expect(alloy.queryByText('Use 18')).toBeNull();
+    fireEvent.blur(keep);
+    expect(keep.value).toBe('10');
+    change(keep, '0');
+    expect(screen.getByRole('alert').textContent).toContain('8 Alloy');
+    expect(screen.getByRole('alert').textContent).toContain('Field Rations');
+    expect(alloy.queryByText('Use 18')).toBeNull();
+    fireEvent.click(alloy.getByRole('button', { name: 'Preview anyway' }));
+    expect(alloy.getByText('Use 18')).toBeTruthy();
+    expect(material('Plans').queryByText('Use 0')).toBeNull();
+    change(screen.getByLabelText('Target Duel score'), '1700');
+    expect(alloy.queryByText('Use 17')).toBeNull();
+    fireEvent.click(alloy.getByRole('button', { name: 'Restore plan reserve · 10' }));
+    expect(keep.value).toBe('10');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('uses plan stock once, refreshes reserves and drops stale slot points', () => {

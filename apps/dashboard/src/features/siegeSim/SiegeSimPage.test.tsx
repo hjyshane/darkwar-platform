@@ -702,6 +702,10 @@ describe('the siege simulator', () => {
     await screen.findByText('Predicted alliance score');
     expect(screen.getByText(/Score with known routes only/)).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Notice' }));
+    const notice = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Notice' });
+    expect(notice.value).toMatch(/Rosa team.*\n {2}⚠ Travel time unknown \(21–25\)/);
+    fireEvent.click(screen.getByLabelText('Include travel warnings'));
+    expect(notice.value).not.toContain('Travel time unknown');
     fireEvent.click(screen.getByText(/Routes missing coordinates \(1\)/));
     fireEvent.click(
       screen.getByRole('button', { name: /Strong · Rosa team · Travel time unknown/ }),
@@ -712,6 +716,11 @@ describe('the siege simulator', () => {
     expect(target.value).toBe('c');
     expect(document.activeElement).toBe(target);
     expect(screen.getByText('Travel time unknown')).toBeTruthy();
+    expect(target.closest('td')?.textContent).toContain('Waves 21–25');
+    fireEvent.change(target, { target: { value: 'b' } });
+    expect(
+      screen.getByRole<HTMLSelectElement>('combobox', { name: 'Rosa team in waves 1–20' }).value,
+    ).toBe('');
   });
 
   it('includes cancellations in a changes-only notice and recovers from denied clipboard access', async () => {
@@ -763,6 +772,10 @@ describe('the siege simulator', () => {
     openRow('Strong');
     expect(screen.getByText(/s walk: arrives \d+ s into wave 21/)).toBeTruthy();
     expect(screen.getByText(/^\d+ s walk$/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Notice' }));
+    const notice = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Notice' });
+    expect(notice.value).toMatch(/Rosa team.*\n {2}⚠ Wave 21 \+\d+ s/);
+    expect(notice.value.match(/⚠/g)).toHaveLength(1);
   });
 
   it('loads a refit of the model and saves it with the members', async () => {

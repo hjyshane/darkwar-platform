@@ -471,6 +471,7 @@ export function CalculatorPage() {
               </div>
               <CalculatorResult
                 base={base}
+                expCards={cards.data ?? []}
                 complete={gap === undefined}
                 stock={stock}
                 stockKey={stockKey}

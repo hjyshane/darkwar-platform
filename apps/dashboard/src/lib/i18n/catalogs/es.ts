@@ -456,7 +456,7 @@ export const es: Catalog = {
     'Contenidos aún sin valor: el ratio los deja fuera',
   'Copied {text}': 'Copiado {text}',
   'Copy coordinate': 'Copiar coordenada',
-  'Copy for chat': 'Copiar para el chat',
+
   'Copy it from the address bar': 'Cópialo de la barra de direcciones',
   'Copy link': 'Copiar enlace',
   'Copy the list': 'Copiar la lista',
@@ -511,7 +511,7 @@ export const es: Catalog = {
     'No se pudieron cargar los puntos de tesoro: {message}',
   'Could not load trucks: {message}': 'No se pudieron cargar los camiones: {message}',
   'Could not load values: {message}': 'No se pudieron cargar los valores: {message}',
-  'Could not load {name}: {error}': 'No se pudo cargar {name}: {error}',
+
   'Could not load: {message}': 'No se pudo cargar: {message}',
   'Could not save: {error}': 'No se pudo guardar: {error}',
   'Could not save: {message}': 'No se pudo guardar: {message}',
@@ -957,6 +957,23 @@ export const es: Catalog = {
   'Mark as held': 'Marcar como celebrado',
   'Marked as held.': 'Marcado como celebrado.',
   Material: 'Material',
+  'Resource timeline': 'Calendario de recursos',
+  'All goals': 'Todos los objetivos',
+  'Material dates assume one day of income at each server reset. Leave income blank to see just the shortfall.':
+    'Las fechas de los materiales incluyen un día de ingresos por reinicio diario. Deja los ingresos en blanco para ver solo lo que falta.',
+  'In priority order': 'Por prioridad',
+  'On its own': 'Por separado',
+  'Waiting on': 'Pendiente de',
+  'Daily income': 'Ingreso neto diario',
+  'Save plan keeps the order and daily income. Chip counts entered here last for this visit.':
+    'El plan guarda el orden y los ingresos diarios. Los valores de chips introducidos aquí solo duran esta visita.',
+  'Plan VS spending after reserving these materials':
+    'Planifica el gasto en VS tras reservar estos materiales',
+  'Check missing prices and discounts before estimating dates.':
+    'Revisa los costes que faltan y los descuentos antes de calcular fechas.',
+  'Estimated finish': 'Fin estimado',
+  'One queue, no speedups. Each goal starts with all its materials ready. Finish times use the server clock.':
+    'Una cola sin aceleraciones. Cada objetivo comienza al reunir todos sus materiales. Fin en hora del servidor.',
   'Material planner': 'Planificador de materiales',
   Mean: 'Media',
   'Mean level': 'Nivel medio',
@@ -3040,7 +3057,7 @@ export const es: Catalog = {
   '{present} took part · {absent} not there · {unknown} not known':
     '{present} participaron · {absent} no estaban · {unknown} desconocidos',
   'Show every member on this day': 'Ver a todos los miembros ese día',
-  'This event could not be loaded.': 'No se pudo cargar este evento.',
+
   'Nothing recorded for this event in the range.':
     'No hay nada registrado de este evento en el periodo.',
   // The siege simulator (0385).
@@ -5062,4 +5079,42 @@ export const es: Catalog = {
   'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
     'El modelo usa distancia cero si faltan coordenadas. Esta comparación deja esos escuadrones en su base durante las oleadas afectadas.',
   'Changes since the saved plan': 'Cambios respecto al plan guardado',
+  'Incomplete attendance data. Reload before exporting.':
+    'Faltan datos de asistencia. Vuelve a cargar antes de exportar.',
+  'Hidden by the current filters.': 'Los filtros actuales ocultan este miembro.',
+  'Show member': 'Ver miembro',
+  'Members see the live plan v{version}.': 'Los miembros ven el plan publicado v{version}.',
+  'Copy live plan v{version}': 'Copiar plan publicado v{version}',
+  'Copy draft': 'Copiar borrador',
+  'Reset current inputs': 'Restablecer datos actuales',
+  'Reset current inputs? Your saved copy will stay.':
+    '¿Restablecer los datos actuales? Se conservará la copia guardada.',
+  'Delete the saved copy on this device? Current inputs will stay.':
+    '¿Eliminar la copia guardada en este dispositivo? Se conservarán los datos actuales.',
+  'Best at {time} · {chance}': 'Máximo en {time} · {chance}',
+  'Hammer results exclude the building reserve.':
+    'El cálculo de martillos excluye la reserva de construcción.',
+  'Earliest 90% hammer readiness · {time} · {strategies}':
+    'Primer 90 % de probabilidad de reunir los martillos · {time} · {strategies}',
+  'No strategy reaches the hammer goal in 90% of runs within 104 resets.':
+    'Ninguna estrategia reúne los martillos en el 90 % de las simulaciones en 104 reinicios.',
+  'Show summary': 'Ver resumen',
+  'Show all columns': 'Ver todas las columnas',
+  'Include travel warnings': 'Incluir avisos de desplazamiento',
+  'Additional cards needed · {count}': 'Tarjetas adicionales necesarias · {count}',
+  'Choose a target below or open a saved plan.': 'Elige un objetivo abajo o abre un plan guardado.',
+  'All materials ready': 'Todos los materiales listos',
+  'Last goal complete': 'Último objetivo completado',
+  'Compared with previous order': 'Respecto al orden anterior',
+  'Plan short by {amount} {item} · First affected goal – {goal}':
+    'Faltan {amount} de {item} para el plan · Primer objetivo afectado – {goal}',
+  'Only items in your goals are filled in. Enter other amounts below.':
+    'Solo se rellenan los materiales de tus objetivos. Introduce las demás cantidades abajo.',
+  'Based on entered stock · {count} of {total} items':
+    'Existencias introducidas · {count} de {total} objetos',
+  'From plan': 'Del plan',
+  'Not entered': 'Sin introducir',
+  'Short by {points} points': 'Faltan {points} puntos',
+  'Preview anyway': 'Ver la combinación de todos modos',
+  'Restore plan reserve · {count}': 'Restaurar reserva del plan · {count}',
 };

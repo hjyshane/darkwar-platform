@@ -438,7 +438,7 @@ export const zh: Catalog = {
   'Contents with no value yet: the ratio leaves them out': '尚无价值的内容：比率不计入它们',
   'Copied {text}': '已复制 {text}',
   'Copy coordinate': '复制坐标',
-  'Copy for chat': '复制到聊天',
+
   'Copy it from the address bar': '从地址栏复制',
   'Copy link': '复制链接',
   'Copy the list': '复制列表',
@@ -492,7 +492,7 @@ export const zh: Catalog = {
   'Could not load treasure spots: {message}': '无法加载宝藏点：{message}',
   'Could not load trucks: {message}': '无法加载货车：{message}',
   'Could not load values: {message}': '无法加载数值：{message}',
-  'Could not load {name}: {error}': '无法加载 {name}：{error}',
+
   'Could not load: {message}': '无法加载：{message}',
   'Could not save: {error}': '无法保存：{error}',
   'Could not save: {message}': '无法保存：{message}',
@@ -920,6 +920,22 @@ export const zh: Catalog = {
   'Mark as held': '标记为已举办',
   'Marked as held.': '已标记为已举办。',
   Material: '材料',
+  'Resource timeline': '资源筹备时间表',
+  'All goals': '全部目标',
+  'Material dates assume one day of income at each server reset. Leave income blank to see just the shortfall.':
+    '每天服务器重置时计入一天的收入来估算材料备齐日期。留空每日收入可只查看缺口。',
+  'In priority order': '按优先级',
+  'On its own': '单独准备',
+  'Waiting on': '待备齐',
+  'Daily income': '每日净收入',
+  'Save plan keeps the order and daily income. Chip counts entered here last for this visit.':
+    '保存计划时会保留顺序和每日收入。在此输入的芯片数据仅本次访问有效。',
+  'Plan VS spending after reserving these materials': '预留这些材料后规划 VS 消耗',
+  'Check missing prices and discounts before estimating dates.':
+    '请先检查缺失的费用和折扣，再估算日期。',
+  'Estimated finish': '预计完成时间',
+  'One queue, no speedups. Each goal starts with all its materials ready. Finish times use the server clock.':
+    '按单队列且无加速估算。每个目标在材料备齐后开始，完成时间按服务器时间显示。',
   'Material planner': '材料规划器',
   Mean: '平均值',
   'Mean level': '平均等级',
@@ -2924,7 +2940,7 @@ export const zh: Catalog = {
   '{present} took part · {absent} not there · {unknown} not known':
     '{present} 人已参加 · {absent} 人不在 · {unknown} 人未知',
   'Show every member on this day': '查看这一天的全部成员',
-  'This event could not be loaded.': '无法加载此活动。',
+
   'Nothing recorded for this event in the range.': '此期间内没有该活动的记录。',
   // The siege simulator (0385).
   '4 (monthly pass)': '4（月卡）',
@@ -4877,4 +4893,41 @@ export const zh: Catalog = {
   'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
     '缺少坐标时，模型按距离为零计算。对比得分假定这些队伍在受影响的波次留守主城。',
   'Changes since the saved plan': '仅显示与已保存计划不同的指令',
+  'Incomplete attendance data. Reload before exporting.':
+    '出勤记录尚未加载完整。请重新加载后再导出。',
+  'Hidden by the current filters.': '当前筛选条件隐藏了此成员。',
+  'Show member': '查看成员',
+  'Members see the live plan v{version}.': '成员看到的是已发布的 v{version} 版计划。',
+  'Copy live plan v{version}': '复制已发布的 v{version} 版',
+  'Copy draft': '复制草稿',
+  'Reset current inputs': 'Đặt lại dữ liệu hiện tại',
+  'Reset current inputs? Your saved copy will stay.':
+    'Đặt lại dữ liệu hiện tại? Bản đã lưu sẽ được giữ lại.',
+  'Delete the saved copy on this device? Current inputs will stay.':
+    'Xóa bản đã lưu trên thiết bị này? Dữ liệu hiện tại sẽ được giữ lại.',
+  'Best at {time} · {chance}': 'Cao nhất sau {time} · {chance}',
+  'Hammer results exclude the building reserve.': 'Kết quả búa không tính phần dự trữ xây dựng.',
+  'Earliest 90% hammer readiness · {time} · {strategies}':
+    'Sớm nhất đạt 90% cơ hội đủ búa · {time} · {strategies}',
+  'No strategy reaches the hammer goal in 90% of runs within 104 resets.':
+    'Không có chiến lược nào đạt mục tiêu búa trong 90% số lần mô phỏng sau 104 lần đặt lại.',
+  'Show summary': 'Xem tóm tắt',
+  'Show all columns': 'Hiện tất cả các cột',
+  'Include travel warnings': 'Kèm cảnh báo di chuyển',
+  'Additional cards needed · {count}': 'Cần thêm {count} thẻ',
+  'Choose a target below or open a saved plan.': '请在下方选择目标或打开已保存的计划。',
+  'All materials ready': '全部材料备齐',
+  'Last goal complete': '最后一个目标完成',
+  'Compared with previous order': '与上次排序相比',
+  'Plan short by {amount} {item} · First affected goal – {goal}':
+    '计划还缺 {amount} 个{item} · 首个受影响目标为{goal}',
+  'Only items in your goals are filled in. Enter other amounts below.':
+    '仅自动填写目标所需的物品。请在下方输入其他物品的持有量。',
+  'Based on entered stock · {count} of {total} items':
+    '按已填库存计算 · 共 {total} 种，已填 {count} 种',
+  'From plan': '来自计划',
+  'Not entered': '未填写',
+  'Short by {points} points': '还差 {points} 分',
+  'Preview anyway': '仍要预览',
+  'Restore plan reserve · {count}': '恢复计划预留量 · {count}',
 };

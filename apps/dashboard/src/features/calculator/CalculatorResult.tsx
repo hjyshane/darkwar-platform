@@ -15,7 +15,7 @@ import { type MaterialTotal, type Totals, duration } from '../planner/plan';
 import { StockComparison, type StockProps } from './StockComparison';
 import { counterName } from './chips';
 import { isPromotion } from './gear';
-import { type StepRow, type StepTableModel, levelName, materialKey } from './model';
+import { type ExpCard, type StepRow, type StepTableModel, levelName, materialKey } from './model';
 import type { CalculatorState } from './url';
 
 /** Rows past this hide behind "Show all N" (left to the builder by the spec;
@@ -25,6 +25,7 @@ const FOLD_AT = 20;
 export interface CalculatorResultProps extends StockProps {
   base: Totals | null;
   complete: boolean;
+  expCards: readonly ExpCard[];
   state: CalculatorState;
   /** Everything priced: the totals at the top, and the columns of the tables. */
   table: StepTableModel;
@@ -78,6 +79,7 @@ export function CalculatorResult({
   state,
   base,
   complete,
+  expCards,
   stock,
   stockKey,
   onStock,
@@ -231,7 +233,7 @@ export function CalculatorResult({
             <Cell label={t('Steps')} value={table.rows.length} />
           </CellGrid>
         </fieldset>
-        {notes.length > 0 && (
+        {notes.length > 0 && state.kind !== 'chip' && (
           <ul className="calc-notes">
             {notes.map((note) => (
               <li key={note}>{note}</li>
@@ -244,11 +246,20 @@ export function CalculatorResult({
         <StockComparison
           lines={lines.filter((line) => line.needed > 0)}
           chip={state.kind === 'chip'}
+          expCards={expCards}
           stock={stock}
           stockKey={stockKey}
           onStock={onStock}
           onClearStock={onClearStock}
         />
+      )}
+      {complete && state.kind === 'chip' && notes.length > 0 && (
+        <div className="calc-chip-total">
+          <strong>{t('Full cost')}</strong>
+          {notes.map((note) => (
+            <div key={note}>{note}</div>
+          ))}
+        </div>
       )}
       {needed !== null && (
         <details className="calc-card calc-breakdown" open>

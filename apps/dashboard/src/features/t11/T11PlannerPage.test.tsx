@@ -63,10 +63,28 @@ describe('T11 planner interactions', () => {
     page.unmount();
     render(<T11PlannerPage />);
     expect(screen.getByLabelText<HTMLInputElement>('Precision parts held').value).toBe('12000');
-    fireEvent.click(screen.getByRole('button', { name: 'Clear saved inputs' }));
+    const parts = screen.getByLabelText<HTMLInputElement>('Precision parts held');
+    fireEvent.change(parts, { target: { value: '13000' } });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const clear = screen.getByRole('button', { name: 'Clear saved inputs' });
+    const reset = screen.getByRole('button', { name: 'Reset current inputs' });
+    confirm.mockReturnValueOnce(false);
+    fireEvent.click(clear);
+    expect(window.localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+    fireEvent.click(clear);
+    expect(parts.value).toBe('13000');
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
     expect(window.localStorage.getItem('unrelated')).toBe('keep');
-    expect(screen.getByLabelText<HTMLInputElement>('Precision parts held').value).toBe('0');
+    fireEvent.click(screen.getByRole('button', { name: 'Save on this device' }));
+    confirm.mockReturnValueOnce(false);
+    fireEvent.click(reset);
+    expect(parts.value).toBe('13000');
+    fireEvent.click(reset);
+    expect(parts.value).toBe('0');
+    expect(JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}').form.amounts.parts).toBe(
+      '13000',
+    );
+    confirm.mockRestore();
   });
 
   it.each([undefined, '2026-01-05T02:00:00.000Z'])(
@@ -139,11 +157,22 @@ describe('T11 planner interactions', () => {
     fireEvent.click(budgetFilter);
     expect(budgetFilter.checked).toBe(false);
     expect(within(table).getAllByRole('row')).toHaveLength(6);
+    expect(within(table).getAllByRole('columnheader')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Show all columns' }));
+    expect(within(table).getAllByRole('columnheader')).toHaveLength(12);
+    expect(
+      within(table)
+        .getAllByRole('rowheader')
+        .every((th) => th.classList.contains('label')),
+    ).toBe(true);
     const sortButton = within(table).getByRole('button', { name: /Parts spent/ });
     fireEvent.click(sortButton);
     expect(sortButton.closest('th')?.getAttribute('aria-sort')).toBe('descending');
     fireEvent.click(sortButton);
     expect(sortButton.closest('th')?.getAttribute('aria-sort')).toBe('ascending');
+    fireEvent.click(screen.getByRole('button', { name: 'Show summary' }));
+    expect(within(table).getAllByRole('columnheader')).toHaveLength(3);
+    expect(within(table).queryByRole('button', { name: 'Parts spent' })).toBeNull();
   });
 
   it('shows joint readiness first, preserves ties and keeps the hammer-only comparison', async () => {
@@ -163,6 +192,11 @@ describe('T11 planner interactions', () => {
     expect(within(chart).getByText('60.0%')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Hammer chance', pressed: false }));
     expect(within(chart).getAllByText('100.0%')).toHaveLength(5);
+    expect(screen.queryByText(/Earliest 90% readiness for both goals/)).toBeNull();
+    expect(screen.getByText(/Hammer chance · Best at .*100.0%/)).toBeTruthy();
+    expect(within(table).getByRole('button', { name: 'Hammer P90' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Both goals by deadline', pressed: false }));
+    expect(screen.getByText(/Both goals by deadline · Best at .*60.0%/)).toBeTruthy();
     const byJoint = within(table).getByRole('button', { name: 'Both goals P90' });
     fireEvent.click(byJoint);
     expect(within(table).getAllByRole('row').at(-1)?.textContent).toContain('Save all parts');

@@ -11,6 +11,7 @@ import { type Translate, english } from '../../lib/i18n/core';
 import { supabase } from '../../lib/supabase';
 import type { Buffs, Kind } from './plan';
 import { type Target, targetKey } from './targets';
+import { type Income, incomeForSave, incomeFromJson } from './timeline';
 
 export interface SavedPlan {
   planId: string;
@@ -21,6 +22,7 @@ export interface SavedPlan {
   accountName: string;
   targets: Target[];
   extra: Buffs;
+  income?: Income;
   withPrereqs: boolean;
   updatedAt: string;
 }
@@ -144,6 +146,7 @@ function fromRow(row: Row): SavedPlan {
     accountName: row.account_name,
     targets: targetsFromJson(row.targets),
     extra: buffsFromJson(row.extra_buffs),
+    income: incomeFromJson((row.extra_buffs as { dailyIncome?: unknown } | null)?.dailyIncome),
     withPrereqs: row.with_prereqs,
     updatedAt: row.updated_at,
   };
@@ -167,8 +170,34 @@ export interface PlanDraft {
   playerId: string | null;
   accountName: string;
   targets: readonly Target[];
+  income?: Income;
   extra: Buffs;
   withPrereqs: boolean;
+}
+
+// Compare exactly the choices persisted by savePlan. A visually different
+// income such as 1K and 1,000 is the same assumption. Preserve target order.
+export function planChoices(
+  draft: Pick<PlanDraft, 'targets' | 'income' | 'extra' | 'withPrereqs' | 'name'>,
+) {
+  const { constructionSpeed, researchSpeed, costReduction } = draft.extra;
+  return JSON.stringify([
+    draft.name.trim(),
+    draft.withPrereqs,
+    constructionSpeed,
+    researchSpeed,
+    costReduction,
+    draft.targets.map((target) => [
+      target.kind,
+      target.subject,
+      target.from,
+      target.to,
+      target.stageFrom,
+      target.stageTo,
+      target.name,
+    ]),
+    Object.entries(incomeForSave(draft.income ?? {})).sort(([a], [b]) => a.localeCompare(b)),
+  ]);
 }
 
 /** Save a plan, new or over the one it was opened from. */
@@ -179,7 +208,9 @@ export async function savePlan(draft: PlanDraft): Promise<SavedPlan> {
     player_id: draft.playerId !== null && UUID.test(draft.playerId) ? draft.playerId : null,
     account_name: draft.accountName.slice(0, 80),
     targets: draft.targets as unknown as Json,
-    extra_buffs: { ...draft.extra } as Json,
+    // 0341 stores the plan's assumptions as JSON. Keep all three legacy
+    // keys at the top level, so older clients can still read its buffs.
+    extra_buffs: { ...draft.extra, dailyIncome: incomeForSave(draft.income ?? {}) } as Json,
     with_prereqs: draft.withPrereqs,
   };
   const query =

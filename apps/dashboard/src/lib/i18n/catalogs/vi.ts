@@ -452,7 +452,7 @@ export const vi: Catalog = {
     'Nội dung chưa có giá trị: tỷ lệ bỏ qua chúng',
   'Copied {text}': 'Đã sao chép {text}',
   'Copy coordinate': 'Sao chép tọa độ',
-  'Copy for chat': 'Sao chép cho chat',
+
   'Copy it from the address bar': 'Sao chép từ thanh địa chỉ',
   'Copy link': 'Sao chép liên kết',
   'Copy the list': 'Sao chép danh sách',
@@ -506,7 +506,7 @@ export const vi: Catalog = {
   'Could not load treasure spots: {message}': 'Không tải được điểm kho báu: {message}',
   'Could not load trucks: {message}': 'Không tải được xe tải: {message}',
   'Could not load values: {message}': 'Không tải được giá trị: {message}',
-  'Could not load {name}: {error}': 'Không tải được {name}: {error}',
+
   'Could not load: {message}': 'Không tải được: {message}',
   'Could not save: {error}': 'Không lưu được: {error}',
   'Could not save: {message}': 'Không lưu được: {message}',
@@ -945,6 +945,23 @@ export const vi: Catalog = {
   'Mark as held': 'Đánh dấu đã tổ chức',
   'Marked as held.': 'Đã đánh dấu là đã tổ chức.',
   Material: 'Nguyên liệu',
+  'Resource timeline': 'Lịch tích lũy tài nguyên',
+  'All goals': 'Tất cả mục tiêu',
+  'Material dates assume one day of income at each server reset. Leave income blank to see just the shortfall.':
+    'Mỗi lần đặt lại máy chủ hằng ngày sẽ cộng thu nhập một ngày để tính ngày đủ vật liệu. Để trống thu nhập nếu chỉ muốn xem số còn thiếu.',
+  'In priority order': 'Theo thứ tự ưu tiên',
+  'On its own': 'Riêng mục tiêu này',
+  'Waiting on': 'Đang chờ',
+  'Daily income': 'Thu nhập ròng mỗi ngày',
+  'Save plan keeps the order and daily income. Chip counts entered here last for this visit.':
+    'Lưu kế hoạch sẽ giữ thứ tự và thu nhập hằng ngày. Số liệu chip nhập ở đây chỉ áp dụng cho lần truy cập này.',
+  'Plan VS spending after reserving these materials':
+    'Tính chi tiêu VS sau khi dành riêng các vật liệu này',
+  'Check missing prices and discounts before estimating dates.':
+    'Hãy kiểm tra chi phí còn thiếu và mức giảm trước khi ước tính ngày.',
+  'Estimated finish': 'Dự kiến hoàn thành',
+  'One queue, no speedups. Each goal starts with all its materials ready. Finish times use the server clock.':
+    'Một hàng đợi, không tăng tốc. Mỗi mục tiêu bắt đầu khi đã đủ vật liệu. Giờ hoàn thành theo giờ máy chủ.',
   'Material planner': 'Lập kế hoạch nguyên liệu',
   Mean: 'Trung bình',
   'Mean level': 'Cấp trung bình',
@@ -3012,7 +3029,7 @@ export const vi: Catalog = {
   '{present} took part · {absent} not there · {unknown} not known':
     '{present} đã tham gia · {absent} không có mặt · {unknown} không rõ',
   'Show every member on this day': 'Xem mọi thành viên trong ngày này',
-  'This event could not be loaded.': 'Không tải được sự kiện này.',
+
   'Nothing recorded for this event in the range.':
     'Không có ghi nhận nào cho sự kiện này trong khoảng thời gian.',
   // The siege simulator (0385).
@@ -5015,4 +5032,41 @@ export const vi: Catalog = {
   'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
     'Mô hình coi khoảng cách là 0 khi thiếu tọa độ. Khi so sánh, các đội này ở lại căn cứ trong những đợt liên quan.',
   'Changes since the saved plan': 'Thay đổi so với kế hoạch đã lưu',
+  'Incomplete attendance data. Reload before exporting.':
+    'Chưa tải đủ dữ liệu tham gia. Hãy tải lại trước khi xuất.',
+  'Hidden by the current filters.': 'Bộ lọc hiện tại đã ẩn thành viên này.',
+  'Show member': 'Xem thành viên',
+  'Members see the live plan v{version}.': 'Thành viên đang xem kế hoạch đã công bố v{version}.',
+  'Copy live plan v{version}': 'Sao chép bản đã công bố v{version}',
+  'Copy draft': 'Sao chép bản nháp',
+  'Reset current inputs': '重置当前输入',
+  'Reset current inputs? Your saved copy will stay.': '要重置当前输入吗？保存的副本将保留。',
+  'Delete the saved copy on this device? Current inputs will stay.':
+    '要删除此设备上保存的副本吗？当前输入将保留。',
+  'Best at {time} · {chance}': '{time}时最高 {chance}',
+  'Hammer results exclude the building reserve.': '锤子结果不考虑建筑储备。',
+  'Earliest 90% hammer readiness · {time} · {strategies}':
+    '最早有 90% 概率集齐锤子 · {time} · {strategies}',
+  'No strategy reaches the hammer goal in 90% of runs within 104 resets.':
+    '在 104 次重置内，没有策略能在 90% 的模拟中集齐锤子。',
+  'Show summary': '查看摘要',
+  'Show all columns': '显示所有列',
+  'Include travel warnings': '包含行军警告',
+  'Additional cards needed · {count}': '还需 {count} 张卡',
+  'Choose a target below or open a saved plan.':
+    'Chọn một mục tiêu bên dưới hoặc mở kế hoạch đã lưu.',
+  'All materials ready': 'Đủ tất cả nguyên liệu',
+  'Last goal complete': 'Hoàn thành mục tiêu cuối',
+  'Compared with previous order': 'So với thứ tự trước',
+  'Plan short by {amount} {item} · First affected goal – {goal}':
+    'Kế hoạch thiếu {amount} × {item} · Mục tiêu đầu tiên bị ảnh hưởng – {goal}',
+  'Only items in your goals are filled in. Enter other amounts below.':
+    'Chỉ nguyên liệu của các mục tiêu được điền sẵn. Hãy nhập số lượng còn lại bên dưới.',
+  'Based on entered stock · {count} of {total} items':
+    'Dựa trên lượng đã nhập · {count}/{total} vật phẩm',
+  'From plan': 'Từ kế hoạch',
+  'Not entered': 'Chưa nhập',
+  'Short by {points} points': 'Thiếu {points} điểm',
+  'Preview anyway': 'Vẫn xem trước',
+  'Restore plan reserve · {count}': 'Khôi phục dự trữ theo kế hoạch · {count}',
 };
