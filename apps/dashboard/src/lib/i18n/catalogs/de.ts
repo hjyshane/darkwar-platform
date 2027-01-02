@@ -4029,23 +4029,58 @@ export const de: Catalog = {
   'Looking on every map…': 'Suche auf allen Karten…',
   'Could not search the other maps.': 'Die anderen Karten konnten nicht durchsucht werden.',
   // The Kill day radar (0423).
+  'History is available for server 580 only.': 'Der Verlauf ist nur für Server 580 verfügbar.',
+  'Discord alerts': 'Discord-Meldungen',
+  'Attack alerts': 'Angriffsmeldungen',
+  'First alert': 'Erste Meldung',
+  'Unmatched alerts': 'Nicht zugeordnete Meldungen',
+  'Direct attacks': 'Direkte Angriffe',
+  'Offline at direct attack': 'Bei direktem Angriff offline',
+  'Shield loss alert': 'Schildverlust gemeldet',
+  'No shield on map': 'Auf der Karte ohne Schild',
+  'Before reset': 'Vor dem Reset',
+  Scouts: 'Spähaktionen',
+  Rallies: 'Sammelangriffe',
+  'Alerts can include scouts or rallies. A direct attack is not proof of a fire.':
+    'Meldungen können Spähaktionen oder Sammelangriffe enthalten. Ein direkter Angriff allein belegt keinen Brand.',
+
+  'Recorded at': 'Erfasst um',
+  'Server map reads': 'Kartenabrufe auf dem Server',
+  'No base record': 'Kein Basisdatensatz',
+  'No member base records': 'Keine Daten zu Mitgliederbasen',
+  'Shield after reset': 'Schild nach dem Reset',
+  'Opening window': 'Startzeitraum',
+  'Shield up': 'Schild aktiv',
+  'Shield down': 'Ohne Schild',
+  'Shield unknown': 'Schild unklar',
+  'Attacked after shield down': 'Nach fehlendem Schild angegriffen',
+  'Attacks during kill day': 'Angriffe am Kampftag',
+  'Attacked members': 'Angegriffene Mitglieder',
+  'No attack recorded': 'Kein Angriff erfasst',
+  'First attack': 'Erster Angriff',
+  'Within {minutes} min of reset': 'In den ersten {minutes} Min. nach Reset',
+  'After the first {minutes} min': 'Nach den ersten {minutes} Min.',
+  'Data coverage': 'Datenabdeckung',
+  'An attack alone cannot confirm a missing shield. Missing records stay unknown.':
+    'Ein Angriff allein belegt keinen fehlenden Schild. Ohne Daten bleibt der Status unklar.',
+  'Select a count to filter members.': 'Wähle eine Zahl, um Mitglieder zu filtern.',
+  'Direct attacks count marches targeting a base. Damage is not confirmed.':
+    'Direkte Angriffe zählen Angriffsmärsche auf eine Basis. Schäden sind nicht bestätigt.',
+  'Shield status uses the first observation within {minutes} minutes of reset.':
+    'Für den Schild zählt die erste Beobachtung in den ersten {minutes} Minuten nach dem Reset.',
+  'Attacked among unshielded members': 'Angegriffene ohne Startschutz',
+  'Attack before first shield observation': 'Angriff vor erster Schildbeobachtung',
+  'No reliable shield observations during this window.':
+    'Keine zuverlässigen Schilddaten in diesem Zeitraum.',
   'Live radar': 'Live-Radar',
   'Alliance history': 'Allianzverlauf',
   'Alliance history is for officers and admins.':
     'Nur Offiziere und Administratoren sehen den Allianzverlauf.',
   'Last 12 kill days': 'Letzte 12 Kampftage',
-  'All kill days': 'Alle Kampftage',
-  'No shield on first scan': 'Beim ersten Scan ohne Schild',
-  'No shield during kill day': 'Im Tagesverlauf ohne Schild',
+
   'Possible fire': 'Möglicher Brand',
-  'Offline during possible fire': 'Bei möglichem Brand offline',
   'Reported fire': 'Gemeldeter Brand',
-  'Offline at reported fire': 'Bei gemeldetem Brand offline',
-  'Attack seen': 'Angriff beobachtet',
-  'No map sighting': 'Keine Kartensichtung',
   'Map scans': 'Kartenscans',
-  'Map coverage · {seen}/{total} days': 'Kartendaten · {seen}/{total} Tage',
-  'No confirmed exposure': 'Ungeschützter Zustand unbestätigt',
   'Single unconfirmed scan': 'Einzelscan unbestätigt',
   'Online at observation': 'Bei Beobachtung online',
   'Presence unknown': 'Status unbekannt',
@@ -4055,12 +4090,7 @@ export const de: Catalog = {
     'Aktualisierung fehlgeschlagen. Voriges Ergebnis wird angezeigt.',
   'Could not change this report. Check the date and time, then refresh.':
     'Änderung fehlgeschlagen. Datum und Uhrzeit prüfen und aktualisieren.',
-  'Counts are unique members. The first scan may be late. Select a count to filter.':
-    'Jedes Mitglied zählt einmal. Der erste Scan kann spät erfolgen. Zahl zum Filtern wählen.',
-  'Open a member for times. Numbers on each row count kill days.':
-    'Die Zeilen zählen Kampftage. Mitglied für Uhrzeiten aufklappen.',
-  'Saturday, server time. Two consecutive scans without a shield are required. Missing scans leave gaps.':
-    'Samstag nach Serverzeit. Zwei aufeinanderfolgende Scans ohne Schild sind nötig. Dazwischen fehlen Daten.',
+
   'A possible fire needs a base HP change or attack and matching map timers. Its time is approximate. Reports are separate officer observations.':
     'Möglicher Brand bei TP-Verlust oder Angriff und passenden Kartenzeiten. Zeiten geschätzt. Offiziersmeldungen zählen separat.',
   'Offline requires a roster record covering the whole interval. Missing or hidden presence stays unknown.':

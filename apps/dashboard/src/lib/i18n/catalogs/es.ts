@@ -4022,23 +4022,59 @@ export const es: Catalog = {
   'Looking on every map…': 'Buscando en todos los mapas…',
   'Could not search the other maps.': 'No se pudo buscar en los otros mapas.',
   // The Kill day radar (0423).
+  'History is available for server 580 only.':
+    'El historial solo está disponible en el servidor 580.',
+  'Discord alerts': 'Alertas de Discord',
+  'Attack alerts': 'Alertas de ataque',
+  'First alert': 'Primera alerta',
+  'Unmatched alerts': 'Alertas sin identificar',
+  'Direct attacks': 'Ataques directos',
+  'Offline at direct attack': 'Sin conexión al ataque directo',
+  'Shield loss alert': 'Alerta de pérdida de escudo',
+  'No shield on map': 'Sin escudo en el mapa',
+  'Before reset': 'Antes del reinicio',
+  Scouts: 'Exploraciones',
+  Rallies: 'Concentraciones',
+  'Alerts can include scouts or rallies. A direct attack is not proof of a fire.':
+    'Las alertas pueden incluir exploraciones o concentraciones. Un ataque directo no confirma un incendio.',
+
+  'Recorded at': 'Hora de registro',
+  'Server map reads': 'Consultas del mapa del servidor',
+  'No base record': 'Sin registro de la base',
+  'No member base records': 'Sin registros de bases de miembros',
+  'Shield after reset': 'Escudo tras el reinicio',
+  'Opening window': 'Periodo inicial',
+  'Shield up': 'Con escudo',
+  'Shield down': 'Sin escudo',
+  'Shield unknown': 'Escudo sin confirmar',
+  'Attacked after shield down': 'Ataque tras detectar falta de escudo',
+  'Attacks during kill day': 'Ataques durante el día de bajas',
+  'Attacked members': 'Miembros atacados',
+  'No attack recorded': 'Sin ataques registrados',
+  'First attack': 'Primer ataque',
+  'Within {minutes} min of reset': 'En los primeros {minutes} min tras el reinicio',
+  'After the first {minutes} min': 'Tras los primeros {minutes} min',
+  'Data coverage': 'Cobertura de datos',
+  'An attack alone cannot confirm a missing shield. Missing records stay unknown.':
+    'Un ataque por sí solo no confirma la falta de escudo. Sin datos, el estado queda sin confirmar.',
+  'Select a count to filter members.': 'Elige una cifra para filtrar miembros.',
+  'Direct attacks count marches targeting a base. Damage is not confirmed.':
+    'Se cuentan las marchas de ataque directo contra la base. Los daños no están confirmados.',
+  'Shield status uses the first observation within {minutes} minutes of reset.':
+    'El estado del escudo se basa en la primera observación de los {minutes} minutos tras el reinicio.',
+  'Attacked among unshielded members': 'Atacados entre los que no tenían escudo',
+  'Attack before first shield observation': 'Ataque anterior a la primera observación del escudo',
+  'No reliable shield observations during this window.':
+    'No hay registros fiables del escudo en este periodo.',
   'Live radar': 'Radar en vivo',
   'Alliance history': 'Historial de la alianza',
   'Alliance history is for officers and admins.':
     'El historial es solo para oficiales y administradores.',
   'Last 12 kill days': 'Últimos 12 días de combate',
-  'All kill days': 'Todos los días de combate',
-  'No shield on first scan': 'Sin escudo en el primer escaneo',
-  'No shield during kill day': 'Sin escudo durante el día',
+
   'Possible fire': 'Posible incendio',
-  'Offline during possible fire': 'Sin conexión durante un posible incendio',
   'Reported fire': 'Incendio reportado',
-  'Offline at reported fire': 'Sin conexión en el incendio reportado',
-  'Attack seen': 'Ataque observado',
-  'No map sighting': 'Sin datos del mapa',
   'Map scans': 'Escaneos del mapa',
-  'Map coverage · {seen}/{total} days': 'Mapa · {seen}/{total} días',
-  'No confirmed exposure': 'Exposición sin confirmar',
   'Single unconfirmed scan': 'Un escaneo sin confirmar',
   'Online at observation': 'En línea al observar',
   'Presence unknown': 'Conexión desconocida',
@@ -4048,12 +4084,7 @@ export const es: Catalog = {
     'No se pudo actualizar. Se muestra el resultado anterior.',
   'Could not change this report. Check the date and time, then refresh.':
     'No se pudo modificar. Comprueba fecha y hora y actualiza.',
-  'Counts are unique members. The first scan may be late. Select a count to filter.':
-    'Cada miembro cuenta una vez. El primer escaneo puede ser tardío. Filtra con una cifra.',
-  'Open a member for times. Numbers on each row count kill days.':
-    'Cada fila cuenta días de combate. Abre un miembro para ver las horas.',
-  'Saturday, server time. Two consecutive scans without a shield are required. Missing scans leave gaps.':
-    'Sábado, hora del servidor. Se requieren dos escaneos seguidos sin escudo. Hay lagunas entre ellos.',
+
   'A possible fire needs a base HP change or attack and matching map timers. Its time is approximate. Reports are separate officer observations.':
     'Un posible incendio requiere pérdida de PV o ataque y temporizadores coherentes. La hora es aproximada. Los partes de oficiales van aparte.',
   'Offline requires a roster record covering the whole interval. Missing or hidden presence stays unknown.':

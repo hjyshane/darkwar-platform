@@ -4045,23 +4045,58 @@ export const fr: Catalog = {
   'Looking on every map…': 'Recherche sur toutes les cartes…',
   'Could not search the other maps.': 'Impossible de chercher sur les autres cartes.',
   // The Kill day radar (0423).
+  'History is available for server 580 only.': 'L’historique est réservé au serveur 580.',
+  'Discord alerts': 'Alertes Discord',
+  'Attack alerts': 'Alertes d’attaque',
+  'First alert': 'Première alerte',
+  'Unmatched alerts': 'Alertes sans membre identifié',
+  'Direct attacks': 'Attaques directes',
+  'Offline at direct attack': 'Hors ligne à l’attaque directe',
+  'Shield loss alert': 'Alerte de perte du bouclier',
+  'No shield on map': 'Sans bouclier sur la carte',
+  'Before reset': 'Avant réinitialisation',
+  Scouts: 'Reconnaissances',
+  Rallies: 'Ralliements',
+  'Alerts can include scouts or rallies. A direct attack is not proof of a fire.':
+    'Les alertes peuvent inclure des reconnaissances ou des ralliements. Une attaque directe ne prouve pas un incendie.',
+
+  'Recorded at': 'Heure du relevé',
+  'Server map reads': 'Relevés de carte du serveur',
+  'No base record': 'Aucun relevé de base',
+  'No member base records': 'Aucun relevé de base des membres',
+  'Shield after reset': 'Bouclier après réinitialisation',
+  'Opening window': 'Période initiale',
+  'Shield up': 'Bouclier actif',
+  'Shield down': 'Sans bouclier',
+  'Shield unknown': 'Bouclier inconnu',
+  'Attacked after shield down': 'Attaqués après constat d’absence de bouclier',
+  'Attacks during kill day': 'Attaques pendant le jour de combat',
+  'Attacked members': 'Membres attaqués',
+  'No attack recorded': 'Aucune attaque enregistrée',
+  'First attack': 'Première attaque',
+  'Within {minutes} min of reset': 'Dans les {minutes} min suivant la réinitialisation',
+  'After the first {minutes} min': 'Après les {minutes} premières min',
+  'Data coverage': 'Couverture des données',
+  'An attack alone cannot confirm a missing shield. Missing records stay unknown.':
+    'Une attaque seule ne prouve pas l’absence de bouclier. Sans relevé, l’état reste inconnu.',
+  'Select a count to filter members.': 'Sélectionnez un nombre pour filtrer les membres.',
+  'Direct attacks count marches targeting a base. Damage is not confirmed.':
+    'Les attaques directes comptent les marches visant une base. Les dégâts ne sont pas confirmés.',
+  'Shield status uses the first observation within {minutes} minutes of reset.':
+    'Le statut du bouclier repose sur le premier relevé des {minutes} minutes après la réinitialisation.',
+  'Attacked among unshielded members': 'Attaqués parmi les sans-bouclier',
+  'Attack before first shield observation': 'Attaque avant le premier relevé du bouclier',
+  'No reliable shield observations during this window.':
+    'Aucun relevé de bouclier fiable sur cette période.',
   'Live radar': 'Radar en direct',
   'Alliance history': 'Historique de l’alliance',
   'Alliance history is for officers and admins.':
     'Historique réservé aux officiers et administrateurs.',
   'Last 12 kill days': '12 derniers jours de combat',
-  'All kill days': 'Tous les jours de combat',
-  'No shield on first scan': 'Sans bouclier au premier scan',
-  'No shield during kill day': 'Sans bouclier dans la journée',
+
   'Possible fire': 'Incendie possible',
-  'Offline during possible fire': 'Hors ligne pendant un incendie possible',
   'Reported fire': 'Incendie signalé',
-  'Offline at reported fire': 'Hors ligne lors du signalement',
-  'Attack seen': 'Attaque observée',
-  'No map sighting': 'Non vu sur la carte',
   'Map scans': 'Scans de la carte',
-  'Map coverage · {seen}/{total} days': 'Carte · {seen}/{total} jours',
-  'No confirmed exposure': 'Exposition non confirmée',
   'Single unconfirmed scan': 'Un seul scan non confirmé',
   'Online at observation': 'En ligne lors de l’observation',
   'Presence unknown': 'Présence inconnue',
@@ -4071,12 +4106,7 @@ export const fr: Catalog = {
     'Échec de l’actualisation. Résultat précédent affiché.',
   'Could not change this report. Check the date and time, then refresh.':
     'Modification impossible. Vérifiez la date et l’heure, puis actualisez.',
-  'Counts are unique members. The first scan may be late. Select a count to filter.':
-    'Chaque membre compte une fois. Le premier scan peut être tardif. Sélectionnez un nombre pour filtrer.',
-  'Open a member for times. Numbers on each row count kill days.':
-    'Chaque ligne compte les jours de combat. Ouvrez un membre pour voir les heures.',
-  'Saturday, server time. Two consecutive scans without a shield are required. Missing scans leave gaps.':
-    'Samedi, heure serveur. Deux scans consécutifs sans bouclier sont requis. Les intervalles restent inconnus.',
+
   'A possible fire needs a base HP change or attack and matching map timers. Its time is approximate. Reports are separate officer observations.':
     'Un incendie possible exige une perte de PV ou une attaque et des compteurs cohérents. Horaire estimé. Les signalements des officiers sont séparés.',
   'Offline requires a roster record covering the whole interval. Missing or hidden presence stays unknown.':

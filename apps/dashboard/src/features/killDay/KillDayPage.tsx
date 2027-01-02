@@ -53,7 +53,10 @@ const OTHER = 'other';
 export function KillDayPage({ history = false }: { history?: boolean }) {
   const t = useT();
   const { data: session } = useSession();
-  const allowed = session?.role === 'officer' || session?.role === 'admin';
+  const { active, error, retry } = useActiveAlliance();
+  const staff = session?.role === 'officer' || session?.role === 'admin';
+  const allowed =
+    staff && active?.server_id === 580 && (active.role === 'officer' || active.role === 'admin');
   return (
     <section aria-labelledby="kill-day-heading" className="kill-day">
       <h2 id="kill-day-heading">{t('Kill day radar')}</h2>
@@ -63,16 +66,20 @@ export function KillDayPage({ history = false }: { history?: boolean }) {
             {t('Live radar')}
           </a>
           <a href="#/kill-day/history" aria-current={history ? 'page' : undefined}>
-            {t('Alliance history')}
+            #580 · {t('Alliance history')}
           </a>
         </nav>
       )}
       {history ? (
         allowed && session?.userId ? (
-          <KillDayHistory userId={session.userId} />
+          <KillDayHistory userId={session.userId} alliance={active.alliance_id} />
+        ) : staff && error ? (
+          <QueryProblem what={t('Alliance history')} onRetry={retry} />
         ) : (
           <p className="empty">
-            {t('Alliance history is for officers and admins.')}{' '}
+            {staff && active && active.server_id !== 580
+              ? t('History is available for server 580 only.')
+              : t('Alliance history is for officers and admins.')}{' '}
             <a href="#/kill-day">{t('Live radar')}</a>
           </p>
         )

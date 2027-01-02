@@ -44,6 +44,7 @@ import {
   usualTeams,
   warDatesOf,
 } from '../features/tradeShop/tradeShop';
+import { setActiveAlliance } from '../lib/activeAlliance';
 import { SERVER_ZONE, zonedDayKey } from '../lib/timezone';
 import { CAPTURE_MEMBERS, CAPTURE_PLAN_FIXTURES, CAPTURE_SEASON } from './capturePlanFixtures';
 
@@ -3589,24 +3590,93 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
   // The Kill day radar (0423), an hour in: 580 faces 566, and nobody on 579 has
   // opened the duel screen yet.
   [
-    ['killDay', 'history', SESSION.userId, null],
+    ['killDay', 'history', SESSION.userId, ALLIANCE.ours],
     {
       alliance: ALLIANCE.ours,
       code: 'DEMO',
+      server: 580,
+      alerts: Array.from({ length: 12 }, (_, i) => {
+        const day = new Date(Date.UTC(2026, 11, 26 - 7 * i)).toISOString().slice(0, 10);
+        return {
+          day,
+          attack: i === 2 ? 2 : 0,
+          shield: i === 2 ? 1 : 0,
+          unmatched: i === 2 ? 1 : 0,
+          first: i === 2 ? '2026-12-12T02:00:04Z' : null,
+          last: i === 2 ? '2026-12-12T02:04:09Z' : null,
+          viewports: i <= 2 ? 11234 : 0,
+          viewportFirst: i <= 2 ? `${day}T02:01:53Z` : null,
+          viewportLast:
+            i <= 2 ? new Date(Date.UTC(2026, 11, 27 - 7 * i, 1, 56, 48)).toISOString() : null,
+        };
+      }),
       canLog: true,
       days: Array.from({ length: 12 }, (_, i) =>
         new Date(Date.UTC(2026, 11, 26 - 7 * i)).toISOString().slice(0, 10),
       ),
       records: [
         {
+          day: '2026-12-12',
+          uid: '9900000000000113',
+          name: 'Dex',
+          first: null,
+          last: null,
+          open: null,
+          single: null,
+          opening: [5, 10, 15].map((minutes) => ({
+            minutes,
+            status: 'down',
+            at: '2026-12-12T02:00:02Z',
+            hit: '2026-12-12T02:04:00Z',
+            later: null,
+          })),
+          shieldAlert: '2026-12-12T02:00:02Z',
+          attacked: '2026-12-12T02:04:00Z',
+          attacks: 1,
+          offlineAttacks: 1,
+          firstOfflineAttack: '2026-12-12T02:04:00Z',
+          alerts: [
+            {
+              kind: 'shield',
+              sent: '2026-12-12T02:00:04Z',
+              at: '2026-12-12T02:00:02Z',
+              beforeReset: false,
+              attacks: 0,
+              scouts: 0,
+              rallies: 0,
+            },
+            {
+              kind: 'attack',
+              sent: '2026-12-12T02:04:09Z',
+              at: '2026-12-12T02:04:00Z',
+              beforeReset: false,
+              attacks: 1,
+              scouts: 2,
+              rallies: 1,
+            },
+          ],
+          fires: [],
+        },
+        {
           day: '2026-12-26',
           uid: '9900000000000111',
+          shieldAlert: null,
+          offlineAttacks: 0,
+          firstOfflineAttack: null,
+          alerts: [],
+          opening: [5, 10, 15].map((minutes) => ({
+            minutes,
+            status: 'down',
+            at: '2026-12-26T02:01:00Z',
+            hit: '2026-12-26T02:03:00Z',
+            later: '2026-12-26T02:15:30Z',
+          })),
           name: 'Mira',
-          first: '2026-12-26T02:07:00Z',
+          first: '2026-12-26T02:01:00Z',
           last: '2026-12-26T04:02:00Z',
-          open: '2026-12-26T02:07:00Z',
-          single: '2026-12-26T02:07:00Z',
-          attacked: '2026-12-26T02:15:00Z',
+          open: '2026-12-26T02:01:00Z',
+          single: '2026-12-26T02:01:00Z',
+          attacked: '2026-12-26T02:03:00Z',
           attacks: 2,
           fires: [
             {
@@ -3621,8 +3691,19 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         {
           day: '2026-12-26',
           uid: '9900000000000112',
+          shieldAlert: null,
+          offlineAttacks: 0,
+          firstOfflineAttack: null,
+          alerts: [],
+          opening: [5, 10, 15].map((minutes) => ({
+            minutes,
+            status: 'up',
+            at: '2026-12-26T02:02:00Z',
+            hit: null,
+            later: null,
+          })),
           name: 'Kova',
-          first: '2026-12-26T02:08:00Z',
+          first: '2026-12-26T02:02:00Z',
           last: '2026-12-26T03:45:00Z',
           open: '2026-12-26T03:08:00Z',
           single: '2026-12-26T03:08:00Z',
@@ -3641,6 +3722,17 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
         {
           day: '2026-12-26',
           uid: '9900000000000113',
+          shieldAlert: null,
+          offlineAttacks: 0,
+          firstOfflineAttack: null,
+          alerts: [],
+          opening: [5, 10, 15].map((minutes) => ({
+            minutes,
+            status: 'unknown',
+            at: null,
+            hit: null,
+            later: null,
+          })),
           name: 'Dex',
           first: null,
           last: null,
@@ -3651,9 +3743,43 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
           fires: [],
         },
         {
+          day: '2026-12-26',
+          uid: '9900000000000114',
+          name: 'Nori',
+          opening: [5, 10, 15].map((minutes) => ({
+            minutes,
+            status: minutes === 5 ? 'unknown' : 'down',
+            at: minutes === 5 ? null : '2026-12-26T02:08:50Z',
+            hit: null,
+            later: null,
+          })),
+          first: '2026-12-26T02:08:50Z',
+          last: '2026-12-26T02:10:10Z',
+          open: '2026-12-26T02:08:50Z',
+          single: '2026-12-26T02:08:50Z',
+          shieldAlert: null,
+          attacked: null,
+          attacks: 0,
+          offlineAttacks: 0,
+          firstOfflineAttack: null,
+          alerts: [],
+          fires: [],
+        },
+        {
           day: '2026-12-19',
           uid: '9900000000000111',
+          shieldAlert: null,
+          offlineAttacks: 0,
+          firstOfflineAttack: null,
+          alerts: [],
           name: 'Mira',
+          opening: [5, 10, 15].map((minutes) => ({
+            minutes,
+            status: 'unknown',
+            at: null,
+            hit: null,
+            later: null,
+          })),
           first: '2026-12-19T11:41:00Z',
           last: '2026-12-19T12:28:00Z',
           open: null,
@@ -6444,3 +6570,26 @@ FIXTURES.push([
     pending: false,
   },
 ]);
+
+// Other dev screens use fixtures scoped to a null active alliance. Only the
+// radar demo starts with the officer's current alliance selected.
+if (
+  globalThis.location?.hash.startsWith('#/kill-day') &&
+  (SESSION.role === 'admin' || SESSION.role === 'officer')
+) {
+  // Align the initial selection before mount. A switch invalidates every
+  // query, including the pinned session, in this offline demo.
+  setActiveAlliance(ALLIANCE.ours);
+  FIXTURES.push([
+    ['my-alliances', SESSION.userId],
+    [
+      {
+        alliance_id: ALLIANCE.ours,
+        code: 'DEMO',
+        name: 'Demo',
+        server_id: 580,
+        role: SESSION.role,
+      },
+    ],
+  ]);
+}

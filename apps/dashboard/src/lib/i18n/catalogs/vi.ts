@@ -3987,23 +3987,58 @@ export const vi: Catalog = {
   'Looking on every map…': 'Đang tìm trên mọi bản đồ…',
   'Could not search the other maps.': 'Không tìm được trên các bản đồ khác.',
   // The Kill day radar (0423).
+  'History is available for server 580 only.': 'Lịch sử chỉ có trên máy chủ 580.',
+  'Discord alerts': 'Cảnh báo Discord',
+  'Attack alerts': 'Cảnh báo tấn công',
+  'First alert': 'Cảnh báo đầu tiên',
+  'Unmatched alerts': 'Chưa xác định thành viên',
+  'Direct attacks': 'Tấn công trực tiếp',
+  'Offline at direct attack': 'Ngoại tuyến khi bị tấn công trực tiếp',
+  'Shield loss alert': 'Cảnh báo mất khiên',
+  'No shield on map': 'Không có khiên trên bản đồ',
+  'Before reset': 'Trước khi đặt lại',
+  Scouts: 'Trinh sát',
+  Rallies: 'Tập kết',
+  'Alerts can include scouts or rallies. A direct attack is not proof of a fire.':
+    'Cảnh báo có thể gồm trinh sát hoặc tập kết. Chỉ bị tấn công trực tiếp thì chưa thể xác nhận cháy.',
+
+  'Recorded at': 'Thời gian ghi nhận',
+  'Server map reads': 'Lượt đọc bản đồ máy chủ',
+  'No base record': 'Không có dữ liệu căn cứ',
+  'No member base records': 'Không có dữ liệu căn cứ thành viên',
+  'Shield after reset': 'Khiên sau đặt lại',
+  'Opening window': 'Khoảng đầu ngày',
+  'Shield up': 'Có khiên',
+  'Shield down': 'Không có khiên',
+  'Shield unknown': 'Chưa rõ khiên',
+  'Attacked after shield down': 'Bị tấn công sau khi xác nhận mất khiên',
+  'Attacks during kill day': 'Bị tấn công trong ngày tiêu diệt',
+  'Attacked members': 'Thành viên bị tấn công',
+  'No attack recorded': 'Chưa ghi nhận tấn công',
+  'First attack': 'Lần bị tấn công đầu',
+  'Within {minutes} min of reset': 'Trong {minutes} phút đầu',
+  'After the first {minutes} min': 'Sau {minutes} phút đầu',
+  'Data coverage': 'Phạm vi dữ liệu',
+  'An attack alone cannot confirm a missing shield. Missing records stay unknown.':
+    'Chỉ bị tấn công thì chưa thể xác nhận mất khiên. Thiếu dữ liệu sẽ ghi là chưa rõ.',
+  'Select a count to filter members.': 'Chọn số để lọc thành viên.',
+  'Direct attacks count marches targeting a base. Damage is not confirmed.':
+    'Đếm các đợt hành quân tấn công trực tiếp căn cứ. Chưa xác nhận thiệt hại.',
+  'Shield status uses the first observation within {minutes} minutes of reset.':
+    'Trạng thái khiên dựa trên lần quan sát đầu trong {minutes} phút sau khi đặt lại.',
+  'Attacked among unshielded members': 'Bị tấn công trong nhóm không khiên',
+  'Attack before first shield observation': 'Bị tấn công trước lần kiểm tra khiên đầu',
+  'No reliable shield observations during this window.':
+    'Không có dữ liệu khiên đáng tin cậy trong khoảng này.',
   'Live radar': 'Radar trực tiếp',
   'Alliance history': 'Lịch sử liên minh',
   'Alliance history is for officers and admins.':
     'Chỉ sĩ quan và quản trị viên mới xem được lịch sử.',
   'Last 12 kill days': '12 ngày diệt địch gần nhất',
-  'All kill days': 'Mọi ngày diệt địch',
-  'No shield on first scan': 'Không khiên ở lần quét đầu',
-  'No shield during kill day': 'Không khiên trong ngày',
+
   'Possible fire': 'Có thể đã cháy',
-  'Offline during possible fire': 'Ngoại tuyến lúc nghi cháy',
   'Reported fire': 'Cháy được báo cáo',
-  'Offline at reported fire': 'Ngoại tuyến lúc cháy theo báo cáo',
-  'Attack seen': 'Ghi nhận tấn công',
-  'No map sighting': 'Không có dữ liệu bản đồ',
   'Map scans': 'Lần quét bản đồ',
-  'Map coverage · {seen}/{total} days': 'Bản đồ · {seen}/{total} ngày',
-  'No confirmed exposure': 'Chưa xác nhận mất khiên',
   'Single unconfirmed scan': 'Một lần quét chưa xác nhận',
   'Online at observation': 'Trực tuyến lúc ghi nhận',
   'Presence unknown': 'Chưa rõ trạng thái',
@@ -4012,12 +4047,7 @@ export const vi: Catalog = {
   'Refresh failed. Showing the previous result.': 'Làm mới thất bại. Đang hiện kết quả trước.',
   'Could not change this report. Check the date and time, then refresh.':
     'Không sửa được. Kiểm tra ngày giờ và làm mới.',
-  'Counts are unique members. The first scan may be late. Select a count to filter.':
-    'Mỗi thành viên chỉ tính một lần. Lần quét đầu có thể muộn. Chọn số để lọc.',
-  'Open a member for times. Numbers on each row count kill days.':
-    'Mỗi dòng tính số ngày diệt địch. Mở thành viên để xem giờ.',
-  'Saturday, server time. Two consecutive scans without a shield are required. Missing scans leave gaps.':
-    'Thứ Bảy theo giờ máy chủ. Cần hai lần quét liên tiếp không có khiên. Khoảng giữa chưa rõ.',
+
   'A possible fire needs a base HP change or attack and matching map timers. Its time is approximate. Reports are separate officer observations.':
     'Chỉ ước tính cháy khi mất HP hoặc bị tấn công và bộ đếm thời gian phù hợp. Giờ là ước tính. Báo cáo của sĩ quan được tính riêng.',
   'Offline requires a roster record covering the whole interval. Missing or hidden presence stays unknown.':

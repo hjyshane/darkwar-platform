@@ -3996,23 +3996,57 @@ export const tr: Catalog = {
   'Looking on every map…': 'Tüm haritalarda aranıyor…',
   'Could not search the other maps.': 'Diğer haritalarda arama yapılamadı.',
   // The Kill day radar (0423).
+  'History is available for server 580 only.': 'Geçmiş yalnızca 580. sunucuda kullanılabilir.',
+  'Discord alerts': 'Discord uyarıları',
+  'Attack alerts': 'Saldırı uyarıları',
+  'First alert': 'İlk uyarı',
+  'Unmatched alerts': 'Eşleşmeyen uyarılar',
+  'Direct attacks': 'Doğrudan saldırılar',
+  'Offline at direct attack': 'Saldırı anında çevrimdışı',
+  'Shield loss alert': 'Kalkan kaybı uyarısı',
+  'No shield on map': 'Haritada kalkan yok',
+  'Before reset': 'Sıfırlamadan önce',
+  Scouts: 'Keşifler',
+  Rallies: 'Toplanmalar',
+  'Alerts can include scouts or rallies. A direct attack is not proof of a fire.':
+    'Uyarılar keşif veya toplanma içerebilir. Doğrudan saldırı tek başına yangını kanıtlamaz.',
+
+  'Recorded at': 'Kayıt zamanı',
+  'Server map reads': 'Sunucu haritası okumaları',
+  'No base record': 'Üs kaydı yok',
+  'No member base records': 'Üye üs kaydı yok',
+  'Shield after reset': 'Sıfırlama sonrası kalkan',
+  'Opening window': 'İlk kontrol süresi',
+  'Shield up': 'Kalkan var',
+  'Shield down': 'Kalkan yok',
+  'Shield unknown': 'Kalkan belirsiz',
+  'Attacked after shield down': 'Kalkansızken görüldükten sonra saldırı',
+  'Attacks during kill day': 'Öldürme günü saldırıları',
+  'Attacked members': 'Saldırıya uğrayan üyeler',
+  'No attack recorded': 'Saldırı kaydı yok',
+  'First attack': 'İlk saldırı',
+  'Within {minutes} min of reset': 'Sıfırlamadan sonraki ilk {minutes} dk',
+  'After the first {minutes} min': 'İlk {minutes} dk sonrası',
+  'Data coverage': 'Veri kapsamı',
+  'An attack alone cannot confirm a missing shield. Missing records stay unknown.':
+    'Saldırı tek başına kalkanın olmadığını göstermez. Kayıt yoksa durum belirsizdir.',
+  'Select a count to filter members.': 'Üyeleri süzmek için sayıya dokunun.',
+  'Direct attacks count marches targeting a base. Damage is not confirmed.':
+    'Doğrudan saldırılar üsse yönelen yürüyüşleri sayar. Hasar doğrulanmamıştır.',
+  'Shield status uses the first observation within {minutes} minutes of reset.':
+    'Kalkan durumu, sıfırlamadan sonraki ilk {minutes} dakika içindeki ilk gözleme dayanır.',
+  'Attacked among unshielded members': 'Kalkansız olup saldırıya uğrayanlar',
+  'Attack before first shield observation': 'İlk kalkan gözleminden önce saldırı',
+  'No reliable shield observations during this window.': 'Bu aralıkta güvenilir kalkan kaydı yok.',
   'Live radar': 'Canlı radar',
   'Alliance history': 'İttifak geçmişi',
   'Alliance history is for officers and admins.':
     'Geçmişi yalnızca subaylar ve yöneticiler görebilir.',
   'Last 12 kill days': 'Son 12 öldürme günü',
-  'All kill days': 'Tüm öldürme günleri',
-  'No shield on first scan': 'İlk taramada kalkansız',
-  'No shield during kill day': 'Gün içinde kalkansız',
+
   'Possible fire': 'Olası yangın',
-  'Offline during possible fire': 'Olası yangında çevrimdışı',
   'Reported fire': 'Bildirilen yangın',
-  'Offline at reported fire': 'Yangın kaydında çevrimdışı',
-  'Attack seen': 'Görülen saldırı',
-  'No map sighting': 'Haritada gözlenmedi',
   'Map scans': 'Harita taramaları',
-  'Map coverage · {seen}/{total} days': 'Harita · {seen}/{total} gün',
-  'No confirmed exposure': 'Korumasızlık doğrulanmadı',
   'Single unconfirmed scan': 'Tek tarama, doğrulanmadı',
   'Online at observation': 'Gözlemde çevrimiçi',
   'Presence unknown': 'Bağlantı durumu bilinmiyor',
@@ -4021,12 +4055,7 @@ export const tr: Catalog = {
   'Refresh failed. Showing the previous result.': 'Yenileme başarısız. Önceki sonuç gösteriliyor.',
   'Could not change this report. Check the date and time, then refresh.':
     'Kayıt değiştirilemedi. Tarihi ve saati kontrol edip yenileyin.',
-  'Counts are unique members. The first scan may be late. Select a count to filter.':
-    'Her üye bir kez sayılır. İlk tarama geç olabilir. Filtrelemek için sayıya dokunun.',
-  'Open a member for times. Numbers on each row count kill days.':
-    'Satırlar gün sayısını gösterir. Saatler için üyeyi açın.',
-  'Saturday, server time. Two consecutive scans without a shield are required. Missing scans leave gaps.':
-    'Sunucu saatiyle cumartesi. Art arda iki kalkansız tarama gerekir. Aradaki durum bilinmez.',
+
   'A possible fire needs a base HP change or attack and matching map timers. Its time is approximate. Reports are separate officer observations.':
     'Olası yangın için üs HP kaybı veya saldırı ve uyumlu harita süreleri gerekir. Saat tahminidir. Subay gözlemleri ayrı tutulur.',
   'Offline requires a roster record covering the whole interval. Missing or hidden presence stays unknown.':

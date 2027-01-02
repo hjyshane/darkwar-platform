@@ -5,30 +5,27 @@ import { QueryProblem } from '../../components/QueryProblem';
 import { TableSearch } from '../../components/TableSearch';
 import { useT } from '../../lib/i18n';
 import { SERVER_ZONE, zonedTime } from '../../lib/timezone';
-import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useTableView } from '../../lib/useTableView';
 import {
   type DayRecord,
   type Filter,
   type History,
-  byMember,
+  type Minutes,
+  type Opening,
+  WINDOWS,
   fetchHistory,
   historyKey,
-  matches,
+  membersOnDay,
   observedAt,
   recordFire,
 } from './history';
 
 const FIELDS = ['name', 'uid'] as const;
-const METRICS = ['first', 'open', 'signal', 'possibleOffline', 'fire', 'offline'] as const;
-const FILTERS = ['all', 'attacked', 'missing'] as const;
 const clock = (value: string) => zonedTime(value, SERVER_ZONE);
 const precise = (value: string) => `${clock(value)}:${new Date(value).toISOString().slice(17, 19)}`;
 
-export function KillDayHistory({ userId }: { userId: string }) {
+export function KillDayHistory({ userId, alliance }: { userId: string; alliance: string }) {
   const t = useT();
-  const { active } = useActiveAlliance();
-  const alliance = active?.alliance_id ?? null;
   const { data, error, isFetching, refetch } = useQuery({
     queryKey: historyKey(userId, alliance),
     queryFn: () => fetchHistory(alliance),
@@ -57,7 +54,7 @@ export function KillDayHistory({ userId }: { userId: string }) {
     <section className="kd-history" aria-labelledby="kd-title">
       <div className="kd-line">
         <h3 id="kd-title">
-          {data.code} · {t('Last 12 kill days')}
+          #{data.server} · {data.code} · {t('Last 12 kill days')}
         </h3>
         <button disabled={isFetching} onClick={() => void refetch()} type="button">
           {isFetching ? t('Refreshing…') : t('Refresh')}
@@ -73,61 +70,126 @@ export function KillDayHistory({ userId }: { userId: string }) {
   );
 }
 
+function Coverage({ data, day, minutes }: { data: History; day: string; minutes: Minutes }) {
+  const t = useT();
+  const activity = data.alerts.find((row) => row.day === day);
+  const records = data.records.filter((row) => row.day === day);
+  const scans = records.filter((row) => row.first && row.last);
+  const span = scans.flatMap((r) =>
+    r.first && r.last ? [Date.parse(r.first), Date.parse(r.last)] : [],
+  );
+  const first = span.length ? clock(new Date(Math.min(...span)).toISOString()) : '';
+  const last = span.length ? clock(new Date(Math.max(...span)).toISOString()) : '';
+  return (
+    <details className="kd-coverage">
+      <summary>{t('Data coverage')}</summary>
+      <div className="kd-details">
+        <b>{day}</b>
+        {scans.length ? (
+          <span>
+            {t('Map scans')} {scans.length}/{records.length} {t('members')} · {first}
+            {first !== last && <>–{last}</>}
+          </span>
+        ) : (
+          <span>{t('No member base records')}</span>
+        )}
+        {activity && (
+          <span>
+            {t('Server map reads')} <b>{activity.viewports.toLocaleString()}</b>
+            {activity.viewportFirst && activity.viewportLast && (
+              <>
+                {' '}
+                · {precise(activity.viewportFirst)}–{precise(activity.viewportLast)}
+              </>
+            )}
+          </span>
+        )}
+      </div>
+      {activity && (
+        <div className="kd-details">
+          <strong>
+            {t('Discord alerts')} {activity.attack + activity.shield}
+          </strong>
+          {activity.first && (
+            <span>
+              {t('First alert')} <b>{precise(activity.first)}</b>
+            </span>
+          )}
+          <span>
+            {t('Attack alerts')} {activity.attack}
+          </span>
+          <span>
+            {t('Shield alerts')} {activity.shield}
+          </span>
+          <span>
+            {t('Unmatched alerts')} {activity.unmatched}
+          </span>
+        </div>
+      )}
+      <p>
+        {t('Shield status uses the first observation within {minutes} minutes of reset.', {
+          minutes,
+        })}{' '}
+        {t('An attack alone cannot confirm a missing shield. Missing records stay unknown.')}
+      </p>
+      <p>
+        {t('Direct attacks count marches targeting a base. Damage is not confirmed.')}{' '}
+        {t('Alerts can include scouts or rallies. A direct attack is not proof of a fire.')}
+      </p>
+      <details>
+        <summary>{t('How we check the records')}</summary>
+        <p>
+          {t(
+            'A possible fire needs a base HP change or attack and matching map timers. Its time is approximate. Reports are separate officer observations.',
+          )}
+        </p>
+        <p>
+          {t(
+            'Offline requires a roster record covering the whole interval. Missing or hidden presence stays unknown.',
+          )}
+        </p>
+      </details>
+    </details>
+  );
+}
+
 function Board({ data }: { data: History }) {
   const t = useT();
   const [chosen, setChosen] = useState('');
+  const [minutes, setMinutes] = useState<Minutes>(5);
   const [filter, setFilter] = useState<Filter>('all');
-  const day = data.days.includes(chosen) ? chosen : '';
-  const records = useMemo(
-    () => (day ? data.records.filter((r) => r.day === day) : data.records),
-    [day, data.records],
+  const day = data.days.includes(chosen) ? chosen : (data.days[0] ?? '');
+  const members = useMemo(
+    () => membersOnDay(data.records, day, minutes),
+    [data.records, day, minutes],
   );
-  const members = useMemo(() => byMember(records), [records]);
-  const filtered = useMemo(
-    () => members.filter((m) => filter === 'all' || m[filter] > 0),
-    [members, filter],
-  );
+  const filtered = useMemo(() => members.filter((m) => m.filters[filter]), [members, filter]);
   const table = useTableView(filtered, FIELDS, null, 20);
   const label: Record<Filter, string> = {
     all: t('All'),
-    first: t('No shield on first scan'),
-    open: t('No shield during kill day'),
-    signal: t('Possible fire'),
-    possibleOffline: t('Offline during possible fire'),
-    fire: t('Reported fire'),
-    offline: t('Offline at reported fire'),
-    attacked: t('Attack seen'),
-    missing: t('No map sighting'),
+    up: t('Shield up'),
+    down: t('Shield down'),
+    unknown: t('Shield unknown'),
+    downAttacked: t('Attacked among unshielded members'),
+    attacked: t('Attacked members'),
+    none: t('No attack recorded'),
   };
-  const seenDays = new Set(data.records.filter((r) => r.first).map((r) => r.day));
-  const times = records.flatMap((record) =>
-    record.first === null || record.last === null
-      ? []
-      : [Date.parse(record.first), Date.parse(record.last)],
-  );
-  const hasPair = records.some((row) => row.first && row.last && row.first !== row.last);
-  const covered = times.length / 2;
-  const start = times.length ? clock(new Date(Math.min(...times)).toISOString()) : '';
-  const end = times.length ? clock(new Date(Math.max(...times)).toISOString()) : '';
-  const span = start === end ? start : `${start}–${end}`;
+  const attacks = members.reduce((sum, person) => sum + person.row.attacks, 0);
   const chip = (id: Filter) => {
-    const count = id === 'all' ? members.length : members.filter((m) => m[id] > 0).length;
-    const unavailable =
-      !members.length ||
-      (!hasPair && (id === 'first' || id === 'open')) ||
-      (times.length === 0 && (id === 'signal' || id === 'possibleOffline'));
+    const count = members.filter((m) => m.filters[id]).length;
     return (
       <button
         key={id}
         type="button"
+        data-filter={id}
         aria-pressed={filter === id}
-        disabled={unavailable && filter !== id}
+        disabled={!members.length}
         onClick={() => {
           setFilter(id === filter ? 'all' : id);
           table.setPage(1);
         }}
       >
-        <span>{label[id]}</span> <strong>{unavailable ? '—' : count}</strong>
+        <span>{label[id]}</span> <strong>{members.length ? count : '—'}</strong>
       </button>
     );
   };
@@ -140,55 +202,71 @@ function Board({ data }: { data: History }) {
             value={day}
             onChange={(event) => {
               setChosen(event.target.value);
-              table.setPage(1);
+              setFilter('all');
+              table.setQuery('');
             }}
           >
-            <option value="">{t('All kill days')}</option>
             {data.days.map((value) => (
               <option key={value} value={value}>
                 {value}
-                {seenDays.has(value) ? '' : ` · ${t('No map sighting')}`}
               </option>
             ))}
           </select>
         </label>
-        <span className="subtle">
-          {day && span ? (
-            <>
-              {t('Map scans')} {covered}/{members.length} {t('members')} · {span}
-            </>
-          ) : (
-            t('Map coverage · {seen}/{total} days', {
-              seen: day ? 0 : seenDays.size,
-              total: day ? 1 : data.days.length,
-            })
-          )}{' '}
-          · {t('server time, UTC−2')}
-        </span>
+        <span className="subtle">{t('server time, UTC−2')}</span>
       </div>
-      <p className="kd-caption">
-        {t('Counts are unique members. The first scan may be late. Select a count to filter.')}
-      </p>
-      <div className="kd-metrics">{METRICS.map(chip)}</div>
-      <div className="kd-filters">{FILTERS.map(chip)}</div>
-      <details className="kd-help">
-        <summary>{t('How we check the records')}</summary>
-        <p>
-          {t(
-            'Saturday, server time. Two consecutive scans without a shield are required. Missing scans leave gaps.',
+      <div className="kd-overview">
+        <section aria-labelledby="kd-opening">
+          <div className="kd-line">
+            <h4 id="kd-opening">
+              <span>1</span> {t('Shield after reset')}
+            </h4>
+            <fieldset className="kd-window" aria-label={t('Opening window')}>
+              {WINDOWS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={minutes === value}
+                  onClick={() => {
+                    setMinutes(value);
+                    table.setPage(1);
+                  }}
+                >
+                  {t('{minutes} min', { minutes: value })}
+                </button>
+              ))}
+            </fieldset>
+          </div>
+          <div className="kd-metrics">
+            {chip('down')}
+            {chip('downAttacked')}
+            {chip('up')}
+            {chip('unknown')}
+          </div>
+          {members.length > 0 && members.every((m) => m.filters.unknown) && (
+            <p className="kd-unknown">{t('No reliable shield observations during this window.')}</p>
           )}
-        </p>
-        <p>
-          {t(
-            'A possible fire needs a base HP change or attack and matching map timers. Its time is approximate. Reports are separate officer observations.',
-          )}
-        </p>
-        <p>
-          {t(
-            'Offline requires a roster record covering the whole interval. Missing or hidden presence stays unknown.',
-          )}
-        </p>
-      </details>
+        </section>
+        <section aria-labelledby="kd-attacks">
+          <div className="kd-line">
+            <h4 id="kd-attacks">
+              <span>2</span> {t('Attacks during kill day')}
+            </h4>
+            <span className="kd-total">
+              {t('Direct attacks')} <b>{members.length ? attacks : '—'}</b>
+            </span>
+          </div>
+          <div className="kd-metrics">
+            {chip('attacked')}
+            {chip('none')}
+          </div>
+        </section>
+      </div>
+      <div className="kd-controls">
+        {chip('all')}
+        <span className="subtle">{t('Select a count to filter members.')}</span>
+        <Coverage key={day} data={data} day={day} minutes={minutes} />
+      </div>
       <TableSearch
         value={table.query}
         onChange={table.setQuery}
@@ -198,42 +276,47 @@ function Board({ data }: { data: History }) {
         total={members.length}
         shown={table.shown}
       />
-      <p className="subtle kd-caption">
-        {t('Open a member for times. Numbers on each row count kill days.')}
-      </p>
       {table.shown === 0 ? (
         <p className="empty">{members.length ? t('No matches') : t('No data')}</p>
       ) : null}
-      {table.pageRows.map((member) => (
-        <details key={member.uid} className="kd-member">
+      {table.pageRows.map(({ row, opening, name, uid, before }) => (
+        <details key={day + uid} className="kd-member">
           <summary>
-            <b>{member.name}</b>
+            <b>{name}</b>
             <span className="kd-tags">
-              {([...METRICS, 'attacked'] as const)
-                .filter((id) => member[id] > 0)
-                .map((id) => (
-                  <span key={id} data-filter={id}>
-                    {label[id]} <b>{member[id]}</b>
-                  </span>
-                ))}
-              {member.missing > 0 && (
-                <span>
-                  {label.missing} <b>{member.missing}</b>
-                </span>
+              <span data-filter={opening.status}>
+                {label[opening.status]}
+                {opening.at && (
+                  <>
+                    {' '}
+                    · <b>{precise(opening.at)}</b>
+                  </>
+                )}
+              </span>
+              {before && (
+                <span data-filter="before">{t('Attack before first shield observation')}</span>
               )}
-              {!member.missing &&
-                !member.open &&
-                !member.attacked &&
-                !member.fire &&
-                !member.signal && <span>{t('No confirmed exposure')}</span>}
+              {(opening.hit || opening.later) && (
+                <span data-filter="after">{t('Attacked after shield down')}</span>
+              )}
+            </span>
+            <span className="kd-attacks">
+              {row.attacked ? (
+                <>
+                  <strong>
+                    {t('Direct attacks')} × {row.attacks}
+                  </strong>
+                  <span>
+                    {t('First attack')} <b>{precise(row.attacked)}</b>
+                  </span>
+                </>
+              ) : (
+                label.none
+              )}
             </span>
           </summary>
-          <p className="subtle">UID {member.uid}</p>
-          {member.days
-            .filter((row) => matches(row, filter))
-            .map((row) => (
-              <Day key={row.day} row={row} data={data} />
-            ))}
+          <p className="subtle">UID {uid}</p>
+          <Day row={row} opening={opening} data={data} />
         </details>
       ))}
       <Pager page={table.page} pageCount={table.pageCount} onGo={table.setPage} />
@@ -241,7 +324,8 @@ function Board({ data }: { data: History }) {
   );
 }
 
-function Day({ row, data }: { row: DayRecord; data: History }) {
+function Day({ row, opening, data }: { row: DayRecord; opening: Opening; data: History }) {
+  const { minutes } = opening;
   const t = useT();
   const [time, setTime] = useState('');
   const client = useQueryClient();
@@ -257,6 +341,22 @@ function Day({ row, data }: { row: DayRecord; data: History }) {
   return (
     <article className="kd-day">
       <h4>{row.day}</h4>
+      {opening.status === 'down' && (
+        <div className="kd-details kd-after">
+          <strong>{t('Attacked after shield down')}</strong>
+          {opening.hit && (
+            <span>
+              {t('Within {minutes} min of reset', { minutes })} <b>{precise(opening.hit)}</b>
+            </span>
+          )}
+          {opening.later && (
+            <span>
+              {t('After the first {minutes} min', { minutes })} <b>{precise(opening.later)}</b>
+            </span>
+          )}
+          {!opening.hit && !opening.later && <span>{t('No attack recorded')}</span>}
+        </div>
+      )}
       <div className="kd-details">
         {row.first && row.last ? (
           <span>
@@ -267,11 +367,16 @@ function Day({ row, data }: { row: DayRecord; data: History }) {
             </b>
           </span>
         ) : (
-          <span>{t('No map sighting')}</span>
+          <span>{t('No base record')}</span>
         )}
         {row.open && (
           <span>
-            {t('No shield')} <b>{clock(row.open)}</b>
+            {t('No shield on map')} <b>{precise(row.open)}</b>
+          </span>
+        )}
+        {row.shieldAlert && (
+          <span>
+            {t('Shield loss alert')} <b>{precise(row.shieldAlert)}</b>
           </span>
         )}
         {row.single && row.single !== row.open && (
@@ -279,12 +384,53 @@ function Day({ row, data }: { row: DayRecord; data: History }) {
             {t('Single unconfirmed scan')} <b>{clock(row.single)}</b>
           </span>
         )}
-        {row.attacked && (
+        {row.firstOfflineAttack && (
           <span>
-            {t('Attack seen')} × {row.attacks} · {clock(row.attacked)}
+            {t('Offline at direct attack')} × {row.offlineAttacks} ·{' '}
+            <b>{precise(row.firstOfflineAttack)}</b>
           </span>
         )}
       </div>
+      {row.alerts.length > 0 && (
+        <details className="kd-messages">
+          <summary>
+            {t('Discord alerts')} · {row.alerts.length}
+          </summary>
+          <ul>
+            {row.alerts.map((alert) => (
+              <li key={alert.kind + alert.sent + alert.at}>
+                <div className="kd-details">
+                  <strong>
+                    {alert.kind === 'attack' ? t('Attack alerts') : t('Shield alerts')}
+                  </strong>
+                  <span>
+                    {t('Sent')} {precise(alert.sent)}
+                  </span>
+                  {alert.at && (
+                    <span>
+                      {t('Recorded at')} {precise(alert.at)}
+                    </span>
+                  )}
+                  {alert.beforeReset && <b>{t('Before reset')}</b>}
+                </div>
+                {alert.kind === 'attack' && (
+                  <div className="kd-details">
+                    <span>
+                      {t('Direct attacks')} {alert.attacks}
+                    </span>
+                    <span>
+                      {t('Scouts')} {alert.scouts}
+                    </span>
+                    <span>
+                      {t('Rallies')} {alert.rallies}
+                    </span>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {row.fires.map((fire) => (
         <div className="kd-fire" key={String(fire.estimated) + fire.at}>
           <strong>{fire.estimated ? t('Possible fire') : t('Reported fire')}</strong>

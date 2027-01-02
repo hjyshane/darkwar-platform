@@ -3875,22 +3875,56 @@ export const zh: Catalog = {
   'Looking on every map…': '正在搜索所有地图…',
   'Could not search the other maps.': '无法搜索其他地图。',
   // The Kill day radar (0423).
+  'History is available for server 580 only.': '仅可查看580服的历史记录。',
+  'Discord alerts': 'Discord 提醒',
+  'Attack alerts': '攻击提醒',
+  'First alert': '首次提醒',
+  'Unmatched alerts': '未匹配成员的提醒',
+  'Direct attacks': '直接攻击',
+  'Offline at direct attack': '遭直接攻击时离线',
+  'Shield loss alert': '护盾失效提醒',
+  'No shield on map': '地图上无护盾',
+  'Before reset': '重置前',
+  Scouts: '侦察',
+  Rallies: '集结',
+  'Alerts can include scouts or rallies. A direct attack is not proof of a fire.':
+    '提醒可能包含侦察或集结。仅凭直接攻击无法确认起火。',
+
+  'Recorded at': '记录时间',
+  'Server map reads': '服务器地图读取',
+  'No base record': '无基地记录',
+  'No member base records': '无成员基地记录',
+  'Shield after reset': '重置后护盾',
+  'Opening window': '开场时段',
+  'Shield up': '有护盾',
+  'Shield down': '无护盾',
+  'Shield unknown': '护盾未知',
+  'Attacked after shield down': '确认无盾后遭袭',
+  'Attacks during kill day': '击杀日遭袭',
+  'Attacked members': '遭袭成员',
+  'No attack recorded': '无攻击记录',
+  'First attack': '首次遭袭',
+  'Within {minutes} min of reset': '重置后 {minutes} 分钟内',
+  'After the first {minutes} min': '开场 {minutes} 分钟后',
+  'Data coverage': '记录范围',
+  'An attack alone cannot confirm a missing shield. Missing records stay unknown.':
+    '仅凭遭袭无法确认无盾。缺少记录时标为未知。',
+  'Select a count to filter members.': '点击数字筛选成员。',
+  'Direct attacks count marches targeting a base. Damage is not confirmed.':
+    '按以基地为目标的直接攻击行军计数。无法确认实际损失。',
+  'Shield status uses the first observation within {minutes} minutes of reset.':
+    '护盾状态取重置后前 {minutes} 分钟内的首次观测。',
+  'Attacked among unshielded members': '无盾成员中遭袭',
+  'Attack before first shield observation': '首次观测护盾前遭袭',
+  'No reliable shield observations during this window.': '该时段内无可靠的护盾记录。',
   'Live radar': '实时雷达',
   'Alliance history': '联盟记录',
   'Alliance history is for officers and admins.': '仅官员和管理员可查看联盟记录。',
   'Last 12 kill days': '最近12个击杀日',
-  'All kill days': '全部击杀日',
-  'No shield on first scan': '首次扫描无盾',
-  'No shield during kill day': '击杀日内无盾',
+
   'Possible fire': '疑似起火',
-  'Offline during possible fire': '疑似起火时离线',
   'Reported fire': '官员报告起火',
-  'Offline at reported fire': '报告起火时离线',
-  'Attack seen': '发现攻击',
-  'No map sighting': '无地图记录',
   'Map scans': '地图扫描',
-  'Map coverage · {seen}/{total} days': '地图记录 · {seen}/{total} 天',
-  'No confirmed exposure': '未确认无盾',
   'Single unconfirmed scan': '仅一次扫描，未确认',
   'Online at observation': '观测时在线',
   'Presence unknown': '在线状态未知',
@@ -3899,12 +3933,7 @@ export const zh: Catalog = {
   'Refresh failed. Showing the previous result.': '刷新失败，显示上次结果。',
   'Could not change this report. Check the date and time, then refresh.':
     '更改失败。请核对日期和时间后刷新。',
-  'Counts are unique members. The first scan may be late. Select a count to filter.':
-    '人数已去重，首次扫描可能晚于开场。选择数字筛选。',
-  'Open a member for times. Numbers on each row count kill days.':
-    '每行数字为击杀日天数，展开成员可查看时间。',
-  'Saturday, server time. Two consecutive scans without a shield are required. Missing scans leave gaps.':
-    '按服务器时间周六统计。连续两次扫描无盾才计入，扫描间隔内情况未知。',
+
   'A possible fire needs a base HP change or attack and matching map timers. Its time is approximate. Reports are separate officer observations.':
     '基地耐久下降或遇袭且地图计时吻合时，才计为疑似起火。时间为估计范围，官员目击记录单列。',
   'Offline requires a roster record covering the whole interval. Missing or hidden presence stays unknown.':
