@@ -104,3 +104,264 @@
   gap: var(--space-2) var(--space-3);
   margin-block: var(--space-3);
 }
+
+/* Alliance history. Keep the most common comparisons in two columns on
+ * phones, with times below a member rather than in a second scroll area. */
+.kd-nav,
+.kd-line,
+.kd-period label,
+.kd-details,
+.kd-tags,
+.kd-fire,
+.kd-log form,
+.kd-log label,
+.kd-filters {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.kd-nav {
+  border-bottom: 1px solid var(--border);
+  margin-block-end: var(--space-4);
+}
+
+.kd-nav a {
+  align-content: center;
+  border-bottom: 3px solid transparent;
+  color: var(--fg-muted);
+  min-height: 44px;
+  padding-inline: var(--space-2);
+  text-decoration: none;
+}
+
+.kd-nav a[aria-current] {
+  border-color: var(--accent);
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.kd-history {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+.kd-history:lang(ko) {
+  word-break: keep-all;
+}
+
+.kd-history :is(button, input, select, summary) {
+  min-height: 44px;
+}
+
+.kd-history summary {
+  align-content: center;
+  cursor: pointer;
+}
+
+.kd-line {
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+.kd-line h3,
+.kd-day h4 {
+  margin: 0;
+}
+
+.kd-period select {
+  max-width: 100%;
+}
+
+.kd-caption,
+.kd-help,
+.kd-day,
+.kd-filters button,
+.kd-tags {
+  font-size: var(--text-sm);
+}
+.kd-caption {
+  margin-block: var(--space-2);
+}
+
+.kd-metrics {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: var(--space-3);
+}
+
+.kd-metrics button,
+.kd-filters button {
+  align-items: center;
+  background: var(--bg-cell);
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+  white-space: normal;
+}
+
+.kd-metrics button {
+  font-size: var(--text-sm);
+  min-width: 0;
+  border-radius: var(--radius-md);
+}
+.kd-metrics button > span {
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.kd-metrics button:nth-child(3) strong,
+.kd-metrics button:nth-child(4) strong {
+  color: var(--warn-fg);
+}
+.kd-metrics button:nth-child(5) strong,
+.kd-metrics button:nth-child(6) strong {
+  color: var(--danger-fg);
+}
+
+.kd-history :is(button, summary, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.kd-member[open] > summary {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-2);
+}
+.kd-member > summary b {
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 28rem) {
+  .kd-line {
+    margin-bottom: var(--space-2);
+    row-gap: var(--space-1);
+  }
+  .kd-period label {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+  }
+  .kd-period select {
+    flex: 1;
+    min-width: 0;
+  }
+  .kd-metrics button {
+    padding-inline: var(--space-2);
+    gap: var(--space-1);
+  }
+  .kd-filters {
+    gap: var(--space-2);
+  }
+  .kd-filters button {
+    flex: 1 0 auto;
+    padding-inline: var(--space-2);
+  }
+}
+
+.kd-metrics strong {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+}
+
+.kd-metrics button[aria-pressed="true"],
+.kd-filters button[aria-pressed="true"] {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+  color: var(--fg);
+}
+
+.kd-member {
+  background: var(--bg-cell);
+  border: 1px solid var(--border);
+  margin-top: var(--space-2);
+  padding-inline: var(--space-3);
+}
+
+.kd-member > summary {
+  overflow-wrap: anywhere;
+  padding-block: var(--space-2);
+}
+
+.kd-tags {
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.kd-tags > span {
+  background: var(--bg-top);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-2);
+}
+
+.kd-tags > span[data-filter="fire"],
+.kd-tags > span[data-filter="offline"] {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.kd-tags > span[data-filter="signal"],
+.kd-tags > span[data-filter="possibleOffline"] {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.kd-day {
+  border-top: 1px solid var(--border);
+  padding: var(--space-3) 0;
+}
+
+.kd-details,
+.kd-fire {
+  margin-top: var(--space-2);
+}
+
+.kd-fire {
+  border-left: 3px solid var(--accent);
+  padding-left: var(--space-2);
+}
+
+.kd-log summary {
+  color: var(--accent);
+  width: fit-content;
+}
+
+@container (min-width: 46rem) {
+  .kd-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .kd-metrics button:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .kd-metrics button:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .kd-metrics button:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .kd-metrics button:nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .kd-metrics button:nth-child(5) {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .kd-metrics button:nth-child(6) {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .kd-tags {
+    display: inline-flex;
+    margin: 0 0 0 var(--space-4);
+  }
+}

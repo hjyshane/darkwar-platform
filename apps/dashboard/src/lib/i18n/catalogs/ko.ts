@@ -3966,6 +3966,40 @@ export const ko: Catalog = {
   'Looking on every map…': '모든 지도에서 찾는 중…',
   'Could not search the other maps.': '다른 지도를 검색하지 못했어요.',
   // The Kill day radar (0423).
+  'Live radar': '실시간 레이더',
+  'Alliance history': '연맹 현황판',
+  'Alliance history is for officers and admins.': '연맹 현황판은 간부와 관리자만 볼 수 있어요.',
+  'Last 12 kill days': '최근 킬데이 12회',
+  'All kill days': '킬데이 전체',
+  'No shield on first scan': '첫 관측 시 쉴드 없음',
+  'No shield during kill day': '킬데이 중 쉴드 없음',
+  'Possible fire': '화재 추정',
+  'Offline during possible fire': '화재 추정 시 오프라인',
+  'Reported fire': '간부 확인 화재',
+  'Offline at reported fire': '확인 화재 시 오프라인',
+  'Attack seen': '공격 관측',
+  'No map sighting': '지도 기록 없음',
+  'Map scans': '지도 관측',
+  'Map coverage · {seen}/{total} days': '지도 기록 {seen}/{total}회',
+  'No confirmed exposure': '쉴드 없음으로 확인된 기록 없음',
+  'Single unconfirmed scan': '한 번만 관측 · 미확인',
+  'Online at observation': '관측 당시 온라인',
+  'Presence unknown': '접속 상태 미확인',
+  'Report a fire you saw': '직접 확인한 화재 기록',
+  'How we check the records': '집계 방법과 한계',
+  'Refresh failed. Showing the previous result.': '새로고침에 실패해 이전 결과를 보여 드려요.',
+  'Could not change this report. Check the date and time, then refresh.':
+    '화재 기록을 변경하지 못했어요. 날짜와 시간을 확인한 뒤 새로고침하세요.',
+  'Counts are unique members. The first scan may be late. Select a count to filter.':
+    '인원수는 중복 없이 세며, 첫 관측은 킬데이 시작보다 늦을 수 있어요. 숫자를 누르면 해당 멤버만 보여요.',
+  'Open a member for times. Numbers on each row count kill days.':
+    '멤버별 숫자는 킬데이 횟수예요. 이름을 누르면 회차별 시각을 볼 수 있어요.',
+  'Saturday, server time. Two consecutive scans without a shield are required. Missing scans leave gaps.':
+    '서버 시간 토요일 기준입니다. 쉴드가 없는 상태를 두 번 연속 관측해야 집계하며, 스캔 사이 상태는 알 수 없어요.',
+  'A possible fire needs a base HP change or attack and matching map timers. Its time is approximate. Reports are separate officer observations.':
+    '기지 내구도 하락 또는 공격과 지도 타이머가 함께 잡히면 화재로 추정해요. 시간은 추정 구간이며, 간부가 직접 확인한 화재는 따로 집계해요.',
+  'Offline requires a roster record covering the whole interval. Missing or hidden presence stays unknown.':
+    '명단의 오프라인 기록이 추정 구간 전체나 직접 확인한 시각을 포함할 때만 오프라인으로 집계해요. 누락·비공개 기록은 미확인으로 남아요.',
   'Kill day radar': '킬데이 레이더',
   'the kill day radar': '킬데이 레이더',
   'the opponent’s bases': '상대 기지',

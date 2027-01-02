@@ -4034,6 +4034,42 @@ export const it: Catalog = {
   'Looking on every map…': 'Ricerca su tutte le mappe…',
   'Could not search the other maps.': 'Impossibile cercare sulle altre mappe.',
   // The Kill day radar (0423).
+  'Live radar': 'Radar in tempo reale',
+  'Alliance history': 'Storico alleanza',
+  'Alliance history is for officers and admins.':
+    'Lo storico è riservato agli ufficiali e agli amministratori.',
+  'Last 12 kill days': 'Ultimi 12 giorni di battaglia',
+  'All kill days': 'Tutti i giorni di battaglia',
+  'No shield on first scan': 'Senza scudo alla prima scansione',
+  'No shield during kill day': 'Senza scudo durante la giornata',
+  'Possible fire': 'Possibile incendio',
+  'Offline during possible fire': 'Offline al possibile incendio',
+  'Reported fire': 'Incendio segnalato',
+  'Offline at reported fire': 'Offline all’incendio segnalato',
+  'Attack seen': 'Attacco osservato',
+  'No map sighting': 'Non visto sulla mappa',
+  'Map scans': 'Scansioni mappa',
+  'Map coverage · {seen}/{total} days': 'Mappa · {seen}/{total} giorni',
+  'No confirmed exposure': 'Esposizione non confermata',
+  'Single unconfirmed scan': 'Singola scansione non confermata',
+  'Online at observation': 'Online al rilevamento',
+  'Presence unknown': 'Presenza sconosciuta',
+  'Report a fire you saw': 'Segnala un incendio osservato',
+  'How we check the records': 'Come leggiamo i dati',
+  'Refresh failed. Showing the previous result.':
+    'Aggiornamento non riuscito. Mostriamo i risultati precedenti.',
+  'Could not change this report. Check the date and time, then refresh.':
+    'Modifica non riuscita. Verifica data e ora, poi aggiorna.',
+  'Counts are unique members. The first scan may be late. Select a count to filter.':
+    'Ogni membro conta una volta. La prima scansione può essere tardiva. Seleziona un numero per filtrare.',
+  'Open a member for times. Numbers on each row count kill days.':
+    'Ogni riga conta i giorni di battaglia. Apri un membro per gli orari.',
+  'Saturday, server time. Two consecutive scans without a shield are required. Missing scans leave gaps.':
+    'Sabato, ora del server. Servono due scansioni consecutive senza scudo. Gli intervalli restano ignoti.',
+  'A possible fire needs a base HP change or attack and matching map timers. Its time is approximate. Reports are separate officer observations.':
+    'Un possibile incendio richiede calo di PS o attacco e timer coerenti. L’ora è stimata. Le segnalazioni degli ufficiali sono separate.',
+  'Offline requires a roster record covering the whole interval. Missing or hidden presence stays unknown.':
+    'Il registro deve attestare lo stato offline per tutto l’intervallo. Dati mancanti o nascosti restano ignoti.',
   'Kill day radar': 'Radar del kill day',
   'the kill day radar': 'il radar del kill day',
   'the opponent’s bases': 'le basi avversarie',

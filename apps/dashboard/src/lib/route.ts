@@ -324,6 +324,7 @@ export function routeFromHash(fullHash: string): Route {
   if (ADMIN_HASH.test(hash)) {
     return 'admin';
   }
+  if (hash === '#/kill-day/history') return 'killDay';
   if (EVENT_GUIDE_HASH.test(hash)) {
     return 'eventGuide';
   }

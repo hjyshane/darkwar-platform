@@ -3987,6 +3987,41 @@ export const vi: Catalog = {
   'Looking on every map…': 'Đang tìm trên mọi bản đồ…',
   'Could not search the other maps.': 'Không tìm được trên các bản đồ khác.',
   // The Kill day radar (0423).
+  'Live radar': 'Radar trực tiếp',
+  'Alliance history': 'Lịch sử liên minh',
+  'Alliance history is for officers and admins.':
+    'Chỉ sĩ quan và quản trị viên mới xem được lịch sử.',
+  'Last 12 kill days': '12 ngày diệt địch gần nhất',
+  'All kill days': 'Mọi ngày diệt địch',
+  'No shield on first scan': 'Không khiên ở lần quét đầu',
+  'No shield during kill day': 'Không khiên trong ngày',
+  'Possible fire': 'Có thể đã cháy',
+  'Offline during possible fire': 'Ngoại tuyến lúc nghi cháy',
+  'Reported fire': 'Cháy được báo cáo',
+  'Offline at reported fire': 'Ngoại tuyến lúc cháy theo báo cáo',
+  'Attack seen': 'Ghi nhận tấn công',
+  'No map sighting': 'Không có dữ liệu bản đồ',
+  'Map scans': 'Lần quét bản đồ',
+  'Map coverage · {seen}/{total} days': 'Bản đồ · {seen}/{total} ngày',
+  'No confirmed exposure': 'Chưa xác nhận mất khiên',
+  'Single unconfirmed scan': 'Một lần quét chưa xác nhận',
+  'Online at observation': 'Trực tuyến lúc ghi nhận',
+  'Presence unknown': 'Chưa rõ trạng thái',
+  'Report a fire you saw': 'Ghi lại đám cháy đã thấy',
+  'How we check the records': 'Cách kiểm tra dữ liệu',
+  'Refresh failed. Showing the previous result.': 'Làm mới thất bại. Đang hiện kết quả trước.',
+  'Could not change this report. Check the date and time, then refresh.':
+    'Không sửa được. Kiểm tra ngày giờ và làm mới.',
+  'Counts are unique members. The first scan may be late. Select a count to filter.':
+    'Mỗi thành viên chỉ tính một lần. Lần quét đầu có thể muộn. Chọn số để lọc.',
+  'Open a member for times. Numbers on each row count kill days.':
+    'Mỗi dòng tính số ngày diệt địch. Mở thành viên để xem giờ.',
+  'Saturday, server time. Two consecutive scans without a shield are required. Missing scans leave gaps.':
+    'Thứ Bảy theo giờ máy chủ. Cần hai lần quét liên tiếp không có khiên. Khoảng giữa chưa rõ.',
+  'A possible fire needs a base HP change or attack and matching map timers. Its time is approximate. Reports are separate officer observations.':
+    'Chỉ ước tính cháy khi mất HP hoặc bị tấn công và bộ đếm thời gian phù hợp. Giờ là ước tính. Báo cáo của sĩ quan được tính riêng.',
+  'Offline requires a roster record covering the whole interval. Missing or hidden presence stays unknown.':
+    'Phải có dữ liệu ngoại tuyến suốt khoảng thời gian. Trạng thái thiếu hoặc bị ẩn vẫn chưa rõ.',
   'Kill day radar': 'Radar Kill Day',
   'the kill day radar': 'radar Kill Day',
   'the opponent’s bases': 'căn cứ của đối thủ',

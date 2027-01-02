@@ -3588,6 +3588,91 @@ export const FIXTURES: [readonly unknown[], unknown][] = [
 
   // The Kill day radar (0423), an hour in: 580 faces 566, and nobody on 579 has
   // opened the duel screen yet.
+  [
+    ['killDay', 'history', SESSION.userId, null],
+    {
+      alliance: ALLIANCE.ours,
+      code: 'DEMO',
+      canLog: true,
+      days: Array.from({ length: 12 }, (_, i) =>
+        new Date(Date.UTC(2026, 11, 26 - 7 * i)).toISOString().slice(0, 10),
+      ),
+      records: [
+        {
+          day: '2026-12-26',
+          uid: '9900000000000111',
+          name: 'Mira',
+          first: '2026-12-26T02:07:00Z',
+          last: '2026-12-26T04:02:00Z',
+          open: '2026-12-26T02:07:00Z',
+          single: '2026-12-26T02:07:00Z',
+          attacked: '2026-12-26T02:15:00Z',
+          attacks: 2,
+          fires: [
+            {
+              at: '2026-12-26T02:16:00Z',
+              until: '2026-12-26T02:21:00Z',
+              estimated: true,
+              mine: false,
+              offline: true,
+            },
+          ],
+        },
+        {
+          day: '2026-12-26',
+          uid: '9900000000000112',
+          name: 'Kova',
+          first: '2026-12-26T02:08:00Z',
+          last: '2026-12-26T03:45:00Z',
+          open: '2026-12-26T03:08:00Z',
+          single: '2026-12-26T03:08:00Z',
+          attacked: '2026-12-26T03:20:00Z',
+          attacks: 1,
+          fires: [
+            {
+              at: '2026-12-26T03:30:00Z',
+              until: '2026-12-26T03:30:00Z',
+              estimated: false,
+              mine: true,
+              offline: null,
+            },
+          ],
+        },
+        {
+          day: '2026-12-26',
+          uid: '9900000000000113',
+          name: 'Dex',
+          first: null,
+          last: null,
+          open: null,
+          single: null,
+          attacked: null,
+          attacks: 0,
+          fires: [],
+        },
+        {
+          day: '2026-12-19',
+          uid: '9900000000000111',
+          name: 'Mira',
+          first: '2026-12-19T11:41:00Z',
+          last: '2026-12-19T12:28:00Z',
+          open: null,
+          single: '2026-12-19T11:41:00Z',
+          attacked: null,
+          attacks: 0,
+          fires: [
+            {
+              at: '2026-12-19T03:15:00Z',
+              until: '2026-12-19T03:15:00Z',
+              estimated: false,
+              mine: false,
+              offline: true,
+            },
+          ],
+        },
+      ],
+    },
+  ],
   [['killDay', 'alarms'], ['1000000000080566']],
   [
     ['killDay', 'status'],

@@ -14379,6 +14379,7 @@ export type Database = {
         }[]
       }
       kill_day_alarms: { Args: never; Returns: Json }
+      kill_day_history: { Args: never; Returns: Json }
       kill_day_radar: { Args: { p_server_id: number }; Returns: Json }
       kill_day_server: { Args: { p_server_id: number }; Returns: Json }
       kill_day_status: { Args: never; Returns: Json }
@@ -15052,6 +15053,15 @@ export type Database = {
       record_event_attendance: {
         Args: { p_entries: Json; p_held_on: string; p_kind: string }
         Returns: number
+      }
+      record_kill_day_fire: {
+        Args: {
+          p_alliance: string
+          p_game_uid: string
+          p_remove: boolean
+          p_seen_at: string
+        }
+        Returns: boolean
       }
       record_post_view: {
         Args: { p_announcement_id?: string; p_guide_id?: string }

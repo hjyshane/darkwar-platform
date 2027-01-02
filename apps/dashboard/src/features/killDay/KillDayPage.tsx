@@ -12,9 +12,11 @@ import { mapHash, playerHash } from '../../lib/route';
 import { shareCoordinate } from '../../lib/shareCoordinate';
 import { readZone } from '../../lib/timezone';
 import { useActiveAlliance } from '../../lib/useMyAlliances';
+import { useSession } from '../../lib/useSession';
 import { useTableView } from '../../lib/useTableView';
 import { PUSH_QUERY, fetchPushStatus } from '../account/push';
 import { formatPower, isShielded, timeLeft } from '../map/atlas';
+import { KillDayHistory } from './KillDayHistory';
 import { KillDayMap } from './KillDayMap';
 import { OtherServer } from './OtherServer';
 import { ScanRequest } from './ScanRequest';
@@ -48,7 +50,40 @@ const OTHER = 'other';
 
 /** The Kill day radar (0423): search the duel opponent's bases, see whose shield
  * is up and where a base went, and mark the ones to be told about. */
-export function KillDayPage() {
+export function KillDayPage({ history = false }: { history?: boolean }) {
+  const t = useT();
+  const { data: session } = useSession();
+  const allowed = session?.role === 'officer' || session?.role === 'admin';
+  return (
+    <section aria-labelledby="kill-day-heading" className="kill-day">
+      <h2 id="kill-day-heading">{t('Kill day radar')}</h2>
+      {allowed && (
+        <nav className="kd-nav" aria-label={t('Kill day radar')}>
+          <a href="#/kill-day" aria-current={!history ? 'page' : undefined}>
+            {t('Live radar')}
+          </a>
+          <a href="#/kill-day/history" aria-current={history ? 'page' : undefined}>
+            {t('Alliance history')}
+          </a>
+        </nav>
+      )}
+      {history ? (
+        allowed && session?.userId ? (
+          <KillDayHistory userId={session.userId} />
+        ) : (
+          <p className="empty">
+            {t('Alliance history is for officers and admins.')}{' '}
+            <a href="#/kill-day">{t('Live radar')}</a>
+          </p>
+        )
+      ) : (
+        <LiveRadar />
+      )}
+    </section>
+  );
+}
+
+function LiveRadar() {
   const t = useT();
   const { data: day, isPending, error, refetch, isFetching } = useKillDay();
   const { active } = useActiveAlliance();
@@ -64,8 +99,7 @@ export function KillDayPage() {
   const other = servers.length > 0 && (chosen === OTHER || front === undefined);
 
   return (
-    <section aria-labelledby="kill-day-heading" className="kill-day">
-      <h2 id="kill-day-heading">{t('Kill day radar')}</h2>
+    <>
       {isPending ? (
         <p className="empty loading">{t('Loading…')}</p>
       ) : error && day === undefined ? (
@@ -118,7 +152,7 @@ export function KillDayPage() {
           )}
         </>
       )}
-    </section>
+    </>
   );
 }
 
