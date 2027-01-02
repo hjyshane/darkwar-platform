@@ -4094,15 +4094,19 @@ export const fr: Catalog = {
   'Within {minutes} min of reset': 'Dans les {minutes} min suivant la réinitialisation',
   'After the first {minutes} min': 'Après les {minutes} premières min',
   'Data coverage': 'Couverture des données',
-  'An attack alone cannot confirm a missing shield. Missing records stay unknown.':
-    'Une attaque seule ne prouve pas l’absence de bouclier. Sans relevé, l’état reste inconnu.',
+  'A direct attack means no shield at that time. An earlier shield observation still counts.':
+    'Une attaque directe indique une absence de bouclier à cet instant. Un bouclier observé avant reste pris en compte au départ.',
   'Select a count to filter members.': 'Sélectionnez un nombre pour filtrer les membres.',
   'Direct attacks count marches targeting a base. Damage is not confirmed.':
     'Les attaques directes comptent les marches visant une base. Les dégâts ne sont pas confirmés.',
   'Shield status uses the first observation within {minutes} minutes of reset.':
     'Le statut du bouclier repose sur le premier relevé des {minutes} minutes après la réinitialisation.',
   'Attacked among unshielded members': 'Attaqués parmi les sans-bouclier',
-  'Attack before first shield observation': 'Attaque avant le premier relevé du bouclier',
+  'Based on direct attack': 'Selon une attaque directe',
+  'No shield at first attack': 'Sans bouclier à la première attaque',
+  'Shield up on map': 'Bouclier actif sur la carte',
+  'First map scan': 'Première observation sur la carte',
+  'Map coverage in the first {minutes} min': 'Bases observées durant les {minutes} premières min',
   'No reliable shield observations during this window.':
     'Aucun relevé de bouclier fiable sur cette période.',
   'Live radar': 'Radar en direct',

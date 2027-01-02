@@ -4044,15 +4044,19 @@ export const tr: Catalog = {
   'Within {minutes} min of reset': 'Sıfırlamadan sonraki ilk {minutes} dk',
   'After the first {minutes} min': 'İlk {minutes} dk sonrası',
   'Data coverage': 'Veri kapsamı',
-  'An attack alone cannot confirm a missing shield. Missing records stay unknown.':
-    'Saldırı tek başına kalkanın olmadığını göstermez. Kayıt yoksa durum belirsizdir.',
+  'A direct attack means no shield at that time. An earlier shield observation still counts.':
+    'Doğrudan saldırı anında kalkan yok sayılır. Daha önce görülen kalkan başlangıç durumunda geçerliliğini korur.',
   'Select a count to filter members.': 'Üyeleri süzmek için sayıya dokunun.',
   'Direct attacks count marches targeting a base. Damage is not confirmed.':
     'Doğrudan saldırılar üsse yönelen yürüyüşleri sayar. Hasar doğrulanmamıştır.',
   'Shield status uses the first observation within {minutes} minutes of reset.':
     'Kalkan durumu, sıfırlamadan sonraki ilk {minutes} dakika içindeki ilk gözleme dayanır.',
   'Attacked among unshielded members': 'Kalkansız olup saldırıya uğrayanlar',
-  'Attack before first shield observation': 'İlk kalkan gözleminden önce saldırı',
+  'Based on direct attack': 'Doğrudan saldırıya göre',
+  'No shield at first attack': 'İlk saldırıda kalkan yok',
+  'Shield up on map': 'Haritada kalkan aktif',
+  'First map scan': 'İlk harita gözlemi',
+  'Map coverage in the first {minutes} min': 'İlk {minutes} dakikada görülen üsler',
   'No reliable shield observations during this window.': 'Bu aralıkta güvenilir kalkan kaydı yok.',
   'Live radar': 'Canlı radar',
   'Alliance history': 'İttifak geçmişi',

@@ -4036,15 +4036,19 @@ export const vi: Catalog = {
   'Within {minutes} min of reset': 'Trong {minutes} phút đầu',
   'After the first {minutes} min': 'Sau {minutes} phút đầu',
   'Data coverage': 'Phạm vi dữ liệu',
-  'An attack alone cannot confirm a missing shield. Missing records stay unknown.':
-    'Chỉ bị tấn công thì chưa thể xác nhận mất khiên. Thiếu dữ liệu sẽ ghi là chưa rõ.',
+  'A direct attack means no shield at that time. An earlier shield observation still counts.':
+    'Khi bị tấn công trực tiếp, căn cứ được tính là không có khiên vào lúc đó. Khiên ghi nhận trước đó vẫn được tính cho trạng thái ban đầu.',
   'Select a count to filter members.': 'Chọn số để lọc thành viên.',
   'Direct attacks count marches targeting a base. Damage is not confirmed.':
     'Đếm các đợt hành quân tấn công trực tiếp căn cứ. Chưa xác nhận thiệt hại.',
   'Shield status uses the first observation within {minutes} minutes of reset.':
     'Trạng thái khiên dựa trên lần quan sát đầu trong {minutes} phút sau khi đặt lại.',
   'Attacked among unshielded members': 'Bị tấn công trong nhóm không khiên',
-  'Attack before first shield observation': 'Bị tấn công trước lần kiểm tra khiên đầu',
+  'Based on direct attack': 'Theo đòn tấn công trực tiếp',
+  'No shield at first attack': 'Không có khiên khi bị tấn công lần đầu',
+  'Shield up on map': 'Có khiên trên bản đồ',
+  'First map scan': 'Lần đầu thấy trên bản đồ',
+  'Map coverage in the first {minutes} min': 'Căn cứ quan sát được trong {minutes} phút đầu',
   'No reliable shield observations during this window.':
     'Không có dữ liệu khiên đáng tin cậy trong khoảng này.',
   'Live radar': 'Radar trực tiếp',

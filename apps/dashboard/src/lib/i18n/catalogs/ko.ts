@@ -4014,15 +4014,19 @@ export const ko: Catalog = {
   'Within {minutes} min of reset': '리셋 후 {minutes}분 이내',
   'After the first {minutes} min': '리셋 후 {minutes}분 경과',
   'Data coverage': '남아 있는 기록',
-  'An attack alone cannot confirm a missing shield. Missing records stay unknown.':
-    '공격 기록만으로 쉴드가 없었다고 판단하지 않아요. 근거가 부족하면 미확인으로 표시해요.',
+  'A direct attack means no shield at that time. An earlier shield observation still counts.':
+    '직접 공격을 받은 시점에는 쉴드가 없던 것으로 봐요. 그 전에 쉴드가 확인됐다면 시작 상태는 ‘있음’으로 유지해요.',
   'Select a count to filter members.': '숫자를 누르면 해당 멤버만 보여요.',
   'Direct attacks count marches targeting a base. Damage is not confirmed.':
     '피격은 기지를 향한 직접 공격 행군을 기준으로 집계해요. 실제 피해 여부는 알 수 없어요.',
   'Shield status uses the first observation within {minutes} minutes of reset.':
     '리셋 후 첫 {minutes}분 동안 처음 확인한 쉴드 상태예요.',
   'Attacked among unshielded members': '쉴드 없던 멤버 중 피격',
-  'Attack before first shield observation': '첫 쉴드 관측 전 피격',
+  'Based on direct attack': '직접 피격으로 판정',
+  'No shield at first attack': '첫 피격 당시 무쉴드',
+  'Shield up on map': '지도에서 쉴드 확인',
+  'First map scan': '첫 기지 관측',
+  'Map coverage in the first {minutes} min': '첫 {minutes}분 기지 관측',
   'No reliable shield observations during this window.':
     '이 시간대에는 쉴드 상태를 판정할 수 있는 기록이 없어요.',
   'Live radar': '실시간 레이더',

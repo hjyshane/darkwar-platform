@@ -218,6 +218,68 @@ describe('kill day history', () => {
     expect(screen.getByText('No data')).toBeTruthy();
     expect(screen.getByText('No member base records')).toBeTruthy();
   });
+  it('uses direct attack evidence only inside each half-open window on the selected game day', () => {
+    const examples = [
+      ['2026-12-26T01:59:59.999Z', false, false, false],
+      ['2026-12-26T02:00:00Z', true, true, true],
+      ['2026-12-26T02:04:59.999999Z', true, true, true],
+      ['2026-12-26T02:05:00Z', false, true, true],
+      ['2026-12-26T02:10:00Z', false, false, true],
+      ['2026-12-26T02:15:00Z', false, false, false],
+      ['2026-12-27T02:00:00Z', false, false, false],
+    ] as const;
+    for (const [attacked, ...expected] of examples) {
+      const member = { ...row, attacked, first: null, last: null, single: null };
+      expect(
+        WINDOWS.map((minutes) => membersOnDay([member], row.day, minutes)[0]?.filters.down),
+      ).toEqual(expected);
+      expect(member.opening).toEqual(unknown);
+    }
+  });
+  it('shows the first attack as shield down even if a shield was seen later, preserving both times', async () => {
+    const at = '2026-12-26T02:01:43Z';
+    const shielded = {
+      ...row,
+      attacked: '2026-12-26T02:00:04Z',
+      opening: unknown.map((o) => ({ ...o, status: 'up' as const, at })),
+      first: at,
+      single: null,
+    };
+    const protectedFirst = {
+      ...shielded,
+      name: 'Early',
+      uid: '12',
+      attacked: '2026-12-26T02:03:00Z',
+    };
+    const noScan = {
+      ...row,
+      name: 'No tiles',
+      uid: '13',
+      first: null,
+      last: null,
+      single: null,
+      attacked: '2026-12-26T02:00:02Z',
+    };
+    mock.rpc.mockResolvedValue({
+      data: { ...report, records: [shielded, protectedFirst, noScan] },
+      error: null,
+    });
+    draw();
+    await screen.findByText('Bee');
+    expect(screen.getByRole('button', { name: 'Shield up 1' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Shield down 2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Shield unknown 0' })).toBeTruthy();
+    expect(screen.getByText(/Map coverage in the first 5 min/).textContent).toContain('2/3');
+    fireEvent.click(screen.getByRole('button', { name: 'Attacked among unshielded members 2' }));
+    expect(screen.queryByText('Early')).toBeNull();
+    expect(screen.getByText('No tiles')).toBeTruthy();
+    expect(screen.getAllByText('Based on direct attack')).toHaveLength(2);
+    const member = within(screen.getByText('Bee').closest('details') as HTMLElement);
+    expect(member.getByText(/No shield at first attack/).textContent).toContain('00:00:04');
+    expect(member.getByText(/Shield up on map/).textContent).toContain('00:01:43');
+    expect(member.queryByText('No attack recorded')).toBeNull();
+    expect(member.queryByText('Attacked after shield down')).toBeNull();
+  });
   it('keeps earlier attacks in the unshielded intersection without labelling them as later hits', async () => {
     const at = '2026-12-26T02:07:00Z';
     const prior: DayRecord = {
@@ -235,6 +297,7 @@ describe('kill day history', () => {
       uid: '9000000000000190',
       name: 'Chris',
       attacks: 4,
+      attacked: '2026-12-26T02:06:00Z',
       opening: unknown.map((o) => (o.minutes === 5 ? o : { ...o, status: 'up', at: first })),
     };
     const both: DayRecord = {
@@ -260,15 +323,15 @@ describe('kill day history', () => {
     expect(screen.getByRole('button', { name: 'Attacked members 5' })).toBeTruthy();
     expect(screen.getByText('9', { selector: '.kd-total b' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Shield up 1' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Shield unknown 1' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Shield down 3' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Attacked among unshielded members 3' }));
+    expect(screen.getByRole('button', { name: 'Shield unknown 0' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Shield down 4' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Attacked among unshielded members 4' }));
     expect(screen.queryByText('Chris')).toBeNull();
-    expect(screen.queryByText('Bee')).toBeNull();
+    expect(screen.getByText('Bee')).toBeTruthy();
     expect(screen.getByText('Aria')).toBeTruthy();
     const card = screen.getByText('Coral').closest('details') as HTMLElement;
-    expect(within(card).getByText('Attack before first shield observation')).toBeTruthy();
-    expect(within(card).getByText('No attack recorded')).toBeTruthy();
+    expect(within(card).getByText('Based on direct attack')).toBeTruthy();
+    expect(within(card).queryByText('No attack recorded')).toBeNull();
     expect(within(card).queryByText(/Within 10 min of reset/)).toBeNull();
     const dee = screen.getByText('Dee').closest('details') as HTMLElement;
     expect(within(dee).getByText(/Within 10 min of reset/).textContent).toContain('00:07:15');
@@ -378,7 +441,7 @@ describe('kill day history', () => {
     expect(screen.getByText(/Offline at direct attack × 1/)).toBeTruthy();
     expect(screen.queryByText('No shield on map')).toBeNull();
   });
-  it('explains unknown shields despite recorded attacks when no reliable observations exist', async () => {
+  it('keeps later evidence out of the first five minutes and shows the late scan', async () => {
     mock.rpc.mockResolvedValue({ data: { ...report, records: [row] }, error: null });
     draw();
     await screen.findByText('Bee');
@@ -391,6 +454,10 @@ describe('kill day history', () => {
       screen.getByRole('button', { name: 'Attacked among unshielded members 0' }),
     ).toBeTruthy();
     expect(screen.getByText(/Single unconfirmed scan/)).toBeTruthy();
+    expect(screen.getByText(/First map scan/).textContent).toContain('00:05:00');
+    fireEvent.click(screen.getByRole('button', { name: '10 min' }));
+    expect(screen.getByRole('button', { name: 'Shield down 1' })).toBeTruthy();
+    expect(screen.getByText('Based on direct attack')).toBeTruthy();
   });
   it('records only the selected player and server day, and refetches', async () => {
     expect(observedAt('2026-12-26', '24:00')).toBeNull();
