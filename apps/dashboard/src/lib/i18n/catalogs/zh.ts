@@ -3923,15 +3923,19 @@ export const zh: Catalog = {
   'Within {minutes} min of reset': '重置后 {minutes} 分钟内',
   'After the first {minutes} min': '开场 {minutes} 分钟后',
   'Data coverage': '记录范围',
-  'An attack alone cannot confirm a missing shield. Missing records stay unknown.':
-    '仅凭遭袭无法确认无盾。缺少记录时标为未知。',
+  'A direct attack means no shield at that time. An earlier shield observation still counts.':
+    '受到直接攻击时视为无盾。如果此前已观测到护盾，初始状态仍为有盾。',
   'Select a count to filter members.': '点击数字筛选成员。',
   'Direct attacks count marches targeting a base. Damage is not confirmed.':
     '按以基地为目标的直接攻击行军计数。无法确认实际损失。',
   'Shield status uses the first observation within {minutes} minutes of reset.':
     '护盾状态取重置后前 {minutes} 分钟内的首次观测。',
   'Attacked among unshielded members': '无盾成员中遭袭',
-  'Attack before first shield observation': '首次观测护盾前遭袭',
+  'Based on direct attack': '依据直接攻击判定',
+  'No shield at first attack': '首次遭受攻击时无盾',
+  'Shield up on map': '地图上有盾',
+  'First map scan': '首次地图观测',
+  'Map coverage in the first {minutes} min': '前 {minutes} 分钟观测到的基地',
   'No reliable shield observations during this window.': '该时段内无可靠的护盾记录。',
   'Live radar': '实时雷达',
   'Alliance history': '联盟记录',

@@ -17,6 +17,7 @@ import {
   historyKey,
   membersOnDay,
   observedAt,
+  openingWindow,
   recordFire,
 } from './history';
 
@@ -75,6 +76,8 @@ function Coverage({ data, day, minutes }: { data: History; day: string; minutes:
   const activity = data.alerts.find((row) => row.day === day);
   const records = data.records.filter((row) => row.day === day);
   const scans = records.filter((row) => row.first && row.last);
+  const inWindow = openingWindow(day, minutes);
+  const scannedEarly = scans.filter((row) => inWindow(row.first)).length;
   const span = scans.flatMap((r) =>
     r.first && r.last ? [Date.parse(r.first), Date.parse(r.last)] : [],
   );
@@ -85,6 +88,14 @@ function Coverage({ data, day, minutes }: { data: History; day: string; minutes:
       <summary>{t('Data coverage')}</summary>
       <div className="kd-details">
         <b>{day}</b>
+        {records.length > 0 && (
+          <span>
+            {t('Map coverage in the first {minutes} min', { minutes })}{' '}
+            <b>
+              {scannedEarly}/{records.length}
+            </b>
+          </span>
+        )}
         {scans.length ? (
           <span>
             {t('Map scans')} {scans.length}/{records.length} {t('members')} · {first}
@@ -130,7 +141,9 @@ function Coverage({ data, day, minutes }: { data: History; day: string; minutes:
         {t('Shield status uses the first observation within {minutes} minutes of reset.', {
           minutes,
         })}{' '}
-        {t('An attack alone cannot confirm a missing shield. Missing records stay unknown.')}
+        {t(
+          'A direct attack means no shield at that time. An earlier shield observation still counts.',
+        )}
       </p>
       <p>
         {t('Direct attacks count marches targeting a base. Damage is not confirmed.')}{' '}
@@ -279,22 +292,25 @@ function Board({ data }: { data: History }) {
       {table.shown === 0 ? (
         <p className="empty">{members.length ? t('No matches') : t('No data')}</p>
       ) : null}
-      {table.pageRows.map(({ row, opening, name, uid, before }) => (
+      {table.pageRows.map(({ row, opening, name, uid, shield, attackFirst }) => (
         <details key={day + uid} className="kd-member">
           <summary>
             <b>{name}</b>
             <span className="kd-tags">
-              <span data-filter={opening.status}>
-                {label[opening.status]}
-                {opening.at && (
+              <span data-filter={shield.status}>
+                {label[shield.status]}
+                {shield.at && (
                   <>
                     {' '}
-                    · <b>{precise(opening.at)}</b>
+                    · <b>{precise(shield.at)}</b>
                   </>
                 )}
               </span>
-              {before && (
-                <span data-filter="before">{t('Attack before first shield observation')}</span>
+              {attackFirst && <span data-filter="before">{t('Based on direct attack')}</span>}
+              {shield.status === 'unknown' && row.first && (
+                <span>
+                  {t('First map scan')} <b>{precise(row.first)}</b>
+                </span>
               )}
               {(opening.hit || opening.later) && (
                 <span data-filter="after">{t('Attacked after shield down')}</span>
@@ -341,7 +357,7 @@ function Day({ row, opening, data }: { row: DayRecord; opening: Opening; data: H
   return (
     <article className="kd-day">
       <h4>{row.day}</h4>
-      {opening.status === 'down' && (
+      {(opening.hit || opening.later) && (
         <div className="kd-details kd-after">
           <strong>{t('Attacked after shield down')}</strong>
           {opening.hit && (
@@ -354,10 +370,19 @@ function Day({ row, opening, data }: { row: DayRecord; opening: Opening; data: H
               {t('After the first {minutes} min', { minutes })} <b>{precise(opening.later)}</b>
             </span>
           )}
-          {!opening.hit && !opening.later && <span>{t('No attack recorded')}</span>}
         </div>
       )}
       <div className="kd-details">
+        {row.attacked && (
+          <span>
+            {t('No shield at first attack')} <b>{precise(row.attacked)}</b>
+          </span>
+        )}
+        {row.attacked && opening.status === 'up' && opening.at && (
+          <span>
+            {t('Shield up on map')} <b>{precise(opening.at)}</b>
+          </span>
+        )}
         {row.first && row.last ? (
           <span>
             {t('Map scans')}{' '}

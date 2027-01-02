@@ -232,30 +232,48 @@ export function observedAt(day: string, time: string) {
 
 export type Filter = Opening['status'] | 'downAttacked' | 'attacked' | 'none' | 'all';
 
-/** Intersect the two member sets independently of the order of events.
- * Only the detector can put a march in the post-observation timeline. */
+/** Use the same half-open game-clock interval for map coverage and direct attacks. */
+export function openingWindow(day: string, minutes: Minutes) {
+  const start = Date.parse(`${day}T02:00:00Z`);
+  const end = start + minutes * 60_000;
+  return (time: string | null) => {
+    if (!time) return false;
+    const at = Date.parse(time);
+    return start <= at && at < end;
+  };
+}
+
+/** 0469 returns the first direct hostile march separately from map/alert evidence.
+ * Keep its post-observation hit times intact, even when the first march was earlier. */
 export function membersOnDay(records: readonly DayRecord[], day: string, minutes: Minutes) {
+  const inWindow = openingWindow(day, minutes);
   return records
     .filter((row) => row.day === day)
     .map((row) => {
       const opening = row.opening.find((item) => item.minutes === minutes);
       if (!opening) throw new Error('Missing opening period');
-      const before =
-        opening.at !== null &&
+      const attackFirst =
         row.attacked !== null &&
-        Date.parse(row.attacked) < Date.parse(opening.at);
+        inWindow(row.attacked) &&
+        (opening.status === 'unknown' ||
+          !opening.at ||
+          Date.parse(row.attacked) <= Date.parse(opening.at));
+      const shield = attackFirst
+        ? { status: 'down' as const, at: row.attacked }
+        : { status: opening.status, at: opening.at };
       return {
         row,
         uid: row.uid,
         name: row.name || row.uid,
         opening,
-        before,
+        shield,
+        attackFirst,
         filters: {
           all: true,
-          downAttacked: opening.status === 'down' && row.attacks > 0,
-          up: opening.status === 'up',
-          down: opening.status === 'down',
-          unknown: opening.status === 'unknown',
+          downAttacked: shield.status === 'down' && row.attacks > 0,
+          up: shield.status === 'up',
+          down: shield.status === 'down',
+          unknown: shield.status === 'unknown',
           attacked: row.attacks > 0,
           none: row.attacks === 0,
         },

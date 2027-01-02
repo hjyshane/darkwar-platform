@@ -4072,15 +4072,19 @@ export const es: Catalog = {
   'Within {minutes} min of reset': 'En los primeros {minutes} min tras el reinicio',
   'After the first {minutes} min': 'Tras los primeros {minutes} min',
   'Data coverage': 'Cobertura de datos',
-  'An attack alone cannot confirm a missing shield. Missing records stay unknown.':
-    'Un ataque por sí solo no confirma la falta de escudo. Sin datos, el estado queda sin confirmar.',
+  'A direct attack means no shield at that time. An earlier shield observation still counts.':
+    'Un ataque directo indica que en ese momento no había escudo. Si se observó un escudo antes, cuenta para el estado inicial.',
   'Select a count to filter members.': 'Elige una cifra para filtrar miembros.',
   'Direct attacks count marches targeting a base. Damage is not confirmed.':
     'Se cuentan las marchas de ataque directo contra la base. Los daños no están confirmados.',
   'Shield status uses the first observation within {minutes} minutes of reset.':
     'El estado del escudo se basa en la primera observación de los {minutes} minutos tras el reinicio.',
   'Attacked among unshielded members': 'Atacados entre los que no tenían escudo',
-  'Attack before first shield observation': 'Ataque anterior a la primera observación del escudo',
+  'Based on direct attack': 'Por ataque directo',
+  'No shield at first attack': 'Sin escudo en el primer ataque',
+  'Shield up on map': 'Escudo activo en el mapa',
+  'First map scan': 'Primera observación en el mapa',
+  'Map coverage in the first {minutes} min': 'Bases observadas en los primeros {minutes} min',
   'No reliable shield observations during this window.':
     'No hay registros fiables del escudo en este periodo.',
   'Live radar': 'Radar en vivo',
