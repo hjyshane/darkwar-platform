@@ -4,6 +4,7 @@ import {
   KIND_OPTIONS,
   buffFields,
   buffsFor,
+  chipCards,
   goalsFor,
   levelFloor,
   levelName,
@@ -265,6 +266,13 @@ describe('notesFor', () => {
       '129,000,000 EXP · minimum 2,150 × Big card (60,000 each)',
       '500 duplicates of the same chip',
     ]);
+  });
+
+  it('prices only the missing EXP, using the same largest valid card as the full cost', () => {
+    expect(chipCards(749_625_000, cards)).toMatchObject({ count: 12_494, surplus: 15_000 });
+    expect(chipCards(25_000, cards)).toMatchObject({ count: 1, surplus: 35_000 });
+    expect(chipCards(0, cards)).toMatchObject({ count: 0, surplus: 0 });
+    expect(chipCards(25_000, [])).toBeNull();
   });
 
   it('shows the surplus for a partial final card', () => {

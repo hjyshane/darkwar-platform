@@ -1,8 +1,9 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useNow } from '../../components/shell/useShellNav';
 import { readAmount } from '../../lib/gameAmount';
 import { useT } from '../../lib/i18n';
 import { SERVER_ZONE, zonedDayKey } from '../../lib/timezone';
+import { replaceHash, useHash } from '../../lib/useHash';
 import { exact } from '../planner/format';
 import type { EventGuide } from './data';
 import { DUEL, SURVIVAL, type Theme, actionText, serverNow, themesOf, weekGrid } from './guide';
@@ -13,6 +14,7 @@ import './vsOptimizer.css';
 interface Props {
   guide: EventGuide;
   stock?: VsStock;
+  goalFor?: (key: string, left: number) => string | undefined;
 }
 
 interface TodayProps extends Props {
@@ -22,7 +24,7 @@ interface TodayProps extends Props {
 
 /** Inline in the planner. The caller controls guide access and supplies only
  * the current user's in-memory stock. No writes, links or persisted drafts. */
-export function VsOptimizer({ guide, stock }: Props) {
+export function VsOptimizer({ guide, stock, goalFor }: Props) {
   const t = useT();
   const now = useNow(15_000);
   const { weekday, slot } = serverNow(now);
@@ -44,23 +46,47 @@ export function VsOptimizer({ guide, stock }: Props) {
       guide={guide}
       prepId={prepId}
       stock={stock}
+      goalFor={goalFor}
     />
   );
 }
 
 /** Game guide already knows what is running. Load mappings only on demand. */
 export function VsForToday(props: TodayProps) {
+  // The planner owns its single disclosure and loads the guide lazily.
+  if (props.stock)
+    return (
+      <div className="vs-plan">
+        <MappedDuel {...props} />
+      </div>
+    );
+  return <GuideDuel {...props} />;
+}
+
+function GuideDuel(props: TodayProps) {
   const t = useT();
-  const [open, setOpen] = useState(props.stock !== undefined);
+  const hash = useHash();
+  const linked = hash === '#/event-guide?vs=1';
+  const [open, setOpen] = useState(linked);
   const [visited, setVisited] = useState(open);
   const id = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!linked) return;
+    setOpen(true);
+    setVisited(true);
+    toggle.current?.focus({ preventScroll: true });
+    toggle.current?.scrollIntoView?.({ block: 'center' });
+  }, [linked]);
   return (
     <div className="vs-plan">
       <button
+        ref={toggle}
         aria-controls={id}
         aria-expanded={open}
         className="vs-toggle"
         onClick={() => {
+          if (linked && open) replaceHash('#/event-guide');
           setVisited(true);
           setOpen(!open);
         }}
@@ -76,7 +102,7 @@ export function VsForToday(props: TodayProps) {
   );
 }
 
-function MappedDuel({ guide, duel, prepId, stock }: TodayProps) {
+function MappedDuel({ guide, duel, prepId, stock, goalFor }: TodayProps) {
   const t = useT();
   const map = useScoreItems();
   if (map.isPending) return <p className="empty loading">{t('Loading…')}</p>;
@@ -104,7 +130,13 @@ function MappedDuel({ guide, duel, prepId, stock }: TodayProps) {
   // only switches the second event, so it need not discard the Duel inputs.
   const seed = rows.map(({ key }) => [key, stock?.get(key)?.owned, stock?.get(key)?.reserve]);
   return (
-    <DuelForm key={JSON.stringify([duel.event_id, seed])} duel={duel} rows={rows} stock={stock} />
+    <DuelForm
+      key={JSON.stringify([duel.event_id, seed])}
+      duel={duel}
+      rows={rows}
+      stock={stock}
+      goalFor={goalFor}
+    />
   );
 }
 
@@ -114,12 +146,16 @@ function Amount({
   onChange,
   base = 0,
   positive = false,
+  placeholder,
+  onBlur,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   base?: number;
   positive?: boolean;
+  placeholder?: string;
+  onBlur?: () => void;
 }) {
   const parsed = readAmount(value || String(base));
   return (
@@ -132,17 +168,24 @@ function Amount({
         value={value}
         aria-invalid={parsed === null || (positive && parsed === 0)}
         onChange={(event) => onChange(event.target.value)}
-        placeholder={exact(base)}
+        placeholder={placeholder ?? exact(base)}
+        onBlur={onBlur}
       />
     </label>
   );
 }
 
-function DuelForm({ duel, rows, stock }: { duel: Theme; rows: VsRow[]; stock?: VsStock }) {
+function DuelForm({
+  duel,
+  rows,
+  stock,
+  goalFor,
+}: Pick<Props, 'stock' | 'goalFor'> & { duel: Theme; rows: VsRow[] }) {
   const t = useT();
   const names = useRefCatalogue(rows.map((row) => row.item)).data?.catalogue.names;
   const [current, setCurrent] = useState('');
   const [target, setTarget] = useState(duel.min_day_score ? String(duel.min_day_score) : '');
+  const [preview, setPreview] = useState(false);
   const [preferred, setPreferred] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
   const edit = (key: string) => (text: string) => setFields((old) => ({ ...old, [key]: text }));
@@ -154,6 +197,7 @@ function DuelForm({ duel, rows, stock }: { duel: Theme; rows: VsRow[]; stock?: V
     const secondRate = prep ? (fields[`prep:${prep.score_id}`] ?? '') : '';
     return {
       key,
+      seed,
       have,
       keep,
       rate,
@@ -161,7 +205,8 @@ function DuelForm({ duel, rows, stock }: { duel: Theme; rows: VsRow[]; stock?: V
       duel,
       prep,
       owned: readAmount(have || '0') ?? Number.NaN,
-      reserve: readAmount(keep || '0') ?? Number.NaN,
+      // Emptying a linked input while typing must never release plan stock.
+      reserve: readAmount(keep.trim() || String(seed?.reserve ?? 0)) ?? Number.NaN,
       per: duel.per_value,
       points: readAmount(rate || String(duel.points)) ?? Number.NaN,
       prepPoints: prep ? (readAmount(secondRate || String(prep.points)) ?? Number.NaN) : null,
@@ -171,8 +216,19 @@ function DuelForm({ duel, rows, stock }: { duel: Theme; rows: VsRow[]; stock?: V
   const goal = readAmount(target || '0') ?? Number.NaN;
   const result = optimizeVs(start, goal, items, preferred);
   const plan = result.kind === 'plan' && goal > 0 ? result : null;
+  const warnings = items.map(({ key, seed, reserve }, index) => {
+    const row = plan?.rows[index];
+    if (!seed || !row?.used || reserve >= seed.reserve || row.left >= seed.reserve) return null;
+    return t('Plan short by {amount} {item} · First affected goal – {goal}', {
+      goal: goalFor?.(key, row.left) ?? t('All goals'),
+      amount: exact(seed.reserve - row.left),
+      item: names?.get(key) ?? key,
+    });
+  });
+  const risky = warnings.some(Boolean);
+  const showUsage = plan?.short === 0 && (!risky || preview);
   return (
-    <div className="vs-body">
+    <div className="vs-body" onChangeCapture={() => setPreview(false)}>
       <div className="vs-inputs">
         <Amount label={t('Current Duel score')} value={current} onChange={setCurrent} />
         <Amount label={t('Target Duel score')} value={target} onChange={setTarget} />
@@ -181,9 +237,21 @@ function DuelForm({ duel, rows, stock }: { duel: Theme; rows: VsRow[]; stock?: V
         {t(
           'Only confirmed item units count. Enter your in-game points per action to include bonuses.',
         )}{' '}
-        {t('Set aside a reserve for each item. For equal scores, choose one item to save first.')}
+        {t('Set aside a reserve for each item. For equal scores, choose one item to save first.')}{' '}
+        {stock && t('Only items in your goals are filled in. Enter other amounts below.')}
       </p>
       <div aria-live="polite" className="vs-result">
+        <span className="subtle">
+          {t('Based on entered stock · {count} of {total} items', {
+            count: items.filter((item) => item.have.trim() && Number.isFinite(item.owned)).length,
+            total: items.length,
+          })}
+        </span>
+        {risky && (
+          <div className="vs-warning" role="alert">
+            {warnings.map((message, i) => message && <p key={items[i]?.key}>{message}</p>)}
+          </div>
+        )}
         {result.kind === 'invalid' && (
           <p className="error">{t('Use whole amounts and positive points per action.')}</p>
         )}
@@ -222,7 +290,7 @@ function DuelForm({ duel, rows, stock }: { duel: Theme; rows: VsRow[]; stock?: V
         )}
       </div>
       {items.map(
-        ({ key, duel, prep, have, keep, owned, reserve, rate, secondRate, per }, index) => {
+        ({ key, seed, duel, prep, have, keep, owned, reserve, rate, secondRate, per }, index) => {
           const row = plan?.rows[index];
           const action = actionText(duel.action, per, t);
           const name = names?.get(key) ?? key;
@@ -230,18 +298,45 @@ function DuelForm({ duel, rows, stock }: { duel: Theme; rows: VsRow[]; stock?: V
             <fieldset key={key} className="vs-material">
               <legend>{name}</legend>
               <div className="vs-action">
-                <span>{action}</span>
+                <span>
+                  {action}
+                  {stock && (
+                    <small className="subtle">
+                      {seed && fields[`have:${key}`] === undefined
+                        ? t('From plan')
+                        : have.trim()
+                          ? t('Entered by hand')
+                          : t('Not entered')}
+                    </small>
+                  )}
+                </span>
                 <button
                   type="button"
                   aria-pressed={key === preferred}
-                  onClick={() => setPreferred(key === preferred ? null : key)}
+                  onClick={() => {
+                    setPreview(false);
+                    setPreferred(key === preferred ? null : key);
+                  }}
                 >
                   {t('[vs] Save first')}
                 </button>
               </div>
               <div className="vs-inputs">
-                <Amount label={t('Have')} value={have} onChange={edit(`have:${key}`)} />
-                <Amount label={t('Keep for later')} value={keep} onChange={edit(`keep:${key}`)} />
+                <Amount
+                  label={t('Have')}
+                  value={have}
+                  placeholder={t('Not entered')}
+                  onChange={edit(`have:${key}`)}
+                />
+                <Amount
+                  label={t('Keep for later')}
+                  value={keep}
+                  base={seed?.reserve}
+                  onBlur={() => {
+                    if (seed && !keep.trim()) edit(`keep:${key}`)(String(seed.reserve));
+                  }}
+                  onChange={edit(`keep:${key}`)}
+                />
                 <Amount
                   label={`Alliance Duel · ${t('Points per {count}', { count: exact(per) })}`}
                   value={rate}
@@ -259,10 +354,34 @@ function DuelForm({ duel, rows, stock }: { duel: Theme; rows: VsRow[]; stock?: V
                   />
                 )}
               </div>
-              {reserve > owned && (
+              {plan && plan.short > 0 && (
+                <div className="vs-inline">
+                  {t('Short by {points} points', { points: exact(plan.short) })}
+                </div>
+              )}
+              {seed && seed.reserve !== reserve && (
+                <div className="vs-reserve">
+                  {warnings[index] && <span className="error">{warnings[index]}</span>}
+                  {warnings[index] && plan?.short === 0 && !preview && (
+                    <button type="button" onClick={() => setPreview(true)}>
+                      {t('Preview anyway')}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreview(false);
+                      edit(`keep:${key}`)(String(seed.reserve));
+                    }}
+                  >
+                    {t('Restore plan reserve · {count}', { count: exact(seed.reserve) })}
+                  </button>
+                </div>
+              )}
+              {have.trim() !== '' && reserve > owned && (
                 <p className="error">{t('Reserve exceeds stock. None available.')}</p>
               )}
-              {row && plan?.short === 0 && (
+              {row && showUsage && !!have.trim() && (
                 <div className="vs-use" data-used={row.used > 0}>
                   <strong>
                     {t('Use')} {exact(row.used)}

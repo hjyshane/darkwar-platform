@@ -23,13 +23,14 @@
 // was chosen can be saved under a name (0341) and read back from My account.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StatTile } from '../../components/StatTile';
 import { Tabs } from '../../components/ui/Tabs';
 import { useIsCommunity } from '../../lib/communityAccess';
 import { rich, useT } from '../../lib/i18n';
 import { ACCOUNT_PLANS, plannerKindFromHash } from '../../lib/route';
 import { replaceHash, useHash } from '../../lib/useHash';
+import { mayDropEdits, useLeaveGuard } from '../../lib/useLeaveGuard';
 import { chipLabel, counterName } from '../calculator/chips';
 import { AccountBar, ManualBanner } from './AccountBar';
 import { Breakdown } from './Breakdown';
@@ -47,6 +48,7 @@ import { type Buffs, EFFECT_IDS, buffsFrom, plan, totals } from './plan';
 import {
   NO_EXTRA,
   fetchPlans,
+  planChoices,
   planHash,
   planIdFromHash,
   savePlan,
@@ -56,6 +58,8 @@ import {
 import { plannerStrip } from './strip';
 import { type Target, goalsOf, withTarget } from './targets';
 import { type Income, incomeAmount, moveTarget, targetBills } from './timeline';
+
+const timelineLink = (hash: string) => hash === '#/planner?timeline=1';
 
 type Section = 'building' | 'research' | 'heroes' | 'vehicle' | 'pets';
 export const SECTIONS: ReadonlyArray<[Section, string]> = [
@@ -135,6 +139,7 @@ export function PlannerPage() {
     () => (plannerKindFromHash(hash.split('?')[0] ?? '') as Section | null) ?? 'building',
   );
   const [targets, setTargets] = useState<ReadonlyMap<string, Target>>(new Map());
+  const [previousOrder, setPreviousOrder] = useState<ReadonlyMap<string, Target> | null>(null);
   const [withPrereqs, setWithPrereqs] = useState(true);
   const [timedOn, setTimedOn] = useState<ReadonlySet<number>>(new Set());
   const [extra, setExtra] = useState<Buffs>(NO_EXTRA);
@@ -153,12 +158,31 @@ export function PlannerPage() {
   const [planId, setPlanId] = useState<string | null>(null);
   const [planName, setPlanName] = useState('');
   const [opened, setOpened] = useState<string | null>(null);
+  const [savedChoices, setSavedChoices] = useState<string | null>(null);
+  // Only loading a different plan or switching accounts starts a fresh
+  // working copy. Saving this one must not discard in-progress VS inputs.
+  const [revision, setRevision] = useState(0);
+  const activeRevision = useRef(0);
+  // A completed request must not pull the reader back to a planner they left.
+  useEffect(
+    () => () => {
+      activeRevision.current += 1;
+    },
+    [],
+  );
+  const newWorkingCopy = useCallback(() => {
+    activeRevision.current += 1;
+    setRevision(activeRevision.current);
+    setPreviousOrder(null);
+  }, []);
   const wanted =
     wantedPlan !== null && wantedPlan !== opened
       ? plans.data?.find((one) => one.planId === wantedPlan)
       : undefined;
   useEffect(() => {
     if (wanted === undefined) return;
+    newWorkingCopy();
+    setSavedChoices(planChoices(wanted));
     setOpened(wanted.planId);
     setPlanId(wanted.planId);
     setPlanName(wanted.name);
@@ -170,13 +194,19 @@ export function PlannerPage() {
     setIncome(wanted.income ?? {});
     setStockEdits({});
     setTimedOn(new Set());
-  }, [wanted]);
+  }, [wanted, newWorkingCopy]);
   const keep = useMutation({
     mutationFn: savePlan,
-    onSuccess: async (saved) => {
-      setOpened(saved.planId);
-      setPlanId(saved.planId);
-      replaceHash(planHash(saved.planId));
+    onMutate: () => activeRevision.current,
+    onSuccess: async (saved, _draft, source) => {
+      if (source === activeRevision.current) {
+        setSavedChoices(planChoices(saved));
+        setOpened(saved.planId);
+        setPlanId(saved.planId);
+        const destination = planHash(saved.planId);
+        settle(destination);
+        replaceHash(destination);
+      }
       await queryClient.invalidateQueries({ queryKey: ['planner-plans'] });
     },
   });
@@ -249,11 +279,59 @@ export function PlannerPage() {
         : null,
     [planned, buffs, book.data, targets, levels, researchLevels, withPrereqs],
   );
+  // Re-price the previous order under the same current buffs and stock.
+  // A new target or level makes the two orders incomparable.
+  const previousStages = useMemo(() => {
+    if (
+      !previousOrder ||
+      !book.data ||
+      !buffs ||
+      targets.size !== previousOrder.size ||
+      [...targets].some(([key, target]) => previousOrder.get(key) !== target)
+    )
+      return null;
+    const prior = goalsOf(previousOrder.values(), t).goals;
+    return targetBills({
+      targets: [...previousOrder.values()],
+      book: book.data,
+      levels,
+      researchLevels,
+      withPrereqs,
+      buffs,
+      planned: plan(prior, book.data, levels, withPrereqs, researchLevels),
+    });
+  }, [previousOrder, targets, book.data, buffs, levels, researchLevels, withPrereqs, t]);
   // Save only income assumptions for materials still in the plan.
   const activeIncome: Income = !stages
     ? income
     : Object.fromEntries((stages.at(-1)?.combined ?? []).map((m) => [m.key, income[m.key] ?? '']));
   const invalidIncome = Object.values(activeIncome).some((raw) => incomeAmount(raw) === null);
+  const choices = {
+    name: planName,
+    income: activeIncome,
+    targets: [...targets.values()],
+    extra,
+    withPrereqs,
+  };
+  const changed =
+    savedChoices === null
+      ? targets.size > 0 || !!planName.trim()
+      : invalidIncome || planChoices(choices) !== savedChoices;
+  const settle = useLeaveGuard(
+    changed || (dirty && !scratch),
+    t('Leave without saving? What you changed here will be lost.'),
+    timelineLink,
+  );
+  const canSave = targets.size > 0 && !!planName.trim() && !keep.isPending && !invalidIncome;
+  const atTimeline = timelineLink(hash);
+  const hasGoals = goals.length > 0;
+  useEffect(() => {
+    if (!atTimeline || !account?.playerId) return;
+    const anchor = document.getElementById(hasGoals ? 'planner-result' : 'planner-goals');
+    anchor?.focus({ preventScroll: true });
+    anchor?.scrollIntoView?.({ block: 'center' });
+  }, [atTimeline, hasGoals, account?.playerId]);
+
   const itemIds = (sums?.materials ?? []).filter((m) => m.type === 'item').map((m) => m.id);
   const names = useQuery({
     queryKey: ['planner-names', itemIds.join(',')],
@@ -277,6 +355,11 @@ export function PlannerPage() {
       </main>
     );
   const switchTo = (id: string) => {
+    if (!mayDropEdits()) return false;
+    newWorkingCopy();
+    setSavedChoices(null);
+    setOpened(null);
+    setPlanName('');
     setPlayerId(id);
     setTargets(new Map());
     setIncome({});
@@ -287,6 +370,11 @@ export function PlannerPage() {
     // Another account's plan would be a new one, not this one written over.
     setPlanId(null);
     keep.reset();
+    if (wantedPlan) {
+      settle('#/planner');
+      replaceHash('#/planner');
+    }
+    return true;
   };
   const bar = scratch ? null : (
     <AccountBar
@@ -294,7 +382,7 @@ export function PlannerPage() {
       current={account}
       onPick={switchTo}
       onStart={(who) => {
-        switchTo(who.playerId);
+        if (!switchTo(who.playerId)) return;
         setDraft(blankAccount(who.playerId, who.name, who.serverId));
       }}
     />
@@ -517,7 +605,16 @@ export function PlannerPage() {
       </section>
 
       <section aria-labelledby="planner-goals" data-tour="planner-goals">
-        <h3 id="planner-goals">{t('What to raise')}</h3>
+        <h3 id="planner-goals" tabIndex={-1}>
+          {t('What to raise')}
+        </h3>
+        {atTimeline && !hasGoals && (
+          <p className="timeline-start">
+            <strong>{t('Resource timeline')}</strong>{' '}
+            {t('Choose a target below or open a saved plan.')}{' '}
+            <a href={ACCOUNT_PLANS}>{t('My account → Plans')}</a>
+          </p>
+        )}
         <Tabs
           label={t('Kind of thing to raise')}
           className="planner-tabs"
@@ -606,37 +703,30 @@ export function PlannerPage() {
         {/* Saving keeps the choices, not the account: opened again, the plan
               is costed against the account as it is then. */}
         <form
+          id="planner-save"
           className="planner-save"
           onSubmit={(e) => {
             e.preventDefault();
-            if (invalidIncome) return;
+            if (!canSave) return;
             keep.mutate({
-              income: activeIncome,
+              ...choices,
               planId,
-              name: planName,
               playerId: account.playerId,
               accountName: account.name,
-              targets: [...targets.values()],
-              extra,
-              withPrereqs,
             });
           }}
         >
           <label>
             {t('Plan name')}{' '}
             <input
+              id="planner-name"
               maxLength={80}
               onChange={(e) => setPlanName(e.target.value)}
               placeholder={t('e.g. HQ 31 push')}
               value={planName}
             />
           </label>
-          <button
-            disabled={
-              targets.size === 0 || planName.trim() === '' || keep.isPending || invalidIncome
-            }
-            type="submit"
-          >
+          <button disabled={!canSave} type="submit">
             {keep.isPending ? t('Saving…') : planId === null ? t('Save plan') : t('Save changes')}
           </button>
           {planId !== null && (
@@ -644,6 +734,7 @@ export function PlannerPage() {
               disabled={keep.isPending}
               onClick={() => {
                 setPlanId(null);
+                setSavedChoices(null);
                 keep.reset();
               }}
               title={t('Stop writing over the saved plan: the next Save makes a new one')}
@@ -652,7 +743,10 @@ export function PlannerPage() {
               {t('Save as a new plan')}
             </button>
           )}
-          {keep.isSuccess && planId !== null && (
+          {changed && !keep.isPending && (
+            <output className="timeline-unsaved">{t('Unsaved changes')}</output>
+          )}
+          {!changed && keep.isSuccess && planId !== null && (
             <output className="subtle">
               {rich(t('Saved. It is under {link}.'), {
                 link: <a href={ACCOUNT_PLANS}>{t('My account → Plans')}</a>,
@@ -672,7 +766,9 @@ export function PlannerPage() {
 
       {goals.length > 0 && (
         <section aria-labelledby="planner-result">
-          <h3 id="planner-result">{t('What it takes')}</h3>
+          <h3 id="planner-result" tabIndex={-1}>
+            {t('What it takes')}
+          </h3>
           {book.isPending && <p className="empty">{t('Adding it up…')}</p>}
           {book.isError && (
             <p className="error" role="alert">
@@ -698,11 +794,46 @@ export function PlannerPage() {
               )}
               {stages ? (
                 <ResourceTimeline
-                  key={account.playerId}
+                  key={`${account.playerId}:${revision}`}
                   stages={stages}
+                  previous={previousStages}
+                  saveStatus={
+                    <div className="timeline-save">
+                      <span className={changed ? 'timeline-unsaved' : 'subtle'}>
+                        {keep.isPending
+                          ? t('Saving…')
+                          : changed
+                            ? t('Unsaved changes')
+                            : t('Saved')}
+                      </span>
+                      {changed &&
+                        (planName.trim() ? (
+                          <button type="submit" form="planner-save" disabled={!canSave}>
+                            {planId === null
+                              ? t('Save plan')
+                              : t('Save changes to “{name}”', { name: planName })}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => document.getElementById('planner-name')?.focus()}
+                          >
+                            {t('Plan name')}
+                          </button>
+                        ))}
+                      {keep.isError && (
+                        <span className="error">
+                          {t('Could not save: {message}', { message: keep.error.message })}
+                        </span>
+                      )}
+                    </div>
+                  }
                   income={income}
                   onIncome={(key, raw) => setIncome((prev) => ({ ...prev, [key]: raw }))}
-                  onMove={(index, delta) => setTargets((cur) => moveTarget(cur, index, delta))}
+                  onMove={(index, delta) => {
+                    setPreviousOrder(targets);
+                    setTargets((cur) => moveTarget(cur, index, delta));
+                  }}
                   have={have}
                   nameOf={nameOf}
                   labelOf={(target) => targetText(target, shown, t)}

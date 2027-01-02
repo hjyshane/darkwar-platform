@@ -456,7 +456,7 @@ export const it: Catalog = {
     'Contenuti ancora senza valore: il rapporto li esclude',
   'Copied {text}': 'Copiato {text}',
   'Copy coordinate': 'Copia coordinata',
-  'Copy for chat': 'Copia per la chat',
+
   'Copy it from the address bar': 'Copialo dalla barra degli indirizzi',
   'Copy link': 'Copia link',
   'Copy the list': "Copia l'elenco",
@@ -512,7 +512,7 @@ export const it: Catalog = {
   'Could not load treasure spots: {message}': 'Impossibile caricare i punti tesoro: {message}',
   'Could not load trucks: {message}': 'Impossibile caricare i camion: {message}',
   'Could not load values: {message}': 'Impossibile caricare i valori: {message}',
-  'Could not load {name}: {error}': 'Impossibile caricare {name}: {error}',
+
   'Could not load: {message}': 'Impossibile caricare: {message}',
   'Could not save: {error}': 'Impossibile salvare: {error}',
   'Could not save: {message}': 'Impossibile salvare: {message}',
@@ -3068,7 +3068,7 @@ export const it: Catalog = {
   '{present} took part · {absent} not there · {unknown} not known':
     '{present} hanno partecipato · {absent} assenti · {unknown} sconosciuti',
   'Show every member on this day': 'Mostra tutti i membri in quel giorno',
-  'This event could not be loaded.': 'Impossibile caricare questo evento.',
+
   'Nothing recorded for this event in the range.':
     'Nulla di registrato per questo evento nel periodo.',
   // The siege simulator (0385).
@@ -5025,4 +5025,43 @@ export const it: Catalog = {
   'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
     'Il modello usa distanza zero in assenza di coordinate. Per il confronto le squadre interessate restano alla base durante quelle ondate.',
   'Changes since the saved plan': 'Modifiche rispetto al piano salvato',
+  'Incomplete attendance data. Reload before exporting.':
+    'Dati di presenza incompleti. Ricarica prima di esportare.',
+  'Hidden by the current filters.': 'Nascosto dai filtri attuali.',
+  'Show member': 'Mostra membro',
+  'Members see the live plan v{version}.': 'I membri vedono il piano pubblicato v{version}.',
+  'Copy live plan v{version}': 'Copia piano pubblicato v{version}',
+  'Copy draft': 'Copia bozza',
+  'Reset current inputs': 'Azzera i dati attuali',
+  'Reset current inputs? Your saved copy will stay.':
+    'Azzerare i dati attuali? La copia salvata verrà conservata.',
+  'Delete the saved copy on this device? Current inputs will stay.':
+    'Eliminare la copia salvata su questo dispositivo? I dati attuali verranno conservati.',
+  'Best at {time} · {chance}': 'Massimo dopo {time} · {chance}',
+  'Hammer results exclude the building reserve.':
+    'Il calcolo dei martelli esclude la riserva per la costruzione.',
+  'Earliest 90% hammer readiness · {time} · {strategies}':
+    'Prima probabilità del 90% di ottenere i martelli · {time} · {strategies}',
+  'No strategy reaches the hammer goal in 90% of runs within 104 resets.':
+    'Nessuna strategia raggiunge il numero di martelli nel 90% delle simulazioni entro 104 azzeramenti.',
+  'Show summary': 'Mostra riepilogo',
+  'Show all columns': 'Mostra tutte le colonne',
+  'Include travel warnings': 'Includi avvisi di viaggio',
+  'Additional cards needed · {count}': 'Carte aggiuntive necessarie · {count}',
+  'Choose a target below or open a saved plan.':
+    'Scegli un obiettivo qui sotto o apri un piano salvato.',
+  'All materials ready': 'Tutti i materiali pronti',
+  'Last goal complete': 'Ultimo obiettivo completato',
+  'Compared with previous order': 'Rispetto all’ordine precedente',
+  'Plan short by {amount} {item} · First affected goal – {goal}':
+    'Al piano mancano {amount} × {item} · Primo obiettivo interessato – {goal}',
+  'Only items in your goals are filled in. Enter other amounts below.':
+    'Solo i materiali dei tuoi obiettivi sono precompilati. Inserisci le altre quantità qui sotto.',
+  'Based on entered stock · {count} of {total} items':
+    'Scorte inserite · {count} oggetti su {total}',
+  'From plan': 'Dal piano',
+  'Not entered': 'Non inserito',
+  'Short by {points} points': 'Mancano {points} punti',
+  'Preview anyway': 'Mostra comunque l’anteprima',
+  'Restore plan reserve · {count}': 'Ripristina riserva del piano · {count}',
 };

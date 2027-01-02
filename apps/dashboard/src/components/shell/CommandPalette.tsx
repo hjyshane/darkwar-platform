@@ -12,6 +12,64 @@ type Row =
   | { kind: 'screen'; key: string; href: string; label: string; icon: IconName }
   | { kind: 'player' | 'alliance'; key: string; href: string; found: Found };
 
+// Only add deep links for a destination that survived the viewer's menu filters.
+function planningMatches(items: readonly NavItem[], query: string, t: Translate): NavItem[] {
+  const term = query.replace(/\s+/g, '');
+  const paths = [
+    {
+      parent: '#/event-guide',
+      path: '#/event-guide?vs=1',
+      label: t('VS resource optimizer'),
+      aliases: [
+        'VS',
+        'VS 계산기',
+        'VS 자원 최적화',
+        '결투',
+        '연맹 결투',
+        '연맹 대결',
+        'Duel optimizer',
+        'VS calculator',
+      ],
+    },
+    {
+      parent: '#/planner',
+      path: '#/planner?timeline=1',
+      label: t('Resource timeline'),
+      aliases: [
+        '자원 플래너',
+        '자원 준비 일정',
+        '목표 일정',
+        'Resource planner',
+        'Materials timeline',
+      ],
+    },
+    {
+      parent: CALCULATOR.hash('t11'),
+      path: CALCULATOR.hash('t11'),
+      label: t('Forge budget and timing'),
+      aliases: ['단조', 'Forging'],
+    },
+  ];
+  return paths.flatMap(({ parent, path, label, aliases }) => {
+    const entry = items.find((i) => !i.hidden && !i.children && i.href === parent);
+    if (
+      !entry ||
+      ![label, ...aliases].some((text) => text.toLowerCase().replace(/\s+/g, '').includes(term))
+    )
+      return [];
+    if (path === parent && entry.label.toLowerCase().includes(query)) return [];
+    return [
+      {
+        key: path,
+        href: path,
+        label: `${entry.label} › ${label}`,
+        icon: entry.icon,
+        current: false,
+      },
+    ];
+  });
+}
+
 // A calculator shortcut is searchable only when its own Upgrade cost entry
 // survived the role and menu filters. The folder may point at a different tab.
 function calculatorMatches(items: readonly NavItem[], query: string, t: Translate): NavItem[] {
@@ -81,6 +139,7 @@ export function CommandPalette({
     return [
       ...items.filter((item) => item.label.toLowerCase().includes(needle)),
       ...calculatorMatches(items, needle, t),
+      ...planningMatches(items, needle, t),
     ];
   }, [items, query, t]);
 
@@ -117,6 +176,16 @@ export function CommandPalette({
       if (from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
     };
   }, [open]);
+
+  // Move the active descendant into the visible part of the list without
+  // transferring focus out of the search field or scrolling behind the dialog.
+  const move = (index: number) => {
+    const next = Math.max(0, Math.min(index, rows.length - 1));
+    setActive(next);
+    document
+      .getElementById(`palette-row-${next}`)
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  };
 
   if (!open) return null;
 
@@ -200,15 +269,18 @@ export function CommandPalette({
               setActive(0);
             }}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return;
               if (event.key === 'ArrowDown') {
                 event.preventDefault();
-                setActive(Math.max(0, Math.min(current + 1, rows.length - 1)));
+                move(current + 1);
               } else if (event.key === 'ArrowUp') {
                 event.preventDefault();
-                setActive(Math.max(current - 1, 0));
-              } else if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                move(current - 1);
+              } else if (event.key === 'Enter') {
                 // Not while an input method is still composing (Korean,
                 // Chinese): that Enter finishes the word, not the search.
+                // Focus returns to the opener on close; Enter must not click it again.
+                event.preventDefault();
                 go(rows[current]);
               }
             }}

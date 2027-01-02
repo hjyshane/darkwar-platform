@@ -208,10 +208,13 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
   const t = useT();
   const query = useQuery({
     queryKey: ['event-board', config.kind],
-    queryFn: () => fetchEventBoard(config.kind),
+    queryFn: ({ signal }) => fetchEventBoard(config.kind, undefined, signal),
     staleTime: STALE_TIME,
   });
-  const report = useMemo(() => foldEventBoard(query.data ?? []), [query.data]);
+  const report = useMemo(
+    () => foldEventBoard(query.isError ? [] : (query.data ?? [])),
+    [query.data, query.isError],
+  );
   const [sort, setSort] = useState<SortState>({ key: 'present', direction: 'desc' });
   const onSort = (key: string) => setSort(nextSort(sort, key));
   const rows = useMemo(
@@ -311,10 +314,12 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
       {query.isPending && <p className="empty loading">{t('Loading…')}</p>}
       {query.error && (
         <p className="error" role="alert">
-          {t('Could not load {name}: {error}', { name: config.title, error: query.error.message })}
+          {t('Incomplete attendance data. Reload before exporting.')}
         </p>
       )}
-      {query.data && report.events.length === 0 && <p className="empty">{t(config.emptyText)}</p>}
+      {query.isSuccess && report.events.length === 0 && (
+        <p className="empty">{t(config.emptyText)}</p>
+      )}
 
       {report.events.length > 0 && (
         <div className="panel" data-tour="board-by-event">

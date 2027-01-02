@@ -468,6 +468,26 @@
 .calc-covered {
   color: var(--ok);
 }
+.calc-extra-cards,
+.calc-chip-total {
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.calc-extra-cards {
+  display: grid;
+  gap: var(--space-1);
+  background: var(--accent-wash);
+  border-left: 3px solid var(--accent);
+  padding: var(--space-2) var(--space-3);
+}
+.calc-extra-cards strong {
+  font-size: var(--text-base);
+}
+.calc-extra-cards strong:not(.calc-covered) {
+  color: var(--fg);
+}
 .calc-meter {
   display: grid;
   align-items: center;

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { StatTile } from '../../components/StatTile';
 import { useNow } from '../../components/shell/useShellNav';
 import { Tabs } from '../../components/ui/Tabs';
@@ -13,7 +14,7 @@ import { GAME_GUIDE_UPCOMING_TIMES } from '../../lib/settings/registry';
 import { useSiteSetting } from '../../lib/settings/useSiteSetting';
 import { humanUntil } from '../../lib/shellNav';
 import { SERVER_ZONE, browserZone, zoneLabel, zonedDayKey, zonedTime } from '../../lib/timezone';
-import { replaceHash } from '../../lib/useHash';
+import { replaceHash, useHash } from '../../lib/useHash';
 import { serverWhen } from '../calendar/data';
 import { VsForToday } from './VsOptimizer';
 import { type CapturedTime, type EventGuide, useCapturedTimes, useEventGuide } from './data';
@@ -293,6 +294,13 @@ function Now({ guide, rows }: { guide: EventGuide; rows: readonly CapturedTime[]
   const eventId = grid[here.slot - 1]?.[here.weekday - 1] ?? null;
   const running = runningNow(grid, survivalThemes, here);
   const duelToday = themesOf(guide.themes, DUEL).find((theme) => theme.day === here.weekday);
+  const hash = useHash();
+  useEffect(() => {
+    if (duelToday || hash !== '#/event-guide?vs=1') return;
+    const heading = document.getElementById('guide-now-duel-heading');
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView?.({ block: 'center' });
+  }, [duelToday, hash]);
   const boosts = boostGrid(guide);
   const boostedNow = boosts[here.slot - 1]?.[here.weekday - 1] ?? [];
   const next = nextBoost(guide, boosts, here);
@@ -341,7 +349,9 @@ function Now({ guide, rows }: { guide: EventGuide; rows: readonly CapturedTime[]
         )}
       </section>
       <section aria-labelledby="guide-now-duel-heading" className="panel">
-        <h2 id="guide-now-duel-heading">{t('Alliance Duel, today')}</h2>
+        <h2 id="guide-now-duel-heading" tabIndex={-1}>
+          {t('Alliance Duel, today')}
+        </h2>
         {duelToday === undefined ? (
           <p className="empty">
             {here.weekday === 7

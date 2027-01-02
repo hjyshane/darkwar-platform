@@ -188,3 +188,11 @@ export function readyDate(now: Date, days: number) {
     ? zonedDayKey(instant.toISOString(), SERVER_ZONE)
     : null;
 }
+
+// The labels shown by finishTimes have minute precision in the server zone.
+export function finishDeltaMinutes(before?: string | null, after?: string | null) {
+  if (!before || !after) return null;
+  const start = fromInputValue(before.replace(' ', 'T'), SERVER_ZONE);
+  const end = fromInputValue(after.replace(' ', 'T'), SERVER_ZONE);
+  return start && end ? (Date.parse(end) - Date.parse(start)) / 60_000 : null;
+}
