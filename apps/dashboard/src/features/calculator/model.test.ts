@@ -262,8 +262,19 @@ describe('notesFor', () => {
 
   it('converts chip EXP to the largest card from data, and counts duplicates', () => {
     expect(notesFor(chip, sums, cards)).toEqual([
-      '129M EXP = 2,150 × Big card (60,000 each)',
+      '129,000,000 EXP · minimum 2,150 × Big card (60,000 each)',
       '500 duplicates of the same chip',
+    ]);
+  });
+
+  it('shows the surplus for a partial final card', () => {
+    const partial = {
+      ...sums,
+      materials: [{ type: 'counter' as const, id: 'chip_exp', amount: 2090000 }],
+    };
+    expect(notesFor(chip, partial, cards)).toEqual([
+      '2,090,000 EXP · minimum 35 × Big card (60,000 each)',
+      '10,000 extra EXP',
     ]);
   });
 

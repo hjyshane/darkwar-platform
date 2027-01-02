@@ -1,5 +1,5 @@
 import { resetWeekStart } from '@dw/game-clock';
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { SortableTh } from '../../components/SortableTh';
 import { TableSearch } from '../../components/TableSearch';
 import { Cell, CellGrid } from '../../components/console/Cell';
@@ -10,14 +10,17 @@ import { useLanguage, useT } from '../../lib/i18n';
 import { type SortState, nextSort, searchRows, sortRows } from '../../lib/tableControls';
 import { ARMOR_PIECES, BUILDING_IDS, type BuildingId, T11_DATA_METADATA } from './data';
 import {
+  ATTEMPTS,
   type AmountKey,
   type ParsedForm,
   STORAGE_KEY,
   type T11Form,
   defaultForm,
   exampleForm,
+  hasAttempts,
   parseForm,
   readSavedForm,
+  resetAttempts,
 } from './form';
 import { t11Labels } from './labels';
 import { type StrategyResult, simulateStrategiesAsync } from './simulation';
@@ -98,7 +101,12 @@ type Run = {
 
 export function T11PlannerPage() {
   const t = useT();
-  const [form, setForm] = useState<T11Form>(() => readSavedForm() ?? defaultForm());
+  const [restored] = useState(readSavedForm);
+  const [form, setForm] = useState<T11Form>(() => restored?.form ?? defaultForm());
+  const [savedAt, setSavedAt] = useState(restored?.savedAt ?? null);
+  const [week, setWeek] = useState(() => resetWeekStart(new Date()).getTime());
+  const [countsWeek, setCountsWeek] = useState(restored ? restored.week : week);
+  const reviewCounts = countsWeek !== week && hasAttempts(form);
   const [run, setRun] = useState<Run | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<
@@ -109,7 +117,30 @@ export function T11PlannerPage() {
 
   useEffect(() => () => active.current?.abort(), []);
 
+  // A tab can remain open (or asleep) across Monday 02:00 UTC. Expire old
+  // comparisons and recheck on use in case the browser delayed its timer.
+  const checkWeek = useCallback(() => {
+    const current = resetWeekStart(new Date()).getTime();
+    if (current === week) return false;
+    active.current?.abort();
+    active.current = null;
+    setBusy(false);
+    setRun(null);
+    setWeek(current);
+    return true;
+  }, [week]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(checkWeek, week + WEEK_MS - Date.now());
+    window.addEventListener('focus', checkWeek);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', checkWeek);
+    };
+  }, [week, checkWeek]);
+
   const change = (next: T11Form) => {
+    if (!hasAttempts(form) || !hasAttempts(next)) setCountsWeek(week);
     active.current?.abort();
     active.current = null;
     setBusy(false);
@@ -118,7 +149,7 @@ export function T11PlannerPage() {
     setForm(next);
   };
   const compare = async () => {
-    if (!parsed.ok) return;
+    if (!parsed.ok || reviewCounts || checkWeek()) return;
     active.current?.abort();
     const controller = new AbortController();
     active.current = controller;
@@ -145,9 +176,11 @@ export function T11PlannerPage() {
     }
   };
   const save = () => {
-    if (!parsed.ok) return;
+    if (!parsed.ok || reviewCounts || checkWeek()) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, form }));
+      const savedAt = new Date();
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, savedAt, form }));
+      setSavedAt(savedAt);
       setNotice('saved');
     } catch {
       setNotice('saveFailed');
@@ -155,6 +188,7 @@ export function T11PlannerPage() {
   };
   const reset = () => {
     change(defaultForm());
+    setSavedAt(null);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
       setNotice('reset');
@@ -180,13 +214,14 @@ export function T11PlannerPage() {
         <button
           onClick={() => {
             change(exampleForm());
+            setSavedAt(null);
             setNotice('example');
           }}
           type="button"
         >
           {t('Load example')}
         </button>
-        <button disabled={!parsed.ok} onClick={save} type="button">
+        <button disabled={!parsed.ok || reviewCounts} onClick={save} type="button">
           {t('Save on this device')}
         </button>
         <button onClick={reset} type="button">
@@ -196,6 +231,36 @@ export function T11PlannerPage() {
           {t('Your figures stay in this browser. Saved inputs are not linked to a game account.')}
         </span>
       </div>
+      {savedAt && (
+        <span className="t11-hint">
+          {t('Inventory saved {date} UTC', {
+            date: savedAt.toISOString().slice(0, 16).replace('T', ' '),
+          })}
+        </span>
+      )}
+      {reviewCounts && (
+        <section className="t11-card" role="alert">
+          <h3>{t('Check this week’s forge counts')}</h3>
+          <p>
+            {t(
+              'The counts are from another week or an undated save. Reset them or confirm this week’s usage. Stock and limits stay unchanged.',
+            )}
+          </p>
+          <p className="t11-hint">
+            {ATTEMPTS.map((key, index) => `${t11Labels(t).heats[index]} ${form.amounts[key]}`).join(
+              ' · ',
+            )}
+          </p>
+          <div className="t11-toolbar">
+            <button className="primary" type="button" onClick={() => change(resetAttempts(form))}>
+              {t('Reset all four counts to zero')}
+            </button>
+            <button type="button" onClick={() => setCountsWeek(week)}>
+              {t('Use these counts this week')}
+            </button>
+          </div>
+        </section>
+      )}
       <div aria-live="polite" className="t11-status">
         {notice === 'saved' && t('Inputs saved on this device.')}
         {notice === 'saveFailed' &&
@@ -257,7 +322,12 @@ export function T11PlannerPage() {
                 {t('Cancel calculation')}
               </button>
             ) : (
-              <button className="primary" disabled={!parsed.ok} onClick={compare} type="button">
+              <button
+                className="primary"
+                disabled={!parsed.ok || reviewCounts}
+                onClick={compare}
+                type="button"
+              >
                 {t('Compare strategies')}
               </button>
             )}
@@ -582,7 +652,7 @@ function BudgetSummary({
         short(repair.totals.coins, amounts.coins) > 0) && (
         <p className="t11-hint">
           {t(
-            'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.',
+            'The simulation covers hammers and building parts. Armor repairs also require medals and coins.',
           )}
         </p>
       )}
@@ -657,6 +727,7 @@ function Comparison({ run }: { run: Run }) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortState | null>(null);
   const [onlyFunded, setOnlyFunded] = useState(false);
+  const [hammerOnly, setHammerOnly] = useState(false);
   const reset = (n: number | null) =>
     n === null ? '—' : n === 0 ? t('This week') : t('{count} resets', { count: n });
   const date = (n: number | null) => {
@@ -674,6 +745,8 @@ function Comparison({ run }: { run: Run }) {
     ...row,
     name: labels.strategies[row.strategy],
     probability: row.hammerReadyByDeadline,
+    jointP50: row.jointReadyResets.p50,
+    jointP90: row.jointReadyResets.p90,
     p50: row.hammerReadyResets.p50,
     p90: row.hammerReadyResets.p90,
     parts: row.meanPartsSpentThroughHorizon,
@@ -682,6 +755,8 @@ function Comparison({ run }: { run: Run }) {
     delay: row.buildingDelayResets.p50,
     gap: row.deadline.meanPartShortfall,
   }));
+  const firstP90 = Math.min(...flattened.map((row) => row.jointP90 ?? Number.POSITIVE_INFINITY));
+  const fastest = flattened.filter((row) => row.jointP90 === firstP90).map((row) => row.name);
   const filtered = onlyFunded
     ? flattened.filter((row) => row.buildingReadyByDeadline >= 0.9)
     : flattened;
@@ -709,22 +784,60 @@ function Comparison({ run }: { run: Run }) {
       <p className="t11-hint">
         {t('Saving all parts funds the building reserve in: {time}.', { time: reset(baseline) })}
       </p>
-      <div
-        className="t11-bars"
-        aria-label={t('Chance of obtaining the missing hammers by the comparison date')}
-      >
-        {flattened.map((row) => (
-          <div className="t11-bar-row" key={row.strategy}>
-            <span>{row.name}</span>
-            <div className="t11-bar-track">
-              <div
-                className={`t11-bar-fill t11-${row.strategy}`}
-                style={{ width: `${row.probability * 100}%` }}
-              />
-            </div>
-            <strong>{percent(row.probability)}</strong>
-          </div>
-        ))}
+      <div className="t11-bars">
+        <strong>
+          {fastest.length > 0
+            ? t('Earliest 90% readiness for both goals · {time} · {strategies}', {
+                time: reset(firstP90),
+                strategies: fastest.join(' / '),
+              })
+            : t('No strategy reaches both goals in 90% of runs within 104 resets.')}
+        </strong>
+        <p className="t11-hint">
+          {t('Both goals means enough hammers and a lasting building reserve in the same run.')}
+        </p>
+        <div className="t11-toolbar">
+          <button
+            type="button"
+            aria-pressed={!hammerOnly}
+            className={!hammerOnly ? 'primary' : undefined}
+            onClick={() => setHammerOnly(false)}
+          >
+            {t('Both goals by deadline')}
+          </button>
+          <button
+            type="button"
+            aria-pressed={hammerOnly}
+            className={hammerOnly ? 'primary' : undefined}
+            onClick={() => setHammerOnly(true)}
+          >
+            {t('Hammer chance')}
+          </button>
+        </div>
+        <fieldset
+          className="t11-chart"
+          aria-label={
+            hammerOnly
+              ? t('Chance of obtaining the missing hammers by the comparison date')
+              : t('Both goals by deadline')
+          }
+        >
+          {flattened.map((row) => {
+            const chance = hammerOnly ? row.probability : row.jointReadyByDeadline;
+            return (
+              <div className="t11-bar-row" key={row.strategy}>
+                <span>{row.name}</span>
+                <div className="t11-bar-track">
+                  <div
+                    className={`t11-bar-fill t11-${row.strategy}`}
+                    style={{ width: `${chance * 100}%` }}
+                  />
+                </div>
+                <strong>{percent(chance)}</strong>
+              </div>
+            );
+          })}
+        </fieldset>
       </div>
       <TableSearch
         label={t('Search strategies')}
@@ -752,6 +865,9 @@ function Comparison({ run }: { run: Run }) {
           <thead>
             <tr>
               {head('name', t('Strategy'), false)}
+              {head('jointReadyByDeadline', t('Both goals by deadline'))}
+              {head('jointP50', t('Both goals P50'))}
+              {head('jointP90', t('Both goals P90'))}
               {head('probability', t('Hammer chance'))}
               {head('p50', t('Hammer P50'))}
               {head('p90', t('Hammer P90'))}
@@ -766,6 +882,15 @@ function Comparison({ run }: { run: Run }) {
             {shown.map((row) => (
               <tr key={row.strategy}>
                 <th scope="row">{row.name}</th>
+                <td className="num">{percent(row.jointReadyByDeadline)}</td>
+                <td className="num">
+                  <span>{reset(row.jointP50)}</span>
+                  <small>{date(row.jointP50)}</small>
+                </td>
+                <td className="num">
+                  <span>{reset(row.jointP90)}</span>
+                  <small>{date(row.jointP90)}</small>
+                </td>
                 <td className="num">{percent(row.probability)}</td>
                 <td className="num">
                   <span>{reset(row.p50)}</span>

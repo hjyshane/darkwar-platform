@@ -68,14 +68,24 @@ describe('pickableDays', () => {
 });
 
 describe('tallyCounts', () => {
-  const tally = { held: 3, attended: 1, missed: 1 };
-
-  it('a blank is not recorded for an ordinary event', () => {
-    expect(tallyCounts('capital_clash', tally)).toEqual({ attended: 1, missed: 1, unrecorded: 1 });
+  it('preserves the Alpha and Charlie verdicts from pgTAP 0377', () => {
+    const alpha = { held: 4, attended: 3, missed: 0, score: 230 };
+    const charlie = { held: 4, attended: 1, missed: 2, score: null };
+    expect(tallyCounts(alpha)).toEqual({ attended: 3, missed: 0, known: 3, unrecorded: 1 });
+    expect(tallyCounts(charlie)).toEqual({ attended: 1, missed: 2, known: 3, unrecorded: 1 });
+    expect(sortValue(row('Alpha', { typed_events: { frankie: alpha } }), 'typed:frankie')).toBe(1);
+    expect(sortValue(row('Charlie', { typed_events: { frankie: charlie } }), 'typed:frankie')).toBe(
+      1 / 3,
+    );
   });
 
-  it('a blank is an absence for Bio-Mutant', () => {
-    expect(tallyCounts('frankie', tally)).toEqual({ attended: 1, missed: 2, unrecorded: 0 });
+  it('leaves an entirely unknown member unmarked and last in either order', () => {
+    const tally = { held: 4, attended: 0, missed: 0, score: null };
+    const unknown = row('Unknown', { typed_events: { frankie: tally } });
+    expect(isLow(tally.attended, tallyCounts(tally).known)).toBe(false);
+    for (const descending of [false, true]) {
+      expect(sortRows([unknown, row('Other')], 'typed:frankie', descending).at(-1)).toBe(unknown);
+    }
   });
 });
 

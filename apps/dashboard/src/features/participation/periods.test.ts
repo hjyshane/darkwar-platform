@@ -126,6 +126,7 @@ describe('customPeriod', () => {
 
   it('refuses a missing, malformed, backwards or future range', () => {
     expect(customPeriod('', '2026-09-30', NOW)).toBeNull();
+    expect(customPeriod('2026-02-30', '2026-03-05', NOW)).toBeNull();
     expect(customPeriod('09/28', '2026-09-30', NOW)).toBeNull();
     expect(customPeriod('2026-09-30', '2026-09-28', NOW)).toBeNull();
     expect(customPeriod('2026-11-01', '2026-11-05', NOW)).toBeNull();

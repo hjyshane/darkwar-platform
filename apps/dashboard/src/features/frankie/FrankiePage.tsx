@@ -81,7 +81,10 @@ function MemberRow({ member, days }: { member: MemberSeries; days: readonly stri
         })}
       >
         {low && (
-          <span aria-label={t('Under half')} className="below-minimum">
+          <span
+            aria-label={t('Below {floor}', { floor: `${Math.round(lowShare * 100)}%` })}
+            className="below-minimum"
+          >
             ●
           </span>
         )}
@@ -120,6 +123,7 @@ function MemberRow({ member, days }: { member: MemberSeries; days: readonly stri
 }
 
 export function FrankiePage() {
+  const threshold = `${Math.round(useLowShare() * 100)}%`;
   const t = useT();
   const query = useQuery({
     queryKey: ['frankie-damage'],
@@ -353,9 +357,9 @@ export function FrankiePage() {
             <p className="note">
               {rich(
                 t(
-                  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks under half. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.',
+                  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks rates below {threshold}. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.',
                 ),
-                { hit: <strong>{t('Hit')}</strong> },
+                { threshold, hit: <strong>{t('Hit')}</strong> },
               )}
             </p>
           </Explain>

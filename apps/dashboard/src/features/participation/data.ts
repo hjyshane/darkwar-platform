@@ -20,21 +20,12 @@ export interface TypedTally {
   damage?: number | null;
 }
 
-/** Events where a member nobody ticked took no part. Bio-Mutant is
- * ticked for the people who fought, so a blank is an absence rather than a
- * gap in the record (2026-10-11). Every other typed event keeps "not
- * recorded": a blank there may just be nobody's tick. */
-export const UNRECORDED_IS_ABSENT: ReadonlySet<string> = new Set(['frankie']);
-
-/** A typed tally's three counts, with the event's blank rule applied. */
-export function tallyCounts(
-  kind: string,
-  tally: Pick<TypedTally, 'held' | 'attended' | 'missed'>,
-): { attended: number; missed: number; unrecorded: number } {
-  const blank = Math.max(0, tally.held - tally.attended - tally.missed);
-  return UNRECORDED_IS_ABSENT.has(kind)
-    ? { attended: tally.attended, missed: tally.missed + blank, unrecorded: 0 }
-    : { attended: tally.attended, missed: tally.missed, unrecorded: blank };
+/** The report already includes explicit absences. A missing verdict, including
+ * a Frankie day with no final board (0377), is never evidence of a miss. */
+export function tallyCounts(tally: Pick<TypedTally, 'held' | 'attended' | 'missed'>) {
+  const { attended, missed } = tally;
+  const known = attended + missed;
+  return { attended, missed, known, unrecorded: Math.max(0, tally.held - known) };
 }
 
 /** Battles a member was expected at in Black Gold. A starter who did not play
@@ -484,7 +475,7 @@ export function sortValue(row: ParticipationRow, key: SortKey): number | string 
       return row.watchtower_gained;
     default: {
       const tally = row.typed_events[key.slice('typed:'.length)];
-      return tally === undefined ? null : share(tally.attended, tally.held);
+      return tally === undefined ? null : share(tally.attended, tallyCounts(tally).known);
     }
   }
 }

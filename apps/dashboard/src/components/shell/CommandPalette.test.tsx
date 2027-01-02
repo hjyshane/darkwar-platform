@@ -68,6 +68,43 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+describe('calculator shortcuts in Ctrl K', () => {
+  const cost: NavItem = {
+    key: 'calc > cost',
+    href: '#/calculator',
+    label: 'Calculator › Upgrade cost',
+    icon: 'calculator',
+    current: false,
+  };
+
+  it.each([
+    ['칩', 'kind=chip'],
+    ['  펫 스킬 ', 'kind=pet&training=1'],
+    ['Pet Skill', 'kind=pet&training=1'],
+    ['전용무기', 'kind=exclusive'],
+    ['exclusive weapon', 'kind=exclusive'],
+    ['차량 장비', 'kind=vehicle_part'],
+    ['Pet breakthrough', 'kind=pet&skill=1'],
+  ])('opens the exact tool for %s', (query, params) => {
+    render(<CommandPalette items={[cost]} onClose={vi.fn()} open />, { wrapper });
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    const box = screen.getByRole('textbox');
+    fireEvent.change(box, { target: { value: query } });
+    const href = `#/calculator?${params}`;
+    expect(screen.getByRole('link').getAttribute('href')).toBe(href);
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(window.location.hash).toBe(href);
+  });
+
+  it('does not expose shortcuts when another tab is visible but Upgrade cost is hidden', () => {
+    const time = { ...cost, href: '#/calculator/wait', key: 'wait', label: 'Resource wait time' };
+    render(<CommandPalette items={[time]} onClose={vi.fn()} open />, { wrapper });
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '칩' } });
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
 describe('Ctrl K for a community account', () => {
   it('says screens, finds screens, and never asks for people', async () => {
     const { box } = open(false);

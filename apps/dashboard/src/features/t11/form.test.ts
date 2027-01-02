@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { readAmount } from '../../lib/gameAmount';
-import { defaultForm, exampleForm, formFromJson, parseForm } from './form';
+import {
+  defaultForm,
+  exampleForm,
+  formFromJson,
+  parseForm,
+  resetAttempts,
+  savedForm,
+} from './form';
 
 describe('T11 manual quantities', () => {
   it.each([
@@ -98,6 +105,32 @@ describe('T11 form to model', () => {
 });
 
 describe('saved T11 inputs', () => {
+  it('dates the same inventory separately from weekly attempts at Monday 02:00 UTC', () => {
+    const form = exampleForm();
+    const before = savedForm({ version: 1, form, savedAt: '2027-01-04T01:59:59.999Z' });
+    const after = savedForm({ version: 1, form, savedAt: '2027-01-04T02:00:00.000Z' });
+    expect(before?.week).toBe(Date.parse('2026-12-28T02:00:00.000Z'));
+    expect(after?.week).toBe(Date.parse('2027-01-04T02:00:00.000Z'));
+    expect(savedForm({ version: 1, form })?.week).toBeNull();
+    expect(savedForm({ version: 1, form, savedAt: 'invalid' })?.week).toBeNull();
+  });
+
+  it('resets only the four usage fields and leaves the saved form intact', () => {
+    const base = exampleForm();
+    const used = {
+      ...base,
+      amounts: {
+        ...base.amounts,
+        greenUsed: '20',
+        yellowUsed: '20',
+        orangeUsed: '20',
+        redUsed: '2',
+      },
+    };
+    expect(resetAttempts(used)).toEqual(base);
+    expect(used.amounts.greenUsed).toBe('20');
+  });
+
   it('round-trips a validated form, not its calculated results', () => {
     const form = exampleForm();
     expect(formFromJson(JSON.parse(JSON.stringify({ version: 1, form })))).toEqual(form);

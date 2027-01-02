@@ -2,6 +2,8 @@ import type { Catalog } from '../core';
 
 export const de: Catalog = {
   Access: 'Zugang',
+  'Check today’s events and the materials you need for upgrades. Alliance members can also see their assignments.':
+    'Sieh dir die heutigen Events und das Material für deine Upgrades an. Allianzmitglieder sehen auch ihre Aufgaben.',
   Activity: 'Aktivität',
   'Admin menu': 'Admin-Menü',
   Alarms: 'Alarme',
@@ -525,12 +527,12 @@ export const de: Catalog = {
   'Daily Donation': 'Tägliche Spende',
   'Daily deals': 'Tagesangebote',
   Damage: 'Schaden',
-  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks under half. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.':
-    'Schaden ist, was das Mitglied dem Boss im Event zugefügt hat. {hit} sind die Events, bei denen es in der Allianz war und Schaden hat; ● markiert unter der Hälfte. Ein Strich heißt kein Schaden in diesem Event. Trend zeichnet die Events nach Datum und braucht zwei. Fahr über einen Wert für die genaue Zahl.',
+  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks rates below {threshold}. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.':
+    'Schaden ist, was das Mitglied dem Boss im Event zugefügt hat. {hit} sind die Events, bei denen es in der Allianz war und Schaden hat; ● markiert Quoten unter {threshold}. Ein Strich heißt kein Schaden in diesem Event. Trend zeichnet die Events nach Datum und braucht zwei. Fahr über einen Wert für die genaue Zahl.',
   Day: 'Tag',
   'Day, row {n}': 'Tag, Zeile {n}',
-  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts once per event, once its damage board was opened inside the event: whoever has damage on it by the end took part, in round 1, round 2 or both; an event whose board was not opened after its last round ended shows ?N. Hover a cell for the detail.":
-    'Tage und Events zeigen {ratio}: die Tage, an denen die Tafel für die Allianz gelesen wurde, und an wie vielen davon das Mitglied gepunktet hat. Duelltage sind Montag bis Samstag: Sonntags läuft kein Duell. Ein Tag, den niemand erfasst hat, wird ausgelassen, also zählt eine Lücke in unserer Erfassung nie gegen jemanden; ein Strich heißt, es gab nichts zu bewerten. ● markiert unter der Hälfte. Black Gold ist gespielt / gelistet, aus Schlachten, deren Bericht erfasst wurde. Gebäude sind gewonnene Stufen, soweit unsere Kartenscans sie gesehen haben. Mit ✎ markierte Spalten werden von Offizieren abgehakt, nicht erfasst, und ?N sind Event-Tage, an denen niemand dieses Mitglied abgehakt hat. Capital Clash zählt ein Mitglied als anwesend, wenn es auf der Punktetafel steht (die Top 100 der Servergruppe), in die Hauptstadt teleportiert ist oder während der Schlacht eine Stadt darin hatte; als abwesend, wenn es in den letzten 15 Minuten der Schlacht außerhalb gesehen wurde und nichts davon zutrifft; sonst ?N, also unbekannt. Frankie zählt einmal pro Event, sobald seine Schadenstafel im Event geöffnet wurde: Wer bis zum Ende Schaden darauf hat, war dabei, ob in Runde 1, Runde 2 oder beiden; ein Event, dessen Tafel nach dem Ende der letzten Runde nicht geöffnet wurde, zeigt ?N. Fahr über eine Zelle für Details.',
+  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks rates below {threshold}. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts once per event, once its damage board was opened inside the event: whoever has damage on it by the end took part, in round 1, round 2 or both; an event whose board was not opened after its last round ended shows ?N. Select an event count for details. Only known results count toward attendance rates.":
+    'Tage und Events zeigen {ratio}: die Tage, an denen die Tafel für die Allianz gelesen wurde, und an wie vielen davon das Mitglied gepunktet hat. Duelltage sind Montag bis Samstag: Sonntags läuft kein Duell. Ein Tag, den niemand erfasst hat, wird ausgelassen, also zählt eine Lücke in unserer Erfassung nie gegen jemanden; ein Strich heißt, es gab nichts zu bewerten. ● markiert Quoten unter {threshold}. Black Gold ist gespielt / gelistet, aus Schlachten, deren Bericht erfasst wurde. Gebäude sind gewonnene Stufen, soweit unsere Kartenscans sie gesehen haben. Mit ✎ markierte Spalten werden von Offizieren abgehakt, nicht erfasst, und ?N sind Event-Tage, an denen niemand dieses Mitglied abgehakt hat. Capital Clash zählt ein Mitglied als anwesend, wenn es auf der Punktetafel steht (die Top 100 der Servergruppe), in die Hauptstadt teleportiert ist oder während der Schlacht eine Stadt darin hatte; als abwesend, wenn es in den letzten 15 Minuten der Schlacht außerhalb gesehen wurde und nichts davon zutrifft; sonst ?N, also unbekannt. Frankie zählt einmal pro Event, sobald seine Schadenstafel im Event geöffnet wurde: Wer bis zum Ende Schaden darauf hat, war dabei, ob in Runde 1, Runde 2 oder beiden; ein Event, dessen Tafel nach dem Ende der letzten Runde nicht geöffnet wurde, zeigt ?N. Wähle die Teilnahmezahl eines Events für Details aus. Nur bekannte Ergebnisse zählen für die Teilnahmequote.',
   'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.':
     'Server Clash zählt ein Mitglied als anwesend, wenn es an seinem Tag außerhalb eines Capital Clash in eine Hauptstadt teleportiert ist; ein Samstag, an dem drei oder mehr Mitglieder das tun, zählt als ausgetragen, auch wenn ihn niemand angesetzt hat. Alle anderen sind ?N, nie abwesend, außer ein Offizier hat sie abgehakt.',
   'Days captured': 'Erfasste Tage',
@@ -1873,7 +1875,6 @@ export const de: Catalog = {
     'Gib deine Resistenz ein. Der benötigte Wert ist die Stufenleiter des Clients.',
   "Typed over the login's figure": 'Über den Login-Wert geschrieben',
   'Under a floor': 'Unter einer Untergrenze',
-  'Under half': 'Unter der Hälfte',
   'Undo changes': 'Änderungen rückgängig',
   Unidentified: 'Nicht identifiziert',
   Unit: 'Einheit',
@@ -2179,7 +2180,9 @@ export const de: Catalog = {
   'who played is known only from a report': 'wer gespielt hat, weiß man nur aus einem Bericht',
   wk: 'Wo.',
   'your alliance': 'deine Allianz',
-  '{amount} EXP = {cards} × {card} ({each} each)': '{amount} EXP = {cards} × {card} (je {each})',
+  '{amount} extra EXP': '{amount} EXP übrig',
+  '{amount} EXP · minimum {cards} × {card} ({each} each)':
+    '{amount} EXP · mindestens {cards} × {card} (je {each})',
   '{amount} ahead of {alliance}': '{amount} vor {alliance}',
   '{amount} behind {alliance}': '{amount} hinter {alliance}',
   '{amount} damage': '{amount} Schaden',
@@ -2376,8 +2379,8 @@ export const de: Catalog = {
   '{title} in {time}': '{title} in {time}',
   '{title} — click a base or structure to put the anchor on it. Nothing moves.':
     '{title} — klick auf eine Basis oder ein Gebäude, um den Anker darauf zu setzen. Nichts bewegt sich.',
-  '{tookpart} is the events on record the member is known to have taken part in; ● marks under half. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.':
-    '{tookpart} sind die erfassten Events, an denen das Mitglied nachweislich teilgenommen hat; ● markiert unter der Hälfte. ✓ teilgenommen, ✗ war nicht da, ? ist unbekannt, was nie als Abwesenheit zählt. Trend zeichnet die Punkte nach Datum und braucht zwei. Fahr über einen Wert für die genaue Zahl.',
+  '{tookpart} is the events on record the member is known to have taken part in; ● marks rates below {threshold}. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.':
+    '{tookpart} sind die erfassten Events, an denen das Mitglied nachweislich teilgenommen hat; ● markiert Quoten unter {threshold}. ✓ teilgenommen, ✗ war nicht da, ? ist unbekannt, was nie als Abwesenheit zählt. Trend zeichnet die Punkte nach Datum und braucht zwei. Fahr über einen Wert für die genaue Zahl.',
   '{total} {unit}': '{total} {unit}',
   "{value} is dollars of value per dollar paid: the rubies inside plus every item at its ruby value, at 100 rubies per $0.99. VIP Points count as nothing. {estimated} is how much of that rests on values back-solved from the game's own claims; {unvalued} items are left out. Packs with the same name, price and contents are one row — the game lists some offers under many ids (a battle pass per tier, a daily deal per slot). The game sends every server's and every stage's packs; the ones its own screens name for this server are the ones shown, and a pass takes its contents from its screen — the paid track over all its levels. A pass or gift no screen has been read for has no listed contents, so no value. Open a pack for its contents.":
     '{value} ist Dollar Wert pro bezahltem Dollar: die enthaltenen Rubine plus jedes Item zu seinem Rubinwert, bei 100 Rubinen pro 0,99 $. VIP-Punkte zählen nichts. {estimated} ist, wie viel davon auf Werten beruht, die aus den Angaben des Spiels zurückgerechnet sind; {unvalued} Items werden ausgelassen. Pakete mit gleichem Namen, Preis und Inhalt sind eine Zeile — das Spiel listet manche Angebote unter vielen IDs (ein Battle Pass pro Stufe, ein Tagesangebot pro Slot). Das Spiel schickt die Pakete jedes Servers und jeder Stufe; gezeigt werden die, die seine eigenen Bildschirme für diesen Server nennen, und ein Pass nimmt seinen Inhalt von seinem Bildschirm — die bezahlte Leiste über alle Stufen. Ein Pass oder Geschenk, für den kein Bildschirm gelesen wurde, hat keinen gelisteten Inhalt, also keinen Wert. Öffne ein Paket für seinen Inhalt.',
@@ -4828,8 +4831,6 @@ export const de: Catalog = {
     'Der aktuelle Bestand ist das, was jetzt übrig ist. Bereits genutzte Versuche verringern das Wochenlimit und -budget; ihre Kosten werden nicht erneut vom Bestand abgezogen.',
   'Current week': 'Laufende Woche',
   'Data version: {date}': 'Datenstand: {date}',
-  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
-    'Die folgenden Daten und Wahrscheinlichkeiten geben an, wann genug Hämmer vorliegen. Zum Abschluss der Reparatur müssen auch Medaillen und Münzen verfügbar sein.',
   'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
     'Die Dropchancen sind Schätzungen der Community. Die Simulationen nehmen unabhängige Drops an; die Wahrscheinlichkeiten sind Modellschätzungen, keine Garantien.',
   'Each strategy stops as soon as the missing hammers are obtained.':
@@ -4995,4 +4996,31 @@ export const de: Catalog = {
   'Siege defense DEF': 'VER bei Stadtverteidigung',
   'Siege attack ATK': 'ANG bei Belagerung',
   'Siege attack DEF': 'VER bei Belagerung',
+  'Inventory saved {date} UTC': 'Bestand gespeichert am {date} UTC',
+  'Check this week’s forge counts': 'Schmiedeversuche dieser Woche prüfen',
+  'The counts are from another week or an undated save. Reset them or confirm this week’s usage. Stock and limits stay unchanged.':
+    'Die Zahlen stammen aus einer anderen Woche oder einem undatierten Spielstand. Setze sie zurück oder bestätige sie für diese Woche. Bestand und Limits bleiben erhalten.',
+  'Reset all four counts to zero': 'Alle vier Zähler auf null setzen',
+  'Use these counts this week': 'Zahlen für diese Woche übernehmen',
+  'The simulation covers hammers and building parts. Armor repairs also require medals and coins.':
+    'Die Simulation berücksichtigt Hämmer und Bauteile. Für Rüstungsreparaturen brauchst du auch Medaillen und Münzen.',
+  'Earliest 90% readiness for both goals · {time} · {strategies}':
+    'Frühester Zeitpunkt für beide Ziele mit 90 % · {time} · {strategies}',
+  'No strategy reaches both goals in 90% of runs within 104 resets.':
+    'Keine Strategie erreicht beide Ziele in 90 % der Durchläufe innerhalb von 104 Zurücksetzungen.',
+  'Both goals means enough hammers and a lasting building reserve in the same run.':
+    'Beide Ziele erfordern genug Hämmer und eine dauerhaft gedeckte Baureserve im selben Durchlauf.',
+  'Both goals by deadline': 'Beide Ziele bis Fristende',
+  'Both goals P50': 'Beide Ziele P50',
+  'Both goals P90': 'Beide Ziele P90',
+  'Routes missing coordinates ({count})': 'Routen ohne Koordinaten ({count})',
+  'Late for wave 21 ({count})': 'Verspätet bei Welle 21 ({count})',
+  'Changed squads ({count})': 'Geänderte Trupps ({count})',
+  'Travel time unknown': 'Marschzeit unbekannt',
+  'Wave 21 +{seconds} s': 'Welle 21 +{seconds} s',
+  Changed: 'Geändert',
+  'Score with known routes only · {score}': 'Punkte nur für bekannte Routen · {score}',
+  'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
+    'Bei fehlenden Koordinaten nimmt das Modell eine Entfernung von null an. Im Vergleich bleiben diese Trupps während der betroffenen Wellen zu Hause.',
+  'Changes since the saved plan': 'Änderungen gegenüber dem gespeicherten Plan',
 };

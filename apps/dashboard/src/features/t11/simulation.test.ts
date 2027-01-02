@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { exampleForm, parseForm } from './form';
 import {
   STRATEGIES,
   type SimulationInput,
@@ -312,6 +313,67 @@ describe('hammer readiness and sustained building funding', () => {
     expect(result.hammerReadyResets).toEqual({ p50: 1, p90: null });
     expect(result.meanPartsSpentThroughHorizon).toBeLessThan(40);
     expect(result.meanPartsSpentThroughHorizon).toBeGreaterThan(20);
+  });
+});
+
+describe('joint readiness', () => {
+  it('reproduces the example across the five strategies and counts complete trials at reset 18', () => {
+    const parsed = parseForm(exampleForm());
+    if (!parsed.ok) throw new Error('Invalid example');
+    const settings = { seed: 20261231, trials: 1000 };
+    const initial = STRATEGIES.map((strategy) =>
+      simulateStrategy(parsed.simulation, strategy, settings),
+    );
+    expect(initial.map((row) => row.jointReadyByDeadline)).toEqual([0, 0, 0, 0, 0]);
+    expect(initial.map((row) => row.jointReadyResets.p90)).toEqual([null, 27, 18, 21, 21]);
+    const yellow = simulateStrategy(
+      { ...parsed.simulation, deadlineResets: 18 },
+      'yellow',
+      settings,
+    );
+    expect(yellow.jointReadyByDeadline).toBe(987 / 1000);
+  });
+
+  it('only credits a run when both outcomes are observed, including reset zero', () => {
+    const now = input({ remainingHammers: 0, deadlineResets: 0, horizonResets: 0 });
+    expect(simulateTrial(now, 'reserve').jointReadyReset).toBe(0);
+    expect(simulateStrategy(now, 'reserve', { trials: 1 })).toMatchObject({
+      jointReadyByDeadline: 1,
+      jointReadyByHorizon: 1,
+      jointReadyResets: { p50: 0, p90: 0 },
+    });
+    for (const missing of [{ remainingHammers: 1 }, { initialParts: 0 }]) {
+      const outcome = simulateStrategy({ ...now, ...missing }, 'reserve', { trials: 1 });
+      expect(outcome).toMatchObject({
+        jointReadyByDeadline: 0,
+        jointReadyByHorizon: 0,
+        jointReadyResets: { p50: null, p90: null },
+      });
+    }
+  });
+
+  it('uses paired trials, not the product of two probabilities', () => {
+    // One green attempt spends the spare 20 parts. With a second attempt
+    // the reserve is exhausted. Only a three-hammer first drop meets both.
+    const result = simulateStrategy(
+      input({
+        initialParts: 40,
+        remainingHammers: 3,
+        buildingGoalParts: 20,
+        weeklyParts: 0,
+        deadlineResets: 0,
+        horizonResets: 0,
+      }),
+      'green',
+      { trials: 1000, seed: 42 },
+    );
+    expect(result.hammerReadyByDeadline).toBeGreaterThan(result.buildingReadyByDeadline);
+    expect(result.hammerReadyByDeadline).toBeLessThan(1);
+    expect(result.jointReadyByDeadline).toBeGreaterThan(0);
+    expect(result.jointReadyByDeadline).toBe(result.buildingReadyByDeadline);
+    expect(result.jointReadyByDeadline).not.toBe(
+      result.buildingReadyByDeadline * result.hammerReadyByDeadline,
+    );
   });
 });
 

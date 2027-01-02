@@ -6,7 +6,7 @@
 // event_board reaches back 180 days; a range older than that has no days here.
 
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Select } from '../../components/ui/Select';
 import { useT } from '../../lib/i18n';
 import { EventDetail } from '../eventBoard/EventDetail';
@@ -17,11 +17,22 @@ import { type Period, gameDate } from './periods';
 
 const STALE_TIME = 5 * 60_000;
 
-export function EventDetailPanel({ kinds, period }: { kinds: EventKind[]; period: Period }) {
+export type DetailChoice = { kind: string; day: string | null };
+export const EVENT_PICKER = 'participation-event-picker';
+
+export function EventDetailPanel({
+  kinds,
+  period,
+  choice,
+  onChoose,
+}: {
+  kinds: EventKind[];
+  period: Period;
+  choice: DetailChoice | null;
+  onChoose: (choice: DetailChoice) => void;
+}) {
   const t = useT();
-  const [kind, setKind] = useState<string | null>(null);
-  const [day, setDay] = useState<string | null>(null);
-  const chosen = kinds.find((entry) => entry.kind === kind) ?? kinds[0];
+  const chosen = kinds.find((entry) => entry.kind === choice?.kind) ?? kinds[0];
   const query = useQuery({
     queryKey: ['event-board', chosen?.kind],
     queryFn: () => fetchEventBoard(chosen?.kind ?? ''),
@@ -44,10 +55,8 @@ export function EventDetailPanel({ kinds, period }: { kinds: EventKind[]; period
   const picker = (
     <Select
       aria-label={t('Event')}
-      onChange={(next) => {
-        setKind(next);
-        setDay(null);
-      }}
+      id={EVENT_PICKER}
+      onChange={(kind) => onChoose({ kind, day: null })}
       value={chosen.kind}
     >
       {kinds.map((entry) => (
@@ -66,7 +75,7 @@ export function EventDetailPanel({ kinds, period }: { kinds: EventKind[]; period
   return (
     <EventDetail
       compact={compactScore}
-      day={day}
+      day={choice?.kind === chosen.kind ? choice.day : null}
       days={report.days}
       detailOf={detailOf}
       empty={empty}
@@ -74,7 +83,7 @@ export function EventDetailPanel({ kinds, period }: { kinds: EventKind[]; period
       hasDamage={report.hasDamage}
       hasScore={report.hasScore}
       id="participation-event-detail"
-      onDay={setDay}
+      onDay={(day) => onChoose({ kind: chosen.kind, day })}
       picker={picker}
     />
   );

@@ -2,6 +2,8 @@ import type { Catalog } from '../core';
 
 export const ko: Catalog = {
   Access: '접근 권한',
+  'Check today’s events and the materials you need for upgrades. Alliance members can also see their assignments.':
+    '오늘의 이벤트와 성장에 필요한 재료를 확인하세요. 연맹원은 내 배치도 볼 수 있습니다.',
   Activity: '활동',
   'Admin menu': '관리자 메뉴',
   Alarms: '알람',
@@ -515,12 +517,12 @@ export const ko: Catalog = {
   'Daily Donation': '일일 기부',
   'Daily deals': '일일 특가',
   Damage: '피해량',
-  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks under half. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.':
-    '피해량은 멤버가 이벤트에서 보스에게 준 피해예요. {hit}는 멤버가 연맹에 있던 이벤트 중 피해 기록이 있는 횟수이며, ●는 절반 미만을 뜻해요. 대시는 그 이벤트에서 피해가 없었다는 뜻이에요. 추세는 이벤트를 날짜순으로 그리며 두 개 이상 필요해요. 수치에 마우스를 올리면 정확한 숫자가 보여요.',
+  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks rates below {threshold}. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.':
+    '피해량은 멤버가 이벤트에서 보스에게 준 피해예요. {hit}는 멤버가 연맹에 있던 이벤트 중 피해 기록이 있는 횟수이며, ●는 참여율이 {threshold} 미만이라는 뜻이에요. 대시는 그 이벤트에서 피해가 없었다는 뜻이에요. 추세는 이벤트를 날짜순으로 그리며 두 개 이상 필요해요. 수치에 마우스를 올리면 정확한 숫자가 보여요.',
   Day: '일',
   'Day, row {n}': '일, {n}행',
-  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts once per event, once its damage board was opened inside the event: whoever has damage on it by the end took part, in round 1, round 2 or both; an event whose board was not opened after its last round ended shows ?N. Hover a cell for the detail.":
-    '일수와 이벤트는 {ratio} 형식이에요: 연맹의 보드를 읽은 날 수와 그중 멤버가 점수를 얻은 날 수예요. 결투일은 월요일부터 토요일까지이며 일요일에는 결투가 없어요. 아무도 수집하지 않은 날은 제외되므로, 수집 공백이 누구에게도 불리하게 작용하지 않아요. 대시는 판단할 자료가 없었다는 뜻이에요. ●는 절반 미만을 뜻해요. Black Gold는 보고서가 수집된 전투 기준으로 참전/명단 수예요. 건물은 지도 탐색에서 확인된 만큼의 레벨 상승이에요. ✎ 표시 열은 수집이 아니라 간부가 체크한 것이며, ?N은 이 멤버를 아무도 체크하지 않은 이벤트 일수예요. Capital Clash는 멤버가 점수 보드(서버 그룹 상위 100명)에 있거나, 수도로 텔레포트했거나, 전투 중 수도 안에 도시가 있었으면 참석으로 셉니다. 전투 마지막 15분 동안 밖에서 목격되었고 위 조건에 하나도 해당하지 않으면 불참이며, 그 외에는 알 수 없는 ?N이에요. Frankie는 이벤트 중 피해 보드가 열렸을 때 이벤트당 한 번 셉니다: 끝날 때까지 보드에 피해가 있으면 1라운드든 2라운드든 둘 다든 참여한 거예요. 마지막 라운드가 끝난 뒤 보드가 열리지 않은 이벤트는 ?N으로 표시돼요. 칸에 마우스를 올리면 자세한 내용이 보여요.',
+  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks rates below {threshold}. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts once per event, once its damage board was opened inside the event: whoever has damage on it by the end took part, in round 1, round 2 or both; an event whose board was not opened after its last round ended shows ?N. Select an event count for details. Only known results count toward attendance rates.":
+    '일수와 이벤트는 {ratio} 형식이에요: 연맹의 보드를 읽은 날 수와 그중 멤버가 점수를 얻은 날 수예요. 결투일은 월요일부터 토요일까지이며 일요일에는 결투가 없어요. 아무도 수집하지 않은 날은 제외되므로, 수집 공백이 누구에게도 불리하게 작용하지 않아요. 대시는 판단할 자료가 없었다는 뜻이에요. ●는 참여율이 {threshold} 미만이라는 뜻이에요. Black Gold는 보고서가 수집된 전투 기준으로 참전/명단 수예요. 건물은 지도 탐색에서 확인된 만큼의 레벨 상승이에요. ✎ 표시 열은 수집이 아니라 간부가 체크한 것이며, ?N은 이 멤버를 아무도 체크하지 않은 이벤트 일수예요. Capital Clash는 멤버가 점수 보드(서버 그룹 상위 100명)에 있거나, 수도로 텔레포트했거나, 전투 중 수도 안에 도시가 있었으면 참석으로 셉니다. 전투 마지막 15분 동안 밖에서 목격되었고 위 조건에 하나도 해당하지 않으면 불참이며, 그 외에는 알 수 없는 ?N이에요. Frankie는 이벤트 중 피해 보드가 열렸을 때 이벤트당 한 번 셉니다: 끝날 때까지 보드에 피해가 있으면 1라운드든 2라운드든 둘 다든 참여한 거예요. 마지막 라운드가 끝난 뒤 보드가 열리지 않은 이벤트는 ?N으로 표시돼요. 이벤트 횟수를 누르면 상세 내역이 열려요. 참석 여부를 확인한 회차만 참여율에 반영해요.',
   'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.':
     'Server Clash는 그날 Capital Clash 밖에서 수도로 텔레포트한 멤버를 참여로 쳐요. 멤버 3명 이상이 그렇게 한 토요일은 아무도 지정하지 않았어도 열린 것으로 쳐요. 그 외에는 간부가 체크하지 않는 한 불참이 아니라 ?N이에요.',
   'Days captured': '수집된 일수',
@@ -1839,7 +1841,6 @@ export const ko: Catalog = {
     '저항을 입력하세요. 필요 수치는 클라이언트의 단계표 기준이에요.',
   "Typed over the login's figure": '로그인 수치를 덮어씀',
   'Under a floor': '기준 미달',
-  'Under half': '절반 미만',
   'Undo changes': '변경 취소',
   Unidentified: '미확인',
   Unit: '단위',
@@ -2141,7 +2142,9 @@ export const ko: Catalog = {
   'who played is known only from a report': '참전자는 보고서로만 알 수 있어요',
   wk: '주',
   'your alliance': '내 연맹',
-  '{amount} EXP = {cards} × {card} ({each} each)': '{amount} EXP = {cards} × {card} (개당 {each})',
+  '{amount} extra EXP': '{amount} EXP 초과',
+  '{amount} EXP · minimum {cards} × {card} ({each} each)':
+    '{amount} EXP · 최소 {cards} × {card} (개당 {each})',
   '{amount} ahead of {alliance}': '{alliance}보다 {amount} 앞섬',
   '{amount} behind {alliance}': '{alliance}보다 {amount} 뒤처짐',
   '{amount} damage': '피해량 {amount}',
@@ -2335,8 +2338,8 @@ export const ko: Catalog = {
   '{title} in {time}': '{title} {time} 후',
   '{title} — click a base or structure to put the anchor on it. Nothing moves.':
     '{title} — 기지나 구조물을 클릭해 앵커를 놓으세요. 아무것도 움직이지 않아요.',
-  '{tookpart} is the events on record the member is known to have taken part in; ● marks under half. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.':
-    '{tookpart}는 기록된 이벤트 중 멤버가 참여한 것으로 확인된 횟수이며, ●는 절반 미만을 뜻해요. ✓는 참여, ✗는 불참, ?는 알 수 없음이며 불참으로 치지 않아요. 추세는 점수를 날짜순으로 그리며 두 개 이상 필요해요. 수치에 마우스를 올리면 정확한 숫자가 보여요.',
+  '{tookpart} is the events on record the member is known to have taken part in; ● marks rates below {threshold}. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.':
+    '{tookpart}는 기록된 이벤트 중 멤버가 참여한 것으로 확인된 횟수이며, ●는 참여율이 {threshold} 미만이라는 뜻이에요. ✓는 참여, ✗는 불참, ?는 알 수 없음이며 불참으로 치지 않아요. 추세는 점수를 날짜순으로 그리며 두 개 이상 필요해요. 수치에 마우스를 올리면 정확한 숫자가 보여요.',
   '{total} {unit}': '{total} {unit}',
   "{value} is dollars of value per dollar paid: the rubies inside plus every item at its ruby value, at 100 rubies per $0.99. VIP Points count as nothing. {estimated} is how much of that rests on values back-solved from the game's own claims; {unvalued} items are left out. Packs with the same name, price and contents are one row — the game lists some offers under many ids (a battle pass per tier, a daily deal per slot). The game sends every server's and every stage's packs; the ones its own screens name for this server are the ones shown, and a pass takes its contents from its screen — the paid track over all its levels. A pass or gift no screen has been read for has no listed contents, so no value. Open a pack for its contents.":
     '{value}는 지불한 1달러당 가치(달러)예요: 안에 든 루비와 모든 아이템의 루비 가치를 합해 $0.99당 루비 100개로 환산해요. VIP 포인트는 0으로 쳐요. {estimated}는 그중 게임 자체 표시값에서 역산한 가치에 의존하는 비율이며, {unvalued} 아이템은 제외돼요. 이름, 가격, 구성품이 같은 팩은 한 행으로 묶어요 — 게임은 일부 상품을 여러 ID로 등록해요 (등급별 배틀 패스, 슬롯별 일일 특가). 게임은 모든 서버와 모든 단계의 팩을 보내는데, 게임 화면이 이 서버용으로 표시하는 것만 보여 줘요. 패스는 화면에서 구성품을 가져오며, 모든 레벨의 유료 트랙 기준이에요. 화면을 읽지 못한 패스나 선물은 구성품 목록이 없어서 가치도 없어요. 팩을 열면 구성품을 볼 수 있어요.',
@@ -4739,8 +4742,6 @@ export const ko: Catalog = {
     '현재 보유량은 이미 사용한 뒤의 잔액이에요. 사용한 시도는 이번 주 횟수와 예산에서 빼며, 보유량에서 비용을 다시 빼지 않아요.',
   'Current week': '이번 주',
   'Data version: {date}': '데이터 기준일: {date}',
-  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
-    '아래 날짜와 확률은 망치를 모으는 시점의 추정이에요. 수리를 완료하려면 훈장과 코인도 갖춰야 해요.',
   'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
     '획득 확률은 커뮤니티 추정값이에요. 각 획득이 독립적이라고 가정한 모형의 확률이며 결과를 보장하지 않아요.',
   'Each strategy stops as soon as the missing hammers are obtained.':
@@ -4906,4 +4907,31 @@ export const ko: Catalog = {
   'Siege defense DEF': '도시 수비 방어력',
   'Siege attack ATK': '공성 공격력',
   'Siege attack DEF': '공성 방어력',
+  'Inventory saved {date} UTC': '재고 저장 시각 {date} UTC',
+  'Check this week’s forge counts': '이번 주 단조 횟수를 확인하세요',
+  'The counts are from another week or an undated save. Reset them or confirm this week’s usage. Stock and limits stay unchanged.':
+    '다른 주에 입력했거나 저장 날짜가 없는 횟수예요. 0으로 초기화하거나 이번 주 사용량으로 확인하세요. 재고와 상한은 그대로 유지돼요.',
+  'Reset all four counts to zero': '네 가지 단조 횟수 모두 0으로 초기화',
+  'Use these counts this week': '이번 주 사용량으로 적용',
+  'The simulation covers hammers and building parts. Armor repairs also require medals and coins.':
+    '시뮬레이션은 망치와 건설용 부품을 계산해요. 방어구 수리에는 훈장과 코인도 필요해요.',
+  'Earliest 90% readiness for both goals · {time} · {strategies}':
+    '두 목표를 90% 확률로 가장 빨리 달성 · {time} · {strategies}',
+  'No strategy reaches both goals in 90% of runs within 104 resets.':
+    '104회 리셋 내 두 목표를 90% 이상 달성한 전략이 없어요.',
+  'Both goals means enough hammers and a lasting building reserve in the same run.':
+    '두 목표는 같은 시뮬레이션에서 망치를 충분히 모으고 건설용 부품도 계속 확보하는 것을 뜻해요.',
+  'Both goals by deadline': '기한 내 동시 달성률',
+  'Both goals P50': '동시 달성 P50',
+  'Both goals P90': '동시 달성 P90',
+  'Routes missing coordinates ({count})': '좌표 미확인 {count}건',
+  'Late for wave 21 ({count})': '21웨이브 지각 예상 {count}건',
+  'Changed squads ({count})': '변경된 부대 {count}개',
+  'Travel time unknown': '이동 시간 미확인',
+  'Wave 21 +{seconds} s': '21웨이브 시작 후 {seconds}초',
+  Changed: '변경됨',
+  'Score with known routes only · {score}': '좌표가 확인된 경로만 반영한 점수 · {score}',
+  'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
+    '기본 모델은 좌표가 없으면 거리를 0으로 계산해요. 비교 점수는 해당 웨이브 동안 그 부대를 본진에 남겨 두고 계산했어요.',
+  'Changes since the saved plan': '저장한 계획에서 변경된 지시만',
 };

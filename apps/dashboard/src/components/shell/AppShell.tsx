@@ -148,9 +148,12 @@ export function AppShell({
   // was left scrolled. Except an address that lands on a section of its page:
   // that page scrolls itself there once the section has rendered, and this
   // effect (a parent's, so it runs after the page's) would undo it.
+  // On Upgrade cost the form rewrites the query on every edit. Only changing
+  // pages should move a reader who is typing at the bottom of the form.
+  const page = hash.startsWith('#/calculator?') ? '#/calculator' : hash;
   useEffect(() => {
-    if (!landsOnSection(hash)) window.scrollTo?.(0, 0);
-  }, [hash]);
+    if (!landsOnSection(page)) window.scrollTo?.(0, 0);
+  }, [page]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

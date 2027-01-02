@@ -2,6 +2,8 @@ import type { Catalog } from '../core';
 
 export const zh: Catalog = {
   Access: '访问权限',
+  'Check today’s events and the materials you need for upgrades. Alliance members can also see their assignments.':
+    '查看今天的活动和升级所需的材料。联盟成员还可以查看自己的任务安排。',
   Activity: '活跃度',
   'Admin menu': '管理员菜单',
   Alarms: '提醒',
@@ -508,12 +510,12 @@ export const zh: Catalog = {
   'Daily Donation': '每日捐献',
   'Daily deals': '每日特惠',
   Damage: '伤害',
-  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks under half. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.':
-    '伤害是该成员在活动中对 Boss 造成的伤害。{hit} 表示其在联盟期间、有伤害记录的活动数；● 表示不足一半。短横表示该次活动无伤害。走势按日期顺序绘制活动，至少需要两次。将鼠标悬停在数值上可查看精确数字。',
+  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks rates below {threshold}. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.':
+    '伤害是该成员在活动中对 Boss 造成的伤害。{hit} 表示其在联盟期间、有伤害记录的活动数；● 表示参与率低于 {threshold}。短横表示该次活动无伤害。走势按日期顺序绘制活动，至少需要两次。将鼠标悬停在数值上可查看精确数字。',
   Day: '日',
   'Day, row {n}': '日，第 {n} 行',
-  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts once per event, once its damage board was opened inside the event: whoever has damage on it by the end took part, in round 1, round 2 or both; an event whose board was not opened after its last round ended shows ?N. Hover a cell for the detail.":
-    '天数和活动显示为 {ratio}：为联盟读取榜单的天数，以及该成员有得分的天数。Duel 日为周一至周六：周日不进行 Duel。没有人抓取的日子不计入，因此我们抓取的空缺绝不会对任何人不利；短横表示没有可判断的数据。● 表示不足一半。Black Gold 为参战 / 名单数，来自已抓取战报的战斗。建筑为我们地图扫描所见的已提升等级。标有 ✎ 的列由官员勾选，而非抓取；?N 表示没有人为该成员勾选的活动天数。Capital Clash 中，成员出现在其积分榜（服务器组前 100）上、传送进首都，或在战斗期间城市位于首都内，即计为出席；在战斗最后 15 分钟内被看到位于首都外且不满足上述任一条件，计为缺席；否则为 ?N，即未知。Frankie 在活动中打开伤害榜后，每次活动只计一次：活动结束时榜上有伤害的人即为参加，无论是第 1 轮、第 2 轮还是两轮；最后一轮结束后未打开榜单的活动显示 ?N。将鼠标悬停在单元格上可查看详情。',
+  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks rates below {threshold}. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts once per event, once its damage board was opened inside the event: whoever has damage on it by the end took part, in round 1, round 2 or both; an event whose board was not opened after its last round ended shows ?N. Select an event count for details. Only known results count toward attendance rates.":
+    '天数和活动显示为 {ratio}：为联盟读取榜单的天数，以及该成员有得分的天数。Duel 日为周一至周六：周日不进行 Duel。没有人抓取的日子不计入，因此我们抓取的空缺绝不会对任何人不利；短横表示没有可判断的数据。● 表示参与率低于 {threshold}。Black Gold 为参战 / 名单数，来自已抓取战报的战斗。建筑为我们地图扫描所见的已提升等级。标有 ✎ 的列由官员勾选，而非抓取；?N 表示没有人为该成员勾选的活动天数。Capital Clash 中，成员出现在其积分榜（服务器组前 100）上、传送进首都，或在战斗期间城市位于首都内，即计为出席；在战斗最后 15 分钟内被看到位于首都外且不满足上述任一条件，计为缺席；否则为 ?N，即未知。Frankie 在活动中打开伤害榜后，每次活动只计一次：活动结束时榜上有伤害的人即为参加，无论是第 1 轮、第 2 轮还是两轮；最后一轮结束后未打开榜单的活动显示 ?N。选择活动次数可查看详情。只有已确认的记录才会计入参与率。',
   'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.':
     'Server Clash：成员在当天（非 Capital Clash）传送进首都即算参加；有三名或以上成员这样做的周六，即使无人声明也算作已举行。其他人为 ?N，绝不算缺席，除非官员勾选了他们。',
   'Days captured': '已抓取天数',
@@ -1794,7 +1796,6 @@ export const zh: Catalog = {
     '输入你的抗性。所需数值为客户端的阶梯数据。',
   "Typed over the login's figure": '覆盖了登录数据',
   'Under a floor': '低于底线',
-  'Under half': '不足一半',
   'Undo changes': '撤销更改',
   Unidentified: '未识别',
   Unit: '单位',
@@ -2092,7 +2093,9 @@ export const zh: Catalog = {
   'who played is known only from a report': '参战人员只能从战报得知',
   wk: '周',
   'your alliance': '你的联盟',
-  '{amount} EXP = {cards} × {card} ({each} each)': '{amount} EXP = {cards} × {card}（每张 {each}）',
+  '{amount} extra EXP': '多出 {amount} EXP',
+  '{amount} EXP · minimum {cards} × {card} ({each} each)':
+    '{amount} EXP · 至少 {cards} × {card}（每张 {each}）',
   '{amount} ahead of {alliance}': '领先 {alliance} {amount}',
   '{amount} behind {alliance}': '落后 {alliance} {amount}',
   '{amount} damage': '{amount} 伤害',
@@ -2284,8 +2287,8 @@ export const zh: Catalog = {
   '{title} in {time}': '{title} {time}后',
   '{title} — click a base or structure to put the anchor on it. Nothing moves.':
     '{title}——点击基地或建筑将锚点放在其上。不会移动任何内容。',
-  '{tookpart} is the events on record the member is known to have taken part in; ● marks under half. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.':
-    '{tookpart} 是记录中已知该成员参加的活动数；● 表示不足一半。✓ 已参加，✗ 不在场，? 为未知，绝不算作缺席。走势按日期顺序绘制分数，至少需要两次。将鼠标悬停在数值上可查看精确数字。',
+  '{tookpart} is the events on record the member is known to have taken part in; ● marks rates below {threshold}. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.':
+    '{tookpart} 是记录中已知该成员参加的活动数；● 表示参与率低于 {threshold}。✓ 已参加，✗ 不在场，? 为未知，绝不算作缺席。走势按日期顺序绘制分数，至少需要两次。将鼠标悬停在数值上可查看精确数字。',
   '{total} {unit}': '{total} {unit}',
   "{value} is dollars of value per dollar paid: the rubies inside plus every item at its ruby value, at 100 rubies per $0.99. VIP Points count as nothing. {estimated} is how much of that rests on values back-solved from the game's own claims; {unvalued} items are left out. Packs with the same name, price and contents are one row — the game lists some offers under many ids (a battle pass per tier, a daily deal per slot). The game sends every server's and every stage's packs; the ones its own screens name for this server are the ones shown, and a pass takes its contents from its screen — the paid track over all its levels. A pass or gift no screen has been read for has no listed contents, so no value. Open a pack for its contents.":
     '{value} 是每支付 1 美元获得的价值（美元）：内含的红宝石加上每个物品的红宝石价值，按 100 红宝石 = $0.99 计算。VIP 点数不计价值。{estimated} 是其中基于游戏自身标价反推的价值所占比例；{unvalued} 个物品不计入。名称、价格和内容相同的礼包合并为一行——游戏会用多个 ID 列出某些特惠（每档一个战斗通行证、每个栏位一个每日特惠）。游戏会发送所有服务器和所有阶段的礼包；这里只显示游戏界面为本服指定的那些，通行证的内容取自其界面——即付费线所有等级的总和。没有读取到界面的通行证或礼物没有列出内容，因此没有价值。打开礼包可查看其内容。',
@@ -4637,8 +4640,6 @@ export const zh: Catalog = {
     '当前库存是此刻的剩余量。已用次数会扣减本周可用次数和预算，其费用不会再次从库存中扣除。',
   'Current week': '本周',
   'Data version: {date}': '数据版本：{date}',
-  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
-    '下方日期和概率描述的是锤子备齐的情况。完成修复前，还必须备足勋章和金币。',
   'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
     '掉落概率来自社区估算。模拟假设每次掉落相互独立；所示概率是模型估计，并非保证。',
   'Each strategy stops as soon as the missing hammers are obtained.':
@@ -4802,4 +4803,31 @@ export const zh: Catalog = {
   'Siege defense DEF': '守城防御',
   'Siege attack ATK': '攻城攻击',
   'Siege attack DEF': '攻城防御',
+  'Inventory saved {date} UTC': '库存保存于 {date} UTC',
+  'Check this week’s forge counts': '请确认本周锻造次数',
+  'The counts are from another week or an undated save. Reset them or confirm this week’s usage. Stock and limits stay unchanged.':
+    '这些次数来自其他周或无日期的存档。请清零或确认为本周用量。库存和上限保持不变。',
+  'Reset all four counts to zero': '将四种次数全部清零',
+  'Use these counts this week': '将这些次数用于本周',
+  'The simulation covers hammers and building parts. Armor repairs also require medals and coins.':
+    '模拟涵盖锤子和建造零件。修复护甲还需要勋章和金币。',
+  'Earliest 90% readiness for both goals · {time} · {strategies}':
+    '最早以 90% 的概率达成两个目标 · {time} · {strategies}',
+  'No strategy reaches both goals in 90% of runs within 104 resets.':
+    '104 次重置内，没有策略能在 90% 的模拟中达成两个目标。',
+  'Both goals means enough hammers and a lasting building reserve in the same run.':
+    '两个目标指在同一次模拟中集齐锤子并持续保有足够的建造零件。',
+  'Both goals by deadline': '期限内同时达成率',
+  'Both goals P50': '同时达成 P50',
+  'Both goals P90': '同时达成 P90',
+  'Routes missing coordinates ({count})': '缺少坐标的路线（{count}）',
+  'Late for wave 21 ({count})': '第 21 波预计迟到（{count}）',
+  'Changed squads ({count})': '变更的队伍（{count}）',
+  'Travel time unknown': '行军时间未知',
+  'Wave 21 +{seconds} s': '第 21 波开始后 {seconds} 秒',
+  Changed: '已变更',
+  'Score with known routes only · {score}': '仅计算已知路线的得分 · {score}',
+  'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
+    '缺少坐标时，模型按距离为零计算。对比得分假定这些队伍在受影响的波次留守主城。',
+  'Changes since the saved plan': '仅显示与已保存计划不同的指令',
 };
