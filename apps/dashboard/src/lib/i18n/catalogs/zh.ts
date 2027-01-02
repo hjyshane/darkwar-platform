@@ -2053,7 +2053,9 @@ export const zh: Catalog = {
   'who played is known only from a report': '参战人员只能从战报得知',
   wk: '周',
   'your alliance': '你的联盟',
-  '{amount} EXP = {cards} × {card} ({each} each)': '{amount} EXP = {cards} × {card}（每张 {each}）',
+  '{amount} extra EXP': '多出 {amount} EXP',
+  '{amount} EXP · minimum {cards} × {card} ({each} each)':
+    '{amount} EXP · 至少 {cards} × {card}（每张 {each}）',
   '{amount} ahead of {alliance}': '领先 {alliance} {amount}',
   '{amount} behind {alliance}': '落后 {alliance} {amount}',
   '{amount} damage': '{amount} 伤害',
@@ -4763,4 +4765,10 @@ export const zh: Catalog = {
   'Siege defense DEF': '守城防御',
   'Siege attack ATK': '攻城攻击',
   'Siege attack DEF': '攻城防御',
+  'Inventory saved {date} UTC': '库存保存于 {date} UTC',
+  'Check this week’s forge counts': '请确认本周锻造次数',
+  'The counts are from another week or an undated save. Reset them or confirm this week’s usage. Stock and limits stay unchanged.':
+    '这些次数来自其他周或无日期的存档。请清零或确认为本周用量。库存和上限保持不变。',
+  'Reset all four counts to zero': '将四种次数全部清零',
+  'Use these counts this week': '将这些次数用于本周',
 };

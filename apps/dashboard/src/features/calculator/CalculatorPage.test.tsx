@@ -130,6 +130,26 @@ describe('CalculatorPage', () => {
     ]);
   });
 
+  it('keeps a fractional discount and shortfall when reopening the shared address', async () => {
+    const first = open('#/calculator?kind=building&subject=409000&from=28&to=30');
+    const have = await screen.findByLabelText('Wood · Have');
+    fireEvent.change(have, { target: { value: '523K' } });
+    fireEvent.change(screen.getByLabelText('Speed bonus %'), { target: { value: '35.5' } });
+    fireEvent.change(screen.getByLabelText('Cost reduction %'), { target: { value: '12.5' } });
+    const link = window.location.hash;
+    expect(link).toBe(
+      '#/calculator?kind=building&subject=409000&from=28&to=30&speed=35.5&cost=12.5',
+    );
+    expect(screen.getByText('2,000')).toBeTruthy();
+    first.unmount();
+    open(link);
+    const reentered = await screen.findByLabelText<HTMLInputElement>('Wood · Have');
+    expect(reentered.value).toBe('');
+    fireEvent.change(reentered, { target: { value: '523K' } });
+    expect(screen.getByText('2,000')).toBeTruthy();
+    expect(within(screen.getByRole('group', { name: 'Totals' })).getByText('525K')).toBeTruthy();
+  });
+
   it('compares stock against discounted costs and keeps it out of the link', async () => {
     const hash = '#/calculator?kind=building&subject=409000&from=28&to=30&speed=100&cost=50';
     open(hash);
@@ -262,7 +282,7 @@ describe('CalculatorPage', () => {
     expect(screen.queryByLabelText('Speed bonus %')).toBeNull();
     expect(screen.queryByLabelText('Cost reduction %')).toBeNull();
     // A chip range converts its EXP to cards from data.
-    expect(screen.getByText('60K EXP = 1 × Big card (60,000 each)')).toBeTruthy();
+    expect(screen.getByText('60,000 EXP · minimum 1 × Big card (60,000 each)')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Star-up EXP · Have'), { target: { value: '55K' } });
     expect(screen.getByText('5,000')).toBeTruthy();
   });

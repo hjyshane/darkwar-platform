@@ -299,16 +299,20 @@ export function notesFor(
       // The largest card that has a value: the conversion is data, so a
       // catalogue without card values states the EXP and converts nothing.
       const card = [...cards].filter((c) => c.amount > 0).sort((a, b) => b.amount - a.amount)[0];
-      notes.push(
-        card === undefined
-          ? t('{amount} star-up EXP', { amount: short(exp) })
-          : t('{amount} EXP = {cards} × {card} ({each} each)', {
-              amount: short(exp),
-              cards: exact(Math.ceil(exp / card.amount)),
-              card: card.name,
-              each: exact(card.amount),
-            }),
-      );
+      if (!card) notes.push(t('{amount} star-up EXP', { amount: short(exp) }));
+      else {
+        const count = Math.ceil(exp / card.amount);
+        const surplus = count * card.amount - exp;
+        notes.push(
+          t('{amount} EXP · minimum {cards} × {card} ({each} each)', {
+            amount: exact(exp),
+            cards: exact(count),
+            card: card.name,
+            each: exact(card.amount),
+          }),
+        );
+        if (surplus > 0) notes.push(t('{amount} extra EXP', { amount: exact(surplus) }));
+      }
     }
     if (duplicates > 0) {
       notes.push(

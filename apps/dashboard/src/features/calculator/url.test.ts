@@ -63,6 +63,21 @@ describe('parseCalculatorHash', () => {
 });
 
 describe('calculatorHash', () => {
+  it('preserves two percentage decimals without making levels fractional', () => {
+    const link = calculatorHash({ ...DEFAULT_STATE, speed: 35.556, cost: 12.501 });
+    expect(link).toBe('#/calculator?kind=building&speed=35.56&cost=12.5');
+    expect(parseCalculatorHash(`${link}&from=2.6&to=7.2`)).toMatchObject({
+      from: 3,
+      to: 7,
+      speed: 35.56,
+      cost: 12.5,
+    });
+    expect(parseCalculatorHash('#/calculator?speed=Infinity&cost=NaN')).toMatchObject({
+      speed: 0,
+      cost: 0,
+    });
+  });
+
   it('round-trips the spec link', () => {
     expect(calculatorHash(parseCalculatorHash(SPEC_LINK))).toBe(SPEC_LINK);
   });

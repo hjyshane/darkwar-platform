@@ -2148,8 +2148,9 @@ export const it: Catalog = {
   'who played is known only from a report': 'chi ha giocato si sa solo da un rapporto',
   wk: 'sett.',
   'your alliance': 'la tua alleanza',
-  '{amount} EXP = {cards} × {card} ({each} each)':
-    '{amount} EXP = {cards} × {card} ({each} ciascuna)',
+  '{amount} extra EXP': '{amount} EXP in più',
+  '{amount} EXP · minimum {cards} × {card} ({each} each)':
+    '{amount} EXP · minimo {cards} × {card} ({each} ciascuna)',
   '{amount} ahead of {alliance}': '{amount} davanti a {alliance}',
   '{amount} behind {alliance}': '{amount} dietro a {alliance}',
   '{amount} damage': '{amount} danni',
@@ -4955,4 +4956,10 @@ export const it: Catalog = {
   'Siege defense DEF': 'DIF difesa città',
   'Siege attack ATK': 'ATT in assedio',
   'Siege attack DEF': 'DIF in assedio',
+  'Inventory saved {date} UTC': 'Scorte salvate il {date} UTC',
+  'Check this week’s forge counts': 'Verifica i tentativi di forgiatura della settimana',
+  'The counts are from another week or an undated save. Reset them or confirm this week’s usage. Stock and limits stay unchanged.':
+    'I conteggi sono di un’altra settimana o di un salvataggio senza data. Azzera o conferma i tentativi di questa settimana. Scorte e limiti restano invariati.',
+  'Reset all four counts to zero': 'Azzera tutti e quattro i contatori',
+  'Use these counts this week': 'Usa questi conteggi per questa settimana',
 };

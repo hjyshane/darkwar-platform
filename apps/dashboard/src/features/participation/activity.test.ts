@@ -102,7 +102,7 @@ describe('eventShare', () => {
     expect(eventShare(participation('a'))).toEqual({ done: 4, of: 4 });
   });
 
-  it('takes an unticked Frankie as absent but an unknown Capital Clash as nothing', () => {
+  it('leaves unknown days out of both Frankie and Capital Clash', () => {
     const row = participation('a', {
       black_gold_listed: 0,
       black_gold_played: 0,
@@ -111,8 +111,7 @@ describe('eventShare', () => {
         capital_clash: { held: 2, attended: 1, missed: 0, score: null },
       },
     });
-    // Frankie: 1 of 3 (two blanks are absences). Capital Clash: 1 of 1 (one ?N).
-    expect(eventShare(row)).toEqual({ done: 2, of: 4 });
+    expect(eventShare(row)).toEqual({ done: 2, of: 2 });
   });
 
   it('does not expect a substitute who was not needed', () => {
@@ -196,11 +195,27 @@ describe('judge', () => {
     });
   });
 
+  it.each([
+    [4, 3, 0, { done: 3, of: 3 }],
+    [3, 1, 1, { done: 1, of: 2 }],
+    [3, 0, 0, null],
+  ] as const)(
+    'excludes incomplete Frankie days from the core threshold (%i/%i/%i)',
+    (held, attended, missed, events) => {
+      const row = participation('a', {
+        black_gold_listed: 0,
+        black_gold_played: 0,
+        typed_events: { frankie: { held, attended, missed, score: null } },
+      });
+      expect(judge(activity('a'), row, AS_OF)).toMatchObject({ standing: 'core', events });
+    },
+  );
+
   it('keeps a daily player who skips events active, not low', () => {
     const skipper = participation('a', {
       black_gold_listed: 0,
       black_gold_played: 0,
-      typed_events: { frankie: { held: 3, attended: 0, missed: 0, score: null } },
+      typed_events: { frankie: { held: 3, attended: 0, missed: 3, score: null } },
     });
     expect(judge(activity('a'), skipper, AS_OF)).toMatchObject({
       standing: 'active',

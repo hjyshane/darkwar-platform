@@ -10,7 +10,7 @@
 // days in the range and the member scored on two. A day nobody read is not in
 // the five, so a gap in our capture never counts against a member.
 
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Explain } from '../../components/Explain';
 import { ExportButton } from '../../components/ExportButton';
@@ -237,14 +237,15 @@ function TypedCell({ kind, tally }: { kind: string; tally: TypedTally | undefine
   if (tally === undefined || tally.held === 0) {
     return <td className="num muted">—</td>;
   }
-  const { missed, unrecorded } = tallyCounts(kind, tally);
-  const low = isLow(tally.attended, tally.held, lowShare);
+  const { attended, missed, unrecorded, known } = tallyCounts(tally);
+  const low = isLow(attended, known, lowShare);
   return (
     <td
       className={`num ${low ? 'growth-down' : ''}`}
+      data-event-kind={kind}
       title={t('Held {held}: present {attended}, absent {missed}, not recorded {unrecorded}.', {
         held: tally.held,
-        attended: tally.attended,
+        attended,
         missed,
         unrecorded,
       })}
@@ -256,8 +257,13 @@ function TypedCell({ kind, tally }: { kind: string; tally: TypedTally | undefine
       )}
       <span className="figure-bar">
         <span>
-          {tally.attended}/{tally.held}
-          {unrecorded > 0 && <span className="muted"> ?{unrecorded}</span>}
+          {known === 0 ? '—' : `${attended}/${known}`}
+          {unrecorded > 0 && (
+            <span className="muted">
+              {' '}
+              ?{unrecorded} · Σ{tally.held}
+            </span>
+          )}
           {tally.score !== null && tally.score !== undefined && (
             <span
               className="muted participation-sub"
@@ -279,7 +285,7 @@ function TypedCell({ kind, tally }: { kind: string; tally: TypedTally | undefine
             </span>
           )}
         </span>
-        <BarCell low={low} max={tally.held} value={tally.attended} />
+        {known > 0 && <BarCell low={low} max={known} value={attended} />}
       </span>
     </td>
   );
@@ -376,14 +382,14 @@ export function ParticipationPage() {
     : (periodKinds[0]?.[0] ?? 'season');
   const [roundIndex, setRoundIndex] = useState(0);
   const [weekIndex, setWeekIndex] = useState(0);
-  const custom = customPeriod(customFrom, customTo, now, t);
-  const period: Period =
+  const custom = customTo > today ? null : customPeriod(customFrom, customTo, now, t);
+  const selection: Period | null =
     kind === 'round'
       ? (rounds[roundIndex] ?? season)
       : kind === 'week'
         ? (weeks[weekIndex] ?? season)
         : kind === 'custom'
-          ? (custom ?? season)
+          ? custom
           : kind === 'previous'
             ? (previous ?? season)
             : kind === 'break'
@@ -399,6 +405,14 @@ export function ParticipationPage() {
   const mayRecord = isAllowed(permissions?.grants, session?.role, 'data.enter');
   const mayJudge = session?.role === 'officer' || session?.role === 'admin';
 
+  // A viewer who may not record never sees the second tab, nor a member the
+  // third; one who lost the permission mid-session falls back to the report.
+  const activeView: View =
+    (view === 'record' && !mayRecord) || (view === 'active' && !mayJudge) ? 'report' : view;
+  // A bad date must never silently select or export a cached season. The
+  // recorder still needs a roster even when the report dates are incomplete.
+  const period = activeView === 'record' ? (selection ?? season) : selection;
+
   // The bars first: the report is the heavy call, and asking with the bars in
   // hand means it runs once, not once without them and again with.
   const barsQuery = useQuery({
@@ -408,10 +422,10 @@ export function ParticipationPage() {
   });
   const bars = barsQuery.data ?? NO_BARS;
   const report = useQuery({
-    queryKey: ['participation', period.from, period.to, bars.duel, bars.donation],
-    queryFn: () => fetchParticipation(period.from, period.to, bars),
+    queryKey: ['participation', period?.from, period?.to, bars.duel, bars.donation],
+    queryFn: period === null ? skipToken : () => fetchParticipation(period.from, period.to, bars),
     staleTime: STALE_TIME,
-    enabled: !barsQuery.isPending,
+    enabled: period !== null && !barsQuery.isPending,
   });
   const kinds = useQuery({
     queryKey: ['attendance-kinds'],
@@ -419,7 +433,7 @@ export function ParticipationPage() {
     staleTime: Number.POSITIVE_INFINITY,
   });
 
-  const rows = report.data ?? [];
+  const rows = period === null ? [] : (report.data ?? []);
   const eventKinds = kinds.data ?? [];
   const boardKinds = eventKinds.filter((eventKind) => eventKind.board === board);
   const ordered = sortRows(rows, sort.key as SortKey, sort.direction === 'desc');
@@ -432,10 +446,6 @@ export function ParticipationPage() {
     (row) => row.member_rank,
     (row) => row.player_id,
   );
-  // A viewer who may not record never sees the second tab, nor a member the
-  // third; one who lost the permission mid-session falls back to the report.
-  const activeView: View =
-    (view === 'record' && !mayRecord) || (view === 'active' && !mayJudge) ? 'report' : view;
   const views: { id: View; label: string }[] = [{ id: 'report', label: t('Report') }];
   if (mayRecord) views.push({ id: 'record', label: t('Record attendance') });
   if (mayJudge) views.push({ id: 'active', label: t('Who to count on') });
@@ -450,7 +460,7 @@ export function ParticipationPage() {
           <div>
             <h2 id="participation-heading">{t('Participation')}</h2>
             <p className="entity-meta">
-              <span>{period.label}</span>
+              {period && <span>{period.label}</span>}
               <span>{t('Server time, UTC−2')}</span>
             </p>
           </div>
@@ -542,7 +552,7 @@ export function ParticipationPage() {
                 />
               </label>
               {custom === null ? (
-                <span className="error">
+                <span className="error" role="alert">
                   {t('Pick a start on or before the end, no later than today.')}
                 </span>
               ) : (
@@ -551,26 +561,26 @@ export function ParticipationPage() {
             </>
           )}
           {(kind === 'season' || kind === 'previous' || kind === 'break') && (
-            <span className="subtle">{period.label}</span>
+            <span className="subtle">{period?.label}</span>
           )}
         </div>
       )}
 
-      {activeView !== 'active' && report.isPending && (
+      {activeView !== 'active' && period && report.isPending && (
         <p className="empty loading">{t('Loading…')}</p>
       )}
-      {activeView !== 'active' && report.error && (
+      {activeView !== 'active' && period && report.error && (
         <p className="error" role="alert">
           {t('Could not load participation: {error}', { error: report.error.message })}
         </p>
       )}
-      {activeView !== 'active' && report.data && rows.length === 0 && (
+      {activeView !== 'active' && period && report.data && rows.length === 0 && (
         <p className="empty">{t('Nobody is on the roster for this alliance yet.')}</p>
       )}
 
       {activeView === 'active' && <ActiveMembers now={now} />}
 
-      {activeView === 'report' && rows.length > 0 && (
+      {activeView === 'report' && period && rows.length > 0 && (
         <div className="panel participation-board" data-tour="participation-board">
           <Tabs
             label={t('Report')}
@@ -757,7 +767,7 @@ export function ParticipationPage() {
         </div>
       )}
 
-      {activeView === 'report' && rows.length > 0 && (
+      {activeView === 'report' && period && rows.length > 0 && (
         <EventDetailPanel kinds={boardKinds} period={period} />
       )}
 

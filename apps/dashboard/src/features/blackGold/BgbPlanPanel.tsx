@@ -10,6 +10,7 @@ import { useActiveAlliance } from '../../lib/useMyAlliances';
 import { useSession } from '../../lib/useSession';
 import { useShownPlan } from '../../lib/useShownPlan';
 import { PlanDeletedError, StaleSaveError, draftStatus } from '../hive/hiveSafety';
+import { useMyBlackGold } from '../home/homeData';
 import { BattlefieldSvg, OrientationToggle } from './BattlefieldMap';
 import {
   type Assignment,
@@ -46,10 +47,18 @@ type Team = 1 | 2;
  * placed: substitutes enter after the battle starts (owner, 2026-11-18). */
 export function BgbPlanPanel() {
   const t = useT();
-  const [team, setTeam] = useState<Team>(1);
+  const [picked, setTeam] = useState<Team | null>(null);
   const { data: session } = useSession();
   const { data: permissions } = usePermissions();
   const mayPlan = isAllowed(permissions?.grants, session?.role, 'hive.plan');
+  // Follow a member's signup, including a realtime team change, until they
+  // explicitly choose another tab. Never switch away from an officer's draft.
+  const player = mayPlan ? null : (session?.playerId ?? null);
+  const signup = useMyBlackGold(player);
+  const row = signup.data?.row;
+  const team =
+    picked ?? (player && row?.team_index === 2 && (row.state === 1 || row.state === 2) ? 2 : 1);
+  const waiting = player !== null && picked === null && signup.isPending;
 
   return (
     <section aria-labelledby="bgb-plan-heading" className="panel bgb-plan" data-tour="bg-plan">
@@ -62,10 +71,17 @@ export function BgbPlanPanel() {
         ]}
         value={team}
         onChange={(next) => {
-          if (next !== team && mayDropEdits()) setTeam(next as Team);
+          if ((waiting || next !== team) && mayDropEdits()) setTeam(next as Team);
         }}
       />
-      {mayPlan ? (
+      {player !== null && picked === null && signup.error && (
+        <p className="error" role="alert">
+          {t('Could not load plans: {error}', { error: signup.error.message })}
+        </p>
+      )}
+      {waiting ? (
+        <p className="empty loading">{t('Loading…')}</p>
+      ) : mayPlan ? (
         <OfficerView key={team} team={team} />
       ) : (
         <MemberView key={team} playerId={session?.playerId ?? null} team={team} />
@@ -97,7 +113,15 @@ function MemberView({ team, playerId }: { team: Team; playerId: string | null })
       </p>
     );
   }
-  const people = detail.data?.assignments ?? [];
+  if (detail.isPending) return <p className="empty loading">{t('Loading…')}</p>;
+  if (detail.error)
+    return (
+      <p className="error" role="alert">
+        {t('Could not load the plan: {error}', { error: detail.error.message })}
+      </p>
+    );
+  if (!detail.data) return <p className="empty">{t('This plan is no longer there.')}</p>;
+  const people = detail.data.assignments;
   const mine = playerId === null ? undefined : people.find((a) => a.playerId === playerId);
   return (
     <>
@@ -392,6 +416,38 @@ function PlanEditor({
   );
 }
 
+function CopyPlan({ text }: { text: string }) {
+  const t = useT();
+  const [state, setState] = useState<'idle' | 'pending' | 'copied' | 'manual'>('idle');
+  async function copy() {
+    setState('pending');
+    try {
+      await navigator.clipboard.writeText(text);
+      setState('copied');
+    } catch {
+      setState('manual');
+    }
+  }
+  return (
+    <>
+      <button type="button" onClick={copy} disabled={state === 'pending'}>
+        {state === 'copied' ? t('Copied') : t('Copy for chat')}
+      </button>
+      {state === 'manual' && (
+        <label>
+          <span role="alert">{t('Could not copy')}</span>
+          <textarea
+            rows={5}
+            value={text}
+            readOnly
+            onFocus={(event) => event.currentTarget.select()}
+          />
+        </label>
+      )}
+    </>
+  );
+}
+
 function DraftEditor({
   plan,
   starters,
@@ -419,7 +475,6 @@ function DraftEditor({
   const [draft, setDraft] = useState<Draft>(opened);
   const [flipped, setFlipped] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const [copied, setCopied] = useState(false);
   const unsaved = isUnsaved(draft, initial.draft) || initial.dropped.length > 0;
   // Only what somebody changed by hand: a starter who dropped off the signup
   // list is dropped again the next time the plan is opened.
@@ -491,6 +546,12 @@ function DraftEditor({
           },
         ];
   });
+
+  const team = plan.teamIndex === 2 ? t('Team B') : t('Team A');
+  const published =
+    plan.isLive && !deleted && !unsaved && status === 'current' && base.version === plan.version;
+  const label = published ? `${t('Live')} v${base.version}` : t('Draft');
+  const chat = handout(`${team} · ${label} · ${plan.name}`, drafted, t);
 
   return (
     // Saving starts the editor over from what was sent: an edit made meanwhile
@@ -583,15 +644,7 @@ function DraftEditor({
             {t('Make this the live plan')}
           </button>
         )}
-        <button
-          onClick={() => {
-            void navigator.clipboard?.writeText(handout(plan.name, drafted, t));
-            setCopied(true);
-          }}
-          type="button"
-        >
-          {copied ? t('Copied') : t('Copy for chat')}
-        </button>
+        <CopyPlan key={chat} text={chat} />
         <button
           disabled={remove.isPending || deleted}
           onClick={() => (confirming ? remove.mutate() : setConfirming(true))}

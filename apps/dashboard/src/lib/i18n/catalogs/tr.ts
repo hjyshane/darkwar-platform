@@ -2122,8 +2122,9 @@ export const tr: Catalog = {
   'who played is known only from a report': 'kimin oynadığı yalnızca bir rapordan bilinir',
   wk: 'hf',
   'your alliance': 'ittifakın',
-  '{amount} EXP = {cards} × {card} ({each} each)':
-    '{amount} EXP = {cards} × {card} (her biri {each})',
+  '{amount} extra EXP': '{amount} fazla EXP',
+  '{amount} EXP · minimum {cards} × {card} ({each} each)':
+    '{amount} EXP · en az {cards} × {card} (her biri {each})',
   '{amount} ahead of {alliance}': '{alliance} ittifakından {amount} önde',
   '{amount} behind {alliance}': '{alliance} ittifakından {amount} geride',
   '{amount} damage': '{amount} hasar',
@@ -4905,4 +4906,10 @@ export const tr: Catalog = {
   'Siege defense DEF': 'Şehir savunma gücü',
   'Siege attack ATK': 'Kuşatma saldırısı',
   'Siege attack DEF': 'Kuşatma savunması',
+  'Inventory saved {date} UTC': 'Envanter kaydı {date} UTC',
+  'Check this week’s forge counts': 'Bu haftanın dövme sayılarını kontrol edin',
+  'The counts are from another week or an undated save. Reset them or confirm this week’s usage. Stock and limits stay unchanged.':
+    'Sayılar başka bir haftaya veya tarihsiz bir kayda ait. Sıfırlayın ya da bu hafta için onaylayın. Stok ve sınırlar değişmez.',
+  'Reset all four counts to zero': 'Dört sayacı da sıfırla',
+  'Use these counts this week': 'Sayıları bu hafta için kullan',
 };
