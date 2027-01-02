@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useState } from 'react';
+import { type ReactNode, useId } from 'react';
 import { Select } from '../../components/ui/Select';
 import { useLanguage, useT } from '../../lib/i18n';
 import type { Translate } from '../../lib/i18n/core';
@@ -19,30 +19,20 @@ function attributes(pet: TrainingPet, t: Translate) {
 }
 interface Props {
   form: ReactNode;
-  subject: string | null;
+  pet: TrainingPet;
+  onChange: (name: string, level: number) => void;
   level: number;
 }
 
-export function PetTraining({ form, subject, level }: Props) {
+export function PetTraining({ form, pet, level: lvl, onChange }: Props) {
   const t = useT();
   const { language } = useLanguage();
   const id = useId();
-  const [pet, setPet] = useState<TrainingPet>(
-    () => PETS.find((p) => p.grade === ['', 'C', 'B', 'A', 'S'][Number(subject)]) ?? PETS[5],
-  );
-  const [lvl, setLvl] = useState(subject && level > 0 ? Math.min(level, PET_CAP[pet.grade]) : 20);
-
   const label = (p: TrainingPet) => (language === 'ko' ? p.ko : p.name);
   const names = attributes(pet, t);
   const rows = skillRows(pet.grade, lvl);
   const top = rows.filter((row) => row.unlocked).at(-1);
 
-  function pickPet(name: string) {
-    const selected = PETS.find((p) => p.name === name);
-    if (!selected) return;
-    setPet(selected);
-    setLvl(Math.min(lvl, PET_CAP[selected.grade]));
-  }
   return (
     <div className="calc calc-layout">
       <div className="calc-form calc-inputs calc-training-inputs">
@@ -50,7 +40,7 @@ export function PetTraining({ form, subject, level }: Props) {
         <section className="calc-card">
           <div className="field">
             <label htmlFor={`${id}-pet`}>{t('Pet')}</label>
-            <Select id={`${id}-pet`} value={pet.name} onChange={pickPet}>
+            <Select id={`${id}-pet`} value={pet.name} onChange={(name) => onChange(name, lvl)}>
               {PETS.map((p) => (
                 <option key={p.name} value={p.name}>
                   {label(p)} · {p.grade}
@@ -60,7 +50,11 @@ export function PetTraining({ form, subject, level }: Props) {
           </div>
           <div className="field">
             <label htmlFor={`${id}-pet-level`}>{t('Pet level')}</label>
-            <Select id={`${id}-pet-level`} value={lvl} onChange={(v) => setLvl(Number(v))}>
+            <Select
+              id={`${id}-pet-level`}
+              value={lvl}
+              onChange={(v) => onChange(pet.name, Number(v))}
+            >
               {Array.from({ length: PET_CAP[pet.grade] }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
                   {n}

@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { compactNumber } from '../../lib/compactNumber';
-import { useT } from '../../lib/i18n';
+import { type Translate, useT } from '../../lib/i18n';
+import { CALCULATOR } from '../../lib/route';
 import type { IconName, NavItem } from '../../lib/shellNav';
 import { type Found, SHORTEST_PLAYER, askable, useFindPeople } from './findPeople';
 import { Icon } from './icons';
@@ -10,6 +11,44 @@ const power = compactNumber(1);
 type Row =
   | { kind: 'screen'; key: string; href: string; label: string; icon: IconName }
   | { kind: 'player' | 'alliance'; key: string; href: string; found: Found };
+
+// A calculator shortcut is searchable only when its own Upgrade cost entry
+// survived the role and menu filters. The folder may point at a different tab.
+function calculatorMatches(items: readonly NavItem[], query: string, t: Translate): NavItem[] {
+  const cost = items.find(
+    (item) => item.href === CALCULATOR.hash('cost') && !item.hidden && !item.children,
+  );
+  if (!cost) return [];
+  const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, '');
+  const needle = normalize(query);
+  const shortcuts = [
+    { label: t('Chip'), aliases: ['차량 칩', 'vehicle chips'], params: 'kind=chip' },
+    {
+      label: t('Vehicle part'),
+      aliases: ['차량 부품', '차량 장비', 'vehicle gear', 'vehicle parts'],
+      params: 'kind=vehicle_part',
+    },
+    { label: t('Pet skills'), aliases: ['펫 스킬', 'pet skills'], params: 'kind=pet&training=1' },
+    {
+      label: t('Breakthrough'),
+      aliases: ['펫 돌파', 'pet breakthrough'],
+      params: 'kind=pet&skill=1',
+    },
+    {
+      label: t('Exclusive weapon'),
+      aliases: ['전용 무기', 'exclusive weapons'],
+      params: 'kind=exclusive',
+    },
+    { label: t('Hero gear'), aliases: ['영웅 장비', 'hero gear'], params: 'kind=hero_gear' },
+  ];
+  return shortcuts.flatMap(({ label, aliases, params }) => {
+    if (![label, ...aliases].some((text) => normalize(text).includes(needle))) return [];
+    const href = `${cost.href}?${params}`;
+    return [
+      { key: href, href, label: `${cost.label} › ${label}`, icon: cost.icon, current: false },
+    ];
+  });
+}
 
 /** Ctrl+K: type a screen's name and go there — and, for whoever may read the
  * rankings, a player's or an alliance's (0366).
@@ -38,10 +77,12 @@ export function CommandPalette({
 
   const screens = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return needle === ''
-      ? [...items]
-      : items.filter((item) => item.label.toLowerCase().includes(needle));
-  }, [items, query]);
+    if (!needle) return [...items];
+    return [
+      ...items.filter((item) => item.label.toLowerCase().includes(needle)),
+      ...calculatorMatches(items, needle, t),
+    ];
+  }, [items, query, t]);
 
   const rows: Row[] = [
     ...screens.map(
