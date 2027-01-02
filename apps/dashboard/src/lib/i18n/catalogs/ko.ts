@@ -4703,8 +4703,6 @@ export const ko: Catalog = {
     '현재 보유량은 이미 사용한 뒤의 잔액이에요. 사용한 시도는 이번 주 횟수와 예산에서 빼며, 보유량에서 비용을 다시 빼지 않아요.',
   'Current week': '이번 주',
   'Data version: {date}': '데이터 기준일: {date}',
-  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
-    '아래 날짜와 확률은 망치를 모으는 시점의 추정이에요. 수리를 완료하려면 훈장과 코인도 갖춰야 해요.',
   'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
     '획득 확률은 커뮤니티 추정값이에요. 각 획득이 독립적이라고 가정한 모형의 확률이며 결과를 보장하지 않아요.',
   'Each strategy stops as soon as the missing hammers are obtained.':
@@ -4876,4 +4874,25 @@ export const ko: Catalog = {
     '다른 주에 입력했거나 저장 날짜가 없는 횟수예요. 0으로 초기화하거나 이번 주 사용량으로 확인하세요. 재고와 상한은 그대로 유지돼요.',
   'Reset all four counts to zero': '네 가지 단조 횟수 모두 0으로 초기화',
   'Use these counts this week': '이번 주 사용량으로 적용',
+  'The simulation covers hammers and building parts. Armor repairs also require medals and coins.':
+    '시뮬레이션은 망치와 건설용 부품을 계산해요. 방어구 수리에는 훈장과 코인도 필요해요.',
+  'Earliest 90% readiness for both goals · {time} · {strategies}':
+    '두 목표를 90% 확률로 가장 빨리 달성 · {time} · {strategies}',
+  'No strategy reaches both goals in 90% of runs within 104 resets.':
+    '104회 리셋 내 두 목표를 90% 이상 달성한 전략이 없어요.',
+  'Both goals means enough hammers and a lasting building reserve in the same run.':
+    '두 목표는 같은 시뮬레이션에서 망치를 충분히 모으고 건설용 부품도 계속 확보하는 것을 뜻해요.',
+  'Both goals by deadline': '기한 내 동시 달성률',
+  'Both goals P50': '동시 달성 P50',
+  'Both goals P90': '동시 달성 P90',
+  'Routes missing coordinates ({count})': '좌표 미확인 {count}건',
+  'Late for wave 21 ({count})': '21웨이브 지각 예상 {count}건',
+  'Changed squads ({count})': '변경된 부대 {count}개',
+  'Travel time unknown': '이동 시간 미확인',
+  'Wave 21 +{seconds} s': '21웨이브 시작 후 {seconds}초',
+  Changed: '변경됨',
+  'Score with known routes only · {score}': '좌표가 확인된 경로만 반영한 점수 · {score}',
+  'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
+    '기본 모델은 좌표가 없으면 거리를 0으로 계산해요. 비교 점수는 해당 웨이브 동안 그 부대를 본진에 남겨 두고 계산했어요.',
+  'Changes since the saved plan': '저장한 계획에서 변경된 지시만',
 };

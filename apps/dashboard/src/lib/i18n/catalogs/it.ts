@@ -4788,8 +4788,6 @@ export const it: Catalog = {
     'Le scorte attuali sono ciò che resta ora. I tentativi già usati riducono il limite e il budget di questa settimana; il loro costo non viene sottratto di nuovo dalle scorte.',
   'Current week': 'Settimana corrente',
   'Data version: {date}': 'Versione dati: {date}',
-  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
-    'Le date e le probabilità qui sotto indicano quando avrai i martelli necessari. Per completare la riparazione servono anche le medaglie e le monete.',
   'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
     'Le probabilità dei drop sono stime della community. Le simulazioni presuppongono drop indipendenti; le probabilità sono stime del modello, non garanzie.',
   'Each strategy stops as soon as the missing hammers are obtained.':
@@ -4963,4 +4961,25 @@ export const it: Catalog = {
     'I conteggi sono di un’altra settimana o di un salvataggio senza data. Azzera o conferma i tentativi di questa settimana. Scorte e limiti restano invariati.',
   'Reset all four counts to zero': 'Azzera tutti e quattro i contatori',
   'Use these counts this week': 'Usa questi conteggi per questa settimana',
+  'The simulation covers hammers and building parts. Armor repairs also require medals and coins.':
+    'La simulazione considera i martelli e i componenti per costruire. Per riparare l’armatura servono anche medaglie e monete.',
+  'Earliest 90% readiness for both goals · {time} · {strategies}':
+    'Entrambi gli obiettivi al 90% nel minor tempo · {time} · {strategies}',
+  'No strategy reaches both goals in 90% of runs within 104 resets.':
+    'Nessuna strategia raggiunge entrambi gli obiettivi nel 90% delle simulazioni entro 104 reset.',
+  'Both goals means enough hammers and a lasting building reserve in the same run.':
+    'Entrambi gli obiettivi richiedono martelli sufficienti e una riserva stabile per costruire nella stessa simulazione.',
+  'Both goals by deadline': 'Entrambi entro la scadenza',
+  'Both goals P50': 'Entrambi P50',
+  'Both goals P90': 'Entrambi P90',
+  'Routes missing coordinates ({count})': 'Percorsi senza coordinate ({count})',
+  'Late for wave 21 ({count})': 'Ritardi all’ondata 21 ({count})',
+  'Changed squads ({count})': 'Squadre modificate ({count})',
+  'Travel time unknown': 'Durata del viaggio sconosciuta',
+  'Wave 21 +{seconds} s': 'Ondata 21 +{seconds} s',
+  Changed: 'Modificato',
+  'Score with known routes only · {score}': 'Punteggio con i soli percorsi noti · {score}',
+  'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
+    'Il modello usa distanza zero in assenza di coordinate. Per il confronto le squadre interessate restano alla base durante quelle ondate.',
+  'Changes since the saved plan': 'Modifiche rispetto al piano salvato',
 };

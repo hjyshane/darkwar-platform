@@ -4788,8 +4788,6 @@ export const de: Catalog = {
     'Der aktuelle Bestand ist das, was jetzt übrig ist. Bereits genutzte Versuche verringern das Wochenlimit und -budget; ihre Kosten werden nicht erneut vom Bestand abgezogen.',
   'Current week': 'Laufende Woche',
   'Data version: {date}': 'Datenstand: {date}',
-  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
-    'Die folgenden Daten und Wahrscheinlichkeiten geben an, wann genug Hämmer vorliegen. Zum Abschluss der Reparatur müssen auch Medaillen und Münzen verfügbar sein.',
   'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
     'Die Dropchancen sind Schätzungen der Community. Die Simulationen nehmen unabhängige Drops an; die Wahrscheinlichkeiten sind Modellschätzungen, keine Garantien.',
   'Each strategy stops as soon as the missing hammers are obtained.':
@@ -4961,4 +4959,25 @@ export const de: Catalog = {
     'Die Zahlen stammen aus einer anderen Woche oder einem undatierten Spielstand. Setze sie zurück oder bestätige sie für diese Woche. Bestand und Limits bleiben erhalten.',
   'Reset all four counts to zero': 'Alle vier Zähler auf null setzen',
   'Use these counts this week': 'Zahlen für diese Woche übernehmen',
+  'The simulation covers hammers and building parts. Armor repairs also require medals and coins.':
+    'Die Simulation berücksichtigt Hämmer und Bauteile. Für Rüstungsreparaturen brauchst du auch Medaillen und Münzen.',
+  'Earliest 90% readiness for both goals · {time} · {strategies}':
+    'Frühester Zeitpunkt für beide Ziele mit 90 % · {time} · {strategies}',
+  'No strategy reaches both goals in 90% of runs within 104 resets.':
+    'Keine Strategie erreicht beide Ziele in 90 % der Durchläufe innerhalb von 104 Zurücksetzungen.',
+  'Both goals means enough hammers and a lasting building reserve in the same run.':
+    'Beide Ziele erfordern genug Hämmer und eine dauerhaft gedeckte Baureserve im selben Durchlauf.',
+  'Both goals by deadline': 'Beide Ziele bis Fristende',
+  'Both goals P50': 'Beide Ziele P50',
+  'Both goals P90': 'Beide Ziele P90',
+  'Routes missing coordinates ({count})': 'Routen ohne Koordinaten ({count})',
+  'Late for wave 21 ({count})': 'Verspätet bei Welle 21 ({count})',
+  'Changed squads ({count})': 'Geänderte Trupps ({count})',
+  'Travel time unknown': 'Marschzeit unbekannt',
+  'Wave 21 +{seconds} s': 'Welle 21 +{seconds} s',
+  Changed: 'Geändert',
+  'Score with known routes only · {score}': 'Punkte nur für bekannte Routen · {score}',
+  'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
+    'Bei fehlenden Koordinaten nimmt das Modell eine Entfernung von null an. Im Vergleich bleiben diese Trupps während der betroffenen Wellen zu Hause.',
+  'Changes since the saved plan': 'Änderungen gegenüber dem gespeicherten Plan',
 };

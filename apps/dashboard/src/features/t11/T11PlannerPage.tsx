@@ -652,7 +652,7 @@ function BudgetSummary({
         short(repair.totals.coins, amounts.coins) > 0) && (
         <p className="t11-hint">
           {t(
-            'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.',
+            'The simulation covers hammers and building parts. Armor repairs also require medals and coins.',
           )}
         </p>
       )}
@@ -727,6 +727,7 @@ function Comparison({ run }: { run: Run }) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortState | null>(null);
   const [onlyFunded, setOnlyFunded] = useState(false);
+  const [hammerOnly, setHammerOnly] = useState(false);
   const reset = (n: number | null) =>
     n === null ? '—' : n === 0 ? t('This week') : t('{count} resets', { count: n });
   const date = (n: number | null) => {
@@ -744,6 +745,8 @@ function Comparison({ run }: { run: Run }) {
     ...row,
     name: labels.strategies[row.strategy],
     probability: row.hammerReadyByDeadline,
+    jointP50: row.jointReadyResets.p50,
+    jointP90: row.jointReadyResets.p90,
     p50: row.hammerReadyResets.p50,
     p90: row.hammerReadyResets.p90,
     parts: row.meanPartsSpentThroughHorizon,
@@ -752,6 +755,8 @@ function Comparison({ run }: { run: Run }) {
     delay: row.buildingDelayResets.p50,
     gap: row.deadline.meanPartShortfall,
   }));
+  const firstP90 = Math.min(...flattened.map((row) => row.jointP90 ?? Number.POSITIVE_INFINITY));
+  const fastest = flattened.filter((row) => row.jointP90 === firstP90).map((row) => row.name);
   const filtered = onlyFunded
     ? flattened.filter((row) => row.buildingReadyByDeadline >= 0.9)
     : flattened;
@@ -779,22 +784,60 @@ function Comparison({ run }: { run: Run }) {
       <p className="t11-hint">
         {t('Saving all parts funds the building reserve in: {time}.', { time: reset(baseline) })}
       </p>
-      <div
-        className="t11-bars"
-        aria-label={t('Chance of obtaining the missing hammers by the comparison date')}
-      >
-        {flattened.map((row) => (
-          <div className="t11-bar-row" key={row.strategy}>
-            <span>{row.name}</span>
-            <div className="t11-bar-track">
-              <div
-                className={`t11-bar-fill t11-${row.strategy}`}
-                style={{ width: `${row.probability * 100}%` }}
-              />
-            </div>
-            <strong>{percent(row.probability)}</strong>
-          </div>
-        ))}
+      <div className="t11-bars">
+        <strong>
+          {fastest.length > 0
+            ? t('Earliest 90% readiness for both goals · {time} · {strategies}', {
+                time: reset(firstP90),
+                strategies: fastest.join(' / '),
+              })
+            : t('No strategy reaches both goals in 90% of runs within 104 resets.')}
+        </strong>
+        <p className="t11-hint">
+          {t('Both goals means enough hammers and a lasting building reserve in the same run.')}
+        </p>
+        <div className="t11-toolbar">
+          <button
+            type="button"
+            aria-pressed={!hammerOnly}
+            className={!hammerOnly ? 'primary' : undefined}
+            onClick={() => setHammerOnly(false)}
+          >
+            {t('Both goals by deadline')}
+          </button>
+          <button
+            type="button"
+            aria-pressed={hammerOnly}
+            className={hammerOnly ? 'primary' : undefined}
+            onClick={() => setHammerOnly(true)}
+          >
+            {t('Hammer chance')}
+          </button>
+        </div>
+        <fieldset
+          className="t11-chart"
+          aria-label={
+            hammerOnly
+              ? t('Chance of obtaining the missing hammers by the comparison date')
+              : t('Both goals by deadline')
+          }
+        >
+          {flattened.map((row) => {
+            const chance = hammerOnly ? row.probability : row.jointReadyByDeadline;
+            return (
+              <div className="t11-bar-row" key={row.strategy}>
+                <span>{row.name}</span>
+                <div className="t11-bar-track">
+                  <div
+                    className={`t11-bar-fill t11-${row.strategy}`}
+                    style={{ width: `${chance * 100}%` }}
+                  />
+                </div>
+                <strong>{percent(chance)}</strong>
+              </div>
+            );
+          })}
+        </fieldset>
       </div>
       <TableSearch
         label={t('Search strategies')}
@@ -822,6 +865,9 @@ function Comparison({ run }: { run: Run }) {
           <thead>
             <tr>
               {head('name', t('Strategy'), false)}
+              {head('jointReadyByDeadline', t('Both goals by deadline'))}
+              {head('jointP50', t('Both goals P50'))}
+              {head('jointP90', t('Both goals P90'))}
               {head('probability', t('Hammer chance'))}
               {head('p50', t('Hammer P50'))}
               {head('p90', t('Hammer P90'))}
@@ -836,6 +882,15 @@ function Comparison({ run }: { run: Run }) {
             {shown.map((row) => (
               <tr key={row.strategy}>
                 <th scope="row">{row.name}</th>
+                <td className="num">{percent(row.jointReadyByDeadline)}</td>
+                <td className="num">
+                  <span>{reset(row.jointP50)}</span>
+                  <small>{date(row.jointP50)}</small>
+                </td>
+                <td className="num">
+                  <span>{reset(row.jointP90)}</span>
+                  <small>{date(row.jointP90)}</small>
+                </td>
                 <td className="num">{percent(row.probability)}</td>
                 <td className="num">
                   <span>{reset(row.p50)}</span>

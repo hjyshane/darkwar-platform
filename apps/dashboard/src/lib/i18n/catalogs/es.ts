@@ -4775,8 +4775,6 @@ export const es: Catalog = {
     'Las existencias actuales son lo que te queda ahora. Los intentos ya usados reducen el límite y el presupuesto de esta semana; su coste no se vuelve a descontar.',
   'Current week': 'Semana actual',
   'Data version: {date}': 'Versión de datos: {date}',
-  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
-    'Las fechas y probabilidades siguientes indican cuándo tendrás los martillos necesarios. También debes disponer de medallas y monedas para completar la reparación.',
   'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
     'Las probabilidades de obtención son estimaciones de la comunidad. Las simulaciones suponen resultados independientes; las probabilidades son estimaciones del modelo, no garantías.',
   'Each strategy stops as soon as the missing hammers are obtained.':
@@ -4950,4 +4948,25 @@ export const es: Catalog = {
     'Los intentos son de otra semana o de un registro sin fecha. Restablécelos o confirma los de esta semana. El inventario y los límites se mantienen.',
   'Reset all four counts to zero': 'Poner los cuatro contadores a cero',
   'Use these counts this week': 'Usar estos intentos esta semana',
+  'The simulation covers hammers and building parts. Armor repairs also require medals and coins.':
+    'La simulación incluye martillos y piezas de construcción. Reparar la armadura también requiere medallas y monedas.',
+  'Earliest 90% readiness for both goals · {time} · {strategies}':
+    'Ambas metas al 90 % en el menor tiempo · {time} · {strategies}',
+  'No strategy reaches both goals in 90% of runs within 104 resets.':
+    'Ninguna estrategia logra ambas metas en el 90 % de los casos en 104 reinicios.',
+  'Both goals means enough hammers and a lasting building reserve in the same run.':
+    'Ambas metas exigen suficientes martillos y una reserva de construcción estable en la misma simulación.',
+  'Both goals by deadline': 'Ambas metas a tiempo',
+  'Both goals P50': 'Ambas metas P50',
+  'Both goals P90': 'Ambas metas P90',
+  'Routes missing coordinates ({count})': 'Rutas sin coordenadas ({count})',
+  'Late for wave 21 ({count})': 'Retrasos en la oleada 21 ({count})',
+  'Changed squads ({count})': 'Escuadrones modificados ({count})',
+  'Travel time unknown': 'Tiempo de marcha desconocido',
+  'Wave 21 +{seconds} s': 'Oleada 21 +{seconds} s',
+  Changed: 'Modificado',
+  'Score with known routes only · {score}': 'Puntuación solo con rutas conocidas · {score}',
+  'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
+    'El modelo usa distancia cero si faltan coordenadas. Esta comparación deja esos escuadrones en su base durante las oleadas afectadas.',
+  'Changes since the saved plan': 'Cambios respecto al plan guardado',
 };

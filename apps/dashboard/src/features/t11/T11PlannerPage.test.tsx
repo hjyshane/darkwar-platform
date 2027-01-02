@@ -146,6 +146,28 @@ describe('T11 planner interactions', () => {
     expect(sortButton.closest('th')?.getAttribute('aria-sort')).toBe('ascending');
   });
 
+  it('shows joint readiness first, preserves ties and keeps the hammer-only comparison', async () => {
+    compare.mockImplementationOnce(async (input) =>
+      resultFor(input).map((row, i) => ({
+        ...row,
+        hammerReadyByDeadline: 1,
+        jointReadyByDeadline: i === 1 ? 0.6 : 0,
+        jointReadyResets: { p50: i === 0 ? null : 10, p90: i === 0 ? null : i < 3 ? 18 : 21 },
+      })),
+    );
+    render(<T11PlannerPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Compare strategies' }));
+    const table = await screen.findByRole('table', { name: tableName });
+    expect(screen.getByText(/18 resets · Stop after green \/ Stop after yellow/)).toBeTruthy();
+    const chart = screen.getByRole('group', { name: 'Both goals by deadline' });
+    expect(within(chart).getByText('60.0%')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Hammer chance', pressed: false }));
+    expect(within(chart).getAllByText('100.0%')).toHaveLength(5);
+    const byJoint = within(table).getByRole('button', { name: 'Both goals P90' });
+    fireEvent.click(byJoint);
+    expect(within(table).getAllByRole('row').at(-1)?.textContent).toContain('Save all parts');
+  });
+
   it('removes results as soon as their inputs change', async () => {
     render(<T11PlannerPage />);
     fireEvent.click(screen.getByRole('button', { name: 'Compare strategies' }));

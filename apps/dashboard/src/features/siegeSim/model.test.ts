@@ -22,6 +22,8 @@ import {
   wearOf,
 } from './model';
 
+import { reviewRoutes } from './routeReview';
+
 // Four members: a strong one with a default garrison lineup, a middling one,
 // a weak one allowed four squads out, and one with no garrison CP at all.
 const MEMBERS: Member[] = [
@@ -273,6 +275,63 @@ describe('a city wave by wave (0394)', () => {
     expect(speedOf(m, squad('x', 1, { speed: 0.9 }), P)).toBe(0.9);
     expect(speedOf(m, squad('x', 1), P)).toBe(0.5);
     expect(speedOf({ ...m, speed: null }, squad('x', 1), P)).toBe(P.defaultSpeed);
+  });
+});
+
+describe('siege route review', () => {
+  const placed = MEMBERS.map((m) => ({
+    ...m,
+    pos: m.id === 'a' ? 438405 : m.id === 'c' ? 438469 : null,
+  }));
+  const check = (plan: Plan, saved: Plan | null = null) =>
+    reviewRoutes(placed, plan, evaluate(placed, plan, DEFAULT_PARAMS), saved);
+
+  it('distinguishes a missing origin, a missing destination and the same route across phases', () => {
+    const plan: Plan = {
+      a1: { A: 'b', B: 'b' }, // no destination position, one route
+      b1: { A: 'a', B: 'c' }, // no origin position, two routes
+      c1: { A: 'a', B: null },
+    };
+    const review = check(plan, plan);
+    expect(review.missingRoutes).toBe(3);
+    expect(review.issues.get('a1')?.missing).toEqual(['A', 'B']);
+    expect(review.changed.size).toBe(0);
+    expect(evaluate(placed, review.knownPlan, DEFAULT_PARAMS)).toEqual(
+      evaluate(placed, { c1: { A: 'a', B: null } }, DEFAULT_PARAMS),
+    );
+    expect(plan.b1?.B).toBe('c');
+  });
+
+  it('returns only the affected phase home and suppresses a partial travel time', () => {
+    const review = check({ a1: { A: 'b', B: 'c', recall: 0.6 } });
+    expect(review.knownPlan.a1).toEqual({ A: null, B: 'c', recall: 0.6 });
+    expect(review.issues.get('a1')).toMatchObject({ missing: ['A'], lateSeconds: null });
+    expect(review.lateCount).toBe(0);
+  });
+
+  it('reproduces the 64-tile comparison and flags a verified late arrival', () => {
+    const plan: Plan = { a1: { A: null, B: 'c' } };
+    const missing = evaluate(MEMBERS, plan, DEFAULT_PARAMS);
+    const review = reviewRoutes(MEMBERS, plan, missing);
+    expect(review.missingRoutes).toBe(1);
+    expect(evaluate(MEMBERS, review.knownPlan, DEFAULT_PARAMS).total).toBe(
+      evaluate(MEMBERS, {}, DEFAULT_PARAMS).total,
+    );
+    const known = evaluate(placed, plan, DEFAULT_PARAMS);
+    const checked = check(plan);
+    expect(checked.missingRoutes).toBe(0);
+    expect(checked.lateCount).toBe(1);
+    expect(checked.issues.get('a1')?.lateSeconds).toBeCloseTo(20.6, 1);
+    expect(known.members.a?.switches.a1?.seconds).toBeCloseTo(100);
+    expect(Math.round(missing.total - known.total)).toBe(157580);
+  });
+
+  it('counts recalled, reassigned and retired orders once, ignoring empty entries', () => {
+    const review = check(
+      { a1: { A: 'c', B: null, recall: 0.6 }, b1: { A: null, B: null }, a2: { A: null, B: 'c' } },
+      { a1: { A: 'c', B: null }, c1: { A: 'a', B: 'a' }, a2: { A: 'b', B: null } },
+    );
+    expect(review.changed).toEqual(new Set(['a1', 'a2', 'c1']));
   });
 });
 

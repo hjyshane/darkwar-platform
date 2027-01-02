@@ -4601,8 +4601,6 @@ export const zh: Catalog = {
     '当前库存是此刻的剩余量。已用次数会扣减本周可用次数和预算，其费用不会再次从库存中扣除。',
   'Current week': '本周',
   'Data version: {date}': '数据版本：{date}',
-  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
-    '下方日期和概率描述的是锤子备齐的情况。完成修复前，还必须备足勋章和金币。',
   'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
     '掉落概率来自社区估算。模拟假设每次掉落相互独立；所示概率是模型估计，并非保证。',
   'Each strategy stops as soon as the missing hammers are obtained.':
@@ -4772,4 +4770,25 @@ export const zh: Catalog = {
     '这些次数来自其他周或无日期的存档。请清零或确认为本周用量。库存和上限保持不变。',
   'Reset all four counts to zero': '将四种次数全部清零',
   'Use these counts this week': '将这些次数用于本周',
+  'The simulation covers hammers and building parts. Armor repairs also require medals and coins.':
+    '模拟涵盖锤子和建造零件。修复护甲还需要勋章和金币。',
+  'Earliest 90% readiness for both goals · {time} · {strategies}':
+    '最早以 90% 的概率达成两个目标 · {time} · {strategies}',
+  'No strategy reaches both goals in 90% of runs within 104 resets.':
+    '104 次重置内，没有策略能在 90% 的模拟中达成两个目标。',
+  'Both goals means enough hammers and a lasting building reserve in the same run.':
+    '两个目标指在同一次模拟中集齐锤子并持续保有足够的建造零件。',
+  'Both goals by deadline': '期限内同时达成率',
+  'Both goals P50': '同时达成 P50',
+  'Both goals P90': '同时达成 P90',
+  'Routes missing coordinates ({count})': '缺少坐标的路线（{count}）',
+  'Late for wave 21 ({count})': '第 21 波预计迟到（{count}）',
+  'Changed squads ({count})': '变更的队伍（{count}）',
+  'Travel time unknown': '行军时间未知',
+  'Wave 21 +{seconds} s': '第 21 波开始后 {seconds} 秒',
+  Changed: '已变更',
+  'Score with known routes only · {score}': '仅计算已知路线的得分 · {score}',
+  'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
+    '缺少坐标时，模型按距离为零计算。对比得分假定这些队伍在受影响的波次留守主城。',
+  'Changes since the saved plan': '仅显示与已保存计划不同的指令',
 };

@@ -17,7 +17,7 @@
 // for that member everywhere on the page and are not saved into it.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
+import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { StatTile } from '../../components/StatTile';
 import { Tabs } from '../../components/ui/Tabs';
 import { type HeroCatalogue, heroName, useHeroCatalogue } from '../../lib/heroes';
@@ -79,6 +79,7 @@ import { OursOrTyped } from '../personalPlans/OursOrTyped';
 import { HeroSquadsView } from './HeroSquadsView';
 import { SiegeCalculator } from './SiegeCalculator';
 import { TeamsView } from './TeamsView';
+import { type RouteIssue, type RouteReview, reviewRoutes } from './routeReview';
 import { teamMap, withTeams } from './teams';
 
 type View = 'plan' | 'me' | 'teams' | 'members' | 'notice';
@@ -426,6 +427,11 @@ function SiegeSim({
   const params = useMemo<Params>(() => ({ ...model, guard }), [model, guard]);
   const evaluation = useMemo(() => evaluate(members, plan, params), [members, plan, params]);
   const baseline = useMemo(() => evaluate(members, {}, params), [members, params]);
+  const review = useMemo(
+    () => reviewRoutes(members, plan, evaluation, data.plan),
+    [members, plan, evaluation, data.plan],
+  );
+  const [inspection, setInspection] = useState<RouteIssue | null>(null);
   const live = members.filter((m) => m.gFull !== null);
 
   const run = async (next: Preset) => {
@@ -487,13 +493,15 @@ function SiegeSim({
         plan: Object.keys(plan).length > 0 ? plan : null,
         params: paramsPatch(params),
       });
+      // The write is durable. Clear its leave warning with the confirmation,
+      // but keep controls locked until the refreshed plan arrives.
       setMessage(membersDirty ? t('Members saved.') : t('Plan saved.'));
-      await onSaved();
       setMembersDirty(false);
       setModelDirty(false);
       setPlanByHand(false);
       setGuardByHand(false);
       setPlanByButton(false);
+      await onSaved();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
     } finally {
@@ -621,6 +629,40 @@ function SiegeSim({
           </div>
         )}
       </div>
+
+      {review.issues.size > 0 && (
+        <div className="siege-review">
+          <RouteImpact review={review} members={members} params={params} />
+          <details>
+            <summary>
+              {t('Routes missing coordinates ({count})', { count: review.missingRoutes })} ·{' '}
+              {t('Late for wave 21 ({count})', { count: review.lateCount })} ·{' '}
+              {t('Changed squads ({count})', { count: review.changed.size })}
+            </summary>
+            <div className="siege-issues">
+              {[...review.issues.values()].map((issue) => (
+                <button
+                  type="button"
+                  disabled={locked}
+                  key={issue.squad.id}
+                  onClick={() => {
+                    if (view !== 'plan' && !mayCloseTab()) return;
+                    setView('plan');
+                    setInspection(issue);
+                  }}
+                >
+                  {issue.owner.name} · {teamName(issue.squad, issue.index, t)}
+                  {issue.missing.length > 0 &&
+                    ` · ${t('Travel time unknown')} (${issue.missing.map((phase) => (phase === 'A' ? '1–20' : '21–25')).join(', ')})`}
+                  {issue.lateSeconds !== null &&
+                    ` · ${t('Wave 21 +{seconds} s', { seconds: Math.ceil(issue.lateSeconds) })}`}
+                  {issue.changed && ` · ${t('Changed')}`}
+                </button>
+              ))}
+            </div>
+          </details>
+        </div>
+      )}
 
       {newer && mayEdit && !saving && (
         <p className="error" role="alert">
@@ -776,6 +818,9 @@ function SiegeSim({
           <div className="siege-work" inert={locked}>
             {view === 'plan' && (
               <PlanView
+                inspection={inspection}
+                onInspection={setInspection}
+                review={review}
                 evaluation={evaluation}
                 baseline={baseline}
                 members={members}
@@ -924,7 +969,13 @@ function SiegeSim({
                 )}
               </div>
             )}
-            {view === 'notice' && <NoticeView members={members} plan={plan} />}
+            {view === 'notice' && (
+              <NoticeView
+                members={members}
+                plan={plan}
+                changed={data.plan ? review.changed : null}
+              />
+            )}
           </div>
         </>
       )}
@@ -970,7 +1021,40 @@ function WaveChart({ curve, baseline }: { curve: number[]; baseline: number[] })
   );
 }
 
+/** Score the same assignments with unverified legs removed. This is a
+ * sensitivity check, not another search or a lower bound on the real score. */
+function RouteImpact({
+  review,
+  members,
+  params,
+  memberId,
+}: {
+  review: RouteReview;
+  members: Member[];
+  params: Params;
+  memberId?: string;
+}) {
+  const t = useT();
+  const known = useMemo(
+    () => (review.missingRoutes ? evaluate(members, review.knownPlan, params) : null),
+    [members, params, review],
+  );
+  if (!known) return null;
+  const score = memberId ? known.members[memberId]?.total : known.total;
+  return (
+    <p className="siege-impact">
+      <strong>{t('Score with known routes only · {score}', { score: points(score) })}</strong>{' '}
+      {t(
+        'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.',
+      )}
+    </p>
+  );
+}
+
 function PlanView({
+  inspection,
+  onInspection,
+  review,
   members,
   plan,
   params,
@@ -981,6 +1065,9 @@ function PlanView({
   scoresReadAt,
   teams,
 }: {
+  inspection: RouteIssue | null;
+  onInspection: (issue: RouteIssue | null) => void;
+  review: RouteReview;
   members: Member[];
   plan: Plan;
   params: Params;
@@ -994,6 +1081,9 @@ function PlanView({
 }) {
   const t = useT();
   const [search, setSearch] = useState('');
+  useEffect(() => {
+    if (inspection) setSearch('');
+  }, [inspection]);
   const [problem, setProblem] = useState<string | null>(null);
   const targets = members.filter((m) => m.gFull !== null);
   const needle = search.trim().toLowerCase();
@@ -1047,6 +1137,9 @@ function PlanView({
       )}
       {shown.map((member) => (
         <MemberRow
+          inspection={inspection?.owner.id === member.id ? inspection : null}
+          onInspection={onInspection}
+          review={review}
           baseline={baseline.members[member.id]?.total ?? 0}
           board={member.gameUid === undefined ? undefined : scores?.get(member.gameUid)}
           key={member.id}
@@ -1071,6 +1164,9 @@ function PlanView({
  * 40,000 options for 91 members, and each progress tick of a search redrew
  * them. */
 function MemberRow({
+  inspection,
+  onInspection,
+  review,
   member,
   result,
   baseline,
@@ -1080,6 +1176,9 @@ function MemberRow({
   onMove,
   onRecall,
 }: {
+  inspection: RouteIssue | null;
+  onInspection: (issue: RouteIssue | null) => void;
+  review: RouteReview;
   member: Member;
   result: MemberResult | undefined;
   baseline: number;
@@ -1091,6 +1190,17 @@ function MemberRow({
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const details = useRef<HTMLDetailsElement>(null);
+  const field = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (!inspection || !details.current) return;
+    details.current.open = true;
+    setOpen(true);
+    if (open) {
+      field.current?.focus();
+      onInspection(null);
+    }
+  }, [open, inspection, onInspection]);
   const gain = (result?.total ?? 0) - baseline;
   const keeperName = (phase: Phase) => {
     const id = result?.keeper[phase];
@@ -1100,6 +1210,7 @@ function MemberRow({
   };
   return (
     <details
+      ref={details}
       className="siege-member"
       onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
     >
@@ -1178,6 +1289,7 @@ function MemberRow({
                     const out = entry !== undefined && (entry.A !== null || entry.B !== null);
                     const trips = result?.trips[squad.id];
                     const walk = result?.switches[squad.id];
+                    const missing = review.issues.get(squad.id)?.missing ?? [];
                     return (
                       <tr key={squad.id}>
                         <th className="label" scope="row">
@@ -1196,6 +1308,11 @@ function MemberRow({
                         {PHASES.map((phase) => (
                           <td key={phase}>
                             <select
+                              ref={
+                                inspection?.squad.id === squad.id && inspection.focus === phase
+                                  ? field
+                                  : undefined
+                              }
                               aria-label={t('{squad} in waves {waves}', {
                                 squad: teamName(squad, index, t),
                                 waves: phase === 'A' ? '1–20' : '21–25',
@@ -1214,7 +1331,10 @@ function MemberRow({
                                   </option>
                                 ))}
                             </select>
-                            {phase === 'B' && <WalkNote walk={walk} />}
+                            {missing.includes(phase) && (
+                              <div className="siege-walk late">{t('Travel time unknown')}</div>
+                            )}
+                            {phase === 'B' && missing.length === 0 && <WalkNote walk={walk} />}
                           </td>
                         ))}
                         <td>
@@ -1295,7 +1415,12 @@ function MyBestView({
   teams: ReadonlyMap<string, number> | undefined;
 }) {
   const t = useT();
-  const [found, setFound] = useState<{ plan: Plan; total: number; inputs: Inputs } | null>(null);
+  const [found, setFound] = useState<{
+    plan: Plan;
+    total: number;
+    inputs: Inputs;
+    review: RouteReview;
+  } | null>(null);
   const [compared, setCompared] = useState<{
     rows: { squad: string | null; total: number }[];
     inputs: Inputs;
@@ -1332,9 +1457,11 @@ function MyBestView({
     const objective = { kind: 'member', id: member.id } as const;
     const asked = inputs;
     const next = await optimize(members, start, params, objective, { teams });
+    const result = evaluate(members, next, params);
     setFound({
       plan: next,
-      total: evaluate(members, next, params).members[member.id]?.total ?? 0,
+      total: result.members[member.id]?.total ?? 0,
+      review: reviewRoutes(members, next, result, plan),
       inputs: asked,
     });
     setBusy(false);
@@ -1423,6 +1550,19 @@ function MyBestView({
               {t('Use this')}
             </button>
           </p>
+          {best.review.missingRoutes > 0 && (
+            <>
+              <strong>
+                {t('Routes missing coordinates ({count})', { count: best.review.missingRoutes })}
+              </strong>
+              <RouteImpact
+                review={best.review}
+                members={members}
+                params={params}
+                memberId={member.id}
+              />
+            </>
+          )}
           <div className="table-wrap">
             <table className="compact">
               <thead>
@@ -1438,14 +1578,26 @@ function MyBestView({
               <tbody>
                 {member.squads.map((squad, index) => {
                   const entry = best.plan[squad.id];
+                  const issue = best.review.issues.get(squad.id);
                   const out = entry !== undefined && (entry.A !== null || entry.B !== null);
                   return (
                     <tr key={squad.id}>
                       <th className="label" scope="row">
                         {teamName(squad, index, t)} <span className="muted">{cp(squad.cp)}</span>
                       </th>
-                      <td>{nameOf(entry?.A ?? null)}</td>
-                      <td>{nameOf(entry?.B ?? null)}</td>
+                      {PHASES.map((phase) => (
+                        <td key={phase}>
+                          {nameOf(entry?.[phase] ?? null)}
+                          {issue?.missing.includes(phase) && (
+                            <div className="siege-walk late">{t('Travel time unknown')}</div>
+                          )}
+                          {phase === 'B' && issue?.lateSeconds != null && (
+                            <div className="siege-walk late">
+                              {t('Wave 21 +{seconds} s', { seconds: Math.ceil(issue.lateSeconds) })}
+                            </div>
+                          )}
+                        </td>
+                      ))}
                       <td>{out ? recallLabel(entry?.recall ?? null, t) : '—'}</td>
                     </tr>
                   );
@@ -2188,46 +2340,77 @@ function OwnSquadsForm({
   );
 }
 
-function NoticeView({ members, plan }: { members: Member[]; plan: Plan }) {
+function NoticeView({
+  members,
+  plan,
+  changed,
+}: { members: Member[]; plan: Plan; changed: ReadonlySet<string> | null }) {
   const t = useT();
-  const [copied, setCopied] = useState(false);
+  const [changesOnly, setChangesOnly] = useState(false);
+  const [copyResult, setCopyResult] = useState<{ text: string; ok: boolean } | null>(null);
+  const preview = useRef<HTMLTextAreaElement>(null);
+  const changes = changesOnly && !!changed?.size;
   const nameOf = (id: string | null) =>
     id === null ? t('home') : (members.find((m) => m.id === id)?.name ?? id);
-  const lines: string[] = [t('Zombie Siege plan')];
+  const lines: string[] = [
+    changes
+      ? `${t('Zombie Siege plan')} · ${t('Changes since the saved plan')}`
+      : t('Zombie Siege plan'),
+  ];
   for (const member of members) {
     member.squads.forEach((squad, index) => {
       const entry = plan[squad.id];
-      if (!entry || (entry.A === null && entry.B === null)) {
-        return;
-      }
-      lines.push(
-        t('{member} · {team}: waves 1–20 → {a}, 21–25 → {b}', {
-          member: member.name,
-          team: teamName(squad, index, t),
-          a: nameOf(entry.A),
-          b: nameOf(entry.B),
-        }),
-      );
+      const out = entry?.A || entry?.B;
+      if (changes ? !changed?.has(squad.id) : !out) return;
+      const order = t('{member} · {team}: waves 1–20 → {a}, 21–25 → {b}', {
+        member: member.name,
+        team: teamName(squad, index, t),
+        a: nameOf(entry?.A ?? null),
+        b: nameOf(entry?.B ?? null),
+      });
+      lines.push(out ? `${order} · ${recallLabel(entry?.recall ?? null, t)}` : order);
     });
   }
   if (lines.length === 1) {
     lines.push(t('Nobody sends anything in this plan.'));
   }
   const text = lines.join('\n');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyResult({ text, ok: true });
+    } catch {
+      setCopyResult({ text, ok: false });
+      preview.current?.select();
+    }
+  };
   return (
     <div className="panel">
       <p className="siege-toolbar">
-        <button
-          onClick={() => {
-            void navigator.clipboard.writeText(text).then(() => setCopied(true));
-          }}
-          type="button"
-        >
+        {changed && changed.size > 0 && (
+          <label>
+            <input
+              type="checkbox"
+              checked={changes}
+              onChange={(event) => setChangesOnly(event.target.checked)}
+            />
+            {t('Changes since the saved plan')}
+          </label>
+        )}
+        <button onClick={copy} type="button">
           {t('Copy')}
         </button>
-        {copied && <span className="note">{t('Copied.')}</span>}
+        {copyResult?.text === text && (
+          <output className="note">{copyResult.ok ? t('Copied.') : t('Could not copy')}</output>
+        )}
       </p>
-      <textarea aria-label={t('Notice')} className="siege-notice" readOnly value={text} />
+      <textarea
+        ref={preview}
+        aria-label={t('Notice')}
+        className="siege-notice"
+        readOnly
+        value={text}
+      />
     </div>
   );
 }
