@@ -1056,6 +1056,14 @@ describe('squads from heroes', () => {
 describe('the siege simulator with unsaved edits', () => {
   /** Whether closing the tab, leaving the page or switching the alliance asks. */
   const leavingAsks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+  const savePlan = async () => {
+    // Flush the effect that removes the beforeunload listener as well as
+    // the text change. The follow-up read can still be pending.
+    await act(async () => {
+      fireEvent.click(screen.getByText('Save plan'));
+    });
+    expect(screen.getByText('Plan saved.')).toBeTruthy();
+  };
   const sendRosa = () => {
     openRow('Strong');
     fireEvent.change(screen.getByRole('combobox', { name: 'Rosa team in waves 1–20' }), {
@@ -1070,8 +1078,7 @@ describe('the siege simulator with unsaved edits', () => {
     expect(leavingAsks()).toBe(false);
     sendRosa();
     expect(leavingAsks()).toBe(true);
-    fireEvent.click(screen.getByText('Save plan'));
-    await screen.findByText('Plan saved.');
+    await savePlan();
     expect(leavingAsks()).toBe(false);
   });
 
@@ -1084,8 +1091,7 @@ describe('the siege simulator with unsaved edits', () => {
     });
     fireEvent.click(screen.getByText('Send nothing'));
     expect(leavingAsks()).toBe(true);
-    fireEvent.click(screen.getByText('Save plan'));
-    await screen.findByText('Plan saved.');
+    await savePlan();
     expect(leavingAsks()).toBe(false);
   });
 
@@ -1600,6 +1606,28 @@ describe('the siege simulator with unsaved edits', () => {
     fireEvent.click(screen.getByText('Save plan'));
     await screen.findByText('Saved plan');
     expect(screen.queryByText(new RegExp(theirs))).toBeNull();
+    expect(rosa().value).toBe('c');
+    expect(leavingAsks()).toBe(false);
+  });
+
+  it('stops warning after the write succeeds even while the refreshed plan is pending', async () => {
+    mock.role = 'officer';
+    show();
+    await screen.findByText('Predicted alliance score');
+    sendRosa();
+    const field = rosa();
+    expect(leavingAsks()).toBe(true);
+    let finishRead: (row: SimData) => void = () => undefined;
+    mock.data = new Promise<SimData>((resolve) => {
+      finishRead = resolve;
+    });
+    await savePlan();
+    expect(field.closest('[inert]')).not.toBeNull();
+    expect(leavingAsks()).toBe(false);
+    await act(async () =>
+      finishRead(data({ updatedAt: LATER, plan: { a1: { A: 'c', B: null } } })),
+    );
+    await screen.findByText('Saved plan');
     expect(rosa().value).toBe('c');
     expect(leavingAsks()).toBe(false);
   });

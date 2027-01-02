@@ -493,13 +493,15 @@ function SiegeSim({
         plan: Object.keys(plan).length > 0 ? plan : null,
         params: paramsPatch(params),
       });
+      // The write is durable. Clear its leave warning with the confirmation,
+      // but keep controls locked until the refreshed plan arrives.
       setMessage(membersDirty ? t('Members saved.') : t('Plan saved.'));
-      await onSaved();
       setMembersDirty(false);
       setModelDirty(false);
       setPlanByHand(false);
       setGuardByHand(false);
       setPlanByButton(false);
+      await onSaved();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
     } finally {
