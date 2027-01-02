@@ -4758,8 +4758,6 @@ export const vi: Catalog = {
     'Tồn kho hiện tại là lượng còn lại lúc này. Các lượt đã dùng sẽ giảm hạn mức và ngân sách tuần này; chi phí của chúng không bị trừ khỏi tồn kho lần nữa.',
   'Current week': 'Tuần hiện tại',
   'Data version: {date}': 'Phiên bản dữ liệu: {date}',
-  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
-    'Ngày và xác suất dưới đây mô tả thời điểm đủ búa. Bạn cũng phải có đủ huy chương và xu trước khi hoàn tất sửa giáp.',
   'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
     'Tỷ lệ nhận búa là ước tính của cộng đồng. Mô phỏng giả định mỗi lần nhận độc lập; các xác suất là ước tính của mô hình, không phải bảo đảm.',
   'Each strategy stops as soon as the missing hammers are obtained.':
@@ -4931,4 +4929,25 @@ export const vi: Catalog = {
     'Số lần này thuộc tuần khác hoặc bản lưu không có ngày. Hãy đặt lại hoặc xác nhận số lần dùng tuần này. Kho và giới hạn không đổi.',
   'Reset all four counts to zero': 'Đặt cả bốn bộ đếm về 0',
   'Use these counts this week': 'Dùng số lần này cho tuần này',
+  'The simulation covers hammers and building parts. Armor repairs also require medals and coins.':
+    'Mô phỏng tính búa và linh kiện xây dựng. Sửa giáp còn cần huy chương và xu.',
+  'Earliest 90% readiness for both goals · {time} · {strategies}':
+    'Sớm nhất đạt cả hai mục tiêu với xác suất 90% · {time} · {strategies}',
+  'No strategy reaches both goals in 90% of runs within 104 resets.':
+    'Không chiến lược nào đạt cả hai mục tiêu trong 90% lượt mô phỏng sau 104 lần đặt lại.',
+  'Both goals means enough hammers and a lasting building reserve in the same run.':
+    'Hai mục tiêu là đủ búa và duy trì dự trữ xây dựng trong cùng một lượt mô phỏng.',
+  'Both goals by deadline': 'Cả hai đúng hạn',
+  'Both goals P50': 'Cả hai P50',
+  'Both goals P90': 'Cả hai P90',
+  'Routes missing coordinates ({count})': 'Tuyến thiếu tọa độ ({count})',
+  'Late for wave 21 ({count})': 'Đến muộn ở đợt 21 ({count})',
+  'Changed squads ({count})': 'Đội đã thay đổi ({count})',
+  'Travel time unknown': 'Chưa rõ thời gian di chuyển',
+  'Wave 21 +{seconds} s': 'Đợt 21 +{seconds} giây',
+  Changed: 'Đã thay đổi',
+  'Score with known routes only · {score}': 'Điểm khi chỉ dùng các tuyến đã biết · {score}',
+  'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
+    'Mô hình coi khoảng cách là 0 khi thiếu tọa độ. Khi so sánh, các đội này ở lại căn cứ trong những đợt liên quan.',
+  'Changes since the saved plan': 'Thay đổi so với kế hoạch đã lưu',
 };

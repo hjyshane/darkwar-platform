@@ -4764,8 +4764,6 @@ export const tr: Catalog = {
     'Mevcut stok, şu anda kalan miktardır. Kullanılmış denemeler bu haftanın hakkını ve bütçesini azaltır; maliyetleri stoktan tekrar düşülmez.',
   'Current week': 'İçinde bulunulan hafta',
   'Data version: {date}': 'Veri sürümü: {date}',
-  'Dates and probabilities below describe hammer readiness. Medals and coins must also be available before you finish the repair.':
-    'Aşağıdaki tarihler ve olasılıklar çekiçlerin hazır olmasını gösterir. Onarımı bitirmek için madalya ve sikkelerin de hazır olması gerekir.',
   'Drop odds are community estimates. Runs assume independent drops; the probabilities are model estimates, not guarantees.':
     'Düşme olasılıkları topluluk tahminidir. Simülasyonlar bağımsız düşüşler varsayar; gösterilen olasılıklar model tahminidir, garanti değildir.',
   'Each strategy stops as soon as the missing hammers are obtained.':
@@ -4938,4 +4936,25 @@ export const tr: Catalog = {
     'Sayılar başka bir haftaya veya tarihsiz bir kayda ait. Sıfırlayın ya da bu hafta için onaylayın. Stok ve sınırlar değişmez.',
   'Reset all four counts to zero': 'Dört sayacı da sıfırla',
   'Use these counts this week': 'Sayıları bu hafta için kullan',
+  'The simulation covers hammers and building parts. Armor repairs also require medals and coins.':
+    'Simülasyon çekiçleri ve inşaat parçalarını kapsar. Zırh onarımı için madalya ve sikke de gerekir.',
+  'Earliest 90% readiness for both goals · {time} · {strategies}':
+    'İki hedefe de %90 olasılıkla en erken ulaşanlar · {time} · {strategies}',
+  'No strategy reaches both goals in 90% of runs within 104 resets.':
+    '104 sıfırlamada iki hedefi de denemelerin %90’ında karşılayan strateji yok.',
+  'Both goals means enough hammers and a lasting building reserve in the same run.':
+    'İki hedef, aynı denemede yeterli çekiç toplamak ve inşaat rezervini korumaktır.',
+  'Both goals by deadline': 'Süresinde iki hedef',
+  'Both goals P50': 'İki hedef P50',
+  'Both goals P90': 'İki hedef P90',
+  'Routes missing coordinates ({count})': 'Koordinatı eksik rota ({count})',
+  'Late for wave 21 ({count})': '21. dalgaya geç kalanlar ({count})',
+  'Changed squads ({count})': 'Değişen birlikler ({count})',
+  'Travel time unknown': 'Yolculuk süresi bilinmiyor',
+  'Wave 21 +{seconds} s': '21. dalga +{seconds} sn',
+  Changed: 'Değişti',
+  'Score with known routes only · {score}': 'Yalnızca bilinen rotalarla puan · {score}',
+  'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
+    'Model eksik koordinatlarda mesafeyi sıfır kabul eder. Bu karşılaştırmada ilgili birlikler o dalgalarda üslerinde kalır.',
+  'Changes since the saved plan': 'Kayıtlı plandan sonraki değişiklikler',
 };
