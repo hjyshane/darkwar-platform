@@ -111,6 +111,10 @@ const ELSEWHERE: Record<string, readonly string[]> = {
     'member_roster',
     'member_season_buildings_by_member',
   ],
+  'Kill day history is mounted only for officers and admins (0469)': [
+    'kill_day_history',
+    'record_kill_day_fire',
+  ],
   'Behind a permission community does not have': [
     'activity_daily',
     'activity_members',

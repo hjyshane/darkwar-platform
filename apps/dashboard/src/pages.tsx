@@ -457,7 +457,9 @@ export const PAGES = {
   // Officers and admins (0402), filed under Tools.
   sheets: screen(() => <SheetsScreen />),
   textStudio: screen(() => <TextStudioPage />),
-  killDay: screen(() => <KillDayPage />),
+  killDay: screen(({ hash }) => (
+    <KillDayPage history={hash.split('?')[0] === '#/kill-day/history'} />
+  )),
   // Member-only (0215); editing values is gated by RLS to officers and admins.
   shopValue: screen(() => <ShopValuePage />),
   // Member-only (0248).

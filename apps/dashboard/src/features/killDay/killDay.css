@@ -104,3 +104,336 @@
   gap: var(--space-2) var(--space-3);
   margin-block: var(--space-3);
 }
+
+/* Alliance history. Keep the most common comparisons in two columns on
+ * phones, with times below a member rather than in a second scroll area. */
+.kd-nav,
+.kd-line,
+.kd-period label,
+.kd-details,
+.kd-tags,
+.kd-attacks,
+.kd-fire,
+.kd-log form,
+.kd-log label,
+.kd-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+.kd-nav {
+  border-bottom: 1px solid var(--border);
+  margin-block-end: var(--space-4);
+}
+.kd-nav a {
+  align-content: center;
+  border-bottom: 3px solid transparent;
+  color: var(--fg-muted);
+  min-height: 44px;
+  padding-inline: var(--space-2);
+  text-decoration: none;
+}
+.kd-nav a[aria-current] {
+  border-color: var(--accent);
+  color: var(--fg);
+  font-weight: 700;
+}
+.kd-history {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.kd-history:lang(ko) {
+  word-break: keep-all;
+}
+.kd-history :is(button, input, select, summary) {
+  min-height: 44px;
+}
+.kd-history summary {
+  align-content: center;
+  cursor: pointer;
+}
+.kd-history :is(button, summary, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.kd-line {
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+.kd-line h3,
+.kd-line h4,
+.kd-day h4 {
+  margin: 0;
+}
+.kd-line h4 {
+  font-size: 1rem;
+}
+.kd-line h4 span {
+  display: inline-block;
+  width: 1.45rem;
+  line-height: 1.45rem;
+  text-align: center;
+  background: var(--accent-wash);
+  color: var(--accent);
+  border-radius: var(--radius-md);
+  margin-inline-end: var(--space-1);
+}
+.kd-period select {
+  max-width: 100%;
+}
+.kd-overview {
+  display: grid;
+  gap: var(--space-3);
+}
+.kd-overview .kd-line {
+  margin-bottom: var(--space-2);
+}
+.kd-overview section {
+  min-width: 0;
+}
+.kd-controls,
+.kd-window button,
+.kd-controls button,
+.kd-total,
+.kd-day,
+.kd-tags,
+.kd-attacks {
+  font-size: var(--text-sm);
+}
+.kd-window {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: inline-flex;
+  max-width: 100%;
+}
+.kd-window button {
+  min-width: 44px;
+  padding-inline: var(--space-2);
+  border-radius: 0;
+  background: var(--bg-cell);
+}
+.kd-window button:first-child {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+.kd-window button:last-child {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+.kd-window button + button {
+  margin-inline-start: -1px;
+}
+.kd-window button[aria-pressed="true"] {
+  z-index: 1;
+  background: var(--accent-fill);
+  color: var(--accent-fill-fg);
+  font-weight: 700;
+  border-color: var(--accent);
+}
+.kd-metrics {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.kd-metrics button,
+.kd-controls > button {
+  align-items: center;
+  background: var(--bg-cell);
+  display: flex;
+  font-size: var(--text-sm);
+  min-width: 0;
+  gap: var(--space-2);
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+  white-space: normal;
+}
+.kd-metrics button span {
+  min-width: 0;
+  text-wrap: balance;
+}
+.kd-metrics strong {
+  flex: none;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+}
+.kd-metrics button[data-filter="down"] strong {
+  color: var(--warn-fg);
+}
+.kd-metrics button[data-filter="downAttacked"] strong,
+.kd-metrics button[data-filter="attacked"] strong,
+.kd-attacks strong {
+  color: var(--danger-fg);
+}
+.kd-metrics button[aria-pressed="true"],
+.kd-controls button[aria-pressed="true"] {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+  color: var(--fg);
+}
+.kd-history button:enabled:hover {
+  border-color: var(--accent);
+}
+.kd-unknown {
+  font-size: var(--text-sm);
+  margin: var(--space-2) 0 0;
+  color: var(--warn-fg);
+}
+.kd-controls {
+  margin-block: var(--space-3) var(--space-2);
+}
+.kd-coverage {
+  margin-inline-start: auto;
+}
+.kd-coverage[open] {
+  width: 100%;
+}
+.kd-coverage summary {
+  color: var(--accent);
+}
+.kd-coverage p {
+  margin-block: var(--space-2);
+}
+.kd-member {
+  background: var(--bg-cell);
+  border: 1px solid var(--border);
+  margin-top: var(--space-2);
+  padding-inline: var(--space-3);
+}
+.kd-member > summary {
+  display: grid;
+  grid-template-columns: .6rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding-block: var(--space-2);
+}
+.kd-member > summary::before {
+  content: "";
+  width: .4rem;
+  height: .4rem;
+  border-inline-end: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg);
+}
+.kd-member[open] > summary::before {
+  transform: rotate(45deg);
+}
+.kd-member[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+.kd-member > p {
+  margin-block: var(--space-2);
+}
+.kd-tags,
+.kd-attacks {
+  grid-column: 2;
+  gap: var(--space-1) var(--space-2);
+}
+.kd-tags > span {
+  background: var(--bg-top);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-2);
+}
+.kd-tags > span[data-filter="after"] {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+.kd-tags > span[data-filter="before"],
+.kd-tags > span[data-filter="down"] {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+.kd-attacks {
+  color: var(--fg-muted);
+}
+.kd-attacks b {
+  color: var(--fg);
+}
+.kd-day {
+  border-top: 1px solid var(--border);
+  padding: var(--space-3) 0;
+}
+.kd-details,
+.kd-fire {
+  margin-top: var(--space-2);
+}
+.kd-after,
+.kd-fire {
+  border-left: 3px solid var(--accent);
+  padding-left: var(--space-2);
+}
+.kd-log summary {
+  color: var(--accent);
+  width: fit-content;
+}
+.kd-messages ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.kd-messages li {
+  padding: var(--space-2);
+  border-left: 3px solid var(--border);
+  background: var(--bg-top);
+  margin-bottom: var(--space-1);
+}
+.kd-messages .kd-details {
+  margin-top: 0;
+  gap: var(--space-1) var(--space-2);
+}
+
+@container (max-width: 28rem) {
+  .kd-line {
+    margin-bottom: var(--space-2);
+    row-gap: var(--space-1);
+  }
+  .kd-line h3 {
+    font-size: 1rem;
+  }
+  .kd-metrics button,
+  .kd-controls > button {
+    padding-inline: var(--space-2);
+    gap: var(--space-1);
+  }
+  .kd-controls {
+    gap: var(--space-1) var(--space-2);
+  }
+  .kd-controls > .subtle {
+    order: 1;
+    width: 100%;
+  }
+  .kd-period label {
+    gap: var(--space-2);
+  }
+}
+@container (min-width: 46rem) {
+  .kd-overview {
+    grid-template-columns: 2fr 1fr;
+    gap: var(--space-6);
+  }
+  .kd-overview section {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+  .kd-overview .kd-line {
+    min-height: 44px;
+  }
+  .kd-overview section:last-child .kd-metrics {
+    grid-template-columns: 1fr;
+  }
+  .kd-member > summary {
+    grid-template-columns: .6rem minmax(8rem, 1fr) minmax(14rem, 2fr) minmax(12rem, 1.4fr);
+    min-height: 56px;
+  }
+  .kd-tags,
+  .kd-attacks {
+    grid-column: auto;
+  }
+  .kd-attacks {
+    justify-content: flex-end;
+  }
+}
