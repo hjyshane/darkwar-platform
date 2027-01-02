@@ -956,6 +956,23 @@ export const de: Catalog = {
   'Mark as held': 'Als abgehalten markieren',
   'Marked as held.': 'Als abgehalten markiert.',
   Material: 'Material',
+  'Resource timeline': 'Ressourcenzeitplan',
+  'All goals': 'Alle Ziele',
+  'Material dates assume one day of income at each server reset. Leave income blank to see just the shortfall.':
+    'Bei jedem täglichen Serverreset kommt ein Tagesertrag hinzu. Lass den Ertrag leer, um nur den Fehlbestand zu sehen.',
+  'In priority order': 'Nach Priorität',
+  'On its own': 'Einzeln',
+  'Waiting on': 'Noch benötigt',
+  'Daily income': 'Täglicher Nettoertrag',
+  'Save plan keeps the order and daily income. Chip counts entered here last for this visit.':
+    'Beim Speichern bleiben Reihenfolge und Tagesertrag erhalten. Hier eingegebene Chipwerte gelten nur für diesen Besuch.',
+  'Plan VS spending after reserving these materials':
+    'VS-Ausgaben nach Abzug der reservierten Materialien planen',
+  'Check missing prices and discounts before estimating dates.':
+    'Prüfe fehlende Kosten und Rabatte, bevor du Termine schätzt.',
+  'Estimated finish': 'Voraussichtliches Ende',
+  'One queue, no speedups. Each goal starts with all its materials ready. Finish times use the server clock.':
+    'Eine Warteschlange ohne Beschleuniger. Jedes Ziel startet mit vollständigem Material. Endzeiten in Serverzeit.',
   'Material planner': 'Materialplaner',
   Mean: 'Mittelwert',
   'Mean level': 'Mittlere Stufe',

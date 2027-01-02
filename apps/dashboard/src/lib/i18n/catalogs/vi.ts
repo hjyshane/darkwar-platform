@@ -945,6 +945,23 @@ export const vi: Catalog = {
   'Mark as held': 'Đánh dấu đã tổ chức',
   'Marked as held.': 'Đã đánh dấu là đã tổ chức.',
   Material: 'Nguyên liệu',
+  'Resource timeline': 'Lịch tích lũy tài nguyên',
+  'All goals': 'Tất cả mục tiêu',
+  'Material dates assume one day of income at each server reset. Leave income blank to see just the shortfall.':
+    'Mỗi lần đặt lại máy chủ hằng ngày sẽ cộng thu nhập một ngày để tính ngày đủ vật liệu. Để trống thu nhập nếu chỉ muốn xem số còn thiếu.',
+  'In priority order': 'Theo thứ tự ưu tiên',
+  'On its own': 'Riêng mục tiêu này',
+  'Waiting on': 'Đang chờ',
+  'Daily income': 'Thu nhập ròng mỗi ngày',
+  'Save plan keeps the order and daily income. Chip counts entered here last for this visit.':
+    'Lưu kế hoạch sẽ giữ thứ tự và thu nhập hằng ngày. Số liệu chip nhập ở đây chỉ áp dụng cho lần truy cập này.',
+  'Plan VS spending after reserving these materials':
+    'Tính chi tiêu VS sau khi dành riêng các vật liệu này',
+  'Check missing prices and discounts before estimating dates.':
+    'Hãy kiểm tra chi phí còn thiếu và mức giảm trước khi ước tính ngày.',
+  'Estimated finish': 'Dự kiến hoàn thành',
+  'One queue, no speedups. Each goal starts with all its materials ready. Finish times use the server clock.':
+    'Một hàng đợi, không tăng tốc. Mỗi mục tiêu bắt đầu khi đã đủ vật liệu. Giờ hoàn thành theo giờ máy chủ.',
   'Material planner': 'Lập kế hoạch nguyên liệu',
   Mean: 'Trung bình',
   'Mean level': 'Cấp trung bình',
