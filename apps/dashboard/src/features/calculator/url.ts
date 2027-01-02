@@ -5,6 +5,7 @@
 // value is clamped or defaulted, never thrown on.
 
 import { atMilestone, petSkillRange } from './petSkills';
+import { PETS, PET_CAP, PET_GRADES, type TrainingPet } from './trainingModel';
 
 export const CALCULATOR_HASH = '#/calculator';
 
@@ -42,6 +43,8 @@ export interface CalculatorState {
   /** Pet only. Both endpoints remain pet levels, even for a skill target. */
   skill?: boolean;
   training?: boolean;
+  /** The skills table names one pet even when several share a grade. */
+  pet?: TrainingPet;
   completed?: boolean;
 }
 
@@ -79,12 +82,34 @@ function bounded(value: string | number | null, max: number, scale = 1): number 
   return Math.round(clamped * scale) / scale;
 }
 
+/** Upgrade links used to identify the grade only. Open those on the first
+ * pet of that grade, but share the actual choice and allow the last level. */
+export function trainingState(name: string | null, level: number, subject: string | null = null) {
+  const pet =
+    PETS.find((p) => p.name === name) ??
+    PETS.find((p) => p.grade === PET_GRADES[subject ?? '']) ??
+    PETS[5];
+  const from = Math.min(level > 0 ? level : 20, PET_CAP[pet.grade]);
+  return {
+    ...DEFAULT_STATE,
+    kind: 'pet' as const,
+    training: true,
+    pet,
+    subject: Object.keys(PET_GRADES).find((id) => PET_GRADES[id] === pet.grade) ?? null,
+    from,
+    to: from,
+  };
+}
+
 /** The state an address names. `#/calculator` alone is the default state; an
  * unknown kind falls back to building; `to` is never below `from`. */
 export function parseCalculatorHash(hash: string): CalculatorState {
   const query = hash.indexOf('?');
   const params = new URLSearchParams(query >= 0 ? hash.slice(query + 1) : '');
   const kind = params.get('kind');
+  if (kind === 'pet' && params.get('training') === '1' && params.has('pet')) {
+    return trainingState(params.get('pet'), bounded(params.get('level'), MAX_LEVEL));
+  }
   const subject = params.get('subject');
   const from = bounded(params.get('from'), MAX_LEVEL);
   return {
@@ -106,6 +131,12 @@ export function parseCalculatorHash(hash: string): CalculatorState {
 export function calculatorHash(state: CalculatorState): string {
   const params = new URLSearchParams();
   params.set('kind', state.kind);
+  if (state.kind === 'pet' && state.training && state.pet) {
+    params.set('training', '1');
+    params.set('pet', state.pet.name);
+    params.set('level', String(state.from));
+    return `${CALCULATOR_HASH}?${params.toString()}`;
+  }
   if (state.subject !== null) params.set('subject', state.subject);
   if (state.from > 0) params.set('from', String(state.from));
   if (state.to > 0) params.set('to', String(state.to));

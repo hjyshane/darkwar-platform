@@ -12,6 +12,7 @@ import { CHIP_EXP, chipSubjectName } from './chips';
 import { PROMOTE, gearTrackName } from './gear';
 import type { ExpCard } from './model';
 import { fromNothing, planWithPrerequisites } from './prereqs';
+import { PET_GRADES } from './trainingModel';
 import type { CalculatorKind } from './url';
 
 /** Hero gear qualities by the colour the game draws them in (owner,
@@ -22,15 +23,6 @@ export const GEAR_QUALITIES: Readonly<Record<string, string>> = {
   '3': 'Blue',
   '4': 'Purple',
   '5': 'Orange',
-};
-
-/** Pet rarities by the grade the game shows (owner, 2026-11-19): rarity 1
- * tops out at level 60 and is C, rarity 4 at 100 and is S. */
-export const PET_GRADES: Readonly<Record<string, string>> = {
-  '1': 'C',
-  '2': 'B',
-  '3': 'A',
-  '4': 'S',
 };
 
 /** "level:q5" with a top level of 100 → "Orange gear · to level 100"; the
