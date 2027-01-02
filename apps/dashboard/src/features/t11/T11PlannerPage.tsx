@@ -186,11 +186,12 @@ export function T11PlannerPage() {
       setNotice('saveFailed');
     }
   };
-  const reset = () => {
-    change(defaultForm());
-    setSavedAt(null);
+  const clearSaved = () => {
+    if (!window.confirm(t('Delete the saved copy on this device? Current inputs will stay.')))
+      return;
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      setSavedAt(null);
       setNotice('reset');
     } catch {
       setNotice('saveFailed');
@@ -214,7 +215,6 @@ export function T11PlannerPage() {
         <button
           onClick={() => {
             change(exampleForm());
-            setSavedAt(null);
             setNotice('example');
           }}
           type="button"
@@ -224,9 +224,21 @@ export function T11PlannerPage() {
         <button disabled={!parsed.ok || reviewCounts} onClick={save} type="button">
           {t('Save on this device')}
         </button>
-        <button onClick={reset} type="button">
-          {t('Clear saved inputs')}
-        </button>
+        <div className="t11-toolbar t11-clear">
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm(t('Reset current inputs? Your saved copy will stay.'))) {
+                change(defaultForm());
+              }
+            }}
+          >
+            {t('Reset current inputs')}
+          </button>
+          <button onClick={clearSaved} type="button">
+            {t('Clear saved inputs')}
+          </button>
+        </div>
         <span className="t11-hint">
           {t('Your figures stay in this browser. Saved inputs are not linked to a game account.')}
         </span>
@@ -728,6 +740,14 @@ function Comparison({ run }: { run: Run }) {
   const [sort, setSort] = useState<SortState | null>(null);
   const [onlyFunded, setOnlyFunded] = useState(false);
   const [hammerOnly, setHammerOnly] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const table = useRef<HTMLDivElement>(null);
+  const selectGoal = (hammer: boolean) => {
+    if (hammer === hammerOnly) return;
+    setHammerOnly(hammer);
+    setSort(null);
+    if (table.current) table.current.scrollLeft = 0;
+  };
   const reset = (n: number | null) =>
     n === null ? '—' : n === 0 ? t('This week') : t('{count} resets', { count: n });
   const date = (n: number | null) => {
@@ -755,14 +775,18 @@ function Comparison({ run }: { run: Run }) {
     delay: row.buildingDelayResets.p50,
     gap: row.deadline.meanPartShortfall,
   }));
-  const firstP90 = Math.min(...flattened.map((row) => row.jointP90 ?? Number.POSITIVE_INFINITY));
-  const fastest = flattened.filter((row) => row.jointP90 === firstP90).map((row) => row.name);
+  const chance = hammerOnly ? 'probability' : 'jointReadyByDeadline';
+  const p90 = hammerOnly ? 'p90' : 'jointP90';
+  const highest = Math.max(...flattened.map((row) => row[chance]));
+  const firstP90 = Math.min(...flattened.map((row) => row[p90] ?? Number.POSITIVE_INFINITY));
+  const fastest = flattened.filter((row) => row[p90] === firstP90).map((row) => row.name);
   const filtered = onlyFunded
     ? flattened.filter((row) => row.buildingReadyByDeadline >= 0.9)
     : flattened;
   const shown = sortRows(searchRows(filtered, query, ['name']), sort);
   const head = (key: string, title: string, numeric = true) => (
     <SortableTh
+      className={key === 'name' ? 'label' : ''}
       numeric={numeric}
       onSort={(key) => setSort(nextSort(sort, key))}
       sort={sort}
@@ -770,6 +794,12 @@ function Comparison({ run }: { run: Run }) {
     >
       {title}
     </SortableTh>
+  );
+  const timing = (value: number | null) => (
+    <td className="num">
+      <span>{reset(value)}</span>
+      {expanded && <small>{date(value)}</small>}
+    </td>
   );
   const baseline = run.results[0]?.baselineBuildingReadyReset ?? null;
 
@@ -785,23 +815,12 @@ function Comparison({ run }: { run: Run }) {
         {t('Saving all parts funds the building reserve in: {time}.', { time: reset(baseline) })}
       </p>
       <div className="t11-bars">
-        <strong>
-          {fastest.length > 0
-            ? t('Earliest 90% readiness for both goals · {time} · {strategies}', {
-                time: reset(firstP90),
-                strategies: fastest.join(' / '),
-              })
-            : t('No strategy reaches both goals in 90% of runs within 104 resets.')}
-        </strong>
-        <p className="t11-hint">
-          {t('Both goals means enough hammers and a lasting building reserve in the same run.')}
-        </p>
         <div className="t11-toolbar">
           <button
             type="button"
             aria-pressed={!hammerOnly}
             className={!hammerOnly ? 'primary' : undefined}
-            onClick={() => setHammerOnly(false)}
+            onClick={() => selectGoal(false)}
           >
             {t('Both goals by deadline')}
           </button>
@@ -809,10 +828,41 @@ function Comparison({ run }: { run: Run }) {
             type="button"
             aria-pressed={hammerOnly}
             className={hammerOnly ? 'primary' : undefined}
-            onClick={() => setHammerOnly(true)}
+            onClick={() => selectGoal(true)}
           >
             {t('Hammer chance')}
           </button>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <strong>
+            {hammerOnly ? t('Hammer chance') : t('Both goals by deadline')} ·{' '}
+            {t('Best at {time} · {chance}', {
+              time: reset(run.parsed.simulation.deadlineResets),
+              chance: percent(highest),
+            })}
+          </strong>
+          <p className="t11-hint">
+            {hammerOnly
+              ? t('Hammer results exclude the building reserve.')
+              : t(
+                  'Both goals means enough hammers and a lasting building reserve in the same run.',
+                )}
+          </p>
+          <p className="t11-timing">
+            {fastest.length > 0
+              ? hammerOnly
+                ? t('Earliest 90% hammer readiness · {time} · {strategies}', {
+                    time: reset(firstP90),
+                    strategies: fastest.join(' / '),
+                  })
+                : t('Earliest 90% readiness for both goals · {time} · {strategies}', {
+                    time: reset(firstP90),
+                    strategies: fastest.join(' / '),
+                  })
+              : hammerOnly
+                ? t('No strategy reaches the hammer goal in 90% of runs within 104 resets.')
+                : t('No strategy reaches both goals in 90% of runs within 104 resets.')}
+          </p>
         </div>
         <fieldset
           className="t11-chart"
@@ -823,17 +873,17 @@ function Comparison({ run }: { run: Run }) {
           }
         >
           {flattened.map((row) => {
-            const chance = hammerOnly ? row.probability : row.jointReadyByDeadline;
+            const probability = row[chance];
             return (
               <div className="t11-bar-row" key={row.strategy}>
                 <span>{row.name}</span>
                 <div className="t11-bar-track">
                   <div
                     className={`t11-bar-fill t11-${row.strategy}`}
-                    style={{ width: `${chance * 100}%` }}
+                    style={{ width: `${probability * 100}%` }}
                   />
                 </div>
-                <strong>{percent(chance)}</strong>
+                <strong>{percent(probability)}</strong>
               </div>
             );
           })}
@@ -857,57 +907,72 @@ function Comparison({ run }: { run: Run }) {
           {t('Building budget covered in at least 90% of runs')}
         </label>
       </TableSearch>
-      <div className="table-wrap t11-table-wrap">
-        <table className="t11-table">
+      <button
+        className="t11-columns"
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => {
+          setExpanded(!expanded);
+          if (sort && !['name', chance, p90].includes(sort.key)) setSort(null);
+          if (table.current) table.current.scrollLeft = 0;
+        }}
+      >
+        {expanded ? t('Show summary') : t('Show all columns')}
+      </button>
+      <div className="table-wrap t11-table-wrap" ref={table}>
+        <table className={expanded ? 't11-table' : 't11-table t11-compact'}>
           <caption className="visually-hidden">
             {t('Hammer timing, forge spending and construction reserve comparison')}
           </caption>
           <thead>
             <tr>
               {head('name', t('Strategy'), false)}
-              {head('jointReadyByDeadline', t('Both goals by deadline'))}
-              {head('jointP50', t('Both goals P50'))}
-              {head('jointP90', t('Both goals P90'))}
-              {head('probability', t('Hammer chance'))}
-              {head('p50', t('Hammer P50'))}
-              {head('p90', t('Hammer P90'))}
-              {head('parts', t('Parts spent'))}
-              {head('coils', t('Coils spent'))}
-              {head('funding', t('Building reserve P50'))}
-              {head('delay', t('Extra resets'))}
-              {head('gap', t('Parts short at deadline'))}
+              {head(chance, hammerOnly ? t('Hammer chance') : t('Both goals by deadline'))}
+              {head(p90, hammerOnly ? t('Hammer P90') : t('Both goals P90'))}
+              {expanded && (
+                <>
+                  {head(
+                    hammerOnly ? 'jointReadyByDeadline' : 'probability',
+                    hammerOnly ? t('Both goals by deadline') : t('Hammer chance'),
+                  )}
+                  {head(
+                    hammerOnly ? 'jointP90' : 'p90',
+                    hammerOnly ? t('Both goals P90') : t('Hammer P90'),
+                  )}
+                  {head('jointP50', t('Both goals P50'))}
+                  {head('p50', t('Hammer P50'))}
+                  {head('parts', t('Parts spent'))}
+                  {head('coils', t('Coils spent'))}
+                  {head('funding', t('Building reserve P50'))}
+                  {head('delay', t('Extra resets'))}
+                  {head('gap', t('Parts short at deadline'))}
+                </>
+              )}
             </tr>
           </thead>
           <tbody>
             {shown.map((row) => (
               <tr key={row.strategy}>
-                <th scope="row">{row.name}</th>
-                <td className="num">{percent(row.jointReadyByDeadline)}</td>
-                <td className="num">
-                  <span>{reset(row.jointP50)}</span>
-                  <small>{date(row.jointP50)}</small>
-                </td>
-                <td className="num">
-                  <span>{reset(row.jointP90)}</span>
-                  <small>{date(row.jointP90)}</small>
-                </td>
-                <td className="num">{percent(row.probability)}</td>
-                <td className="num">
-                  <span>{reset(row.p50)}</span>
-                  <small>{date(row.p50)}</small>
-                </td>
-                <td className="num">
-                  <span>{reset(row.p90)}</span>
-                  <small>{date(row.p90)}</small>
-                </td>
-                <td className="num">{Math.round(row.parts).toLocaleString(language)}</td>
-                <td className="num">{row.coils.toFixed(1)}</td>
-                <td className="num">
-                  <span>{reset(row.funding)}</span>
-                  <small>{date(row.funding)}</small>
-                </td>
-                <td className="num">{row.delay === null ? '—' : `+${row.delay}`}</td>
-                <td className="num">{Math.round(row.gap).toLocaleString(language)}</td>
+                <th className="label" scope="row">
+                  {row.name}
+                </th>
+                <td className="num">{percent(row[chance])}</td>
+                {timing(row[p90])}
+                {expanded && (
+                  <>
+                    <td className="num">
+                      {percent(hammerOnly ? row.jointReadyByDeadline : row.probability)}
+                    </td>
+                    {timing(hammerOnly ? row.jointP90 : row.p90)}
+                    {timing(row.jointP50)}
+                    {timing(row.p50)}
+                    <td className="num">{Math.round(row.parts).toLocaleString(language)}</td>
+                    <td className="num">{row.coils.toFixed(1)}</td>
+                    {timing(row.funding)}
+                    <td className="num">{row.delay === null ? '—' : `+${row.delay}`}</td>
+                    <td className="num">{Math.round(row.gap).toLocaleString(language)}</td>
+                  </>
+                )}
               </tr>
             ))}
           </tbody>
@@ -921,11 +986,13 @@ function Comparison({ run }: { run: Run }) {
           'P50 and P90 are the reset counts by which 50% and 90% of modeled runs reach the target. A dash means the target was not reached within 104 resets, or sustained funding could not be confirmed.',
         )}
       </p>
-      <p className="t11-hint">
-        {t(
-          'Spending and deadline shortages are averages. Spending stops at the hammer goal, or at 104 resets for unfinished runs.',
-        )}
-      </p>
+      {expanded && (
+        <p className="t11-hint">
+          {t(
+            'Spending and deadline shortages are averages. Spending stops at the hammer goal, or at 104 resets for unfinished runs.',
+          )}
+        </p>
+      )}
       <p className="t11-callout">
         {t(
           'A faster hammer target does not mean a free upgrade. Keep the construction reserve and the medal and coin shortfalls in view.',

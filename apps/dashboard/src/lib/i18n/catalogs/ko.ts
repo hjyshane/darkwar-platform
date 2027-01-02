@@ -445,7 +445,7 @@ export const ko: Catalog = {
     '아직 가치가 없는 구성품: 비율 계산에서 제외돼요',
   'Copied {text}': '{text} 복사됨',
   'Copy coordinate': '좌표 복사',
-  'Copy for chat': '채팅용 복사',
+
   'Copy it from the address bar': '주소창에서 복사하세요',
   'Copy link': '링크 복사',
   'Copy the list': '목록 복사',
@@ -499,7 +499,7 @@ export const ko: Catalog = {
   'Could not load treasure spots: {message}': '보물 위치를 불러오지 못했어요: {message}',
   'Could not load trucks: {message}': '트럭을 불러오지 못했어요: {message}',
   'Could not load values: {message}': '값을 불러오지 못했어요: {message}',
-  'Could not load {name}: {error}': '{name}을(를) 불러오지 못했어요: {error}',
+
   'Could not load: {message}': '불러오지 못했어요: {message}',
   'Could not save: {error}': '저장하지 못했어요: {error}',
   'Could not save: {message}': '저장하지 못했어요: {message}',
@@ -3010,7 +3010,7 @@ export const ko: Catalog = {
   '{present} took part · {absent} not there · {unknown} not known':
     '참여 {present} · 없음 {absent} · 알 수 없음 {unknown}',
   'Show every member on this day': '이 날의 멤버 전체 보기',
-  'This event could not be loaded.': '이 이벤트를 불러오지 못했어요.',
+
   'Nothing recorded for this event in the range.': '이 기간에 이 이벤트 기록이 없어요.',
   // The siege simulator (0385).
   '4 (monthly pass)': '4 (월정액)',
@@ -4934,4 +4934,41 @@ export const ko: Catalog = {
   'The model uses zero distance for missing coordinates. This comparison keeps those squads home during the affected waves.':
     '기본 모델은 좌표가 없으면 거리를 0으로 계산해요. 비교 점수는 해당 웨이브 동안 그 부대를 본진에 남겨 두고 계산했어요.',
   'Changes since the saved plan': '저장한 계획에서 변경된 지시만',
+  'Incomplete attendance data. Reload before exporting.':
+    '출석 기록을 모두 불러오지 못했어요. 다시 불러온 뒤 내보내세요.',
+  'Hidden by the current filters.': '현재 필터로 가려진 멤버입니다.',
+  'Show member': '멤버 보기',
+  'Members see the live plan v{version}.': '멤버에게는 공개본 v{version}이 보여요.',
+  'Copy live plan v{version}': '공개본 v{version} 복사',
+  'Copy draft': '초안 복사',
+  'Reset current inputs': '현재 입력 초기화',
+  'Reset current inputs? Your saved copy will stay.':
+    '현재 입력을 초기화할까요? 저장한 값은 유지돼요.',
+  'Delete the saved copy on this device? Current inputs will stay.':
+    '이 기기에 저장한 값만 지울까요? 현재 입력은 유지돼요.',
+  'Best at {time} · {chance}': '{time} 기준 최고 {chance}',
+  'Hammer results exclude the building reserve.':
+    '건설용 부품 비축 여부를 제외하고 망치만 계산해요.',
+  'Earliest 90% hammer readiness · {time} · {strategies}':
+    '망치 준비 확률 90%에 가장 빨리 도달 · {time} · {strategies}',
+  'No strategy reaches the hammer goal in 90% of runs within 104 resets.':
+    '주간 초기화 104회 안에 망치 준비 확률이 90%에 도달하는 전략이 없어요.',
+  'Show summary': '요약 보기',
+  'Show all columns': '모든 열 보기',
+  'Include travel warnings': '이동 경고 포함',
+  'Additional cards needed · {count}': '추가 필요 카드 {count}장',
+  'Choose a target below or open a saved plan.': '아래에서 목표를 선택하거나 저장한 계획을 여세요.',
+  'All materials ready': '전체 재료 준비',
+  'Last goal complete': '마지막 목표 완료',
+  'Compared with previous order': '이전 순서 대비',
+  'Plan short by {amount} {item} · First affected goal – {goal}':
+    '계획에 {item} {amount}개 부족 · {goal}부터 영향',
+  'Only items in your goals are filled in. Enter other amounts below.':
+    '계획에 필요한 재료만 자동으로 채워요. 다른 재료는 아래에 보유량을 입력하세요.',
+  'Based on entered stock · {count} of {total} items': '입력한 재고 기준 · {total}종 중 {count}종',
+  'From plan': '계획 연동',
+  'Not entered': '미입력',
+  'Short by {points} points': '{points}점 부족',
+  'Preview anyway': '그래도 조합 미리 보기',
+  'Restore plan reserve · {count}': '계획 수량 {count}개로 복원',
 };

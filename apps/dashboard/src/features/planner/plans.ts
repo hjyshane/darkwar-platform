@@ -175,6 +175,31 @@ export interface PlanDraft {
   withPrereqs: boolean;
 }
 
+// Compare exactly the choices persisted by savePlan. A visually different
+// income such as 1K and 1,000 is the same assumption. Preserve target order.
+export function planChoices(
+  draft: Pick<PlanDraft, 'targets' | 'income' | 'extra' | 'withPrereqs' | 'name'>,
+) {
+  const { constructionSpeed, researchSpeed, costReduction } = draft.extra;
+  return JSON.stringify([
+    draft.name.trim(),
+    draft.withPrereqs,
+    constructionSpeed,
+    researchSpeed,
+    costReduction,
+    draft.targets.map((target) => [
+      target.kind,
+      target.subject,
+      target.from,
+      target.to,
+      target.stageFrom,
+      target.stageTo,
+      target.name,
+    ]),
+    Object.entries(incomeForSave(draft.income ?? {})).sort(([a], [b]) => a.localeCompare(b)),
+  ]);
+}
+
 /** Save a plan, new or over the one it was opened from. */
 export async function savePlan(draft: PlanDraft): Promise<SavedPlan> {
   const values = {

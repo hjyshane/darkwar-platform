@@ -8,7 +8,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.resource-timeline > header,
+.timeline-save,
 .timeline-dates,
 .timeline-reorder {
   display: flex;
@@ -17,16 +17,52 @@
   gap: var(--space-2);
 }
 
-.resource-timeline > header {
+.timeline-save {
   justify-content: space-between;
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+}
+.timeline-save button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.timeline-unsaved {
+  color: var(--accent);
+  font-weight: 600;
 }
 .resource-timeline h4 {
   margin: 0;
   font-size: 1.05rem;
 }
-.resource-timeline > header output {
-  font-weight: 700;
+.timeline-overview,
+.timeline-start {
+  display: block;
+  background: var(--bg-raised);
+  border-left: 3px solid var(--accent);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+}
+.timeline-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.timeline-overview b {
+  display: block;
+  font-size: var(--text-base);
   color: var(--accent);
+}
+.timeline-difference {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+}
+.timeline-covered > summary {
+  cursor: pointer;
+  padding: var(--space-3) 0;
 }
 .resource-timeline > p {
   margin-block: var(--space-2);
@@ -79,6 +115,9 @@
   padding: var(--space-3);
   font-size: .875rem;
 }
+.timeline-material[data-limiting="true"] {
+  border-inline-start: 3px solid var(--accent);
+}
 .timeline-material > * {
   flex: 1 0 min(100%, 6.5rem);
   min-width: 0;
@@ -98,6 +137,12 @@
   padding-block: var(--space-2);
 }
 .timeline-vs > button {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+  min-height: 2.75rem;
+  width: 100%;
   white-space: normal;
 }
 @media (max-width: 36rem) {

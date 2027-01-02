@@ -96,6 +96,16 @@ function teamName(squad: Squad, index: number, t: Translate): string {
   return lead ? t('{hero} team', { hero: lead }) : t('Squad {n}', { n: index + 1 });
 }
 
+function routeWarning(issue: RouteIssue, t: Translate) {
+  if (issue.missing.length) {
+    const waves = issue.missing.map((phase) => (phase === 'A' ? '1–20' : '21–25'));
+    return `${t('Travel time unknown')} (${waves.join(', ')})`;
+  }
+  return issue.lateSeconds === null
+    ? ''
+    : t('Wave 21 +{seconds} s', { seconds: Math.ceil(issue.lateSeconds) });
+}
+
 function sourceLabel(squad: Squad, t: Translate): string | null {
   const kind =
     squad.source === 'siege'
@@ -600,15 +610,18 @@ function SiegeSim({
           </div>
         </header>
         {members.length > 0 && (
-          <div className="strip">
-            <StatTile
-              hero
-              label={t('Predicted alliance score')}
-              note={t('{gain} more than sending nothing', {
-                gain: points(evaluation.total - baseline.total),
-              })}
-              value={points(evaluation.total)}
-            />
+          <div className="strip siege-stats">
+            <div className="siege-scores">
+              <StatTile
+                hero
+                label={t('Predicted alliance score')}
+                note={t('{gain} more than sending nothing', {
+                  gain: points(evaluation.total - baseline.total),
+                })}
+                value={points(evaluation.total)}
+              />
+              <RouteImpact review={review} members={members} params={params} />
+            </div>
             <StatTile
               label={t('Cities holding wave 25')}
               note={t('{count} with nothing sent', { count: holdLast(baseline) })}
@@ -632,7 +645,6 @@ function SiegeSim({
 
       {review.issues.size > 0 && (
         <div className="siege-review">
-          <RouteImpact review={review} members={members} params={params} />
           <details>
             <summary>
               {t('Routes missing coordinates ({count})', { count: review.missingRoutes })} ·{' '}
@@ -652,10 +664,8 @@ function SiegeSim({
                   }}
                 >
                   {issue.owner.name} · {teamName(issue.squad, issue.index, t)}
-                  {issue.missing.length > 0 &&
-                    ` · ${t('Travel time unknown')} (${issue.missing.map((phase) => (phase === 'A' ? '1–20' : '21–25')).join(', ')})`}
-                  {issue.lateSeconds !== null &&
-                    ` · ${t('Wave 21 +{seconds} s', { seconds: Math.ceil(issue.lateSeconds) })}`}
+                  {(issue.missing.length || issue.lateSeconds !== null) &&
+                    ` · ${routeWarning(issue, t)}`}
                   {issue.changed && ` · ${t('Changed')}`}
                 </button>
               ))}
@@ -973,6 +983,7 @@ function SiegeSim({
               <NoticeView
                 members={members}
                 plan={plan}
+                review={review}
                 changed={data.plan ? review.changed : null}
               />
             )}
@@ -1197,7 +1208,9 @@ function MemberRow({
     details.current.open = true;
     setOpen(true);
     if (open) {
-      field.current?.focus();
+      // Focus alone can leave the select largely hidden under a clipped table.
+      field.current?.focus({ preventScroll: true });
+      field.current?.scrollIntoView?.({ block: 'center', inline: 'center' });
       onInspection(null);
     }
   }, [open, inspection, onInspection]);
@@ -1262,7 +1275,7 @@ function MemberRow({
           )}
           {member.squads.length > 0 && (
             <div className="table-wrap">
-              <table className="compact">
+              <table className="compact siege-assignments">
                 <thead>
                   <tr>
                     <th className="label" scope="col">
@@ -1306,7 +1319,10 @@ function MemberRow({
                         </th>
                         <td className="num">{cp(squad.cp)}</td>
                         {PHASES.map((phase) => (
-                          <td key={phase}>
+                          <td key={phase} className="siege-choice">
+                            <span className="siege-mobile-label" aria-hidden="true">
+                              {phase === 'A' ? t('Waves 1–20') : t('Waves 21–25')}
+                            </span>
                             <select
                               ref={
                                 inspection?.squad.id === squad.id && inspection.focus === phase
@@ -1337,7 +1353,10 @@ function MemberRow({
                             {phase === 'B' && missing.length === 0 && <WalkNote walk={walk} />}
                           </td>
                         ))}
-                        <td>
+                        <td className="siege-choice">
+                          <span className="siege-mobile-label" aria-hidden="true">
+                            {t('Comes home')}
+                          </span>
                           {out ? (
                             <>
                               <select
@@ -1368,7 +1387,12 @@ function MemberRow({
                             '—'
                           )}
                         </td>
-                        <td className="num">{earned > 0 ? `+${points(earned)}` : '—'}</td>
+                        <td className="num siege-choice">
+                          <span className="siege-mobile-label" aria-hidden="true">
+                            {t('Points')}
+                          </span>
+                          {earned > 0 ? `+${points(earned)}` : '—'}
+                        </td>
                       </tr>
                     );
                   })}
@@ -2344,9 +2368,12 @@ function NoticeView({
   members,
   plan,
   changed,
-}: { members: Member[]; plan: Plan; changed: ReadonlySet<string> | null }) {
+  review,
+}: { members: Member[]; plan: Plan; changed: ReadonlySet<string> | null; review: RouteReview }) {
   const t = useT();
   const [changesOnly, setChangesOnly] = useState(false);
+  const [includeWarnings, setIncludeWarnings] = useState(true);
+  let hasWarnings = false;
   const [copyResult, setCopyResult] = useState<{ text: string; ok: boolean } | null>(null);
   const preview = useRef<HTMLTextAreaElement>(null);
   const changes = changesOnly && !!changed?.size;
@@ -2369,6 +2396,12 @@ function NoticeView({
         b: nameOf(entry?.B ?? null),
       });
       lines.push(out ? `${order} · ${recallLabel(entry?.recall ?? null, t)}` : order);
+      const issue = review.issues.get(squad.id);
+      const warning = issue && routeWarning(issue, t);
+      if (warning) {
+        hasWarnings = true;
+        if (includeWarnings) lines.push(`  ⚠ ${warning}`);
+      }
     });
   }
   if (lines.length === 1) {
@@ -2395,6 +2428,16 @@ function NoticeView({
               onChange={(event) => setChangesOnly(event.target.checked)}
             />
             {t('Changes since the saved plan')}
+          </label>
+        )}
+        {hasWarnings && (
+          <label>
+            <input
+              type="checkbox"
+              checked={includeWarnings}
+              onChange={(event) => setIncludeWarnings(event.target.checked)}
+            />
+            {t('Include travel warnings')}
           </label>
         )}
         <button onClick={copy} type="button">

@@ -421,8 +421,8 @@ export function ParticipationPage() {
   const [sort, setSort] = useState<SortState>({ key: 'name', direction: 'asc' });
   const [board, setBoard] = useState<Board>('daily');
   const [detail, setDetail] = useState<DetailChoice | null>(null);
-  const openDetail = (kind: string) => {
-    setDetail({ kind, day: null });
+  const openDetail = (kind: string, playerId: string) => {
+    setDetail({ kind, day: null, playerId });
     // Let the native dialog release its focus before moving to the updated picker.
     window.requestAnimationFrame(() => {
       const picker = document.getElementById(EVENT_PICKER);
@@ -775,7 +775,7 @@ export function ParticipationPage() {
                         key={eventKind.kind}
                         kind={eventKind.kind}
                         label={`${row.current_name ?? row.player_id.slice(0, 8)} · ${eventKind.label}`}
-                        onDetail={() => openDetail(eventKind.kind)}
+                        onDetail={() => openDetail(eventKind.kind, row.player_id)}
                         tally={row.typed_events[eventKind.kind]}
                       />
                     ))}

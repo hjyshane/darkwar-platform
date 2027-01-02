@@ -344,6 +344,8 @@
   padding: var(--space-3);
 }
 .siege-review summary {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   cursor: pointer;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -370,4 +372,112 @@
   overflow-wrap: anywhere;
   text-align: left;
   white-space: normal;
+}
+
+.strip.siege-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.siege-scores {
+  display: flex;
+  align-items: center;
+  grid-column: 1 / -1;
+  background: var(--bg-cell);
+}
+.siege-scores .stat-hero {
+  flex: 0 0 auto;
+}
+.siege-scores .stat-value {
+  white-space: nowrap;
+}
+.siege-scores .siege-impact {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 1px solid var(--border);
+  overflow-wrap: normal;
+}
+.siege-impact strong {
+  display: block;
+}
+.siege-choice:focus-within {
+  background: var(--accent-wash);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.siege-mobile-label {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .strip.siege-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .siege-stats .stat:last-child {
+    grid-column: 1 / -1;
+  }
+  .siege-scores {
+    display: block;
+  }
+  .siege-scores .siege-impact {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  /* Keep the original controls and focus order while putting each wave
+   * beside its own visible label, with enough room for long city names. */
+  .siege-assignments,
+  .siege-assignments tbody {
+    display: block;
+  }
+  .siege-assignments thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .siege-assignments tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    border: 1px solid var(--border);
+    margin-bottom: var(--space-3);
+  }
+  .siege-member .siege-assignments tbody th.label,
+  .siege-assignments td {
+    position: static;
+    padding: var(--space-2);
+    box-shadow: none;
+    border-right: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .siege-assignments th.label,
+  .siege-assignments td:nth-child(2) {
+    background: var(--bg-raised);
+  }
+  .siege-assignments .siege-choice {
+    display: grid;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    text-align: left;
+  }
+  .siege-choice select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+  }
+  .siege-choice > div {
+    grid-column: 1 / -1;
+    font-size: var(--text-sm);
+  }
+  .siege-mobile-label {
+    display: block;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+  .siege-choice:focus-within .siege-mobile-label {
+    color: var(--fg);
+    font-weight: 600;
+  }
 }

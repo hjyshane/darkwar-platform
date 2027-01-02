@@ -416,7 +416,7 @@ function PlanEditor({
   );
 }
 
-function CopyPlan({ text }: { text: string }) {
+function CopyPlan({ text, label }: { text: string; label: string }) {
   const t = useT();
   const [state, setState] = useState<'idle' | 'pending' | 'copied' | 'manual'>('idle');
   async function copy() {
@@ -431,7 +431,7 @@ function CopyPlan({ text }: { text: string }) {
   return (
     <>
       <button type="button" onClick={copy} disabled={state === 'pending'}>
-        {state === 'copied' ? t('Copied') : t('Copy for chat')}
+        {state === 'copied' ? t('Copied') : label}
       </button>
       {state === 'manual' && (
         <label>
@@ -548,8 +548,11 @@ function DraftEditor({
   });
 
   const team = plan.teamIndex === 2 ? t('Team B') : t('Team A');
-  const published =
-    plan.isLive && !deleted && !unsaved && status === 'current' && base.version === plan.version;
+  // A map can show an edited draft while members still read the last live version.
+  // Never advertise a cached version as live if another editor has overtaken it.
+  const liveKnown =
+    plan.isLive && !deleted && status === 'current' && base.version === plan.version;
+  const published = liveKnown && !unsaved;
   const label = published ? `${t('Live')} v${base.version}` : t('Draft');
   const chat = handout(`${team} · ${label} · ${plan.name}`, drafted, t);
 
@@ -558,7 +561,7 @@ function DraftEditor({
     // would look saved, and not be.
     <div inert={save.isPending}>
       <p className="subtle">
-        {plan.isLive
+        {published
           ? t('Live — members are reading this plan.')
           : t('Draft — members do not see it.')}{' '}
         {t('Last changed by {name}.', { name: plan.editedByName ?? t('someone') })}
@@ -577,6 +580,13 @@ function DraftEditor({
         </p>
       )}
 
+      <output className="toolbar bgb-map-state">
+        <strong>{label}</strong>
+        {unsaved && <span>{t('Unsaved changes')}</span>}
+        {liveKnown && unsaved && (
+          <span>{t('Members see the live plan v{version}.', { version: base.version })}</span>
+        )}
+      </output>
       <PlanPicture assignments={drafted} flipped={flipped} highlight={null} onFlip={setFlipped} />
 
       <div className="table-wrap">
@@ -644,7 +654,24 @@ function DraftEditor({
             {t('Make this the live plan')}
           </button>
         )}
-        <CopyPlan key={chat} text={chat} />
+        <CopyPlan
+          key={chat}
+          text={chat}
+          label={
+            published ? t('Copy live plan v{version}', { version: base.version }) : t('Copy draft')
+          }
+        />
+        {liveKnown && unsaved && (
+          <CopyPlan
+            key={`live-${base.version}`}
+            label={t('Copy live plan v{version}', { version: base.version })}
+            text={handout(
+              `${team} · ${t('Live')} v${base.version} · ${plan.name}`,
+              base.assignments,
+              t,
+            )}
+          />
+        )}
         <button
           disabled={remove.isPending || deleted}
           onClick={() => (confirming ? remove.mutate() : setConfirming(true))}

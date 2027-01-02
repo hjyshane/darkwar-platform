@@ -167,8 +167,8 @@ describe('BgbPlanPanel', () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     try {
       show();
-      const copy = () => fireEvent.click(screen.getByRole('button', { name: 'Copy for chat' }));
-      copy();
+      const copy = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+      copy('Copy live plan v3');
       expect(writeText.mock.calls[0]?.[0]).toMatch(/^Team A · Live v3 · Sunday A/);
       expect(screen.queryByText('Copied')).toBeNull();
       await act(async () => {
@@ -177,10 +177,15 @@ describe('BgbPlanPanel', () => {
       });
       expect(screen.getByText('Copied')).toBeTruthy();
       fireEvent.change(screen.getByLabelText('Objective for Ben'), { target: { value: 'oil-2' } });
-      copy();
+      expect(screen.getByText('Members see the live plan v3.')).toBeTruthy();
+      expect(screen.getByText('Unsaved changes')).toBeTruthy();
+      expect(screen.queryByText(/Live — members are reading this plan/)).toBeNull();
+      copy('Copy draft');
       const text = (await screen.findByLabelText('Could not copy')) as HTMLTextAreaElement;
       expect(text.value).toMatch(/^Team A · Draft · Sunday A/);
       expect(text.value).toBe(writeText.mock.calls[1]?.[0]);
+      await act(async () => copy('Copy live plan v3'));
+      expect(writeText.mock.calls[2]?.[0]).toBe(writeText.mock.calls[0]?.[0]);
     } finally {
       if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
       else Reflect.deleteProperty(navigator, 'clipboard');

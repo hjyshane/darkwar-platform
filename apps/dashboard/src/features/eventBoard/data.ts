@@ -20,22 +20,61 @@ export interface BoardCell {
   damage: number | null;
 }
 
-export async function fetchEventBoard(kind: string): Promise<BoardCell[]> {
-  const { data, error } = await supabase.rpc('event_board', { p_kind: kind });
-  if (error) {
-    throw new Error(`event board query failed: ${error.message}`);
-  }
-  return (data ?? []).map((row) => ({
-    event_day: row.event_day,
-    round: Number(row.round),
-    player_id: row.player_id,
-    game_uid: Number(row.game_uid),
-    current_name: row.current_name,
-    member_rank: row.member_rank,
-    attended: row.attended,
-    score: row.score === null ? null : Number(row.score),
-    damage: row.damage === null ? null : Number(row.damage),
-  }));
+export interface BoardRange {
+  first: string;
+  last: string;
+}
+
+// PostgREST caps a response, not the event. A truncated last day looks just
+// like missing attendance once folded. Don't expose any part of an incomplete read.
+export async function fetchEventBoard(
+  kind: string,
+  range?: BoardRange,
+  signal?: AbortSignal,
+): Promise<BoardCell[]> {
+  const cells: BoardCell[] = [];
+  const seen = new Set<string>();
+  let expected: number | undefined;
+  do {
+    const request = supabase
+      .rpc('event_board', { p_kind: kind }, { count: 'exact' })
+      .order('event_day')
+      .order('round')
+      .order('player_id')
+      .range(cells.length, cells.length + 999);
+    if (range) request.gte('event_day', range.first).lte('event_day', range.last);
+    if (signal) request.abortSignal(signal);
+    const { data, error, count } = await request;
+    if (error) throw new Error(error.message);
+    if (
+      !data ||
+      count === null ||
+      !Number.isSafeInteger(count) ||
+      (expected !== undefined && count !== expected) ||
+      (!data.length && cells.length < count) ||
+      cells.length + data.length > count
+    ) {
+      throw new Error('Incomplete attendance data');
+    }
+    expected = count;
+    for (const row of data) {
+      const id = [row.event_day, row.round, row.player_id].join('/');
+      if (seen.has(id)) throw new Error('Overlapping attendance pages');
+      seen.add(id);
+      cells.push({
+        event_day: row.event_day,
+        round: Number(row.round),
+        player_id: row.player_id,
+        game_uid: Number(row.game_uid),
+        current_name: row.current_name,
+        member_rank: row.member_rank,
+        attended: row.attended,
+        score: row.score === null ? null : Number(row.score),
+        damage: row.damage === null ? null : Number(row.damage),
+      });
+    }
+  } while (cells.length < expected);
+  return cells;
 }
 
 /** One member across the events, oldest first, to match `days`. */
