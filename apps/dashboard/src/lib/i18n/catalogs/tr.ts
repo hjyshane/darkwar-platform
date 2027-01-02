@@ -2,6 +2,8 @@ import type { Catalog } from '../core';
 
 export const tr: Catalog = {
   Access: 'Erişim',
+  'Check today’s events and the materials you need for upgrades. Alliance members can also see their assignments.':
+    'Bugünün etkinliklerini ve yükseltmeler için gereken malzemeleri inceleyin. İttifak üyeleri görevlerini de görebilir.',
   Activity: 'Aktivite',
   'Admin menu': 'Yönetici menüsü',
   Alarms: 'Alarmlar',
@@ -522,12 +524,12 @@ export const tr: Catalog = {
   'Daily Donation': 'Günlük Bağış',
   'Daily deals': 'Günlük fırsatlar',
   Damage: 'Hasar',
-  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks under half. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.':
-    "Hasar, üyenin etkinlikte boss'a verdiği hasardır. {hit}, üyenin ittifakta olduğu ve hasarı bulunan etkinlikleri gösterir; ● yarının altını işaretler. Tire, o etkinlikte hasar olmadığı anlamına gelir. Eğilim, etkinlikleri tarih sırasıyla çizer ve en az iki tane gerektirir. Kesin sayı için bir değerin üzerine gel.",
+  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks rates below {threshold}. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.':
+    "Hasar, üyenin etkinlikte boss'a verdiği hasardır. {hit}, üyenin ittifakta olduğu ve hasarı bulunan etkinlikleri gösterir; ●, {threshold} altındaki oranları gösterir. Tire, o etkinlikte hasar olmadığı anlamına gelir. Eğilim, etkinlikleri tarih sırasıyla çizer ve en az iki tane gerektirir. Kesin sayı için bir değerin üzerine gel.",
   Day: 'Gün',
   'Day, row {n}': 'Gün, satır {n}',
-  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts once per event, once its damage board was opened inside the event: whoever has damage on it by the end took part, in round 1, round 2 or both; an event whose board was not opened after its last round ended shows ?N. Hover a cell for the detail.":
-    "Günler ve etkinlikler {ratio} olarak okunur: tablonun ittifak için okunduğu günler ve üyenin bunların kaçında puan aldığı. Duel günleri Pazartesi'den Cumartesi'ye kadardır: duel Pazar günü yapılmaz. Kimsenin kaydetmediği gün dışarıda bırakılır, böylece kayıtlarımızdaki bir boşluk kimsenin aleyhine sayılmaz; tire, değerlendirilecek bir şey olmadığı anlamına gelir. ● yarının altını işaretler. Black Gold, raporu kaydedilen savaşlardan oynanan / listelenen olarak gösterilir. Binalar, harita taramalarımızın gördüğü kadarıyla kazanılan seviyelerdir. ✎ işaretli sütunlar kaydedilmez, yetkililer tarafından işaretlenir; ?N, kimsenin bu üyeyi işaretlemediği etkinlik günleridir. Capital Clash, bir üyeyi skor tablosundaysa (sunucu grubunun ilk 100'ü), başkente ışınlandıysa veya savaş sürerken içinde bir şehri varsa katılmış sayar; savaşın son 15 dakikasında dışarıda görüldüyse ve bunların hiçbirinde yoksa katılmamış sayar; aksi halde ?N, yani bilinmiyor. Frankie, hasar tablosu etkinlik içinde açıldığında her etkinliği bir kez sayar: sonunda tabloda hasarı olan katılmıştır, 1. turda, 2. turda ya da ikisinde; son tur bittikten sonra tablosu açılmayan bir etkinlik ?N gösterir. Ayrıntı için bir hücrenin üzerine gel.",
+  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks rates below {threshold}. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts once per event, once its damage board was opened inside the event: whoever has damage on it by the end took part, in round 1, round 2 or both; an event whose board was not opened after its last round ended shows ?N. Select an event count for details. Only known results count toward attendance rates.":
+    "Günler ve etkinlikler {ratio} olarak okunur: tablonun ittifak için okunduğu günler ve üyenin bunların kaçında puan aldığı. Duel günleri Pazartesi'den Cumartesi'ye kadardır: duel Pazar günü yapılmaz. Kimsenin kaydetmediği gün dışarıda bırakılır, böylece kayıtlarımızdaki bir boşluk kimsenin aleyhine sayılmaz; tire, değerlendirilecek bir şey olmadığı anlamına gelir. ●, {threshold} altındaki oranları gösterir. Black Gold, raporu kaydedilen savaşlardan oynanan / listelenen olarak gösterilir. Binalar, harita taramalarımızın gördüğü kadarıyla kazanılan seviyelerdir. ✎ işaretli sütunlar kaydedilmez, yetkililer tarafından işaretlenir; ?N, kimsenin bu üyeyi işaretlemediği etkinlik günleridir. Capital Clash, bir üyeyi skor tablosundaysa (sunucu grubunun ilk 100'ü), başkente ışınlandıysa veya savaş sürerken içinde bir şehri varsa katılmış sayar; savaşın son 15 dakikasında dışarıda görüldüyse ve bunların hiçbirinde yoksa katılmamış sayar; aksi halde ?N, yani bilinmiyor. Frankie, hasar tablosu etkinlik içinde açıldığında her etkinliği bir kez sayar: sonunda tabloda hasarı olan katılmıştır, 1. turda, 2. turda ya da ikisinde; son tur bittikten sonra tablosu açılmayan bir etkinlik ?N gösterir. Ayrıntılar için etkinlik sayısını seç. Katılım oranına yalnızca bilinen sonuçlar dahil edilir.",
   'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.':
     "Server Clash, o gün bir Capital Clash dışında bir başkente ışınlanan üyeyi katılmış sayar; üç veya daha fazla üyenin bunu yaptığı bir cumartesi, kimse ilan etmese de yapılmış sayılır. Diğer herkes, bir yetkili işaretlemedikçe yok değil, ?N'dir.",
   'Days captured': 'Kaydedilen günler',
@@ -1843,7 +1845,6 @@ export const tr: Catalog = {
     'Direncini yaz. Gereken değer istemcinin merdivenidir.',
   "Typed over the login's figure": 'Girişteki değerin üzerine yazıldı',
   'Under a floor': 'Asgarinin altında',
-  'Under half': 'Yarının altında',
   'Undo changes': 'Değişiklikleri geri al',
   Unidentified: 'Tanımlanmamış',
   Unit: 'Birim',
@@ -2147,8 +2148,9 @@ export const tr: Catalog = {
   'who played is known only from a report': 'kimin oynadığı yalnızca bir rapordan bilinir',
   wk: 'hf',
   'your alliance': 'ittifakın',
-  '{amount} EXP = {cards} × {card} ({each} each)':
-    '{amount} EXP = {cards} × {card} (her biri {each})',
+  '{amount} extra EXP': '{amount} fazla EXP',
+  '{amount} EXP · minimum {cards} × {card} ({each} each)':
+    '{amount} EXP · en az {cards} × {card} (her biri {each})',
   '{amount} ahead of {alliance}': '{alliance} ittifakından {amount} önde',
   '{amount} behind {alliance}': '{alliance} ittifakından {amount} geride',
   '{amount} damage': '{amount} hasar',
@@ -2346,8 +2348,8 @@ export const tr: Catalog = {
   '{title} in {time}': '{title}: {time} sonra',
   '{title} — click a base or structure to put the anchor on it. Nothing moves.':
     '{title} — çapayı koymak için bir üsse veya yapıya tıkla. Hiçbir şey taşınmaz.',
-  '{tookpart} is the events on record the member is known to have taken part in; ● marks under half. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.':
-    '{tookpart}, üyenin katıldığı bilinen kayıtlı etkinliklerdir; ● yarının altını işaretler. ✓ katıldı, ✗ yoktu, ? bilinmiyor, bu asla katılmama sayılmaz. Eğilim, skorları tarih sırasıyla çizer ve en az iki tane gerektirir. Kesin sayı için bir değerin üzerine gel.',
+  '{tookpart} is the events on record the member is known to have taken part in; ● marks rates below {threshold}. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.':
+    '{tookpart}, üyenin katıldığı bilinen kayıtlı etkinliklerdir; ●, {threshold} altındaki oranları gösterir. ✓ katıldı, ✗ yoktu, ? bilinmiyor, bu asla katılmama sayılmaz. Eğilim, skorları tarih sırasıyla çizer ve en az iki tane gerektirir. Kesin sayı için bir değerin üzerine gel.',
   '{total} {unit}': '{total} {unit}',
   "{value} is dollars of value per dollar paid: the rubies inside plus every item at its ruby value, at 100 rubies per $0.99. VIP Points count as nothing. {estimated} is how much of that rests on values back-solved from the game's own claims; {unvalued} items are left out. Packs with the same name, price and contents are one row — the game lists some offers under many ids (a battle pass per tier, a daily deal per slot). The game sends every server's and every stage's packs; the ones its own screens name for this server are the ones shown, and a pass takes its contents from its screen — the paid track over all its levels. A pass or gift no screen has been read for has no listed contents, so no value. Open a pack for its contents.":
     "{value}, ödenen dolar başına dolar değeridir: içindeki Ruby'ler artı her öğenin Ruby değeri, $0,99 başına 100 Ruby üzerinden. VIP Puanları hiç sayılmaz. {estimated}, bunun ne kadarının oyunun kendi iddialarından geriye doğru hesaplanan değerlere dayandığıdır; {unvalued} öğeler dışarıda bırakılır. Aynı ad, fiyat ve içeriğe sahip paketler tek satırdır — oyun bazı teklifleri birçok kimlik altında listeler (kademe başına bir battle pass, dilim başına bir günlük fırsat). Oyun her sunucunun ve her aşamanın paketlerini gönderir; kendi ekranlarının bu sunucu için adlandırdıkları gösterilir ve bir pass içeriğini ekranından alır — tüm seviyeleri boyunca ücretli yol. Hiçbir ekranı okunmamış bir pass veya hediyenin listelenmiş içeriği yoktur, dolayısıyla değeri de yoktur. İçeriği için bir paketi aç.",
@@ -4930,4 +4932,10 @@ export const tr: Catalog = {
   'Siege defense DEF': 'Şehir savunma gücü',
   'Siege attack ATK': 'Kuşatma saldırısı',
   'Siege attack DEF': 'Kuşatma savunması',
+  'Inventory saved {date} UTC': 'Envanter kaydı {date} UTC',
+  'Check this week’s forge counts': 'Bu haftanın dövme sayılarını kontrol edin',
+  'The counts are from another week or an undated save. Reset them or confirm this week’s usage. Stock and limits stay unchanged.':
+    'Sayılar başka bir haftaya veya tarihsiz bir kayda ait. Sıfırlayın ya da bu hafta için onaylayın. Stok ve sınırlar değişmez.',
+  'Reset all four counts to zero': 'Dört sayacı da sıfırla',
+  'Use these counts this week': 'Sayıları bu hafta için kullan',
 };

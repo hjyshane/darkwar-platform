@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LanguagePicker } from '../../components/LanguagePicker';
 import { LanguageProvider, useLanguage, useT } from './index';
 
 // The site's default comes from the settings registry; here it is never set.
@@ -8,11 +9,19 @@ vi.mock('../settings/useSiteSetting', () => ({
   useSiteSetting: (setting: { defaultValue: unknown }) => setting.defaultValue,
 }));
 
+const readFrench = vi.hoisted(() => vi.fn());
+vi.mock('./catalogs/fr', () => ({
+  get fr() {
+    return readFrench();
+  },
+}));
+
 function Probe() {
   const t = useT();
   const { setLanguage } = useLanguage();
   return (
     <>
+      <LanguagePicker />
       <p>{t('Sign out')}</p>
       <button onClick={() => setLanguage('de')} type="button">
         de
@@ -58,6 +67,28 @@ describe('LanguageProvider', () => {
     show();
     expect(await screen.findByText('로그아웃')).toBeTruthy();
     expect(document.documentElement.lang).toBe('ko');
+  });
+
+  it('shows the fallback everywhere, then retries the same preference without reloading', async () => {
+    window.localStorage.setItem('dw-language', 'fr');
+    readFrench
+      .mockImplementationOnce(() => {
+        throw Error('offline');
+      })
+      .mockReturnValue({ 'Sign out': 'Déconnexion' });
+    show();
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Français');
+    const picker = screen.getByRole<HTMLSelectElement>('combobox');
+    expect(picker.value).toBe('en');
+    expect(screen.getByText('Sign out')).toBeTruthy();
+    expect(document.documentElement.lang).toBe('en');
+    expect(window.localStorage.getItem('dw-language')).toBe('fr');
+    await act(async () => screen.getByRole('button', { name: 'Try again' }).click());
+    expect(await screen.findByText('Déconnexion')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(document.documentElement.lang).toBe('fr');
+    expect(picker.value).toBe('fr');
   });
 
   it('switches when the reader picks, and remembers the pick', async () => {

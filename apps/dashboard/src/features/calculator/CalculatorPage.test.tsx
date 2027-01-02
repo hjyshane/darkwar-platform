@@ -39,7 +39,6 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('./data', () => ({
-  PET_GRADES: { '4': 'S' },
   fetchCalculatorSubjects: mocks.fetchCalculatorSubjects,
   loadSteps: mocks.loadSteps,
   fetchExpCards: mocks.fetchExpCards,
@@ -128,6 +127,26 @@ describe('CalculatorPage', () => {
     expect(mocks.loadSteps).toHaveBeenCalledWith([
       { kind: 'building', subject: '409000', from: 28, to: 30 },
     ]);
+  });
+
+  it('keeps a fractional discount and shortfall when reopening the shared address', async () => {
+    const first = open('#/calculator?kind=building&subject=409000&from=28&to=30');
+    const have = await screen.findByLabelText('Wood · Have');
+    fireEvent.change(have, { target: { value: '523K' } });
+    fireEvent.change(screen.getByLabelText('Speed bonus %'), { target: { value: '35.5' } });
+    fireEvent.change(screen.getByLabelText('Cost reduction %'), { target: { value: '12.5' } });
+    const link = window.location.hash;
+    expect(link).toBe(
+      '#/calculator?kind=building&subject=409000&from=28&to=30&speed=35.5&cost=12.5',
+    );
+    expect(screen.getByText('2,000')).toBeTruthy();
+    first.unmount();
+    open(link);
+    const reentered = await screen.findByLabelText<HTMLInputElement>('Wood · Have');
+    expect(reentered.value).toBe('');
+    fireEvent.change(reentered, { target: { value: '523K' } });
+    expect(screen.getByText('2,000')).toBeTruthy();
+    expect(within(screen.getByRole('group', { name: 'Totals' })).getByText('525K')).toBeTruthy();
   });
 
   it('compares stock against discounted costs and keeps it out of the link', async () => {
@@ -262,7 +281,7 @@ describe('CalculatorPage', () => {
     expect(screen.queryByLabelText('Speed bonus %')).toBeNull();
     expect(screen.queryByLabelText('Cost reduction %')).toBeNull();
     // A chip range converts its EXP to cards from data.
-    expect(screen.getByText('60K EXP = 1 × Big card (60,000 each)')).toBeTruthy();
+    expect(screen.getByText('60,000 EXP · minimum 1 × Big card (60,000 each)')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Star-up EXP · Have'), { target: { value: '55K' } });
     expect(screen.getByText('5,000')).toBeTruthy();
   });
@@ -453,6 +472,44 @@ describe('CalculatorPage', () => {
         { kind: 'exclusive', subject: '1004', from: 50, to: 51 },
       ]);
     });
+  });
+
+  it('shares exactly the pet and level from a legacy grade link, without any costs', async () => {
+    mocks.fetchCalculatorSubjects.mockResolvedValue([subject('4', 'S', 100)]);
+    const page = open('#/calculator?kind=pet&subject=4&from=50&to=51&training=1&stock=10');
+    expect(screen.getByRole('heading', { name: 'Titan · S' })).toBeTruthy();
+    expect(screen.getByLabelText('Pet level').textContent).toBe('50');
+    fireEvent.click(screen.getByRole('combobox', { name: 'Pet' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Regulus · S' }));
+    fireEvent.click(screen.getByLabelText('Pet level'));
+    fireEvent.click(screen.getByRole('option', { name: '70' }));
+    const link = '#/calculator?kind=pet&training=1&pet=Regulus&level=70';
+    expect(window.location.hash).toBe(link);
+    const copy = vi.fn().mockResolvedValue(undefined);
+    const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: copy },
+    });
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+      await screen.findByText('Copied');
+      expect(copy).toHaveBeenCalledWith(window.location.origin + window.location.pathname + link);
+    } finally {
+      if (original) Object.defineProperty(navigator, 'clipboard', original);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
+    page.unmount();
+    open(link);
+    expect(screen.getByRole('heading', { name: 'Regulus · S' })).toBeTruthy();
+    expect(screen.getByLabelText('Pet level').textContent).toBe('70');
+    expect(screen.getByRole('table', { name: 'Pet skills' })).toBeTruthy();
+    expect(screen.queryByText('Stock and shortfalls')).toBeNull();
+    expect(mocks.loadSteps).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('combobox', { name: 'Pet' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Sentinel · C' }));
+    expect(window.location.hash).toBe('#/calculator?kind=pet&training=1&pet=Sentinel&level=60');
+    expect(screen.getByLabelText('Pet level').textContent).toBe('60');
   });
 
   it('opens a link to one vehicle part as the entry that stands for all six', async () => {

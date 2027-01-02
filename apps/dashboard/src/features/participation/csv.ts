@@ -21,7 +21,7 @@ function typedColumns(
   const tally = (row: ParticipationRow) => row.typed_events[kind.kind];
   const counts = (row: ParticipationRow) => {
     const found = tally(row);
-    return found === undefined ? undefined : tallyCounts(kind.kind, found);
+    return found === undefined ? undefined : tallyCounts(found);
   };
   const columns: CsvColumn<ParticipationRow>[] = [
     { header: `${kind.label} held`, value: (row) => tally(row)?.held },

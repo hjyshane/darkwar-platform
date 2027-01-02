@@ -18,7 +18,7 @@ import { CalculatorResult } from './CalculatorResult';
 import { PetTraining } from './PetTraining';
 import './calculator.css';
 import { chipSubjectName } from './chips';
-import { PET_GRADES, fetchCalculatorSubjects, fetchExpCards, loadSteps } from './data';
+import { fetchCalculatorSubjects, fetchExpCards, loadSteps } from './data';
 import { gearTrackName, initialRange, isPromotion } from './gear';
 import {
   type FormKind,
@@ -37,6 +37,7 @@ import { PET_INTERVAL, petSkillAt } from './petSkills';
 import { planWithPrerequisites } from './prereqs';
 import { filterSubjects } from './search';
 import { groupBySeason, isSeasonBuilding } from './seasons';
+import { PET_GRADES } from './trainingModel';
 import { OUR_SERVER, groupByTree } from './trees';
 import {
   type CalculatorState,
@@ -44,6 +45,7 @@ import {
   calculatorHash,
   clampToRange,
   parseCalculatorHash,
+  trainingState,
 } from './url';
 
 const HOUR = 60 * 60_000;
@@ -78,7 +80,12 @@ function CopyLink({ state }: { state: CalculatorState }) {
 export function CalculatorPage() {
   const t = useT();
   const hash = useHash();
-  const state = useMemo(() => parseCalculatorHash(hash), [hash]);
+  const state = useMemo(() => {
+    const parsed = parseCalculatorHash(hash);
+    return parsed.training && !parsed.pet
+      ? trainingState(null, parsed.from, parsed.subject)
+      : parsed;
+  }, [hash]);
   const write = (next: CalculatorState) => replaceHash(calculatorHash(withoutInertBuffs(next)));
   // "Season building" is a way of finding a building, so it lives here and
   // not in the address: a link to a season building opens under it anyway.
@@ -183,7 +190,7 @@ export function CalculatorPage() {
 
   // The range held inside the subject's track, whatever the link said.
   const range =
-    current === null
+    current === null || state.training
       ? state
       : clampToRange(
           {
@@ -368,18 +375,23 @@ export function CalculatorPage() {
             : t('Choose an upgrade and compare its cost with what you have.')}
         </p>
       </div>
-      {current !== null && goals.length > 0 && (
+      {(range.training || (current !== null && goals.length > 0)) && (
         <div className="calc-actions" data-tour="calc-link">
           <CopyLink key={calculatorHash(publicState)} state={publicState} />
         </div>
       )}
     </header>
   );
-  if (range.training) {
+  if (range.training && range.pet) {
     return (
       <main className="calc-screen">
         {header}
-        <PetTraining form={form} subject={range.subject} level={range.from} />
+        <PetTraining
+          form={form}
+          pet={range.pet}
+          level={range.from}
+          onChange={(name, level) => write(trainingState(name, level))}
+        />
       </main>
     );
   }

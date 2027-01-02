@@ -150,7 +150,10 @@ function MemberRow({
         )}
       >
         {low && (
-          <span aria-label={t('Under half')} className="below-minimum">
+          <span
+            aria-label={t('Below {floor}', { floor: `${Math.round(lowShare * 100)}%` })}
+            className="below-minimum"
+          >
             ●
           </span>
         )}
@@ -201,6 +204,7 @@ function MemberRow({
 }
 
 export function EventBoardPage({ config }: { config: EventBoardConfig }) {
+  const threshold = `${Math.round(useLowShare() * 100)}%`;
   const t = useT();
   const query = useQuery({
     queryKey: ['event-board', config.kind],
@@ -496,9 +500,9 @@ export function EventBoardPage({ config }: { config: EventBoardConfig }) {
               {t(config.rule)}{' '}
               {rich(
                 t(
-                  '{tookpart} is the events on record the member is known to have taken part in; ● marks under half. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.',
+                  '{tookpart} is the events on record the member is known to have taken part in; ● marks rates below {threshold}. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.',
                 ),
-                { tookpart: <strong>{t('Took part')}</strong> },
+                { threshold, tookpart: <strong>{t('Took part')}</strong> },
               )}
             </p>
           </Explain>

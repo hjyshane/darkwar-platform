@@ -10,7 +10,7 @@
 // days in the range and the member scored on two. A day nobody read is not in
 // the five, so a gap in our capture never counts against a member.
 
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Explain } from '../../components/Explain';
 import { ExportButton } from '../../components/ExportButton';
@@ -35,8 +35,9 @@ import { type SortState, nextSort } from '../../lib/tableControls';
 import { useMemberFilter } from '../../lib/useMemberFilter';
 import { useSession } from '../../lib/useSession';
 import { ActiveMembers } from './ActiveMembers';
+import { AttendanceButton } from './AttendanceButton';
 import { AttendanceRecorder } from './AttendanceRecorder';
-import { EventDetailPanel } from './EventDetailPanel';
+import { type DetailChoice, EVENT_PICKER, EventDetailPanel } from './EventDetailPanel';
 import { Summary } from './Summary';
 import { participationCsv } from './csv';
 import {
@@ -100,7 +101,7 @@ function n(value: number): string {
   return value.toLocaleString('ko-KR');
 }
 
-/** Scored days out of read days. Marked when under half. */
+/** Scored days out of read days, marked below the configured share. */
 function DaysCell({
   scored,
   onBoard,
@@ -134,7 +135,10 @@ function DaysCell({
       )}
     >
       {low && (
-        <span aria-label={t('Under half')} className="below-minimum">
+        <span
+          aria-label={t('Below {floor}', { floor: `${Math.round(lowShare * 100)}%` })}
+          className="below-minimum"
+        >
           ●
         </span>
       )}
@@ -231,56 +235,79 @@ function BlackGoldCell({ row }: { row: ParticipationRow }) {
   );
 }
 
-function TypedCell({ kind, tally }: { kind: string; tally: TypedTally | undefined }) {
+function TypedCell({
+  kind,
+  tally,
+  label,
+  onDetail,
+}: {
+  kind: string;
+  tally: TypedTally | undefined;
+  label: string;
+  onDetail: () => void;
+}) {
   const lowShare = useLowShare();
   const t = useT();
   if (tally === undefined || tally.held === 0) {
     return <td className="num muted">—</td>;
   }
-  const { missed, unrecorded } = tallyCounts(kind, tally);
-  const low = isLow(tally.attended, tally.held, lowShare);
+  const { attended, missed, unrecorded, known } = tallyCounts(tally);
+  const low = isLow(attended, known, lowShare);
+  const summary = t(
+    'Held {held}: present {attended}, absent {missed}, not recorded {unrecorded}.',
+    {
+      held: tally.held,
+      attended,
+      missed,
+      unrecorded,
+    },
+  );
   return (
-    <td
-      className={`num ${low ? 'growth-down' : ''}`}
-      title={t('Held {held}: present {attended}, absent {missed}, not recorded {unrecorded}.', {
-        held: tally.held,
-        attended: tally.attended,
-        missed,
-        unrecorded,
-      })}
-    >
-      {low && (
-        <span aria-label={t('Under half')} className="below-minimum">
-          ●
+    <td className={`num ${low ? 'growth-down' : ''}`} data-event-kind={kind} title={summary}>
+      <AttendanceButton
+        label={label}
+        summary={summary}
+        warning={low ? t('Below {floor}', { floor: `${Math.round(lowShare * 100)}%` }) : undefined}
+        onDetail={onDetail}
+      >
+        {low && (
+          <span aria-hidden="true" className="below-minimum">
+            ●
+          </span>
+        )}
+        <span className="figure-bar">
+          <span>
+            {known === 0 ? '—' : `${attended}/${known}`}
+            {unrecorded > 0 && (
+              <span className="muted">
+                {' '}
+                ?{unrecorded} · Σ{tally.held}
+              </span>
+            )}
+            {tally.score !== null && tally.score !== undefined && (
+              <span
+                className="muted participation-sub"
+                title={t(
+                  'Total score over the days held: typed by an officer, or scanned where nobody typed one.',
+                )}
+              >
+                {n(tally.score)}
+              </span>
+            )}
+            {tally.damage !== null && tally.damage !== undefined && (
+              <span
+                className="muted participation-sub"
+                title={t(
+                  "Total damage dealt over the days held, from the battle log. Troops taken off the other side, not the event's own score.",
+                )}
+              >
+                {t('{damage} dmg', { damage: n(tally.damage) })}
+              </span>
+            )}
+          </span>
+          {known > 0 && <BarCell low={low} max={known} value={attended} />}
         </span>
-      )}
-      <span className="figure-bar">
-        <span>
-          {tally.attended}/{tally.held}
-          {unrecorded > 0 && <span className="muted"> ?{unrecorded}</span>}
-          {tally.score !== null && tally.score !== undefined && (
-            <span
-              className="muted participation-sub"
-              title={t(
-                'Total score over the days held: typed by an officer, or scanned where nobody typed one.',
-              )}
-            >
-              {n(tally.score)}
-            </span>
-          )}
-          {tally.damage !== null && tally.damage !== undefined && (
-            <span
-              className="muted participation-sub"
-              title={t(
-                "Total damage dealt over the days held, from the battle log. Troops taken off the other side, not the event's own score.",
-              )}
-            >
-              {t('{damage} dmg', { damage: n(tally.damage) })}
-            </span>
-          )}
-        </span>
-        <BarCell low={low} max={tally.held} value={tally.attended} />
-      </span>
+      </AttendanceButton>
     </td>
   );
 }
@@ -310,6 +337,7 @@ function WatchtowerCell({ row }: { row: ParticipationRow }) {
 }
 
 export function ParticipationPage() {
+  const threshold = `${Math.round(useLowShare() * 100)}%`;
   const t = useT();
   const [now] = useState(() => new Date());
   // The periods count from the current season's start (0242). Until the seasons
@@ -376,14 +404,14 @@ export function ParticipationPage() {
     : (periodKinds[0]?.[0] ?? 'season');
   const [roundIndex, setRoundIndex] = useState(0);
   const [weekIndex, setWeekIndex] = useState(0);
-  const custom = customPeriod(customFrom, customTo, now, t);
-  const period: Period =
+  const custom = customTo > today ? null : customPeriod(customFrom, customTo, now, t);
+  const selection: Period | null =
     kind === 'round'
       ? (rounds[roundIndex] ?? season)
       : kind === 'week'
         ? (weeks[weekIndex] ?? season)
         : kind === 'custom'
-          ? (custom ?? season)
+          ? custom
           : kind === 'previous'
             ? (previous ?? season)
             : kind === 'break'
@@ -392,12 +420,30 @@ export function ParticipationPage() {
 
   const [sort, setSort] = useState<SortState>({ key: 'name', direction: 'asc' });
   const [board, setBoard] = useState<Board>('daily');
+  const [detail, setDetail] = useState<DetailChoice | null>(null);
+  const openDetail = (kind: string) => {
+    setDetail({ kind, day: null });
+    // Let the native dialog release its focus before moving to the updated picker.
+    window.requestAnimationFrame(() => {
+      const picker = document.getElementById(EVENT_PICKER);
+      picker?.focus({ preventScroll: true });
+      picker?.scrollIntoView?.({ block: 'center' });
+    });
+  };
   const [view, setView] = useState<View>('report');
 
   const { data: session } = useSession();
   const { data: permissions } = usePermissions();
   const mayRecord = isAllowed(permissions?.grants, session?.role, 'data.enter');
   const mayJudge = session?.role === 'officer' || session?.role === 'admin';
+
+  // A viewer who may not record never sees the second tab, nor a member the
+  // third; one who lost the permission mid-session falls back to the report.
+  const activeView: View =
+    (view === 'record' && !mayRecord) || (view === 'active' && !mayJudge) ? 'report' : view;
+  // A bad date must never silently select or export a cached season. The
+  // recorder still needs a roster even when the report dates are incomplete.
+  const period = activeView === 'record' ? (selection ?? season) : selection;
 
   // The bars first: the report is the heavy call, and asking with the bars in
   // hand means it runs once, not once without them and again with.
@@ -408,10 +454,10 @@ export function ParticipationPage() {
   });
   const bars = barsQuery.data ?? NO_BARS;
   const report = useQuery({
-    queryKey: ['participation', period.from, period.to, bars.duel, bars.donation],
-    queryFn: () => fetchParticipation(period.from, period.to, bars),
+    queryKey: ['participation', period?.from, period?.to, bars.duel, bars.donation],
+    queryFn: period === null ? skipToken : () => fetchParticipation(period.from, period.to, bars),
     staleTime: STALE_TIME,
-    enabled: !barsQuery.isPending,
+    enabled: period !== null && !barsQuery.isPending,
   });
   const kinds = useQuery({
     queryKey: ['attendance-kinds'],
@@ -419,7 +465,7 @@ export function ParticipationPage() {
     staleTime: Number.POSITIVE_INFINITY,
   });
 
-  const rows = report.data ?? [];
+  const rows = period === null ? [] : (report.data ?? []);
   const eventKinds = kinds.data ?? [];
   const boardKinds = eventKinds.filter((eventKind) => eventKind.board === board);
   const ordered = sortRows(rows, sort.key as SortKey, sort.direction === 'desc');
@@ -432,10 +478,6 @@ export function ParticipationPage() {
     (row) => row.member_rank,
     (row) => row.player_id,
   );
-  // A viewer who may not record never sees the second tab, nor a member the
-  // third; one who lost the permission mid-session falls back to the report.
-  const activeView: View =
-    (view === 'record' && !mayRecord) || (view === 'active' && !mayJudge) ? 'report' : view;
   const views: { id: View; label: string }[] = [{ id: 'report', label: t('Report') }];
   if (mayRecord) views.push({ id: 'record', label: t('Record attendance') });
   if (mayJudge) views.push({ id: 'active', label: t('Who to count on') });
@@ -450,7 +492,7 @@ export function ParticipationPage() {
           <div>
             <h2 id="participation-heading">{t('Participation')}</h2>
             <p className="entity-meta">
-              <span>{period.label}</span>
+              {period && <span>{period.label}</span>}
               <span>{t('Server time, UTC−2')}</span>
             </p>
           </div>
@@ -542,7 +584,7 @@ export function ParticipationPage() {
                 />
               </label>
               {custom === null ? (
-                <span className="error">
+                <span className="error" role="alert">
                   {t('Pick a start on or before the end, no later than today.')}
                 </span>
               ) : (
@@ -551,26 +593,26 @@ export function ParticipationPage() {
             </>
           )}
           {(kind === 'season' || kind === 'previous' || kind === 'break') && (
-            <span className="subtle">{period.label}</span>
+            <span className="subtle">{period?.label}</span>
           )}
         </div>
       )}
 
-      {activeView !== 'active' && report.isPending && (
+      {activeView !== 'active' && period && report.isPending && (
         <p className="empty loading">{t('Loading…')}</p>
       )}
-      {activeView !== 'active' && report.error && (
+      {activeView !== 'active' && period && report.error && (
         <p className="error" role="alert">
           {t('Could not load participation: {error}', { error: report.error.message })}
         </p>
       )}
-      {activeView !== 'active' && report.data && rows.length === 0 && (
+      {activeView !== 'active' && period && report.data && rows.length === 0 && (
         <p className="empty">{t('Nobody is on the roster for this alliance yet.')}</p>
       )}
 
       {activeView === 'active' && <ActiveMembers now={now} />}
 
-      {activeView === 'report' && rows.length > 0 && (
+      {activeView === 'report' && period && rows.length > 0 && (
         <div className="panel participation-board" data-tour="participation-board">
           <Tabs
             label={t('Report')}
@@ -732,6 +774,8 @@ export function ParticipationPage() {
                       <TypedCell
                         key={eventKind.kind}
                         kind={eventKind.kind}
+                        label={`${row.current_name ?? row.player_id.slice(0, 8)} · ${eventKind.label}`}
+                        onDetail={() => openDetail(eventKind.kind)}
                         tally={row.typed_events[eventKind.kind]}
                       />
                     ))}
@@ -745,9 +789,9 @@ export function ParticipationPage() {
             <p className="note">
               {rich(
                 t(
-                  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts once per event, once its damage board was opened inside the event: whoever has damage on it by the end took part, in round 1, round 2 or both; an event whose board was not opened after its last round ended shows ?N. Hover a cell for the detail.",
+                  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks rates below {threshold}. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts once per event, once its damage board was opened inside the event: whoever has damage on it by the end took part, in round 1, round 2 or both; an event whose board was not opened after its last round ended shows ?N. Select an event count for details. Only known results count toward attendance rates.",
                 ),
-                { ratio: <strong>{t('scored / read')}</strong> },
+                { threshold, ratio: <strong>{t('scored / read')}</strong> },
               )}{' '}
               {t(
                 'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.',
@@ -757,8 +801,8 @@ export function ParticipationPage() {
         </div>
       )}
 
-      {activeView === 'report' && rows.length > 0 && (
-        <EventDetailPanel kinds={boardKinds} period={period} />
+      {activeView === 'report' && period && rows.length > 0 && (
+        <EventDetailPanel kinds={boardKinds} period={period} choice={detail} onChoose={setDetail} />
       )}
 
       {activeView === 'record' && rows.length > 0 && eventKinds.length > 0 && (

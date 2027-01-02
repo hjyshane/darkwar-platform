@@ -19,6 +19,7 @@ import { DEFAULT_LANGUAGE } from '../settings/registry';
 import { useSiteSetting } from '../settings/useSiteSetting';
 import {
   type Catalog,
+  LANGUAGES,
   type Language,
   type Translate,
   english,
@@ -76,55 +77,87 @@ function storedChoice(): string | null {
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const siteDefault = useSiteSetting(DEFAULT_LANGUAGE);
   const [picked, setPicked] = useState<string | null>(storedChoice);
-  const language = pickLanguage(
+  const preferred = pickLanguage(
     picked,
     typeof navigator === 'undefined' ? [] : navigator.languages,
     isLanguage(siteDefault) ? siteDefault : 'en',
   );
-  const [catalog, setCatalog] = useState<{ language: Language; messages: Catalog | null }>({
+  const [attempt, setAttempt] = useState(0);
+  const [catalog, setCatalog] = useState<{
+    language: Language;
+    messages: Catalog | null;
+    failed?: { language: Language; attempt: number };
+  }>({
     language: 'en',
     messages: null,
   });
 
   useEffect(() => {
     let live = true;
-    // `lang` says what the page is written in, so it changes with the words.
-    const show = (shown: Language, messages: Catalog | null) => {
-      if (!live) return;
-      setCatalog({ language: shown, messages });
-      document.documentElement.lang = shown;
-    };
-    loadCatalog(language).then(
-      (messages) => show(language, messages),
+    loadCatalog(preferred).then(
+      (messages) => {
+        if (live) setCatalog({ language: preferred, messages });
+      },
       () => {
-        // A catalogue that will not load leaves the site in English rather
-        // than half-switched; picking again retries.
-        show('en', null);
+        if (live)
+          setCatalog({ language: 'en', messages: null, failed: { language: preferred, attempt } });
       },
     );
     return () => {
       live = false;
     };
-  }, [language]);
+  }, [preferred, attempt]);
+
+  // The page, the picker and dates all follow the loaded catalogue. The
+  // separate preference survives a failed download, including after reload.
+  useEffect(() => {
+    document.documentElement.lang = catalog.language;
+  }, [catalog.language]);
 
   const value = useMemo<LanguageState>(
     () => ({
-      language,
+      language: catalog.language,
       setLanguage: (next) => {
         try {
           window.localStorage.setItem(STORAGE_KEY, next);
         } catch {
           // Lasts until reload instead.
         }
+        setAttempt(0);
         setPicked(next);
       },
-      // Until the catalogue arrives the page stays in English, never a mix.
-      t: catalog.language === language ? translator(catalog.messages) : english,
+      t: translator(catalog.messages),
     }),
-    [language, catalog],
+    [catalog],
   );
 
-  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+  const failed = catalog.failed?.language === preferred && catalog.failed.attempt === attempt;
+  return (
+    <LanguageContext.Provider value={value}>
+      {failed && (
+        <div className="row error" role="alert" lang="en">
+          {/* The requested language is unavailable. This message always accompanies English. */}
+          <span>
+            Could not load{' '}
+            <span lang={preferred}>{LANGUAGES.find((l) => l.code === preferred)?.name}</span>.
+            Showing English.
+          </span>
+          <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+          <button type="button" onClick={() => value.setLanguage('en')}>
+            Keep English
+          </button>
+          {attempt > 0 && (
+            <button type="button" onClick={() => window.location.reload()}>
+              Reload
+            </button>
+          )}
+        </div>
+      )}
+      {children}
+    </LanguageContext.Provider>
+  );
 }
 
 /** The translator for the reader's language. English outside a provider. */

@@ -187,6 +187,8 @@ export function customPeriod(
   const startMs = Date.parse(`${fromDate}T00:00:00.000Z`) + RESET_HOUR_MS;
   const endMs = Date.parse(`${toDate}T00:00:00.000Z`) + RESET_HOUR_MS + DAY_MS;
   if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs <= startMs) return null;
+  // Date.parse normalizes impossible dates like February 30 into March.
+  if (day(startMs) !== fromDate || day(endMs - DAY_MS) !== toDate) return null;
   const today = gameDayStart(now).getTime() + DAY_MS;
   if (startMs >= today) return null;
   const to = Math.min(endMs, today);

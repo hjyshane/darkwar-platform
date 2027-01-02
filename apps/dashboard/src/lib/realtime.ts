@@ -57,10 +57,14 @@ const TOPIC_QUERY_KEYS: Record<string, readonly (readonly string[])[]> = {
   // the editor open — the starter list is what they are placing — and a plan
   // made live has to reach the members reading it. The editor never moves its
   // draft on a refetch (BgbPlanPanel), so refetching under it is safe.
-  black_money_signup_snapshots: [['bgb', 'starters']],
+  black_money_signup_snapshots: [
+    ['bgb', 'starters'],
+    ['home', 'black-gold'],
+  ],
   bgb_plans: [
     ['bgb', 'plans'],
     ['bgb', 'detail'],
+    ['home', 'black-gold'],
   ],
   // Trade Shop war plans (0393): one topic for the plan, its teams, its seats
   // and the absences. A plan made live has to reach the members reading it,

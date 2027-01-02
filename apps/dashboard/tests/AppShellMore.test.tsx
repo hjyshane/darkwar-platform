@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppShell } from '../src/components/shell/AppShell';
 
 // The ⋯ panel the phone-width bar puts the controls behind (2026-12-04). jsdom
@@ -121,6 +121,22 @@ describe('the bar on a phone', () => {
 });
 
 describe('the page and its menu', () => {
+  it('keeps the scroll position on calculator edits and resets it for a different tab', () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    try {
+      const { go } = shell('#/calculator');
+      scroll.mockClear();
+      go('#/calculator?kind=building&from=28&to=30&cost=12');
+      go('#/calculator?kind=building&from=28&to=30&cost=12.5');
+      expect(scroll).not.toHaveBeenCalled();
+      go('#/calculator/t11');
+      expect(scroll).toHaveBeenCalledTimes(1);
+      expect(scroll).toHaveBeenCalledWith(0, 0);
+    } finally {
+      scroll.mockRestore();
+    }
+  });
+
   it('names the tab after the screen, and only the site once the shell is gone', () => {
     shell('#/home');
     expect(document.title).toMatch(/^Home · .*Dark War dashboard$/);

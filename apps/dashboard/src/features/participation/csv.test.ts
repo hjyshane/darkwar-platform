@@ -91,22 +91,24 @@ describe('participationCsv', () => {
     expect(cells[header.indexOf('Black Gold expected')]).toBe('2');
   });
 
-  it('writes typed events with the blank rule applied, and skips empty score columns', () => {
+  it('preserves all three attendance outcomes and skips empty score columns', () => {
     const rows = [
-      row('Alpha', { typed_events: { frankie: { held: 3, attended: 1, missed: 1, score: null } } }),
+      row('Alpha', { typed_events: { frankie: { held: 4, attended: 3, missed: 0, score: 230 } } }),
       row('Bravo', { typed_events: { cc: { held: 2, attended: 1, missed: 0, score: 900 } } }),
     ];
     const kinds = [kind('frankie', 'Frankie'), kind('cc', 'Capital Clash')];
     const columns = participationCsv(rows, kinds, NO_BARS, levelOf);
     expect(headers(columns)).toContain('Frankie absent');
-    expect(headers(columns)).not.toContain('Frankie score');
+    expect(headers(columns)).not.toContain('Frankie damage');
     expect(headers(columns)).toContain('Capital Clash score');
 
     const [header, alpha, bravo] = lines(rows, kinds).map((line) => line.split(','));
     const at = (name: string) => header?.indexOf(name) ?? -1;
-    // Frankie: nobody ticked is an absence, so the blank day lands in absent.
-    expect(alpha?.[at('Frankie absent')]).toBe('2');
-    expect(alpha?.[at('Frankie not recorded')]).toBe('0');
+    // Alpha in the pgTAP fixture for migration 0377.
+    expect(alpha?.[at('Frankie held')]).toBe('4');
+    expect(alpha?.[at('Frankie present')]).toBe('3');
+    expect(alpha?.[at('Frankie absent')]).toBe('0');
+    expect(alpha?.[at('Frankie not recorded')]).toBe('1');
     // Capital Clash: a blank stays "not recorded".
     expect(bravo?.[at('Capital Clash not recorded')]).toBe('1');
     expect(bravo?.[at('Capital Clash score')]).toBe('900');

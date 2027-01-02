@@ -715,9 +715,6 @@ export function RosterTable({
     { key: 'power', direction: 'desc' },
   );
 
-  if (rows.length === 0) {
-    return <p className="empty">{t('No member data yet.')}</p>;
-  }
   // The shared arrangement (0-migration: it lives in `app_settings`). Undefined
   // until the query answers, which `arrangeColumns` reads as "no arrangement" and
   // renders the declared order — a beat of the default beats a blank table.
@@ -740,6 +737,9 @@ export function RosterTable({
     }
     return arrangeColumns(base, layout) as BaseColumn[];
   }, [layout, showsSubscriptions, seesRank]);
+  if (rows.length === 0) {
+    return <p className="empty">{t('No member data yet.')}</p>;
+  }
   const widthStyle = (id: string) => {
     const width = columnWidth(layout, id);
     return width === undefined ? undefined : { width: `${width}px` };

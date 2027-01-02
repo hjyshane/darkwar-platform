@@ -336,6 +336,11 @@ export function LoginPage() {
     <main>
       <section aria-labelledby="login-heading" className="signin-card">
         <h2 id="login-heading">{t(TERMS.signIn)}</h2>
+        <p className="subtle">
+          {t(
+            'Check today’s events and the materials you need for upgrades. Alliance members can also see their assignments.',
+          )}
+        </p>
         {unspentLink && (
           <p className="empty">
             {t(

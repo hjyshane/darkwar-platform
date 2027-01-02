@@ -122,15 +122,15 @@ export interface Judged {
 /** Events the member was expected at, and attended. Black Gold counts the
  * battles a member was expected at (`blackGoldExpected`); each typed event
  * counts its present and absent days, not the ones nobody knows about
- * (Capital Clash's ?N), with each event's own rule for a blank (`tallyCounts`). */
+ * (including incomplete Frankie boards). */
 export function eventShare(row: ParticipationRow | undefined): Share {
   if (row === undefined) return { done: 0, of: 0 };
   let done = row.black_gold_played;
   let of = blackGoldExpected(row);
-  for (const [kind, tally] of Object.entries(row.typed_events)) {
-    const counts = tallyCounts(kind, tally);
+  for (const tally of Object.values(row.typed_events)) {
+    const counts = tallyCounts(tally);
     done += counts.attended;
-    of += counts.attended + counts.missed;
+    of += counts.known;
   }
   return { done, of };
 }
@@ -260,9 +260,8 @@ export const SOUL_STONE_KIND = 'furnace_fury';
 export function soulStoneShare(row: ParticipationRow | undefined): Share | null {
   const tally = row?.typed_events[SOUL_STONE_KIND];
   if (tally === undefined) return null;
-  const counts = tallyCounts(SOUL_STONE_KIND, tally);
-  const of = counts.attended + counts.missed;
-  return of === 0 ? null : { done: counts.attended, of };
+  const { known, attended } = tallyCounts(tally);
+  return known === 0 ? null : { done: attended, of: known };
 }
 
 export type SoulStoneKey = 'fought' | 'missed' | 'none';

@@ -2,6 +2,8 @@ import type { Catalog } from '../core';
 
 export const vi: Catalog = {
   Access: 'Quyền truy cập',
+  'Check today’s events and the materials you need for upgrades. Alliance members can also see their assignments.':
+    'Xem sự kiện hôm nay và vật liệu cần để nâng cấp. Thành viên liên minh cũng có thể xem nhiệm vụ được phân công.',
   Activity: 'Hoạt động',
   'Admin menu': 'Menu quản trị',
   Alarms: 'Báo thức',
@@ -522,12 +524,12 @@ export const vi: Catalog = {
   'Daily Donation': 'Quyên góp hàng ngày',
   'Daily deals': 'Ưu đãi hàng ngày',
   Damage: 'Sát thương',
-  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks under half. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.':
-    'Sát thương là lượng thành viên gây lên boss trong sự kiện. {hit} là số sự kiện họ có sát thương trong các sự kiện họ thuộc liên minh; ● đánh dấu dưới một nửa. Dấu gạch là không có sát thương ở sự kiện đó. Xu hướng vẽ các sự kiện theo thứ tự ngày và cần ít nhất hai. Rê chuột lên một số liệu để xem con số chính xác.',
+  'Damage is what the member did to the boss in the event. {hit} is the events they were in the alliance for that they have damage on; ● marks rates below {threshold}. A dash is no damage on that event. Trend draws the events in date order and needs two. Hover a figure for the exact number.':
+    'Sát thương là lượng thành viên gây lên boss trong sự kiện. {hit} là số sự kiện họ có sát thương trong các sự kiện họ thuộc liên minh; ● đánh dấu tỷ lệ dưới {threshold}. Dấu gạch là không có sát thương ở sự kiện đó. Xu hướng vẽ các sự kiện theo thứ tự ngày và cần ít nhất hai. Rê chuột lên một số liệu để xem con số chính xác.',
   Day: 'Ngày',
   'Day, row {n}': 'Ngày, hàng {n}',
-  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks under half. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts once per event, once its damage board was opened inside the event: whoever has damage on it by the end took part, in round 1, round 2 or both; an event whose board was not opened after its last round ended shows ?N. Hover a cell for the detail.":
-    'Số ngày và sự kiện đọc là {ratio}: số ngày bảng được đọc cho liên minh, và thành viên ghi điểm trong bao nhiêu ngày đó. Ngày Duel là thứ Hai đến thứ Bảy: Duel không diễn ra vào Chủ nhật. Ngày không ai ghi nhận sẽ bị bỏ qua, nên khoảng trống trong dữ liệu của ta không bao giờ tính bất lợi cho ai; dấu gạch nghĩa là không có gì để đánh giá. ● đánh dấu dưới một nửa. Black Gold là đã chơi / có tên, từ các trận có ghi được báo cáo. Công trình là số cấp đã tăng theo những gì các lần quét bản đồ thấy được. Cột có dấu ✎ do sĩ quan đánh dấu, không phải ghi nhận tự động, và ?N là số ngày sự kiện không ai đánh dấu cho thành viên này. Capital Clash tính thành viên có mặt khi họ có trên bảng điểm (top 100 của cụm máy chủ), dịch chuyển vào thủ đô, hoặc có thành phố bên trong trong lúc trận diễn ra; vắng mặt khi họ được thấy ở bên ngoài trong 15 phút cuối của trận và không thuộc trường hợp nào ở trên; còn lại là ?N, tức không rõ. Frankie tính một lần cho mỗi sự kiện khi bảng sát thương được mở trong sự kiện: ai có sát thương trên bảng lúc kết thúc là đã tham gia, ở vòng 1, vòng 2 hay cả hai; sự kiện mà bảng không được mở sau khi vòng cuối kết thúc sẽ hiện ?N. Rê chuột lên một ô để xem chi tiết.',
+  "Days and events read {ratio}: the days the board was read for the alliance, and how many of them the member scored on. Duel days are Monday to Saturday: the duel does not run on Sunday. A day nobody captured is left out, so a gap in our capture never counts against anybody; a dash means there was nothing to judge. ● marks rates below {threshold}. Black Gold is played / listed, from battles whose report was captured. Buildings are levels gained as far as our map sweeps have seen. Columns marked ✎ are ticked by officers, not captured, and ?N is event days nobody ticked this member for. Capital Clash counts a member present when they are on its score board (the top 100 of the server group), teleported into the capital, or had a city inside it while the battle ran; absent when they were seen outside it in the battle's last 15 minutes and on none of those; otherwise ?N, which is not known. Frankie counts once per event, once its damage board was opened inside the event: whoever has damage on it by the end took part, in round 1, round 2 or both; an event whose board was not opened after its last round ended shows ?N. Select an event count for details. Only known results count toward attendance rates.":
+    'Số ngày và sự kiện đọc là {ratio}: số ngày bảng được đọc cho liên minh, và thành viên ghi điểm trong bao nhiêu ngày đó. Ngày Duel là thứ Hai đến thứ Bảy: Duel không diễn ra vào Chủ nhật. Ngày không ai ghi nhận sẽ bị bỏ qua, nên khoảng trống trong dữ liệu của ta không bao giờ tính bất lợi cho ai; dấu gạch nghĩa là không có gì để đánh giá. ● đánh dấu tỷ lệ dưới {threshold}. Black Gold là đã chơi / có tên, từ các trận có ghi được báo cáo. Công trình là số cấp đã tăng theo những gì các lần quét bản đồ thấy được. Cột có dấu ✎ do sĩ quan đánh dấu, không phải ghi nhận tự động, và ?N là số ngày sự kiện không ai đánh dấu cho thành viên này. Capital Clash tính thành viên có mặt khi họ có trên bảng điểm (top 100 của cụm máy chủ), dịch chuyển vào thủ đô, hoặc có thành phố bên trong trong lúc trận diễn ra; vắng mặt khi họ được thấy ở bên ngoài trong 15 phút cuối của trận và không thuộc trường hợp nào ở trên; còn lại là ?N, tức không rõ. Frankie tính một lần cho mỗi sự kiện khi bảng sát thương được mở trong sự kiện: ai có sát thương trên bảng lúc kết thúc là đã tham gia, ở vòng 1, vòng 2 hay cả hai; sự kiện mà bảng không được mở sau khi vòng cuối kết thúc sẽ hiện ?N. Chọn số lần tham gia sự kiện để xem chi tiết. Chỉ kết quả đã biết được tính vào tỷ lệ tham gia.',
   'Server Clash counts a member present when they teleported into a capital on its day, outside a Capital Clash; a Saturday when three or more members do so is counted as held even if nobody declared it. Anybody else is ?N, never absent, unless an officer ticked them.':
     'Server Clash tính một thành viên là có mặt khi họ dịch chuyển vào một thủ đô trong ngày đó, ngoài Capital Clash; một ngày thứ Bảy có từ ba thành viên trở lên làm vậy được tính là đã diễn ra dù không ai khai báo. Những người khác là ?N, không bao giờ là vắng mặt, trừ khi sĩ quan đã đánh dấu họ.',
   'Days captured': 'Số ngày đã ghi nhận',
@@ -1837,7 +1839,6 @@ export const vi: Catalog = {
     'Nhập kháng của bạn. Số yêu cầu lấy theo bảng bậc của client.',
   "Typed over the login's figure": 'Đã gõ đè số liệu từ đăng nhập',
   'Under a floor': 'Dưới mức sàn',
-  'Under half': 'Dưới một nửa',
   'Undo changes': 'Hoàn tác thay đổi',
   Unidentified: 'Chưa xác định',
   Unit: 'Đơn vị',
@@ -2140,8 +2141,9 @@ export const vi: Catalog = {
   'who played is known only from a report': 'ai đã chơi chỉ biết được từ báo cáo',
   wk: 'tuần',
   'your alliance': 'liên minh của bạn',
-  '{amount} EXP = {cards} × {card} ({each} each)':
-    '{amount} EXP = {cards} × {card} (mỗi cái {each})',
+  '{amount} extra EXP': 'Dư {amount} EXP',
+  '{amount} EXP · minimum {cards} × {card} ({each} each)':
+    '{amount} EXP · ít nhất {cards} × {card} (mỗi cái {each})',
   '{amount} ahead of {alliance}': 'hơn {alliance} {amount}',
   '{amount} behind {alliance}': 'kém {alliance} {amount}',
   '{amount} damage': '{amount} sát thương',
@@ -2335,8 +2337,8 @@ export const vi: Catalog = {
   '{title} in {time}': '{title} sau {time}',
   '{title} — click a base or structure to put the anchor on it. Nothing moves.':
     '{title} — nhấp vào căn cứ hoặc công trình để đặt điểm neo lên đó. Không có gì di chuyển.',
-  '{tookpart} is the events on record the member is known to have taken part in; ● marks under half. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.':
-    '{tookpart} là số sự kiện đã ghi nhận mà thành viên được biết đã tham gia; ● đánh dấu dưới một nửa. ✓ đã tham gia, ✗ vắng mặt, ? là không rõ, không bao giờ tính là vắng. Xu hướng vẽ điểm theo thứ tự ngày và cần ít nhất hai. Rê chuột lên một số liệu để xem con số chính xác.',
+  '{tookpart} is the events on record the member is known to have taken part in; ● marks rates below {threshold}. ✓ took part, ✗ was not there, ? is not known, which is never an absence. Trend draws the scores in date order and needs two. Hover a figure for the exact number.':
+    '{tookpart} là số sự kiện đã ghi nhận mà thành viên được biết đã tham gia; ● đánh dấu tỷ lệ dưới {threshold}. ✓ đã tham gia, ✗ vắng mặt, ? là không rõ, không bao giờ tính là vắng. Xu hướng vẽ điểm theo thứ tự ngày và cần ít nhất hai. Rê chuột lên một số liệu để xem con số chính xác.',
   '{total} {unit}': '{total} {unit}',
   "{value} is dollars of value per dollar paid: the rubies inside plus every item at its ruby value, at 100 rubies per $0.99. VIP Points count as nothing. {estimated} is how much of that rests on values back-solved from the game's own claims; {unvalued} items are left out. Packs with the same name, price and contents are one row — the game lists some offers under many ids (a battle pass per tier, a daily deal per slot). The game sends every server's and every stage's packs; the ones its own screens name for this server are the ones shown, and a pass takes its contents from its screen — the paid track over all its levels. A pass or gift no screen has been read for has no listed contents, so no value. Open a pack for its contents.":
     '{value} là số đô la giá trị trên mỗi đô la trả: ruby bên trong cộng mọi vật phẩm theo giá trị ruby, với 100 ruby mỗi $0,99. VIP Points tính bằng không. {estimated} là phần giá trị dựa trên các giá trị suy ngược từ công bố của chính game; {unvalued} vật phẩm bị bỏ qua. Các gói cùng tên, giá và nội dung gộp thành một hàng — game liệt kê một số ưu đãi dưới nhiều id (mỗi bậc thẻ chiến đấu, mỗi khung ưu đãi hàng ngày). Game gửi gói của mọi máy chủ và mọi giai đoạn; chỉ hiện những gói mà màn hình của game ghi cho máy chủ này, và thẻ thông hành lấy nội dung từ màn hình của nó — nhánh trả phí qua tất cả các cấp. Thẻ thông hành hoặc quà chưa đọc được màn hình nào thì không có nội dung liệt kê, nên không có giá trị. Mở một gói để xem nội dung.',
@@ -4923,4 +4925,10 @@ export const vi: Catalog = {
   'Siege defense DEF': 'Thủ khi thủ thành',
   'Siege attack ATK': 'Công khi công thành',
   'Siege attack DEF': 'Thủ khi công thành',
+  'Inventory saved {date} UTC': 'Đã lưu kho lúc {date} UTC',
+  'Check this week’s forge counts': 'Kiểm tra số lần rèn tuần này',
+  'The counts are from another week or an undated save. Reset them or confirm this week’s usage. Stock and limits stay unchanged.':
+    'Số lần này thuộc tuần khác hoặc bản lưu không có ngày. Hãy đặt lại hoặc xác nhận số lần dùng tuần này. Kho và giới hạn không đổi.',
+  'Reset all four counts to zero': 'Đặt cả bốn bộ đếm về 0',
+  'Use these counts this week': 'Dùng số lần này cho tuần này',
 };

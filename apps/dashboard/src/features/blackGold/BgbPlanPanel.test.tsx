@@ -9,6 +9,7 @@ const mock = vi.hoisted(() => ({
   role: 'member' as string,
   playerId: 'p1' as string | null,
   plans: [] as unknown[],
+  team: 1,
   detail: null as unknown,
   savePlan: vi.fn(),
   createPlan: vi.fn(),
@@ -43,9 +44,16 @@ vi.mock('../../lib/useMyAlliances', () => ({
     switchTo: () => undefined,
   }),
 }));
+vi.mock('../home/homeData', () => ({
+  useMyBlackGold: () => ({ data: { row: { team_index: mock.team, state: 1 } } }),
+}));
 vi.mock('./bgbPlanData', () => ({
   usePlans: () => ({ data: mock.plans, isPending: false, error: mock.plansError }),
-  usePlanDetail: () => ({ data: mock.detail, isPending: false, error: mock.detailError }),
+  usePlanDetail: () => ({
+    data: mock.detail,
+    isPending: mock.detail === undefined,
+    error: mock.detailError,
+  }),
   useStarters: () => ({
     data: {
       readAt: '2026-11-16T13:00:00Z',
@@ -89,6 +97,7 @@ function show() {
 beforeEach(() => {
   vi.restoreAllMocks();
   vi.clearAllMocks();
+  mock.team = 1;
   mock.role = 'member';
   mock.playerId = 'p1';
   mock.plans = [livePlan];
@@ -113,6 +122,69 @@ describe('BgbPlanPanel', () => {
     show();
     expect(screen.getByText(/Your objective: Military Base A — hold/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Save plan|Saved/ })).toBeNull();
+  });
+
+  it('follows a member’s signup until they select another team', () => {
+    const { again } = show();
+    mock.team = 2;
+    again();
+    const tab = screen.getByRole('tab', { name: 'Team B' });
+    expect(tab.getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Team A' }));
+    again();
+    expect(tab.getAttribute('aria-selected')).toBe('false');
+  });
+
+  it('only calls a member unassigned after a successful detail read', () => {
+    mock.detail = undefined;
+    const { again } = show();
+    expect(screen.getByText('Loading…')).toBeTruthy();
+    expect(screen.queryByText(/no objective/)).toBeNull();
+    mock.detailError = new Error('offline');
+    mock.detail = null;
+    again();
+    expect(screen.getByRole('alert').textContent).toContain('offline');
+    expect(screen.queryByText(/no objective/)).toBeNull();
+    mock.detailError = null;
+    again();
+    expect(screen.getByText('This plan is no longer there.')).toBeTruthy();
+    mock.detail = { version: 3, assignments: [] };
+    again();
+    expect(screen.getByText(/no objective/)).toBeTruthy();
+  });
+
+  it('labels live handouts, waits for the clipboard, and offers unsaved drafts for manual copy', async () => {
+    mock.role = 'officer';
+    let finish = () => {};
+    const pending = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const writeText = vi
+      .fn()
+      .mockReturnValueOnce(pending)
+      .mockRejectedValueOnce(new Error('denied'));
+    const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    try {
+      show();
+      const copy = () => fireEvent.click(screen.getByRole('button', { name: 'Copy for chat' }));
+      copy();
+      expect(writeText.mock.calls[0]?.[0]).toMatch(/^Team A · Live v3 · Sunday A/);
+      expect(screen.queryByText('Copied')).toBeNull();
+      await act(async () => {
+        finish();
+        await pending;
+      });
+      expect(screen.getByText('Copied')).toBeTruthy();
+      fireEvent.change(screen.getByLabelText('Objective for Ben'), { target: { value: 'oil-2' } });
+      copy();
+      const text = (await screen.findByLabelText('Could not copy')) as HTMLTextAreaElement;
+      expect(text.value).toMatch(/^Team A · Draft · Sunday A/);
+      expect(text.value).toBe(writeText.mock.calls[1]?.[0]);
+    } finally {
+      if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
   });
 
   it('says so when no plan is live', () => {
